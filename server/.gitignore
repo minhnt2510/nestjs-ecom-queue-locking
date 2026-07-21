@@ -1,0 +1,39 @@
+node_modules
+.env
+
+# compiled output
+/dist
+/build
+
+# Generated Prisma client
+/generated
+
+
+# Logs
+logs
+*.log
+
+# Tests
+/coverage
+.nyc_output
+
+# OS
+.DS_Store
+Thumbs.db
+
+# AI config & skill files
+.claude
+.agents
+.windsurf
+
+# IDEs and editors
+.idea
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# SQLite database
+*.db
+*.db-journal
