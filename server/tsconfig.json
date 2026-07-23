@@ -17,7 +17,6 @@
       "node",
       "jest"
     ],
-    "baseUrl": "./",
     "incremental": true,
     "skipLibCheck": true,
     "strictNullChecks": true,

@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -12,22 +7,460 @@ datasource db {
   provider = "sqlite"
 }
 
-model User {
-  id        Int       @id @default(autoincrement())
-  email     String    @unique
-  name      String?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  posts     Post[]
+enum UserStatus {
+  ACTIVE
+  BLOCKED
 }
 
-model Post {
+enum VerificationCodeType {
+  REGISTER
+}
+
+enum OrderStatus {
+  PENDING_CONFIRMATION
+  PENDING_PICKUP
+  PENDING_DELIVERY
+  DELIVERED
+  RETURNED
+  CANCELLED
+}
+
+model Language {
+  id          Int       @id @default(autoincrement())
+  name        String
+  code        String    @unique
+  createdById Int?
+  updatedById Int?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  createdBy User? @relation("LanguageCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("LanguageUpdatedBy", fields: [updatedById], references: [id])
+
+  userTranslations     UserTranslation[]
+  productTranslations  ProductTranslation[]
+  categoryTranslations CategoryTranslation[]
+  brandTranslations    BrandTranslation[]
+}
+
+model User {
+  id          Int         @id @default(autoincrement())
+  email       String      @unique
+  name        String
+  password    String
+  phoneNumber String
+  avatar      String?
+  totpSecret  String?
+  status      UserStatus  @default(ACTIVE)
+  roleId      Int
+  createdById Int?
+  updatedById Int?
+  deletedAt   DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  role      Role  @relation(fields: [roleId], references: [id])
+  createdBy User? @relation("UserCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("UserUpdatedBy", fields: [updatedById], references: [id])
+
+  createdByUsers   User[]   @relation("UserCreatedBy")
+  updatedByUsers   User[]   @relation("UserUpdatedBy")
+
+  createdLanguages Language[] @relation("LanguageCreatedBy")
+  updatedLanguages Language[] @relation("LanguageUpdatedBy")
+
+  createdUserTranslations UserTranslation[] @relation("UserTranslationCreatedBy")
+  updatedUserTranslations UserTranslation[] @relation("UserTranslationUpdatedBy")
+  userTranslations        UserTranslation[] @relation("UserUserTranslations")
+
+  createdPermissions Permission[] @relation("PermissionCreatedBy")
+  updatedPermissions Permission[] @relation("PermissionUpdatedBy")
+
+  createdRoles Role[] @relation("RoleCreatedBy")
+  updatedRoles Role[] @relation("RoleUpdatedBy")
+
+  createdProducts Product[] @relation("ProductCreatedBy")
+  updatedProducts Product[] @relation("ProductUpdatedBy")
+
+  createdProductTranslations ProductTranslation[] @relation("ProductTranslationCreatedBy")
+  updatedProductTranslations ProductTranslation[] @relation("ProductTranslationUpdatedBy")
+
+  createdCategories Category[] @relation("CategoryCreatedBy")
+  updatedCategories Category[] @relation("CategoryUpdatedBy")
+
+  createdCategoryTranslations CategoryTranslation[] @relation("CategoryTranslationCreatedBy")
+  updatedCategoryTranslations CategoryTranslation[] @relation("CategoryTranslationUpdatedBy")
+
+  createdVariants Variant[] @relation("VariantCreatedBy")
+  updatedVariants Variant[] @relation("VariantUpdatedBy")
+
+  createdVariantOptions VariantOption[] @relation("VariantOptionCreatedBy")
+  updatedVariantOptions VariantOption[] @relation("VariantOptionUpdatedBy")
+
+  createdSkus SKU[] @relation("SkusCreatedBy")
+  updatedSkus SKU[] @relation("SkusUpdatedBy")
+
+  createdBrands Brand[] @relation("BrandCreatedBy")
+  updatedBrands Brand[] @relation("BrandUpdatedBy")
+
+  createdBrandTranslations BrandTranslation[] @relation("BrandTranslationCreatedBy")
+  updatedBrandTranslations BrandTranslation[] @relation("BrandTranslationUpdatedBy")
+
+  createdOrders Order[] @relation("OrderCreatedBy")
+  updatedOrders Order[] @relation("OrderUpdatedBy")
+
+  refreshTokens    RefreshToken[]
+  cartItems        CartItem[]
+  orders           Order[]        @relation("UserOrders")
+  reviews          Review[]
+  sentMessages     Message[]      @relation("SentMessages")
+  receivedMessages Message[]      @relation("ReceivedMessages")
+}
+
+model UserTranslation {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  languageId  Int
+  address     String?
+  description String?
+  createdById Int?
+  updatedById Int?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user     User     @relation("UserUserTranslations", fields: [userId], references: [id])
+  language Language @relation(fields: [languageId], references: [id])
+  createdBy User?   @relation("UserTranslationCreatedBy", fields: [createdById], references: [id])
+  updatedBy User?   @relation("UserTranslationUpdatedBy", fields: [updatedById], references: [id])
+}
+
+model VerificationCode {
+  id        Int                  @id @default(autoincrement())
+  email     String
+  code      String
+  type      VerificationCodeType
+  expiresAt DateTime
+  createdAt DateTime             @default(now())
+
+  @@index([email, code, type])
+}
+
+model RefreshToken {
+  token     String    @unique
+  userId    Int
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Permission {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String
+  path        String
+  method      String
+  createdById Int?
+  updatedById Int?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  createdBy User?             @relation("PermissionCreatedBy", fields: [createdById], references: [id])
+  updatedBy User?             @relation("PermissionUpdatedBy", fields: [updatedById], references: [id])
+  roles     PermissionsRole[]
+}
+
+model Role {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String
+  isActive    Boolean   @default(true)
+  createdById Int?
+  updatedById Int?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  createdBy  User?             @relation("RoleCreatedBy", fields: [createdById], references: [id])
+  updatedBy  User?             @relation("RoleUpdatedBy", fields: [updatedById], references: [id])
+  users      User[]
+  permissions PermissionsRole[]
+}
+
+model Product {
+  id           Int       @id @default(autoincrement())
+  basePrice    Float     @map("base_price")
+  virtualPrice Float     @map("virtual_price")
+  brandId      Int
+  createdById  Int?
+  updatedById  Int?
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  brand     Brand  @relation(fields: [brandId], references: [id])
+  createdBy User?  @relation("ProductCreatedBy", fields: [createdById], references: [id])
+  updatedBy User?  @relation("ProductUpdatedBy", fields: [updatedById], references: [id])
+
+  translations ProductTranslation[]
+  variants     Variant[]
+  skus         SKU[]
+  categories   ProductsCategory[]
+  reviews      Review[]
+}
+
+model ProductTranslation {
+  id          Int       @id @default(autoincrement())
+  productId   Int
+  languageId  Int
+  name        String
+  description String
+  createdById Int?
+  updatedById Int?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  product   Product  @relation(fields: [productId], references: [id])
+  language  Language @relation(fields: [languageId], references: [id])
+  createdBy User?    @relation("ProductTranslationCreatedBy", fields: [createdById], references: [id])
+  updatedBy User?    @relation("ProductTranslationUpdatedBy", fields: [updatedById], references: [id])
+}
+
+model Category {
+  id               Int       @id @default(autoincrement())
+  parentCategoryId Int?
+  createdById      Int?
+  updatedById      Int?
+  deletedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  parentCategory  Category?  @relation("CategoryParent", fields: [parentCategoryId], references: [id])
+  childCategories Category[] @relation("CategoryParent")
+  createdBy       User?      @relation("CategoryCreatedBy", fields: [createdById], references: [id])
+  updatedBy       User?      @relation("CategoryUpdatedBy", fields: [updatedById], references: [id])
+
+  translations CategoryTranslation[]
+  products     ProductsCategory[]
+}
+
+model CategoryTranslation {
+  id          Int       @id @default(autoincrement())
+  categoryId  Int
+  languageId  Int
+  name        String
+  description String
+  createdById Int?
+  updatedById Int?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  category  Category @relation(fields: [categoryId], references: [id])
+  language  Language @relation(fields: [languageId], references: [id])
+  createdBy User?    @relation("CategoryTranslationCreatedBy", fields: [createdById], references: [id])
+  updatedBy User?    @relation("CategoryTranslationUpdatedBy", fields: [updatedById], references: [id])
+}
+
+model Variant {
+  id          Int       @id @default(autoincrement())
+  name        String
+  productId   Int
+  createdById Int?
+  updatedById Int?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  product   Product        @relation(fields: [productId], references: [id])
+  createdBy User?          @relation("VariantCreatedBy", fields: [createdById], references: [id])
+  updatedBy User?          @relation("VariantUpdatedBy", fields: [updatedById], references: [id])
+  options   VariantOption[]
+}
+
+model VariantOption {
+  id          Int       @id @default(autoincrement())
+  value       String
+  variantId   Int
+  createdById Int?
+  updatedById Int?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  variant  Variant           @relation(fields: [variantId], references: [id])
+  createdBy User?            @relation("VariantOptionCreatedBy", fields: [createdById], references: [id])
+  updatedBy User?            @relation("VariantOptionUpdatedBy", fields: [updatedById], references: [id])
+  skus      SkusVariantOption[]
+}
+
+model SKU {
+  id          Int       @id @default(autoincrement())
+  value       String
+  price       Float
+  stock       Int
+  images      Json
+  productId   Int
+  createdById Int?
+  updatedById Int?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  product        Product            @relation(fields: [productId], references: [id])
+  createdBy      User?              @relation("SkusCreatedBy", fields: [createdById], references: [id])
+  updatedBy      User?              @relation("SkusUpdatedBy", fields: [updatedById], references: [id])
+  variantOptions SkusVariantOption[]
+  cartItems      CartItem[]
+  snapshots      ProductSKUSnapshot[]
+}
+
+model Brand {
+  id          Int       @id @default(autoincrement())
+  logo        String
+  createdById Int?
+  updatedById Int?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  createdBy User? @relation("BrandCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("BrandUpdatedBy", fields: [updatedById], references: [id])
+
+  products     Product[]
+  translations BrandTranslation[]
+}
+
+model BrandTranslation {
+  id          Int       @id @default(autoincrement())
+  brandId     Int
+  languageId  Int
+  name        String
+  description String
+  createdById Int?
+  updatedById Int?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  brand     Brand    @relation(fields: [brandId], references: [id])
+  language  Language @relation(fields: [languageId], references: [id])
+  createdBy User?    @relation("BrandTranslationCreatedBy", fields: [createdById], references: [id])
+  updatedBy User?    @relation("BrandTranslationUpdatedBy", fields: [updatedById], references: [id])
+}
+
+model CartItem {
   id        Int      @id @default(autoincrement())
-  title     String
-  content   String?
-  published Boolean  @default(false)
+  quantity  Int
+  skuId     Int
+  userId    Int
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  author    User     @relation(fields: [authorId], references: [id])
-  authorId  Int
+
+  sku  SKU  @relation(fields: [skuId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+}
+
+model ProductSKUSnapshot {
+  id          Int      @id @default(autoincrement())
+  productName String
+  price       Float
+  images      Json
+  skuValue    String
+  skuId       Int
+  orderId     Int
+  createdAt   DateTime @default(now())
+
+  sku   SKU   @relation(fields: [skuId], references: [id])
+  order Order @relation(fields: [orderId], references: [id])
+}
+
+model Order {
+  id          Int         @id @default(autoincrement())
+  userId      Int
+  status      OrderStatus
+  createdById Int?
+  updatedById Int?
+  deletedAt   DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  user      User                @relation("UserOrders", fields: [userId], references: [id])
+  createdBy User?               @relation("OrderCreatedBy", fields: [createdById], references: [id])
+  updatedBy User?               @relation("OrderUpdatedBy", fields: [updatedById], references: [id])
+  snapshots ProductSKUSnapshot[]
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  content   String
+  rating    Int
+  productId Int
+  userId    Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+}
+
+model PaymentTransaction {
+  id                 Int      @id @default(autoincrement())
+  gateway            String
+  transactionDate    DateTime @default(now())
+  accountNumber      String
+  subAccount         String?
+  amountIn           Int      @default(0)
+  amountOut          Int      @default(0)
+  accumulated        Int      @default(0)
+  code               String?
+  transactionContent String?
+  referenceNumber    String?
+  body               String?
+  createdAt          DateTime @default(now())
+}
+
+model Message {
+  id         Int        @id @default(autoincrement())
+  fromUserId Int
+  toUserId   Int
+  content    String
+  readAt     DateTime?
+
+  fromUser User @relation("SentMessages", fields: [fromUserId], references: [id])
+  toUser   User @relation("ReceivedMessages", fields: [toUserId], references: [id])
+}
+
+model ProductsCategory {
+  productId  Int
+  categoryId Int
+
+  product  Product  @relation(fields: [productId], references: [id])
+  category Category @relation(fields: [categoryId], references: [id])
+
+  @@id([productId, categoryId])
+}
+
+model PermissionsRole {
+  permissionId Int
+  roleId       Int
+
+  permission Permission @relation(fields: [permissionId], references: [id])
+  role       Role       @relation(fields: [roleId], references: [id])
+
+  @@id([permissionId, roleId])
+}
+
+model SkusVariantOption {
+  skuId           Int
+  variantOptionId Int
+
+  sku           SKU           @relation(fields: [skuId], references: [id])
+  variantOption VariantOption @relation(fields: [variantOptionId], references: [id])
+
+  @@id([skuId, variantOptionId])
 }
