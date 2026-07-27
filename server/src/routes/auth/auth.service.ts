@@ -3,7 +3,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { PrismaService } from '../../shared/services/prisma.service.js';
+import { UserRepository } from '../../shared/repositories/user.repository.js';
 import {
   AuthResponse,
   LoginDto,
@@ -18,16 +18,14 @@ import { TokenService } from './services/token.service.js';
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly prismaService: PrismaService,
+    private readonly authRepository: UserRepository,
     private readonly hashingService: HashingService,
     private readonly tokenService: TokenService,
     private readonly rolesService: RolesService,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResponse> {
-    const existing = await this.prismaService.user.findUnique({
-      where: { email: dto.email },
-    });
+    const existing = await this.authRepository.findByEmail(dto.email);
     if (existing) {
       throw new ConflictException('Email already exists');
     }
@@ -35,14 +33,12 @@ export class AuthService {
     const roleId = await this.rolesService.getClientRoleId();
     const hashedPassword = await this.hashingService.hash(dto.password);
 
-    const user = await this.prismaService.user.create({
-      data: {
-        email: dto.email,
-        name: dto.name,
-        password: hashedPassword,
-        phoneNumber: dto.phoneNumber,
-        roleId,
-      },
+    const user = await this.authRepository.create({
+      email: dto.email,
+      name: dto.name,
+      password: hashedPassword,
+      phoneNumber: dto.phoneNumber,
+      role: { connect: { id: roleId } },
     });
 
     const [accessToken, refreshToken] = await Promise.all([
@@ -54,25 +50,11 @@ export class AuthService {
       this.tokenService.generateRefreshToken(user.id),
     ]);
 
-    return {
-      accessToken,
-      refreshToken,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        phoneNumber: user.phoneNumber,
-        avatar: user.avatar,
-        status: user.status,
-        roleId: user.roleId,
-      },
-    };
+    return { accessToken, refreshToken, user };
   }
 
   async login(dto: LoginDto): Promise<AuthResponse> {
-    const user = await this.prismaService.user.findUnique({
-      where: { email: dto.email },
-    });
+    const user = await this.authRepository.findByEmail(dto.email);
 
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
@@ -95,24 +77,10 @@ export class AuthService {
       this.tokenService.generateRefreshToken(user.id),
     ]);
 
-    return {
-      accessToken,
-      refreshToken,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        phoneNumber: user.phoneNumber,
-        avatar: user.avatar,
-        status: user.status,
-        roleId: user.roleId,
-      },
-    };
+    return { accessToken, refreshToken, user };
   }
 
-  async refreshToken(
-    dto: RefreshTokenDto,
-  ): Promise<{ accessToken: string; refreshToken: string }> {
+  async refreshToken(dto: RefreshTokenDto): Promise<AuthResponse> {
     const payload = await this.tokenService.verifyRefreshToken(
       dto.refreshToken,
     );
@@ -121,9 +89,7 @@ export class AuthService {
       payload.sub,
     );
 
-    const user = await this.prismaService.user.findUnique({
-      where: { id: payload.sub },
-    });
+    const user = await this.authRepository.findById(payload.sub);
 
     if (!user) {
       throw new UnauthorizedException('User not found');
@@ -135,7 +101,7 @@ export class AuthService {
       roleId: user.roleId,
     });
 
-    return { accessToken, refreshToken: newRefreshToken };
+    return { accessToken, refreshToken: newRefreshToken, user };
   }
 
   async logout(dto: LogoutDto): Promise<{ message: string }> {

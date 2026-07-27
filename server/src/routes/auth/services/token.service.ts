@@ -1,12 +1,12 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { PrismaService } from '../../../shared/services/prisma.service.js';
+import { RefreshTokenRepository } from '../../../shared/repositories/refresh-token.repository.js';
 
 @Injectable()
 export class TokenService {
   constructor(
     private readonly jwtService: JwtService,
-    private readonly prismaService: PrismaService,
+    private readonly refreshTokenRepository: RefreshTokenRepository,
   ) {}
 
   async generateAccessToken(payload: {
@@ -26,19 +26,17 @@ export class TokenService {
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 7);
 
-    await this.prismaService.refreshToken.create({
-      data: { token, userId, expiresAt },
+    await this.refreshTokenRepository.create({
+      token,
+      expiresAt,
+      user: { connect: { id: userId } },
     });
 
     return token;
   }
 
-  async verifyRefreshToken(
-    token: string,
-  ): Promise<{ sub: number }> {
-    const stored = await this.prismaService.refreshToken.findUnique({
-      where: { token },
-    });
+  async verifyRefreshToken(token: string): Promise<{ sub: number }> {
+    const stored = await this.refreshTokenRepository.findByToken(token);
 
     if (!stored || stored.expiresAt < new Date()) {
       throw new UnauthorizedException('Invalid or expired refresh token');
@@ -48,16 +46,12 @@ export class TokenService {
   }
 
   async rotateRefreshToken(oldToken: string, userId: number): Promise<string> {
-    await this.prismaService.refreshToken.delete({
-      where: { token: oldToken },
-    });
+    await this.refreshTokenRepository.deleteByToken(oldToken);
 
     return this.generateRefreshToken(userId);
   }
 
   async deleteRefreshToken(token: string): Promise<void> {
-    await this.prismaService.refreshToken.deleteMany({
-      where: { token },
-    });
+    await this.refreshTokenRepository.deleteManyByToken(token);
   }
 }

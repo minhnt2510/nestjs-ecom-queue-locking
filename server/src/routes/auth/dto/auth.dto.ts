@@ -1,5 +1,6 @@
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
+import { User } from '../../../../generated/prisma/client.js';
 
 const registerSchema = z
   .object({
@@ -44,6 +45,11 @@ const authUserSchema = z.object({
   avatar: z.string().nullable(),
   status: z.string(),
   roleId: z.number(),
+  createdById: z.number().nullable(),
+  updatedById: z.number().nullable(),
+  deletedAt: z.string().nullable(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
 });
 
 const authResponseSchema = z.object({
@@ -55,15 +61,7 @@ const authResponseSchema = z.object({
 export class AuthUserDto extends createZodDto(authUserSchema) {}
 export class AuthResponseDto extends createZodDto(authResponseSchema) {}
 
-export interface AuthUser {
-  id: number;
-  email: string;
-  name: string;
-  phoneNumber: string;
-  avatar: string | null;
-  status: string;
-  roleId: number;
-}
+export type AuthUser = Omit<User, 'password' | 'totpSecret'>;
 
 export interface AuthResponse {
   accessToken: string;
