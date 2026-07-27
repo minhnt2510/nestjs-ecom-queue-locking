@@ -1,14 +1,19 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { PrismaService } from '../../shared/services/prisma.service.js';
 import {
+  AuthResponse,
   LoginDto,
   LogoutDto,
   RefreshTokenDto,
   RegisterDto,
-} from './dto/auth.dto';
-import { HashingService } from './services/hashing.service';
-import { RolesService } from './services/roles.service';
-import { TokenService } from './services/token.service';
+} from './dto/auth.dto.js';
+import { HashingService } from './services/hashing.service.js';
+import { RolesService } from './services/roles.service.js';
+import { TokenService } from './services/token.service.js';
 
 @Injectable()
 export class AuthService {
@@ -19,9 +24,14 @@ export class AuthService {
     private readonly rolesService: RolesService,
   ) {}
 
-  async register(
-    dto: RegisterDto,
-  ): Promise<{ accessToken: string; refreshToken: string }> {
+  async register(dto: RegisterDto): Promise<AuthResponse> {
+    const existing = await this.prismaService.user.findUnique({
+      where: { email: dto.email },
+    });
+    if (existing) {
+      throw new ConflictException('Email already exists');
+    }
+
     const roleId = await this.rolesService.getClientRoleId();
     const hashedPassword = await this.hashingService.hash(dto.password);
 
@@ -44,12 +54,22 @@ export class AuthService {
       this.tokenService.generateRefreshToken(user.id),
     ]);
 
-    return { accessToken, refreshToken };
+    return {
+      accessToken,
+      refreshToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        phoneNumber: user.phoneNumber,
+        avatar: user.avatar,
+        status: user.status,
+        roleId: user.roleId,
+      },
+    };
   }
 
-  async login(
-    dto: LoginDto,
-  ): Promise<{ accessToken: string; refreshToken: string }> {
+  async login(dto: LoginDto): Promise<AuthResponse> {
     const user = await this.prismaService.user.findUnique({
       where: { email: dto.email },
     });
@@ -75,7 +95,19 @@ export class AuthService {
       this.tokenService.generateRefreshToken(user.id),
     ]);
 
-    return { accessToken, refreshToken };
+    return {
+      accessToken,
+      refreshToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        phoneNumber: user.phoneNumber,
+        avatar: user.avatar,
+        status: user.status,
+        roleId: user.roleId,
+      },
+    };
   }
 
   async refreshToken(

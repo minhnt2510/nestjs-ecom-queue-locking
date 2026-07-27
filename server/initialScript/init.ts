@@ -1,4 +1,4 @@
-import { PrismaService } from '../src/shared/services/prisma.service';
+import { PrismaService } from '../src/shared/services/prisma.service.js';
 
 const prisma = new PrismaService();
 

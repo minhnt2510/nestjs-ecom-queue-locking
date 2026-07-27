@@ -1,20 +1,46 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
-import { AuthController } from './auth.controller';
-import { AuthService } from './auth.service';
-import { HashingService } from './services/hashing.service';
-import { RolesService } from './services/roles.service';
-import { TokenService } from './services/token.service';
+import { APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { ZodSerializerInterceptor } from 'nestjs-zod';
+
+import { AuthController } from './auth.controller.js';
+import { AuthService } from './auth.service.js';
+import { HashingService } from './services/hashing.service.js';
+import { RolesService } from './services/roles.service.js';
+import { TokenService } from './services/token.service.js';
+import { CustomZodValidatePipe } from '../../shared/pipe/custom-zod-validate.pipe.js';
 
 @Module({
   imports: [
     JwtModule.register({
-      secret: process.env['JWT_SECRET'] ?? 'fallback-dev-secret',
-      signOptions: { expiresIn: '15m' },
+      secret: process.env.JWT_SECRET ?? 'fallback-dev-secret',
+      signOptions: {
+        expiresIn: '15m',
+      },
     }),
   ],
+
   controllers: [AuthController],
-  providers: [AuthService, HashingService, TokenService, RolesService],
+
+  providers: [
+    AuthService,
+    HashingService,
+    TokenService,
+    RolesService,
+
+    // Custom Zod Validation Pipe - trả về lỗi có field + message
+    {
+      provide: APP_PIPE,
+      useClass: CustomZodValidatePipe,
+    },
+
+    // Zod Serializer Interceptor - tự động strip field không có trong schema
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: ZodSerializerInterceptor,
+    },
+  ],
+
   exports: [AuthService],
 })
 export class AuthModule {}
