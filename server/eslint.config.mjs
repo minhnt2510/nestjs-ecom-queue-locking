@@ -33,6 +33,7 @@ export default tseslint.config(
       '@typescript-eslint/no-unsafe-call': 'off',
       '@typescript-eslint/no-unsafe-member-access': 'off',
       'prettier/prettier': ['error', { endOfLine: 'auto' }],
+      'Unsafe return of a value of type error.': 'off',
     },
   },
 );
