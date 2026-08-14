@@ -8,6 +8,7 @@ import { AuthService } from './auth.service.js';
 import { HashingService } from './services/hashing.service.js';
 import { RolesService } from './services/roles.service.js';
 import { TokenService } from './services/token.service.js';
+import { OtpService } from './services/otp.service.js';
 import { CustomZodValidatePipe } from '../../shared/pipe/custom-zod-validate.pipe.js';
 
 @Module({
@@ -27,6 +28,7 @@ import { CustomZodValidatePipe } from '../../shared/pipe/custom-zod-validate.pip
     HashingService,
     TokenService,
     RolesService,
+    OtpService,
 
     // Custom Zod Validation Pipe - trả về lỗi có field + message
     {

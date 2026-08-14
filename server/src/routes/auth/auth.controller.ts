@@ -8,10 +8,15 @@ import {
   RefreshTokenDto,
   RegisterDto,
 } from './dto/auth.dto.js';
+import { SendOtpDto, VerifyOtpDto } from './dto/otp.dto.js';
+import { OtpService } from './services/otp.service.js';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly otpService: OtpService,
+  ) {}
 
   @Post('login')
   @ZodSerializerDto(AuthResponseDto)
@@ -34,5 +39,15 @@ export class AuthController {
   @Post('logout')
   logout(@Body() logoutDto: LogoutDto) {
     return this.authService.logout(logoutDto);
+  }
+
+  @Post('send-otp')
+  sendOtp(@Body() dto: SendOtpDto) {
+    return this.otpService.sendOtp(dto.email, dto.type);
+  }
+
+  @Post('verify-otp')
+  verifyOtp(@Body() dto: VerifyOtpDto) {
+    return this.otpService.verifyOtp(dto.email, dto.code, dto.type);
   }
 }
