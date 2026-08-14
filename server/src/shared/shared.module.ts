@@ -7,6 +7,7 @@ import { RoleRepository } from './repositories/role.repository.js';
 import { UserRepository } from './repositories/user.repository.js';
 import { VerificationCodeRepository } from './repositories/verification-code.repository.js';
 import { ConfigModule } from './config/config.module.js';
+import { MessageService } from './messages/index.js';
 
 const sharedServices = [
   PrismaService,
@@ -16,6 +17,7 @@ const sharedServices = [
   VerificationCodeRepository,
   DeviceRepository,
   MailService,
+  MessageService,
 ];
 
 @Global()

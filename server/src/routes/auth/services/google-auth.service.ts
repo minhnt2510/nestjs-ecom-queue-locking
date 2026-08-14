@@ -2,6 +2,7 @@ import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { OAuth2Client } from 'google-auth-library';
 import { google } from 'googleapis';
 import { ConfigService } from '../../../shared/config/config.service.js';
+import { MessageService } from '../../../shared/messages/index.js';
 
 export interface GoogleProfile {
   googleId: string;
@@ -12,7 +13,10 @@ export interface GoogleProfile {
 
 @Injectable()
 export class GoogleAuthService {
-  constructor(private readonly configService: ConfigService) {}
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly messageService: MessageService,
+  ) {}
 
   private getClient(): OAuth2Client {
     const clientId = this.configService.get('GOOGLE_CLIENT_ID');
@@ -20,7 +24,7 @@ export class GoogleAuthService {
 
     if (!clientId || !clientSecret) {
       throw new InternalServerErrorException(
-        'Google OAuth chưa được cấu hình (GOOGLE_CLIENT_ID/SECRET)',
+        this.messageService.t('googleNotConfigured'),
       );
     }
 

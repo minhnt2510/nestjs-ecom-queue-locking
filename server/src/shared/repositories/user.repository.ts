@@ -5,11 +5,17 @@ import { BaseRepository } from './base.repository.js';
 @Injectable()
 export class UserRepository extends BaseRepository {
   async findByEmail(email: string) {
-    return this.prisma.user.findUnique({ where: { email } });
+    return this.prisma.user.findUnique({
+      where: { email },
+      include: { role: true },
+    });
   }
 
   async findById(id: number) {
-    return this.prisma.user.findUnique({ where: { id } });
+    return this.prisma.user.findUnique({
+      where: { id },
+      include: { role: true },
+    });
   }
 
   async create(data: Prisma.UserCreateInput) {

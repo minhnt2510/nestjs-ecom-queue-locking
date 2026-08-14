@@ -1,0 +1,47 @@
+import { Injectable } from '@nestjs/common';
+
+const vi = {
+  emailExists: 'Email đã tồn tại',
+  invalidCredentials: 'Email hoặc mật khẩu không đúng',
+  userNotFound: 'Không tìm thấy người dùng',
+  invalidRefreshToken: 'Refresh token không hợp lệ hoặc đã hết hạn',
+  roleNotFound: 'Không tìm thấy role mặc định "USER"',
+  otpSent: 'OTP đã được gửi',
+  googleNotConfigured:
+    'Google OAuth chưa được cấu hình (GOOGLE_CLIENT_ID/SECRET)',
+  missingToken: 'Thiếu access token',
+  invalidToken: 'Access token không hợp lệ hoặc đã hết hạn',
+  logoutSuccess: 'Đăng xuất thành công',
+} as const;
+
+const en: Record<keyof typeof vi, string> = {
+  emailExists: 'Email already exists',
+  invalidCredentials: 'Invalid credentials',
+  userNotFound: 'User not found',
+  invalidRefreshToken: 'Invalid or expired refresh token',
+  roleNotFound: 'Default role "USER" not found',
+  otpSent: 'OTP sent successfully',
+  googleNotConfigured:
+    'Google OAuth is not configured (GOOGLE_CLIENT_ID/SECRET)',
+  missingToken: 'Missing access token',
+  invalidToken: 'Invalid or expired access token',
+  logoutSuccess: 'Logged out successfully',
+};
+
+export type MessageKey = keyof typeof vi;
+export type Lang = 'vi' | 'en';
+
+const messages: Record<Lang, Record<MessageKey, string>> = { vi, en };
+
+@Injectable()
+export class MessageService {
+  private lang: Lang = 'vi';
+
+  setLang(lang: Lang) {
+    this.lang = lang;
+  }
+
+  t(key: MessageKey): string {
+    return messages[this.lang][key];
+  }
+}

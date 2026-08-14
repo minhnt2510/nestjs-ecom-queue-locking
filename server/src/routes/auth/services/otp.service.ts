@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { VerificationCodeType } from '../../../../generated/prisma/client.js';
 import { ConfigService } from '../../../shared/config/config.service.js';
+import { MessageService } from '../../../shared/messages/index.js';
 import { VerificationCodeRepository } from '../../../shared/repositories/verification-code.repository.js';
 import { MailService } from '../../../shared/services/mail.service.js';
 import ms from 'ms';
@@ -11,6 +12,7 @@ export class OtpService {
     private readonly verificationCodeRepository: VerificationCodeRepository,
     private readonly configService: ConfigService,
     private readonly mailService: MailService,
+    private readonly messageService: MessageService,
   ) {}
 
   generateCode(): string {
@@ -33,7 +35,7 @@ export class OtpService {
 
     await this.mailService.sendOtpEmail(email, code, type);
 
-    return { message: 'OTP sent successfully' };
+    return { message: this.messageService.t('otpSent') };
   }
 
   async verifyOtp(email: string, code: string, type: VerificationCodeType) {

@@ -4,6 +4,8 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { User } from '../../../generated/prisma/client.js';
+import { MessageService } from '../../shared/messages/index.js';
 import { DeviceRepository } from '../../shared/repositories/device.repository.js';
 import { UserRepository } from '../../shared/repositories/user.repository.js';
 import {
@@ -26,15 +28,16 @@ export class AuthService {
     private readonly tokenService: TokenService,
     private readonly rolesService: RolesService,
     private readonly deviceRepository: DeviceRepository,
+    private readonly messageService: MessageService,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResponse> {
     const existing = await this.authRepository.findByEmail(dto.email);
     if (existing) {
-      throw new ConflictException('Email already exists');
+      throw new ConflictException(this.messageService.t('emailExists'));
     }
 
-    const roleId = await this.rolesService.getClientRoleId();
+    const role = await this.rolesService.getClientRole();
     const hashedPassword = await this.hashingService.hash(dto.password);
 
     const user = await this.authRepository.create({
@@ -42,7 +45,7 @@ export class AuthService {
       name: dto.name,
       password: hashedPassword,
       phoneNumber: dto.phoneNumber,
-      role: { connect: { id: roleId } },
+      role: { connect: { id: role.id } },
     });
 
     const [accessToken, refreshToken] = await Promise.all([
@@ -50,6 +53,7 @@ export class AuthService {
         sub: user.id,
         email: user.email,
         roleId: user.roleId,
+        roleName: role.name,
       }),
       this.tokenService.generateRefreshToken(user.id),
     ]);
@@ -65,7 +69,7 @@ export class AuthService {
     const user = await this.authRepository.findByEmail(dto.email);
 
     if (!user) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException(this.messageService.t('invalidCredentials'));
     }
 
     const isValid = await this.hashingService.compare(
@@ -73,7 +77,7 @@ export class AuthService {
       user.password,
     );
     if (!isValid) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException(this.messageService.t('invalidCredentials'));
     }
 
     const deviceToken = dto.deviceToken ?? randomUUID();
@@ -88,6 +92,7 @@ export class AuthService {
         sub: user.id,
         email: user.email,
         roleId: user.roleId,
+        roleName: user.role.name,
       }),
       this.tokenService.generateRefreshToken(user.id),
     ]);
@@ -107,13 +112,14 @@ export class AuthService {
     const user = await this.authRepository.findById(payload.sub);
 
     if (!user) {
-      throw new UnauthorizedException('User not found');
+      throw new UnauthorizedException(this.messageService.t('userNotFound'));
     }
 
     const accessToken = await this.tokenService.generateAccessToken({
       sub: user.id,
       email: user.email,
       roleId: user.roleId,
+      roleName: user.role.name,
     });
 
     if (dto.deviceToken) {
@@ -133,20 +139,33 @@ export class AuthService {
     ip: string,
     userAgent: string,
   ): Promise<AuthResponse> {
-    let user = await this.authRepository.findByEmail(profile.email);
+    const existing = await this.authRepository.findByEmail(profile.email);
+    let user: User | null = existing;
+    let roleName: string;
 
-    if (!user) {
-      const roleId = await this.rolesService.getClientRoleId();
+    if (existing) {
+      roleName = existing.role.name;
+      if (!existing.googleId) {
+        await this.authRepository.updateGoogleId(
+          existing.id,
+          profile.googleId,
+        );
+      }
+    } else {
+      const role = await this.rolesService.getClientRole();
       user = await this.authRepository.create({
         email: profile.email,
         name: profile.name,
         password: randomUUID(),
         phoneNumber: '0000000000',
         googleId: profile.googleId,
-        role: { connect: { id: roleId } },
+        role: { connect: { id: role.id } },
       });
-    } else if (!user.googleId) {
-      user = await this.authRepository.updateGoogleId(user.id, profile.googleId);
+      roleName = role.name;
+    }
+
+    if (!user) {
+      throw new UnauthorizedException(this.messageService.t('userNotFound'));
     }
 
     const deviceToken = randomUUID();
@@ -161,6 +180,7 @@ export class AuthService {
         sub: user.id,
         email: user.email,
         roleId: user.roleId,
+        roleName,
       }),
       this.tokenService.generateRefreshToken(user.id),
     ]);
@@ -170,6 +190,6 @@ export class AuthService {
 
   async logout(dto: LogoutDto): Promise<{ message: string }> {
     await this.tokenService.deleteRefreshToken(dto.refreshToken);
-    return { message: 'Logged out successfully' };
+    return { message: this.messageService.t('logoutSuccess') };
   }
 }

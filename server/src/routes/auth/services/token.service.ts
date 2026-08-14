@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { MessageService } from '../../../shared/messages/index.js';
 import { RefreshTokenRepository } from '../../../shared/repositories/refresh-token.repository.js';
 
 @Injectable()
@@ -8,12 +9,14 @@ export class TokenService {
   constructor(
     private readonly jwtService: JwtService,
     private readonly refreshTokenRepository: RefreshTokenRepository,
+    private readonly messageService: MessageService,
   ) {}
 
   async generateAccessToken(payload: {
     sub: number;
     email: string;
     roleId: number;
+    roleName: string;
   }): Promise<string> {
     return this.jwtService.signAsync(payload, { expiresIn: '15m' });
   }
@@ -40,7 +43,7 @@ export class TokenService {
     const stored = await this.refreshTokenRepository.findByToken(token);
 
     if (!stored || stored.expiresAt < new Date()) {
-      throw new UnauthorizedException('Invalid or expired refresh token');
+      throw new UnauthorizedException(this.messageService.t('invalidRefreshToken'));
     }
 
     return this.jwtService.verifyAsync<{ sub: number }>(token);
