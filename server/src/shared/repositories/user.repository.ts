@@ -35,4 +35,11 @@ export class UserRepository extends BaseRepository {
       data: { password },
     });
   }
+
+  async updateTotpSecret(userId: number, totpSecret: string | null) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { totpSecret },
+    });
+  }
 }

@@ -10,7 +10,9 @@ import { MessageService } from '../../shared/messages/index.js';
 import { DeviceRepository } from '../../shared/repositories/device.repository.js';
 import { UserRepository } from '../../shared/repositories/user.repository.js';
 import {
+  Activate2faDto,
   AuthResponse,
+  Disable2faDto,
   LoginDto,
   LogoutDto,
   RefreshTokenDto,
@@ -22,6 +24,7 @@ import { GoogleProfile } from './services/google-auth.service.js';
 import { OtpService } from './services/otp.service.js';
 import { RolesService } from './services/roles.service.js';
 import { TokenService } from './services/token.service.js';
+import { TwoFactorService } from './services/two-factor.service.js';
 
 @Injectable()
 export class AuthService {
@@ -33,6 +36,7 @@ export class AuthService {
     private readonly deviceRepository: DeviceRepository,
     private readonly messageService: MessageService,
     private readonly otpService: OtpService,
+    private readonly twoFactorService: TwoFactorService,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResponse> {
@@ -82,6 +86,15 @@ export class AuthService {
     );
     if (!isValid) {
       throw new UnauthorizedException(this.messageService.t('invalidCredentials'));
+    }
+
+    if (user.totpSecret) {
+      if (!dto.totpCode) {
+        throw new BadRequestException(this.messageService.t('totpRequired'));
+      }
+      if (!this.twoFactorService.verify(dto.totpCode, user.totpSecret)) {
+        throw new UnauthorizedException(this.messageService.t('totpInvalid'));
+      }
     }
 
     const deviceToken = dto.deviceToken ?? randomUUID();
@@ -212,6 +225,42 @@ export class AuthService {
     await this.authRepository.updatePassword(user.id, hashedPassword);
 
     return { message: this.messageService.t('resetPasswordSuccess') };
+  }
+
+  async enable2fa(userId: number, email: string) {
+    const secret = this.twoFactorService.generateSecret();
+
+    return {
+      secret,
+      otpauthUrl: this.twoFactorService.generateOtpAuthUrl(email, secret),
+    };
+  }
+
+  async activate2fa(userId: number, dto: Activate2faDto) {
+    if (!this.twoFactorService.verify(dto.code, dto.secret)) {
+      throw new BadRequestException(this.messageService.t('totpInvalid'));
+    }
+
+    await this.authRepository.updateTotpSecret(userId, dto.secret);
+    return { message: this.messageService.t('totpActivated') };
+  }
+
+  async disable2fa(userId: number, dto: Disable2faDto) {
+    const user = await this.authRepository.findById(userId);
+    if (!user) {
+      throw new UnauthorizedException(this.messageService.t('userNotFound'));
+    }
+
+    if (!user.totpSecret) {
+      throw new BadRequestException(this.messageService.t('totpNotEnabled'));
+    }
+
+    if (!this.twoFactorService.verify(dto.code, user.totpSecret)) {
+      throw new BadRequestException(this.messageService.t('totpInvalid'));
+    }
+
+    await this.authRepository.updateTotpSecret(userId, null);
+    return { message: this.messageService.t('totpDisabled') };
   }
 
   async logout(dto: LogoutDto): Promise<{ message: string }> {

@@ -14,6 +14,11 @@ const vi = {
   logoutSuccess: 'Đăng xuất thành công',
   invalidOtp: 'OTP không hợp lệ hoặc đã hết hạn',
   resetPasswordSuccess: 'Mật khẩu đã được đặt lại',
+  totpRequired: 'Vui lòng nhập mã 2FA',
+  totpInvalid: 'Mã 2FA không đúng',
+  totpActivated: 'Bật 2FA thành công',
+  totpDisabled: 'Tắt 2FA thành công',
+  totpNotEnabled: '2FA chưa được bật',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -30,6 +35,11 @@ const en: Record<keyof typeof vi, string> = {
   logoutSuccess: 'Logged out successfully',
   invalidOtp: 'Invalid or expired OTP',
   resetPasswordSuccess: 'Password reset successfully',
+  totpRequired: '2FA code required',
+  totpInvalid: 'Invalid 2FA code',
+  totpActivated: '2FA enabled successfully',
+  totpDisabled: '2FA disabled successfully',
+  totpNotEnabled: '2FA is not enabled',
 };
 
 export type MessageKey = keyof typeof vi;

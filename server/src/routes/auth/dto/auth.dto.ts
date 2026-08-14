@@ -27,6 +27,16 @@ const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
   deviceToken: z.string().optional(),
+  totpCode: z.string().length(6).optional(),
+});
+
+const activate2faSchema = z.object({
+  secret: z.string().min(16),
+  code: z.string().length(6),
+});
+
+const disable2faSchema = z.object({
+  code: z.string().length(6),
 });
 
 const refreshTokenSchema = z.object({
@@ -41,6 +51,8 @@ const logoutSchema = z.object({
 export class LoginDto extends createZodDto(loginSchema) {}
 export class RefreshTokenDto extends createZodDto(refreshTokenSchema) {}
 export class LogoutDto extends createZodDto(logoutSchema) {}
+export class Activate2faDto extends createZodDto(activate2faSchema) {}
+export class Disable2faDto extends createZodDto(disable2faSchema) {}
 
 // ─── Serializer DTOs (response) ─────────────────────────
 const authUserSchema = z.object({

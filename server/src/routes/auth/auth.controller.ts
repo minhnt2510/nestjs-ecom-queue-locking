@@ -13,7 +13,9 @@ import { ZodSerializerDto } from 'nestjs-zod';
 import { ConfigService } from '../../shared/config/config.service.js';
 import { AuthService } from './auth.service.js';
 import {
+  Activate2faDto,
   AuthResponseDto,
+  Disable2faDto,
   LoginDto,
   LogoutDto,
   RefreshTokenDto,
@@ -27,7 +29,9 @@ import {
 } from './dto/otp.dto.js';
 import { GoogleAuthService } from './services/google-auth.service.js';
 import { OtpService } from './services/otp.service.js';
+import { CurrentUser } from '../../shared/decorators/current-user.decorator.js';
 import { IsPublic } from '../../shared/decorators/is-public.decorator.js';
+import type { AuthUser } from '../../shared/guards/auth.guard.js';
 import {
   ApiZodBody,
   ApiZodOkResponse,
@@ -108,6 +112,26 @@ export class AuthController {
   @ApiOkResponse({ description: 'Đặt lại mật khẩu thành công' })
   resetPassword(@Body() dto: ResetPasswordDto) {
     return this.authService.resetPassword(dto);
+  }
+
+  @Post('2fa/enable')
+  @ApiOkResponse({ description: 'Tạo secret 2FA + URL quét QR' })
+  enable2fa(@CurrentUser() user: AuthUser) {
+    return this.authService.enable2fa(user.sub, user.email);
+  }
+
+  @Post('2fa/activate')
+  @ApiZodBody(Activate2faDto)
+  @ApiOkResponse({ description: 'Kích hoạt 2FA' })
+  activate2fa(@CurrentUser() user: AuthUser, @Body() dto: Activate2faDto) {
+    return this.authService.activate2fa(user.sub, dto);
+  }
+
+  @Post('2fa/disable')
+  @ApiZodBody(Disable2faDto)
+  @ApiOkResponse({ description: 'Tắt 2FA' })
+  disable2fa(@CurrentUser() user: AuthUser, @Body() dto: Disable2faDto) {
+    return this.authService.disable2fa(user.sub, dto);
   }
 
   @IsPublic()
