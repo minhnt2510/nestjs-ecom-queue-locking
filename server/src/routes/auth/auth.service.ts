@@ -1,8 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import {
   ConflictException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { DeviceRepository } from '../../shared/repositories/device.repository.js';
 import { UserRepository } from '../../shared/repositories/user.repository.js';
 import {
   AuthResponse,
@@ -22,6 +24,7 @@ export class AuthService {
     private readonly hashingService: HashingService,
     private readonly tokenService: TokenService,
     private readonly rolesService: RolesService,
+    private readonly deviceRepository: DeviceRepository,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResponse> {
@@ -53,7 +56,11 @@ export class AuthService {
     return { accessToken, refreshToken, user };
   }
 
-  async login(dto: LoginDto): Promise<AuthResponse> {
+  async login(
+    dto: LoginDto,
+    ip: string,
+    userAgent: string,
+  ): Promise<AuthResponse> {
     const user = await this.authRepository.findByEmail(dto.email);
 
     if (!user) {
@@ -68,6 +75,13 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
+    const deviceToken = dto.deviceToken ?? randomUUID();
+    await this.deviceRepository.upsertByToken(deviceToken, {
+      ip,
+      userAgent,
+      user: { connect: { id: user.id } },
+    });
+
     const [accessToken, refreshToken] = await Promise.all([
       this.tokenService.generateAccessToken({
         sub: user.id,
@@ -77,7 +91,7 @@ export class AuthService {
       this.tokenService.generateRefreshToken(user.id),
     ]);
 
-    return { accessToken, refreshToken, user };
+    return { accessToken, refreshToken, deviceToken, user };
   }
 
   async refreshToken(dto: RefreshTokenDto): Promise<AuthResponse> {
@@ -101,7 +115,16 @@ export class AuthService {
       roleId: user.roleId,
     });
 
-    return { accessToken, refreshToken: newRefreshToken, user };
+    if (dto.deviceToken) {
+      await this.deviceRepository.updateLastActiveAt(dto.deviceToken);
+    }
+
+    return {
+      accessToken,
+      refreshToken: newRefreshToken,
+      deviceToken: dto.deviceToken,
+      user,
+    };
   }
 
   async logout(dto: LogoutDto): Promise<{ message: string }> {

@@ -19,4 +19,11 @@ export class DeviceRepository extends BaseRepository {
       },
     });
   }
+
+  async updateLastActiveAt(token: string) {
+    return this.prisma.device.update({
+      where: { token },
+      data: { lastActiveAt: new Date() },
+    });
+  }
 }

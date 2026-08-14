@@ -1,5 +1,6 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, Req } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import type { Request } from 'express';
 import { ZodSerializerDto } from 'nestjs-zod';
 import { AuthService } from './auth.service.js';
 import {
@@ -28,8 +29,12 @@ export class AuthController {
   @ApiZodBody(LoginDto)
   @ApiZodOkResponse(AuthResponseDto)
   @ZodSerializerDto(AuthResponseDto)
-  login(@Body() loginDto: LoginDto) {
-    return this.authService.login(loginDto);
+  login(@Body() loginDto: LoginDto, @Req() req: Request) {
+    return this.authService.login(
+      loginDto,
+      req.ip ?? '',
+      req.headers['user-agent'] ?? '',
+    );
   }
 
   @Post('register')

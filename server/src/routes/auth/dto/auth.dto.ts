@@ -26,10 +26,12 @@ export class RegisterDto extends createZodDto(registerSchema) {}
 const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
+  deviceToken: z.string().optional(),
 });
 
 const refreshTokenSchema = z.object({
   refreshToken: z.string().min(1),
+  deviceToken: z.string().optional(),
 });
 
 const logoutSchema = z.object({
@@ -59,6 +61,7 @@ const authUserSchema = z.object({
 const authResponseSchema = z.object({
   accessToken: z.string(),
   refreshToken: z.string(),
+  deviceToken: z.string().optional(),
   user: authUserSchema,
 });
 
@@ -70,5 +73,6 @@ export type AuthUser = Omit<User, 'password' | 'totpSecret'>;
 export interface AuthResponse {
   accessToken: string;
   refreshToken: string;
+  deviceToken?: string;
   user: AuthUser;
 }
