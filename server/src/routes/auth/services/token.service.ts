@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { RefreshTokenRepository } from '../../../shared/repositories/refresh-token.repository.js';
@@ -19,7 +20,7 @@ export class TokenService {
 
   async generateRefreshToken(userId: number): Promise<string> {
     const token = await this.jwtService.signAsync(
-      { sub: userId },
+      { sub: userId, jti: randomUUID() },
       { expiresIn: '7d' },
     );
 
