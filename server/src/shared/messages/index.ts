@@ -12,6 +12,8 @@ const vi = {
   missingToken: 'Thiếu access token',
   invalidToken: 'Access token không hợp lệ hoặc đã hết hạn',
   logoutSuccess: 'Đăng xuất thành công',
+  invalidOtp: 'OTP không hợp lệ hoặc đã hết hạn',
+  resetPasswordSuccess: 'Mật khẩu đã được đặt lại',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -26,6 +28,8 @@ const en: Record<keyof typeof vi, string> = {
   missingToken: 'Missing access token',
   invalidToken: 'Invalid or expired access token',
   logoutSuccess: 'Logged out successfully',
+  invalidOtp: 'Invalid or expired OTP',
+  resetPasswordSuccess: 'Password reset successfully',
 };
 
 export type MessageKey = keyof typeof vi;

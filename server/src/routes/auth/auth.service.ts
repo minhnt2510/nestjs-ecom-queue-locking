@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { User } from '../../../generated/prisma/client.js';
+import { User, VerificationCodeType } from '../../../generated/prisma/client.js';
 import { MessageService } from '../../shared/messages/index.js';
 import { DeviceRepository } from '../../shared/repositories/device.repository.js';
 import { UserRepository } from '../../shared/repositories/user.repository.js';
@@ -15,8 +16,10 @@ import {
   RefreshTokenDto,
   RegisterDto,
 } from './dto/auth.dto.js';
+import { ResetPasswordDto } from './dto/otp.dto.js';
 import { HashingService } from './services/hashing.service.js';
 import { GoogleProfile } from './services/google-auth.service.js';
+import { OtpService } from './services/otp.service.js';
 import { RolesService } from './services/roles.service.js';
 import { TokenService } from './services/token.service.js';
 
@@ -29,6 +32,7 @@ export class AuthService {
     private readonly rolesService: RolesService,
     private readonly deviceRepository: DeviceRepository,
     private readonly messageService: MessageService,
+    private readonly otpService: OtpService,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResponse> {
@@ -186,6 +190,28 @@ export class AuthService {
     ]);
 
     return { accessToken, refreshToken, deviceToken, user };
+  }
+
+  async resetPassword(dto: ResetPasswordDto): Promise<{ message: string }> {
+    const result = await this.otpService.verifyOtp(
+      dto.email,
+      dto.code,
+      VerificationCodeType.PASSWORD_RESET,
+    );
+
+    if (!result.valid) {
+      throw new BadRequestException(this.messageService.t('invalidOtp'));
+    }
+
+    const user = await this.authRepository.findByEmail(dto.email);
+    if (!user) {
+      throw new UnauthorizedException(this.messageService.t('userNotFound'));
+    }
+
+    const hashedPassword = await this.hashingService.hash(dto.password);
+    await this.authRepository.updatePassword(user.id, hashedPassword);
+
+    return { message: this.messageService.t('resetPasswordSuccess') };
   }
 
   async logout(dto: LogoutDto): Promise<{ message: string }> {

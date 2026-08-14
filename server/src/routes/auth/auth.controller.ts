@@ -19,7 +19,12 @@ import {
   RefreshTokenDto,
   RegisterDto,
 } from './dto/auth.dto.js';
-import { SendOtpDto, VerifyOtpDto } from './dto/otp.dto.js';
+import {
+  ForgotPasswordDto,
+  ResetPasswordDto,
+  SendOtpDto,
+  VerifyOtpDto,
+} from './dto/otp.dto.js';
 import { GoogleAuthService } from './services/google-auth.service.js';
 import { OtpService } from './services/otp.service.js';
 import { IsPublic } from '../../shared/decorators/is-public.decorator.js';
@@ -88,6 +93,21 @@ export class AuthController {
   @ApiZodBody(VerifyOtpDto)
   verifyOtp(@Body() dto: VerifyOtpDto) {
     return this.otpService.verifyOtp(dto.email, dto.code, dto.type);
+  }
+
+  @IsPublic()
+  @Post('forgot-password')
+  @ApiZodBody(ForgotPasswordDto)
+  forgotPassword(@Body() dto: ForgotPasswordDto) {
+    return this.otpService.sendOtp(dto.email, 'PASSWORD_RESET');
+  }
+
+  @IsPublic()
+  @Post('reset-password')
+  @ApiZodBody(ResetPasswordDto)
+  @ApiOkResponse({ description: 'Đặt lại mật khẩu thành công' })
+  resetPassword(@Body() dto: ResetPasswordDto) {
+    return this.authService.resetPassword(dto);
   }
 
   @IsPublic()

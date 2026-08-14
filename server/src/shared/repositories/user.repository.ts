@@ -28,4 +28,11 @@ export class UserRepository extends BaseRepository {
       data: { googleId },
     });
   }
+
+  async updatePassword(userId: number, password: string) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { password },
+    });
+  }
 }

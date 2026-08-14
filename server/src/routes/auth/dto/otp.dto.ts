@@ -12,5 +12,29 @@ const verifyOtpSchema = z.object({
   type: z.enum(['REGISTER', 'PASSWORD_RESET']),
 });
 
+const forgotPasswordSchema = z.object({
+  email: z.string().email(),
+});
+
+const resetPasswordSchema = z
+  .object({
+    email: z.string().email(),
+    code: z.string().length(6),
+    password: z.string().min(6),
+    confirmPassword: z.string().min(6),
+  })
+  .strict()
+  .superRefine(({ password, confirmPassword }, ctx) => {
+    if (password !== confirmPassword) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Mật khẩu và xác nhận mật khẩu không khớp',
+        path: ['confirmPassword'],
+      });
+    }
+  });
+
 export class SendOtpDto extends createZodDto(sendOtpSchema) {}
 export class VerifyOtpDto extends createZodDto(verifyOtpSchema) {}
+export class ForgotPasswordDto extends createZodDto(forgotPasswordSchema) {}
+export class ResetPasswordDto extends createZodDto(resetPasswordSchema) {}
