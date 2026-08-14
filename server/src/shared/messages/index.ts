@@ -5,7 +5,7 @@ const vi = {
   invalidCredentials: 'Email hoặc mật khẩu không đúng',
   userNotFound: 'Không tìm thấy người dùng',
   invalidRefreshToken: 'Refresh token không hợp lệ hoặc đã hết hạn',
-  roleNotFound: 'Không tìm thấy role mặc định "USER"',
+  roleNotFound: 'Không tìm thấy role',
   otpSent: 'OTP đã được gửi',
   googleNotConfigured:
     'Google OAuth chưa được cấu hình (GOOGLE_CLIENT_ID/SECRET)',
@@ -22,6 +22,10 @@ const vi = {
   languageNotFound: 'Không tìm thấy ngôn ngữ',
   languageCodeExists: 'Mã ngôn ngữ đã tồn tại',
   deleteSuccess: 'Xóa thành công',
+  roleNameExists: 'Tên role đã tồn tại',
+  permissionNotFound: 'Không tìm thấy permission',
+  assignSuccess: 'Gán permission thành công',
+  permissionDenied: 'Bạn không có quyền thực hiện hành động này',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -29,7 +33,7 @@ const en: Record<keyof typeof vi, string> = {
   invalidCredentials: 'Invalid credentials',
   userNotFound: 'User not found',
   invalidRefreshToken: 'Invalid or expired refresh token',
-  roleNotFound: 'Default role "USER" not found',
+  roleNotFound: 'Role not found',
   otpSent: 'OTP sent successfully',
   googleNotConfigured:
     'Google OAuth is not configured (GOOGLE_CLIENT_ID/SECRET)',
@@ -46,6 +50,10 @@ const en: Record<keyof typeof vi, string> = {
   languageNotFound: 'Language not found',
   languageCodeExists: 'Language code already exists',
   deleteSuccess: 'Deleted successfully',
+  roleNameExists: 'Role name already exists',
+  permissionNotFound: 'Permission not found',
+  assignSuccess: 'Permissions assigned successfully',
+  permissionDenied: 'You do not have permission to perform this action',
 };
 
 export type MessageKey = keyof typeof vi;

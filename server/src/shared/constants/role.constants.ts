@@ -5,3 +5,24 @@ export const ROLES = {
 } as const;
 
 export type RoleName = (typeof ROLES)[keyof typeof ROLES];
+
+export const PERMISSIONS = {
+  role: {
+    read: 'role:read',
+    create: 'role:create',
+    update: 'role:update',
+    delete: 'role:delete',
+    assign: 'role:assign',
+  },
+  permission: {
+    read: 'permission:read',
+    create: 'permission:create',
+    update: 'permission:update',
+    delete: 'permission:delete',
+  },
+  language: {
+    create: 'language:create',
+    update: 'language:update',
+    delete: 'language:delete',
+  },
+} as const;

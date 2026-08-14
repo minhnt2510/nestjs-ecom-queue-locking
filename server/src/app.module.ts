@@ -4,17 +4,30 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { SharedModule } from './shared/shared.module.js';
 import { AuthGuard } from './shared/guards/auth.guard.js';
+import { PermissionGuard } from './shared/guards/permission.guard.js';
 import { AuthModule } from './routes/auth/auth.module.js';
 import { LanguageModule } from './routes/language/language.module.js';
+import { PermissionModule } from './routes/permission/permission.module.js';
+import { RoleModule } from './routes/role/role.module.js';
 
 @Module({
-  imports: [SharedModule, AuthModule, LanguageModule],
+  imports: [
+    SharedModule,
+    AuthModule,
+    LanguageModule,
+    RoleModule,
+    PermissionModule,
+  ],
   controllers: [AppController],
   providers: [
     AppService,
     {
       provide: APP_GUARD,
       useClass: AuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: PermissionGuard,
     },
   ],
 })

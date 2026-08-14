@@ -3,12 +3,14 @@ import { PrismaService } from './services/prisma.service.js';
 import { MailService } from './services/mail.service.js';
 import { DeviceRepository } from './repositories/device.repository.js';
 import { LanguageRepository } from './repositories/language.repository.js';
+import { PermissionRepository } from './repositories/permission.repository.js';
 import { RefreshTokenRepository } from './repositories/refresh-token.repository.js';
 import { RoleRepository } from './repositories/role.repository.js';
 import { UserRepository } from './repositories/user.repository.js';
 import { VerificationCodeRepository } from './repositories/verification-code.repository.js';
 import { ConfigModule } from './config/config.module.js';
 import { MessageService } from './messages/index.js';
+import { PermissionCacheService } from './services/permission-cache.service.js';
 
 const sharedServices = [
   PrismaService,
@@ -18,8 +20,10 @@ const sharedServices = [
   VerificationCodeRepository,
   DeviceRepository,
   LanguageRepository,
+  PermissionRepository,
   MailService,
   MessageService,
+  PermissionCacheService,
 ];
 
 @Global()
