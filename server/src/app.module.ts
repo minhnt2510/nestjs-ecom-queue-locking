@@ -8,6 +8,7 @@ import { PermissionGuard } from './shared/guards/permission.guard.js';
 import { AuthModule } from './routes/auth/auth.module.js';
 import { LanguageModule } from './routes/language/language.module.js';
 import { PermissionModule } from './routes/permission/permission.module.js';
+import { ProfileModule } from './routes/profile/profile.module.js';
 import { RoleModule } from './routes/role/role.module.js';
 
 @Module({
@@ -17,6 +18,7 @@ import { RoleModule } from './routes/role/role.module.js';
     LanguageModule,
     RoleModule,
     PermissionModule,
+    ProfileModule,
   ],
   controllers: [AppController],
   providers: [

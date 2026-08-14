@@ -42,4 +42,14 @@ export class UserRepository extends BaseRepository {
       data: { totpSecret },
     });
   }
+
+  async updateProfile(
+    userId: number,
+    data: { name?: string; phoneNumber?: string; avatar?: string },
+  ) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data,
+    });
+  }
 }

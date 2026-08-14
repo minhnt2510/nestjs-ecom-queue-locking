@@ -5,6 +5,7 @@ import { DeviceRepository } from './repositories/device.repository.js';
 import { LanguageRepository } from './repositories/language.repository.js';
 import { PermissionRepository } from './repositories/permission.repository.js';
 import { RefreshTokenRepository } from './repositories/refresh-token.repository.js';
+import { UserTranslationRepository } from './repositories/user-translation.repository.js';
 import { RoleRepository } from './repositories/role.repository.js';
 import { UserRepository } from './repositories/user.repository.js';
 import { VerificationCodeRepository } from './repositories/verification-code.repository.js';
@@ -21,6 +22,7 @@ const sharedServices = [
   DeviceRepository,
   LanguageRepository,
   PermissionRepository,
+  UserTranslationRepository,
   MailService,
   MessageService,
   PermissionCacheService,
