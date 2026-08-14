@@ -3,11 +3,13 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
 import { ConfigService } from './shared/config/config.service.js';
+import { CatchEverythingFilter } from './shared/filters/catch-everything.filter.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
   app.enableShutdownHooks();
+  app.useGlobalFilters(new CatchEverythingFilter());
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Khoa Luan Tot Nghiep API')
