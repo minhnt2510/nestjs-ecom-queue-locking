@@ -3,17 +3,21 @@ import { PrismaService } from './services/prisma.service.js';
 import { RefreshTokenRepository } from './repositories/refresh-token.repository.js';
 import { RoleRepository } from './repositories/role.repository.js';
 import { UserRepository } from './repositories/user.repository.js';
+import { VerificationCodeRepository } from './repositories/verification-code.repository.js';
+import { ConfigModule } from './config/config.module.js';
 
 const sharedServices = [
   PrismaService,
   UserRepository,
   RoleRepository,
   RefreshTokenRepository,
+  VerificationCodeRepository,
 ];
 
 @Global()
 @Module({
+  imports: [ConfigModule],
   providers: sharedServices,
-  exports: sharedServices,
+  exports: [...sharedServices, ConfigModule],
 })
 export class SharedModule {}
