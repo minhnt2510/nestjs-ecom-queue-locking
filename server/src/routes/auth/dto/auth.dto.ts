@@ -23,18 +23,22 @@ const registerSchema = z
 
 export class RegisterDto extends createZodDto(registerSchema) {}
 
-export class LoginDto {
-  email!: string;
-  password!: string;
-}
+const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(6),
+});
 
-export class RefreshTokenDto {
-  refreshToken!: string;
-}
+const refreshTokenSchema = z.object({
+  refreshToken: z.string().min(1),
+});
 
-export class LogoutDto {
-  refreshToken!: string;
-}
+const logoutSchema = z.object({
+  refreshToken: z.string().min(1),
+});
+
+export class LoginDto extends createZodDto(loginSchema) {}
+export class RefreshTokenDto extends createZodDto(refreshTokenSchema) {}
+export class LogoutDto extends createZodDto(logoutSchema) {}
 
 // ─── Serializer DTOs (response) ─────────────────────────
 const authUserSchema = z.object({
@@ -47,9 +51,9 @@ const authUserSchema = z.object({
   roleId: z.number(),
   createdById: z.number().nullable(),
   updatedById: z.number().nullable(),
-  deletedAt: z.string().nullable(),
-  createdAt: z.string(),
-  updatedAt: z.string(),
+  deletedAt: z.coerce.string().nullable(),
+  createdAt: z.coerce.string(),
+  updatedAt: z.coerce.string(),
 });
 
 const authResponseSchema = z.object({
