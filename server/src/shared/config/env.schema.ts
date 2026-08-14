@@ -14,6 +14,10 @@ export const envSchema = z.object({
   OTP_EXPIRES_IN: z.string().default('5m'),
   JWT_EXPIRES_IN: z.string().default('15m'),
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
+  RESEND_API_KEY: z.string().optional(),
+  EMAIL_FROM: z
+    .string()
+    .default('Khoa Luan Tot Nghiep <onboarding@resend.dev>'),
 });
 
 export type Env = z.infer<typeof envSchema>;

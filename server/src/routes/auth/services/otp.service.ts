@@ -1,16 +1,16 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { VerificationCodeType } from '../../../../generated/prisma/client.js';
 import { ConfigService } from '../../../shared/config/config.service.js';
 import { VerificationCodeRepository } from '../../../shared/repositories/verification-code.repository.js';
+import { MailService } from '../../../shared/services/mail.service.js';
 import ms from 'ms';
 
 @Injectable()
 export class OtpService {
-  private readonly logger = new Logger(OtpService.name);
-
   constructor(
     private readonly verificationCodeRepository: VerificationCodeRepository,
     private readonly configService: ConfigService,
+    private readonly mailService: MailService,
   ) {}
 
   generateCode(): string {
@@ -31,7 +31,7 @@ export class OtpService {
       expiresAt,
     });
 
-    this.logger.log(`OTP for ${email} (${type}): ${code}`);
+    await this.mailService.sendOtpEmail(email, code, type);
 
     return { message: 'OTP sent successfully' };
   }
