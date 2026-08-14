@@ -12,6 +12,7 @@ import {
 } from './dto/auth.dto.js';
 import { SendOtpDto, VerifyOtpDto } from './dto/otp.dto.js';
 import { OtpService } from './services/otp.service.js';
+import { IsPublic } from '../../shared/decorators/is-public.decorator.js';
 import {
   ApiZodBody,
   ApiZodOkResponse,
@@ -25,6 +26,7 @@ export class AuthController {
     private readonly otpService: OtpService,
   ) {}
 
+  @IsPublic()
   @Post('login')
   @ApiZodBody(LoginDto)
   @ApiZodOkResponse(AuthResponseDto)
@@ -37,6 +39,7 @@ export class AuthController {
     );
   }
 
+  @IsPublic()
   @Post('register')
   @ApiZodBody(RegisterDto)
   @ApiZodOkResponse(AuthResponseDto)
@@ -45,6 +48,7 @@ export class AuthController {
     return this.authService.register(registerDto);
   }
 
+  @IsPublic()
   @Post('refresh-token')
   @ApiZodBody(RefreshTokenDto)
   @ApiZodOkResponse(AuthResponseDto)
@@ -53,18 +57,21 @@ export class AuthController {
     return this.authService.refreshToken(refreshTokenDto);
   }
 
+  @IsPublic()
   @Post('logout')
   @ApiZodBody(LogoutDto)
   logout(@Body() logoutDto: LogoutDto) {
     return this.authService.logout(logoutDto);
   }
 
+  @IsPublic()
   @Post('send-otp')
   @ApiZodBody(SendOtpDto)
   sendOtp(@Body() dto: SendOtpDto) {
     return this.otpService.sendOtp(dto.email, dto.type);
   }
 
+  @IsPublic()
   @Post('verify-otp')
   @ApiZodBody(VerifyOtpDto)
   verifyOtp(@Body() dto: VerifyOtpDto) {

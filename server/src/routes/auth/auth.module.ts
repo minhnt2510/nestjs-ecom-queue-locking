@@ -14,6 +14,7 @@ import { CustomZodValidatePipe } from '../../shared/pipe/custom-zod-validate.pip
 @Module({
   imports: [
     JwtModule.register({
+      global: true,
       secret: process.env.JWT_SECRET ?? 'fallback-dev-secret',
       signOptions: {
         expiresIn: '15m',
