@@ -18,6 +18,12 @@ export const envSchema = z.object({
   EMAIL_FROM: z
     .string()
     .default('Khoa Luan Tot Nghiep <onboarding@resend.dev>'),
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  GOOGLE_REDIRECT_URI: z
+    .string()
+    .default('http://localhost:3000/auth/google/callback'),
+  FRONTEND_URL: z.string().default('http://localhost:5173'),
 });
 
 export type Env = z.infer<typeof envSchema>;

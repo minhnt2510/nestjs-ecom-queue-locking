@@ -8,7 +8,7 @@ export class DeviceRepository extends BaseRepository {
     return this.prisma.device.findUnique({ where: { token } });
   }
 
-  async upsertByToken(token: string, data: Prisma.DeviceCreateInput) {
+  async upsertByToken(token: string, data: Omit<Prisma.DeviceCreateInput, 'token'>) {
     return this.prisma.device.upsert({
       where: { token },
       create: { ...data, token },

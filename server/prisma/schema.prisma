@@ -53,6 +53,7 @@ model User {
   phoneNumber String
   avatar      String?
   totpSecret  String?
+  googleId    String?     @unique
   status      UserStatus  @default(ACTIVE)
   roleId      Int
   createdById Int?

@@ -15,4 +15,11 @@ export class UserRepository extends BaseRepository {
   async create(data: Prisma.UserCreateInput) {
     return this.prisma.user.create({ data });
   }
+
+  async updateGoogleId(userId: number, googleId: string) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { googleId },
+    });
+  }
 }

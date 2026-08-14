@@ -14,6 +14,7 @@ import {
   RegisterDto,
 } from './dto/auth.dto.js';
 import { HashingService } from './services/hashing.service.js';
+import { GoogleProfile } from './services/google-auth.service.js';
 import { RolesService } from './services/roles.service.js';
 import { TokenService } from './services/token.service.js';
 
@@ -125,6 +126,46 @@ export class AuthService {
       deviceToken: dto.deviceToken,
       user,
     };
+  }
+
+  async googleLogin(
+    profile: GoogleProfile,
+    ip: string,
+    userAgent: string,
+  ): Promise<AuthResponse> {
+    let user = await this.authRepository.findByEmail(profile.email);
+
+    if (!user) {
+      const roleId = await this.rolesService.getClientRoleId();
+      user = await this.authRepository.create({
+        email: profile.email,
+        name: profile.name,
+        password: randomUUID(),
+        phoneNumber: '0000000000',
+        googleId: profile.googleId,
+        role: { connect: { id: roleId } },
+      });
+    } else if (!user.googleId) {
+      user = await this.authRepository.updateGoogleId(user.id, profile.googleId);
+    }
+
+    const deviceToken = randomUUID();
+    await this.deviceRepository.upsertByToken(deviceToken, {
+      ip,
+      userAgent,
+      user: { connect: { id: user.id } },
+    });
+
+    const [accessToken, refreshToken] = await Promise.all([
+      this.tokenService.generateAccessToken({
+        sub: user.id,
+        email: user.email,
+        roleId: user.roleId,
+      }),
+      this.tokenService.generateRefreshToken(user.id),
+    ]);
+
+    return { accessToken, refreshToken, deviceToken, user };
   }
 
   async logout(dto: LogoutDto): Promise<{ message: string }> {

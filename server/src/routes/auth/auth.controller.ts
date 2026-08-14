@@ -1,7 +1,16 @@
-import { Body, Controller, Post, Req } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
-import type { Request } from 'express';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Query,
+  Req,
+  Res,
+} from '@nestjs/common';
+import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import type { Request, Response } from 'express';
 import { ZodSerializerDto } from 'nestjs-zod';
+import { ConfigService } from '../../shared/config/config.service.js';
 import { AuthService } from './auth.service.js';
 import {
   AuthResponseDto,
@@ -11,6 +20,7 @@ import {
   RegisterDto,
 } from './dto/auth.dto.js';
 import { SendOtpDto, VerifyOtpDto } from './dto/otp.dto.js';
+import { GoogleAuthService } from './services/google-auth.service.js';
 import { OtpService } from './services/otp.service.js';
 import { IsPublic } from '../../shared/decorators/is-public.decorator.js';
 import {
@@ -24,6 +34,8 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly otpService: OtpService,
+    private readonly googleAuthService: GoogleAuthService,
+    private readonly configService: ConfigService,
   ) {}
 
   @IsPublic()
@@ -76,5 +88,36 @@ export class AuthController {
   @ApiZodBody(VerifyOtpDto)
   verifyOtp(@Body() dto: VerifyOtpDto) {
     return this.otpService.verifyOtp(dto.email, dto.code, dto.type);
+  }
+
+  @IsPublic()
+  @Get('google/authorize-url')
+  @ApiOkResponse({ description: 'URL đăng nhập Google OAuth' })
+  getGoogleAuthUrl() {
+    return { url: this.googleAuthService.generateAuthUrl() };
+  }
+
+  @IsPublic()
+  @Get('google/callback')
+  async googleCallback(
+    @Query('code') code: string,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    const profile = await this.googleAuthService.getProfile(code);
+    const result = await this.authService.googleLogin(
+      profile,
+      req.ip ?? '',
+      req.headers['user-agent'] ?? '',
+    );
+
+    const params = new URLSearchParams({
+      accessToken: result.accessToken,
+      refreshToken: result.refreshToken,
+      deviceToken: result.deviceToken ?? '',
+    });
+    return res.redirect(
+      `${this.configService.get('FRONTEND_URL')}/auth/callback?${params}`,
+    );
   }
 }
