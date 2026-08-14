@@ -112,6 +112,7 @@ model User {
   updatedOrders Order[] @relation("OrderUpdatedBy")
 
   refreshTokens    RefreshToken[]
+  devices          Device[]
   cartItems        CartItem[]
   orders           Order[]        @relation("UserOrders")
   reviews          Review[]
@@ -153,6 +154,18 @@ model RefreshToken {
   userId    Int
   expiresAt DateTime
   createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Device {
+  id           Int       @id @default(autoincrement())
+  token        String    @unique
+  userId       Int
+  ip           String
+  userAgent    String
+  lastActiveAt DateTime  @default(now())
+  createdAt    DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id])
 }
