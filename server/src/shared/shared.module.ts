@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { PrismaService } from './services/prisma.service.js';
 import { MailService } from './services/mail.service.js';
 import { DeviceRepository } from './repositories/device.repository.js';
+import { LanguageRepository } from './repositories/language.repository.js';
 import { RefreshTokenRepository } from './repositories/refresh-token.repository.js';
 import { RoleRepository } from './repositories/role.repository.js';
 import { UserRepository } from './repositories/user.repository.js';
@@ -16,6 +17,7 @@ const sharedServices = [
   RefreshTokenRepository,
   VerificationCodeRepository,
   DeviceRepository,
+  LanguageRepository,
   MailService,
   MessageService,
 ];

@@ -19,6 +19,9 @@ const vi = {
   totpActivated: 'Bật 2FA thành công',
   totpDisabled: 'Tắt 2FA thành công',
   totpNotEnabled: '2FA chưa được bật',
+  languageNotFound: 'Không tìm thấy ngôn ngữ',
+  languageCodeExists: 'Mã ngôn ngữ đã tồn tại',
+  deleteSuccess: 'Xóa thành công',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -40,6 +43,9 @@ const en: Record<keyof typeof vi, string> = {
   totpActivated: '2FA enabled successfully',
   totpDisabled: '2FA disabled successfully',
   totpNotEnabled: '2FA is not enabled',
+  languageNotFound: 'Language not found',
+  languageCodeExists: 'Language code already exists',
+  deleteSuccess: 'Deleted successfully',
 };
 
 export type MessageKey = keyof typeof vi;

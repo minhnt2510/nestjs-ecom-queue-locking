@@ -29,7 +29,7 @@ enum OrderStatus {
 model Language {
   id          Int       @id @default(autoincrement())
   name        String
-  code        String    @unique
+  code        String
   createdById Int?
   updatedById Int?
   deletedAt   DateTime?

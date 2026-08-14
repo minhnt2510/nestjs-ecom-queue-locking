@@ -5,9 +5,10 @@ import { AppService } from './app.service.js';
 import { SharedModule } from './shared/shared.module.js';
 import { AuthGuard } from './shared/guards/auth.guard.js';
 import { AuthModule } from './routes/auth/auth.module.js';
+import { LanguageModule } from './routes/language/language.module.js';
 
 @Module({
-  imports: [SharedModule, AuthModule],
+  imports: [SharedModule, AuthModule, LanguageModule],
   controllers: [AppController],
   providers: [
     AppService,
