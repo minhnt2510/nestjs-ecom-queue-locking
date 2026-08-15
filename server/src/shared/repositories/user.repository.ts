@@ -5,9 +5,17 @@ import { BaseRepository } from './base.repository.js';
 @Injectable()
 export class UserRepository extends BaseRepository {
   async findByEmail(email: string) {
-    return this.prisma.user.findUnique({
-      where: { email },
+    return this.prisma.user.findFirst({
+      where: { email, deletedAt: null },
       include: { role: true },
+    });
+  }
+
+  async findAll() {
+    return this.prisma.user.findMany({
+      where: { deletedAt: null },
+      orderBy: { id: 'desc' },
+      include: { role: { select: { id: true, name: true } } },
     });
   }
 
@@ -50,6 +58,17 @@ export class UserRepository extends BaseRepository {
     return this.prisma.user.update({
       where: { id: userId },
       data,
+    });
+  }
+
+  async update(id: number, data: Prisma.UserUpdateInput) {
+    return this.prisma.user.update({ where: { id }, data });
+  }
+
+  async softDelete(id: number) {
+    return this.prisma.user.update({
+      where: { id },
+      data: { deletedAt: new Date() },
     });
   }
 }

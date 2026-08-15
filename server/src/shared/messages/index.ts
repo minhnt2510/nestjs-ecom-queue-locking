@@ -26,6 +26,7 @@ const vi = {
   permissionNotFound: 'Không tìm thấy permission',
   assignSuccess: 'Gán permission thành công',
   permissionDenied: 'Bạn không có quyền thực hiện hành động này',
+  cannotDeleteSelf: 'Không thể xóa chính mình',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -54,6 +55,7 @@ const en: Record<keyof typeof vi, string> = {
   permissionNotFound: 'Permission not found',
   assignSuccess: 'Permissions assigned successfully',
   permissionDenied: 'You do not have permission to perform this action',
+  cannotDeleteSelf: 'You cannot delete yourself',
 };
 
 export type MessageKey = keyof typeof vi;

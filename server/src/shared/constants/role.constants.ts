@@ -25,4 +25,10 @@ export const PERMISSIONS = {
     update: 'language:update',
     delete: 'language:delete',
   },
+  user: {
+    read: 'user:read',
+    create: 'user:create',
+    update: 'user:update',
+    delete: 'user:delete',
+  },
 } as const;

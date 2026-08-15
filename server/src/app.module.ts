@@ -10,6 +10,7 @@ import { LanguageModule } from './routes/language/language.module.js';
 import { PermissionModule } from './routes/permission/permission.module.js';
 import { ProfileModule } from './routes/profile/profile.module.js';
 import { RoleModule } from './routes/role/role.module.js';
+import { UserModule } from './routes/user/user.module.js';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { RoleModule } from './routes/role/role.module.js';
     RoleModule,
     PermissionModule,
     ProfileModule,
+    UserModule,
   ],
   controllers: [AppController],
   providers: [

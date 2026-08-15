@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import bcrypt from 'bcrypt';
 import { PrismaService } from '../src/shared/services/prisma.service.js';
 
 const prisma = new PrismaService();
@@ -16,6 +17,10 @@ const defaultPermissions = [
   { name: 'language:create', description: 'Tạo ngôn ngữ', path: '/languages', method: 'POST' },
   { name: 'language:update', description: 'Cập nhật ngôn ngữ', path: '/languages/:id', method: 'PATCH' },
   { name: 'language:delete', description: 'Xóa ngôn ngữ', path: '/languages/:id', method: 'DELETE' },
+  { name: 'user:read', description: 'Xem danh sách user', path: '/users', method: 'GET' },
+  { name: 'user:create', description: 'Tạo user', path: '/users', method: 'POST' },
+  { name: 'user:update', description: 'Cập nhật user', path: '/users/:id', method: 'PATCH' },
+  { name: 'user:delete', description: 'Xóa user', path: '/users/:id', method: 'DELETE' },
 ];
 
 async function main() {
@@ -49,6 +54,32 @@ async function main() {
       skipDuplicates: true,
     });
     console.log('All permissions assigned to ADMIN role');
+  }
+
+  const userCount = await prisma.user.count();
+  if (userCount === 0 && adminRole) {
+    const userRole = await prisma.role.findFirst({ where: { name: 'USER' } });
+    const hash = await bcrypt.hash('123456', 10);
+    await prisma.user.createMany({
+      data: [
+        {
+          email: 'admin@test.com',
+          password: hash,
+          name: 'Admin',
+          phoneNumber: '0900000001',
+          roleId: adminRole.id,
+        },
+        {
+          email: 'minh@test.com',
+          password: hash,
+          name: 'Minh',
+          phoneNumber: '0900000002',
+          roleId: userRole?.id ?? adminRole.id,
+        },
+      ],
+      skipDuplicates: true,
+    });
+    console.log('Default users created (admin@test.com / minh@test.com — 123456)');
   }
 }
 
