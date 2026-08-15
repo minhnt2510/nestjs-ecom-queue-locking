@@ -5,6 +5,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { User } from '../../../generated/prisma/client.js';
+import {
+  ROLES,
+  SELLER_PERMISSIONS,
+} from '../../shared/constants/role.constants.js';
 
 type UserWithRole = User & { role?: { id: number; name: string } | null };
 import { MessageService } from '../../shared/messages/index.js';
@@ -58,6 +62,13 @@ export class UserService {
       createdBy: { connect: { id: userId } },
     });
 
+    if (role.name === ROLES.SELLER) {
+      await this.roleRepository.assignPermissionsByName(
+        user.roleId,
+        [...SELLER_PERMISSIONS],
+      );
+    }
+
     return this.toResponse(user);
   }
 
@@ -78,6 +89,13 @@ export class UserService {
       const role = await this.roleRepository.findById(dto.roleId);
       if (!role) {
         throw new NotFoundException(this.messageService.t('roleNotFound'));
+      }
+
+      if (role.name === ROLES.SELLER) {
+        await this.roleRepository.assignPermissionsByName(
+          dto.roleId,
+          [...SELLER_PERMISSIONS],
+        );
       }
     }
 

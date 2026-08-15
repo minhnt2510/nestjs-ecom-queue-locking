@@ -41,6 +41,19 @@ export class RoleRepository extends BaseRepository {
     });
   }
 
+  async assignPermissionsByName(roleId: number, names: string[]) {
+    const permissions = await this.prisma.permission.findMany({
+      where: { name: { in: names }, deletedAt: null },
+    });
+    await this.prisma.permissionsRole.createMany({
+      data: permissions.map((permission) => ({
+        roleId,
+        permissionId: permission.id,
+      })),
+      skipDuplicates: true,
+    });
+  }
+
   async assignPermissions(roleId: number, permissionIds: number[]) {
     await this.prisma.permissionsRole.createMany({
       data: permissionIds.map((permissionId) => ({ roleId, permissionId })),
