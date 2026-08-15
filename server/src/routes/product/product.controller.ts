@@ -1,8 +1,9 @@
-import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ZodSerializerDto } from 'nestjs-zod';
 import { IsPublic } from '../../shared/decorators/is-public.decorator.js';
 import { ApiZodOkResponse } from '../../shared/swagger/api-zod.decorators.js';
+import { ProductListQueryDto } from './dto/product-query.dto.js';
 import { ProductResponseDto } from './dto/product.dto.js';
 import { ProductService } from './product.service.js';
 
@@ -14,8 +15,8 @@ export class ProductController {
   @IsPublic()
   @Get()
   @ApiZodOkResponse(ProductResponseDto)
-  findAll() {
-    return this.productService.findAllPublic();
+  findAll(@Query() query: ProductListQueryDto) {
+    return this.productService.findAllPublic(query);
   }
 
   @IsPublic()

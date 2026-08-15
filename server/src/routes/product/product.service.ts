@@ -10,6 +10,7 @@ import {
   UpdateProductDto,
   UpsertProductTranslationDto,
 } from './dto/product.dto.js';
+import { ProductListQueryDto } from './dto/product-query.dto.js';
 
 @Injectable()
 export class ProductService {
@@ -21,8 +22,16 @@ export class ProductService {
     private readonly messageService: MessageService,
   ) {}
 
-  async findAllPublic() {
-    return this.productRepository.findAllPublic({});
+  async findAllPublic(query: ProductListQueryDto) {
+    return this.productRepository.findAllPublic({
+      brandId: query.brandId,
+      categoryId: query.categoryId,
+      minPrice: query.minPrice,
+      maxPrice: query.maxPrice,
+      keyword: query.keyword,
+      sortBy: query.sortBy,
+      order: query.order,
+    });
   }
 
   async findPublicById(id: number) {
