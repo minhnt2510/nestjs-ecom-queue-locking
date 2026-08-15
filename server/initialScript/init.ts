@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import bcrypt from 'bcrypt';
+import { SELLER_PERMISSIONS } from '../src/shared/constants/role.constants.js';
 import { PrismaService } from '../src/shared/services/prisma.service.js';
 
 const prisma = new PrismaService();
@@ -21,6 +22,18 @@ const defaultPermissions = [
   { name: 'user:create', description: 'Tạo user', path: '/users', method: 'POST' },
   { name: 'user:update', description: 'Cập nhật user', path: '/users/:id', method: 'PATCH' },
   { name: 'user:delete', description: 'Xóa user', path: '/users/:id', method: 'DELETE' },
+  { name: 'brand:read', description: 'Xem danh sách thương hiệu', path: '/brands', method: 'GET' },
+  { name: 'brand:create', description: 'Tạo thương hiệu', path: '/brands', method: 'POST' },
+  { name: 'brand:update', description: 'Cập nhật thương hiệu', path: '/brands/:id', method: 'PATCH' },
+  { name: 'brand:delete', description: 'Xóa thương hiệu', path: '/brands/:id', method: 'DELETE' },
+  { name: 'category:read', description: 'Xem danh sách danh mục', path: '/categories', method: 'GET' },
+  { name: 'category:create', description: 'Tạo danh mục', path: '/categories', method: 'POST' },
+  { name: 'category:update', description: 'Cập nhật danh mục', path: '/categories/:id', method: 'PATCH' },
+  { name: 'category:delete', description: 'Xóa danh mục', path: '/categories/:id', method: 'DELETE' },
+  { name: 'product:read', description: 'Xem sản phẩm', path: '/manage/products', method: 'GET' },
+  { name: 'product:create', description: 'Tạo sản phẩm', path: '/manage/products', method: 'POST' },
+  { name: 'product:update', description: 'Cập nhật sản phẩm', path: '/manage/products/:id', method: 'PATCH' },
+  { name: 'product:delete', description: 'Xóa sản phẩm', path: '/manage/products/:id', method: 'DELETE' },
 ];
 
 async function main() {
@@ -54,6 +67,18 @@ async function main() {
       skipDuplicates: true,
     });
     console.log('All permissions assigned to ADMIN role');
+  }
+
+  const sellerRole = await prisma.role.findFirst({ where: { name: 'SELLER' } });
+  if (sellerRole) {
+    const sellerPermissions = await prisma.permission.findMany({
+      where: { name: { in: [...SELLER_PERMISSIONS] }, deletedAt: null },
+    });
+    await prisma.permissionsRole.createMany({
+      data: sellerPermissions.map((p) => ({ roleId: sellerRole.id, permissionId: p.id })),
+      skipDuplicates: true,
+    });
+    console.log('Seller permissions assigned to SELLER role');
   }
 
   const userCount = await prisma.user.count();

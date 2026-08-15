@@ -31,6 +31,10 @@ const vi = {
     'S3 chưa được cấu hình (AWS_REGION/AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY/AWS_BUCKET)',
   invalidFileType: 'Loại file không hợp lệ',
   fileRequired: 'File không được tải lên',
+  brandNotFound: 'Không tìm thấy thương hiệu',
+  categoryNotFound: 'Không tìm thấy danh mục',
+  categoryParentNotFound: 'Danh mục cha không tồn tại',
+  productNotFound: 'Không tìm thấy sản phẩm',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -64,6 +68,10 @@ const en: Record<keyof typeof vi, string> = {
     'S3 is not configured (AWS_REGION/AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY/AWS_BUCKET)',
   invalidFileType: 'Invalid file type',
   fileRequired: 'No file was uploaded',
+  brandNotFound: 'Brand not found',
+  categoryNotFound: 'Category not found',
+  categoryParentNotFound: 'Parent category not found',
+  productNotFound: 'Product not found',
 };
 
 export type MessageKey = keyof typeof vi;

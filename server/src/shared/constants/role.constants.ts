@@ -31,4 +31,29 @@ export const PERMISSIONS = {
     update: 'user:update',
     delete: 'user:delete',
   },
+  brand: {
+    read: 'brand:read',
+    create: 'brand:create',
+    update: 'brand:update',
+    delete: 'brand:delete',
+  },
+  category: {
+    read: 'category:read',
+    create: 'category:create',
+    update: 'category:update',
+    delete: 'category:delete',
+  },
+  product: {
+    read: 'product:read',
+    create: 'product:create',
+    update: 'product:update',
+    delete: 'product:delete',
+  },
 } as const;
+
+export const SELLER_PERMISSIONS = [
+  'product:read',
+  'product:create',
+  'product:update',
+  'product:delete',
+] as const;
