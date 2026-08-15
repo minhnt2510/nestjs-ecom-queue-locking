@@ -34,7 +34,7 @@ export class RoleController {
 
   @Get()
   @RequirePermissions(PERMISSIONS.role.read)
-  @ApiZodOkResponse(RoleResponseDto)
+  @ApiZodOkResponse(RoleResponseDto.schema.array())
   findAll() {
     return this.roleService.findAll();
   }

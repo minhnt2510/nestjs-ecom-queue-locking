@@ -28,7 +28,7 @@ export class UserController {
 
   @Get()
   @RequirePermissions(PERMISSIONS.user.read)
-  @ApiZodOkResponse(UserResponseDto)
+  @ApiZodOkResponse(UserResponseDto.schema.array())
   findAll() {
     return this.userService.findAll();
   }
