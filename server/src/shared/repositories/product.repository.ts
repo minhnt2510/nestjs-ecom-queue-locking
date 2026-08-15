@@ -120,6 +120,14 @@ export class ProductRepository extends BaseRepository {
     });
   }
 
+  async findAll() {
+    return this.prisma.product.findMany({
+      where: { deletedAt: null },
+      include: productIncludes,
+      orderBy: { id: 'desc' },
+    });
+  }
+
   async findAllByOwner(ownerId: number) {
     return this.prisma.product.findMany({
       where: { createdById: ownerId, deletedAt: null },
@@ -284,6 +292,13 @@ export class ProductRepository extends BaseRepository {
         deletedAt: new Date(),
         updatedBy: { connect: { id: updatedById } },
       },
+    });
+  }
+
+  async findTranslations(productId: number) {
+    return this.prisma.productTranslation.findMany({
+      where: { productId },
+      include: { language: true },
     });
   }
 

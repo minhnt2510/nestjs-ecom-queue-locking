@@ -1,0 +1,178 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { ROLES } from '../../shared/constants/role.constants.js';
+import { MessageService } from '../../shared/messages/index.js';
+import { BrandRepository } from '../../shared/repositories/brand.repository.js';
+import { CategoryRepository } from '../../shared/repositories/category.repository.js';
+import { LanguageRepository } from '../../shared/repositories/language.repository.js';
+import { ProductRepository } from '../../shared/repositories/product.repository.js';
+import {
+  CreateProductDto,
+  UpdateProductDto,
+  UpsertProductTranslationDto,
+} from './dto/product.dto.js';
+
+@Injectable()
+export class ProductService {
+  constructor(
+    private readonly productRepository: ProductRepository,
+    private readonly brandRepository: BrandRepository,
+    private readonly categoryRepository: CategoryRepository,
+    private readonly languageRepository: LanguageRepository,
+    private readonly messageService: MessageService,
+  ) {}
+
+  async findAllPublic() {
+    return this.productRepository.findAllPublic({});
+  }
+
+  async findPublicById(id: number) {
+    const product = await this.productRepository.findById(id);
+    if (!product || !product.isPublic) {
+      throw new NotFoundException(this.messageService.t('productNotFound'));
+    }
+    return product;
+  }
+
+  async findAllManage(userId: number, roleName: string) {
+    if (roleName === ROLES.ADMIN) {
+      return this.productRepository.findAll();
+    }
+    return this.productRepository.findAllByOwner(userId);
+  }
+
+  async findOneManage(id: number, userId: number, roleName: string) {
+    const product =
+      roleName === ROLES.ADMIN
+        ? await this.productRepository.findById(id)
+        : await this.productRepository.findOneByOwner(id, userId);
+    if (!product) {
+      throw new NotFoundException(this.messageService.t('productNotFound'));
+    }
+    return product;
+  }
+
+  async create(dto: CreateProductDto, userId: number) {
+    const brand = await this.brandRepository.findById(dto.brandId);
+    if (!brand) {
+      throw new NotFoundException(this.messageService.t('brandNotFound'));
+    }
+
+    for (const categoryId of dto.categoryIds) {
+      const category = await this.categoryRepository.findById(categoryId);
+      if (!category) {
+        throw new NotFoundException(this.messageService.t('categoryNotFound'));
+      }
+    }
+
+    for (const translation of dto.translations) {
+      const language = await this.languageRepository.findById(
+        translation.languageId,
+      );
+      if (!language) {
+        throw new NotFoundException(this.messageService.t('languageNotFound'));
+      }
+    }
+
+    return this.productRepository.create({
+      basePrice: dto.basePrice,
+      virtualPrice: dto.virtualPrice,
+      brandId: dto.brandId,
+      isPublic: dto.isPublic,
+      ownerId: userId,
+      brandName: brand.translations[0]?.name ?? '',
+      categoryName: dto.categoryIds[0]
+        ? ((await this.categoryRepository.findById(dto.categoryIds[0]))
+            ?.translations[0]?.name ?? '')
+        : '',
+      translations: dto.translations,
+      categoryIds: dto.categoryIds,
+      variants: dto.variants,
+      skus: dto.skus,
+    });
+  }
+
+  async update(id: number, dto: UpdateProductDto, userId: number, roleName: string) {
+    await this.findOneManage(id, userId, roleName);
+
+    if (dto.brandId !== undefined) {
+      const brand = await this.brandRepository.findById(dto.brandId);
+      if (!brand) {
+        throw new NotFoundException(this.messageService.t('brandNotFound'));
+      }
+    }
+
+    if (dto.categoryIds !== undefined) {
+      for (const categoryId of dto.categoryIds) {
+        const category = await this.categoryRepository.findById(categoryId);
+        if (!category) {
+          throw new NotFoundException(this.messageService.t('categoryNotFound'));
+        }
+      }
+    }
+
+    if (dto.translations !== undefined) {
+      for (const translation of dto.translations) {
+        const language = await this.languageRepository.findById(
+          translation.languageId,
+        );
+        if (!language) {
+          throw new NotFoundException(this.messageService.t('languageNotFound'));
+        }
+      }
+    }
+
+    return this.productRepository.update(id, {
+      basePrice: dto.basePrice,
+      virtualPrice: dto.virtualPrice,
+      brandId: dto.brandId,
+      isPublic: dto.isPublic,
+      updatedById: userId,
+      brandName: dto.brandId
+        ? ((await this.brandRepository.findById(dto.brandId))
+            ?.translations[0]?.name ?? '')
+        : undefined,
+      categoryName:
+        dto.categoryIds && dto.categoryIds.length > 0
+          ? ((await this.categoryRepository.findById(dto.categoryIds[0]))
+              ?.translations[0]?.name ?? '')
+          : undefined,
+      translations: dto.translations,
+      categoryIds: dto.categoryIds,
+      variants: dto.variants,
+      skus: dto.skus,
+    });
+  }
+
+  async remove(id: number, userId: number, roleName: string) {
+    await this.findOneManage(id, userId, roleName);
+    await this.productRepository.softDelete(id, userId);
+    return { message: this.messageService.t('deleteSuccess') };
+  }
+
+  async getTranslations(id: number, userId: number, roleName: string) {
+    await this.findOneManage(id, userId, roleName);
+    return this.productRepository.findTranslations(id);
+  }
+
+  async upsertTranslation(
+    id: number,
+    languageId: number,
+    dto: UpsertProductTranslationDto,
+    userId: number,
+    roleName: string,
+  ) {
+    await this.findOneManage(id, userId, roleName);
+
+    const language = await this.languageRepository.findById(languageId);
+    if (!language) {
+      throw new NotFoundException(this.messageService.t('languageNotFound'));
+    }
+
+    return this.productRepository.upsertTranslation(
+      id,
+      languageId,
+      { name: dto.name, description: dto.description },
+      userId,
+    );
+  }
+}

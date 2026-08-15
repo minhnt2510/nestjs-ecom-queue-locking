@@ -14,6 +14,7 @@ import { UserModule } from './routes/user/user.module.js';
 import { MediaModule } from './routes/media/media.module.js';
 import { BrandModule } from './routes/brand/brand.module.js';
 import { CategoryModule } from './routes/category/category.module.js';
+import { ProductModule } from './routes/product/product.module.js';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { CategoryModule } from './routes/category/category.module.js';
     MediaModule,
     BrandModule,
     CategoryModule,
+    ProductModule,
   ],
   controllers: [AppController],
   providers: [
