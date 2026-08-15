@@ -24,11 +24,18 @@ export class CategoryRepository extends BaseRepository {
   }
 
   async create(data: Prisma.CategoryCreateInput) {
-    return this.prisma.category.create({ data });
+    return this.prisma.category.create({
+      data,
+      include: { translations: { where: { deletedAt: null } } },
+    });
   }
 
   async update(id: number, data: Prisma.CategoryUpdateInput) {
-    return this.prisma.category.update({ where: { id }, data });
+    return this.prisma.category.update({
+      where: { id },
+      data,
+      include: { translations: { where: { deletedAt: null } } },
+    });
   }
 
   async softDelete(id: number, updatedById: number) {

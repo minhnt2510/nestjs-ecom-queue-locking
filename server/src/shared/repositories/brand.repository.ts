@@ -24,11 +24,18 @@ export class BrandRepository extends BaseRepository {
   }
 
   async create(data: Prisma.BrandCreateInput) {
-    return this.prisma.brand.create({ data });
+    return this.prisma.brand.create({
+      data,
+      include: { translations: { where: { deletedAt: null } } },
+    });
   }
 
   async update(id: number, data: Prisma.BrandUpdateInput) {
-    return this.prisma.brand.update({ where: { id }, data });
+    return this.prisma.brand.update({
+      where: { id },
+      data,
+      include: { translations: { where: { deletedAt: null } } },
+    });
   }
 
   async softDelete(id: number, updatedById: number) {
