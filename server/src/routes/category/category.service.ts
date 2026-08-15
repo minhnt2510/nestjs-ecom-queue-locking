@@ -24,7 +24,9 @@ export class CategoryService {
     }
 
     return this.categoryRepository.create({
-      parentCategoryId: dto.parentCategoryId,
+      parentCategory: dto.parentCategoryId
+        ? { connect: { id: dto.parentCategoryId } }
+        : undefined,
       createdBy: { connect: { id: userId } },
     });
   }
@@ -56,7 +58,12 @@ export class CategoryService {
     }
 
     return this.categoryRepository.update(id, {
-      parentCategoryId: dto.parentCategoryId,
+      parentCategory:
+        dto.parentCategoryId === null
+          ? { disconnect: true }
+          : dto.parentCategoryId !== undefined
+            ? { connect: { id: dto.parentCategoryId } }
+            : undefined,
       updatedBy: { connect: { id: userId } },
     });
   }
