@@ -209,12 +209,16 @@ model Product {
   id           Int       @id @default(autoincrement())
   basePrice    Float     @map("base_price")
   virtualPrice Float     @map("virtual_price")
+  sku          String    @unique
+  isPublic     Boolean   @default(true)
   brandId      Int
   createdById  Int?
   updatedById  Int?
   deletedAt    DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+
+  @@index([isPublic, deletedAt])
 
   brand     Brand  @relation(fields: [brandId], references: [id])
   createdBy User?  @relation("ProductCreatedBy", fields: [createdById], references: [id])
