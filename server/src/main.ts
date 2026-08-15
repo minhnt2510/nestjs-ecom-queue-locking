@@ -1,10 +1,11 @@
 import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { SwaggerModule } from '@nestjs/swagger';
 import { join } from 'path';
 import { AppModule } from './app.module.js';
 import { ConfigService } from './shared/config/config.service.js';
+import { buildSwaggerConfig } from './shared/swagger/swagger-config.js';
 import { CatchEverythingFilter } from './shared/filters/catch-everything.filter.js';
 
 async function bootstrap() {
@@ -18,13 +19,7 @@ async function bootstrap() {
   });
   app.useGlobalFilters(new CatchEverythingFilter());
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('Khoa Luan Tot Nghiep API')
-    .setDescription('API docs - NestJS + Prisma')
-    .setVersion('1.0')
-    .addBearerAuth()
-    .build();
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  const document = SwaggerModule.createDocument(app, buildSwaggerConfig());
   SwaggerModule.setup('swagger', app, document);
 
   await app.listen(configService.get('PORT'));
