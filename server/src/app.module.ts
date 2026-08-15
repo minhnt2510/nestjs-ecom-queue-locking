@@ -12,6 +12,7 @@ import { ProfileModule } from './routes/profile/profile.module.js';
 import { RoleModule } from './routes/role/role.module.js';
 import { UserModule } from './routes/user/user.module.js';
 import { MediaModule } from './routes/media/media.module.js';
+import { BrandModule } from './routes/brand/brand.module.js';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { MediaModule } from './routes/media/media.module.js';
     ProfileModule,
     UserModule,
     MediaModule,
+    BrandModule,
   ],
   controllers: [AppController],
   providers: [

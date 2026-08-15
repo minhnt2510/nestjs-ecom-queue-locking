@@ -9,6 +9,8 @@ import { UserTranslationRepository } from './repositories/user-translation.repos
 import { RoleRepository } from './repositories/role.repository.js';
 import { UserRepository } from './repositories/user.repository.js';
 import { VerificationCodeRepository } from './repositories/verification-code.repository.js';
+import { BrandRepository } from './repositories/brand.repository.js';
+import { BrandTranslationRepository } from './repositories/brand-translation.repository.js';
 import { ConfigModule } from './config/config.module.js';
 import { MessageService } from './messages/index.js';
 import { PermissionCacheService } from './services/permission-cache.service.js';
@@ -23,6 +25,8 @@ const sharedServices = [
   LanguageRepository,
   PermissionRepository,
   UserTranslationRepository,
+  BrandRepository,
+  BrandTranslationRepository,
   MailService,
   MessageService,
   PermissionCacheService,
