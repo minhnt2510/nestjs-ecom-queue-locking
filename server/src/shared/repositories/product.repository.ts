@@ -147,26 +147,20 @@ export class ProductRepository extends BaseRepository {
               category: { connect: { id: categoryId } },
             })),
           },
-          variants: {
-            create: data.variants.map((v) => ({
-              name: v.name,
-              createdBy: { connect: { id: data.ownerId } },
-              options: {
-                create: v.options.map((o) => ({
-                  value: o.value,
-                  createdBy: { connect: { id: data.ownerId } },
-                })),
-              },
-            })),
-          },
         },
-        include: { variants: { include: { options: true } } },
       });
+
+      const optionIdsByVariant = await this.createVariants(
+        tx,
+        product.id,
+        data.variants,
+        data.ownerId,
+      );
 
       await this.createSkus(
         tx,
         product.id,
-        product.variants.map((variant) => variant.options.map((o) => o.id)),
+        optionIdsByVariant,
         data.skus,
         data.ownerId,
       );
@@ -224,37 +218,26 @@ export class ProductRepository extends BaseRepository {
                   })),
                 }
               : undefined,
-          variants:
-            data.variants !== undefined
-              ? {
-                  create: data.variants.map((v) => ({
-                    name: v.name,
-                    createdBy: { connect: { id: data.updatedById } },
-                    options: {
-                      create: v.options.map((o) => ({
-                        value: o.value,
-                        createdBy: { connect: { id: data.updatedById } },
-                      })),
-                    },
-                  })),
-                }
-              : undefined,
         },
       });
 
-      if (data.skus !== undefined && data.variants !== undefined) {
-        const createdVariants = await tx.variant.findMany({
-          where: { productId: id },
-          include: { options: true },
-          orderBy: { id: 'asc' },
-        });
-        await this.createSkus(
+      if (data.variants !== undefined) {
+        const optionIdsByVariant = await this.createVariants(
           tx,
           id,
-          createdVariants.map((variant) => variant.options.map((o) => o.id)),
-          data.skus,
+          data.variants,
           data.updatedById,
         );
+
+        if (data.skus !== undefined) {
+          await this.createSkus(
+            tx,
+            id,
+            optionIdsByVariant,
+            data.skus,
+            data.updatedById,
+          );
+        }
       }
 
       if (data.brandName && data.categoryName) {
@@ -308,6 +291,41 @@ export class ProductRepository extends BaseRepository {
         createdById: updatedById,
       },
     });
+  }
+
+  private async createVariants(
+    tx: Prisma.TransactionClient,
+    productId: number,
+    variants: ProductVariantInput[],
+    ownerId: number,
+  ): Promise<number[][]> {
+    const optionIdsByVariant: number[][] = [];
+
+    for (const variant of variants) {
+      const created = await tx.variant.create({
+        data: {
+          name: variant.name,
+          product: { connect: { id: productId } },
+          createdBy: { connect: { id: ownerId } },
+        },
+      });
+
+      const optionIds: number[] = [];
+      for (const option of variant.options) {
+        const createdOption = await tx.variantOption.create({
+          data: {
+            value: option.value,
+            variant: { connect: { id: created.id } },
+            createdBy: { connect: { id: ownerId } },
+          },
+        });
+        optionIds.push(createdOption.id);
+      }
+
+      optionIdsByVariant.push(optionIds);
+    }
+
+    return optionIdsByVariant;
   }
 
   private async createSkus(
