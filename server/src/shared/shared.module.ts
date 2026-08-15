@@ -11,6 +11,8 @@ import { UserRepository } from './repositories/user.repository.js';
 import { VerificationCodeRepository } from './repositories/verification-code.repository.js';
 import { BrandRepository } from './repositories/brand.repository.js';
 import { BrandTranslationRepository } from './repositories/brand-translation.repository.js';
+import { CategoryRepository } from './repositories/category.repository.js';
+import { CategoryTranslationRepository } from './repositories/category-translation.repository.js';
 import { ConfigModule } from './config/config.module.js';
 import { MessageService } from './messages/index.js';
 import { PermissionCacheService } from './services/permission-cache.service.js';
@@ -27,6 +29,8 @@ const sharedServices = [
   UserTranslationRepository,
   BrandRepository,
   BrandTranslationRepository,
+  CategoryRepository,
+  CategoryTranslationRepository,
   MailService,
   MessageService,
   PermissionCacheService,
