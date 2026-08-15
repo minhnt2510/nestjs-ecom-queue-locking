@@ -27,6 +27,10 @@ const vi = {
   assignSuccess: 'Gán permission thành công',
   permissionDenied: 'Bạn không có quyền thực hiện hành động này',
   cannotDeleteSelf: 'Không thể xóa chính mình',
+  s3NotConfigured:
+    'S3 chưa được cấu hình (AWS_REGION/AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY/AWS_BUCKET)',
+  invalidFileType: 'Loại file không hợp lệ',
+  fileRequired: 'File không được tải lên',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -56,6 +60,10 @@ const en: Record<keyof typeof vi, string> = {
   assignSuccess: 'Permissions assigned successfully',
   permissionDenied: 'You do not have permission to perform this action',
   cannotDeleteSelf: 'You cannot delete yourself',
+  s3NotConfigured:
+    'S3 is not configured (AWS_REGION/AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY/AWS_BUCKET)',
+  invalidFileType: 'Invalid file type',
+  fileRequired: 'No file was uploaded',
 };
 
 export type MessageKey = keyof typeof vi;

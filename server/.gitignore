@@ -26,6 +26,13 @@ Thumbs.db
 .agents
 .windsurf
 
+# Docs nội bộ — không push lên GitHub
+/docs/ROADMAP.md
+/docs/ARCHITECTURE.md
+
+# Uploaded files
+/uploads
+
 # IDEs and editors
 .idea
 .vscode/*

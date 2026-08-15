@@ -11,6 +11,7 @@ import { PermissionModule } from './routes/permission/permission.module.js';
 import { ProfileModule } from './routes/profile/profile.module.js';
 import { RoleModule } from './routes/role/role.module.js';
 import { UserModule } from './routes/user/user.module.js';
+import { MediaModule } from './routes/media/media.module.js';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { UserModule } from './routes/user/user.module.js';
     PermissionModule,
     ProfileModule,
     UserModule,
+    MediaModule,
   ],
   controllers: [AppController],
   providers: [

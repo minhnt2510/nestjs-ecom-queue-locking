@@ -24,6 +24,10 @@ export const envSchema = z.object({
     .string()
     .default('http://localhost:3000/auth/google/callback'),
   FRONTEND_URL: z.string().default('http://localhost:5173'),
+  AWS_REGION: z.string().optional(),
+  AWS_ACCESS_KEY_ID: z.string().optional(),
+  AWS_SECRET_ACCESS_KEY: z.string().optional(),
+  AWS_BUCKET: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
