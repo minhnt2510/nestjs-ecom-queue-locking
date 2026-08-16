@@ -31,7 +31,7 @@ export class CartController {
 
   @Get()
   @RequirePermissions(PERMISSIONS.cart.read)
-  @ApiZodOkResponse(CartGroupResponseDto)
+  @ApiZodOkResponse(CartGroupResponseDto.schema.array())
   getCart(@CurrentUser() user: AuthUser) {
     return this.cartService.getCart(user.sub);
   }

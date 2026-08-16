@@ -36,7 +36,7 @@ export class CategoryController {
 
   @IsPublic()
   @Get()
-  @ApiZodOkResponse(CategoryResponseDto)
+  @ApiZodOkResponse(CategoryResponseDto.schema.array())
   findAll() {
     return this.categoryService.findAll();
   }

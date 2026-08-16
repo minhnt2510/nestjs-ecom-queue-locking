@@ -25,7 +25,7 @@ export class OrderController {
 
   @Get()
   @RequirePermissions(PERMISSIONS.order.read)
-  @ApiZodOkResponse(OrderResponseDto)
+  @ApiZodOkResponse(OrderResponseDto.schema.array())
   findAll(@CurrentUser() user: AuthUser) {
     return this.orderService.findAll(user.sub);
   }

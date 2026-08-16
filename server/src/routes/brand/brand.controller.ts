@@ -36,7 +36,7 @@ export class BrandController {
 
   @IsPublic()
   @Get()
-  @ApiZodOkResponse(BrandResponseDto)
+  @ApiZodOkResponse(BrandResponseDto.schema.array())
   findAll() {
     return this.brandService.findAll();
   }
