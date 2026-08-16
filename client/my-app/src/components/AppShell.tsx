@@ -1,8 +1,15 @@
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import clsx from 'clsx';
+import { LogOut } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { Button } from './ui/Button';
+
+const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+  clsx(
+    'eyebrow transition-colors hover:text-accent',
+    isActive && 'text-accent',
+  );
 
 export function AppShell() {
   const { user, logout } = useAuth();
@@ -24,27 +31,33 @@ export function AppShell() {
           <a href="/" className="wordmark">
             atelier
           </a>
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-3 sm:gap-6">
             {user?.roleId === 1 && (
-              <NavLink
-                to="/users"
-                className={({ isActive }) =>
-                  clsx(
-                    'eyebrow transition-colors hover:text-accent',
-                    isActive && 'text-accent',
-                  )
-                }
-              >
+              <NavLink to="/users" className={navLinkClass}>
                 người dùng
               </NavLink>
             )}
-            <span className="eyebrow hidden sm:block">{user?.email}</span>
+            <NavLink to="/" end className={navLinkClass}>
+              trang chủ
+            </NavLink>
+            <NavLink to="/products" className={navLinkClass}>
+              sản phẩm
+            </NavLink>
+            <NavLink to="/cart" className={navLinkClass}>
+              giỏ hàng
+            </NavLink>
+            <NavLink to="/orders" className={navLinkClass}>
+              đơn hàng
+            </NavLink>
+            <span className="eyebrow hidden md:block">{user?.email}</span>
             <Button
               variant="ghost"
+              className="px-3 sm:px-6"
               loading={loggingOut}
               onClick={handleLogout}
             >
-              đăng xuất
+              <LogOut size={16} className="sm:hidden" aria-hidden />
+              <span className="hidden sm:inline">đăng xuất</span>
             </Button>
           </div>
         </div>
