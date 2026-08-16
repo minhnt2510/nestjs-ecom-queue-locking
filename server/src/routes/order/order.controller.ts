@@ -1,0 +1,54 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+} from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { PERMISSIONS } from '../../shared/constants/role.constants.js';
+import { CurrentUser } from '../../shared/decorators/current-user.decorator.js';
+import { RequirePermissions } from '../../shared/decorators/require-permissions.decorator.js';
+import type { AuthUser } from '../../shared/guards/auth.guard.js';
+import {
+  ApiZodBody,
+  ApiZodOkResponse,
+} from '../../shared/swagger/api-zod.decorators.js';
+import { CreateOrderDto, OrderResponseDto } from './dto/order.dto.js';
+import { OrderService } from './order.service.js';
+
+@ApiTags('orders')
+@Controller('orders')
+export class OrderController {
+  constructor(private readonly orderService: OrderService) {}
+
+  @Get()
+  @RequirePermissions(PERMISSIONS.order.read)
+  @ApiZodOkResponse(OrderResponseDto)
+  findAll(@CurrentUser() user: AuthUser) {
+    return this.orderService.findAll(user.sub);
+  }
+
+  @Get(':id')
+  @RequirePermissions(PERMISSIONS.order.read)
+  @ApiZodOkResponse(OrderResponseDto)
+  findOne(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
+    return this.orderService.findOne(id, user.sub);
+  }
+
+  @Post()
+  @RequirePermissions(PERMISSIONS.order.create)
+  @ApiZodBody(CreateOrderDto)
+  @ApiZodOkResponse(OrderResponseDto)
+  create(@Body() dto: CreateOrderDto, @CurrentUser() user: AuthUser) {
+    return this.orderService.create(dto, user.sub);
+  }
+
+  @Post(':id/cancel')
+  @RequirePermissions(PERMISSIONS.order.cancel)
+  @ApiZodOkResponse(OrderResponseDto)
+  cancel(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
+    return this.orderService.cancel(id, user.sub);
+  }
+}
