@@ -5,8 +5,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { useAuth, errorMessage } from '../auth/AuthContext';
-import { profileControllerUpdateProfile } from '../api/profile/profile';
-import type { ProfileControllerUpdateProfileBody } from '../api/schemas';
+import { profileControllerUpdateProfile } from '../api/hooks';
+import type { ProfileControllerUpdateProfileBody } from '../api/hooks';
 import { Button } from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
 

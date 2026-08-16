@@ -5,10 +5,9 @@ export default defineConfig({
     input: '../../server/openapi.json',
     output: {
       target: './src/api/hooks.ts',
-      schemas: './src/api/schemas',
       client: 'react-query',
       httpClient: 'axios',
-      mode: 'tags-split',
+      mode: 'single',
       override: {
         query: {
           useQuery: true,

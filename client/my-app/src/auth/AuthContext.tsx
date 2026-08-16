@@ -9,12 +9,12 @@ import {
   authControllerLogin,
   authControllerRegister,
   authControllerLogout,
-} from '../api/auth/auth';
-import { profileControllerGetProfile } from '../api/profile/profile';
+} from '../api/hooks';
+import { profileControllerGetProfile } from '../api/hooks';
 import { tokenStore } from '../api/token';
-import type { AuthControllerLoginBody } from '../api/schemas';
-import type { AuthControllerRegisterBody } from '../api/schemas';
-import type { ProfileControllerGetProfile200 } from '../api/schemas';
+import type { AuthControllerLoginBody } from '../api/hooks';
+import type { AuthControllerRegisterBody } from '../api/hooks';
+import type { ProfileControllerGetProfile200 } from '../api/hooks';
 import { Outlet } from 'react-router-dom';
 
 type AuthStatus = 'loading' | 'authenticated' | 'guest';

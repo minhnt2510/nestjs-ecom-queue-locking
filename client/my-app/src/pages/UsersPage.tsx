@@ -12,14 +12,14 @@ import {
   userControllerRemove,
   userControllerUpdate,
   useUserControllerFindAll,
-} from '../api/users/users';
-import { useRoleControllerFindAll } from '../api/roles/roles';
+} from '../api/hooks';
+import { useRoleControllerFindAll } from '../api/hooks';
 import type {
   RoleControllerFindAll200Item,
   UserControllerCreateBody,
   UserControllerFindAll200Item,
   UserControllerUpdateBody,
-} from '../api/schemas';
+} from '../api/hooks';
 import { Button } from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
 import { SelectField } from '../components/ui/SelectField';

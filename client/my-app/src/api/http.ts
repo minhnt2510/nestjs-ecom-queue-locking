@@ -1,19 +1,17 @@
-import axios, { type InternalAxiosRequestConfig } from 'axios';
-import { authControllerRefreshToken } from './auth/auth';
+import axios, {
+  type AxiosError,
+  type InternalAxiosRequestConfig,
+} from 'axios';
+import { authControllerRefreshToken } from './hooks';
 import { tokenStore } from './token';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+axios.defaults.baseURL =
+  import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
-axios.defaults.baseURL = API_URL;
+axios.defaults.headers.post['Content-Type'] = 'application/json';
 
-type RefreshWaiter = (ok: boolean) => void;
-
-let isRefreshing = false;
-let waiters: RefreshWaiter[] = [];
-
-function notifyWaiters(ok: boolean) {
-  waiters.forEach((w) => w(ok));
-  waiters = [];
+interface RetryableConfig extends InternalAxiosRequestConfig {
+  _retry?: boolean;
 }
 
 axios.interceptors.request.use((config) => {
@@ -24,54 +22,47 @@ axios.interceptors.request.use((config) => {
   return config;
 });
 
-interface RetryableConfig extends InternalAxiosRequestConfig {
-  _retry?: boolean;
+let refreshPromise: Promise<string> | null = null;
+
+function refreshAccessToken(): Promise<string> {
+  refreshPromise ??= authControllerRefreshToken({
+    refreshToken: tokenStore.getRefreshToken() ?? '',
+  })
+    .then(({ data }) => {
+      tokenStore.setTokens(data.accessToken, data.refreshToken);
+      return data.accessToken;
+    })
+    .finally(() => {
+      refreshPromise = null;
+    });
+  return refreshPromise;
+}
+
+function redirectToLogin() {
+  tokenStore.clear();
+  window.location.assign('/login');
 }
 
 axios.interceptors.response.use(
-  (res) => res,
-  async (error) => {
+  (response) => response,
+  async (error: AxiosError) => {
     const config = error.config as RetryableConfig | undefined;
-    const status = error.response?.status;
-    const url = String(config?.url ?? '');
-
-    const isAuthEndpoint = url.startsWith('/auth/');
-    if (!config || status !== 401 || config._retry || isAuthEndpoint) {
+    const isAuthUrl = config?.url?.startsWith('/auth/');
+    if (error.response?.status !== 401 || !config || isAuthUrl || config._retry) {
       throw error;
     }
     if (!tokenStore.getRefreshToken()) {
       redirectToLogin();
       throw error;
     }
-
-    if (isRefreshing) {
-      return new Promise((resolve, reject) => {
-        waiters.push((ok) => (ok ? resolve(axios(config)) : reject(error)));
-      });
-    }
-
-    isRefreshing = true;
     config._retry = true;
     try {
-      const { data } = await authControllerRefreshToken({
-        refreshToken: tokenStore.getRefreshToken()!,
-      });
-      tokenStore.setTokens(data.accessToken, data.refreshToken);
-      notifyWaiters(true);
+      const token = await refreshAccessToken();
+      config.headers.Authorization = `Bearer ${token}`;
       return axios(config);
-    } catch (refreshError) {
-      tokenStore.clear();
-      notifyWaiters(false);
+    } catch {
       redirectToLogin();
-      throw refreshError;
-    } finally {
-      isRefreshing = false;
+      throw error;
     }
   },
 );
-
-function redirectToLogin() {
-  if (window.location.pathname !== '/login') {
-    window.location.assign('/login');
-  }
-}
