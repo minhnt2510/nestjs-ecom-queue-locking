@@ -39,7 +39,7 @@ export function errorMessage(err: unknown): string {
   const message = data?.message;
   if (Array.isArray(message)) return message.join(', ');
   if (typeof message === 'string') return message;
-  return 'đã xảy ra lỗi, vui lòng thử lại';
+  return 'Đã xảy ra lỗi, vui lòng thử lại';
 }
 
 export function AuthProvider() {
@@ -79,7 +79,7 @@ export function AuthProvider() {
     mutationFn: (body: AuthControllerRegisterBody) =>
       authControllerRegister(body),
     onSuccess: () => {
-      toast.success('đăng ký thành công, vui lòng đăng nhập');
+      toast.success('Đăng ký thành công, vui lòng đăng nhập');
       navigate('/login', { replace: true });
     },
     onError: (err) => toast.error(errorMessage(err)),

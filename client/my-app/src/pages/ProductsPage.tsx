@@ -16,9 +16,9 @@ import { pickName } from '../lib/format';
 const PAGE_SIZE = 12;
 
 const SORTS = [
-  { key: 'new', label: 'mới nhất', sortBy: 'createdAt', order: 'desc' },
-  { key: 'cheap', label: 'giá thấp → cao', sortBy: 'price', order: 'asc' },
-  { key: 'expensive', label: 'giá cao → thấp', sortBy: 'price', order: 'desc' },
+  { key: 'new', label: 'Mới nhất', sortBy: 'createdAt', order: 'desc' },
+  { key: 'cheap', label: 'Giá thấp → cao', sortBy: 'price', order: 'asc' },
+  { key: 'expensive', label: 'Giá cao → thấp', sortBy: 'price', order: 'desc' },
 ] as const;
 
 type SortKey = (typeof SORTS)[number]['key'];
@@ -91,7 +91,7 @@ export function ProductsPage() {
     (c) => String(c.id) === categoryId,
   );
   const categoryName = activeCategory
-    ? pickName(activeCategory.translations) ?? `danh mục ${activeCategory.id}`
+    ? pickName(activeCategory.translations) ?? `Danh mục ${activeCategory.id}`
     : undefined;
   const sortKey: SortKey =
     params.sortBy === 'price'
@@ -112,10 +112,10 @@ export function ProductsPage() {
       <header className="reveal">
         <nav
           className="eyebrow flex flex-wrap items-center gap-2"
-          aria-label="breadcrumb"
+          aria-label="Breadcrumb"
         >
           <Link to="/" className="transition-colors hover:text-accent">
-            trang chủ
+            Trang chủ
           </Link>
           <span aria-hidden>/</span>
           <Link
@@ -125,7 +125,7 @@ export function ProductsPage() {
               !categoryName && 'text-accent',
             )}
           >
-            cửa hàng
+            Cửa hàng
           </Link>
           {categoryName && (
             <>
@@ -135,7 +135,7 @@ export function ProductsPage() {
           )}
         </nav>
         <h1 className="display mt-6">
-          {categoryName ?? 'tất cả sản phẩm'}
+          {categoryName ?? 'Tất cả sản phẩm'}
           {searchParams.get('keyword') && (
             <>
               {' '}
@@ -146,11 +146,11 @@ export function ProductsPage() {
         <p className="lede mt-6">
           {result
             ? `${result.total} sản phẩm — trang ${currentPage}/${totalPages}`
-            : 'đang tải…'}
+            : 'Đang tải…'}
         </p>
       </header>
 
-      <nav className="mt-10" aria-label="danh mục con">
+      <nav className="mt-10" aria-label="Danh mục con">
         <div className="flex flex-wrap gap-2">
           <button
             className={clsx(
@@ -159,7 +159,7 @@ export function ProductsPage() {
             )}
             onClick={() => setParam('categoryId', null)}
           >
-            tất cả
+            Tất cả
           </button>
           {categoryQuery.data?.map((category) => {
             const active = String(category.id) === categoryId;
@@ -169,7 +169,7 @@ export function ProductsPage() {
                 className={clsx('btn btn--sm', active ? 'btn--primary' : 'btn--ghost')}
                 onClick={() => setParam('categoryId', String(category.id))}
               >
-                {pickName(category.translations) ?? `danh mục ${category.id}`}
+                {pickName(category.translations) ?? `Danh mục ${category.id}`}
               </button>
             );
           })}
@@ -178,14 +178,14 @@ export function ProductsPage() {
 
       <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-[240px_1fr]">
         <aside className="card-hairline p-6 lg:sticky lg:top-24">
-          <p className="eyebrow">bộ lọc</p>
+          <p className="eyebrow">Bộ lọc</p>
 
           <div className="mt-6">
-            <span className="field-label">thương hiệu</span>
+            <span className="field-label">Thương hiệu</span>
             <ul className="mt-3 flex flex-col gap-1">
               <li>
                 <FilterOption
-                  label="tất cả"
+                  label="Tất cả"
                   active={!brandId}
                   onClick={() => setParam('brandId', null)}
                 />
@@ -195,7 +195,7 @@ export function ProductsPage() {
                 return (
                   <li key={brand.id}>
                     <FilterOption
-                      label={pickName(brand.translations) ?? `brand ${brand.id}`}
+                      label={pickName(brand.translations) ?? `Brand ${brand.id}`}
                       active={active}
                       onClick={() => setParam('brandId', active ? null : String(brand.id))}
                     />
@@ -206,14 +206,14 @@ export function ProductsPage() {
           </div>
 
           <div className="mt-6 hairline-t pt-6">
-            <span className="field-label">khoảng giá</span>
+            <span className="field-label">Khoảng giá</span>
             <div className="mt-3 flex items-center gap-2">
               <input
                 className="input"
                 type="number"
                 min={0}
-                placeholder="tối thiểu"
-                aria-label="giá tối thiểu"
+                placeholder="Tối thiểu"
+                aria-label="Giá tối thiểu"
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
               />
@@ -222,8 +222,8 @@ export function ProductsPage() {
                 className="input"
                 type="number"
                 min={0}
-                placeholder="tối đa"
-                aria-label="giá tối đa"
+                placeholder="Tối đa"
+                aria-label="Giá tối đa"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
               />
@@ -237,20 +237,20 @@ export function ProductsPage() {
                 setParam('maxPrice', maxPrice || null);
               }}
             >
-              áp dụng
+              Áp dụng
             </Button>
           </div>
 
           {hasFilters && (
             <Button variant="ghost" wide className="mt-6" onClick={clearAll}>
-              xóa tất cả bộ lọc
+              Xóa tất cả bộ lọc
             </Button>
           )}
         </aside>
 
         <section>
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap gap-2" role="group" aria-label="sắp xếp">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Sắp xếp">
               {SORTS.map((s) => (
                 <button
                   key={s.key}
@@ -269,13 +269,13 @@ export function ProductsPage() {
             </div>
             <div className="flex items-center gap-2">
               <span className="eyebrow">
-                trang {currentPage}/{totalPages}
+                Trang {currentPage}/{totalPages}
               </span>
               <button
                 className="btn btn--ghost btn--icon"
                 disabled={currentPage <= 1}
                 onClick={() => setParam('page', String(currentPage - 1))}
-                aria-label="trang trước"
+                aria-label="Trang trước"
               >
                 <ChevronLeft size={14} aria-hidden />
               </button>
@@ -283,7 +283,7 @@ export function ProductsPage() {
                 className="btn btn--ghost btn--icon"
                 disabled={currentPage >= totalPages}
                 onClick={() => setParam('page', String(currentPage + 1))}
-                aria-label="trang sau"
+                aria-label="Trang sau"
               >
                 <ChevronRight size={14} aria-hidden />
               </button>
@@ -306,13 +306,13 @@ export function ProductsPage() {
               />
               <input
                 className="input pl-10"
-                placeholder="tìm kiếm trong danh mục…"
-                aria-label="tìm kiếm trong danh mục"
+                placeholder="Tìm kiếm trong danh mục…"
+                aria-label="Tìm kiếm trong danh mục"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
               />
             </div>
-            <Button type="submit">tìm</Button>
+            <Button type="submit">Tìm</Button>
           </form>
 
           {productQuery.isPending ? (
@@ -334,9 +334,9 @@ export function ProductsPage() {
           ) : result && result.data.length === 0 ? (
             <div className="card-hairline mt-8 flex flex-col items-center gap-4 px-6 py-20 text-center">
               <ImageIcon size={32} className="text-ink-soft" aria-hidden />
-              <p className="text-lg font-medium">không tìm thấy sản phẩm</p>
+              <p className="text-lg font-medium">Không tìm thấy sản phẩm</p>
               <p className="max-w-sm text-sm leading-relaxed text-ink-soft">
-                thử xóa bớt bộ lọc hoặc tìm kiếm từ khóa khác.
+                Thử xóa bớt bộ lọc hoặc tìm kiếm từ khóa khác.
               </p>
               {hasFilters && (
                 <Button variant="ghost" className="mt-2" onClick={clearAll}>

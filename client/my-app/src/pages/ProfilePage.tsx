@@ -12,7 +12,7 @@ import { Field } from '../components/ui/Field';
 
 const profileSchema = z
   .object({
-    name: z.string().min(1, 'vui lòng nhập tên'),
+    name: z.string().min(1, 'Vui lòng nhập tên'),
     phoneNumber: z.string(),
   })
   .refine(
@@ -20,7 +20,7 @@ const profileSchema = z
       d.phoneNumber.trim() === '' ||
       (d.phoneNumber.trim().length >= 10 && d.phoneNumber.trim().length <= 15),
     {
-      message: 'số điện thoại từ 10 đến 15 số',
+      message: 'Số điện thoại từ 10 đến 15 số',
       path: ['phoneNumber'],
     },
   );
@@ -36,7 +36,7 @@ export function ProfilePage() {
       profileControllerUpdateProfile(body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['profile'] });
-      toast.success('đã lưu thông tin cá nhân');
+      toast.success('Đã lưu thông tin cá nhân');
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -66,28 +66,28 @@ export function ProfilePage() {
         className="reveal"
         style={{ '--reveal-delay': '0ms' } as CSSProperties}
       >
-        <p className="eyebrow">tài khoản</p>
+        <p className="eyebrow">Tài khoản</p>
         <h1 className="display mt-6">
-          thông tin <em>cá nhân</em>
+          Thông tin <em>cá nhân</em>
         </h1>
         <p className="lede mt-8">
-          cập nhật tên và số điện thoại để chúng tôi phục vụ bạn tốt hơn.
+          Cập nhật tên và số điện thoại để chúng tôi phục vụ bạn tốt hơn.
         </p>
 
         {user && (
           <div className="apparatus mt-12">
             <div className="apparatus-item">
-              <span className="apparatus-key">email</span>
+              <span className="apparatus-key">Email</span>
               <span className="apparatus-line" aria-hidden />
               <span className="apparatus-val">{user.email}</span>
             </div>
             <div className="apparatus-item">
-              <span className="apparatus-key">trạng thái</span>
+              <span className="apparatus-key">Trạng thái</span>
               <span className="apparatus-line" aria-hidden />
               <span className="apparatus-val">{user.status}</span>
             </div>
             <div className="apparatus-item">
-              <span className="apparatus-key">tham gia</span>
+              <span className="apparatus-key">Tham gia</span>
               <span className="apparatus-line" aria-hidden />
               <span className="apparatus-val">
                 {new Date(user.createdAt).toLocaleDateString('vi-VN')}
@@ -102,28 +102,28 @@ export function ProfilePage() {
         style={{ '--reveal-delay': '120ms' } as CSSProperties}
       >
         <div className="card-hairline p-8 sm:p-10">
-          <p className="eyebrow">chỉnh sửa</p>
+          <p className="eyebrow">Chỉnh sửa</p>
           <form
             className="mt-6 flex flex-col gap-5"
             onSubmit={handleSubmit(onSubmit)}
             noValidate
           >
             <Field
-              label="tên"
+              label="Tên"
               autoComplete="name"
               error={errors.name?.message}
               {...register('name')}
             />
             <Field
-              label="số điện thoại"
+              label="Số điện thoại"
               type="tel"
               autoComplete="tel"
-              helper="để trống nếu không thay đổi"
+              helper="Để trống nếu không thay đổi"
               error={errors.phoneNumber?.message}
               {...register('phoneNumber')}
             />
             <Button type="submit" wide loading={isSubmitting}>
-              lưu thay đổi
+              Lưu thay đổi
             </Button>
           </form>
         </div>

@@ -18,13 +18,13 @@ export function Pagination({
   return (
     <nav
       className="mt-10 flex items-center justify-center gap-2"
-      aria-label="phân trang"
+      aria-label="Phân trang"
     >
       <button
         className="btn btn--ghost btn--sm"
         disabled={page <= 1}
         onClick={() => onPage(page - 1)}
-        aria-label="trang trước"
+        aria-label="Trang trước"
       >
         <ChevronLeft size={14} aria-hidden />
       </button>
@@ -56,7 +56,7 @@ export function Pagination({
         className="btn btn--ghost btn--sm"
         disabled={page >= totalPages}
         onClick={() => onPage(page + 1)}
-        aria-label="trang sau"
+        aria-label="Trang sau"
       >
         <ChevronRight size={14} aria-hidden />
       </button>
@@ -77,7 +77,7 @@ function PageButton({
     <button
       className={clsx('btn btn--sm', active ? 'btn--primary' : 'btn--ghost')}
       aria-current={active ? 'page' : undefined}
-      aria-label={`trang ${page}`}
+      aria-label={`Trang ${page}`}
       onClick={onClick}
     >
       {page}

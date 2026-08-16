@@ -29,20 +29,20 @@ type User = UserControllerFindAll200Item;
 type Role = RoleControllerFindAll200Item;
 
 const createSchema = z.object({
-  email: z.string().min(1, 'vui lòng nhập email').email('email không hợp lệ'),
-  name: z.string().min(1, 'vui lòng nhập tên'),
-  phoneNumber: z.string().min(1, 'vui lòng nhập số điện thoại'),
-  password: z.string().min(6, 'mật khẩu tối thiểu 6 ký tự'),
-  roleId: z.coerce.number().int().positive('vui lòng chọn vai trò'),
+  email: z.string().min(1, 'Vui lòng nhập email').email('Email không hợp lệ'),
+  name: z.string().min(1, 'Vui lòng nhập tên'),
+  phoneNumber: z.string().min(1, 'Vui lòng nhập số điện thoại'),
+  password: z.string().min(6, 'Mật khẩu tối thiểu 6 ký tự'),
+  roleId: z.coerce.number().int().positive('Vui lòng chọn vai trò'),
   status: z.enum(['ACTIVE', 'BLOCKED']),
 });
 
 type CreateForm = z.infer<typeof createSchema>;
 
 const editSchema = z.object({
-  name: z.string().min(1, 'vui lòng nhập tên'),
-  phoneNumber: z.string().min(1, 'vui lòng nhập số điện thoại'),
-  roleId: z.coerce.number().int().positive('vui lòng chọn vai trò'),
+  name: z.string().min(1, 'Vui lòng nhập tên'),
+  phoneNumber: z.string().min(1, 'Vui lòng nhập số điện thoại'),
+  roleId: z.coerce.number().int().positive('Vui lòng chọn vai trò'),
   status: z.enum(['ACTIVE', 'BLOCKED']),
 });
 
@@ -69,7 +69,7 @@ export function UsersPage() {
     onSuccess: () => {
       invalidateUsers();
       setDeleting(null);
-      toast.success('đã xóa người dùng');
+      toast.success('Đã xóa người dùng');
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -79,7 +79,7 @@ export function UsersPage() {
       userControllerUpdate(id, { status }),
     onSuccess: () => {
       invalidateUsers();
-      toast.success('đã cập nhật trạng thái');
+      toast.success('Đã cập nhật trạng thái');
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -91,12 +91,12 @@ export function UsersPage() {
           className="reveal"
           style={{ '--reveal-delay': '0ms' } as CSSProperties}
         >
-          <p className="eyebrow">quản trị</p>
+          <p className="eyebrow">Quản trị</p>
           <h1 className="display mt-6">
-            người dùng <em>hệ thống</em>
+            Người dùng <em>hệ thống</em>
           </h1>
           <p className="lede mt-6">
-            quản lý tài khoản, phân vai trò và khóa/mở khóa người dùng.
+            Quản lý tài khoản, phân vai trò và khóa/mở khóa người dùng.
           </p>
         </div>
         <Button
@@ -105,24 +105,24 @@ export function UsersPage() {
           style={{ '--reveal-delay': '120ms' } as CSSProperties}
         >
           <Plus size={16} aria-hidden />
-          thêm người dùng
+          Thêm người dùng
         </Button>
       </div>
 
       <div className="card-hairline mt-12 overflow-x-auto">
         {usersQuery.isPending ? (
-          <p className="p-10 text-sm text-ink-soft">đang tải danh sách…</p>
+          <p className="p-10 text-sm text-ink-soft">Đang tải danh sách…</p>
         ) : (
           <table className="tbl min-w-[42rem]">
             <thead>
               <tr>
-                <th>tên</th>
-                <th>email</th>
-                <th>số điện thoại</th>
-                <th>vai trò</th>
-                <th>trạng thái</th>
-                <th>tham gia</th>
-                <th aria-label="thao tác" />
+                <th>Tên</th>
+                <th>Email</th>
+                <th>Số điện thoại</th>
+                <th>Vai trò</th>
+                <th>Trạng thái</th>
+                <th>Tham gia</th>
+                <th aria-label="Thao tác" />
               </tr>
             </thead>
             <tbody>
@@ -154,7 +154,7 @@ export function UsersPage() {
                         onClick={() => setEditing(user)}
                       >
                         <Pencil size={14} aria-hidden />
-                        sửa
+                        Sửa
                       </button>
                       <button
                         className="btn btn--ghost btn--sm"
@@ -166,14 +166,14 @@ export function UsersPage() {
                           })
                         }
                       >
-                        {user.status === 'ACTIVE' ? 'khóa' : 'mở khóa'}
+                        {user.status === 'ACTIVE' ? 'Khóa' : 'Mở khóa'}
                       </button>
                       <button
                         className="btn btn--ghost btn--sm"
                         onClick={() => setDeleting(user)}
                       >
                         <Trash2 size={14} aria-hidden />
-                        xóa
+                        Xóa
                       </button>
                     </div>
                   </td>
@@ -185,7 +185,7 @@ export function UsersPage() {
                     colSpan={7}
                     className="py-10 text-center text-sm text-ink-soft"
                   >
-                    chưa có người dùng nào
+                    Chưa có người dùng nào
                   </td>
                 </tr>
               )}
@@ -214,24 +214,24 @@ export function UsersPage() {
       {deleting && (
         <Dialog
           open
-          title="xóa người dùng"
+          title="Xóa người dùng"
           onClose={() => setDeleting(null)}
         >
           <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-            bạn chắc chắn muốn xóa tài khoản{' '}
+            Bạn chắc chắn muốn xóa tài khoản{' '}
             <span className="font-semibold text-ink">{deleting.name}</span>?
-            thao tác này không thể hoàn tác.
+            Thao tác này không thể hoàn tác.
           </p>
           <div className="mt-8 flex gap-3">
             <Button variant="ghost" wide onClick={() => setDeleting(null)}>
-              hủy
+              Hủy
             </Button>
             <Button
               wide
               loading={removeMutation.isPending}
               onClick={() => removeMutation.mutate(deleting.id)}
             >
-              xóa
+              Xóa
             </Button>
           </div>
         </Dialog>
@@ -253,7 +253,7 @@ function CreateUserDialog({ roles, onClose, onDone }: UserDialogProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/users'] });
       onDone();
-      toast.success('đã tạo người dùng');
+      toast.success('Đã tạo người dùng');
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -268,7 +268,7 @@ function CreateUserDialog({ roles, onClose, onDone }: UserDialogProps) {
   });
 
   return (
-    <Dialog open title="thêm người dùng" onClose={onClose}>
+    <Dialog open title="Thêm người dùng" onClose={onClose}>
       <form
         className="mt-6 flex flex-col gap-5"
         onSubmit={handleSubmit((values) =>
@@ -277,7 +277,7 @@ function CreateUserDialog({ roles, onClose, onDone }: UserDialogProps) {
         noValidate
       >
         <Field
-          label="email"
+          label="Email"
           type="email"
           autoComplete="off"
           placeholder="ban@mail.com"
@@ -285,14 +285,14 @@ function CreateUserDialog({ roles, onClose, onDone }: UserDialogProps) {
           {...register('email')}
         />
         <Field
-          label="tên"
+          label="Tên"
           autoComplete="off"
           placeholder="nguyễn văn a"
           error={errors.name?.message}
           {...register('name')}
         />
         <Field
-          label="số điện thoại"
+          label="Số điện thoại"
           type="tel"
           autoComplete="off"
           placeholder="0912 345 678"
@@ -300,7 +300,7 @@ function CreateUserDialog({ roles, onClose, onDone }: UserDialogProps) {
           {...register('phoneNumber')}
         />
         <Field
-          label="mật khẩu"
+          label="Mật khẩu"
           type="password"
           autoComplete="new-password"
           placeholder="••••••"
@@ -308,23 +308,23 @@ function CreateUserDialog({ roles, onClose, onDone }: UserDialogProps) {
           {...register('password')}
         />
         <SelectField
-          label="vai trò"
+          label="Vai trò"
           error={errors.roleId?.message}
           {...register('roleId')}
         >
-          <option value="">chọn vai trò</option>
+          <option value="">Chọn vai trò</option>
           {roles?.map((role) => (
             <option key={role.id} value={role.id}>
               {role.name}
             </option>
           ))}
         </SelectField>
-        <SelectField label="trạng thái" {...register('status')}>
-          <option value="ACTIVE">active</option>
-          <option value="BLOCKED">blocked</option>
+        <SelectField label="Trạng thái" {...register('status')}>
+          <option value="ACTIVE">Active</option>
+          <option value="BLOCKED">Blocked</option>
         </SelectField>
         <Button type="submit" wide loading={isSubmitting}>
-          tạo người dùng
+          Tạo người dùng
         </Button>
       </form>
     </Dialog>
@@ -343,7 +343,7 @@ function EditUserDialog({ user, roles, onClose, onDone }: EditUserDialogProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/users'] });
       onDone();
-      toast.success('đã cập nhật người dùng');
+      toast.success('Đã cập nhật người dùng');
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -363,7 +363,7 @@ function EditUserDialog({ user, roles, onClose, onDone }: EditUserDialogProps) {
   });
 
   return (
-    <Dialog open title="cập nhật người dùng" onClose={onClose}>
+    <Dialog open title="Cập nhật người dùng" onClose={onClose}>
       <p className="mt-4 text-sm text-ink-soft">{user.email}</p>
       <form
         className="mt-6 flex flex-col gap-5"
@@ -371,20 +371,20 @@ function EditUserDialog({ user, roles, onClose, onDone }: EditUserDialogProps) {
         noValidate
       >
         <Field
-          label="tên"
+          label="Tên"
           autoComplete="off"
           error={errors.name?.message}
           {...register('name')}
         />
         <Field
-          label="số điện thoại"
+          label="Số điện thoại"
           type="tel"
           autoComplete="off"
           error={errors.phoneNumber?.message}
           {...register('phoneNumber')}
         />
         <SelectField
-          label="vai trò"
+          label="Vai trò"
           error={errors.roleId?.message}
           {...register('roleId')}
         >
@@ -394,12 +394,12 @@ function EditUserDialog({ user, roles, onClose, onDone }: EditUserDialogProps) {
             </option>
           ))}
         </SelectField>
-        <SelectField label="trạng thái" {...register('status')}>
-          <option value="ACTIVE">active</option>
-          <option value="BLOCKED">blocked</option>
+        <SelectField label="Trạng thái" {...register('status')}>
+          <option value="ACTIVE">Active</option>
+          <option value="BLOCKED">Blocked</option>
         </SelectField>
         <Button type="submit" wide loading={isSubmitting}>
-          lưu thay đổi
+          Lưu thay đổi
         </Button>
       </form>
     </Dialog>

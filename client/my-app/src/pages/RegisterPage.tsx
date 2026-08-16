@@ -10,17 +10,17 @@ import { Field } from '../components/ui/Field';
 
 const registerSchema = z
   .object({
-    name: z.string().min(1, 'vui lòng nhập tên'),
-    email: z.string().min(1, 'vui lòng nhập email').email('email không hợp lệ'),
+    name: z.string().min(1, 'Vui lòng nhập tên'),
+    email: z.string().min(1, 'Vui lòng nhập email').email('Email không hợp lệ'),
     phoneNumber: z
       .string()
-      .min(10, 'số điện thoại tối thiểu 10 số')
-      .max(15, 'số điện thoại tối đa 15 số'),
-    password: z.string().min(6, 'mật khẩu tối thiểu 6 ký tự'),
-    confirmPassword: z.string().min(6, 'xác nhận mật khẩu tối thiểu 6 ký tự'),
+      .min(10, 'Số điện thoại tối thiểu 10 số')
+      .max(15, 'Số điện thoại tối đa 15 số'),
+    password: z.string().min(6, 'Mật khẩu tối thiểu 6 ký tự'),
+    confirmPassword: z.string().min(6, 'Xác nhận mật khẩu tối thiểu 6 ký tự'),
   })
   .refine((d) => d.password === d.confirmPassword, {
-    message: 'mật khẩu xác nhận không khớp',
+    message: 'Mật khẩu xác nhận không khớp',
     path: ['confirmPassword'],
   });
 
@@ -46,7 +46,7 @@ export function RegisterPage() {
             tạo tài khoản <em>mới</em>
           </>
         }
-        lede="đăng ký để mua sắm, theo dõi đơn hàng và nhận những ưu đãi độc quyền."
+        lede="Đăng ký để mua sắm, theo dõi đơn hàng và nhận những ưu đãi độc quyền."
       />
 
       <div className="flex items-center justify-center p-8 sm:p-12 max-[56rem]:pb-16">
@@ -54,8 +54,8 @@ export function RegisterPage() {
           className="reveal w-full max-w-md"
           style={{ '--reveal-delay': '150ms' } as CSSProperties}
         >
-          <p className="eyebrow">tài khoản</p>
-          <h2 className="font-display mt-2 text-2xl">đăng ký</h2>
+          <p className="eyebrow">Tài khoản</p>
+          <h2 className="font-display mt-2 text-2xl">Đăng ký</h2>
 
           <form
             className="mt-8 flex flex-col gap-5"
@@ -63,14 +63,14 @@ export function RegisterPage() {
             noValidate
           >
             <Field
-              label="tên"
+              label="Tên"
               autoComplete="name"
               placeholder="nguyễn văn a"
               error={errors.name?.message}
               {...register('name')}
             />
             <Field
-              label="email"
+              label="Email"
               type="email"
               autoComplete="email"
               placeholder="ban@mail.com"
@@ -78,7 +78,7 @@ export function RegisterPage() {
               {...register('email')}
             />
             <Field
-              label="số điện thoại"
+              label="Số điện thoại"
               type="tel"
               autoComplete="tel"
               placeholder="0912 345 678"
@@ -86,7 +86,7 @@ export function RegisterPage() {
               {...register('phoneNumber')}
             />
             <Field
-              label="mật khẩu"
+              label="Mật khẩu"
               type="password"
               autoComplete="new-password"
               placeholder="••••••"
@@ -94,7 +94,7 @@ export function RegisterPage() {
               {...register('password')}
             />
             <Field
-              label="xác nhận mật khẩu"
+              label="Xác nhận mật khẩu"
               type="password"
               autoComplete="new-password"
               placeholder="••••••"
@@ -102,17 +102,17 @@ export function RegisterPage() {
               {...register('confirmPassword')}
             />
             <Button type="submit" wide loading={isSubmitting}>
-              đăng ký
+              Đăng ký
             </Button>
           </form>
 
           <p className="mt-6 text-sm text-ink-soft">
-            đã có tài khoản?{' '}
+            Đã có tài khoản?{' '}
             <Link
               to="/login"
               className="text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
             >
-              đăng nhập
+              Đăng nhập
             </Link>
           </p>
         </div>

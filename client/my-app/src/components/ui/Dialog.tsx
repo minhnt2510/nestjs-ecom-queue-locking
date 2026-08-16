@@ -31,7 +31,7 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
         type="button"
         className="absolute inset-0 cursor-default bg-ink/20 backdrop-blur-[2px]"
         onClick={onClose}
-        aria-label="đóng hộp thoại"
+        aria-label="Đóng hộp thoại"
         tabIndex={-1}
       />
       <div className="card-hairline relative w-full max-w-md p-8 sm:p-10">
@@ -41,7 +41,7 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
             type="button"
             onClick={onClose}
             className="btn btn--ghost btn--icon"
-            aria-label="đóng"
+            aria-label="Đóng"
           >
             <X size={16} aria-hidden />
           </button>

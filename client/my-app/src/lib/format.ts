@@ -37,11 +37,11 @@ export function pickName<T extends Translatable>(
 
 export function orderStatusLabel(status: string): string {
   const labels: Record<string, string> = {
-    PENDING_CONFIRMATION: 'chờ xác nhận',
-    CONFIRMED: 'đã xác nhận',
-    SHIPPING: 'đang giao',
-    COMPLETED: 'hoàn thành',
-    CANCELLED: 'đã hủy',
+    PENDING_CONFIRMATION: 'Chờ xác nhận',
+    CONFIRMED: 'Đã xác nhận',
+    SHIPPING: 'Đang giao',
+    COMPLETED: 'Hoàn thành',
+    CANCELLED: 'Đã hủy',
   };
   return labels[status] ?? status;
 }

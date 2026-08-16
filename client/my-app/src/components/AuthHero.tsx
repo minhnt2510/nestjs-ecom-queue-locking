@@ -19,7 +19,7 @@ export function AuthHero({ title, lede }: AuthHeroProps) {
       </a>
 
       <div className="reveal" style={{ '--reveal-delay': '0ms' } as CSSProperties}>
-        <p className="eyebrow">khóa luận tốt nghiệp</p>
+        <p className="eyebrow">Khóa luận tốt nghiệp</p>
         <h1 className="display mt-6">{title}</h1>
         <p className="lede mt-8">{lede}</p>
       </div>

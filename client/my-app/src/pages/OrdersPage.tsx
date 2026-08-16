@@ -34,7 +34,7 @@ export function OrdersPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/orders'] });
       setCancelling(null);
-      toast.success('đã hủy đơn hàng');
+      toast.success('Đã hủy đơn hàng');
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -47,36 +47,36 @@ export function OrdersPage() {
         className="reveal"
         style={{ '--reveal-delay': '0ms' } as CSSProperties}
       >
-        <p className="eyebrow">đơn hàng</p>
+        <p className="eyebrow">Đơn hàng</p>
         <h1 className="display mt-6">
-          lịch sử <em>mua hàng</em>
+          Lịch sử <em>mua hàng</em>
         </h1>
         <p className="lede mt-6">
-          theo dõi trạng thái và hủy đơn khi cần thiết.
+          Theo dõi trạng thái và hủy đơn khi cần thiết.
         </p>
       </div>
 
       <div className="card-hairline mt-12 overflow-x-auto">
         {ordersQuery.isPending ? (
-          <p className="p-10 text-sm text-ink-soft">đang tải đơn hàng…</p>
+          <p className="p-10 text-sm text-ink-soft">Đang tải đơn hàng…</p>
         ) : !orders?.length ? (
           <div className="flex flex-col items-center gap-6 px-6 py-20 text-center">
             <PackageOpen size={40} className="text-ink-soft" aria-hidden />
-            <p className="text-lg font-medium">chưa có đơn hàng nào</p>
+            <p className="text-lg font-medium">Chưa có đơn hàng nào</p>
             <p className="max-w-sm text-sm leading-relaxed text-ink-soft">
-              đơn hàng sau khi đặt sẽ xuất hiện tại đây.
+              Đơn hàng sau khi đặt sẽ xuất hiện tại đây.
             </p>
           </div>
         ) : (
           <table className="tbl min-w-[46rem]">
             <thead>
               <tr>
-                <th>mã đơn</th>
-                <th>trạng thái</th>
-                <th>sản phẩm</th>
-                <th>tổng tiền</th>
-                <th>tạo lúc</th>
-                <th aria-label="thao tác" />
+                <th>Mã đơn</th>
+                <th>Trạng thái</th>
+                <th>Sản phẩm</th>
+                <th>Tổng tiền</th>
+                <th>Tạo lúc</th>
+                <th aria-label="Thao tác" />
               </tr>
             </thead>
             <tbody>
@@ -116,14 +116,14 @@ export function OrdersPage() {
                           onClick={() => setCancelling(order)}
                         >
                           <X size={14} aria-hidden />
-                          hủy đơn
+                          Hủy đơn
                         </button>
                       )}
                       <button
                         className="btn btn--ghost btn--sm"
                         onClick={() => navigate(`/orders/${order.id}`)}
                       >
-                        xem
+                        Xem
                       </button>
                     </div>
                   </td>
@@ -135,11 +135,11 @@ export function OrdersPage() {
       </div>
 
       {cancelling && (
-        <Dialog open title="hủy đơn hàng" onClose={() => setCancelling(null)}>
+        <Dialog open title="Hủy đơn hàng" onClose={() => setCancelling(null)}>
           <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-            bạn chắc chắn muốn hủy đơn{' '}
+            Bạn chắc chắn muốn hủy đơn{' '}
             <span className="font-mono text-ink">#{cancelling.id}</span>?
-            số lượng tồn kho sẽ được hoàn lại.
+            Số lượng tồn kho sẽ được hoàn lại.
           </p>
           <div className="mt-8 flex gap-3">
             <Button
@@ -147,14 +147,14 @@ export function OrdersPage() {
               wide
               onClick={() => setCancelling(null)}
             >
-              không, giữ đơn
+              Không, giữ đơn
             </Button>
             <Button
               wide
               loading={cancelMutation.isPending}
               onClick={() => cancelMutation.mutate(cancelling.id)}
             >
-              xác nhận hủy
+              Xác nhận hủy
             </Button>
           </div>
         </Dialog>
