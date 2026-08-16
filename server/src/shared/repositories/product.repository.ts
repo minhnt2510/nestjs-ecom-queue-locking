@@ -59,39 +59,59 @@ export interface PublicProductFilters {
   keyword?: string;
   sortBy?: 'price' | 'createdAt';
   order?: 'asc' | 'desc';
+  page?: number;
+  limit?: number;
 }
 
 @Injectable()
 export class ProductRepository extends BaseRepository {
   async findAllPublic(filters: PublicProductFilters) {
-    const { brandId, categoryId, minPrice, maxPrice, keyword, sortBy, order } =
-      filters;
+    const {
+      brandId,
+      categoryId,
+      minPrice,
+      maxPrice,
+      keyword,
+      sortBy,
+      order,
+      page = 1,
+      limit = 12,
+    } = filters;
 
-    return this.prisma.product.findMany({
-      where: {
-        deletedAt: null,
-        isPublic: true,
-        brandId: brandId ?? undefined,
-        virtualPrice: {
-          gte: minPrice ?? undefined,
-          lte: maxPrice ?? undefined,
-        },
-        categories: categoryId ? { some: { categoryId } } : undefined,
-        translations: keyword
-          ? {
-              some: {
-                name: { contains: keyword, mode: 'insensitive' },
-                deletedAt: null,
-              },
-            }
-          : undefined,
+    const where: Prisma.ProductWhereInput = {
+      deletedAt: null,
+      isPublic: true,
+      brandId: brandId ?? undefined,
+      virtualPrice: {
+        gte: minPrice ?? undefined,
+        lte: maxPrice ?? undefined,
       },
-      include: productIncludes,
-      orderBy:
-        sortBy === 'price'
-          ? { virtualPrice: order }
-          : { createdAt: order },
-    });
+      categories: categoryId ? { some: { categoryId } } : undefined,
+      translations: keyword
+        ? {
+            some: {
+              name: { contains: keyword, mode: 'insensitive' },
+              deletedAt: null,
+            },
+          }
+        : undefined,
+    };
+
+    const [data, total] = await Promise.all([
+      this.prisma.product.findMany({
+        where,
+        include: productIncludes,
+        orderBy:
+          sortBy === 'price'
+            ? { virtualPrice: order }
+            : { createdAt: order },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.product.count({ where }),
+    ]);
+
+    return { data, total, page, limit };
   }
 
   async findById(id: number) {

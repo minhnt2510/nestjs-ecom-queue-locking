@@ -169,6 +169,13 @@ const productResponseSchema = z.object({
   }),
 });
 
+const productListResponseSchema = z.object({
+  data: z.array(productResponseSchema),
+  total: z.number(),
+  page: z.number(),
+  limit: z.number(),
+});
+
 const upsertProductTranslationSchema = z
   .object({
     name: z.string().min(1),
@@ -179,6 +186,9 @@ const upsertProductTranslationSchema = z
 export class CreateProductDto extends createZodDto(createProductSchema) {}
 export class UpdateProductDto extends createZodDto(updateProductSchema) {}
 export class ProductResponseDto extends createZodDto(productResponseSchema) {}
+export class ProductListResponseDto extends createZodDto(
+  productListResponseSchema,
+) {}
 export class UpsertProductTranslationDto extends createZodDto(
   upsertProductTranslationSchema,
 ) {}

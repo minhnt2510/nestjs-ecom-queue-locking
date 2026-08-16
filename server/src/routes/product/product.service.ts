@@ -31,6 +31,8 @@ export class ProductService {
       keyword: query.keyword,
       sortBy: query.sortBy,
       order: query.order,
+      page: query.page,
+      limit: query.limit,
     });
   }
 

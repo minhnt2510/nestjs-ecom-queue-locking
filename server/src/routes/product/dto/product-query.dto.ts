@@ -9,6 +9,8 @@ const productListQuerySchema = z.object({
   keyword: z.string().optional(),
   sortBy: z.enum(['price', 'createdAt']).optional().default('createdAt'),
   order: z.enum(['asc', 'desc']).optional().default('desc'),
+  page: z.coerce.number().int().positive().optional().default(1),
+  limit: z.coerce.number().int().positive().max(48).optional().default(12),
 });
 
 export class ProductListQueryDto extends createZodDto(productListQuerySchema) {}

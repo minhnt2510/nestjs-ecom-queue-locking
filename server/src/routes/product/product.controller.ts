@@ -4,7 +4,10 @@ import { ZodSerializerDto } from 'nestjs-zod';
 import { IsPublic } from '../../shared/decorators/is-public.decorator.js';
 import { ApiZodOkResponse } from '../../shared/swagger/api-zod.decorators.js';
 import { ProductListQueryDto } from './dto/product-query.dto.js';
-import { ProductResponseDto } from './dto/product.dto.js';
+import {
+  ProductListResponseDto,
+  ProductResponseDto,
+} from './dto/product.dto.js';
 import { ProductService } from './product.service.js';
 
 @ApiTags('products')
@@ -14,7 +17,7 @@ export class ProductController {
 
   @IsPublic()
   @Get()
-  @ApiZodOkResponse(ProductResponseDto)
+  @ApiZodOkResponse(ProductListResponseDto)
   findAll(@Query() query: ProductListQueryDto) {
     return this.productService.findAllPublic(query);
   }
