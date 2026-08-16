@@ -382,6 +382,8 @@ model CartItem {
 
   sku  SKU  @relation(fields: [skuId], references: [id])
   user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, skuId])
 }
 
 model ProductSKUSnapshot {

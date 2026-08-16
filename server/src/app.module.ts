@@ -15,6 +15,8 @@ import { MediaModule } from './routes/media/media.module.js';
 import { BrandModule } from './routes/brand/brand.module.js';
 import { CategoryModule } from './routes/category/category.module.js';
 import { ProductModule } from './routes/product/product.module.js';
+import { CartModule } from './routes/cart/cart.module.js';
+import { OrderModule } from './routes/order/order.module.js';
 
 @Module({
   imports: [
@@ -29,6 +31,8 @@ import { ProductModule } from './routes/product/product.module.js';
     BrandModule,
     CategoryModule,
     ProductModule,
+    CartModule,
+    OrderModule,
   ],
   controllers: [AppController],
   providers: [

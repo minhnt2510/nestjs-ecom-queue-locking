@@ -35,6 +35,12 @@ const vi = {
   categoryNotFound: 'Không tìm thấy danh mục',
   categoryParentNotFound: 'Danh mục cha không tồn tại',
   productNotFound: 'Không tìm thấy sản phẩm',
+  skuNotFound: 'Không tìm thấy SKU',
+  cartItemNotFound: 'Không tìm thấy sản phẩm trong giỏ hàng',
+  insufficientStock: 'Số lượng vượt quá tồn kho',
+  cartEmpty: 'Giỏ hàng trống',
+  orderNotFound: 'Không tìm thấy đơn hàng',
+  cannotCancelOrder: 'Đơn hàng không thể hủy ở trạng thái hiện tại',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -72,6 +78,12 @@ const en: Record<keyof typeof vi, string> = {
   categoryNotFound: 'Category not found',
   categoryParentNotFound: 'Parent category not found',
   productNotFound: 'Product not found',
+  skuNotFound: 'SKU not found',
+  cartItemNotFound: 'Cart item not found',
+  insufficientStock: 'Quantity exceeds available stock',
+  cartEmpty: 'Cart is empty',
+  orderNotFound: 'Order not found',
+  cannotCancelOrder: 'Order cannot be cancelled in its current status',
 };
 
 export type MessageKey = keyof typeof vi;

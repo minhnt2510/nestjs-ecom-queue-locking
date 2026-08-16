@@ -49,6 +49,17 @@ export const PERMISSIONS = {
     update: 'product:update',
     delete: 'product:delete',
   },
+  cart: {
+    read: 'cart:read',
+    create: 'cart:create',
+    update: 'cart:update',
+    delete: 'cart:delete',
+  },
+  order: {
+    read: 'order:read',
+    create: 'order:create',
+    cancel: 'order:cancel',
+  },
 } as const;
 
 export const SELLER_PERMISSIONS = [

@@ -34,6 +34,13 @@ const defaultPermissions = [
   { name: 'product:create', description: 'Tạo sản phẩm', path: '/manage/products', method: 'POST' },
   { name: 'product:update', description: 'Cập nhật sản phẩm', path: '/manage/products/:id', method: 'PATCH' },
   { name: 'product:delete', description: 'Xóa sản phẩm', path: '/manage/products/:id', method: 'DELETE' },
+  { name: 'cart:read', description: 'Xem giỏ hàng', path: '/cart', method: 'GET' },
+  { name: 'cart:create', description: 'Thêm sản phẩm vào giỏ hàng', path: '/cart', method: 'POST' },
+  { name: 'cart:update', description: 'Cập nhật giỏ hàng', path: '/cart/:id', method: 'PATCH' },
+  { name: 'cart:delete', description: 'Xóa sản phẩm khỏi giỏ hàng', path: '/cart/:id', method: 'DELETE' },
+  { name: 'order:read', description: 'Xem đơn hàng', path: '/orders', method: 'GET' },
+  { name: 'order:create', description: 'Tạo đơn hàng', path: '/orders', method: 'POST' },
+  { name: 'order:cancel', description: 'Hủy đơn hàng', path: '/orders/:id/cancel', method: 'POST' },
 ];
 
 async function main() {
@@ -79,6 +86,24 @@ async function main() {
       skipDuplicates: true,
     });
     console.log('Seller permissions assigned to SELLER role');
+  }
+
+  const userRole = await prisma.role.findFirst({ where: { name: 'USER' } });
+  if (userRole) {
+    const userPermissions = await prisma.permission.findMany({
+      where: {
+        OR: [
+          { name: { startsWith: 'cart:' } },
+          { name: { startsWith: 'order:' } },
+        ],
+        deletedAt: null,
+      },
+    });
+    await prisma.permissionsRole.createMany({
+      data: userPermissions.map((p) => ({ roleId: userRole.id, permissionId: p.id })),
+      skipDuplicates: true,
+    });
+    console.log('Cart/Order permissions assigned to USER role');
   }
 
   const userCount = await prisma.user.count();

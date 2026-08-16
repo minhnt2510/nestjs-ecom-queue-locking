@@ -14,6 +14,8 @@ import { BrandTranslationRepository } from './repositories/brand-translation.rep
 import { CategoryRepository } from './repositories/category.repository.js';
 import { CategoryTranslationRepository } from './repositories/category-translation.repository.js';
 import { ProductRepository } from './repositories/product.repository.js';
+import { CartRepository } from './repositories/cart.repository.js';
+import { OrderRepository } from './repositories/order.repository.js';
 import { ConfigModule } from './config/config.module.js';
 import { MessageService } from './messages/index.js';
 import { PermissionCacheService } from './services/permission-cache.service.js';
@@ -33,6 +35,8 @@ const sharedServices = [
   CategoryRepository,
   CategoryTranslationRepository,
   ProductRepository,
+  CartRepository,
+  OrderRepository,
   MailService,
   MessageService,
   PermissionCacheService,
