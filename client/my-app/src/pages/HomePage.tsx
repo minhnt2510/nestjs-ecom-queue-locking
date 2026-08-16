@@ -12,12 +12,12 @@ import { Button } from '../components/ui/Button';
 import { ProductCard } from '../components/ProductCard';
 import { pickName } from '../lib/format';
 
-const TRENDING_KEYWORDS = ['samsung', 'iphone', 'tai nghe', 'laptop', 'đồng hồ'];
+const TRENDING_KEYWORDS = ['Samsung', 'iPhone', 'Tai nghe', 'Laptop', 'Đồng hồ'];
 
 const TABS = [
-  { key: 'new', label: 'mới nhất', sortBy: 'createdAt', order: 'desc' },
-  { key: 'cheap', label: 'giá thấp', sortBy: 'price', order: 'asc' },
-  { key: 'premium', label: 'giá cao', sortBy: 'price', order: 'desc' },
+  { key: 'new', label: 'Mới nhất', sortBy: 'createdAt', order: 'desc' },
+  { key: 'cheap', label: 'Giá thấp', sortBy: 'price', order: 'asc' },
+  { key: 'premium', label: 'Giá cao', sortBy: 'price', order: 'desc' },
 ] as const;
 
 type TabKey = (typeof TABS)[number]['key'];
@@ -35,8 +35,8 @@ export function HomePage() {
     order: activeTab.order,
   };
 
-  const featuredQuery = useProductControllerFindAll(
-    { page: 1, limit: 1, sortBy: 'createdAt', order: 'desc' },
+  const newestQuery = useProductControllerFindAll(
+    { page: 1, limit: 4, sortBy: 'createdAt', order: 'desc' },
     { query: { select: (res) => res.data } },
   );
   const discoverQuery = useProductControllerFindAll(discoverParams, {
@@ -49,24 +49,24 @@ export function HomePage() {
     query: { select: (res) => res.data },
   });
 
-  const featured = featuredQuery.data?.data[0];
+  const newest = newestQuery.data?.data ?? [];
   const products = discoverQuery.data?.data ?? [];
 
   return (
     <div>
       <header className="blueprint hairline-b relative">
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-6 py-20 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-6 py-16 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:py-24">
           <div>
-            <p className="eyebrow">atelier — cửa hàng công nghệ</p>
+            <p className="eyebrow">Atelier — cửa hàng công nghệ</p>
             <h1 className="display mt-6">
-              thiết bị <em>đáng giá</em>,
+              Thiết bị <em>đáng giá</em>,
               <br />
               tuyển chọn kỹ lưỡng
             </h1>
             <p className="lede mt-6">
               {discoverQuery.data
                 ? `${discoverQuery.data.total} sản phẩm chính hãng từ ${brandQuery.data?.length ?? 0} thương hiệu, giao trong ngày.`
-                : 'sản phẩm chính hãng, giá minh bạch, giao trong ngày.'}
+                : 'Sản phẩm chính hãng, giá minh bạch, giao trong ngày.'}
             </p>
 
             <form
@@ -86,22 +86,29 @@ export function HomePage() {
                 />
                 <input
                   className="input pl-11"
-                  placeholder="tìm điện thoại, laptop, tai nghe…"
-                  aria-label="tìm kiếm sản phẩm"
+                  placeholder="Tìm điện thoại, laptop, tai nghe…"
+                  aria-label="Tìm kiếm sản phẩm"
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
                 />
               </div>
-              <Button type="submit">tìm</Button>
+              <Button
+                type="submit"
+                className="px-4"
+                aria-label="Tìm kiếm"
+                title="Tìm kiếm"
+              >
+                <Search size={18} aria-hidden />
+              </Button>
             </form>
 
             <div className="mt-6 flex flex-wrap items-center gap-2">
-              <span className="eyebrow">từ khóa nóng</span>
+              <span className="eyebrow">Từ khóa nóng</span>
               {TRENDING_KEYWORDS.map((kw) => (
                 <Link
                   key={kw}
                   to={`/products?keyword=${encodeURIComponent(kw)}`}
-                  className="badge hover:text-accent"
+                  className="badge transition-colors hover:text-accent"
                 >
                   {kw}
                 </Link>
@@ -109,15 +116,27 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="mx-auto w-full max-w-sm lg:max-w-none">
-            <p className="eyebrow mb-4">sản phẩm mới nhất</p>
-            {featured ? (
-              <ProductCard product={featured} />
-            ) : (
-              <div className="card-hairline flex aspect-square items-center justify-center">
-                <span className="text-sm text-ink-soft">đang tải…</span>
-              </div>
-            )}
+          <div>
+            <p className="eyebrow mb-4">Sản phẩm mới nhất</p>
+            <div className="grid grid-cols-2 gap-4">
+              {newestQuery.isPending
+                ? Array.from({ length: 4 }, (_, i) => (
+                    <div
+                      key={i}
+                      className="card-hairline animate-pulse overflow-hidden"
+                      aria-hidden
+                    >
+                      <div className="aspect-square bg-paper-emit" />
+                      <div className="space-y-2 p-3">
+                        <div className="h-3 w-2/3 rounded bg-paper-emit" />
+                        <div className="h-4 w-4/5 rounded bg-paper-emit" />
+                      </div>
+                    </div>
+                  ))
+                : newest.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+            </div>
           </div>
         </div>
       </header>
@@ -126,16 +145,16 @@ export function HomePage() {
         <section className="mt-20" aria-labelledby="danh-muc">
           <div className="flex items-baseline justify-between gap-4">
             <div>
-              <p className="eyebrow">duyệt nhanh</p>
-              <h2 id="danh-muc" className="mt-3 font-display text-2xl">
-                danh mục
+              <p className="eyebrow">Duyệt nhanh</p>
+              <h2 id="danh-muc" className="mt-3 font-display text-2xl lg:text-3xl">
+                Danh mục
               </h2>
             </div>
             <Link
               to="/products"
               className="eyebrow inline-flex items-center gap-2 text-accent"
             >
-              xem tất cả <ArrowRight size={14} aria-hidden />
+              Xem tất cả <ArrowRight size={14} aria-hidden />
             </Link>
           </div>
           <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
@@ -146,10 +165,10 @@ export function HomePage() {
                 className="card-hairline card-lift flex flex-col items-center gap-4 p-6 text-center"
               >
                 <span className="flex h-14 w-14 items-center justify-center rounded-full bg-paper-emit">
-                  <ImageIcon size={22} className="text-ink-soft" aria-hidden />
+                  <ImageIcon size={22} strokeWidth={1.5} className="text-ink-soft" aria-hidden />
                 </span>
                 <span className="font-display text-base leading-snug">
-                  {pickName(category.translations) ?? `danh mục ${category.id}`}
+                  {pickName(category.translations) ?? `Danh mục ${category.id}`}
                 </span>
               </Link>
             ))}
@@ -159,16 +178,16 @@ export function HomePage() {
         <section className="mt-20" aria-labelledby="thuong-hieu">
           <div className="flex items-baseline justify-between gap-4">
             <div>
-              <p className="eyebrow">chính hãng</p>
-              <h2 id="thuong-hieu" className="mt-3 font-display text-2xl">
-                thương hiệu
+              <p className="eyebrow">Chính hãng</p>
+              <h2 id="thuong-hieu" className="mt-3 font-display text-2xl lg:text-3xl">
+                Thương hiệu
               </h2>
             </div>
             <Link
               to="/products"
               className="eyebrow inline-flex items-center gap-2 text-accent"
             >
-              xem tất cả <ArrowRight size={14} aria-hidden />
+              Xem tất cả <ArrowRight size={14} aria-hidden />
             </Link>
           </div>
           <div className="hairline-t mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
@@ -183,7 +202,7 @@ export function HomePage() {
                   i > 1 && 'lg:hairline-t',
                 )}
               >
-                {pickName(brand.translations) ?? `brand ${brand.id}`}
+                {pickName(brand.translations) ?? `Brand ${brand.id}`}
               </Link>
             ))}
           </div>
@@ -192,15 +211,15 @@ export function HomePage() {
         <section className="mt-20 pb-16" aria-labelledby="goi-y">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="eyebrow">mỗi ngày</p>
-              <h2 id="goi-y" className="mt-3 font-display text-2xl">
-                gợi ý hôm nay
+              <p className="eyebrow">Mỗi ngày</p>
+              <h2 id="goi-y" className="mt-3 font-display text-2xl lg:text-3xl">
+                Gợi ý hôm nay
               </h2>
             </div>
             <div
               className="flex flex-wrap gap-2"
               role="tablist"
-              aria-label="cách sắp xếp gợi ý"
+              aria-label="Cách sắp xếp gợi ý"
             >
               {TABS.map((t) => (
                 <button
@@ -236,7 +255,7 @@ export function HomePage() {
               ))}
             </div>
           ) : products.length === 0 ? (
-            <p className="mt-8 text-sm text-ink-soft">chưa có sản phẩm.</p>
+            <p className="mt-8 text-sm text-ink-soft">Chưa có sản phẩm.</p>
           ) : (
             <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {products.map((product) => (
@@ -247,7 +266,7 @@ export function HomePage() {
 
           <div className="mt-10 text-center">
             <Link to="/products">
-              <Button variant="ghost">khám phá toàn bộ sản phẩm</Button>
+              <Button variant="ghost">Khám phá toàn bộ sản phẩm</Button>
             </Link>
           </div>
         </section>

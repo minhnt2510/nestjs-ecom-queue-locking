@@ -11,6 +11,7 @@ import {
 } from '../api/hooks';
 import { Button } from '../components/ui/Button';
 import { Dialog } from '../components/ui/Dialog';
+import { ProductImage } from '../components/ProductImage';
 import {
   formatDateTime,
   formatVND,
@@ -34,7 +35,7 @@ export function OrderDetailPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/orders'] });
       setConfirming(false);
-      toast.success('đã hủy đơn hàng');
+      toast.success('Đã hủy đơn hàng');
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -50,22 +51,22 @@ export function OrderDetailPage() {
         style={{ '--reveal-delay': '0ms' } as CSSProperties}
       >
         <ArrowLeft size={14} aria-hidden />
-        quay lại đơn hàng
+        Quay lại đơn hàng
       </Link>
 
       {orderQuery.isPending ? (
-        <p className="mt-12 text-sm text-ink-soft">đang tải đơn hàng…</p>
+        <p className="mt-12 text-sm text-ink-soft">Đang tải đơn hàng…</p>
       ) : orderQuery.isError ? (
         <p className="mt-12 text-sm text-ink-soft">
-          không tìm thấy đơn hàng này.
+          Không tìm thấy đơn hàng này.
         </p>
       ) : order ? (
         <>
           <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="eyebrow">chi tiết đơn</p>
+              <p className="eyebrow">Chi tiết đơn</p>
               <h1 className="display mt-6">
-                đơn hàng <em>#{order.id}</em>
+                Đơn hàng <em>#{order.id}</em>
               </h1>
             </div>
             <span
@@ -77,14 +78,14 @@ export function OrderDetailPage() {
 
           <dl className="apparatus mt-10">
             <div className="apparatus-item">
-              <dt className="apparatus-key">tạo lúc</dt>
+              <dt className="apparatus-key">Tạo lúc</dt>
               <span className="apparatus-line" aria-hidden />
               <dd className="apparatus-val">
                 {formatDateTime(order.createdAt)}
               </dd>
             </div>
             <div className="apparatus-item">
-              <dt className="apparatus-key">cập nhật</dt>
+              <dt className="apparatus-key">Cập nhật</dt>
               <span className="apparatus-line" aria-hidden />
               <dd className="apparatus-val">
                 {formatDateTime(order.updatedAt)}
@@ -102,17 +103,11 @@ export function OrderDetailPage() {
                     idx > 0 ? 'hairline-t' : ''
                   }`}
                 >
-                  {image ? (
-                    <img
-                      src={image}
-                      alt={item.productName}
-                      className="h-20 w-20 flex-shrink-0 rounded-md border border-line object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-md border border-line bg-paper-emit text-xs text-ink-soft">
-                      chưa có ảnh
-                    </div>
-                  )}
+                  <ProductImage
+                    src={image}
+                    alt={item.productName}
+                    className="h-20 w-20 flex-shrink-0 rounded-md border border-line object-cover"
+                  />
                   <div className="min-w-0 flex-1">
                     <p className="font-display text-lg leading-snug">
                       {item.productName}
@@ -126,7 +121,7 @@ export function OrderDetailPage() {
               );
             })}
             <div className="flex items-baseline justify-between gap-4 hairline-t bg-paper-emit px-6 py-5">
-              <span className="text-sm text-ink-soft">tổng tiền</span>
+              <span className="text-sm text-ink-soft">Tổng tiền</span>
               <span className="font-mono text-lg font-semibold">
                 {formatVND(total ?? 0)}
               </span>
@@ -137,7 +132,7 @@ export function OrderDetailPage() {
             <div className="mt-8 flex justify-end">
               <Button variant="ghost" onClick={() => setConfirming(true)}>
                 <X size={16} aria-hidden />
-                hủy đơn hàng
+                Hủy đơn hàng
               </Button>
             </div>
           )}
@@ -145,13 +140,13 @@ export function OrderDetailPage() {
           {confirming && (
             <Dialog
               open
-              title="hủy đơn hàng"
+              title="Hủy đơn hàng"
               onClose={() => setConfirming(false)}
             >
               <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-                bạn chắc chắn muốn hủy đơn{' '}
+                Bạn chắc chắn muốn hủy đơn{' '}
                 <span className="font-mono text-ink">#{order.id}</span>?
-                số lượng tồn kho sẽ được hoàn lại.
+                Số lượng tồn kho sẽ được hoàn lại.
               </p>
               <div className="mt-8 flex gap-3">
                 <Button
@@ -159,14 +154,14 @@ export function OrderDetailPage() {
                   wide
                   onClick={() => setConfirming(false)}
                 >
-                  không, giữ đơn
+                  Không, giữ đơn
                 </Button>
                 <Button
                   wide
                   loading={cancelMutation.isPending}
                   onClick={() => cancelMutation.mutate()}
                 >
-                  xác nhận hủy
+                  Xác nhận hủy
                 </Button>
               </div>
             </Dialog>
@@ -177,7 +172,7 @@ export function OrderDetailPage() {
       {orderQuery.isError && (
         <div className="mt-6 flex justify-end">
           <Button variant="ghost" onClick={() => navigate('/orders')}>
-            xem danh sách đơn
+            Xem danh sách đơn
           </Button>
         </div>
       )}

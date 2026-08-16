@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ChevronLeft, ImageIcon, Minus, Plus, ShoppingCart } from 'lucide-react';
+import { ChevronLeft, Minus, Plus, ShoppingCart } from 'lucide-react';
 import { errorMessage } from '../auth/AuthContext';
 import {
   cartControllerAddItem,
   useProductControllerFindById,
 } from '../api/hooks';
 import { Button } from '../components/ui/Button';
+import { ProductImage } from '../components/ProductImage';
 import { formatDateTime, formatVND, pickName } from '../lib/format';
 import clsx from 'clsx';
 
@@ -63,7 +64,7 @@ export function ProductDetailPage() {
       cartControllerAddItem({ skuId, quantity }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['GET', '/cart'] });
-      toast.success('đã thêm vào giỏ hàng');
+      toast.success('Đã thêm vào giỏ hàng');
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -80,7 +81,7 @@ export function ProductDetailPage() {
   if (productQuery.isPending) {
     return (
       <div className="mx-auto w-full max-w-6xl px-6 py-16">
-        <p className="text-sm text-ink-soft">đang tải sản phẩm…</p>
+        <p className="text-sm text-ink-soft">Đang tải sản phẩm…</p>
       </div>
     );
   }
@@ -89,9 +90,9 @@ export function ProductDetailPage() {
     return (
       <div className="mx-auto w-full max-w-6xl px-6 py-16">
         <div className="card-hairline flex flex-col items-center gap-4 px-6 py-20 text-center">
-          <p className="text-lg font-medium">không tìm thấy sản phẩm</p>
+          <p className="text-lg font-medium">Không tìm thấy sản phẩm</p>
           <Link to="/products" className="eyebrow text-accent">
-            ← quay lại cửa hàng
+            ← Quay lại cửa hàng
           </Link>
         </div>
       </div>
@@ -121,20 +122,17 @@ export function ProductDetailPage() {
         to="/products"
         className="eyebrow inline-flex items-center gap-2 text-accent"
       >
-        <ChevronLeft size={14} aria-hidden /> quay lại cửa hàng
+        <ChevronLeft size={14} aria-hidden /> Quay lại cửa hàng
       </Link>
 
       <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-2">
         <div>
-          <div className="card-hairline flex aspect-square items-center justify-center overflow-hidden">
-            {image ? (
-              <img src={image} alt={name} className="h-full w-full object-cover" />
-            ) : (
-              <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-paper-emit">
-                <ImageIcon size={48} className="text-ink-soft/60" aria-hidden />
-                <span className="eyebrow text-ink-soft/60">ảnh mô phỏng</span>
-              </div>
-            )}
+          <div className="card-hairline aspect-square overflow-hidden">
+            <ProductImage
+              src={image}
+              alt={name}
+              className="h-full w-full object-cover"
+            />
           </div>
           {images.length > 1 && (
             <div className="mt-4 grid grid-cols-4 gap-3">
@@ -151,7 +149,7 @@ export function ProductDetailPage() {
         </div>
 
         <div>
-          <p className="eyebrow">{brandName ?? 'thương hiệu'}</p>
+          <p className="eyebrow">{brandName ?? 'Thương hiệu'}</p>
           <h1 className="mt-3 text-2xl leading-tight tracking-tight md:text-3xl">
             {name}
           </h1>
@@ -165,7 +163,7 @@ export function ProductDetailPage() {
                 <span className="text-sm text-ink-soft line-through">
                   {formatVND(product.basePrice)}
                 </span>
-                <span className="badge badge--active">giảm {discount}%</span>
+                <span className="badge badge--active">Giảm {discount}%</span>
               </>
             )}
           </div>
@@ -176,7 +174,7 @@ export function ProductDetailPage() {
                 <div key={variant.id}>
                   <p className="field-label">
                     {variant.name}
-                    <span className="ml-2 text-ink-soft">— chọn 1</span>
+                    <span className="ml-2 text-ink-soft">— Chọn 1</span>
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {variant.options.map((option) => {
@@ -211,7 +209,7 @@ export function ProductDetailPage() {
                 className="btn btn--ghost btn--sm"
                 disabled={!currentSku || quantity <= 1}
                 onClick={() => setQuantity((q) => Math.max(q - 1, 1))}
-                aria-label="giảm số lượng"
+                aria-label="Giảm số lượng"
               >
                 <Minus size={14} aria-hidden />
               </button>
@@ -226,18 +224,18 @@ export function ProductDetailPage() {
                     currentSku ? Math.min(q + 1, currentSku.stock) : q,
                   )
                 }
-                aria-label="tăng số lượng"
+                aria-label="Tăng số lượng"
               >
                 <Plus size={14} aria-hidden />
               </button>
             </div>
             {currentSku && (
               <p className="text-xs text-ink-soft">
-                còn <span className="font-mono">{currentSku.stock}</span> sản
+                Còn <span className="font-mono">{currentSku.stock}</span> sản
                 phẩm{currentSku.value !== 'Mặc định' && (
                   <>
                     {' '}
-                    — mã <span className="font-mono">{currentSku.value}</span>
+                    — Mã <span className="font-mono">{currentSku.value}</span>
                   </>
                 )}
               </p>
@@ -246,10 +244,10 @@ export function ProductDetailPage() {
 
           {!currentSku ? (
             <p className="mt-6 text-sm text-error">
-              vui lòng chọn đầy đủ phân loại sản phẩm
+              Vui lòng chọn đầy đủ phân loại sản phẩm
             </p>
           ) : outOfStock ? (
-            <p className="mt-6 text-sm text-error">sản phẩm đã hết hàng</p>
+            <p className="mt-6 text-sm text-error">Sản phẩm đã hết hàng</p>
           ) : (
             <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Button
@@ -263,20 +261,20 @@ export function ProductDetailPage() {
                 }
               >
                 <ShoppingCart size={16} aria-hidden />
-                thêm vào giỏ
+                Thêm vào giỏ
               </Button>
               <Button
                 loading={addMutation.isPending}
                 onClick={() => buyNow(currentSku.id)}
               >
-                mua ngay
+                Mua ngay
               </Button>
             </div>
           )}
 
           {description && (
             <div className="hairline-t mt-10 pt-8">
-              <p className="eyebrow">mô tả</p>
+              <p className="eyebrow">Mô tả</p>
               <p className="mt-4 text-sm leading-relaxed text-ink-soft">
                 {description}
               </p>
@@ -285,12 +283,12 @@ export function ProductDetailPage() {
 
           <dl className="apparatus mt-10">
             <div className="apparatus-item">
-              <dt className="apparatus-key">mã sản phẩm</dt>
+              <dt className="apparatus-key">Mã sản phẩm</dt>
               <span className="apparatus-line" aria-hidden />
               <dd className="apparatus-val">{product.sku}</dd>
             </div>
             <div className="apparatus-item">
-              <dt className="apparatus-key">danh mục</dt>
+              <dt className="apparatus-key">Danh mục</dt>
               <span className="apparatus-line" aria-hidden />
               <dd className="apparatus-val">
                 {product.categories
@@ -300,7 +298,7 @@ export function ProductDetailPage() {
               </dd>
             </div>
             <div className="apparatus-item">
-              <dt className="apparatus-key">ngày đăng</dt>
+              <dt className="apparatus-key">Ngày đăng</dt>
               <span className="apparatus-line" aria-hidden />
               <dd className="apparatus-val">{formatDateTime(product.createdAt)}</dd>
             </div>

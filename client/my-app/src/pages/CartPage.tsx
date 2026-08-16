@@ -12,6 +12,7 @@ import {
 import { orderControllerCreate } from '../api/hooks';
 import type { CartControllerGetCart200Item } from '../api/hooks';
 import { Button } from '../components/ui/Button';
+import { ProductImage } from '../components/ProductImage';
 import { formatVND, firstImage, pickName } from '../lib/format';
 
 const cartKey = ['/cart'];
@@ -37,7 +38,7 @@ export function CartPage() {
     mutationFn: (id: number) => cartControllerRemoveItem(id),
     onSuccess: () => {
       invalidateCart();
-      toast.success('đã xóa khỏi giỏ hàng');
+      toast.success('Đã xóa khỏi giỏ hàng');
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -48,7 +49,7 @@ export function CartPage() {
     onSuccess: ({ data }) => {
       invalidateCart();
       queryClient.invalidateQueries({ queryKey: ['/orders'] });
-      toast.success('đã tạo đơn hàng');
+      toast.success('Đã tạo đơn hàng');
       navigate(`/orders/${data.id}`);
     },
     onError: (err) => toast.error(errorMessage(err)),
@@ -80,25 +81,25 @@ export function CartPage() {
         className="reveal"
         style={{ '--reveal-delay': '0ms' } as CSSProperties}
       >
-        <p className="eyebrow">giỏ hàng</p>
+        <p className="eyebrow">Giỏ hàng</p>
         <h1 className="display mt-6">
-          sẵn sàng <em>đặt hàng</em>
+          Sẵn sàng <em>đặt hàng</em>
         </h1>
         <p className="lede mt-6">
           {items.length > 0
             ? `${groups.length} cửa hàng — ${items.length} sản phẩm`
-            : 'cửa hàng của bạn'}
+            : 'Cửa hàng của bạn'}
         </p>
       </div>
 
       {cartQuery.isPending ? (
-        <p className="mt-12 text-sm text-ink-soft">đang tải giỏ hàng…</p>
+        <p className="mt-12 text-sm text-ink-soft">Đang tải giỏ hàng…</p>
       ) : items.length === 0 ? (
         <div className="card-hairline mt-12 flex flex-col items-center gap-6 px-6 py-20 text-center">
           <ShoppingCart size={40} className="text-ink-soft" aria-hidden />
-          <p className="text-lg font-medium">giỏ hàng đang trống</p>
+          <p className="text-lg font-medium">Giỏ hàng đang trống</p>
           <p className="max-w-sm text-sm leading-relaxed text-ink-soft">
-            chưa có sản phẩm nào trong giỏ. quay lại mua sắm để bắt đầu.
+            Chưa có sản phẩm nào trong giỏ. Quay lại mua sắm để bắt đầu.
           </p>
         </div>
       ) : (
@@ -132,17 +133,11 @@ export function CartPage() {
                     idx > 0 ? 'hairline-t' : ''
                   }`}
                 >
-                  {image ? (
-                    <img
-                      src={image}
-                      alt={productName ?? item.sku.value}
-                      className="h-20 w-20 flex-shrink-0 rounded-md border border-line object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-md border border-line bg-paper-emit text-xs text-ink-soft">
-                      chưa có ảnh
-                    </div>
-                  )}
+                  <ProductImage
+                    src={image}
+                    alt={productName ?? item.sku.value}
+                    className="h-20 w-20 flex-shrink-0 rounded-md border border-line object-cover"
+                  />
                   <div className="min-w-0 flex-1">
                     <p className="font-display text-lg leading-snug">
                       {productName ?? item.sku.product.sku}
@@ -161,7 +156,7 @@ export function CartPage() {
                         className="btn btn--ghost btn--sm"
                         disabled={pending || item.quantity <= 1}
                         onClick={() => step(item, -1)}
-                        aria-label="giảm số lượng"
+                        aria-label="Giảm số lượng"
                       >
                         <Minus size={14} aria-hidden />
                       </button>
@@ -172,7 +167,7 @@ export function CartPage() {
                         className="btn btn--ghost btn--sm"
                         disabled={pending || atMax}
                         onClick={() => step(item, 1)}
-                        aria-label="tăng số lượng"
+                        aria-label="Tăng số lượng"
                       >
                         <Plus size={14} aria-hidden />
                       </button>
@@ -184,7 +179,7 @@ export function CartPage() {
                       className="btn btn--ghost btn--icon"
                       disabled={pending}
                       onClick={() => removeMutation.mutate(item.id)}
-                      aria-label="xóa khỏi giỏ"
+                      aria-label="Xóa khỏi giỏ"
                     >
                       <Trash2 size={14} aria-hidden />
                     </button>
@@ -197,14 +192,14 @@ export function CartPage() {
           </div>
 
           <aside className="card-hairline sticky top-24 p-8">
-            <p className="eyebrow">tóm tắt</p>
+            <p className="eyebrow">Tóm tắt</p>
             <dl className="mt-6 space-y-4">
               <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-sm text-ink-soft">số sản phẩm</dt>
+                <dt className="text-sm text-ink-soft">Số sản phẩm</dt>
                 <dd className="font-mono text-sm">{items.length}</dd>
               </div>
               <div className="flex items-baseline justify-between gap-4 hairline-t pt-4">
-                <dt className="text-sm text-ink-soft">tổng tiền</dt>
+                <dt className="text-sm text-ink-soft">Tổng tiền</dt>
                 <dd className="font-mono text-lg font-semibold">
                   {formatVND(total)}
                 </dd>
@@ -218,11 +213,11 @@ export function CartPage() {
                 orderMutation.mutate(items.map((item) => item.id))
               }
             >
-              đặt hàng
+              Đặt hàng
             </Button>
             {itemStockAlert(items) && (
               <p className="mt-4 text-xs leading-relaxed text-ink-soft">
-                một số sản phẩm đang chạm giới hạn tồn kho.
+                Một số sản phẩm đang chạm giới hạn tồn kho.
               </p>
             )}
           </aside>

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
-import { ImageIcon } from 'lucide-react';
 import type { ProductControllerFindAll200DataItem } from '../api/hooks';
 import { formatVND, firstImage, pickName } from '../lib/format';
+import { ProductImage } from './ProductImage';
 
 export function ProductCard({
   product,
@@ -22,27 +22,19 @@ export function ProductCard({
       className="card-hairline card-lift group flex flex-col overflow-hidden"
     >
       <div className="relative aspect-square overflow-hidden">
-        {image ? (
-          <img
-            src={image}
-            alt={name}
-            className="h-full w-full object-cover"
-            loading="lazy"
-          />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-paper-emit">
-            <ImageIcon size={24} className="text-ink-soft/60" aria-hidden />
-            <span className="eyebrow text-ink-soft/60">ảnh mô phỏng</span>
-          </div>
-        )}
+        <ProductImage
+          src={image}
+          alt={name}
+          className="h-full w-full object-cover"
+        />
         {discount > 0 && (
           <span className="badge badge--active absolute left-3 top-3 bg-paper">
-            giảm {discount}%
+            Giảm {discount}%
           </span>
         )}
       </div>
       <div className="flex flex-1 flex-col p-4">
-        <p className="eyebrow">{brand ?? 'thương hiệu'}</p>
+        <p className="eyebrow">{brand ?? 'Thương hiệu'}</p>
         <p className="mt-2 line-clamp-2 text-sm leading-snug group-hover:text-accent">
           {name}
         </p>
