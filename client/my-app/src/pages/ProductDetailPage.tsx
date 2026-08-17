@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -22,32 +22,38 @@ export function ProductDetailPage() {
   });
   const product = productQuery.data;
 
-  const [selection, setSelection] = useState<Record<number, number>>({});
-  const [quantity, setQuantity] = useState(1);
+  const [selectionOverrides, setSelectionOverrides] = useState<
+    Record<number, number>
+  >({});
+  const [requestedQuantity, setRequestedQuantity] = useState(1);
 
-  useEffect(() => {
-    if (product && product.variants.length > 0) {
-      setSelection((prev) => {
-        const next = { ...prev };
-        let changed = false;
-        for (const variant of product.variants) {
-          if (next[variant.id] === undefined && variant.options.length > 0) {
-            next[variant.id] = variant.options[0].id;
-            changed = true;
-          }
-        }
-        return changed ? next : prev;
-      });
-    }
-  }, [product]);
+  const selection = useMemo(() => {
+    if (!product) return selectionOverrides;
+
+    return product.variants.reduce<Record<number, number>>((next, variant) => {
+      const selectedOptionId = selectionOverrides[variant.id];
+      const selectedOptionExists = variant.options.some(
+        (option) => option.id === selectedOptionId,
+      );
+      const defaultOptionId = variant.options[0]?.id;
+
+      if (selectedOptionExists) {
+        next[variant.id] = selectedOptionId;
+      } else if (defaultOptionId !== undefined) {
+        next[variant.id] = defaultOptionId;
+      }
+
+      return next;
+    }, {});
+  }, [product, selectionOverrides]);
 
   const currentSku = useMemo(() => {
     if (!product) return undefined;
-    const selectedIds = Object.values(selection).sort();
+    const selectedIds = Object.values(selection).sort((a, b) => a - b);
     return product.skus.find((sku) => {
       const skuIds = sku.variantOptions
         .map((vo) => vo.variantOption.id)
-        .sort();
+        .sort((a, b) => a - b);
       return (
         skuIds.length === selectedIds.length &&
         skuIds.every((value, i) => value === selectedIds[i])
@@ -55,9 +61,12 @@ export function ProductDetailPage() {
     });
   }, [product, selection]);
 
-  useEffect(() => {
-    if (currentSku) setQuantity((q) => Math.min(Math.max(q, 1), currentSku.stock));
-  }, [currentSku]);
+  const quantity = useMemo(() => {
+    if (!currentSku) return Math.max(requestedQuantity, 1);
+    if (currentSku.stock <= 0) return 0;
+
+    return Math.min(Math.max(requestedQuantity, 1), currentSku.stock);
+  }, [currentSku, requestedQuantity]);
 
   const addMutation = useMutation({
     mutationFn: ({ skuId, quantity }: { skuId: number; quantity: number }) =>
@@ -187,7 +196,7 @@ export function ProductDetailPage() {
                             selected ? 'btn--primary' : 'btn--ghost',
                           )}
                           onClick={() =>
-                            setSelection((prev) => ({
+                            setSelectionOverrides((prev) => ({
                               ...prev,
                               [variant.id]: option.id,
                             }))
@@ -208,7 +217,7 @@ export function ProductDetailPage() {
               <button
                 className="btn btn--ghost btn--sm"
                 disabled={!currentSku || quantity <= 1}
-                onClick={() => setQuantity((q) => Math.max(q - 1, 1))}
+                onClick={() => setRequestedQuantity(quantity - 1)}
                 aria-label="Giảm số lượng"
               >
                 <Minus size={14} aria-hidden />
@@ -219,11 +228,7 @@ export function ProductDetailPage() {
               <button
                 className="btn btn--ghost btn--sm"
                 disabled={!currentSku || quantity >= currentSku.stock}
-                onClick={() =>
-                  setQuantity((q) =>
-                    currentSku ? Math.min(q + 1, currentSku.stock) : q,
-                  )
-                }
+                onClick={() => setRequestedQuantity(quantity + 1)}
                 aria-label="Tăng số lượng"
               >
                 <Plus size={14} aria-hidden />
