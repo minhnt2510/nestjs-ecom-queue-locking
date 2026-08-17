@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import {
@@ -25,7 +24,6 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 export function AppShell() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const [loggingOut, setLoggingOut] = useState(false);
 
   const cartQuery = useCartControllerGetCart({
     query: { select: (res) => res.data },
@@ -35,12 +33,7 @@ export function AppShell() {
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
   const handleLogout = async () => {
-    setLoggingOut(true);
-    try {
-      await logout();
-    } finally {
-      setLoggingOut(false);
-    }
+    await logout();
   };
 
   return (
