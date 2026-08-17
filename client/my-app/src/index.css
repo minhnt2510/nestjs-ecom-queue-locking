@@ -101,9 +101,9 @@ em {
 .display {
   font-family: var(--font-display);
   font-size: var(--text-display);
-  line-height: 1.04;
+  line-height: 1.2;
   letter-spacing: -0.02em;
-  font-weight: 400;
+  font-weight: 600;
   overflow-wrap: anywhere;
   min-width: 0;
 }
