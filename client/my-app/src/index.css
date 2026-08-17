@@ -276,6 +276,20 @@ em {
   background: var(--paper-emit);
 }
 
+.btn--invert {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.btn--invert:hover {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.btn--invert:active {
+  background: var(--accent);
+}
+
 .btn--wide {
   width: 100%;
 }
