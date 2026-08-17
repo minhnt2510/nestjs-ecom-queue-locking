@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes } from 'react';
 import clsx from 'clsx';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'ghost';
+  variant?: 'primary' | 'ghost' | 'invert';
   loading?: boolean;
   wide?: boolean;
 }
@@ -16,14 +16,11 @@ export function Button({
   disabled,
   ...rest
 }: ButtonProps) {
+  const variantClass =
+    variant === 'primary' ? 'btn--primary' : variant === 'invert' ? 'btn--invert' : 'btn--ghost';
   return (
     <button
-      className={clsx(
-        'btn',
-        variant === 'primary' ? 'btn--primary' : 'btn--ghost',
-        wide && 'btn--wide',
-        className,
-      )}
+      className={clsx('btn', variantClass, wide && 'btn--wide', className)}
       data-loading={loading}
       disabled={disabled || loading}
       {...rest}
