@@ -53,7 +53,13 @@ export class UserRepository extends BaseRepository {
 
   async updateProfile(
     userId: number,
-    data: { name?: string; phoneNumber?: string; avatar?: string },
+    data: {
+      name?: string;
+      phoneNumber?: string;
+      avatar?: string;
+      gender?: string;
+      dateOfBirth?: Date;
+    },
   ) {
     return this.prisma.user.update({
       where: { id: userId },

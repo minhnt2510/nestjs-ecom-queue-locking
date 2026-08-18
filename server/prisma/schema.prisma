@@ -52,6 +52,8 @@ model User {
   password    String
   phoneNumber String
   avatar      String?
+  gender      String?
+  dateOfBirth DateTime?
   totpSecret  String?     @unique
   googleId    String?     @unique
   status      UserStatus  @default(ACTIVE)

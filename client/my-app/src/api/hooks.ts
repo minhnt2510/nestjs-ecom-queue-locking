@@ -477,6 +477,10 @@ export type ProfileControllerGetProfile200 = {
   phoneNumber: string;
   /** @nullable */
   avatar: string | null;
+  /** @nullable */
+  gender: string | null;
+  /** @nullable */
+  dateOfBirth: string | null;
   status: string;
   roleId: number;
   createdAt: string;

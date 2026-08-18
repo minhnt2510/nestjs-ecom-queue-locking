@@ -6,6 +6,8 @@ const updateProfileSchema = z
     name: z.string().min(1).optional(),
     phoneNumber: z.string().min(10).max(15).optional(),
     avatar: z.string().url().optional(),
+    gender: z.enum(['MALE', 'FEMALE', 'OTHER']).optional(),
+    dateOfBirth: z.coerce.date().optional(),
   })
   .strict()
   .refine((data) => Object.keys(data).length > 0, {
@@ -27,7 +29,12 @@ const profileResponseSchema = z.object({
   email: z.string(),
   name: z.string(),
   phoneNumber: z.string(),
-  avatar: z.string().nullable(),
+  /** @nullable */
+  avatar: z.string().nullish(),
+  /** @nullable */
+  gender: z.string().nullish(),
+  /** @nullable */
+  dateOfBirth: z.union([z.string(), z.date()]).nullish(),
   status: z.string(),
   roleId: z.number(),
   createdAt: z.coerce.string(),

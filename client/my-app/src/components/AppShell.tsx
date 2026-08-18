@@ -108,7 +108,6 @@ export function AppShell() {
               aria-label="Tìm kiếm"
             >
               <Search size={16} aria-hidden />
-              Tìm kiếm
             </button>
           </form>
 
@@ -139,9 +138,17 @@ export function AppShell() {
                     aria-label="Menu tài khoản"
                     aria-expanded={open}
                   >
-                    <span className="grid h-8 w-8 place-items-center rounded-full bg-accent-soft text-sm font-bold text-accent">
-                      {(user?.name ?? "U").charAt(0).toUpperCase()}
-                    </span>
+                    {user?.avatar ? (
+                      <img
+                        src={user.avatar}
+                        alt={user.name}
+                        className="h-8 w-8 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="grid h-8 w-8 place-items-center rounded-full bg-accent-soft text-sm font-bold text-accent">
+                        {(user?.name ?? "U").charAt(0).toUpperCase()}
+                      </span>
+                    )}
                     <span className="hidden max-w-28 truncate text-sm font-medium text-ink lg:block">
                       {user?.name}
                     </span>
