@@ -43,7 +43,7 @@ export function Dropdown({
       {open && (
         <div
           className={clsx(
-            'card-hairline absolute top-full z-50 mt-2 min-w-56 overflow-hidden bg-paper shadow-[var(--shadow-card)]',
+            'absolute top-full z-[100] mt-1 min-w-56 border border-line-strong bg-paper',
             align === 'right' ? 'right-0' : 'left-0',
           )}
           role="menu"
@@ -70,7 +70,7 @@ export function DropdownItem({
     <button
       role="menuitem"
       className={clsx(
-        'flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition-colors hover:bg-paper-emit',
+        'flex w-full items-center gap-3 px-4 py-2 text-left text-sm transition-colors hover:bg-paper-emit',
         className,
       )}
       onClick={onClick}

@@ -1,255 +1,376 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import clsx from 'clsx';
+import { useState, type FormEvent } from "react";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import clsx from "clsx";
 import {
   LogOut,
   Menu,
   Package,
+  Search,
   ShoppingCart,
   User,
-  UserRound,
-} from 'lucide-react';
-import { useCartControllerGetCart } from '../api/hooks';
-import { useAuth } from '../auth/AuthContext';
-import { firstImage, formatVND, pickName } from '../lib/format';
-import { Button } from './ui/Button';
-import { Dropdown, DropdownItem } from './ui/Dropdown';
-import { ProductImage } from './ProductImage';
-
-const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  clsx(
-    'text-sm font-semibold text-ink-soft transition-colors hover:text-accent',
-    isActive && 'text-accent',
-  );
+  X,
+} from "lucide-react";
+import { useCartControllerGetCart } from "../api/hooks";
+import { useAuth } from "../auth/AuthContext";
+import { Dropdown, DropdownItem } from "./ui/Dropdown";
 
 export function AppShell() {
-  const { user, logout } = useAuth();
+  const { user, status, logout } = useAuth();
   const navigate = useNavigate();
+  const authenticated = status === "authenticated";
+  const [keyword, setKeyword] = useState("");
+  const [mobileNav, setMobileNav] = useState(false);
 
   const cartQuery = useCartControllerGetCart({
-    query: { select: (res) => res.data },
+    query: { select: (res) => res.data, enabled: authenticated },
   });
   const groups = cartQuery.data ?? [];
   const items = groups.flatMap((group) => group.items);
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
+  const submitSearch = (e: FormEvent) => {
+    e.preventDefault();
+    const q = keyword.trim();
+    navigate(q ? `/products?keyword=${encodeURIComponent(q)}` : "/products");
+    setMobileNav(false);
+  };
+
   const handleLogout = async () => {
     await logout();
   };
 
+  const navItems = [
+    { to: "/", label: "Trang chủ", end: true },
+    { to: "/products", label: "Sản phẩm", end: false },
+    { to: "/orders", label: "Đơn hàng", end: false },
+    ...(user?.roleId === 1
+      ? [{ to: "/users", label: "Người dùng", end: false }]
+      : []),
+  ];
+
   return (
     <div className="flex min-h-svh flex-col">
-      <nav className="nav">
-        <div className="mx-auto flex h-full w-full max-w-6xl items-center justify-between gap-4 px-6">
-          <a href="/" className="wordmark">
-            atelier
-          </a>
-
-          <div className="hidden items-center gap-7 md:flex">
-            <NavLink to="/" end className={navLinkClass}>
-              Trang chủ
-            </NavLink>
-            <NavLink to="/products" className={navLinkClass}>
-              Sản phẩm
-            </NavLink>
-            <NavLink to="/orders" className={navLinkClass}>
-              Đơn hàng
-            </NavLink>
-            {user?.roleId === 1 && (
-              <NavLink to="/users" className={navLinkClass}>
-                Người dùng
-              </NavLink>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1 sm:gap-2">
-            <Dropdown
-              trigger={({ open, toggle }) => (
-                <button
-                  className={clsx(
-                    'btn btn--ghost btn--icon',
-                    open && 'bg-paper-emit',
-                  )}
-                  onClick={toggle}
-                  aria-label="Xem nhanh giỏ hàng"
-                  aria-expanded={open}
+      <header className="nav shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
+        {/* top strip */}
+        <div className="hidden border-b border-line md:block">
+          <div className="mx-auto flex h-9 max-w-7xl items-center justify-between px-4 text-xs text-ink-soft">
+            <div className="flex items-center gap-6">
+              <Link
+                to="/products"
+                className="transition-colors hover:text-accent"
+              ></Link>
+              <Link
+                to="/orders"
+                className="transition-colors hover:text-accent"
+              ></Link>
+              {user?.roleId === 1 && (
+                <Link
+                  to="/users"
+                  className="transition-colors hover:text-accent"
                 >
-                  <ShoppingCart size={18} aria-hidden />
-                  {cartCount > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-bold text-paper">
-                      {cartCount > 99 ? '99+' : cartCount}
-                    </span>
-                  )}
-                </button>
+                  Quản trị
+                </Link>
               )}
-            >
-              {({ close }) => (
-                <div className="w-80">
-                  <p className="hairline-b px-4 py-3 text-xs text-ink-soft">
-                    Giỏ hàng · {cartCount} sản phẩm
-                  </p>
-                  {items.length === 0 ? (
-                    <p className="px-4 py-8 text-center text-sm text-ink-soft">
-                      Giỏ hàng đang trống
-                    </p>
-                  ) : (
-                    <ul className="max-h-72 overflow-y-auto">
-                      {items.slice(0, 5).map((item) => {
-                        const name =
-                          pickName(item.sku.product.translations) ??
-                          item.sku.value;
-                        return (
-                          <li
-                            key={item.id}
-                            className="flex items-center gap-3 px-4 py-2.5"
-                          >
-                            <ProductImage
-                              src={firstImage(item.sku.images)}
-                              alt={name}
-                              className="h-10 w-10 flex-shrink-0 rounded border border-line object-cover"
-                            />
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm">{name}</p>
-                              <p className="text-xs text-ink-soft">
-                                {item.quantity} × {formatVND(item.sku.price)}
-                              </p>
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                  {items.length > 0 && (
-                    <div className="hairline-t flex items-center justify-between gap-4 px-4 py-3">
-                      <span className="font-mono text-sm font-semibold">
-                        {formatVND(
-                          items.reduce(
-                            (sum, i) => sum + i.quantity * i.sku.price,
-                            0,
-                          ),
-                        )}
-                      </span>
-                      <Button
-                        variant="ghost"
-                        className="px-4"
-                        onClick={() => {
-                          close();
-                          navigate('/cart');
-                        }}
-                      >
-                        Xem giỏ hàng
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              )}
-            </Dropdown>
-
-            <Dropdown
-              trigger={({ open, toggle }) => (
-                <button
-                  className={clsx(
-                    'btn btn--ghost btn--icon',
-                    open && 'bg-paper-emit',
-                  )}
-                  onClick={toggle}
-                  aria-label="Menu tài khoản"
-                  aria-expanded={open}
-                >
-                  <UserRound size={18} aria-hidden />
-                </button>
-              )}
-            >
-              {({ close }) => (
-                <>
-                  <div className="hairline-b px-4 py-3">
-                    <p className="truncate text-sm font-semibold">
-                      {user?.name || 'Tài khoản'}
-                    </p>
-                    <p className="truncate text-xs text-ink-soft">
-                      {user?.email}
-                    </p>
-                  </div>
-                  <DropdownItem
-                    icon={<User size={16} className="text-ink-soft" aria-hidden />}
-                    onClick={() => {
-                      close();
-                      navigate('/profile');
-                    }}
-                  >
-                    Tài khoản của tôi
-                  </DropdownItem>
-                  <DropdownItem
-                    icon={<Package size={16} className="text-ink-soft" aria-hidden />}
-                    onClick={() => {
-                      close();
-                      navigate('/orders');
-                    }}
-                  >
-                    Đơn mua
-                  </DropdownItem>
-                  <div className="hairline-t">
-                    <DropdownItem
-                      icon={<LogOut size={16} className="text-ink-soft" aria-hidden />}
-                      className="text-error"
-                      onClick={handleLogout}
-                    >
-                      Đăng xuất
-                    </DropdownItem>
-                  </div>
-                </>
-              )}
-            </Dropdown>
-
-            <Dropdown
-              align="left"
-              className="md:hidden"
-              trigger={({ open, toggle }) => (
-                <button
-                  className={clsx(
-                    'btn btn--ghost btn--icon',
-                    open && 'bg-paper-emit',
-                  )}
-                  onClick={toggle}
-                  aria-label="Menu điều hướng"
-                  aria-expanded={open}
-                >
-                  <Menu size={18} aria-hidden />
-                </button>
-              )}
-            >
-              {({ close }) => (
-                <>
-                  <DropdownItem onClick={() => { close(); navigate('/'); }}>
-                    Trang chủ
-                  </DropdownItem>
-                  <DropdownItem onClick={() => { close(); navigate('/products'); }}>
-                    Sản phẩm
-                  </DropdownItem>
-                  <DropdownItem onClick={() => { close(); navigate('/orders'); }}>
-                    Đơn hàng
-                  </DropdownItem>
-                  {user?.roleId === 1 && (
-                    <DropdownItem onClick={() => { close(); navigate('/users'); }}>
-                      Người dùng
-                    </DropdownItem>
-                  )}
-                </>
-              )}
-            </Dropdown>
+            </div>
+            <div className="flex items-center gap-6">
+              <span className="cursor-pointer transition-colors hover:text-accent">
+                Trợ giúp
+              </span>
+              <span className="cursor-pointer transition-colors hover:text-accent">
+                Tiếng Việt
+              </span>
+            </div>
           </div>
         </div>
-      </nav>
+
+        {/* main bar — logo · search · cart */}
+        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
+          <Link to="/" className="logo" aria-label="sàn — trang chủ">
+            sàn
+            <span className="period" aria-hidden />
+          </Link>
+
+          <form
+            className="hidden flex-1 items-stretch md:flex"
+            role="search"
+            onSubmit={submitSearch}
+          >
+            <input
+              className="h-10 w-full rounded-l-sm border border-accent bg-white px-4 text-sm text-ink outline-none placeholder:text-ink-soft/60"
+              placeholder="Tìm kiếm sản phẩm..."
+              aria-label="Tìm kiếm sản phẩm"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+            />
+            <button
+              type="submit"
+              className="flex h-10 items-center gap-1.5 rounded-r-sm bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-strong"
+              aria-label="Tìm kiếm"
+            >
+              <Search size={16} aria-hidden />
+              Tìm kiếm
+            </button>
+          </form>
+
+          <div className="ml-auto flex items-center gap-1 md:ml-0 md:gap-2">
+            <Link
+              to="/cart"
+              className="relative inline-flex items-center gap-1.5 p-2 text-ink transition-colors hover:text-accent"
+              aria-label={`Giỏ hàng${cartCount ? `, ${cartCount} sản phẩm` : ""}`}
+            >
+              <ShoppingCart size={22} aria-hidden />
+              <span className="hidden text-sm font-medium lg:inline"></span>
+              {authenticated && cartCount > 0 && (
+                <span className="tnum absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none text-white">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
+            </Link>
+
+            {authenticated ? (
+              <Dropdown
+                trigger={({ open, toggle }) => (
+                  <button
+                    className={clsx(
+                      "flex items-center gap-2 rounded-sm p-1.5 transition-colors hover:bg-paper-emit",
+                      open && "bg-paper-emit",
+                    )}
+                    onClick={toggle}
+                    aria-label="Menu tài khoản"
+                    aria-expanded={open}
+                  >
+                    <span className="grid h-8 w-8 place-items-center rounded-full bg-accent-soft text-sm font-bold text-accent">
+                      {(user?.name ?? "U").charAt(0).toUpperCase()}
+                    </span>
+                    <span className="hidden max-w-28 truncate text-sm font-medium text-ink lg:block">
+                      {user?.name}
+                    </span>
+                  </button>
+                )}
+              >
+                {({ close }) => (
+                  <>
+                    <div className="border-b border-line px-4 py-3">
+                      <p className="truncate text-sm font-semibold text-ink">
+                        {user?.name || "Tài khoản"}
+                      </p>
+                      <p className="truncate text-xs text-ink-soft">
+                        {user?.email}
+                      </p>
+                    </div>
+                    <DropdownItem
+                      icon={
+                        <User size={15} className="text-ink-soft" aria-hidden />
+                      }
+                      onClick={() => {
+                        close();
+                        navigate("/profile");
+                      }}
+                    >
+                      Tài khoản của tôi
+                    </DropdownItem>
+                    <DropdownItem
+                      icon={
+                        <Package
+                          size={15}
+                          className="text-ink-soft"
+                          aria-hidden
+                        />
+                      }
+                      onClick={() => {
+                        close();
+                        navigate("/orders");
+                      }}
+                    >
+                      Đơn mua
+                    </DropdownItem>
+                    <div className="border-t border-line">
+                      <DropdownItem
+                        icon={
+                          <LogOut
+                            size={15}
+                            className="text-ink-soft"
+                            aria-hidden
+                          />
+                        }
+                        className="text-error"
+                        onClick={handleLogout}
+                      >
+                        Đăng xuất
+                      </DropdownItem>
+                    </div>
+                  </>
+                )}
+              </Dropdown>
+            ) : (
+              <div className="hidden items-center gap-1 sm:flex">
+                <Link
+                  to="/login"
+                  className="rounded-sm px-3 py-2 text-sm font-medium text-ink transition-colors hover:text-accent"
+                >
+                  Đăng nhập
+                </Link>
+                <Link
+                  to="/register"
+                  className="rounded-sm bg-accent px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-strong"
+                >
+                  Đăng ký
+                </Link>
+              </div>
+            )}
+
+            <button
+              className="inline-flex items-center rounded-sm p-2 text-ink transition-colors hover:text-accent md:hidden"
+              onClick={() => setMobileNav((v) => !v)}
+              aria-label="Mở menu điều hướng"
+              aria-expanded={mobileNav}
+            >
+              {mobileNav ? (
+                <X size={22} aria-hidden />
+              ) : (
+                <Menu size={22} aria-hidden />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* mobile search */}
+        <form
+          className="flex items-stretch px-4 pb-3 md:hidden"
+          role="search"
+          onSubmit={submitSearch}
+        >
+          <input
+            className="h-9 w-full rounded-l-sm border border-accent bg-white px-3 text-sm text-ink outline-none placeholder:text-ink-soft/60"
+            placeholder="Tìm kiếm sản phẩm..."
+            aria-label="Tìm kiếm sản phẩm"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+          />
+          <button
+            type="submit"
+            className="grid h-9 w-10 place-items-center rounded-r-sm bg-accent text-white"
+            aria-label="Tìm kiếm"
+          >
+            <Search size={16} aria-hidden />
+          </button>
+        </form>
+
+        {/* mobile nav */}
+        {mobileNav && (
+          <nav
+            className="border-t border-line px-2 py-2 md:hidden"
+            aria-label="Điều hướng"
+          >
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  clsx(
+                    "block rounded-sm px-3 py-2.5 text-sm font-medium",
+                    isActive ? "text-accent" : "text-ink hover:bg-paper-emit",
+                  )
+                }
+                onClick={() => setMobileNav(false)}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+            {!authenticated && (
+              <div className="mt-2 grid grid-cols-2 gap-2 border-t border-line pt-2">
+                <Link
+                  to="/login"
+                  className="rounded-sm border border-line-strong px-3 py-2 text-center text-sm font-medium text-ink"
+                  onClick={() => setMobileNav(false)}
+                >
+                  Đăng nhập
+                </Link>
+                <Link
+                  to="/register"
+                  className="rounded-sm bg-accent px-3 py-2 text-center text-sm font-semibold text-white"
+                  onClick={() => setMobileNav(false)}
+                >
+                  Đăng ký
+                </Link>
+              </div>
+            )}
+          </nav>
+        )}
+      </header>
 
       <main className="flex-1">
         <Outlet />
       </main>
 
-      <footer className="hairline-t">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-baseline justify-between gap-2 px-6 py-8">
-          <span className="eyebrow">© 2026 atelier — khóa luận tốt nghiệp</span>
-          <span className="eyebrow">nestjs · prisma · react</span>
-        </div>
-      </footer>
+      <Footer />
     </div>
+  );
+}
+
+const FOOTER_COLUMNS: Array<{ title: string; links: string[] }> = [
+  {
+    title: "Chăm sóc khách hàng",
+    links: [
+      "Trung tâm trợ giúp",
+      "Hướng dẫn mua hàng",
+      "Hướng dẫn bán hàng",
+      "Gửi yêu cầu",
+    ],
+  },
+  {
+    title: "Về sàn",
+    links: [
+      "Giới thiệu về sàn.",
+      "Khóa luận tốt nghiệp",
+      "Điều khoản sử dụng",
+      "Chính sách bảo mật",
+    ],
+  },
+  {
+    title: "Theo dõi chúng tôi",
+    links: ["Facebook", "Instagram", "TikTok", "YouTube"],
+  },
+];
+
+function Footer() {
+  return (
+    <footer className="mt-10 bg-[var(--footer-bg)] text-[#9ba3b0]">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-10 text-sm md:grid-cols-4">
+        <div>
+          <p className="logo logo--light">
+            sàn
+            <span className="period period--light" aria-hidden />
+          </p>
+          <p className="mt-3 text-xs leading-relaxed text-[#7c8698]">
+            Nền tảng thương mại điện tử — khóa luận tốt nghiệp xây dựng trên
+            NestJS, Prisma và React.
+          </p>
+        </div>
+        {FOOTER_COLUMNS.map((col) => (
+          <div key={col.title}>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-white">
+              {col.title}
+            </p>
+            <ul className="flex flex-col gap-2">
+              {col.links.map((link) => (
+                <li key={link}>
+                  <span className="cursor-pointer transition-colors hover:text-white">
+                    {link}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-[#6f7887]">
+          <span>© 2026 sàn. — Khóa luận tốt nghiệp</span>
+          <span>NestJS · Prisma · React</span>
+        </div>
+      </div>
+    </footer>
   );
 }

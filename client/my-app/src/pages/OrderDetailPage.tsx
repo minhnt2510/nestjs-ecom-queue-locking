@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -44,92 +44,78 @@ export function OrderDetailPage() {
   const total = order?.snapshots.reduce((sum, item) => sum + item.price, 0);
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-16">
+    <div className="mx-auto w-full max-w-4xl px-4 py-6">
       <Link
         to="/orders"
-        className="reveal inline-flex items-center gap-2 text-sm text-ink-soft transition-colors hover:text-accent"
-        style={{ '--reveal-delay': '0ms' } as CSSProperties}
+        className="inline-flex items-center gap-2 text-sm font-medium text-ink-soft transition-colors hover:text-accent"
       >
-        <ArrowLeft size={14} aria-hidden />
+        <ArrowLeft size={15} aria-hidden />
         Quay lại đơn hàng
       </Link>
 
       {orderQuery.isPending ? (
-        <p className="mt-12 text-sm text-ink-soft">Đang tải đơn hàng…</p>
+        <p className="mt-6 text-sm text-ink-soft">Đang tải đơn hàng…</p>
       ) : orderQuery.isError ? (
-        <p className="mt-12 text-sm text-ink-soft">
+        <p className="mt-6 text-sm text-ink-soft">
           Không tìm thấy đơn hàng này.
         </p>
       ) : order ? (
         <>
-          <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="eyebrow">Chi tiết đơn</p>
-              <h1 className="display mt-6">
-                Đơn hàng <em>#{order.id}</em>
+              <h1 className="page-title">
+                Đơn hàng <span className="text-accent">#{order.id}</span>
               </h1>
+              <p className="mt-1 text-xs text-ink-soft">
+                Tạo lúc {formatDateTime(order.createdAt)} · Cập nhật{' '}
+                {formatDateTime(order.updatedAt)}
+              </p>
             </div>
-            <span
-              className={clsx('badge', orderStatusClass(order.status))}
-            >
+            <span className={clsx('badge', orderStatusClass(order.status))}>
               {orderStatusLabel(order.status)}
             </span>
           </div>
 
-          <dl className="apparatus mt-10">
-            <div className="apparatus-item">
-              <dt className="apparatus-key">Tạo lúc</dt>
-              <span className="apparatus-line" aria-hidden />
-              <dd className="apparatus-val">
-                {formatDateTime(order.createdAt)}
-              </dd>
-            </div>
-            <div className="apparatus-item">
-              <dt className="apparatus-key">Cập nhật</dt>
-              <span className="apparatus-line" aria-hidden />
-              <dd className="apparatus-val">
-                {formatDateTime(order.updatedAt)}
-              </dd>
-            </div>
-          </dl>
-
-          <div className="card-hairline mt-12 overflow-hidden">
+          {/* ledger */}
+          <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-[var(--shadow-card)]">
             {order.snapshots.map((item, idx) => {
               const image = firstImage(item.images);
               return (
                 <div
                   key={item.id}
-                  className={`flex items-center gap-6 px-6 py-5 ${
-                    idx > 0 ? 'hairline-t' : ''
+                  className={`flex items-center gap-5 px-5 py-4 ${
+                    idx > 0 ? 'border-t border-line' : ''
                   }`}
                 >
                   <ProductImage
                     src={image}
                     alt={item.productName}
-                    className="h-20 w-20 flex-shrink-0 rounded-md border border-line object-cover"
+                    className="h-16 w-16 flex-shrink-0 rounded-md border border-line object-cover"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="font-display text-lg leading-snug">
+                    <p className="text-sm font-semibold leading-snug text-ink">
                       {item.productName}
                     </p>
-                    <p className="mt-1 font-mono text-xs text-ink-soft">
-                      {item.skuValue}
+                    <p className="mt-1 text-xs text-ink-soft">
+                      <span className="tnum">{item.skuValue}</span>
                     </p>
                   </div>
-                  <p className="font-mono text-sm">{formatVND(item.price)}</p>
+                  <p className="tnum text-sm font-bold text-ink">
+                    {formatVND(item.price)}
+                  </p>
                 </div>
               );
             })}
-            <div className="flex items-baseline justify-between gap-4 hairline-t bg-paper-emit px-6 py-5">
-              <span className="text-sm text-ink-soft">Tổng tiền</span>
-              <span className="font-mono text-lg font-semibold">
+            <div className="flex items-baseline justify-between gap-4 border-t border-line bg-paper-emit px-5 py-4">
+              <span className="text-sm font-semibold text-ink-soft">Tổng tiền</span>
+              <span className="tnum text-xl font-extrabold text-accent">
                 {formatVND(total ?? 0)}
               </span>
             </div>
           </div>
 
           {order.status === 'PENDING_CONFIRMATION' && (
-            <div className="mt-8 flex justify-end">
+            <div className="mt-6 flex justify-end">
               <Button variant="ghost" onClick={() => setConfirming(true)}>
                 <X size={16} aria-hidden />
                 Hủy đơn hàng
@@ -145,7 +131,7 @@ export function OrderDetailPage() {
             >
               <p className="mt-4 text-sm leading-relaxed text-ink-soft">
                 Bạn chắc chắn muốn hủy đơn{' '}
-                <span className="font-mono text-ink">#{order.id}</span>?
+                <span className="tnum font-semibold text-ink">#{order.id}</span>?
                 Số lượng tồn kho sẽ được hoàn lại.
               </p>
               <div className="mt-8 flex gap-3">

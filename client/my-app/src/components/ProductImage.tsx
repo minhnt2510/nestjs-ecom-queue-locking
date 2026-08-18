@@ -1,14 +1,15 @@
 import clsx from 'clsx';
-import { ImageIcon } from 'lucide-react';
 
 export function ProductImage({
   src,
   alt,
   className,
+  iconSize = '1rem',
 }: {
   src?: string;
   alt: string;
   className?: string;
+  iconSize?: number | string;
 }) {
   if (src) {
     return <img src={src} alt={alt} className={className} loading="lazy" />;
@@ -16,14 +17,17 @@ export function ProductImage({
   return (
     <div
       className={clsx(
-        'flex items-center justify-center bg-paper-emit',
-        'bg-[radial-gradient(ellipse_at_center,color-mix(in_oklch,var(--ink)_5%,transparent),transparent_65%)]',
+        'grid place-items-center bg-paper-emit',
         className,
       )}
       aria-label={alt}
       role="img"
     >
-      <ImageIcon size={28} strokeWidth={1} className="text-ink-soft/40" />
+      <span
+        className="block rounded-sm bg-line-strong"
+        style={{ width: iconSize, height: iconSize }}
+        aria-hidden
+      />
     </div>
   );
 }

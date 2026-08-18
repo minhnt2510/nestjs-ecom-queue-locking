@@ -1,37 +1,43 @@
-/* Hallmark · pre-emit critique: P5 H4 E5 S4 R5 V5 · genre: editorial · macrostructure: Split Studio (15) · theme: lumen · nav: N9 · footer: Ft2 */
-/* Lumen Day Foundry — light, classical-serif, soft. All custom properties, no selectors. */
-
+/* sàn. — luxury marketplace design system (AliExpress-inspired, original identity).
+ * Warm ivory sheet · crimson garnet accent · gold detail · serif display.
+ * All custom properties. */
 :root {
-  /* color — Lumen Day Foundry */
-  --paper: oklch(97% 0.008 265);           /* cool bone, violet pull */
-  --ink: oklch(18% 0.014 265);             /* near-black, cool */
-  --ink-soft: oklch(38% 0.02 265);         /* secondary text, ≥7:1 on paper */
-  --accent: oklch(46% 0.24 268);           /* deep violet-indigo, ≥4.5:1 on paper */
-  --accent-2: oklch(56% 0.16 18);          /* coral — verb landmark, ≥3:1 on paper */
-  --glow: oklch(58% 0.22 268 / 0.28);      /* selection halo (non-interactive) */
-  --paper-emit: oklch(46% 0.24 268 / 0.03);/* hairline tint surface */
-  --line: oklch(18% 0.014 265 / 0.14);     /* hairline rule */
-  --line-strong: oklch(18% 0.014 265 / 0.3);
-  --error: oklch(45% 0.2 25);              /* validation, ≥4.5:1 on paper */
-  --success: oklch(45% 0.14 155);
-  --rule-blueprint: oklch(18% 0.014 265 / 0.04); /* 48px grid */
-  --shadow-card: 0 0.5rem 2rem oklch(18% 0.014 265 / 0.08);
+  /* color */
+  --paper: #fdfcf9;            /* warm ivory */
+  --paper-emit: #f4f1ea;       /* tinted surface */
+  --body-bg: #f6f4ef;          /* page sheet */
+  --ink: #211d19;              /* warm near-black */
+  --ink-soft: #6f675e;         /* secondary text */
+  --accent: #b31217;           /* crimson garnet */
+  --accent-strong: #8e0f12;    /* garnet hover */
+  --accent-soft: #fbecec;      /* pale garnet surface */
+  --gold: #bf9b30;             /* metallic gold detail */
+  --gold-soft: #f5eeda;        /* pale gold surface */
+  --line: #e7e0d3;             /* warm hairline */
+  --line-strong: #d5cbb9;      /* input borders */
+  --error: #c0392b;
+  --success: #1f8a5b;
+  --glow: rgba(179, 18, 23, 0.14);
+  --shadow-card: 0 1px 2px rgba(33, 29, 25, 0.05), 0 2px 12px rgba(33, 29, 25, 0.07);
+  --shadow-lift: 0 8px 28px rgba(33, 29, 25, 0.14);
+  --footer-bg: #1c1815;
 
-  /* type */
-  --font-display: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+  /* type — serif display + Vietnamese-first sans body */
+  --font-display: 'Cormorant Garamond', 'Be Vietnam Pro', Georgia, serif;
   --font-body: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'Be Vietnam Pro', ui-monospace, 'Cascadia Code', monospace;
 
-  /* type scale — 1.25, editorial display clamp */
-  --text-xs: 0.6875rem;   /* 11px */
-  --text-sm: 0.8125rem;   /* 13px */
-  --text-base: 1rem;      /* 16px */
-  --text-md: 1.125rem;    /* 18px */
-  --text-lg: 1.375rem;    /* 22px */
-  --text-xl: 1.75rem;     /* 28px */
-  --text-2xl: 2.25rem;    /* 36px */
-  --text-3xl: 2.875rem;   /* 46px */
-  --text-display: clamp(3rem, 5vw + 1.25rem, 5.75rem);
+  /* type scale */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.8125rem;    /* 13px */
+  --text-base: 0.875rem;   /* 14px */
+  --text-md: 0.9375rem;    /* 15px */
+  --text-lg: 1.0625rem;    /* 17px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: 1.5rem;      /* 24px */
+  --text-3xl: 1.75rem;     /* 28px */
+  --text-4xl: 2rem;        /* 32px */
+  --text-display: clamp(2rem, 4vw + 1rem, 3.25rem);
 
   /* space — 4pt scale */
   --space-1: 0.25rem;
@@ -54,17 +60,16 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms;
   --dur-short: 220ms;
-  --dur-long: 420ms;
-  --reveal: 320ms;
+  --dur-long: 500ms;
 
   /* structure */
-  --measure: 66ch;            /* prose measure */
-  --nav-h: 4rem;
-  --radius: 0.75rem;
-  --radius-sm: 0.5rem;
-  --hit: 2.75rem;             /* 44px hit target */
+  --measure: 65ch;
+  --nav-h: 3.5rem;
+  --radius: 0.625rem;     /* cards */
+  --radius-sm: 0.375rem;  /* buttons, inputs */
+  --hit: 2.75rem;
 
   /* z */
-  --z-nav: 40;
-  --z-toast: 60;
+  --z-nav: 200;
+  --z-toast: 500;
 }

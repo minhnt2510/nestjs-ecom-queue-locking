@@ -70,7 +70,7 @@ export function AuthProvider() {
     onSuccess: ({ data }) => {
       tokenStore.setTokens(data.accessToken, data.refreshToken);
       queryClient.setQueryData(['profile'], { data: data.user });
-      navigate('/profile', { replace: true });
+      navigate('/', { replace: true });
     },
     onError: (err) => toast.error(errorMessage(err)),
   });

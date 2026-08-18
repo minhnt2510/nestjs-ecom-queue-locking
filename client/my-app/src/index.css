@@ -1,19 +1,23 @@
-/* Hallmark · pre-emit critique: P5 H4 E5 S4 R5 V5 · genre: editorial · macrostructure: Split Studio (15) · theme: lumen · nav: N9 · footer: Ft2 · contrast: pass (40–41) · slop: pass (42–45) · honest: pass (46) · chrome: pass (47) · tokens: pass (48) · responsive: pass (49) · icons: pass (30) · mobile: pass (34, 49, 50–57) */
+/* sàn. — luxury marketplace primitives (AliExpress-inspired, original identity) */
 @import 'tailwindcss';
 @import '../tokens.css';
 
 @theme inline {
   --color-paper: var(--paper);
+  --color-paper-emit: var(--paper-emit);
+  --color-body-bg: var(--body-bg);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-accent: var(--accent);
-  --color-accent-2: var(--accent-2);
-  --color-glow: var(--glow);
-  --color-paper-emit: var(--paper-emit);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-error: var(--error);
   --color-success: var(--success);
+  --color-glow: var(--glow);
 
   --font-display: var(--font-display);
   --font-body: var(--font-body);
@@ -26,14 +30,14 @@
   --text-lg: var(--text-lg);
   --text-xl: var(--text-xl);
   --text-2xl: var(--text-2xl);
-  --text-display: var(--text-display);
+  --text-3xl: var(--text-3xl);
 
   --ease-out: var(--ease-out);
   --ease-in: var(--ease-in);
   --ease-in-out: var(--ease-in-out);
 }
 
-/* ---------- base — Lumen two-register ---------- */
+/* ---------- base ---------- */
 
 html {
   scroll-behavior: smooth;
@@ -48,9 +52,9 @@ body {
   margin: 0;
   font-family: var(--font-body);
   font-size: var(--text-base);
-  line-height: 1.6;
+  line-height: 1.55;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--body-bg);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
@@ -60,96 +64,107 @@ body {
   color: var(--ink);
 }
 
-a:focus-visible {
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* verb landmark — <em> is never italic; it is an accent word with draw-in underline */
-em {
-  font-style: normal;
-  color: var(--accent-2);
-  background-image: linear-gradient(currentColor, currentColor);
-  background-repeat: no-repeat;
-  background-size: 100% 1px;
-  background-position: 0 100%;
+.tnum {
+  font-variant-numeric: tabular-nums;
 }
 
-/* blueprint grid — only on hero surfaces */
-.blueprint {
-  background-image: linear-gradient(var(--rule-blueprint) 1px, transparent 1px),
-    linear-gradient(90deg, var(--rule-blueprint) 1px, transparent 1px);
-  background-size: 48px 48px;
+/* ---------- wordmark ---------- */
+
+.logo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2rem;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
 }
 
-/* ---------- hero banner — image/gradient underlay, paper register on dark ---------- */
-
-.banner-grid {
-  background-image: linear-gradient(var(--paper) 1px, transparent 1px),
-    linear-gradient(90deg, var(--paper) 1px, transparent 1px);
-  background-size: 48px 48px;
-  opacity: 0.07;
+.logo--light {
+  color: #fff;
 }
 
-.banner .display,
-.banner .eyebrow {
-  color: var(--paper);
+.period {
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  background: var(--gold);
+  vertical-align: baseline;
 }
 
-.banner .eyebrow {
-  opacity: 0.75;
-}
-
-.banner .lede {
-  color: color-mix(in oklch, var(--paper) 78%, transparent);
-}
-
-.banner .input {
-  background: color-mix(in oklch, var(--paper) 10%, transparent);
-  border-color: color-mix(in oklch, var(--paper) 30%, transparent);
-  color: var(--paper);
-  backdrop-filter: blur(8px);
-}
-
-.banner .input::placeholder {
-  color: color-mix(in oklch, var(--paper) 55%, transparent);
-}
-
-.banner .input:hover {
-  border-color: color-mix(in oklch, var(--paper) 60%, transparent);
-}
-
-.banner .badge {
-  border-color: color-mix(in oklch, var(--paper) 30%, transparent);
-  color: color-mix(in oklch, var(--paper) 80%, transparent);
-}
-
-.banner .badge:hover {
-  color: var(--paper);
+.period--light {
+  background: var(--gold);
 }
 
 /* ---------- typographic registers ---------- */
 
 .eyebrow {
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--ink-soft);
 }
 
-.wordmark {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  letter-spacing: -0.01em;
+.label-caps {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
 }
 
 .display {
   font-family: var(--font-display);
   font-size: var(--text-display);
+  line-height: 1.12;
+  letter-spacing: 0;
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 2vw + 1rem, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: 0;
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  line-height: 1.1;
+  letter-spacing: 0;
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.2vw + 0.9rem, 1.625rem);
   line-height: 1.2;
-  letter-spacing: -0.02em;
-  font-weight: 600;
+  letter-spacing: 0;
+  font-weight: 700;
+  color: var(--ink);
   overflow-wrap: anywhere;
   min-width: 0;
 }
@@ -160,12 +175,32 @@ em {
   max-width: var(--measure);
 }
 
-/* ---------- layout primitives ---------- */
+/* ---------- card ---------- */
+
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
 
 .card-hairline {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+}
+
+.card-lift {
+  transition:
+    transform var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out);
+}
+
+.card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+  border-color: var(--gold);
 }
 
 .hairline-t {
@@ -176,7 +211,17 @@ em {
   border-bottom: 1px solid var(--line);
 }
 
-/* ---------- button — 8 states, no layout shift ---------- */
+/* ---------- glass panel — auth surfaces ---------- */
+
+.glass {
+  background: rgba(253, 252, 249, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 12px 48px rgba(23, 19, 16, 0.35);
+}
+
+/* ---------- button ---------- */
 
 .btn {
   position: relative;
@@ -185,14 +230,15 @@ em {
   justify-content: center;
   gap: var(--space-2);
   min-height: var(--hit);
-  padding: 0 var(--space-6);
+  padding: 0 var(--space-5);
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-body);
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   font-weight: 600;
-  letter-spacing: 0.01em;
-  text-transform: lowercase;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color var(--dur-short) var(--ease-out),
@@ -209,7 +255,7 @@ em {
 }
 
 .btn:active {
-  transform: scale(0.985);
+  transform: translateY(1px);
 }
 
 .btn:disabled {
@@ -217,14 +263,12 @@ em {
   opacity: 0.5;
 }
 
-/* icon + text side by side (svg is display:block under Tailwind preflight) */
 .btn-label {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-/* loading state — swaps label for spinner, same box */
 .btn[data-loading='true'] {
   cursor: progress;
   pointer-events: none;
@@ -248,21 +292,18 @@ em {
 }
 
 .btn--primary {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
 }
 
 .btn--primary:hover {
-  background: var(--accent);
-  color: var(--paper);
-}
-
-.btn--primary:active {
-  background: var(--accent);
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
 }
 
 .btn--ghost {
-  background: transparent;
+  background: var(--paper);
   color: var(--ink);
   border-color: var(--line-strong);
 }
@@ -272,22 +313,26 @@ em {
   color: var(--accent);
 }
 
-.btn--ghost:active {
-  background: var(--paper-emit);
-}
-
 .btn--invert {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
 }
 
 .btn--invert:hover {
   background: var(--accent);
-  color: var(--paper);
+  border-color: var(--accent);
 }
 
-.btn--invert:active {
-  background: var(--accent);
+.btn--gold {
+  background: var(--gold);
+  color: #fff;
+  border-color: var(--gold);
+}
+
+.btn--gold:hover {
+  background: #a8881f;
+  border-color: #a8881f;
 }
 
 .btn--wide {
@@ -295,9 +340,9 @@ em {
 }
 
 .btn--sm {
-  min-height: 2.25rem;
+  min-height: 2rem;
   padding: 0 var(--space-3);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
 }
 
 .btn--icon {
@@ -305,10 +350,9 @@ em {
   height: 2rem;
   width: 2rem;
   padding: 0;
-  border-radius: 999px;
 }
 
-/* ---------- input — label above, error replaces helper, no shift ---------- */
+/* ---------- input ---------- */
 
 .field {
   display: flex;
@@ -317,23 +361,21 @@ em {
 }
 
 .field-label {
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 600;
-  letter-spacing: 0.06em;
   color: var(--ink-soft);
 }
 
 .input {
   width: 100%;
   min-height: var(--hit);
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-3);
   background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   font-family: var(--font-body);
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   transition:
     border-color var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
@@ -347,7 +389,7 @@ em {
 }
 
 .input:hover {
-  border-color: var(--ink);
+  border-color: var(--ink-soft);
 }
 
 .input:focus-visible {
@@ -374,29 +416,29 @@ em {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   color: var(--error);
 }
 
-/* helper reserved line — keeps layout stable when error swaps in */
 .field-helper {
   min-height: 1lh;
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   color: var(--ink-soft);
 }
 
-/* ---------- table — editorial hairline rows ---------- */
+/* ---------- table ---------- */
 
 .tbl {
   width: 100%;
   border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
 }
 
 .tbl th {
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--ink-soft);
   text-align: left;
   padding: var(--space-3) var(--space-4);
@@ -418,86 +460,64 @@ em {
   background: var(--paper-emit);
 }
 
-/* ---------- badge — status, never color-only ---------- */
+/* ---------- badge ---------- */
 
 .badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.06em;
+  text-transform: uppercase;
   padding: var(--space-1) var(--space-3);
   border-radius: 999px;
   border: 1px solid var(--line-strong);
-}
-
-.badge::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
+  color: var(--ink-soft);
+  background: var(--paper);
+  white-space: nowrap;
 }
 
 .badge--active {
   color: var(--success);
-  border-color: color-mix(in oklch, var(--success) 40%, transparent);
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  background: color-mix(in srgb, var(--success) 8%, #fff);
 }
 
 .badge--blocked {
   color: var(--error);
-  border-color: color-mix(in oklch, var(--error) 40%, transparent);
+  border-color: color-mix(in srgb, var(--error) 40%, transparent);
+  background: color-mix(in srgb, var(--error) 8%, #fff);
 }
 
-/* ---------- nav N9 — wordmark hard-left, single CTA hard-right ---------- */
+.badge--pending {
+  color: var(--ink-soft);
+  border-color: var(--line-strong);
+  background: var(--paper-emit);
+}
+
+.badge--blue {
+  color: #1565c0;
+  border-color: color-mix(in srgb, #1565c0 35%, transparent);
+  background: color-mix(in srgb, #1565c0 8%, #fff);
+}
+
+.badge--purple {
+  color: #8e24aa;
+  border-color: color-mix(in srgb, #8e24aa 35%, transparent);
+  background: color-mix(in srgb, #8e24aa 8%, #fff);
+}
+
+/* ---------- nav ---------- */
 
 .nav {
   position: sticky;
   top: 0;
   z-index: var(--z-nav);
-  height: var(--nav-h);
-  background: color-mix(in oklch, var(--paper) 88%, transparent);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
+  background: var(--paper);
 }
 
-/* ---------- apparatus — static prism callouts, mono leader line ---------- */
-
-.apparatus {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  letter-spacing: 0.04em;
-}
-
-.apparatus-item {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-4);
-}
-
-.apparatus-key {
-  color: var(--ink-soft);
-  flex-shrink: 0;
-}
-
-.apparatus-line {
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-  transform: translateY(-0.35em);
-}
-
-.apparatus-val {
-  color: var(--accent);
-  text-align: right;
-}
-
-/* ---------- reveal — one orchestrated entrance, transform + opacity only ---------- */
+/* ---------- motion ---------- */
 
 @keyframes spin {
   to {
@@ -505,40 +525,13 @@ em {
   }
 }
 
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(0.5rem);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.reveal {
-  opacity: 0;
-  animation: fade-up var(--reveal) var(--ease-out) forwards;
-  animation-delay: var(--reveal-delay, 0ms);
-}
-
-/* card hover — lift, transform + opacity only */
-.card-lift {
-  transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
-}
-
-.card-lift:hover {
-  transform: translateY(-0.25rem);
-  box-shadow: var(--shadow-card);
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.001ms !important;
+    animation-duration: 150ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+    transition-duration: 150ms !important;
     scroll-behavior: auto !important;
   }
 }

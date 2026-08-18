@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { ProductControllerFindAll200DataItem } from '../api/hooks';
-import { formatVND, firstImage, pickName } from '../lib/format';
+import { discountPercent, formatVND, firstImage, pickName } from '../lib/format';
 import { ProductImage } from './ProductImage';
 
 export function ProductCard({
@@ -9,41 +9,36 @@ export function ProductCard({
   product: ProductControllerFindAll200DataItem;
 }) {
   const name = pickName(product.translations) ?? product.sku;
-  const brand = pickName(product.brand.translations);
   const image = firstImage(product.skus[0]?.images);
-  const discount =
-    product.virtualPrice < product.basePrice
-      ? Math.round((1 - product.virtualPrice / product.basePrice) * 100)
-      : 0;
+  const discount = discountPercent(product.basePrice, product.virtualPrice);
 
   return (
     <Link
       to={`/products/${product.id}`}
-      className="card-hairline card-lift group flex flex-col overflow-hidden"
+      className="card card-lift group block overflow-hidden"
     >
-      <div className="relative aspect-square overflow-hidden">
+      <div className="relative aspect-square overflow-hidden bg-paper-emit">
         <ProductImage
           src={image}
           alt={name}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
         {discount > 0 && (
-          <span className="badge badge--active absolute left-3 top-3 bg-paper">
-            Giảm {discount}%
+          <span className="absolute left-2 top-2 rounded-sm bg-accent px-1.5 py-0.5 text-[11px] font-bold text-white">
+            −{discount}%
           </span>
         )}
       </div>
-      <div className="flex flex-1 flex-col p-4">
-        <p className="eyebrow">{brand ?? 'Thương hiệu'}</p>
-        <p className="mt-2 line-clamp-2 text-sm leading-snug group-hover:text-accent">
+      <div className="p-3">
+        <p className="line-clamp-2 min-h-10 text-sm leading-5 text-ink">
           {name}
         </p>
-        <div className="mt-3 flex flex-wrap items-baseline gap-2">
-          <span className="font-mono text-base font-semibold">
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <span className="tnum text-base font-bold text-accent">
             {formatVND(product.virtualPrice)}
           </span>
           {discount > 0 && (
-            <span className="text-xs text-ink-soft line-through">
+            <span className="tnum text-xs text-ink-soft line-through">
               {formatVND(product.basePrice)}
             </span>
           )}

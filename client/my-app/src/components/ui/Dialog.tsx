@@ -22,21 +22,21 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[70] grid place-items-center p-4"
+      className="fixed inset-0 z-[400] grid place-items-center p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
       <button
         type="button"
-        className="absolute inset-0 cursor-default bg-ink/20 backdrop-blur-[2px]"
+        className="absolute inset-0 cursor-default bg-ink/40"
         onClick={onClose}
         aria-label="Đóng hộp thoại"
         tabIndex={-1}
       />
-      <div className="card-hairline relative w-full max-w-md p-8 sm:p-10">
+      <div className="relative w-full max-w-md border border-line-strong bg-paper p-8">
         <div className="flex items-center justify-between gap-4">
-          <p className="eyebrow">{title}</p>
+          <p className="label-caps text-ink">{title}</p>
           <button
             type="button"
             onClick={onClose}

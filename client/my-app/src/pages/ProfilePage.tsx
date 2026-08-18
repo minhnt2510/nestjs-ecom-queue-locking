@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -61,50 +61,65 @@ export function ProfilePage() {
   };
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl grid-cols-[5fr_7fr] gap-16 px-6 py-16 max-[56rem]:grid-cols-1">
-      <div
-        className="reveal"
-        style={{ '--reveal-delay': '0ms' } as CSSProperties}
-      >
-        <p className="eyebrow">Tài khoản</p>
-        <h1 className="display mt-6">
-          Thông tin <em>cá nhân</em>
-        </h1>
-        <p className="lede mt-8">
-          Cập nhật tên và số điện thoại để chúng tôi phục vụ bạn tốt hơn.
-        </p>
+    <div className="mx-auto w-full max-w-7xl px-4 py-6">
+      <h1 className="page-title">Tài khoản</h1>
 
-        {user && (
-          <div className="apparatus mt-12">
-            <div className="apparatus-item">
-              <span className="apparatus-key">Email</span>
-              <span className="apparatus-line" aria-hidden />
-              <span className="apparatus-val">{user.email}</span>
-            </div>
-            <div className="apparatus-item">
-              <span className="apparatus-key">Trạng thái</span>
-              <span className="apparatus-line" aria-hidden />
-              <span className="apparatus-val">{user.status}</span>
-            </div>
-            <div className="apparatus-item">
-              <span className="apparatus-key">Tham gia</span>
-              <span className="apparatus-line" aria-hidden />
-              <span className="apparatus-val">
-                {new Date(user.createdAt).toLocaleDateString('vi-VN')}
-              </span>
+      <div className="mt-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-[280px_1fr]">
+        {/* identity rail */}
+        <aside className="overflow-hidden rounded-lg bg-white shadow-[var(--shadow-card)]">
+          <div className="flex items-center gap-4 border-b border-line p-5">
+            <span className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-full bg-accent-soft text-lg font-bold text-accent">
+              {(user?.name ?? 'U').charAt(0).toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-ink">{user?.name}</p>
+              <p className="truncate text-xs text-ink-soft">{user?.email}</p>
             </div>
           </div>
-        )}
-      </div>
 
-      <div
-        className="reveal"
-        style={{ '--reveal-delay': '120ms' } as CSSProperties}
-      >
-        <div className="card-hairline p-8 sm:p-10">
-          <p className="eyebrow">Chỉnh sửa</p>
+          <nav className="flex flex-col p-2" aria-label="Tài khoản">
+            <span className="rounded-md bg-accent-soft px-3 py-2 text-sm font-semibold text-accent">
+              Hồ sơ của tôi
+            </span>
+            <Link
+              to="/orders"
+              className="rounded-md px-3 py-2 text-sm text-ink-soft transition-colors hover:bg-paper-emit hover:text-ink"
+            >
+              Đơn mua
+            </Link>
+            <Link
+              to="/cart"
+              className="rounded-md px-3 py-2 text-sm text-ink-soft transition-colors hover:bg-paper-emit hover:text-ink"
+            >
+              Giỏ hàng
+            </Link>
+          </nav>
+
+          {user && (
+            <dl className="space-y-2 border-t border-line p-5 text-xs text-ink-soft">
+              <div className="flex justify-between gap-4">
+                <dt>Trạng thái</dt>
+                <dd className="font-semibold text-ink">{user.status}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt>Tham gia</dt>
+                <dd className="tnum font-semibold text-ink">
+                  {new Date(user.createdAt).toLocaleDateString('vi-VN')}
+                </dd>
+              </div>
+            </dl>
+          )}
+        </aside>
+
+        {/* edit panel */}
+        <div className="rounded-lg bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
+          <h2 className="text-base font-bold text-ink">Hồ sơ của tôi</h2>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-soft">
+            Cập nhật tên và số điện thoại để chúng tôi phục vụ bạn tốt hơn.
+          </p>
+
           <form
-            className="mt-6 flex flex-col gap-5"
+            className="mt-6 flex max-w-md flex-col gap-5"
             onSubmit={handleSubmit(onSubmit)}
             noValidate
           >
@@ -122,9 +137,11 @@ export function ProfilePage() {
               error={errors.phoneNumber?.message}
               {...register('phoneNumber')}
             />
-            <Button type="submit" wide loading={isSubmitting}>
-              Lưu thay đổi
-            </Button>
+            <div className="mt-2">
+              <Button type="submit" loading={isSubmitting}>
+                Lưu thay đổi
+              </Button>
+            </div>
           </form>
         </div>
       </div>

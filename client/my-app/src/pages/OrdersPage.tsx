@@ -1,8 +1,8 @@
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { PackageOpen, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import clsx from 'clsx';
 import { errorMessage } from '../auth/AuthContext';
 import {
@@ -42,27 +42,23 @@ export function OrdersPage() {
   const orders = ordersQuery.data;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-6 py-16">
-      <div
-        className="reveal"
-        style={{ '--reveal-delay': '0ms' } as CSSProperties}
-      >
-        <p className="eyebrow">Đơn hàng</p>
-        <h1 className="display mt-6">
-          Lịch sử <em>mua hàng</em>
-        </h1>
-        <p className="lede mt-6">
-          Theo dõi trạng thái và hủy đơn khi cần thiết.
-        </p>
+    <div className="mx-auto w-full max-w-7xl px-4 py-6">
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+        <h1 className="page-title">Đơn mua</h1>
+        <span className="text-sm text-ink-soft">
+          Theo dõi trạng thái và hủy đơn khi cần thiết
+        </span>
       </div>
 
-      <div className="card-hairline mt-12 overflow-x-auto">
+      <div className="mt-4 overflow-x-auto rounded-lg bg-white shadow-[var(--shadow-card)]">
         {ordersQuery.isPending ? (
           <p className="p-10 text-sm text-ink-soft">Đang tải đơn hàng…</p>
         ) : !orders?.length ? (
-          <div className="flex flex-col items-center gap-6 px-6 py-20 text-center">
-            <PackageOpen size={40} className="text-ink-soft" aria-hidden />
-            <p className="text-lg font-medium">Chưa có đơn hàng nào</p>
+          <div className="flex flex-col items-center gap-4 px-6 py-20 text-center">
+            <span className="period" aria-hidden />
+            <p className="text-base font-bold text-ink">
+              Chưa có đơn hàng nào
+            </p>
             <p className="max-w-sm text-sm leading-relaxed text-ink-soft">
               Đơn hàng sau khi đặt sẽ xuất hiện tại đây.
             </p>
@@ -86,7 +82,9 @@ export function OrdersPage() {
                   className="cursor-pointer"
                   onClick={() => navigate(`/orders/${order.id}`)}
                 >
-                  <td className="font-mono text-sm">#{order.id}</td>
+                  <td className="tnum text-sm font-semibold text-ink">
+                    #{order.id}
+                  </td>
                   <td>
                     <span
                       className={clsx('badge', orderStatusClass(order.status))}
@@ -94,10 +92,10 @@ export function OrdersPage() {
                       {orderStatusLabel(order.status)}
                     </span>
                   </td>
-                  <td className="text-sm">
-                    {order.snapshots.length} sản phẩm
+                  <td className="tnum text-sm text-ink-soft">
+                    {order.snapshots.length} mục
                   </td>
-                  <td className="font-mono text-sm">
+                  <td className="tnum text-sm font-bold text-ink">
                     {formatVND(
                       order.snapshots.reduce(
                         (sum, item) => sum + item.price,
@@ -138,7 +136,7 @@ export function OrdersPage() {
         <Dialog open title="Hủy đơn hàng" onClose={() => setCancelling(null)}>
           <p className="mt-4 text-sm leading-relaxed text-ink-soft">
             Bạn chắc chắn muốn hủy đơn{' '}
-            <span className="font-mono text-ink">#{cancelling.id}</span>?
+            <span className="tnum font-semibold text-ink">#{cancelling.id}</span>?
             Số lượng tồn kho sẽ được hoàn lại.
           </p>
           <div className="mt-8 flex gap-3">

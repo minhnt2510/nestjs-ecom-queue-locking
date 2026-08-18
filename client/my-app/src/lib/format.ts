@@ -1,8 +1,5 @@
 export function formatVND(value: number): string {
-  return new Intl.NumberFormat('vi-VN', {
-    style: 'currency',
-    currency: 'VND',
-  }).format(value);
+  return '₫' + Math.round(value).toLocaleString('vi-VN');
 }
 
 export function formatDate(value: string): string {
@@ -35,19 +32,31 @@ export function pickName<T extends Translatable>(
   ).name;
 }
 
+export function discountPercent(basePrice: number, price: number): number {
+  if (price >= basePrice) return 0;
+  return Math.round((1 - price / basePrice) * 100);
+}
+
 export function orderStatusLabel(status: string): string {
   const labels: Record<string, string> = {
     PENDING_CONFIRMATION: 'Chờ xác nhận',
-    CONFIRMED: 'Đã xác nhận',
-    SHIPPING: 'Đang giao',
-    COMPLETED: 'Hoàn thành',
+    PENDING_PICKUP: 'Chờ lấy hàng',
+    PENDING_DELIVERY: 'Đang giao',
+    DELIVERED: 'Đã giao',
+    RETURNED: 'Đã trả hàng',
     CANCELLED: 'Đã hủy',
   };
   return labels[status] ?? status;
 }
 
 export function orderStatusClass(status: string): string {
-  if (status === 'CANCELLED') return 'badge--blocked';
-  if (status === 'COMPLETED') return 'badge--active';
-  return '';
+  const classes: Record<string, string> = {
+    PENDING_CONFIRMATION: 'badge--pending',
+    PENDING_PICKUP: 'badge--pending',
+    PENDING_DELIVERY: 'badge--pending',
+    DELIVERED: 'badge--active',
+    RETURNED: 'badge--pending',
+    CANCELLED: 'badge--blocked',
+  };
+  return classes[status] ?? '';
 }

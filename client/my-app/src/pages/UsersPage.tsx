@@ -85,17 +85,14 @@ export function UsersPage() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-6 py-16">
-      <div className="flex flex-wrap items-end justify-between gap-6">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div
           className="reveal"
           style={{ '--reveal-delay': '0ms' } as CSSProperties}
         >
-          <p className="eyebrow">Quản trị</p>
-          <h1 className="display mt-6">
-            Người dùng <em>hệ thống</em>
-          </h1>
-          <p className="lede mt-6">
+          <h1 className="page-title">Người dùng</h1>
+          <p className="mt-1 text-sm text-ink-soft">
             Quản lý tài khoản, phân vai trò và khóa/mở khóa người dùng.
           </p>
         </div>
@@ -109,7 +106,7 @@ export function UsersPage() {
         </Button>
       </div>
 
-      <div className="card-hairline mt-12 overflow-x-auto">
+      <div className="card-hairline mt-4 overflow-x-auto">
         {usersQuery.isPending ? (
           <p className="p-10 text-sm text-ink-soft">Đang tải danh sách…</p>
         ) : (

@@ -2,15 +2,21 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ChevronLeft, Minus, Plus, ShoppingCart } from 'lucide-react';
+import { Minus, Plus, ShoppingCart } from 'lucide-react';
 import { errorMessage } from '../auth/AuthContext';
 import {
   cartControllerAddItem,
+  getCartControllerGetCartQueryKey,
   useProductControllerFindById,
 } from '../api/hooks';
 import { Button } from '../components/ui/Button';
 import { ProductImage } from '../components/ProductImage';
-import { formatDateTime, formatVND, pickName } from '../lib/format';
+import {
+  discountPercent,
+  formatDateTime,
+  formatVND,
+  pickName,
+} from '../lib/format';
 import clsx from 'clsx';
 
 export function ProductDetailPage() {
@@ -72,7 +78,9 @@ export function ProductDetailPage() {
     mutationFn: ({ skuId, quantity }: { skuId: number; quantity: number }) =>
       cartControllerAddItem({ skuId, quantity }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['GET', '/cart'] });
+      queryClient.invalidateQueries({
+        queryKey: getCartControllerGetCartQueryKey(),
+      });
       toast.success('Đã thêm vào giỏ hàng');
     },
     onError: (err) => toast.error(errorMessage(err)),
@@ -89,7 +97,7 @@ export function ProductDetailPage() {
 
   if (productQuery.isPending) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-6 py-16">
+      <div className="mx-auto w-full max-w-7xl px-4 py-10">
         <p className="text-sm text-ink-soft">Đang tải sản phẩm…</p>
       </div>
     );
@@ -97,10 +105,10 @@ export function ProductDetailPage() {
 
   if (!product) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-6 py-16">
-        <div className="card-hairline flex flex-col items-center gap-4 px-6 py-20 text-center">
-          <p className="text-lg font-medium">Không tìm thấy sản phẩm</p>
-          <Link to="/products" className="eyebrow text-accent">
+      <div className="mx-auto w-full max-w-7xl px-4 py-10">
+        <div className="flex flex-col items-center gap-4 rounded-lg bg-white px-6 py-20 text-center shadow-[var(--shadow-card)]">
+          <p className="text-base font-bold text-ink">Không tìm thấy sản phẩm</p>
+          <Link to="/products" className="text-sm font-semibold text-accent">
             ← Quay lại cửa hàng
           </Link>
         </div>
@@ -119,36 +127,45 @@ export function ProductDetailPage() {
     []
   ) as string[];
   const image = images[0];
-  const discount =
-    product.virtualPrice < product.basePrice
-      ? Math.round((1 - product.virtualPrice / product.basePrice) * 100)
-      : 0;
+  const discount = discountPercent(product.basePrice, product.virtualPrice);
   const outOfStock = currentSku ? currentSku.stock <= 0 : false;
+  const price = currentSku?.price ?? product.virtualPrice;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-6 py-16">
-      <Link
-        to="/products"
-        className="eyebrow inline-flex items-center gap-2 text-accent"
+    <div className="mx-auto w-full max-w-7xl px-4 py-4">
+      {/* breadcrumb */}
+      <nav
+        className="flex flex-wrap items-center gap-1.5 text-xs text-ink-soft"
+        aria-label="Breadcrumb"
       >
-        <ChevronLeft size={14} aria-hidden /> Quay lại cửa hàng
-      </Link>
+        <Link to="/" className="transition-colors hover:text-accent">
+          Trang chủ
+        </Link>
+        <span aria-hidden>/</span>
+        <Link to="/products" className="transition-colors hover:text-accent">
+          Sản phẩm
+        </Link>
+        <span aria-hidden>/</span>
+        <span className="truncate font-semibold text-ink">{name}</span>
+      </nav>
 
-      <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-2">
+      <div className="mt-3 grid grid-cols-1 gap-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] sm:p-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        {/* image */}
         <div>
-          <div className="card-hairline aspect-square overflow-hidden">
+          <div className="aspect-square overflow-hidden rounded-lg border border-line bg-paper-emit">
             <ProductImage
               src={image}
               alt={name}
               className="h-full w-full object-cover"
+              iconSize="6rem"
             />
           </div>
           {images.length > 1 && (
-            <div className="mt-4 grid grid-cols-4 gap-3">
+            <div className="mt-2 grid grid-cols-4 gap-2">
               {images.map((src, i) => (
                 <div
                   key={i}
-                  className="card-hairline aspect-square overflow-hidden"
+                  className="aspect-square overflow-hidden rounded-md border border-line bg-paper-emit"
                 >
                   <img src={src} alt="" className="h-full w-full object-cover" />
                 </div>
@@ -157,43 +174,56 @@ export function ProductDetailPage() {
           )}
         </div>
 
+        {/* info */}
         <div>
-          <p className="eyebrow">{brandName ?? 'Thương hiệu'}</p>
-          <h1 className="mt-3 text-2xl leading-tight tracking-tight md:text-3xl">
+          {brandName && (
+            <p className="text-xs font-semibold tracking-wide text-ink-soft">
+              {brandName}
+            </p>
+          )}
+          <h1 className="mt-1.5 text-lg font-bold leading-normal text-ink md:text-xl">
             {name}
           </h1>
 
-          <div className="card-hairline mt-6 flex flex-wrap items-baseline gap-4 p-6">
-            <span className="font-mono text-2xl font-semibold">
-              {formatVND(currentSku?.price ?? product.virtualPrice)}
+          {/* price block */}
+          <div className="mt-4 flex flex-wrap items-baseline gap-3 border-b border-line pb-4">
+            <span className="tnum text-3xl font-extrabold text-accent">
+              {formatVND(price)}
             </span>
             {discount > 0 && (
               <>
-                <span className="text-sm text-ink-soft line-through">
+                <span className="tnum text-sm text-ink-soft line-through">
                   {formatVND(product.basePrice)}
                 </span>
-                <span className="badge badge--active">Giảm {discount}%</span>
+                <span className="rounded-sm bg-accent px-1.5 py-0.5 text-xs font-bold text-white">
+                  −{discount}%
+                </span>
               </>
             )}
           </div>
 
+          {/* variants */}
           {product.variants.length > 0 && (
-            <div className="mt-8 flex flex-col gap-6">
+            <div className="mt-6 flex flex-col gap-5">
               {product.variants.map((variant) => (
                 <div key={variant.id}>
-                  <p className="field-label">
+                  <p className="text-sm font-semibold text-ink">
                     {variant.name}
-                    <span className="ml-2 text-ink-soft">— Chọn 1</span>
+                    <span className="ml-2 text-xs font-normal text-ink-soft">
+                      — Chọn 1
+                    </span>
                   </p>
-                  <div className="mt-3 flex flex-wrap gap-2">
+                  <div className="mt-2.5 flex flex-wrap gap-2">
                     {variant.options.map((option) => {
                       const selected = selection[variant.id] === option.id;
                       return (
                         <button
                           key={option.id}
                           className={clsx(
-                            'btn btn--sm',
-                            selected ? 'btn--primary' : 'btn--ghost',
+                            'rounded-md border px-4 py-1.5 text-sm transition-colors',
+                            selected
+                              ? 'border-accent bg-accent-soft font-semibold text-accent'
+                              : 'border-line-strong text-ink hover:border-accent hover:text-accent',
                           )}
                           onClick={() =>
                             setSelectionOverrides((prev) => ({
@@ -212,21 +242,22 @@ export function ProductDetailPage() {
             </div>
           )}
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-2">
+          {/* quantity */}
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <div className="flex items-center overflow-hidden rounded-md border border-line-strong">
               <button
-                className="btn btn--ghost btn--sm"
+                className="grid h-10 w-10 place-items-center text-ink transition-colors hover:bg-paper-emit hover:text-accent active:bg-line disabled:cursor-not-allowed disabled:opacity-40"
                 disabled={!currentSku || quantity <= 1}
                 onClick={() => setRequestedQuantity(quantity - 1)}
                 aria-label="Giảm số lượng"
               >
                 <Minus size={14} aria-hidden />
               </button>
-              <span className="w-10 text-center font-mono text-base">
+              <span className="tnum grid h-10 w-12 place-items-center border-x border-line-strong text-sm font-semibold text-ink">
                 {quantity}
               </span>
               <button
-                className="btn btn--ghost btn--sm"
+                className="grid h-10 w-10 place-items-center text-ink transition-colors hover:bg-paper-emit hover:text-accent active:bg-line disabled:cursor-not-allowed disabled:opacity-40"
                 disabled={!currentSku || quantity >= currentSku.stock}
                 onClick={() => setRequestedQuantity(quantity + 1)}
                 aria-label="Tăng số lượng"
@@ -236,27 +267,28 @@ export function ProductDetailPage() {
             </div>
             {currentSku && (
               <p className="text-xs text-ink-soft">
-                Còn <span className="font-mono">{currentSku.stock}</span> sản
-                phẩm{currentSku.value !== 'Mặc định' && (
+                Kho: <span className="tnum font-semibold text-ink">{currentSku.stock}</span>
+                {currentSku.value !== 'Mặc định' && (
                   <>
                     {' '}
-                    — Mã <span className="font-mono">{currentSku.value}</span>
+                    — Mã <span className="tnum font-semibold text-ink">{currentSku.value}</span>
                   </>
                 )}
               </p>
             )}
           </div>
 
+          {/* actions */}
           {!currentSku ? (
-            <p className="mt-6 text-sm text-error">
+            <p className="mt-5 text-sm text-error">
               Vui lòng chọn đầy đủ phân loại sản phẩm
             </p>
           ) : outOfStock ? (
-            <p className="mt-6 text-sm text-error">Sản phẩm đã hết hàng</p>
+            <p className="mt-5 text-sm text-error">Sản phẩm đã hết hàng</p>
           ) : (
-            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Button
-                variant="ghost"
+                variant="soft"
                 loading={addMutation.isPending}
                 onClick={() =>
                   addMutation.mutate({
@@ -266,7 +298,7 @@ export function ProductDetailPage() {
                 }
               >
                 <ShoppingCart size={16} aria-hidden />
-                Thêm vào giỏ
+                Thêm vào giỏ hàng
               </Button>
               <Button
                 loading={addMutation.isPending}
@@ -276,40 +308,52 @@ export function ProductDetailPage() {
               </Button>
             </div>
           )}
-
-          {description && (
-            <div className="hairline-t mt-10 pt-8">
-              <p className="eyebrow">Mô tả</p>
-              <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-                {description}
-              </p>
-            </div>
-          )}
-
-          <dl className="apparatus mt-10">
-            <div className="apparatus-item">
-              <dt className="apparatus-key">Mã sản phẩm</dt>
-              <span className="apparatus-line" aria-hidden />
-              <dd className="apparatus-val">{product.sku}</dd>
-            </div>
-            <div className="apparatus-item">
-              <dt className="apparatus-key">Danh mục</dt>
-              <span className="apparatus-line" aria-hidden />
-              <dd className="apparatus-val">
-                {product.categories
-                  .map((c) => pickName(c.category.translations))
-                  .filter(Boolean)
-                  .join(', ') || '—'}
-              </dd>
-            </div>
-            <div className="apparatus-item">
-              <dt className="apparatus-key">Ngày đăng</dt>
-              <span className="apparatus-line" aria-hidden />
-              <dd className="apparatus-val">{formatDateTime(product.createdAt)}</dd>
-            </div>
-          </dl>
         </div>
       </div>
+
+      {/* description */}
+      {description && (
+        <div className="mt-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] sm:p-6">
+          <h2 className="border-b border-line pb-2 text-base font-bold text-ink">
+            Mô tả sản phẩm
+          </h2>
+          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-soft">
+            {description}
+          </p>
+        </div>
+      )}
+
+      {/* specs */}
+      <div className="mt-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] sm:p-6">
+        <h2 className="border-b border-line pb-2 text-base font-bold text-ink">
+          Thông tin chi tiết
+        </h2>
+        <dl className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+          <SpecRow label="Mã sản phẩm" value={product.sku} />
+          <SpecRow label="Thương hiệu" value={brandName ?? '—'} />
+          <SpecRow
+            label="Danh mục"
+            value={
+              product.categories
+                .map((c) => pickName(c.category.translations))
+                .filter(Boolean)
+                .join(', ') || '—'
+            }
+          />
+          <SpecRow label="Giá gốc" value={formatVND(product.basePrice)} />
+          <SpecRow label="Giá bán" value={formatVND(price)} />
+          <SpecRow label="Ngày đăng" value={formatDateTime(product.createdAt)} />
+        </dl>
+      </div>
+    </div>
+  );
+}
+
+function SpecRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 rounded-md bg-paper-emit px-3 py-2.5">
+      <dt className="text-ink-soft">{label}</dt>
+      <dd className="tnum font-semibold text-ink">{value}</dd>
     </div>
   );
 }
