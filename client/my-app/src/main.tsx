@@ -7,11 +7,16 @@ import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/500.css';
 import '@fontsource/be-vietnam-pro/600.css';
 import '@fontsource/be-vietnam-pro/700.css';
+import '@fontsource/be-vietnam-pro/800.css';
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/cormorant-garamond/700.css';
 import './index.css';
 import './api/http';
 import { AuthProvider } from './auth/AuthContext';
 import { RequireAuth } from './auth/RequireAuth';
 import { AppShell } from './components/AppShell';
+import { AuthCallbackPage } from './pages/AuthCallbackPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -39,20 +44,23 @@ const router = createBrowserRouter([
     children: [
       { path: '/login', element: <LoginPage /> },
       { path: '/register', element: <RegisterPage /> },
+      { path: '/auth/callback', element: <AuthCallbackPage /> },
       {
         element: <AppShell />,
         children: [
+          // public browsing — catalog endpoints are public on the BE
+          { index: true, element: <HomePage /> },
+          { path: 'products', element: <ProductsPage /> },
+          { path: 'products/:id', element: <ProductDetailPage /> },
           {
+            // authenticated areas — cart, orders, profile, admin
             element: <RequireAuth />,
             children: [
-              { index: true, element: <HomePage /> },
-              { path: 'products', element: <ProductsPage /> },
-              { path: 'products/:id', element: <ProductDetailPage /> },
-              { path: 'profile', element: <ProfilePage /> },
-              { path: 'users', element: <UsersPage /> },
               { path: 'cart', element: <CartPage /> },
               { path: 'orders', element: <OrdersPage /> },
               { path: 'orders/:id', element: <OrderDetailPage /> },
+              { path: 'profile', element: <ProfilePage /> },
+              { path: 'users', element: <UsersPage /> },
             ],
           },
         ],

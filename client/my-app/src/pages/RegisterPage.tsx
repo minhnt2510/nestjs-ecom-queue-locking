@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -7,6 +6,7 @@ import { useAuth } from '../auth/AuthContext';
 import { AuthHero } from '../components/AuthHero';
 import { Button } from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
+import { GoogleButton } from '../components/GoogleButton';
 
 const registerSchema = z
   .object({
@@ -39,84 +39,78 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="grid min-h-svh grid-cols-[7fr_5fr] max-[56rem]:grid-cols-1">
-      <AuthHero
-        title={
-          <>
-            tạo tài khoản <em>mới</em>
-          </>
-        }
-        lede="Đăng ký để mua sắm, theo dõi đơn hàng và nhận những ưu đãi độc quyền."
-      />
+    <AuthHero
+      title="Đăng ký"
+      lede="Đăng ký để mua sắm, theo dõi đơn hàng và nhận những ưu đãi độc quyền."
+    >
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+      >
+        <Field
+          label="Tên"
+          autoComplete="name"
+          placeholder="nguyễn văn a"
+          error={errors.name?.message}
+          {...register('name')}
+        />
+        <Field
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="ban@mail.com"
+          error={errors.email?.message}
+          {...register('email')}
+        />
+        <Field
+          label="Số điện thoại"
+          type="tel"
+          autoComplete="tel"
+          placeholder="0912 345 678"
+          error={errors.phoneNumber?.message}
+          {...register('phoneNumber')}
+        />
+        <Field
+          label="Mật khẩu"
+          type="password"
+          autoComplete="new-password"
+          placeholder="••••••"
+          error={errors.password?.message}
+          {...register('password')}
+        />
+        <Field
+          label="Xác nhận mật khẩu"
+          type="password"
+          autoComplete="new-password"
+          placeholder="••••••"
+          error={errors.confirmPassword?.message}
+          {...register('confirmPassword')}
+        />
+        <Button type="submit" wide loading={isSubmitting} className="mt-1">
+          Đăng ký
+        </Button>
+      </form>
 
-      <div className="flex items-center justify-center p-8 sm:p-12 max-[56rem]:pb-16">
-        <div
-          className="reveal w-full max-w-md"
-          style={{ '--reveal-delay': '150ms' } as CSSProperties}
-        >
-          <p className="eyebrow">Tài khoản</p>
-          <h2 className="font-display mt-2 text-2xl">Đăng ký</h2>
-
-          <form
-            className="mt-8 flex flex-col gap-5"
-            onSubmit={handleSubmit(onSubmit)}
-            noValidate
-          >
-            <Field
-              label="Tên"
-              autoComplete="name"
-              placeholder="nguyễn văn a"
-              error={errors.name?.message}
-              {...register('name')}
-            />
-            <Field
-              label="Email"
-              type="email"
-              autoComplete="email"
-              placeholder="ban@mail.com"
-              error={errors.email?.message}
-              {...register('email')}
-            />
-            <Field
-              label="Số điện thoại"
-              type="tel"
-              autoComplete="tel"
-              placeholder="0912 345 678"
-              error={errors.phoneNumber?.message}
-              {...register('phoneNumber')}
-            />
-            <Field
-              label="Mật khẩu"
-              type="password"
-              autoComplete="new-password"
-              placeholder="••••••"
-              error={errors.password?.message}
-              {...register('password')}
-            />
-            <Field
-              label="Xác nhận mật khẩu"
-              type="password"
-              autoComplete="new-password"
-              placeholder="••••••"
-              error={errors.confirmPassword?.message}
-              {...register('confirmPassword')}
-            />
-            <Button type="submit" wide loading={isSubmitting}>
-              Đăng ký
-            </Button>
-          </form>
-
-          <p className="mt-6 text-sm text-ink-soft">
-            Đã có tài khoản?{' '}
-            <Link
-              to="/login"
-              className="text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
-            >
-              Đăng nhập
-            </Link>
-          </p>
-        </div>
+      {/* divider + Google */}
+      <div className="mt-6 flex items-center gap-3" aria-hidden>
+        <span className="h-px flex-1 bg-line" />
+        <span className="text-xs text-ink-soft">hoặc</span>
+        <span className="h-px flex-1 bg-line" />
       </div>
-    </div>
+      <div className="mt-4">
+        <GoogleButton />
+      </div>
+
+      <p className="mt-5 text-right text-sm text-ink-soft">
+        Đã có tài khoản?{' '}
+        <Link
+          to="/login"
+          className="font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
+        >
+          Đăng nhập
+        </Link>
+      </p>
+    </AuthHero>
   );
 }
