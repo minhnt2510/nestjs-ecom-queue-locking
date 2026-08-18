@@ -1,48 +1,61 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import clsx from "clsx";
-import { ArrowRight, ImageIcon, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import clsx from 'clsx';
+import {
+  ArrowRight,
+  Cable,
+  ChevronLeft,
+  ChevronRight,
+  Headphones,
+  Laptop,
+  ShoppingBag,
+  Smartphone,
+  Watch,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
 import {
   useBrandControllerFindAll,
   useCategoryControllerFindAll,
   useProductControllerFindAll,
-} from "../api/hooks";
-import type { ProductControllerFindAllParams } from "../api/hooks";
-import { Button } from "../components/ui/Button";
-import { ProductCard } from "../components/ProductCard";
-import { firstImage, pickName } from "../lib/format";
-
-const TRENDING_KEYWORDS = [
-  "Samsung",
-  "iPhone",
-  "Tai nghe",
-  "Laptop",
-  "Đồng hồ",
-];
+} from '../api/hooks';
+import type { ProductControllerFindAllParams } from '../api/hooks';
+import { ProductCard } from '../components/ProductCard';
+import { pickName } from '../lib/format';
 
 const TABS = [
-  { key: "new", label: "Mới nhất", sortBy: "createdAt", order: "desc" },
-  { key: "cheap", label: "Giá thấp", sortBy: "price", order: "asc" },
-  { key: "premium", label: "Giá cao", sortBy: "price", order: "desc" },
+  { key: 'new', label: 'Mới nhất', sortBy: 'createdAt', order: 'desc' },
+  { key: 'cheap', label: 'Giá thấp', sortBy: 'price', order: 'asc' },
+  { key: 'premium', label: 'Giá cao', sortBy: 'price', order: 'desc' },
 ] as const;
 
-type TabKey = (typeof TABS)[number]["key"];
+type TabKey = (typeof TABS)[number]['key'];
+
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  'Điện thoại': Smartphone,
+  Laptop,
+  'Tai nghe': Headphones,
+  'Đồng hồ thông minh': Watch,
+  'Phụ kiện': Cable,
+};
+
+function categoryIcon(name: string): LucideIcon {
+  return CATEGORY_ICONS[name] ?? ShoppingBag;
+}
 
 export function HomePage() {
-  const navigate = useNavigate();
-  const [tab, setTab] = useState<TabKey>("new");
-  const [keyword, setKeyword] = useState("");
+  const [tab, setTab] = useState<TabKey>('new');
 
   const activeTab = TABS.find((t) => t.key === tab)!;
   const discoverParams: ProductControllerFindAllParams = {
     page: 1,
-    limit: 8,
+    limit: 12,
     sortBy: activeTab.sortBy,
     order: activeTab.order,
   };
 
   const newestQuery = useProductControllerFindAll(
-    { page: 1, limit: 4, sortBy: "createdAt", order: "desc" },
+    { page: 1, limit: 6, sortBy: 'createdAt', order: 'desc' },
     { query: { select: (res) => res.data } },
   );
   const discoverQuery = useProductControllerFindAll(discoverParams, {
@@ -57,238 +70,119 @@ export function HomePage() {
 
   const newest = newestQuery.data?.data ?? [];
   const products = discoverQuery.data?.data ?? [];
-  const heroImage = newest
-    .map((product) => firstImage(product.skus[0]?.images))
-    .find(Boolean);
+  const total = discoverQuery.data?.total ?? 0;
+  const brandCount = brandQuery.data?.length ?? 0;
+  const categoryCount = categoryQuery.data?.length ?? 0;
+
+  const discounted = newest.filter((p) => p.virtualPrice < p.basePrice);
+  const dealProducts =
+    discounted.length >= 4 ? discounted.slice(0, 6) : newest.slice(0, 6);
 
   return (
     <div>
-      <header className="banner relative overflow-hidden">
-        <div
-          className="absolute inset-0 bg-[linear-gradient(135deg,var(--ink)_0%,var(--accent)_55%,oklch(38%_0.18_18)_100%)]"
-          aria-hidden
-        />
-        <div className="banner-grid absolute inset-0" aria-hidden />
-        <div
-          className="absolute -left-32 top-1/4 h-96 w-96 rounded-full bg-accent/50 blur-3xl"
-          aria-hidden
-        />
-        <div
-          className="absolute -bottom-16 -right-24 h-96 w-96 rounded-full bg-accent-2/40 blur-3xl"
-          aria-hidden
-        />
+      <BannerCarousel
+        total={total}
+        brandCount={brandCount}
+        categoryCount={categoryCount}
+        dealCount={dealProducts.length}
+      />
 
-        {heroImage && (
-          <img
-            src={heroImage}
-            alt=""
-            aria-hidden
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        )}
-
-        <div
-          className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/60 to-ink/25"
-          aria-hidden
-        />
-        <div
-          className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-paper to-transparent"
-          aria-hidden
-        />
-
-        <div className="relative mx-auto w-full max-w-6xl px-6 py-20 lg:py-28">
-          <p className="eyebrow">Atelier — cửa hàng công nghệ</p>
-          <h1 className="display mt-6 max-w-3xl">
-            Thiết bị <em>đáng giá</em>,
-            <br />
-            tuyển chọn kỹ lưỡng
-          </h1>
-          <p className="lede mt-6 max-w-xl">
-            {discoverQuery.data
-              ? `${discoverQuery.data.total} sản phẩm chính hãng từ ${brandQuery.data?.length ?? 0} thương hiệu, giao trong ngày.`
-              : "Sản phẩm chính hãng, giá minh bạch, giao trong ngày."}
-          </p>
-
-          <form
-            className="mt-10 flex max-w-xl items-stretch gap-2"
-            role="search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const q = keyword.trim();
-              navigate(
-                q
-                  ? `/products?keyword=${encodeURIComponent(q)}`
-                  : "/products",
-              );
-            }}
-          >
-            <div className="relative flex-1">
-              <Search
-                size={18}
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-paper/50"
-                aria-hidden
-              />
-              <input
-                className="input pl-11"
-                placeholder="Tìm điện thoại, laptop, tai nghe…"
-                aria-label="Tìm kiếm sản phẩm"
-                value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
-              />
-            </div>
-            <Button
-              type="submit"
-              variant="invert"
-              className="px-4"
-              aria-label="Tìm kiếm"
-              title="Tìm kiếm"
-            >
-              <Search size={18} aria-hidden />
-            </Button>
-          </form>
-
-          <div className="mt-6 flex flex-wrap items-center gap-2">
-            <span className="eyebrow">Từ khóa nóng</span>
-            {TRENDING_KEYWORDS.map((kw) => (
-              <Link
-                key={kw}
-                to={`/products?keyword=${encodeURIComponent(kw)}`}
-                className="badge transition-colors hover:text-accent"
-              >
-                {kw}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto w-full max-w-6xl px-6">
-        <section className="mt-16" aria-labelledby="san-pham-moi">
-          <div className="flex items-baseline justify-between gap-4">
-            <div>
-              <p className="eyebrow">Vừa ra mắt</p>
-              <h2
-                id="san-pham-moi"
-                className="mt-3 font-display text-2xl lg:text-3xl"
-              >
-                Sản phẩm mới nhất
-              </h2>
+      <div className="mx-auto w-full max-w-7xl px-4">
+        {/* deals of the day */}
+        <section className="mt-6 overflow-hidden rounded-xl bg-white shadow-[var(--shadow-card)]">
+          <header className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-[#b31217] to-[#8e0f12] px-4 py-3">
+            <div className="flex items-center gap-2 text-white">
+              <Zap size={20} fill="currentColor" aria-hidden />
+              <span className="text-base font-bold uppercase tracking-wide">
+                Ưu đãi trong ngày
+              </span>
             </div>
             <Link
               to="/products"
-              className="eyebrow inline-flex items-center gap-2 text-accent"
+              className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-white/90 transition-colors hover:text-white"
             >
-              Xem tất cả <ArrowRight size={14} aria-hidden />
+              Xem tất cả <ArrowRight size={13} aria-hidden />
             </Link>
-          </div>
-          <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          </header>
+          <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3 md:grid-cols-6">
             {newestQuery.isPending
-              ? Array.from({ length: 4 }, (_, i) => (
-                  <div
-                    key={i}
-                    className="card-hairline animate-pulse overflow-hidden"
-                    aria-hidden
-                  >
-                    <div className="aspect-square bg-paper-emit" />
-                    <div className="space-y-2 p-3">
-                      <div className="h-3 w-2/3 rounded bg-paper-emit" />
-                      <div className="h-4 w-4/5 rounded bg-paper-emit" />
-                    </div>
+              ? Array.from({ length: 6 }, (_, i) => (
+                  <div key={i} className="animate-pulse" aria-hidden>
+                    <div className="aspect-square rounded-md bg-paper-emit" />
+                    <div className="mt-2 h-3 w-4/5 rounded bg-paper-emit" />
+                    <div className="mt-2 h-4 w-1/2 rounded bg-paper-emit" />
                   </div>
                 ))
-              : newest.map((product) => (
+              : dealProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
           </div>
         </section>
 
-        <section className="mt-20" aria-labelledby="danh-muc">
+        {/* categories */}
+        <section className="mt-6 rounded-xl bg-white p-4 shadow-[var(--shadow-card)]">
           <div className="flex items-baseline justify-between gap-4">
-            <div>
-              <p className="eyebrow">Duyệt nhanh</p>
-              <h2
-                id="danh-muc"
-                className="mt-3 font-display text-2xl lg:text-3xl"
-              >
-                Danh mục
-              </h2>
-            </div>
+            <h2 className="section-title">Danh mục</h2>
             <Link
               to="/products"
-              className="eyebrow inline-flex items-center gap-2 text-accent"
+              className="inline-flex items-center gap-1 text-xs font-medium text-ink-soft transition-colors hover:text-accent"
             >
-              Xem tất cả <ArrowRight size={14} aria-hidden />
+              Xem tất cả <ArrowRight size={13} aria-hidden />
             </Link>
           </div>
-          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {categoryQuery.data?.map((category) => (
-              <Link
-                key={category.id}
-                to={`/products?categoryId=${category.id}`}
-                className="card-hairline card-lift flex flex-col items-center gap-4 p-6 text-center"
-              >
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-paper-emit">
-                  <ImageIcon
-                    size={22}
-                    strokeWidth={1.5}
-                    className="text-ink-soft"
-                    aria-hidden
-                  />
-                </span>
-                <span className="font-display text-base leading-snug">
-                  {pickName(category.translations) ?? `Danh mục ${category.id}`}
-                </span>
-              </Link>
-            ))}
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
+            {categoryQuery.data?.map((category) => {
+              const Icon = categoryIcon(pickName(category.translations) ?? '');
+              return (
+                <Link
+                  key={category.id}
+                  to={`/products?categoryId=${category.id}`}
+                  className="group flex flex-col items-center gap-3 rounded-lg border border-transparent p-4 text-center transition-colors hover:border-line hover:bg-paper-emit"
+                >
+                  <span className="grid h-14 w-14 place-items-center rounded-full bg-accent-soft text-accent transition-colors group-hover:bg-accent group-hover:text-white">
+                    <Icon size={24} strokeWidth={1.7} aria-hidden />
+                  </span>
+                  <span className="text-xs font-medium leading-snug text-ink group-hover:text-accent">
+                    {pickName(category.translations) ?? `Danh mục ${category.id}`}
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </section>
 
-        <section className="mt-20" aria-labelledby="thuong-hieu">
+        {/* brands */}
+        <section className="mt-6 rounded-xl bg-white p-4 shadow-[var(--shadow-card)]">
           <div className="flex items-baseline justify-between gap-4">
-            <div>
-              <p className="eyebrow">Chính hãng</p>
-              <h2
-                id="thuong-hieu"
-                className="mt-3 font-display text-2xl lg:text-3xl"
-              >
-                Thương hiệu
-              </h2>
-            </div>
+            <h2 className="section-title">Thương hiệu</h2>
             <Link
               to="/products"
-              className="eyebrow inline-flex items-center gap-2 text-accent"
+              className="inline-flex items-center gap-1 text-xs font-medium text-ink-soft transition-colors hover:text-accent"
             >
-              Xem tất cả <ArrowRight size={14} aria-hidden />
+              Xem tất cả <ArrowRight size={13} aria-hidden />
             </Link>
           </div>
-          <div className="hairline-t mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-            {brandQuery.data?.map((brand, i) => (
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+            {brandQuery.data?.map((brand) => (
               <Link
                 key={brand.id}
                 to={`/products?brandId=${brand.id}`}
-                className={clsx(
-                  "flex items-center justify-center p-6 font-display text-lg transition-colors hover:text-accent",
-                  i % 2 === 1 && "hairline-l",
-                  i > 1 && "hairline-t sm:border-t-0",
-                  i > 1 && "lg:hairline-t",
-                )}
+                className="group flex min-h-20 items-center justify-center rounded-lg border border-line px-4 py-5 text-center transition-colors hover:border-accent hover:bg-accent-soft"
               >
-                {pickName(brand.translations) ?? `Brand ${brand.id}`}
+                <span className="text-base font-bold text-ink transition-colors group-hover:text-accent">
+                  {pickName(brand.translations) ?? `Brand ${brand.id}`}
+                </span>
               </Link>
             ))}
           </div>
         </section>
 
-        <section className="mt-20 pb-16" aria-labelledby="goi-y">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <p className="eyebrow">Mỗi ngày</p>
-              <h2 id="goi-y" className="mt-3 font-display text-2xl lg:text-3xl">
-                Gợi ý hôm nay
-              </h2>
-            </div>
+        {/* suggestions */}
+        <section className="mt-6 rounded-xl bg-white shadow-[var(--shadow-card)]">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+            <h2 className="section-title">Gợi ý cho bạn</h2>
             <div
-              className="flex flex-wrap gap-2"
+              className="flex gap-2"
               role="tablist"
               aria-label="Cách sắp xếp gợi ý"
             >
@@ -298,8 +192,10 @@ export function HomePage() {
                   role="tab"
                   aria-selected={tab === t.key}
                   className={clsx(
-                    "btn btn--sm",
-                    tab === t.key ? "btn--primary" : "btn--ghost",
+                    'rounded-md px-3 py-1.5 text-xs font-semibold transition-colors',
+                    tab === t.key
+                      ? 'bg-accent text-white'
+                      : 'bg-paper-emit text-ink-soft hover:text-accent',
                   )}
                   onClick={() => setTab(t.key)}
                 >
@@ -307,41 +203,183 @@ export function HomePage() {
                 </button>
               ))}
             </div>
-          </div>
+          </header>
 
           {discoverQuery.isPending ? (
-            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {Array.from({ length: 8 }, (_, i) => (
-                <div
-                  key={i}
-                  className="card-hairline animate-pulse overflow-hidden"
-                  aria-hidden
-                >
-                  <div className="aspect-square bg-paper-emit" />
-                  <div className="space-y-2 p-4">
-                    <div className="h-3 w-2/3 rounded bg-paper-emit" />
-                    <div className="h-4 w-4/5 rounded bg-paper-emit" />
-                  </div>
+            <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+              {Array.from({ length: 12 }, (_, i) => (
+                <div key={i} className="animate-pulse" aria-hidden>
+                  <div className="aspect-square rounded-md bg-paper-emit" />
+                  <div className="mt-2 h-3 w-4/5 rounded bg-paper-emit" />
+                  <div className="mt-2 h-4 w-1/2 rounded bg-paper-emit" />
                 </div>
               ))}
             </div>
           ) : products.length === 0 ? (
-            <p className="mt-8 text-sm text-ink-soft">Chưa có sản phẩm.</p>
+            <p className="px-4 py-12 text-center text-sm text-ink-soft">
+              Chưa có sản phẩm.
+            </p>
           ) : (
-            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
           )}
 
-          <div className="mt-10 text-center">
-            <Link to="/products">
-              <Button variant="ghost">Khám phá toàn bộ sản phẩm</Button>
+          <div className="border-t border-line p-4 text-center">
+            <Link to="/products" className="btn btn--ghost">
+              Xem toàn bộ sản phẩm <ArrowRight size={15} aria-hidden />
             </Link>
           </div>
         </section>
       </div>
     </div>
+  );
+}
+
+/** Banner carousel toàn màn hình — ảnh chạy lướt, dừng khi hover. */
+function BannerCarousel({
+  total,
+  brandCount,
+  categoryCount,
+  dealCount,
+}: {
+  total: number;
+  brandCount: number;
+  categoryCount: number;
+  dealCount: number;
+}) {
+  const slides = useMemo(
+    () => [
+      {
+        key: 'hero',
+        label: 'Mua sắm trực tuyến',
+        title: 'Sàn công nghệ — tuyển chọn kỹ.',
+        body: `${total} sản phẩm chính hãng từ ${brandCount} thương hiệu`,
+        to: '/products',
+        cta: 'Xem sản phẩm',
+        background:
+          'radial-gradient(1000px 520px at 78% -10%, rgba(191,155,48,0.35), transparent 55%),' +
+          'radial-gradient(820px 600px at 105% 100%, rgba(179,18,23,0.55), transparent 60%),' +
+          'linear-gradient(150deg, #2a211a 0%, #15110d 100%)',
+      },
+      {
+        key: 'deal',
+        label: 'Ưu đãi trong ngày',
+        title: `Hôm nay có ${dealCount} sản phẩm giảm giá.`,
+        body: 'Giá ưu đãi đã được chọn sẵn từ cửa hàng',
+        to: '/products?sortBy=price&order=asc',
+        cta: 'Khám phá ưu đãi',
+        background:
+          'radial-gradient(1000px 520px at 20% -10%, rgba(191,155,48,0.30), transparent 55%),' +
+          'radial-gradient(820px 620px at 0% 110%, rgba(179,18,23,0.5), transparent 60%),' +
+          'linear-gradient(150deg, #20151a 0%, #160d10 100%)',
+      },
+      {
+        key: 'category',
+        label: 'Danh mục đa dạng',
+        title: `${categoryCount} danh mục — từ điện thoại đến phụ kiện.`,
+        body: 'Laptop, tai nghe, đồng hồ thông minh và hơn thế nữa',
+        to: '/products',
+        cta: 'Duyệt danh mục',
+        background:
+          'radial-gradient(1000px 520px at 80% 110%, rgba(191,155,48,0.28), transparent 55%),' +
+          'radial-gradient(820px 600px at 10% -10%, rgba(179,18,23,0.45), transparent 60%),' +
+          'linear-gradient(150deg, #1c1a15 0%, #100f0c 100%)',
+      },
+    ],
+    [total, brandCount, categoryCount, dealCount],
+  );
+
+  const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+    const id = setInterval(() => {
+      setCurrent((c) => (c + 1) % slides.length);
+    }, 5000);
+    return () => clearInterval(id);
+  }, [paused, slides.length]);
+
+  const go = (i: number) => setCurrent((i + slides.length) % slides.length);
+
+  return (
+    <section
+      className="relative w-full overflow-hidden"
+      aria-roledescription="carousel"
+      aria-label="Banner khuyến mãi"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <div className="relative h-[300px] sm:h-[380px] lg:h-[460px]">
+        {slides.map((slide, i) => (
+          <div
+            key={slide.key}
+            className={clsx(
+              'absolute inset-0 transition-opacity duration-700',
+              i === current ? 'opacity-100' : 'opacity-0',
+            )}
+            style={{ backgroundImage: slide.background }}
+            aria-hidden={i !== current}
+          >
+            <div className="mx-auto flex h-full w-full max-w-7xl items-center px-4 lg:px-8">
+              <div className="max-w-2xl">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
+                  {slide.label}
+                </p>
+                <h2 className="mt-4 font-display text-4xl font-bold leading-[1.08] text-white sm:text-5xl lg:text-6xl">
+                  {slide.title}
+                </h2>
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-white/70 sm:text-base">
+                  {slide.body}
+                </p>
+                <Link
+                  to={slide.to}
+                  className="mt-8 inline-flex items-center gap-2 rounded-md bg-white/10 px-6 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-gold hover:text-white"
+                >
+                  {slide.cta} <ArrowRight size={15} aria-hidden />
+                </Link>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* arrows */}
+      <button
+        type="button"
+        onClick={() => go(current - 1)}
+        className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/25"
+        aria-label="Banner trước"
+      >
+        <ChevronLeft size={20} aria-hidden />
+      </button>
+      <button
+        type="button"
+        onClick={() => go(current + 1)}
+        className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/25"
+        aria-label="Banner sau"
+      >
+        <ChevronRight size={20} aria-hidden />
+      </button>
+
+      {/* dots */}
+      <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
+        {slides.map((slide, i) => (
+          <button
+            key={slide.key}
+            type="button"
+            onClick={() => go(i)}
+            className={clsx(
+              'h-1.5 rounded-full transition-all',
+              i === current ? 'w-6 bg-gold' : 'w-1.5 bg-white/40 hover:bg-white/70',
+            )}
+            aria-label={`Banner ${i + 1}`}
+          />
+        ))}
+      </div>
+    </section>
   );
 }
