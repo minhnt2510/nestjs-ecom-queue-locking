@@ -12,6 +12,7 @@ import {
 import { Button } from '../components/ui/Button';
 import { Dialog } from '../components/ui/Dialog';
 import { ProductImage } from '../components/ProductImage';
+import { OrderStatusTimeline } from '../components/OrderStatusTimeline';
 import {
   formatDateTime,
   formatVND,
@@ -77,6 +78,11 @@ export function OrderDetailPage() {
             <span className={clsx('badge', orderStatusClass(order.status))}>
               {orderStatusLabel(order.status)}
             </span>
+          </div>
+
+          {/* timeline trạng thái */}
+          <div className="mt-4 rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
+            <OrderStatusTimeline status={order.status} />
           </div>
 
           {/* ledger */}
