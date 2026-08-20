@@ -1200,6 +1200,11 @@ export type ProductControllerFindAll200DataItemBrand = {
   translations: ProductControllerFindAll200DataItemBrandTranslationsItem[];
 };
 
+export type ProductControllerFindAll200DataItemReviewSummary = {
+  average: number;
+  count: number;
+};
+
 export type ProductControllerFindAll200DataItem = {
   id: number;
   basePrice: number;
@@ -1220,6 +1225,7 @@ export type ProductControllerFindAll200DataItem = {
   skus: ProductControllerFindAll200DataItemSkusItem[];
   categories: ProductControllerFindAll200DataItemCategoriesItem[];
   brand: ProductControllerFindAll200DataItemBrand;
+  reviewSummary?: ProductControllerFindAll200DataItemReviewSummary;
 };
 
 export type ProductControllerFindAll200 = {
@@ -1329,6 +1335,11 @@ export type ProductControllerFindById200Brand = {
   translations: ProductControllerFindById200BrandTranslationsItem[];
 };
 
+export type ProductControllerFindById200ReviewSummary = {
+  average: number;
+  count: number;
+};
+
 export type ProductControllerFindById200 = {
   id: number;
   basePrice: number;
@@ -1349,6 +1360,7 @@ export type ProductControllerFindById200 = {
   skus: ProductControllerFindById200SkusItem[];
   categories: ProductControllerFindById200CategoriesItem[];
   brand: ProductControllerFindById200Brand;
+  reviewSummary?: ProductControllerFindById200ReviewSummary;
 };
 
 export type ManageProductControllerFindAll200ItemTranslationsItemLanguage = {
@@ -1451,6 +1463,11 @@ export type ManageProductControllerFindAll200ItemBrand = {
   translations: ManageProductControllerFindAll200ItemBrandTranslationsItem[];
 };
 
+export type ManageProductControllerFindAll200ItemReviewSummary = {
+  average: number;
+  count: number;
+};
+
 export type ManageProductControllerFindAll200Item = {
   id: number;
   basePrice: number;
@@ -1471,6 +1488,7 @@ export type ManageProductControllerFindAll200Item = {
   skus: ManageProductControllerFindAll200ItemSkusItem[];
   categories: ManageProductControllerFindAll200ItemCategoriesItem[];
   brand: ManageProductControllerFindAll200ItemBrand;
+  reviewSummary?: ManageProductControllerFindAll200ItemReviewSummary;
 };
 
 export type ManageProductControllerCreateBodyTranslationsItem = {
@@ -1646,6 +1664,11 @@ export type ManageProductControllerCreate200Brand = {
   translations: ManageProductControllerCreate200BrandTranslationsItem[];
 };
 
+export type ManageProductControllerCreate200ReviewSummary = {
+  average: number;
+  count: number;
+};
+
 export type ManageProductControllerCreate200 = {
   id: number;
   basePrice: number;
@@ -1666,6 +1689,7 @@ export type ManageProductControllerCreate200 = {
   skus: ManageProductControllerCreate200SkusItem[];
   categories: ManageProductControllerCreate200CategoriesItem[];
   brand: ManageProductControllerCreate200Brand;
+  reviewSummary?: ManageProductControllerCreate200ReviewSummary;
 };
 
 export type ManageProductControllerFindOne200TranslationsItemLanguage = {
@@ -1768,6 +1792,11 @@ export type ManageProductControllerFindOne200Brand = {
   translations: ManageProductControllerFindOne200BrandTranslationsItem[];
 };
 
+export type ManageProductControllerFindOne200ReviewSummary = {
+  average: number;
+  count: number;
+};
+
 export type ManageProductControllerFindOne200 = {
   id: number;
   basePrice: number;
@@ -1788,6 +1817,7 @@ export type ManageProductControllerFindOne200 = {
   skus: ManageProductControllerFindOne200SkusItem[];
   categories: ManageProductControllerFindOne200CategoriesItem[];
   brand: ManageProductControllerFindOne200Brand;
+  reviewSummary?: ManageProductControllerFindOne200ReviewSummary;
 };
 
 export type ManageProductControllerUpdateBodyTranslationsItem = {
@@ -1964,6 +1994,11 @@ export type ManageProductControllerUpdate200Brand = {
   translations: ManageProductControllerUpdate200BrandTranslationsItem[];
 };
 
+export type ManageProductControllerUpdate200ReviewSummary = {
+  average: number;
+  count: number;
+};
+
 export type ManageProductControllerUpdate200 = {
   id: number;
   basePrice: number;
@@ -1984,6 +2019,7 @@ export type ManageProductControllerUpdate200 = {
   skus: ManageProductControllerUpdate200SkusItem[];
   categories: ManageProductControllerUpdate200CategoriesItem[];
   brand: ManageProductControllerUpdate200Brand;
+  reviewSummary?: ManageProductControllerUpdate200ReviewSummary;
 };
 
 export type ManageProductControllerGetTranslations200TranslationsItemLanguage = {
@@ -2086,6 +2122,11 @@ export type ManageProductControllerGetTranslations200Brand = {
   translations: ManageProductControllerGetTranslations200BrandTranslationsItem[];
 };
 
+export type ManageProductControllerGetTranslations200ReviewSummary = {
+  average: number;
+  count: number;
+};
+
 export type ManageProductControllerGetTranslations200 = {
   id: number;
   basePrice: number;
@@ -2106,6 +2147,7 @@ export type ManageProductControllerGetTranslations200 = {
   skus: ManageProductControllerGetTranslations200SkusItem[];
   categories: ManageProductControllerGetTranslations200CategoriesItem[];
   brand: ManageProductControllerGetTranslations200Brand;
+  reviewSummary?: ManageProductControllerGetTranslations200ReviewSummary;
 };
 
 export type ManageProductControllerUpsertTranslationBody = {
@@ -2214,6 +2256,11 @@ export type ManageProductControllerUpsertTranslation200Brand = {
   translations: ManageProductControllerUpsertTranslation200BrandTranslationsItem[];
 };
 
+export type ManageProductControllerUpsertTranslation200ReviewSummary = {
+  average: number;
+  count: number;
+};
+
 export type ManageProductControllerUpsertTranslation200 = {
   id: number;
   basePrice: number;
@@ -2234,6 +2281,7 @@ export type ManageProductControllerUpsertTranslation200 = {
   skus: ManageProductControllerUpsertTranslation200SkusItem[];
   categories: ManageProductControllerUpsertTranslation200CategoriesItem[];
   brand: ManageProductControllerUpsertTranslation200Brand;
+  reviewSummary?: ManageProductControllerUpsertTranslation200ReviewSummary;
 };
 
 export type CartControllerGetCart200ItemItemsItemSkuProductTranslationsItemLanguage = {
@@ -2810,6 +2858,11 @@ export type WishlistControllerFindAll200ItemProductBrand = {
   translations: WishlistControllerFindAll200ItemProductBrandTranslationsItem[];
 };
 
+export type WishlistControllerFindAll200ItemProductReviewSummary = {
+  average: number;
+  count: number;
+};
+
 export type WishlistControllerFindAll200ItemProduct = {
   id: number;
   basePrice: number;
@@ -2830,6 +2883,7 @@ export type WishlistControllerFindAll200ItemProduct = {
   skus: WishlistControllerFindAll200ItemProductSkusItem[];
   categories: WishlistControllerFindAll200ItemProductCategoriesItem[];
   brand: WishlistControllerFindAll200ItemProductBrand;
+  reviewSummary?: WishlistControllerFindAll200ItemProductReviewSummary;
 };
 
 export type WishlistControllerFindAll200Item = {

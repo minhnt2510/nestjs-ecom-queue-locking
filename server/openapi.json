@@ -4563,6 +4563,22 @@
                               "translations"
                             ],
                             "additionalProperties": false
+                          },
+                          "reviewSummary": {
+                            "type": "object",
+                            "properties": {
+                              "average": {
+                                "type": "number"
+                              },
+                              "count": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "average",
+                              "count"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -5012,6 +5028,22 @@
                         "translations"
                       ],
                       "additionalProperties": false
+                    },
+                    "reviewSummary": {
+                      "type": "object",
+                      "properties": {
+                        "average": {
+                          "type": "number"
+                        },
+                        "count": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "average",
+                        "count"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -5433,6 +5465,22 @@
                           "id",
                           "logo",
                           "translations"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "reviewSummary": {
+                        "type": "object",
+                        "properties": {
+                          "average": {
+                            "type": "number"
+                          },
+                          "count": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "average",
+                          "count"
                         ],
                         "additionalProperties": false
                       }
@@ -6029,6 +6077,22 @@
                         "translations"
                       ],
                       "additionalProperties": false
+                    },
+                    "reviewSummary": {
+                      "type": "object",
+                      "properties": {
+                        "average": {
+                          "type": "number"
+                        },
+                        "count": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "average",
+                        "count"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -6457,6 +6521,22 @@
                         "id",
                         "logo",
                         "translations"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reviewSummary": {
+                      "type": "object",
+                      "properties": {
+                        "average": {
+                          "type": "number"
+                        },
+                        "count": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "average",
+                        "count"
                       ],
                       "additionalProperties": false
                     }
@@ -7049,6 +7129,22 @@
                         "translations"
                       ],
                       "additionalProperties": false
+                    },
+                    "reviewSummary": {
+                      "type": "object",
+                      "properties": {
+                        "average": {
+                          "type": "number"
+                        },
+                        "count": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "average",
+                        "count"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -7498,6 +7594,22 @@
                         "id",
                         "logo",
                         "translations"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reviewSummary": {
+                      "type": "object",
+                      "properties": {
+                        "average": {
+                          "type": "number"
+                        },
+                        "count": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "average",
+                        "count"
                       ],
                       "additionalProperties": false
                     }
@@ -7961,6 +8073,22 @@
                         "id",
                         "logo",
                         "translations"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reviewSummary": {
+                      "type": "object",
+                      "properties": {
+                        "average": {
+                          "type": "number"
+                        },
+                        "count": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "average",
+                        "count"
                       ],
                       "additionalProperties": false
                     }
@@ -10089,6 +10217,22 @@
                               "id",
                               "logo",
                               "translations"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "reviewSummary": {
+                            "type": "object",
+                            "properties": {
+                              "average": {
+                                "type": "number"
+                              },
+                              "count": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "average",
+                              "count"
                             ],
                             "additionalProperties": false
                           }

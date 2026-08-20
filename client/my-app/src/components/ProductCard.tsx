@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Star } from 'lucide-react';
 import type { ProductControllerFindAll200DataItem } from '../api/hooks';
 import { discountPercent, formatVND, firstImage, pickName } from '../lib/format';
 import { ProductImage } from './ProductImage';
@@ -13,6 +14,8 @@ export function ProductCard({
   const image = firstImage(product.skus[0]?.images);
   const discount = discountPercent(product.basePrice, product.virtualPrice);
   const outOfStock = product.skus.every((sku) => sku.stock <= 0);
+  const rating = product.reviewSummary?.average ?? 0;
+  const reviewCount = product.reviewSummary?.count ?? 0;
 
   return (
     <div className="card card-lift group relative block overflow-hidden">
@@ -40,6 +43,26 @@ export function ProductCard({
           <p className="line-clamp-2 min-h-10 text-sm leading-5 text-ink">
             {name}
           </p>
+          {reviewCount > 0 && (
+            <p className="mt-1.5 flex items-center gap-1.5" aria-label={`${rating.toFixed(1)} sao, ${reviewCount} đánh giá`}>
+              <span className="flex items-center gap-0.5" aria-hidden>
+                {Array.from({ length: 5 }, (_, i) => (
+                  <Star
+                    key={i}
+                    size={11}
+                    className={
+                      i < Math.round(rating)
+                        ? 'fill-gold text-gold'
+                        : 'text-line-strong'
+                    }
+                  />
+                ))}
+              </span>
+              <span className="tnum text-[11px] text-ink-soft">
+                {rating.toFixed(1)} ({reviewCount})
+              </span>
+            </p>
+          )}
           <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <span
               className={

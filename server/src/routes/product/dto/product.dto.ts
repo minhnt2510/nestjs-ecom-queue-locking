@@ -167,6 +167,12 @@ const productResponseSchema = z.object({
       }),
     ),
   }),
+  reviewSummary: z
+    .object({
+      average: z.number(),
+      count: z.number(),
+    })
+    .optional(),
 });
 
 const productListResponseSchema = z.object({

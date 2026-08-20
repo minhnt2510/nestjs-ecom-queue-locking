@@ -111,14 +111,16 @@ export class ProductRepository extends BaseRepository {
       this.prisma.product.count({ where }),
     ]);
 
-    return { data, total, page, limit };
+    return { data: await this.attachReviewSummary(data), total, page, limit };
   }
 
   async findById(id: number) {
-    return this.prisma.product.findFirst({
+    const product = await this.prisma.product.findFirst({
       where: { id, deletedAt: null },
       include: productIncludes,
     });
+    if (!product) return null;
+    return (await this.attachReviewSummary([product]))[0];
   }
 
   async findAll() {
@@ -393,5 +395,29 @@ export class ProductRepository extends BaseRepository {
       where: { id, deletedAt: null },
       include: productIncludes,
     });
+  }
+
+  /** Gắn điểm đánh giá trung bình + số lượng cho từng sản phẩm (2 query, không N+1). */
+  private async attachReviewSummary<T extends { id: number }>(
+    rows: T[],
+  ): Promise<Array<T & { reviewSummary: { average: number; count: number } }>> {
+    if (rows.length === 0) return [];
+    const ids = rows.map((r) => r.id);
+    const groups = await this.prisma.review.groupBy({
+      by: ['productId'],
+      where: { productId: { in: ids } },
+      _avg: { rating: true },
+      _count: { _all: true },
+    });
+    const map = new Map(
+      groups.map((g) => [
+        g.productId,
+        { average: g._avg.rating ?? 0, count: g._count._all },
+      ]),
+    );
+    return rows.map((row) => ({
+      ...row,
+      reviewSummary: map.get(row.id) ?? { average: 0, count: 0 },
+    }));
   }
 }
