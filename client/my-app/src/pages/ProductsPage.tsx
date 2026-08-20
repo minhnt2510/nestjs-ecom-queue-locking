@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import clsx from 'clsx';
-import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  SlidersHorizontal,
+} from 'lucide-react';
 import {
   useBrandControllerFindAll,
   useCategoryControllerFindAll,
@@ -10,6 +17,7 @@ import {
 import type { ProductControllerFindAllParams } from '../api/hooks';
 import { Pagination } from '../components/Pagination';
 import { ProductCard } from '../components/ProductCard';
+import { Dropdown, DropdownItem } from '../components/ui/Dropdown';
 import { pickName } from '../lib/format';
 
 const PAGE_SIZE = 12;
@@ -93,6 +101,17 @@ export function ProductsPage() {
   const categoryName = activeCategory
     ? pickName(activeCategory.translations) ?? `Danh mục ${activeCategory.id}`
     : undefined;
+
+  // bỏ danh mục trùng tên — data demo có nhiều bản sao, không trưng hết ra
+  const uniqueCategories = useMemo(() => {
+    const seen = new Set<string>();
+    return (categoryQuery.data ?? []).filter((c) => {
+      const name = pickName(c.translations) ?? `Danh mục ${c.id}`;
+      if (seen.has(name)) return false;
+      seen.add(name);
+      return true;
+    });
+  }, [categoryQuery.data]);
   const sortKey: SortKey =
     params.sortBy === 'price'
       ? params.order === 'asc'
@@ -102,6 +121,7 @@ export function ProductsPage() {
   const hasFilters =
     !!searchParams.get('keyword') ||
     !!brandId ||
+    !!categoryId ||
     !!searchParams.get('minPrice') ||
     !!searchParams.get('maxPrice');
 
@@ -175,22 +195,73 @@ export function ProductsPage() {
           )}
         >
           <FilterGroup title="Danh mục">
-            <FilterOption
-              label="Tất cả"
-              active={!categoryId}
-              onClick={() => setParam('categoryId', null)}
-            />
-            {categoryQuery.data?.map((category) => {
-              const active = String(category.id) === categoryId;
-              return (
-                <FilterOption
-                  key={category.id}
-                  label={pickName(category.translations) ?? `Danh mục ${category.id}`}
-                  active={active}
-                  onClick={() => setParam('categoryId', active ? null : String(category.id))}
-                />
-              );
-            })}
+            <Dropdown
+              align="left"
+              className="w-full"
+              trigger={({ open, toggle }) => (
+                <button
+                  type="button"
+                  onClick={toggle}
+                  aria-expanded={open}
+                  aria-haspopup="menu"
+                  className={clsx(
+                    'flex w-full items-center justify-between gap-2 rounded-md border bg-white px-3 py-2 text-sm transition-colors',
+                    open ? 'border-accent' : 'border-line-strong hover:border-accent',
+                  )}
+                >
+                  <span
+                    className={clsx(
+                      'truncate',
+                      categoryId ? 'font-medium text-ink' : 'text-ink-soft',
+                    )}
+                  >
+                    {categoryName ?? 'Tất cả danh mục'}
+                  </span>
+                  <ChevronDown
+                    size={14}
+                    className={clsx(
+                      'flex-shrink-0 text-ink-soft transition-transform',
+                      open && 'rotate-180',
+                    )}
+                    aria-hidden
+                  />
+                </button>
+              )}
+            >
+              {({ close }) => (
+                <div className="max-h-72 overflow-y-auto">
+                  <DropdownItem
+                    onClick={() => {
+                      setParam('categoryId', null);
+                      close();
+                    }}
+                    className={!categoryId ? 'font-semibold text-accent' : undefined}
+                  >
+                    Tất cả
+                  </DropdownItem>
+                  {uniqueCategories.map((category) => {
+                    const active = String(category.id) === categoryId;
+                    return (
+                      <DropdownItem
+                        key={category.id}
+                        icon={
+                          active ? (
+                            <Check size={15} className="text-accent" aria-hidden />
+                          ) : undefined
+                        }
+                        onClick={() => {
+                          setParam('categoryId', active ? null : String(category.id));
+                          close();
+                        }}
+                        className={active ? 'font-semibold text-accent' : undefined}
+                      >
+                        {pickName(category.translations) ?? `Danh mục ${category.id}`}
+                      </DropdownItem>
+                    );
+                  })}
+                </div>
+              )}
+            </Dropdown>
           </FilterGroup>
 
           <FilterGroup title="Thương hiệu">
