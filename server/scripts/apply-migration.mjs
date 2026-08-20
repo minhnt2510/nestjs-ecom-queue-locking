@@ -13,6 +13,7 @@ const { Client } = pg;
 const MIGRATIONS = [
   '20260820090000_add_snapshot_quantity',
   '20260820120000_add_wishlist',
+  '20260821100000_add_order_shipping',
 ];
 
 async function main() {

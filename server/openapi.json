@@ -8236,6 +8236,18 @@
                       "status": {
                         "type": "string"
                       },
+                      "shippingName": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "shippingPhone": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "shippingAddress": {
+                        "type": "string",
+                        "nullable": true
+                      },
                       "createdById": {
                         "type": "number",
                         "nullable": true
@@ -8360,6 +8372,21 @@
                       "minimum": 0,
                       "maximum": 9007199254740991
                     }
+                  },
+                  "shippingName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "shippingPhone": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 20
+                  },
+                  "shippingAddress": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 500
                   }
                 },
                 "additionalProperties": false
@@ -8383,6 +8410,18 @@
                     },
                     "status": {
                       "type": "string"
+                    },
+                    "shippingName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingPhone": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingAddress": {
+                      "type": "string",
+                      "nullable": true
                     },
                     "createdById": {
                       "type": "number",
@@ -8512,6 +8551,18 @@
                       },
                       "status": {
                         "type": "string"
+                      },
+                      "shippingName": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "shippingPhone": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "shippingAddress": {
+                        "type": "string",
+                        "nullable": true
                       },
                       "createdById": {
                         "type": "number",
@@ -8649,6 +8700,18 @@
                     },
                     "status": {
                       "type": "string"
+                    },
+                    "shippingName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingPhone": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingAddress": {
+                      "type": "string",
+                      "nullable": true
                     },
                     "createdById": {
                       "type": "number",
@@ -8813,6 +8876,18 @@
                     "status": {
                       "type": "string"
                     },
+                    "shippingName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingPhone": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingAddress": {
+                      "type": "string",
+                      "nullable": true
+                    },
                     "createdById": {
                       "type": "number",
                       "nullable": true
@@ -8948,6 +9023,18 @@
                     },
                     "status": {
                       "type": "string"
+                    },
+                    "shippingName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingPhone": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingAddress": {
+                      "type": "string",
+                      "nullable": true
                     },
                     "createdById": {
                       "type": "number",

@@ -51,7 +51,11 @@ export class OrderService {
   }
 
   async create(dto: CreateOrderDto, userId: number) {
-    const order = await this.orderRepository.createOrder(userId, dto.cartItemIds);
+    const order = await this.orderRepository.createOrder(userId, dto.cartItemIds, {
+      shippingName: dto.shippingName,
+      shippingPhone: dto.shippingPhone,
+      shippingAddress: dto.shippingAddress,
+    });
     // Gửi email xác nhận — chạy nền, không làm chậm response
     if (order) {
       void this.sendConfirmationEmail(order, userId);

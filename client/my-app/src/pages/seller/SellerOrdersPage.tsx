@@ -27,6 +27,9 @@ interface ManageOrder {
   status: string;
   createdAt: string;
   updatedAt: string;
+  shippingName?: string | null;
+  shippingPhone?: string | null;
+  shippingAddress?: string | null;
   user?: { id: number; name: string; email: string };
   snapshots: Array<{
     id: number;
@@ -270,6 +273,26 @@ export function SellerOrdersPage() {
                 {formatDateTime(detail.updatedAt)}
               </p>
             </div>
+
+            {/* giao hàng */}
+            {detail.shippingAddress && (
+              <div className="rounded-md border border-line px-3 py-2.5 text-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
+                  Giao hàng
+                </p>
+                <p className="mt-1.5 font-semibold text-ink">
+                  {detail.shippingName || '—'}
+                  {detail.shippingPhone && (
+                    <span className="tnum ml-2 font-normal text-ink-soft">
+                      {detail.shippingPhone}
+                    </span>
+                  )}
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-ink-soft">
+                  {detail.shippingAddress}
+                </p>
+              </div>
+            )}
 
             {/* trạng thái */}
             <div>

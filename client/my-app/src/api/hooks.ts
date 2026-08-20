@@ -2323,6 +2323,12 @@ export type OrderControllerFindAll200Item = {
   userId: number;
   status: string;
   /** @nullable */
+  shippingName?: string | null;
+  /** @nullable */
+  shippingPhone?: string | null;
+  /** @nullable */
+  shippingAddress?: string | null;
+  /** @nullable */
   createdById: number | null;
   /** @nullable */
   updatedById: number | null;
@@ -2341,6 +2347,21 @@ export type OrderControllerCreateBody = {
      * @items.maximum 9007199254740991
      */
   cartItemIds?: number[];
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  shippingName?: string;
+  /**
+     * @minLength 8
+     * @maxLength 20
+     */
+  shippingPhone?: string;
+  /**
+     * @minLength 5
+     * @maxLength 500
+     */
+  shippingAddress?: string;
 };
 
 export type OrderControllerCreate200SnapshotsItem = {
@@ -2365,6 +2386,12 @@ export type OrderControllerCreate200 = {
   id: number;
   userId: number;
   status: string;
+  /** @nullable */
+  shippingName?: string | null;
+  /** @nullable */
+  shippingPhone?: string | null;
+  /** @nullable */
+  shippingAddress?: string | null;
   /** @nullable */
   createdById: number | null;
   /** @nullable */
@@ -2400,6 +2427,12 @@ export type OrderControllerFindAllManage200Item = {
   userId: number;
   status: string;
   /** @nullable */
+  shippingName?: string | null;
+  /** @nullable */
+  shippingPhone?: string | null;
+  /** @nullable */
+  shippingAddress?: string | null;
+  /** @nullable */
   createdById: number | null;
   /** @nullable */
   updatedById: number | null;
@@ -2433,6 +2466,12 @@ export type OrderControllerFindOne200 = {
   id: number;
   userId: number;
   status: string;
+  /** @nullable */
+  shippingName?: string | null;
+  /** @nullable */
+  shippingPhone?: string | null;
+  /** @nullable */
+  shippingAddress?: string | null;
   /** @nullable */
   createdById: number | null;
   /** @nullable */
@@ -2484,6 +2523,12 @@ export type OrderControllerUpdateStatus200 = {
   userId: number;
   status: string;
   /** @nullable */
+  shippingName?: string | null;
+  /** @nullable */
+  shippingPhone?: string | null;
+  /** @nullable */
+  shippingAddress?: string | null;
+  /** @nullable */
   createdById: number | null;
   /** @nullable */
   updatedById: number | null;
@@ -2517,6 +2562,12 @@ export type OrderControllerCancel200 = {
   id: number;
   userId: number;
   status: string;
+  /** @nullable */
+  shippingName?: string | null;
+  /** @nullable */
+  shippingPhone?: string | null;
+  /** @nullable */
+  shippingAddress?: string | null;
   /** @nullable */
   createdById: number | null;
   /** @nullable */

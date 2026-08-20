@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowLeft, Lock, Minus, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Lock, MapPin, Minus, Plus, Trash2 } from 'lucide-react';
 import { errorMessage, useAuth } from '../auth/AuthContext';
 import { orderControllerCreate } from '../api/hooks';
 import { useCart, type CartItemView } from '../lib/useCart';
@@ -10,7 +11,7 @@ import { ProductImage } from '../components/ProductImage';
 import { formatVND, firstImage, pickName } from '../lib/format';
 
 export function CartPage() {
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -18,9 +19,27 @@ export function CartPage() {
 
   const { groups, items, total, isPending, updateItem, removeItem } = useCart();
 
+  // thông tin giao hàng — mặc định lấy từ profile
+  const [shippingName, setShippingName] = useState('');
+  const [shippingPhone, setShippingPhone] = useState('');
+  const [shippingAddress, setShippingAddress] = useState('');
+  const [shippingError, setShippingError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (user) {
+      setShippingName((prev) => prev || user.name || '');
+      setShippingPhone((prev) => prev || user.phoneNumber || '');
+    }
+  }, [user]);
+
   const orderMutation = useMutation({
     mutationFn: (cartItemIds: number[]) =>
-      orderControllerCreate({ cartItemIds }),
+      orderControllerCreate({
+        cartItemIds,
+        shippingName: shippingName.trim(),
+        shippingPhone: shippingPhone.trim(),
+        shippingAddress: shippingAddress.trim(),
+      }),
     onSuccess: ({ data }) => {
       queryClient.invalidateQueries({ queryKey: ['/cart'] });
       queryClient.invalidateQueries({ queryKey: ['/orders'] });
@@ -44,6 +63,11 @@ export function CartPage() {
       });
       return;
     }
+    if (!shippingName.trim() || !shippingPhone.trim() || !shippingAddress.trim()) {
+      setShippingError('Vui lòng điền đầy đủ tên người nhận, số điện thoại và địa chỉ');
+      return;
+    }
+    setShippingError(null);
     orderMutation.mutate(items.map((item) => item.id));
   };
 
@@ -196,6 +220,46 @@ export function CartPage() {
 
           <aside className="rounded-lg bg-white p-5 shadow-[var(--shadow-card)] lg:sticky lg:top-32">
             <h2 className="text-sm font-bold text-ink">Tóm tắt đơn hàng</h2>
+
+            {/* thông tin giao hàng */}
+            {authenticated && items.length > 0 && (
+              <div className="mt-4 border-t border-line pt-4">
+                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-soft">
+                  <MapPin size={13} aria-hidden />
+                  Thông tin giao hàng
+                </p>
+                <div className="mt-2.5 flex flex-col gap-2.5">
+                  <input
+                    className="input"
+                    placeholder="Tên người nhận *"
+                    value={shippingName}
+                    onChange={(e) => setShippingName(e.target.value)}
+                    aria-label="Tên người nhận"
+                  />
+                  <input
+                    className="input"
+                    placeholder="Số điện thoại *"
+                    type="tel"
+                    value={shippingPhone}
+                    onChange={(e) => setShippingPhone(e.target.value)}
+                    aria-label="Số điện thoại người nhận"
+                  />
+                  <textarea
+                    className="input min-h-16 w-full resize-y"
+                    placeholder="Địa chỉ nhận hàng *"
+                    value={shippingAddress}
+                    onChange={(e) => setShippingAddress(e.target.value)}
+                    aria-label="Địa chỉ nhận hàng"
+                  />
+                </div>
+                {shippingError && (
+                  <p className="mt-2 text-xs font-medium text-error" role="alert">
+                    {shippingError}
+                  </p>
+                )}
+              </div>
+            )}
+
             <dl className="mt-4 space-y-3">
               <div className="flex items-baseline justify-between gap-4">
                 <dt className="text-sm text-ink-soft">Số sản phẩm</dt>

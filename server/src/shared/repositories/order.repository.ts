@@ -144,7 +144,15 @@ export class OrderRepository extends BaseRepository {
     });
   }
 
-  async createOrder(userId: number, cartItemIds?: number[]) {
+  async createOrder(
+    userId: number,
+    cartItemIds?: number[],
+    shipping?: {
+      shippingName?: string;
+      shippingPhone?: string;
+      shippingAddress?: string;
+    },
+  ) {
     return this.prisma.$transaction(async (tx) => {
       const items = await tx.cartItem.findMany({
         where: {
@@ -191,6 +199,9 @@ export class OrderRepository extends BaseRepository {
         data: {
           user: { connect: { id: userId } },
           status: 'PENDING_CONFIRMATION',
+          shippingName: shipping?.shippingName ?? null,
+          shippingPhone: shipping?.shippingPhone ?? null,
+          shippingAddress: shipping?.shippingAddress ?? null,
           snapshots: {
             create: items.map((item) => ({
               productName: item.sku.product.translations[0]?.name ?? '',

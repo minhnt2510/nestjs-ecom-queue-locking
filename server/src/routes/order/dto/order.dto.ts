@@ -4,6 +4,9 @@ import { z } from 'zod';
 const createOrderSchema = z
   .object({
     cartItemIds: z.array(z.number().int().positive()).min(1).optional(),
+    shippingName: z.string().trim().min(1).max(100).optional(),
+    shippingPhone: z.string().trim().min(8).max(20).optional(),
+    shippingAddress: z.string().trim().min(5).max(500).optional(),
   })
   .strict();
 
@@ -36,6 +39,9 @@ const orderResponseSchema = z.object({
   id: z.number(),
   userId: z.number(),
   status: z.string(),
+  shippingName: z.string().nullable().optional(),
+  shippingPhone: z.string().nullable().optional(),
+  shippingAddress: z.string().nullable().optional(),
   createdById: z.number().nullable(),
   updatedById: z.number().nullable(),
   deletedAt: z.coerce.string().nullable(),

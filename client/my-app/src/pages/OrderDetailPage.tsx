@@ -122,6 +122,35 @@ export function OrderDetailPage() {
             </div>
           </div>
 
+          {/* thông tin giao hàng */}
+          {order.shippingAddress && (
+            <div className="mt-4 rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
+              <h2 className="border-b border-line pb-2 text-sm font-bold text-ink">
+                Thông tin giao hàng
+              </h2>
+              <dl className="mt-3 flex flex-col gap-2 text-sm">
+                <div className="flex gap-3">
+                  <dt className="w-24 shrink-0 text-ink-soft">Người nhận</dt>
+                  <dd className="font-semibold text-ink">
+                    {order.shippingName || '—'}
+                  </dd>
+                </div>
+                <div className="flex gap-3">
+                  <dt className="w-24 shrink-0 text-ink-soft">Điện thoại</dt>
+                  <dd className="tnum text-ink">
+                    {order.shippingPhone || '—'}
+                  </dd>
+                </div>
+                <div className="flex gap-3">
+                  <dt className="w-24 shrink-0 text-ink-soft">Địa chỉ</dt>
+                  <dd className="leading-relaxed text-ink">
+                    {order.shippingAddress}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          )}
+
           {order.status === 'PENDING_CONFIRMATION' && (
             <div className="mt-6 flex justify-end">
               <Button variant="ghost" onClick={() => setConfirming(true)}>

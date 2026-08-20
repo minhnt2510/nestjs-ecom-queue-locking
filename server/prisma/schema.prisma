@@ -409,6 +409,9 @@ model Order {
   id          Int         @id @default(autoincrement())
   userId      Int
   status      OrderStatus
+  shippingName    String?
+  shippingPhone   String?
+  shippingAddress String?
   createdById Int?
   updatedById Int?
   deletedAt   DateTime?
