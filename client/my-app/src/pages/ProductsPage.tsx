@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import clsx from 'clsx';
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from 'lucide-react';
 import {
   useBrandControllerFindAll,
   useCategoryControllerFindAll,
@@ -27,6 +27,7 @@ export function ProductsPage() {
   const [keyword, setKeyword] = useState(searchParams.get('keyword') ?? '');
   const [minPrice, setMinPrice] = useState(searchParams.get('minPrice') ?? '');
   const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') ?? '');
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   useEffect(() => {
     setKeyword(searchParams.get('keyword') ?? '');
@@ -150,8 +151,29 @@ export function ProductsPage() {
       </div>
 
       <div className="mt-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-[230px_1fr]">
+        {/* nút mở bộ lọc (mobile) */}
+        <button
+          type="button"
+          className="btn btn--ghost lg:hidden"
+          onClick={() => setMobileFilterOpen((v) => !v)}
+          aria-expanded={mobileFilterOpen}
+        >
+          <SlidersHorizontal size={15} aria-hidden />
+          {mobileFilterOpen ? 'Đóng bộ lọc' : 'Bộ lọc'}
+          {hasFilters && (
+            <span className="tnum ml-1 rounded-sm bg-accent px-1.5 py-0.5 text-[10px] font-bold text-white">
+              {[searchParams.get('brandId'), searchParams.get('categoryId'), searchParams.get('minPrice'), searchParams.get('maxPrice'), searchParams.get('keyword')].filter(Boolean).length}
+            </span>
+          )}
+        </button>
+
         {/* filter rail */}
-        <aside className="rounded-lg bg-white p-4 shadow-[var(--shadow-card)] lg:sticky lg:top-32">
+        <aside
+          className={clsx(
+            'rounded-lg bg-white p-4 shadow-[var(--shadow-card)] lg:sticky lg:top-32',
+            mobileFilterOpen ? 'block' : 'hidden lg:block',
+          )}
+        >
           <FilterGroup title="Danh mục">
             <FilterOption
               label="Tất cả"
