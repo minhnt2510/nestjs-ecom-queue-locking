@@ -94,6 +94,11 @@ export function ProductDetailPage() {
     return Math.min(Math.max(requestedQuantity, 1), currentSku.stock);
   }, [currentSku, requestedQuantity]);
 
+  // đổi SKU/phân loại → quay về ảnh đầu tiên
+  useEffect(() => {
+    setActiveImage(0);
+  }, [currentSku?.id]);
+
   const addToCart = (skuId: number) => {
     addItem({
       skuId,
@@ -155,11 +160,6 @@ export function ProductDetailPage() {
   const discount = discountPercent(product.basePrice, product.virtualPrice);
   const outOfStock = currentSku ? currentSku.stock <= 0 : false;
   const price = currentSku?.price ?? product.virtualPrice;
-
-  // đổi SKU/phân loại → quay về ảnh đầu tiên
-  useEffect(() => {
-    setActiveImage(0);
-  }, [currentSku?.id]);
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-4">
