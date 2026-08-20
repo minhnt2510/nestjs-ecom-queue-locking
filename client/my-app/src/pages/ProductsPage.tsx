@@ -23,6 +23,8 @@ import { pickName } from '../lib/format';
 
 const PAGE_SIZE = 12;
 const BRAND_SHOW = 6;
+const PARENT_SHOW = 6;
+const CHILD_SHOW = 8;
 
 const SORTS = [
   { key: 'new', label: 'Mới nhất', sortBy: 'createdAt', order: 'desc' },
@@ -44,6 +46,10 @@ export function ProductsPage() {
     price: true,
   });
   const [showAllBrands, setShowAllBrands] = useState(false);
+  const [showAllParents, setShowAllParents] = useState(false);
+  const [expandedChildLists, setExpandedChildLists] = useState<Set<number>>(
+    new Set(),
+  );
 
   useEffect(() => {
     setKeyword(searchParams.get('keyword') ?? '');
@@ -153,6 +159,11 @@ export function ProductsPage() {
     return ids;
   }, [categoryId, categoryQuery.data]);
   const isCategoryExpanded = (id: number) => autoExpanded.has(id);
+  // đang chọn danh mục: hiện toàn bộ nhóm cha để luôn thấy nhánh đang chọn
+  const visibleParents =
+    !categoryId && !showAllParents
+      ? parentCategories.slice(0, PARENT_SHOW)
+      : parentCategories;
   const sortKey: SortKey =
     params.sortBy === 'price'
       ? params.order === 'asc'
@@ -263,11 +274,20 @@ export function ProductsPage() {
               </span>
               <span className="truncate">Tất cả danh mục</span>
             </button>
-            {parentCategories.map((parent) => {
+            {visibleParents.map((parent) => {
               const name = pickName(parent.translations) ?? `Danh mục ${parent.id}`;
               const children = childrenByParent.get(parent.id) ?? [];
               const open = isCategoryExpanded(parent.id);
               const active = String(parent.id) === categoryId;
+              // đang chọn con bị cắt ở giới hạn thì tự mở hết danh mục con
+              const selectedChildHidden = children
+                .slice(CHILD_SHOW)
+                .some((c) => String(c.id) === categoryId);
+              const showAllChildren =
+                expandedChildLists.has(parent.id) || selectedChildHidden;
+              const visibleChildren = showAllChildren
+                ? children
+                : children.slice(0, CHILD_SHOW);
               return (
                 <div key={parent.id}>
                   <button
@@ -293,7 +313,7 @@ export function ProductsPage() {
                   </button>
                   {open && (
                     <div className="ml-4 flex flex-col border-l border-line pl-2">
-                      {children.map((child) => {
+                      {visibleChildren.map((child) => {
                         const childActive = String(child.id) === categoryId;
                         return (
                           <button
@@ -326,11 +346,40 @@ export function ProductsPage() {
                           </button>
                         );
                       })}
+                      {children.length > CHILD_SHOW && !selectedChildHidden && (
+                        <button
+                          type="button"
+                          className="mt-1 self-start rounded-md px-2 py-1 text-xs font-semibold text-accent transition-opacity hover:opacity-80"
+                          onClick={() => {
+                            setExpandedChildLists((prev) => {
+                              const next = new Set(prev);
+                              if (next.has(parent.id)) next.delete(parent.id);
+                              else next.add(parent.id);
+                              return next;
+                            });
+                          }}
+                        >
+                          {showAllChildren
+                            ? 'Thu gọn'
+                            : `Thêm ${children.length - CHILD_SHOW}`}
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
               );
             })}
+            {!categoryId && parentCategories.length > PARENT_SHOW && (
+              <button
+                type="button"
+                className="mt-1 self-start rounded-md px-2 py-1 text-xs font-semibold text-accent transition-opacity hover:opacity-80"
+                onClick={() => setShowAllParents((v) => !v)}
+              >
+                {showAllParents
+                  ? 'Thu gọn'
+                  : `Thêm ${parentCategories.length - PARENT_SHOW}`}
+              </button>
+            )}
           </FilterSection>
 
           <FilterSection
