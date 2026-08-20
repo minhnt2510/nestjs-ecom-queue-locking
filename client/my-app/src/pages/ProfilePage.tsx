@@ -12,7 +12,12 @@ import {
   authControllerChangePassword,
   authControllerDisable2fa,
   authControllerEnable2fa,
+  authControllerUpgradeSeller,
 } from '../api/hooks';
+import { tokenStore } from '../api/token';
+import { Store } from 'lucide-react';
+import { Button } from '../components/ui/Button';
+import { Dialog } from '../components/ui/Dialog';
 import axios from 'axios';
 
 /* extended profile update body (beyond orval-generated type) */
@@ -436,6 +441,9 @@ export function ProfilePage() {
           {/* 2FA */}
           <TwoFactorSection twoFactorEnabled={Boolean(user?.twoFactorEnabled)} />
 
+          {/* kênh người bán */}
+          {user?.roleId === 3 && <SellerUpgradeSection />}
+
           {/* mobile sidebar nav */}
           <div className="mt-4 rounded-sm bg-white shadow-[var(--shadow-card)] lg:hidden">
             <nav className="divide-y divide-line" aria-label="Tài khoản">
@@ -456,6 +464,70 @@ export function ProfilePage() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* ─── Đăng ký kênh người bán ────────────────────────────────── */
+function SellerUpgradeSection() {
+  const queryClient = useQueryClient();
+  const [confirming, setConfirming] = useState(false);
+
+  const upgradeMutation = useMutation({
+    mutationFn: () => authControllerUpgradeSeller(),
+    onSuccess: ({ data }) => {
+      tokenStore.setTokens(data.accessToken, data.refreshToken);
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
+      toast.success(data.message ?? 'Bạn đã trở thành người bán');
+      setConfirming(false);
+    },
+    onError: (err) => toast.error(errorMessage(err)),
+  });
+
+  return (
+    <div className="mt-4 rounded-sm bg-white p-6 shadow-[var(--shadow-card)]">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="flex items-center gap-2 text-base font-bold text-ink">
+            <Store size={16} className="text-accent" aria-hidden />
+            Kênh người bán
+          </h2>
+          <p className="mt-1 max-w-lg text-sm leading-relaxed text-ink-soft">
+            Bán sản phẩm trên sàn: quản lý kho hàng, đơn hàng và doanh thu ngay
+            trong một tài khoản. Miễn phí đăng ký.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn btn--primary"
+          onClick={() => setConfirming(true)}
+        >
+          Đăng ký bán hàng
+        </button>
+      </div>
+
+      {confirming && (
+        <Dialog open title="Đăng ký kênh người bán" onClose={() => setConfirming(false)}>
+          <p className="mt-4 text-sm leading-relaxed text-ink-soft">
+            Tài khoản của bạn sẽ được nâng cấp thành{' '}
+            <span className="font-semibold text-ink">Người bán</span> — bật
+            quản lý sản phẩm, đơn hàng và doanh thu. Bạn vẫn mua sắm bình
+            thường như người dùng.
+          </p>
+          <div className="mt-8 flex gap-3">
+            <Button variant="ghost" wide onClick={() => setConfirming(false)}>
+              Để sau
+            </Button>
+            <Button
+              wide
+              loading={upgradeMutation.isPending}
+              onClick={() => upgradeMutation.mutate()}
+            >
+              Xác nhận
+            </Button>
+          </div>
+        </Dialog>
+      )}
     </div>
   );
 }

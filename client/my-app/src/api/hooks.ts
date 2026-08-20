@@ -204,6 +204,12 @@ export type AuthControllerChangePasswordBody = {
   newPassword: string;
 };
 
+export type AuthControllerUpgradeSeller200 = {
+  message: string;
+  accessToken: string;
+  refreshToken: string;
+};
+
 export type AuthControllerEnable2fa200 = {
   secret: string;
   otpauthUrl: string;
@@ -3696,6 +3702,92 @@ export function useAuthControllerChangePassword<TData = Awaited<ReturnType<typeo
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getAuthControllerChangePasswordQueryOptions(authControllerChangePasswordBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const authControllerUpgradeSeller = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<AuthControllerUpgradeSeller200>> => {
+
+
+    return axios.default.post(
+      `/auth/upgrade-seller`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getAuthControllerUpgradeSellerQueryKey = () => {
+    return [
+    'POST', `/auth/upgrade-seller`
+    ] as const;
+    }
+
+
+export const getAuthControllerUpgradeSellerQueryOptions = <TData = Awaited<ReturnType<typeof authControllerUpgradeSeller>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerUpgradeSeller>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerUpgradeSellerQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerUpgradeSeller>>> = ({ signal }) => authControllerUpgradeSeller({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerUpgradeSeller>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AuthControllerUpgradeSellerQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerUpgradeSeller>>>
+export type AuthControllerUpgradeSellerQueryError = AxiosError<unknown>
+
+
+export function useAuthControllerUpgradeSeller<TData = Awaited<ReturnType<typeof authControllerUpgradeSeller>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerUpgradeSeller>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerUpgradeSeller>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerUpgradeSeller>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerUpgradeSeller<TData = Awaited<ReturnType<typeof authControllerUpgradeSeller>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerUpgradeSeller>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerUpgradeSeller>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerUpgradeSeller>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerUpgradeSeller<TData = Awaited<ReturnType<typeof authControllerUpgradeSeller>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerUpgradeSeller>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useAuthControllerUpgradeSeller<TData = Awaited<ReturnType<typeof authControllerUpgradeSeller>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerUpgradeSeller>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAuthControllerUpgradeSellerQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

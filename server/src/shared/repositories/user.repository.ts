@@ -44,6 +44,13 @@ export class UserRepository extends BaseRepository {
     });
   }
 
+  async updateRole(userId: number, roleId: number) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { role: { connect: { id: roleId } } },
+    });
+  }
+
   async updateTotpSecret(userId: number, totpSecret: string | null) {
     return this.prisma.user.update({
       where: { id: userId },

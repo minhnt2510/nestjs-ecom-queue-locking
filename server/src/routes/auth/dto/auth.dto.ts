@@ -90,9 +90,18 @@ const enable2faResponseSchema = z.object({
   otpauthUrl: z.string(),
 });
 
+const upgradeSellerResponseSchema = z.object({
+  message: z.string(),
+  accessToken: z.string(),
+  refreshToken: z.string(),
+});
+
 export class AuthUserDto extends createZodDto(authUserSchema) {}
 export class AuthResponseDto extends createZodDto(authResponseSchema) {}
 export class Enable2faResponseDto extends createZodDto(enable2faResponseSchema) {}
+export class UpgradeSellerResponseDto extends createZodDto(
+  upgradeSellerResponseSchema,
+) {}
 
 export type AuthUser = Omit<User, 'password' | 'totpSecret'>;
 

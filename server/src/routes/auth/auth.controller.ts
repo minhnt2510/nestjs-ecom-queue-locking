@@ -22,6 +22,7 @@ import {
   LogoutDto,
   RefreshTokenDto,
   RegisterDto,
+  UpgradeSellerResponseDto,
 } from './dto/auth.dto.js';
 import {
   ForgotPasswordDto,
@@ -121,6 +122,13 @@ export class AuthController {
   @ApiOkResponse({ description: 'Đổi mật khẩu khi đã đăng nhập' })
   changePassword(@CurrentUser() user: AuthUser, @Body() dto: ChangePasswordDto) {
     return this.authService.changePassword(user.sub, dto);
+  }
+
+  @Post('upgrade-seller')
+  @ApiZodOkResponse(UpgradeSellerResponseDto)
+  @ZodSerializerDto(UpgradeSellerResponseDto)
+  upgradeSeller(@CurrentUser() user: AuthUser) {
+    return this.authService.upgradeToSeller(user.sub);
   }
 
   @Post('2fa/enable')

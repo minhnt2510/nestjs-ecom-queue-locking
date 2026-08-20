@@ -7,8 +7,10 @@ import {
 } from '@nestjs/common';
 import { User, VerificationCodeType } from '../../../generated/prisma/client.js';
 import { MessageService } from '../../shared/messages/index.js';
+import { ROLES } from '../../shared/constants/role.constants.js';
 import { DeviceRepository } from '../../shared/repositories/device.repository.js';
 import { RefreshTokenRepository } from '../../shared/repositories/refresh-token.repository.js';
+import { RoleRepository } from '../../shared/repositories/role.repository.js';
 import { UserRepository } from '../../shared/repositories/user.repository.js';
 import {
   Activate2faDto,
@@ -40,6 +42,7 @@ export class AuthService {
     private readonly otpService: OtpService,
     private readonly twoFactorService: TwoFactorService,
     private readonly refreshTokenRepository: RefreshTokenRepository,
+    private readonly roleRepository: RoleRepository,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResponse> {
@@ -265,6 +268,40 @@ export class AuthService {
     await this.refreshTokenRepository.deleteManyByUserId(userId);
 
     return { message: this.messageService.t('passwordChanged') };
+  }
+
+  /** Nâng cấp tài khoản USER thành SELLER — trả token mới với role mới. */
+  async upgradeToSeller(userId: number) {
+    const user = await this.authRepository.findById(userId);
+    if (!user) {
+      throw new UnauthorizedException(this.messageService.t('userNotFound'));
+    }
+    if (user.role.name === ROLES.SELLER) {
+      throw new BadRequestException(this.messageService.t('alreadySeller'));
+    }
+
+    const sellerRole = await this.roleRepository.findByName(ROLES.SELLER);
+    if (!sellerRole) {
+      throw new BadRequestException(this.messageService.t('roleNotFound'));
+    }
+
+    await this.authRepository.updateRole(userId, sellerRole.id);
+
+    const [accessToken, refreshToken] = await Promise.all([
+      this.tokenService.generateAccessToken({
+        sub: user.id,
+        email: user.email,
+        roleId: sellerRole.id,
+        roleName: sellerRole.name,
+      }),
+      this.tokenService.generateRefreshToken(user.id),
+    ]);
+
+    return {
+      message: this.messageService.t('sellerUpgraded'),
+      accessToken,
+      refreshToken,
+    };
   }
 
   async enable2fa(userId: number, email: string) {
