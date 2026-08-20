@@ -219,7 +219,7 @@ export type AuthControllerGoogleCallbackParams = {
 code: string;
 };
 
-export type LanguageControllerFindAll200 = {
+export type LanguageControllerFindAll200Item = {
   id: number;
   name: string;
   code: string;
@@ -1331,13 +1331,13 @@ export type ProductControllerFindById200 = {
   brand: ProductControllerFindById200Brand;
 };
 
-export type ManageProductControllerFindAll200TranslationsItemLanguage = {
+export type ManageProductControllerFindAll200ItemTranslationsItemLanguage = {
   id: number;
   name: string;
   code: string;
 };
 
-export type ManageProductControllerFindAll200TranslationsItem = {
+export type ManageProductControllerFindAll200ItemTranslationsItem = {
   id: number;
   productId: number;
   languageId: number;
@@ -1345,10 +1345,10 @@ export type ManageProductControllerFindAll200TranslationsItem = {
   description: string;
   createdAt: string;
   updatedAt: string;
-  language: ManageProductControllerFindAll200TranslationsItemLanguage;
+  language: ManageProductControllerFindAll200ItemTranslationsItemLanguage;
 };
 
-export type ManageProductControllerFindAll200VariantsItemOptionsItem = {
+export type ManageProductControllerFindAll200ItemVariantsItemOptionsItem = {
   id: number;
   value: string;
   variantId: number;
@@ -1356,35 +1356,35 @@ export type ManageProductControllerFindAll200VariantsItemOptionsItem = {
   updatedAt: string;
 };
 
-export type ManageProductControllerFindAll200VariantsItem = {
+export type ManageProductControllerFindAll200ItemVariantsItem = {
   id: number;
   name: string;
   productId: number;
   createdAt: string;
   updatedAt: string;
-  options: ManageProductControllerFindAll200VariantsItemOptionsItem[];
+  options: ManageProductControllerFindAll200ItemVariantsItemOptionsItem[];
 };
 
-export type ManageProductControllerFindAll200SkusItemVariantOptionsItemVariantOptionVariant = {
+export type ManageProductControllerFindAll200ItemSkusItemVariantOptionsItemVariantOptionVariant = {
   id: number;
   name: string;
   productId: number;
 };
 
-export type ManageProductControllerFindAll200SkusItemVariantOptionsItemVariantOption = {
+export type ManageProductControllerFindAll200ItemSkusItemVariantOptionsItemVariantOption = {
   id: number;
   value: string;
   variantId: number;
-  variant: ManageProductControllerFindAll200SkusItemVariantOptionsItemVariantOptionVariant;
+  variant: ManageProductControllerFindAll200ItemSkusItemVariantOptionsItemVariantOptionVariant;
 };
 
-export type ManageProductControllerFindAll200SkusItemVariantOptionsItem = {
+export type ManageProductControllerFindAll200ItemSkusItemVariantOptionsItem = {
   skuId: number;
   variantOptionId: number;
-  variantOption: ManageProductControllerFindAll200SkusItemVariantOptionsItemVariantOption;
+  variantOption: ManageProductControllerFindAll200ItemSkusItemVariantOptionsItemVariantOption;
 };
 
-export type ManageProductControllerFindAll200SkusItem = {
+export type ManageProductControllerFindAll200ItemSkusItem = {
   id: number;
   value: string;
   price: number;
@@ -1393,10 +1393,10 @@ export type ManageProductControllerFindAll200SkusItem = {
   productId: number;
   createdAt: string;
   updatedAt: string;
-  variantOptions: ManageProductControllerFindAll200SkusItemVariantOptionsItem[];
+  variantOptions: ManageProductControllerFindAll200ItemSkusItemVariantOptionsItem[];
 };
 
-export type ManageProductControllerFindAll200CategoriesItemCategoryTranslationsItem = {
+export type ManageProductControllerFindAll200ItemCategoriesItemCategoryTranslationsItem = {
   id: number;
   categoryId: number;
   languageId: number;
@@ -1404,20 +1404,20 @@ export type ManageProductControllerFindAll200CategoriesItemCategoryTranslationsI
   description: string;
 };
 
-export type ManageProductControllerFindAll200CategoriesItemCategory = {
+export type ManageProductControllerFindAll200ItemCategoriesItemCategory = {
   id: number;
   /** @nullable */
   parentCategoryId: number | null;
-  translations: ManageProductControllerFindAll200CategoriesItemCategoryTranslationsItem[];
+  translations: ManageProductControllerFindAll200ItemCategoriesItemCategoryTranslationsItem[];
 };
 
-export type ManageProductControllerFindAll200CategoriesItem = {
+export type ManageProductControllerFindAll200ItemCategoriesItem = {
   productId: number;
   categoryId: number;
-  category: ManageProductControllerFindAll200CategoriesItemCategory;
+  category: ManageProductControllerFindAll200ItemCategoriesItemCategory;
 };
 
-export type ManageProductControllerFindAll200BrandTranslationsItem = {
+export type ManageProductControllerFindAll200ItemBrandTranslationsItem = {
   id: number;
   brandId: number;
   languageId: number;
@@ -1425,13 +1425,13 @@ export type ManageProductControllerFindAll200BrandTranslationsItem = {
   description: string;
 };
 
-export type ManageProductControllerFindAll200Brand = {
+export type ManageProductControllerFindAll200ItemBrand = {
   id: number;
   logo: string;
-  translations: ManageProductControllerFindAll200BrandTranslationsItem[];
+  translations: ManageProductControllerFindAll200ItemBrandTranslationsItem[];
 };
 
-export type ManageProductControllerFindAll200 = {
+export type ManageProductControllerFindAll200Item = {
   id: number;
   basePrice: number;
   virtualPrice: number;
@@ -1446,11 +1446,11 @@ export type ManageProductControllerFindAll200 = {
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
-  translations: ManageProductControllerFindAll200TranslationsItem[];
-  variants: ManageProductControllerFindAll200VariantsItem[];
-  skus: ManageProductControllerFindAll200SkusItem[];
-  categories: ManageProductControllerFindAll200CategoriesItem[];
-  brand: ManageProductControllerFindAll200Brand;
+  translations: ManageProductControllerFindAll200ItemTranslationsItem[];
+  variants: ManageProductControllerFindAll200ItemVariantsItem[];
+  skus: ManageProductControllerFindAll200ItemSkusItem[];
+  categories: ManageProductControllerFindAll200ItemCategoriesItem[];
+  brand: ManageProductControllerFindAll200ItemBrand;
 };
 
 export type ManageProductControllerCreateBodyTranslationsItem = {
@@ -2306,9 +2306,16 @@ export type OrderControllerFindAll200ItemSnapshotsItem = {
   price: number;
   images: unknown;
   skuValue: string;
+  quantity: number;
   skuId: number;
   orderId: number;
   createdAt: string;
+};
+
+export type OrderControllerFindAll200ItemUser = {
+  id: number;
+  name: string;
+  email: string;
 };
 
 export type OrderControllerFindAll200Item = {
@@ -2324,6 +2331,7 @@ export type OrderControllerFindAll200Item = {
   createdAt: string;
   updatedAt: string;
   snapshots: OrderControllerFindAll200ItemSnapshotsItem[];
+  user?: OrderControllerFindAll200ItemUser;
 };
 
 export type OrderControllerCreateBody = {
@@ -2341,9 +2349,16 @@ export type OrderControllerCreate200SnapshotsItem = {
   price: number;
   images: unknown;
   skuValue: string;
+  quantity: number;
   skuId: number;
   orderId: number;
   createdAt: string;
+};
+
+export type OrderControllerCreate200User = {
+  id: number;
+  name: string;
+  email: string;
 };
 
 export type OrderControllerCreate200 = {
@@ -2359,6 +2374,41 @@ export type OrderControllerCreate200 = {
   createdAt: string;
   updatedAt: string;
   snapshots: OrderControllerCreate200SnapshotsItem[];
+  user?: OrderControllerCreate200User;
+};
+
+export type OrderControllerFindAllManage200ItemSnapshotsItem = {
+  id: number;
+  productName: string;
+  price: number;
+  images: unknown;
+  skuValue: string;
+  quantity: number;
+  skuId: number;
+  orderId: number;
+  createdAt: string;
+};
+
+export type OrderControllerFindAllManage200ItemUser = {
+  id: number;
+  name: string;
+  email: string;
+};
+
+export type OrderControllerFindAllManage200Item = {
+  id: number;
+  userId: number;
+  status: string;
+  /** @nullable */
+  createdById: number | null;
+  /** @nullable */
+  updatedById: number | null;
+  /** @nullable */
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  snapshots: OrderControllerFindAllManage200ItemSnapshotsItem[];
+  user?: OrderControllerFindAllManage200ItemUser;
 };
 
 export type OrderControllerFindOne200SnapshotsItem = {
@@ -2367,9 +2417,16 @@ export type OrderControllerFindOne200SnapshotsItem = {
   price: number;
   images: unknown;
   skuValue: string;
+  quantity: number;
   skuId: number;
   orderId: number;
   createdAt: string;
+};
+
+export type OrderControllerFindOne200User = {
+  id: number;
+  name: string;
+  email: string;
 };
 
 export type OrderControllerFindOne200 = {
@@ -2385,6 +2442,57 @@ export type OrderControllerFindOne200 = {
   createdAt: string;
   updatedAt: string;
   snapshots: OrderControllerFindOne200SnapshotsItem[];
+  user?: OrderControllerFindOne200User;
+};
+
+export type OrderControllerUpdateStatusBodyStatus = typeof OrderControllerUpdateStatusBodyStatus[keyof typeof OrderControllerUpdateStatusBodyStatus];
+
+
+export const OrderControllerUpdateStatusBodyStatus = {
+  PENDING_CONFIRMATION: 'PENDING_CONFIRMATION',
+  PENDING_PICKUP: 'PENDING_PICKUP',
+  PENDING_DELIVERY: 'PENDING_DELIVERY',
+  DELIVERED: 'DELIVERED',
+  RETURNED: 'RETURNED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export type OrderControllerUpdateStatusBody = {
+  status: OrderControllerUpdateStatusBodyStatus;
+};
+
+export type OrderControllerUpdateStatus200SnapshotsItem = {
+  id: number;
+  productName: string;
+  price: number;
+  images: unknown;
+  skuValue: string;
+  quantity: number;
+  skuId: number;
+  orderId: number;
+  createdAt: string;
+};
+
+export type OrderControllerUpdateStatus200User = {
+  id: number;
+  name: string;
+  email: string;
+};
+
+export type OrderControllerUpdateStatus200 = {
+  id: number;
+  userId: number;
+  status: string;
+  /** @nullable */
+  createdById: number | null;
+  /** @nullable */
+  updatedById: number | null;
+  /** @nullable */
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  snapshots: OrderControllerUpdateStatus200SnapshotsItem[];
+  user?: OrderControllerUpdateStatus200User;
 };
 
 export type OrderControllerCancel200SnapshotsItem = {
@@ -2393,9 +2501,16 @@ export type OrderControllerCancel200SnapshotsItem = {
   price: number;
   images: unknown;
   skuValue: string;
+  quantity: number;
   skuId: number;
   orderId: number;
   createdAt: string;
+};
+
+export type OrderControllerCancel200User = {
+  id: number;
+  name: string;
+  email: string;
 };
 
 export type OrderControllerCancel200 = {
@@ -2411,6 +2526,7 @@ export type OrderControllerCancel200 = {
   createdAt: string;
   updatedAt: string;
   snapshots: OrderControllerCancel200SnapshotsItem[];
+  user?: OrderControllerCancel200User;
 };
 
 export type ReviewControllerFindByProductParams = {
@@ -3743,7 +3859,7 @@ export function useAuthControllerGoogleCallback<TData = Awaited<ReturnType<typeo
 
 export const languageControllerFindAll = (
      options?: AxiosRequestConfig
- ): Promise<AxiosResponse<LanguageControllerFindAll200>> => {
+ ): Promise<AxiosResponse<LanguageControllerFindAll200Item[]>> => {
 
 
     return axios.default.get(
@@ -7511,7 +7627,7 @@ export function useProductControllerFindById<TData = Awaited<ReturnType<typeof p
 
 export const manageProductControllerFindAll = (
      options?: AxiosRequestConfig
- ): Promise<AxiosResponse<ManageProductControllerFindAll200>> => {
+ ): Promise<AxiosResponse<ManageProductControllerFindAll200Item[]>> => {
 
 
     return axios.default.get(
@@ -8648,6 +8764,91 @@ export function useOrderControllerCreate<TData = Awaited<ReturnType<typeof order
 
 
 
+export const orderControllerFindAllManage = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<OrderControllerFindAllManage200Item[]>> => {
+
+
+    return axios.default.get(
+      `/orders/manage`,options
+    );
+  }
+
+
+
+
+export const getOrderControllerFindAllManageQueryKey = () => {
+    return [
+    `/orders/manage`
+    ] as const;
+    }
+
+
+export const getOrderControllerFindAllManageQueryOptions = <TData = Awaited<ReturnType<typeof orderControllerFindAllManage>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orderControllerFindAllManage>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrderControllerFindAllManageQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof orderControllerFindAllManage>>> = ({ signal }) => orderControllerFindAllManage({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof orderControllerFindAllManage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OrderControllerFindAllManageQueryResult = NonNullable<Awaited<ReturnType<typeof orderControllerFindAllManage>>>
+export type OrderControllerFindAllManageQueryError = AxiosError<unknown>
+
+
+export function useOrderControllerFindAllManage<TData = Awaited<ReturnType<typeof orderControllerFindAllManage>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof orderControllerFindAllManage>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orderControllerFindAllManage>>,
+          TError,
+          Awaited<ReturnType<typeof orderControllerFindAllManage>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOrderControllerFindAllManage<TData = Awaited<ReturnType<typeof orderControllerFindAllManage>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orderControllerFindAllManage>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orderControllerFindAllManage>>,
+          TError,
+          Awaited<ReturnType<typeof orderControllerFindAllManage>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOrderControllerFindAllManage<TData = Awaited<ReturnType<typeof orderControllerFindAllManage>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orderControllerFindAllManage>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useOrderControllerFindAllManage<TData = Awaited<ReturnType<typeof orderControllerFindAllManage>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orderControllerFindAllManage>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOrderControllerFindAllManageQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const orderControllerFindOne = (
     id: number, options?: AxiosRequestConfig
  ): Promise<AxiosResponse<OrderControllerFindOne200>> => {
@@ -8721,6 +8922,99 @@ export function useOrderControllerFindOne<TData = Awaited<ReturnType<typeof orde
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getOrderControllerFindOneQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const orderControllerUpdateStatus = (
+    id: number,
+    orderControllerUpdateStatusBody: OrderControllerUpdateStatusBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<OrderControllerUpdateStatus200>> => {
+
+
+    return axios.default.patch(
+      `/orders/${id}/status`,
+      orderControllerUpdateStatusBody,options
+    );
+  }
+
+
+
+
+export const getOrderControllerUpdateStatusQueryKey = (id: number,
+    orderControllerUpdateStatusBody?: OrderControllerUpdateStatusBody,) => {
+    return [
+    'PATCH', `/orders/${id}/status`, orderControllerUpdateStatusBody
+    ] as const;
+    }
+
+
+export const getOrderControllerUpdateStatusQueryOptions = <TData = Awaited<ReturnType<typeof orderControllerUpdateStatus>>, TError = AxiosError<unknown>>(id: number,
+    orderControllerUpdateStatusBody: OrderControllerUpdateStatusBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orderControllerUpdateStatus>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrderControllerUpdateStatusQueryKey(id,orderControllerUpdateStatusBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof orderControllerUpdateStatus>>> = ({ signal }) => orderControllerUpdateStatus(id,orderControllerUpdateStatusBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof orderControllerUpdateStatus>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OrderControllerUpdateStatusQueryResult = NonNullable<Awaited<ReturnType<typeof orderControllerUpdateStatus>>>
+export type OrderControllerUpdateStatusQueryError = AxiosError<unknown>
+
+
+export function useOrderControllerUpdateStatus<TData = Awaited<ReturnType<typeof orderControllerUpdateStatus>>, TError = AxiosError<unknown>>(
+ id: number,
+    orderControllerUpdateStatusBody: OrderControllerUpdateStatusBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof orderControllerUpdateStatus>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orderControllerUpdateStatus>>,
+          TError,
+          Awaited<ReturnType<typeof orderControllerUpdateStatus>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOrderControllerUpdateStatus<TData = Awaited<ReturnType<typeof orderControllerUpdateStatus>>, TError = AxiosError<unknown>>(
+ id: number,
+    orderControllerUpdateStatusBody: OrderControllerUpdateStatusBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orderControllerUpdateStatus>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orderControllerUpdateStatus>>,
+          TError,
+          Awaited<ReturnType<typeof orderControllerUpdateStatus>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOrderControllerUpdateStatus<TData = Awaited<ReturnType<typeof orderControllerUpdateStatus>>, TError = AxiosError<unknown>>(
+ id: number,
+    orderControllerUpdateStatusBody: OrderControllerUpdateStatusBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orderControllerUpdateStatus>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useOrderControllerUpdateStatus<TData = Awaited<ReturnType<typeof orderControllerUpdateStatus>>, TError = AxiosError<unknown>>(
+ id: number,
+    orderControllerUpdateStatusBody: OrderControllerUpdateStatusBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orderControllerUpdateStatus>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOrderControllerUpdateStatusQueryOptions(id,orderControllerUpdateStatusBody,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

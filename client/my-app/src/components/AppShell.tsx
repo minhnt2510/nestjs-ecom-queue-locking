@@ -43,6 +43,9 @@ export function AppShell() {
     { to: "/", label: "Trang chủ", end: true },
     { to: "/products", label: "Sản phẩm", end: false },
     { to: "/orders", label: "Đơn hàng", end: false },
+    ...(user?.roleId === 1 || user?.roleId === 2
+      ? [{ to: "/seller", label: "Kênh bán", end: false }]
+      : []),
     ...(user?.roleId === 1
       ? [{ to: "/users", label: "Người dùng", end: false }]
       : []),

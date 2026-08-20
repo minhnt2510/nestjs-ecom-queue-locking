@@ -41,7 +41,10 @@ export function OrderDetailPage() {
   });
 
   const order = orderQuery.data;
-  const total = order?.snapshots.reduce((sum, item) => sum + item.price, 0);
+  const total = order?.snapshots.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0,
+  );
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6">
@@ -98,10 +101,15 @@ export function OrderDetailPage() {
                     </p>
                     <p className="mt-1 text-xs text-ink-soft">
                       <span className="tnum">{item.skuValue}</span>
+                      {item.quantity > 1 && (
+                        <span className="tnum ml-2 font-semibold text-ink">
+                          × {item.quantity}
+                        </span>
+                      )}
                     </p>
                   </div>
                   <p className="tnum text-sm font-bold text-ink">
-                    {formatVND(item.price)}
+                    {formatVND(item.price * item.quantity)}
                   </p>
                 </div>
               );

@@ -34,7 +34,7 @@ export class ManageProductController {
 
   @Get()
   @RequirePermissions(PERMISSIONS.product.read)
-  @ApiZodOkResponse(ProductResponseDto)
+  @ApiZodOkResponse(ProductResponseDto.schema.array())
   findAll(@CurrentUser() user: AuthUser) {
     return this.productService.findAllManage(user.sub, user.roleName);
   }

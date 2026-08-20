@@ -98,7 +98,7 @@ export function OrdersPage() {
                   <td className="tnum text-sm font-bold text-ink">
                     {formatVND(
                       order.snapshots.reduce(
-                        (sum, item) => sum + item.price,
+                        (sum, item) => sum + item.price * item.quantity,
                         0,
                       ),
                     )}

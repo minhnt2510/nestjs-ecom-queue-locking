@@ -33,7 +33,7 @@ export class LanguageController {
 
   @IsPublic()
   @Get()
-  @ApiZodOkResponse(LanguageResponseDto)
+  @ApiZodOkResponse(LanguageResponseDto.schema.array())
   findAll() {
     return this.languageService.findAll();
   }

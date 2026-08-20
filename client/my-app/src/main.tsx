@@ -15,6 +15,7 @@ import './index.css';
 import './api/http';
 import { AuthProvider } from './auth/AuthContext';
 import { RequireAuth } from './auth/RequireAuth';
+import { RequireRole } from './auth/RequireRole';
 import { AppShell } from './components/AppShell';
 import { AuthCallbackPage } from './pages/AuthCallbackPage';
 import { LoginPage } from './pages/LoginPage';
@@ -27,6 +28,11 @@ import { OrderDetailPage } from './pages/OrderDetailPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { HomePage } from './pages/HomePage';
+import { SellerLayout } from './pages/seller/SellerLayout';
+import { SellerHomePage } from './pages/seller/SellerHomePage';
+import { SellerProductsPage } from './pages/seller/SellerProductsPage';
+import { SellerOrdersPage } from './pages/seller/SellerOrdersPage';
+import { ProductFormPage } from './pages/seller/ProductFormPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -61,6 +67,26 @@ const router = createBrowserRouter([
               { path: 'orders/:id', element: <OrderDetailPage /> },
               { path: 'profile', element: <ProfilePage /> },
               { path: 'users', element: <UsersPage /> },
+              {
+                // kênh người bán — SELLER (2) và ADMIN (1)
+                element: <RequireRole roles={[1, 2]} />,
+                children: [
+                  {
+                    path: 'seller',
+                    element: <SellerLayout />,
+                    children: [
+                      { index: true, element: <SellerHomePage /> },
+                      { path: 'products', element: <SellerProductsPage /> },
+                      { path: 'products/new', element: <ProductFormPage /> },
+                      {
+                        path: 'products/:id/edit',
+                        element: <ProductFormPage />,
+                      },
+                      { path: 'orders', element: <SellerOrdersPage /> },
+                    ],
+                  },
+                ],
+              },
             ],
           },
         ],
