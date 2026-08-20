@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import clsx from 'clsx';
 import {
-  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -14,13 +13,16 @@ import {
   useCategoryControllerFindAll,
   useProductControllerFindAll,
 } from '../api/hooks';
-import type { ProductControllerFindAllParams } from '../api/hooks';
+import type {
+  CategoryControllerFindAll200Item,
+  ProductControllerFindAllParams,
+} from '../api/hooks';
 import { Pagination } from '../components/Pagination';
 import { ProductCard } from '../components/ProductCard';
-import { Dropdown, DropdownItem } from '../components/ui/Dropdown';
 import { pickName } from '../lib/format';
 
 const PAGE_SIZE = 12;
+const BRAND_SHOW = 6;
 
 const SORTS = [
   { key: 'new', label: 'Mới nhất', sortBy: 'createdAt', order: 'desc' },
@@ -36,6 +38,12 @@ export function ProductsPage() {
   const [minPrice, setMinPrice] = useState(searchParams.get('minPrice') ?? '');
   const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') ?? '');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    category: true,
+    brand: true,
+    price: true,
+  });
+  const [showAllBrands, setShowAllBrands] = useState(false);
 
   useEffect(() => {
     setKeyword(searchParams.get('keyword') ?? '');
@@ -102,16 +110,49 @@ export function ProductsPage() {
     ? pickName(activeCategory.translations) ?? `Danh mục ${activeCategory.id}`
     : undefined;
 
-  // bỏ danh mục trùng tên — data demo có nhiều bản sao, không trưng hết ra
-  const uniqueCategories = useMemo(() => {
-    const seen = new Set<string>();
-    return (categoryQuery.data ?? []).filter((c) => {
-      const name = pickName(c.translations) ?? `Danh mục ${c.id}`;
-      if (seen.has(name)) return false;
-      seen.add(name);
-      return true;
-    });
+  // cây danh mục phân cấp: nhóm cha, mỗi nhóm có danh mục con
+  const parentCategories = useMemo(() => {
+    return (categoryQuery.data ?? [])
+      .filter((c) => !c.parentCategoryId)
+      .sort((a, b) =>
+        (pickName(a.translations) ?? '').localeCompare(
+          pickName(b.translations) ?? '',
+          'vi',
+        ),
+      );
   }, [categoryQuery.data]);
+
+  const childrenByParent = useMemo(() => {
+    const map = new Map<number, CategoryControllerFindAll200Item[]>();
+    for (const c of categoryQuery.data ?? []) {
+      if (!c.parentCategoryId) continue;
+      const list = map.get(c.parentCategoryId) ?? [];
+      list.push(c);
+      map.set(c.parentCategoryId, list);
+    }
+    for (const list of map.values()) {
+      list.sort((a, b) =>
+        (pickName(a.translations) ?? '').localeCompare(
+          pickName(b.translations) ?? '',
+          'vi',
+        ),
+      );
+    }
+    return map;
+  }, [categoryQuery.data]);
+
+  // tự mở nhánh chứa danh mục đang chọn (cha đang chọn thì mở chính nó)
+  const autoExpanded = useMemo(() => {
+    const ids = new Set<number>();
+    if (categoryId) {
+      const selected = categoryQuery.data?.find(
+        (c) => c.id === Number(categoryId),
+      );
+      if (selected) ids.add(selected.parentCategoryId ?? selected.id);
+    }
+    return ids;
+  }, [categoryId, categoryQuery.data]);
+  const isCategoryExpanded = (id: number) => autoExpanded.has(id);
   const sortKey: SortKey =
     params.sortBy === 'price'
       ? params.order === 'asc'
@@ -194,91 +235,146 @@ export function ProductsPage() {
             mobileFilterOpen ? 'block' : 'hidden lg:block',
           )}
         >
-          <FilterGroup title="Danh mục">
-            <Dropdown
-              align="left"
-              className="w-full"
-              trigger={({ open, toggle }) => (
-                <button
-                  type="button"
-                  onClick={toggle}
-                  aria-expanded={open}
-                  aria-haspopup="menu"
-                  className={clsx(
-                    'flex w-full items-center justify-between gap-2 rounded-md border bg-white px-3 py-2 text-sm transition-colors',
-                    open ? 'border-accent' : 'border-line-strong hover:border-accent',
-                  )}
-                >
-                  <span
-                    className={clsx(
-                      'truncate',
-                      categoryId ? 'font-medium text-ink' : 'text-ink-soft',
-                    )}
-                  >
-                    {categoryName ?? 'Tất cả danh mục'}
-                  </span>
-                  <ChevronDown
-                    size={14}
-                    className={clsx(
-                      'flex-shrink-0 text-ink-soft transition-transform',
-                      open && 'rotate-180',
-                    )}
-                    aria-hidden
-                  />
-                </button>
+          <FilterSection
+            title="Danh mục"
+            open={openSections.category}
+            onToggle={() =>
+              setOpenSections((s) => ({ ...s, category: !s.category }))
+            }
+          >
+            <button
+              type="button"
+              onClick={() => setParam('categoryId', null)}
+              aria-pressed={!categoryId}
+              className={clsx(
+                'flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-paper-emit',
+                !categoryId
+                  ? 'font-semibold text-accent'
+                  : 'text-ink-soft hover:text-ink',
               )}
             >
-              {({ close }) => (
-                <div className="max-h-72 overflow-y-auto">
-                  <DropdownItem
-                    onClick={() => {
-                      setParam('categoryId', null);
-                      close();
-                    }}
-                    className={!categoryId ? 'font-semibold text-accent' : undefined}
-                  >
-                    Tất cả
-                  </DropdownItem>
-                  {uniqueCategories.map((category) => {
-                    const active = String(category.id) === categoryId;
-                    return (
-                      <DropdownItem
-                        key={category.id}
-                        icon={
-                          active ? (
-                            <Check size={15} className="text-accent" aria-hidden />
-                          ) : undefined
-                        }
-                        onClick={() => {
-                          setParam('categoryId', active ? null : String(category.id));
-                          close();
-                        }}
-                        className={active ? 'font-semibold text-accent' : undefined}
-                      >
-                        {pickName(category.translations) ?? `Danh mục ${category.id}`}
-                      </DropdownItem>
-                    );
-                  })}
-                </div>
-              )}
-            </Dropdown>
-          </FilterGroup>
-
-          <FilterGroup title="Thương hiệu">
-            {brandQuery.data?.map((brand) => {
-              const active = String(brand.id) === brandId;
+              <span
+                className={clsx(
+                  'grid h-4 w-4 flex-shrink-0 place-items-center rounded-full border',
+                  !categoryId ? 'border-accent' : 'border-line-strong',
+                )}
+              >
+                {!categoryId && <span className="h-2 w-2 rounded-full bg-accent" />}
+              </span>
+              <span className="truncate">Tất cả danh mục</span>
+            </button>
+            {parentCategories.map((parent) => {
+              const name = pickName(parent.translations) ?? `Danh mục ${parent.id}`;
+              const children = childrenByParent.get(parent.id) ?? [];
+              const open = isCategoryExpanded(parent.id);
+              const active = String(parent.id) === categoryId;
               return (
-                <FilterOption
-                  key={brand.id}
-                  label={pickName(brand.translations) ?? `Brand ${brand.id}`}
-                  active={active}
-                  onClick={() => setParam('brandId', active ? null : String(brand.id))}
-                />
+                <div key={parent.id}>
+                  <button
+                    type="button"
+                    onClick={() => setParam('categoryId', String(parent.id))}
+                    aria-expanded={open}
+                    className={clsx(
+                      'flex w-full items-center gap-1.5 rounded-md px-1.5 py-1.5 text-left text-sm transition-colors hover:bg-paper-emit',
+                      active
+                        ? 'font-semibold text-accent'
+                        : 'text-ink hover:text-accent',
+                    )}
+                  >
+                    <ChevronRight
+                      size={14}
+                      className={clsx(
+                        'flex-shrink-0 text-ink-soft transition-transform',
+                        open && 'rotate-90',
+                      )}
+                      aria-hidden
+                    />
+                    <span className="truncate">{name}</span>
+                  </button>
+                  {open && (
+                    <div className="ml-4 flex flex-col border-l border-line pl-2">
+                      {children.map((child) => {
+                        const childActive = String(child.id) === categoryId;
+                        return (
+                          <button
+                            key={child.id}
+                            type="button"
+                            onClick={() =>
+                              setParam('categoryId', childActive ? null : String(child.id))
+                            }
+                            aria-pressed={childActive}
+                            className={clsx(
+                              'flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-paper-emit',
+                              childActive
+                                ? 'font-semibold text-accent'
+                                : 'text-ink-soft hover:text-ink',
+                            )}
+                          >
+                            <span
+                              className={clsx(
+                                'grid h-4 w-4 flex-shrink-0 place-items-center rounded-full border',
+                                childActive ? 'border-accent' : 'border-line-strong',
+                              )}
+                            >
+                              {childActive && (
+                                <span className="h-2 w-2 rounded-full bg-accent" />
+                              )}
+                            </span>
+                            <span className="truncate">
+                              {pickName(child.translations) ?? `Danh mục ${child.id}`}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               );
             })}
-          </FilterGroup>
+          </FilterSection>
 
-          <FilterGroup title="Khoảng giá">
+          <FilterSection
+            title="Thương hiệu"
+            open={openSections.brand}
+            onToggle={() =>
+              setOpenSections((s) => ({ ...s, brand: !s.brand }))
+            }
+          >
+            {brandQuery.data
+              ?.slice(0, showAllBrands ? undefined : BRAND_SHOW)
+              .map((brand) => {
+                const active = String(brand.id) === brandId;
+                return (
+                  <FilterOption
+                    key={brand.id}
+                    label={pickName(brand.translations) ?? `Brand ${brand.id}`}
+                    active={active}
+                    onClick={() =>
+                      setParam('brandId', active ? null : String(brand.id))
+                    }
+                  />
+                );
+              })}
+            {(brandQuery.data?.length ?? 0) > BRAND_SHOW && (
+              <button
+                type="button"
+                className="mt-1 self-start rounded-md px-2 py-1 text-xs font-semibold text-accent transition-opacity hover:opacity-80"
+                onClick={() => setShowAllBrands((v) => !v)}
+              >
+                {showAllBrands
+                  ? 'Thu gọn'
+                  : `Thêm ${(brandQuery.data?.length ?? 0) - BRAND_SHOW}`}
+              </button>
+            )}
+          </FilterSection>
+
+          <FilterSection
+            title="Khoảng giá"
+            open={openSections.price}
+            onToggle={() =>
+              setOpenSections((s) => ({ ...s, price: !s.price }))
+            }
+          >
             <div className="flex w-full items-center gap-2">
               <input
                 className="input min-w-0 flex-1"
@@ -314,7 +410,7 @@ export function ProductsPage() {
             >
               Áp dụng
             </button>
-          </FilterGroup>
+          </FilterSection>
 
           {hasFilters && (
             <button
@@ -449,17 +545,36 @@ export function ProductsPage() {
   );
 }
 
-function FilterGroup({
+function FilterSection({
   title,
+  open,
+  onToggle,
   children,
 }: {
   title: string;
+  open: boolean;
+  onToggle: () => void;
   children: React.ReactNode;
 }) {
   return (
     <div className="border-t border-line py-4 first:border-t-0 first:pt-0">
-      <h2 className="text-sm font-bold text-ink">{title}</h2>
-      <div className="mt-2 flex flex-col">{children}</div>
+      <button
+        type="button"
+        className="flex w-full items-center justify-between gap-2 text-left"
+        onClick={onToggle}
+        aria-expanded={open}
+      >
+        <h2 className="text-sm font-bold text-ink">{title}</h2>
+        <ChevronDown
+          size={15}
+          className={clsx(
+            'flex-shrink-0 text-ink-soft transition-transform',
+            open && 'rotate-180',
+          )}
+          aria-hidden
+        />
+      </button>
+      {open && <div className="mt-2 flex flex-col">{children}</div>}
     </div>
   );
 }

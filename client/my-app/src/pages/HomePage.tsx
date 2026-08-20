@@ -53,6 +53,10 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   'Sạc dự phòng': BatteryCharging,
   Camera,
   'Thiết bị thông minh': Lightbulb,
+  'Điện thoại & Máy tính bảng': Smartphone,
+  'Laptop & Màn hình': Laptop,
+  'Âm thanh': Speaker,
+  'Phụ kiện & Ngoại vi': Cable,
 };
 
 function categoryIcon(name: string): LucideIcon {
@@ -90,16 +94,11 @@ export function HomePage() {
   const brandCount = brandQuery.data?.length ?? 0;
   const categoryCount = categoryQuery.data?.length ?? 0;
 
-  // bỏ danh mục trùng tên — data demo có nhiều bản sao, không trưng hết ra
-  const uniqueCategories = useMemo(() => {
-    const seen = new Set<string>();
-    return (categoryQuery.data ?? []).filter((c) => {
-      const name = pickName(c.translations) ?? `Danh mục ${c.id}`;
-      if (seen.has(name)) return false;
-      seen.add(name);
-      return true;
-    });
-  }, [categoryQuery.data]);
+  // nhóm danh mục cấp cha — vào trang sản phẩm sẽ mở sẵn nhánh con tương ứng
+  const parentCategories = useMemo(
+    () => (categoryQuery.data ?? []).filter((c) => !c.parentCategoryId),
+    [categoryQuery.data],
+  );
 
   const discounted = newest.filter((p) => p.virtualPrice < p.basePrice);
   const dealProducts =
@@ -158,7 +157,7 @@ export function HomePage() {
             </Link>
           </div>
           <div className="mt-4 flex snap-x gap-2 overflow-x-auto pb-1">
-            {uniqueCategories.map((category) => {
+            {parentCategories.map((category) => {
               const Icon = categoryIcon(pickName(category.translations) ?? '');
               return (
                 <Link
