@@ -1,75 +1,50 @@
-# React + TypeScript + Vite
+# sàn. — Client (React + Vite)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend của nền tảng thương mại điện tử **sàn.** — khóa luận tốt nghiệp.
+React 19 + Vite + Tailwind CSS 4 + TanStack Query + React Router 7, thiết kế theo
+design system riêng (warm ivory, garnet + gold, serif Cormorant Garamond).
 
-Currently, two official plugins are available:
+## Công nghệ
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **React 19** + TypeScript, **Vite 8** (HMR)
+- **Tailwind CSS 4** + `tokens.css` (design tokens theo `design.md`)
+- **TanStack Query** — cache server state, mutation, invalidation
+- **React Router 7** — route guard theo role (`RequireRole`)
+- **orval** — sinh toàn bộ `src/api/hooks.ts` từ `server/openapi.json`
+- **react-hook-form + zod**, **sonner** (toast), **lucide-react** (icon)
 
-## React Compiler
+## Chức năng theo đối tượng
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Đối tượng | Trang / tính năng |
+|---|---|
+| Khách vãng lai | Trang chủ (banner carousel, deal, danh mục, thương hiệu, gợi ý), danh sách sản phẩm (lọc/sort/phân trang), chi tiết sản phẩm (phân loại, ảnh, đánh giá, sản phẩm liên quan), **giỏ hàng tạm localStorage → gộp khi đăng nhập** |
+| User | Giỏ hàng + checkout (địa chỉ giao hàng), đơn hàng (hủy, theo dõi trạng thái, thông tin giao), **đánh giá sản phẩm** (sau khi nhận hàng), **wishlist**, "Đánh giá của tôi", Hồ sơ (avatar, giới tính, ngày sinh, **đổi mật khẩu, 2FA**, **đăng ký kênh bán**) |
+| Seller | `/seller` — dashboard (thống kê + **biểu đồ doanh thu 14 ngày**, tồn kho thấp), quản lý sản phẩm (thêm/sửa/xóa với phân loại & SKU tự sinh), quản lý đơn hàng (chuyển trạng thái, xem chi tiết + địa chỉ giao) |
+| Admin | `/admin` — dashboard thống kê toàn hệ thống + biểu đồ doanh thu + sản phẩm bán chạy, `/admin/catalog` (CRUD thương hiệu & danh mục), trang Users (tìm kiếm, lọc role, khóa/mở khóa, phân vai), quản lý đơn toàn hệ thống |
 
-## Expanding the ESLint configuration
+## Chạy
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev          # Vite dev server (mặc định :5173, proxy API tới :3000)
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Tái sinh API client sau khi server đổi
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+cd ../server && npm run swagger:export   # xuất openapi.json
+cd ../client/my-app && npm run api:gen   # orval → src/api/hooks.ts
+```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Cấu trúc
 
+```
+src/
+├── api/          # hooks.ts (orval), http.ts (axios + refresh token), token.ts
+├── auth/         # AuthContext (login/register/logout, gộp giỏ khách), RequireAuth, RequireRole
+├── components/   # AppShell, ProductCard, ReviewSection, WishlistButton, RevenueBars, ui/*
+├── lib/          # format, useCart (giỏ server + guest), useWishlist, guestCart
+└── pages/        # Home, Products, ProductDetail, Cart, Orders, Profile, Wishlist, ...
+    ├── seller/   # kênh người bán
+    └── admin/    # quản trị
 ```

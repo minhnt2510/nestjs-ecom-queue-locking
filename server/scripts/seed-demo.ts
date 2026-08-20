@@ -439,7 +439,73 @@ async function main() {
     }
   }
 
-  // 8) Tạo permission review / order:updateStatus (nếu chưa có) + gán cho roles
+  // 8) Đơn hàng lịch sử demo — làm giàu biểu đồ doanh thu (không đụng stock)
+  const orderCount = await prisma.order.count();
+  if (orderCount < 25) {
+    const demoUsers = await prisma.user.findMany({
+      where: { roleId: userRole?.id },
+      select: { id: true, name: true, email: true },
+    });
+    const skus = await prisma.sKU.findMany({
+      where: { deletedAt: null, product: { deletedAt: null } },
+      include: { product: { include: { translations: true } } },
+    });
+    const rng2 = mulberry32(2026);
+    const statuses = [
+      'DELIVERED',
+      'DELIVERED',
+      'DELIVERED',
+      'PENDING_DELIVERY',
+      'PENDING_PICKUP',
+      'CANCELLED',
+    ] as const;
+    let created = 0;
+    if (demoUsers.length > 0 && skus.length > 0) {
+      for (let i = 0; i < 48; i++) {
+        const user = demoUsers[Math.floor(rng2() * demoUsers.length)];
+        const itemCount = 1 + Math.floor(rng2() * 3);
+        const picked: typeof skus = [];
+        for (let j = 0; j < itemCount; j++) {
+          picked.push(skus[Math.floor(rng2() * skus.length)]);
+        }
+        const status = statuses[Math.floor(rng2() * statuses.length)];
+        const daysAgo = Math.floor(rng2() * 13);
+        const createdAt = new Date(
+          Date.now() - daysAgo * 86400000 - Math.floor(rng2() * 8) * 3600000,
+        );
+        await prisma.order.create({
+          data: {
+            userId: user.id,
+            status,
+            createdAt,
+            updatedAt: createdAt,
+            shippingName: user.name,
+            shippingPhone: '09' + String(10000000 + Math.floor(rng2() * 89999999)),
+            shippingAddress: `Đường ${Math.floor(rng2() * 500) + 1}, Quận ${
+              1 + Math.floor(rng2() * 12)
+            }, TP.HCM`,
+            snapshots: {
+              create: picked.map((sku, idx) => ({
+                productName: sku.product.translations[0]?.name ?? sku.product.sku,
+                price: sku.price,
+                images: sku.images as Prisma.InputJsonValue,
+                skuValue: sku.value,
+                quantity: 1 + Math.floor(rng2() * 2),
+                skuId: sku.id,
+                createdAt: new Date(createdAt.getTime() + idx * 60000),
+              })),
+            },
+          },
+        });
+        created += 1;
+      }
+    }
+    console.log(`✓ Đơn lịch sử: thêm ${created} đơn demo`);
+  } else {
+    console.log('• Bỏ qua đơn lịch sử (đã đủ dữ liệu)');
+  }
+
+  // 9) Tạo permission review / order:updateStatus (nếu chưa có) + gán cho roles
   const extraPermissions = [
     { name: 'review:read', description: 'Xem đánh giá sản phẩm', path: '/products/:id/reviews', method: 'GET' },
     { name: 'review:create', description: 'Tạo đánh giá sản phẩm', path: '/products/:id/reviews', method: 'POST' },

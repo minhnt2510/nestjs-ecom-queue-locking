@@ -1,98 +1,64 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# sàn. — Server (NestJS)
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend của nền tảng thương mại điện tử **sàn.** — khóa luận tốt nghiệp.
+Xây dựng trên NestJS 11, Prisma 7 (PostgreSQL), Zod (validate + serialize) và JWT.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Công nghệ
 
-## Description
+- **NestJS 11** + TypeScript, kiến trúc module theo route (`src/routes/*`)
+- **Prisma 7** với PostgreSQL, quản lý migration (`prisma/migrations`)
+- **nestjs-zod**: validate mọi input bằng DTO Zod + interceptor serialize response
+- **JWT** access (15m) + refresh token (7d) lưu DB, rotation khi refresh
+- **Google OAuth**, **OTP qua email** (Resend + React Email), **TOTP 2FA** (otplib)
+- Swagger/OpenAPI tự động (`/swagger`), generate client FE bằng orval
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Chức năng chính
 
-## Project setup
+| Phân hệ | Tính năng |
+|---|---|
+| Auth | Đăng ký, đăng nhập, refresh rotation, logout, Google OAuth, OTP email, quên/đổi mật khẩu, 2FA TOTP, khóa tài khoản, device tracking, tự đăng ký kênh bán |
+| Catalog | Thương hiệu & danh mục (đa ngôn ngữ, soft delete), sản phẩm (SKU, variant/option, SKU tự sinh, ảnh, filter/sort/pagination) |
+| Mua bán | Giỏ hàng gom theo shop, đặt hàng (snapshot kèm số lượng, thông tin giao hàng, trừ stock), hủy/trả hoàn kho, luồng trạng thái đơn (xác nhận → lấy hàng → giao → đã giao/trả/hủy) |
+| Đánh giá | Chỉ người đã nhận hàng được đánh giá, chống trùng, phân bố sao, xóa |
+| Wishlist | Thêm/xóa sản phẩm yêu thích (unique user+product) |
+| Media | Upload file local + S3 (lazy config), presigned URL |
+| Phân quyền | Role (ADMIN/SELLER/USER) + Permission theo path/method + guard kiểm tra qua cache |
+| Email | Xác nhận đơn hàng, thông báo trạng thái đơn (lazy nếu chưa cấu hình Resend) |
 
-```bash
-$ npm install
-```
-
-## Compile and run the project
+## Cài đặt & chạy
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install                 # + prisma generate (postinstall)
+cp .env.example .env        # điền DATABASE_URL, JWT_SECRET...
+npx prisma migrate dev      # áp migration (hoặc: node scripts/apply-migration.mjs)
+npm run start:dev           # watch mode, mặc định :3000
 ```
 
-## Run tests
+## Seed dữ liệu demo
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+# Biên dịch script sang dist rồi chạy (môi trường sandbox không dùng được tsx/esbuild)
+npx tsc scripts/seed-demo.ts --outDir dist --module nodenext --moduleResolution nodenext \
+  --target ES2023 --esModuleInterop --skipLibCheck --declaration false --sourceMap false \
+  --incremental false --experimentalDecorators --emitDecoratorMetadata --types node
+node dist/scripts/seed-demo.js
 ```
 
-## Deployment
+Seed tạo: 15 thương hiệu, 20 danh mục, ~53 sản phẩm có ảnh thật, 70+ đánh giá,
+~60 đơn hàng lịch sử (biểu đồ doanh thu), seller demo, permission đầy đủ.
+**Idempotent** — chạy lại an toàn.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Tài khoản demo (mật khẩu `123456`):
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+| Email | Vai trò |
+|---|---|
+| admin@test.com | ADMIN |
+| seller@test.com | SELLER (shop "Seller A") |
+| minh@test.com | USER (có đơn đã giao → đánh giá được) |
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+## Tiện ích
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- `npm run swagger:export` — xuất `openapi.json` (FE dùng orval sinh hooks)
+- `scripts/seed-demo.ts` — seed dữ liệu demo
+- `scripts/apply-migration.mjs` — áp migration thủ công (khi sandbox chặn prisma engine)
+- `scripts/assign-admin-perms.ts` — đồng bộ mọi permission cho ADMIN
