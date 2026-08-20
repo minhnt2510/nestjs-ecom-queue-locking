@@ -27,6 +27,7 @@ export function OrdersPage() {
   const ordersQuery = useOrderControllerFindAll({
     query: { select: (res) => res.data },
   });
+  const [statusFilter, setStatusFilter] = useState('');
   const [cancelling, setCancelling] = useState<Order | null>(null);
 
   const cancelMutation = useMutation({
@@ -40,6 +41,19 @@ export function OrdersPage() {
   });
 
   const orders = ordersQuery.data;
+  const filtered = statusFilter
+    ? (orders ?? []).filter((o) => o.status === statusFilter)
+    : orders;
+
+  const FILTERS = [
+    { key: '', label: 'Tất cả' },
+    { key: 'PENDING_CONFIRMATION', label: 'Chờ xác nhận' },
+    { key: 'PENDING_PICKUP', label: 'Chờ lấy hàng' },
+    { key: 'PENDING_DELIVERY', label: 'Đang giao' },
+    { key: 'DELIVERED', label: 'Đã giao' },
+    { key: 'CANCELLED', label: 'Đã hủy' },
+    { key: 'RETURNED', label: 'Đã trả' },
+  ] as const;
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6">
@@ -50,17 +64,45 @@ export function OrdersPage() {
         </span>
       </div>
 
-      <div className="mt-4 overflow-x-auto rounded-lg bg-white shadow-[var(--shadow-card)]">
+      <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Lọc trạng thái đơn">
+        {FILTERS.map((f) => {
+          const count =
+            f.key === ''
+              ? orders?.length ?? 0
+              : orders?.filter((o) => o.status === f.key).length ?? 0;
+          return (
+            <button
+              key={f.key}
+              role="tab"
+              aria-selected={statusFilter === f.key}
+              className={clsx(
+                'rounded-md px-3 py-1.5 text-xs font-semibold transition-colors',
+                statusFilter === f.key
+                  ? 'bg-accent text-white'
+                  : 'bg-white text-ink-soft shadow-[var(--shadow-card)] hover:text-accent',
+              )}
+              onClick={() => setStatusFilter(f.key)}
+            >
+              {f.label}
+              <span className="tnum ml-1 opacity-70">({count})</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-3 overflow-x-auto rounded-lg bg-white shadow-[var(--shadow-card)]">
         {ordersQuery.isPending ? (
           <p className="p-10 text-sm text-ink-soft">Đang tải đơn hàng…</p>
-        ) : !orders?.length ? (
+        ) : !filtered?.length ? (
           <div className="flex flex-col items-center gap-4 px-6 py-20 text-center">
             <span className="period" aria-hidden />
             <p className="text-base font-bold text-ink">
               Chưa có đơn hàng nào
             </p>
             <p className="max-w-sm text-sm leading-relaxed text-ink-soft">
-              Đơn hàng sau khi đặt sẽ xuất hiện tại đây.
+              {statusFilter
+                ? 'Không có đơn hàng nào ở trạng thái này.'
+                : 'Đơn hàng sau khi đặt sẽ xuất hiện tại đây.'}
             </p>
           </div>
         ) : (
@@ -76,7 +118,7 @@ export function OrdersPage() {
               </tr>
             </thead>
             <tbody>
-              {orders.map((order) => (
+              {filtered?.map((order) => (
                 <tr
                   key={order.id}
                   className="cursor-pointer"
