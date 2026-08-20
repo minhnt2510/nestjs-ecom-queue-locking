@@ -476,16 +476,24 @@ export type ProfileControllerGetProfile200 = {
   name: string;
   phoneNumber: string;
   /** @nullable */
-  avatar: string | null;
+  avatar?: string | null;
   /** @nullable */
-  gender: string | null;
-  /** @nullable */
-  dateOfBirth: string | null;
+  gender?: string | null;
+  dateOfBirth?: string | null;
   status: string;
   roleId: number;
   createdAt: string;
   updatedAt: string;
 };
+
+export type ProfileControllerUpdateProfileBodyGender = typeof ProfileControllerUpdateProfileBodyGender[keyof typeof ProfileControllerUpdateProfileBodyGender];
+
+
+export const ProfileControllerUpdateProfileBodyGender = {
+  MALE: 'MALE',
+  FEMALE: 'FEMALE',
+  OTHER: 'OTHER',
+} as const;
 
 export type ProfileControllerUpdateProfileBody = {
   /** @minLength 1 */
@@ -496,6 +504,8 @@ export type ProfileControllerUpdateProfileBody = {
      */
   phoneNumber?: string;
   avatar?: string;
+  gender?: ProfileControllerUpdateProfileBodyGender;
+  dateOfBirth?: string;
 };
 
 export type ProfileControllerUpdateProfile200 = {
@@ -504,7 +514,10 @@ export type ProfileControllerUpdateProfile200 = {
   name: string;
   phoneNumber: string;
   /** @nullable */
-  avatar: string | null;
+  avatar?: string | null;
+  /** @nullable */
+  gender?: string | null;
+  dateOfBirth?: string | null;
   status: string;
   roleId: number;
   createdAt: string;
@@ -2398,6 +2411,116 @@ export type OrderControllerCancel200 = {
   createdAt: string;
   updatedAt: string;
   snapshots: OrderControllerCancel200SnapshotsItem[];
+};
+
+export type ReviewControllerFindByProductParams = {
+page: string;
+limit: string;
+};
+
+export type ReviewControllerFindByProduct200DataItemUser = {
+  id: number;
+  name: string;
+  /** @nullable */
+  avatar: string | null;
+};
+
+export type ReviewControllerFindByProduct200DataItem = {
+  id: number;
+  rating: number;
+  content: string;
+  productId: number;
+  userId: number;
+  createdAt: string;
+  updatedAt: string;
+  user: ReviewControllerFindByProduct200DataItemUser;
+};
+
+export type ReviewControllerFindByProduct200SummaryDistribution = {
+  '1': number;
+  '2': number;
+  '3': number;
+  '4': number;
+  '5': number;
+};
+
+export type ReviewControllerFindByProduct200Summary = {
+  average: number;
+  count: number;
+  distribution: ReviewControllerFindByProduct200SummaryDistribution;
+};
+
+export type ReviewControllerFindByProduct200 = {
+  data: ReviewControllerFindByProduct200DataItem[];
+  total: number;
+  page: number;
+  limit: number;
+  summary: ReviewControllerFindByProduct200Summary;
+};
+
+export type ReviewControllerCreateBody = {
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  rating: number;
+  /**
+     * @minLength 2
+     * @maxLength 1000
+     */
+  content: string;
+};
+
+export type ReviewControllerCreate200User = {
+  id: number;
+  name: string;
+  /** @nullable */
+  avatar: string | null;
+};
+
+export type ReviewControllerCreate200 = {
+  id: number;
+  rating: number;
+  content: string;
+  productId: number;
+  userId: number;
+  createdAt: string;
+  updatedAt: string;
+  user: ReviewControllerCreate200User;
+};
+
+export type ReviewControllerFindMine200ItemProduct = {
+  id: number;
+  sku: string;
+  name: string;
+  /** @nullable */
+  image: string | null;
+};
+
+export type ReviewControllerFindMine200Item = {
+  id: number;
+  rating: number;
+  content: string;
+  productId: number;
+  createdAt: string;
+  product: ReviewControllerFindMine200ItemProduct;
+};
+
+export type ReviewControllerRemove200Product = {
+  id: number;
+  sku: string;
+  name: string;
+  /** @nullable */
+  image: string | null;
+};
+
+export type ReviewControllerRemove200 = {
+  id: number;
+  rating: number;
+  content: string;
+  productId: number;
+  createdAt: string;
+  product: ReviewControllerRemove200Product;
 };
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -8684,6 +8807,363 @@ export function useOrderControllerCancel<TData = Awaited<ReturnType<typeof order
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getOrderControllerCancelQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const reviewControllerFindByProduct = (
+    productId: number,
+    params: ReviewControllerFindByProductParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ReviewControllerFindByProduct200>> => {
+
+
+    return axios.default.get(
+      `/products/${productId}/reviews`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getReviewControllerFindByProductQueryKey = (productId: number,
+    params?: ReviewControllerFindByProductParams,) => {
+    return [
+    `/products/${productId}/reviews`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getReviewControllerFindByProductQueryOptions = <TData = Awaited<ReturnType<typeof reviewControllerFindByProduct>>, TError = AxiosError<unknown>>(productId: number,
+    params: ReviewControllerFindByProductParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerFindByProduct>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReviewControllerFindByProductQueryKey(productId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof reviewControllerFindByProduct>>> = ({ signal }) => reviewControllerFindByProduct(productId,params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: productId !== null && productId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof reviewControllerFindByProduct>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReviewControllerFindByProductQueryResult = NonNullable<Awaited<ReturnType<typeof reviewControllerFindByProduct>>>
+export type ReviewControllerFindByProductQueryError = AxiosError<unknown>
+
+
+export function useReviewControllerFindByProduct<TData = Awaited<ReturnType<typeof reviewControllerFindByProduct>>, TError = AxiosError<unknown>>(
+ productId: number,
+    params: ReviewControllerFindByProductParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerFindByProduct>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reviewControllerFindByProduct>>,
+          TError,
+          Awaited<ReturnType<typeof reviewControllerFindByProduct>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReviewControllerFindByProduct<TData = Awaited<ReturnType<typeof reviewControllerFindByProduct>>, TError = AxiosError<unknown>>(
+ productId: number,
+    params: ReviewControllerFindByProductParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerFindByProduct>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reviewControllerFindByProduct>>,
+          TError,
+          Awaited<ReturnType<typeof reviewControllerFindByProduct>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReviewControllerFindByProduct<TData = Awaited<ReturnType<typeof reviewControllerFindByProduct>>, TError = AxiosError<unknown>>(
+ productId: number,
+    params: ReviewControllerFindByProductParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerFindByProduct>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useReviewControllerFindByProduct<TData = Awaited<ReturnType<typeof reviewControllerFindByProduct>>, TError = AxiosError<unknown>>(
+ productId: number,
+    params: ReviewControllerFindByProductParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerFindByProduct>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReviewControllerFindByProductQueryOptions(productId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const reviewControllerCreate = (
+    productId: number,
+    reviewControllerCreateBody: ReviewControllerCreateBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ReviewControllerCreate200>> => {
+
+
+    return axios.default.post(
+      `/products/${productId}/reviews`,
+      reviewControllerCreateBody,options
+    );
+  }
+
+
+
+
+export const getReviewControllerCreateQueryKey = (productId: number,
+    reviewControllerCreateBody?: ReviewControllerCreateBody,) => {
+    return [
+    'POST', `/products/${productId}/reviews`, reviewControllerCreateBody
+    ] as const;
+    }
+
+
+export const getReviewControllerCreateQueryOptions = <TData = Awaited<ReturnType<typeof reviewControllerCreate>>, TError = AxiosError<unknown>>(productId: number,
+    reviewControllerCreateBody: ReviewControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReviewControllerCreateQueryKey(productId,reviewControllerCreateBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof reviewControllerCreate>>> = ({ signal }) => reviewControllerCreate(productId,reviewControllerCreateBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: productId !== null && productId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof reviewControllerCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReviewControllerCreateQueryResult = NonNullable<Awaited<ReturnType<typeof reviewControllerCreate>>>
+export type ReviewControllerCreateQueryError = AxiosError<unknown>
+
+
+export function useReviewControllerCreate<TData = Awaited<ReturnType<typeof reviewControllerCreate>>, TError = AxiosError<unknown>>(
+ productId: number,
+    reviewControllerCreateBody: ReviewControllerCreateBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reviewControllerCreate>>,
+          TError,
+          Awaited<ReturnType<typeof reviewControllerCreate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReviewControllerCreate<TData = Awaited<ReturnType<typeof reviewControllerCreate>>, TError = AxiosError<unknown>>(
+ productId: number,
+    reviewControllerCreateBody: ReviewControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reviewControllerCreate>>,
+          TError,
+          Awaited<ReturnType<typeof reviewControllerCreate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReviewControllerCreate<TData = Awaited<ReturnType<typeof reviewControllerCreate>>, TError = AxiosError<unknown>>(
+ productId: number,
+    reviewControllerCreateBody: ReviewControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useReviewControllerCreate<TData = Awaited<ReturnType<typeof reviewControllerCreate>>, TError = AxiosError<unknown>>(
+ productId: number,
+    reviewControllerCreateBody: ReviewControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReviewControllerCreateQueryOptions(productId,reviewControllerCreateBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const reviewControllerFindMine = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ReviewControllerFindMine200Item[]>> => {
+
+
+    return axios.default.get(
+      `/reviews/mine`,options
+    );
+  }
+
+
+
+
+export const getReviewControllerFindMineQueryKey = () => {
+    return [
+    `/reviews/mine`
+    ] as const;
+    }
+
+
+export const getReviewControllerFindMineQueryOptions = <TData = Awaited<ReturnType<typeof reviewControllerFindMine>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerFindMine>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReviewControllerFindMineQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof reviewControllerFindMine>>> = ({ signal }) => reviewControllerFindMine({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof reviewControllerFindMine>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReviewControllerFindMineQueryResult = NonNullable<Awaited<ReturnType<typeof reviewControllerFindMine>>>
+export type ReviewControllerFindMineQueryError = AxiosError<unknown>
+
+
+export function useReviewControllerFindMine<TData = Awaited<ReturnType<typeof reviewControllerFindMine>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerFindMine>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reviewControllerFindMine>>,
+          TError,
+          Awaited<ReturnType<typeof reviewControllerFindMine>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReviewControllerFindMine<TData = Awaited<ReturnType<typeof reviewControllerFindMine>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerFindMine>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reviewControllerFindMine>>,
+          TError,
+          Awaited<ReturnType<typeof reviewControllerFindMine>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReviewControllerFindMine<TData = Awaited<ReturnType<typeof reviewControllerFindMine>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerFindMine>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useReviewControllerFindMine<TData = Awaited<ReturnType<typeof reviewControllerFindMine>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerFindMine>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReviewControllerFindMineQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const reviewControllerRemove = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ReviewControllerRemove200>> => {
+
+
+    return axios.default.delete(
+      `/reviews/${id}`,options
+    );
+  }
+
+
+
+
+export const getReviewControllerRemoveQueryKey = (id: number,) => {
+    return [
+    'DELETE', `/reviews/${id}`
+    ] as const;
+    }
+
+
+export const getReviewControllerRemoveQueryOptions = <TData = Awaited<ReturnType<typeof reviewControllerRemove>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerRemove>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReviewControllerRemoveQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof reviewControllerRemove>>> = ({ signal }) => reviewControllerRemove(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof reviewControllerRemove>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReviewControllerRemoveQueryResult = NonNullable<Awaited<ReturnType<typeof reviewControllerRemove>>>
+export type ReviewControllerRemoveQueryError = AxiosError<unknown>
+
+
+export function useReviewControllerRemove<TData = Awaited<ReturnType<typeof reviewControllerRemove>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerRemove>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reviewControllerRemove>>,
+          TError,
+          Awaited<ReturnType<typeof reviewControllerRemove>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReviewControllerRemove<TData = Awaited<ReturnType<typeof reviewControllerRemove>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerRemove>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reviewControllerRemove>>,
+          TError,
+          Awaited<ReturnType<typeof reviewControllerRemove>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReviewControllerRemove<TData = Awaited<ReturnType<typeof reviewControllerRemove>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerRemove>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useReviewControllerRemove<TData = Awaited<ReturnType<typeof reviewControllerRemove>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerRemove>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReviewControllerRemoveQueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

@@ -11,6 +11,7 @@ import {
 } from '../api/hooks';
 import { Button } from '../components/ui/Button';
 import { ProductImage } from '../components/ProductImage';
+import { ReviewSection } from '../components/ReviewSection';
 import {
   discountPercent,
   formatDateTime,
@@ -345,6 +346,8 @@ export function ProductDetailPage() {
           <SpecRow label="Ngày đăng" value={formatDateTime(product.createdAt)} />
         </dl>
       </div>
+
+      <ReviewSection productId={product.id} />
     </div>
   );
 }

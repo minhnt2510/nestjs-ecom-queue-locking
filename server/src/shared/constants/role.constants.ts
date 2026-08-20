@@ -59,6 +59,12 @@ export const PERMISSIONS = {
     read: 'order:read',
     create: 'order:create',
     cancel: 'order:cancel',
+    updateStatus: 'order:updateStatus',
+  },
+  review: {
+    read: 'review:read',
+    create: 'review:create',
+    delete: 'review:delete',
   },
 } as const;
 
@@ -67,4 +73,7 @@ export const SELLER_PERMISSIONS = [
   'product:create',
   'product:update',
   'product:delete',
+  'order:read',
+  'order:updateStatus',
+  'review:read',
 ] as const;

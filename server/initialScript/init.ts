@@ -41,6 +41,10 @@ const defaultPermissions = [
   { name: 'order:read', description: 'Xem đơn hàng', path: '/orders', method: 'GET' },
   { name: 'order:create', description: 'Tạo đơn hàng', path: '/orders', method: 'POST' },
   { name: 'order:cancel', description: 'Hủy đơn hàng', path: '/orders/:id/cancel', method: 'POST' },
+  { name: 'order:updateStatus', description: 'Cập nhật trạng thái đơn hàng', path: '/orders/:id/status', method: 'PATCH' },
+  { name: 'review:read', description: 'Xem đánh giá sản phẩm', path: '/products/:id/reviews', method: 'GET' },
+  { name: 'review:create', description: 'Tạo đánh giá sản phẩm', path: '/products/:id/reviews', method: 'POST' },
+  { name: 'review:delete', description: 'Xóa đánh giá', path: '/reviews/:id', method: 'DELETE' },
 ];
 
 async function main() {

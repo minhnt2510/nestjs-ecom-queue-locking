@@ -41,6 +41,10 @@ const vi = {
   cartEmpty: 'Giỏ hàng trống',
   orderNotFound: 'Không tìm thấy đơn hàng',
   cannotCancelOrder: 'Đơn hàng không thể hủy ở trạng thái hiện tại',
+  orderAlreadyReviewed: 'Bạn đã đánh giá sản phẩm này rồi',
+  reviewRequiresDelivery: 'Chỉ có thể đánh giá sản phẩm sau khi đã nhận hàng',
+  reviewNotFound: 'Không tìm thấy đánh giá',
+  reviewDeleted: 'Đã xóa đánh giá',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -84,6 +88,10 @@ const en: Record<keyof typeof vi, string> = {
   cartEmpty: 'Cart is empty',
   orderNotFound: 'Order not found',
   cannotCancelOrder: 'Order cannot be cancelled in its current status',
+  orderAlreadyReviewed: 'You have already reviewed this product',
+  reviewRequiresDelivery: 'You can only review products after receiving them',
+  reviewNotFound: 'Review not found',
+  reviewDeleted: 'Review deleted',
 };
 
 export type MessageKey = keyof typeof vi;
