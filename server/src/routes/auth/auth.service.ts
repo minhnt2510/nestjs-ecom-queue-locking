@@ -88,6 +88,10 @@ export class AuthService {
       throw new UnauthorizedException(this.messageService.t('invalidCredentials'));
     }
 
+    if (user.status === 'BLOCKED') {
+      throw new UnauthorizedException(this.messageService.t('accountBlocked'));
+    }
+
     if (user.totpSecret) {
       if (!dto.totpCode) {
         throw new BadRequestException(this.messageService.t('totpRequired'));
@@ -132,6 +136,10 @@ export class AuthService {
       throw new UnauthorizedException(this.messageService.t('userNotFound'));
     }
 
+    if (user.status === 'BLOCKED') {
+      throw new UnauthorizedException(this.messageService.t('accountBlocked'));
+    }
+
     const accessToken = await this.tokenService.generateAccessToken({
       sub: user.id,
       email: user.email,
@@ -161,6 +169,11 @@ export class AuthService {
     let roleName: string;
 
     if (existing) {
+      if (existing.status === 'BLOCKED') {
+        throw new UnauthorizedException(
+          this.messageService.t('accountBlocked'),
+        );
+      }
       roleName = existing.role.name;
       if (!existing.googleId) {
         await this.authRepository.updateGoogleId(

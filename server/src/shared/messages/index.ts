@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 const vi = {
   emailExists: 'Email đã tồn tại',
   invalidCredentials: 'Email hoặc mật khẩu không đúng',
+  accountBlocked: 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên',
   userNotFound: 'Không tìm thấy người dùng',
   invalidRefreshToken: 'Refresh token không hợp lệ hoặc đã hết hạn',
   roleNotFound: 'Không tìm thấy role',
@@ -54,6 +55,7 @@ const vi = {
 const en: Record<keyof typeof vi, string> = {
   emailExists: 'Email already exists',
   invalidCredentials: 'Invalid credentials',
+  accountBlocked: 'Your account has been blocked. Please contact the administrator',
   userNotFound: 'User not found',
   invalidRefreshToken: 'Invalid or expired refresh token',
   roleNotFound: 'Role not found',
