@@ -3,13 +3,21 @@ import { Link } from 'react-router-dom';
 import clsx from 'clsx';
 import {
   ArrowRight,
+  BatteryCharging,
   Cable,
+  Camera,
   ChevronLeft,
   ChevronRight,
   Headphones,
+  Keyboard,
   Laptop,
+  Lightbulb,
+  Monitor,
+  Mouse,
   ShoppingBag,
   Smartphone,
+  Speaker,
+  Tablet,
   Watch,
   Zap,
   type LucideIcon,
@@ -37,6 +45,14 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   'Tai nghe': Headphones,
   'Đồng hồ thông minh': Watch,
   'Phụ kiện': Cable,
+  'Máy tính bảng': Tablet,
+  'Màn hình': Monitor,
+  'Bàn phím': Keyboard,
+  'Chuột': Mouse,
+  Loa: Speaker,
+  'Sạc dự phòng': BatteryCharging,
+  Camera,
+  'Thiết bị thông minh': Lightbulb,
 };
 
 function categoryIcon(name: string): LucideIcon {
@@ -73,6 +89,17 @@ export function HomePage() {
   const total = discoverQuery.data?.total ?? 0;
   const brandCount = brandQuery.data?.length ?? 0;
   const categoryCount = categoryQuery.data?.length ?? 0;
+
+  // bỏ danh mục trùng tên — data demo có nhiều bản sao, không trưng hết ra
+  const uniqueCategories = useMemo(() => {
+    const seen = new Set<string>();
+    return (categoryQuery.data ?? []).filter((c) => {
+      const name = pickName(c.translations) ?? `Danh mục ${c.id}`;
+      if (seen.has(name)) return false;
+      seen.add(name);
+      return true;
+    });
+  }, [categoryQuery.data]);
 
   const discounted = newest.filter((p) => p.virtualPrice < p.basePrice);
   const dealProducts =
@@ -130,19 +157,22 @@ export function HomePage() {
               Xem tất cả <ArrowRight size={13} aria-hidden />
             </Link>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
-            {categoryQuery.data?.map((category) => {
+          <div className="mt-4 flex snap-x gap-2 overflow-x-auto pb-1">
+            {uniqueCategories.map((category) => {
               const Icon = categoryIcon(pickName(category.translations) ?? '');
               return (
                 <Link
                   key={category.id}
                   to={`/products?categoryId=${category.id}`}
-                  className="group flex flex-col items-center gap-3 rounded-lg border border-transparent p-4 text-center transition-colors hover:border-line hover:bg-paper-emit"
+                  className="flex shrink-0 snap-start items-center gap-2 rounded-lg border border-line bg-paper px-3 py-2 transition-colors hover:border-accent hover:bg-accent-soft"
                 >
-                  <span className="grid h-14 w-14 place-items-center rounded-full bg-accent-soft text-accent transition-colors group-hover:bg-accent group-hover:text-white">
-                    <Icon size={24} strokeWidth={1.7} aria-hidden />
-                  </span>
-                  <span className="text-xs font-medium leading-snug text-ink group-hover:text-accent">
+                  <Icon
+                    size={16}
+                    strokeWidth={1.8}
+                    className="text-accent"
+                    aria-hidden
+                  />
+                  <span className="whitespace-nowrap text-xs font-medium text-ink">
                     {pickName(category.translations) ?? `Danh mục ${category.id}`}
                   </span>
                 </Link>
