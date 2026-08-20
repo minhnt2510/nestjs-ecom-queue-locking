@@ -61,11 +61,12 @@ const router = createBrowserRouter([
           { index: true, element: <HomePage /> },
           { path: 'products', element: <ProductsPage /> },
           { path: 'products/:id', element: <ProductDetailPage /> },
+          // giỏ hàng mở cho cả khách vãng lai (lưu localStorage, gộp khi đăng nhập)
+          { path: 'cart', element: <CartPage /> },
           {
-            // authenticated areas — cart, orders, profile, admin
+            // authenticated areas — orders, profile, admin
             element: <RequireAuth />,
             children: [
-              { path: 'cart', element: <CartPage /> },
               { path: 'wishlist', element: <WishlistPage /> },
               { path: 'orders', element: <OrdersPage /> },
               { path: 'orders/:id', element: <OrderDetailPage /> },

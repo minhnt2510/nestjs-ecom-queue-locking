@@ -1,52 +1,28 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowLeft, Minus, Plus, Trash2 } from 'lucide-react';
-import { errorMessage } from '../auth/AuthContext';
-import {
-  cartControllerRemoveItem,
-  cartControllerUpdateItem,
-  orderControllerCreate,
-  useCartControllerGetCart,
-} from '../api/hooks';
-import type { CartControllerGetCart200Item } from '../api/hooks';
+import { ArrowLeft, Lock, Minus, Plus, Trash2 } from 'lucide-react';
+import { errorMessage, useAuth } from '../auth/AuthContext';
+import { orderControllerCreate } from '../api/hooks';
+import { useCart, type CartItemView } from '../lib/useCart';
 import { Button } from '../components/ui/Button';
 import { ProductImage } from '../components/ProductImage';
 import { formatVND, firstImage, pickName } from '../lib/format';
 
-const cartKey = ['/cart'];
-
 export function CartPage() {
-  const queryClient = useQueryClient();
+  const { status } = useAuth();
   const navigate = useNavigate();
-  const cartQuery = useCartControllerGetCart({
-    query: { select: (res) => res.data },
-  });
+  const location = useLocation();
+  const queryClient = useQueryClient();
+  const authenticated = status === 'authenticated';
 
-  const invalidateCart = () =>
-    queryClient.invalidateQueries({ queryKey: cartKey });
-
-  const updateMutation = useMutation({
-    mutationFn: ({ id, quantity }: { id: number; quantity: number }) =>
-      cartControllerUpdateItem(id, { quantity }),
-    onSuccess: invalidateCart,
-    onError: (err) => toast.error(errorMessage(err)),
-  });
-
-  const removeMutation = useMutation({
-    mutationFn: (id: number) => cartControllerRemoveItem(id),
-    onSuccess: () => {
-      invalidateCart();
-      toast.success('Đã xóa khỏi giỏ hàng');
-    },
-    onError: (err) => toast.error(errorMessage(err)),
-  });
+  const { groups, items, total, isPending, updateItem, removeItem } = useCart();
 
   const orderMutation = useMutation({
     mutationFn: (cartItemIds: number[]) =>
       orderControllerCreate({ cartItemIds }),
     onSuccess: ({ data }) => {
-      invalidateCart();
+      queryClient.invalidateQueries({ queryKey: ['/cart'] });
       queryClient.invalidateQueries({ queryKey: ['/orders'] });
       toast.success('Đã tạo đơn hàng');
       navigate(`/orders/${data.id}`);
@@ -54,21 +30,21 @@ export function CartPage() {
     onError: (err) => toast.error(errorMessage(err)),
   });
 
-  const groups = cartQuery.data ?? [];
-  const items = groups.flatMap((group) => group.items);
-  const total = items.reduce(
-    (sum, item) => sum + item.quantity * item.sku.price,
-    0,
-  );
-
-  const step = (
-    item: CartControllerGetCart200Item['items'][number],
-    delta: number,
-  ) => {
+  const step = (item: CartItemView, delta: number) => {
     const next = Math.min(Math.max(item.quantity + delta, 1), item.sku.stock);
     if (next !== item.quantity) {
-      updateMutation.mutate({ id: item.id, quantity: next });
+      updateItem(item.id, next);
     }
+  };
+
+  const checkout = () => {
+    if (!authenticated) {
+      navigate('/login', {
+        state: { from: location.pathname },
+      });
+      return;
+    }
+    orderMutation.mutate(items.map((item) => item.id));
   };
 
   return (
@@ -87,7 +63,15 @@ export function CartPage() {
         </Link>
       </div>
 
-      {cartQuery.isPending ? (
+      {!authenticated && items.length > 0 && (
+        <p className="mt-3 flex items-center gap-2 rounded-md bg-gold-soft px-4 py-2.5 text-xs font-medium text-ink">
+          <Lock size={13} aria-hidden />
+          Bạn đang xem giỏ hàng tạm. Đăng nhập để đặt hàng — sản phẩm trong giỏ
+          sẽ được gộp vào tài khoản của bạn.
+        </p>
+      )}
+
+      {isPending ? (
         <p className="mt-6 text-sm text-ink-soft">Đang tải giỏ hàng…</p>
       ) : items.length === 0 ? (
         <div className="mt-4 flex flex-col items-center gap-4 rounded-lg bg-white px-6 py-24 text-center shadow-[var(--shadow-card)]">
@@ -113,7 +97,7 @@ export function CartPage() {
               >
                 <header className="flex items-center justify-between gap-4 border-b border-line px-4 py-3">
                   <h2 className="text-sm font-bold text-ink">
-                    {group.shopName}
+                    {group.shopName || 'Sàn'}
                   </h2>
                   <span className="text-xs text-ink-soft">
                     {group.items.length} mục
@@ -132,16 +116,9 @@ export function CartPage() {
                 {group.items.map((item, idx) => {
                   const image = firstImage(item.sku.images);
                   const productName = pickName(item.sku.product.translations);
-                  const brandName = pickName(
-                    item.sku.product.brand.translations,
-                  );
+                  const brandName = pickName(item.sku.product.brand.translations);
                   const lineTotal = item.quantity * item.sku.price;
                   const atMax = item.quantity >= item.sku.stock;
-                  const pending =
-                    (updateMutation.isPending &&
-                      updateMutation.variables?.id === item.id) ||
-                    (removeMutation.isPending &&
-                      removeMutation.variables === item.id);
                   return (
                     <div
                       key={item.id}
@@ -177,7 +154,7 @@ export function CartPage() {
                         <div className="flex items-center rounded-md border border-line-strong">
                           <button
                             className="grid h-8 w-8 place-items-center text-ink transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
-                            disabled={pending || item.quantity <= 1}
+                            disabled={item.quantity <= 1}
                             onClick={() => step(item, -1)}
                             aria-label="Giảm số lượng"
                           >
@@ -188,7 +165,7 @@ export function CartPage() {
                           </span>
                           <button
                             className="grid h-8 w-8 place-items-center text-ink transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
-                            disabled={pending || atMax}
+                            disabled={atMax}
                             onClick={() => step(item, 1)}
                             aria-label="Tăng số lượng"
                           >
@@ -203,9 +180,8 @@ export function CartPage() {
 
                       <div className="flex justify-end">
                         <button
-                          className="grid h-8 w-8 place-items-center rounded-md text-ink-soft transition-colors hover:bg-paper-emit hover:text-error disabled:cursor-not-allowed disabled:opacity-40"
-                          disabled={pending}
-                          onClick={() => removeMutation.mutate(item.id)}
+                          className="grid h-8 w-8 place-items-center rounded-md text-ink-soft transition-colors hover:bg-paper-emit hover:text-error"
+                          onClick={() => removeItem(item.id)}
                           aria-label="Xóa khỏi giỏ"
                         >
                           <Trash2 size={15} aria-hidden />
@@ -238,11 +214,16 @@ export function CartPage() {
               wide
               className="mt-5"
               loading={orderMutation.isPending}
-              onClick={() => orderMutation.mutate(items.map((item) => item.id))}
+              onClick={checkout}
             >
-              Đặt hàng
+              {authenticated ? 'Đặt hàng' : 'Đăng nhập để đặt hàng'}
             </Button>
-            {itemStockAlert(items) && (
+            {!authenticated && (
+              <p className="mt-3 text-center text-xs leading-relaxed text-ink-soft">
+                Sau khi đăng nhập, giỏ hàng tạm sẽ tự động gộp vào tài khoản.
+              </p>
+            )}
+            {items.some((item) => item.quantity >= item.sku.stock) && (
               <p className="mt-3 text-xs leading-relaxed text-ink-soft">
                 Một số sản phẩm đang chạm giới hạn tồn kho.
               </p>
@@ -252,10 +233,4 @@ export function CartPage() {
       )}
     </div>
   );
-}
-
-function itemStockAlert(
-  items: CartControllerGetCart200Item['items'][number][],
-): boolean {
-  return items.some((item) => item.quantity >= item.sku.stock);
 }

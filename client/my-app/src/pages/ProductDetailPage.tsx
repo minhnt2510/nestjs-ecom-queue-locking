@@ -1,15 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
 import { ArrowRight, Minus, Plus, ShoppingCart } from 'lucide-react';
-import { errorMessage } from '../auth/AuthContext';
 import {
-  cartControllerAddItem,
-  getCartControllerGetCartQueryKey,
   useProductControllerFindAll,
   useProductControllerFindById,
 } from '../api/hooks';
+import { useCart } from '../lib/useCart';
 import { Button } from '../components/ui/Button';
 import { ProductCard } from '../components/ProductCard';
 import { ProductImage } from '../components/ProductImage';
@@ -26,7 +22,7 @@ import clsx from 'clsx';
 export function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
+  const { addItem, isPending: cartPending } = useCart();
   const productQuery = useProductControllerFindById(Number(id), {
     query: { select: (res) => res.data },
   });
@@ -97,25 +93,30 @@ export function ProductDetailPage() {
     return Math.min(Math.max(requestedQuantity, 1), currentSku.stock);
   }, [currentSku, requestedQuantity]);
 
-  const addMutation = useMutation({
-    mutationFn: ({ skuId, quantity }: { skuId: number; quantity: number }) =>
-      cartControllerAddItem({ skuId, quantity }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: getCartControllerGetCartQueryKey(),
-      });
-      toast.success('Đã thêm vào giỏ hàng');
-    },
-    onError: (err) => toast.error(errorMessage(err)),
-  });
+  const addToCart = (skuId: number) => {
+    addItem({
+      skuId,
+      quantity,
+      product: {
+        id: product!.id,
+        sku: product!.sku,
+        createdById: product!.createdById,
+        translations: product!.translations,
+        brand: product!.brand,
+      },
+      sku: {
+        id: skuId,
+        value: currentSku!.value,
+        price: currentSku!.price,
+        stock: currentSku!.stock,
+        images: currentSku!.images,
+      },
+    });
+  };
 
   const buyNow = (skuId: number) => {
-    addMutation.mutate(
-      { skuId, quantity },
-      {
-        onSuccess: () => navigate('/cart'),
-      },
-    );
+    addToCart(skuId);
+    navigate('/cart');
   };
 
   if (productQuery.isPending) {
@@ -315,19 +316,14 @@ export function ProductDetailPage() {
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Button
                 variant="soft"
-                loading={addMutation.isPending}
-                onClick={() =>
-                  addMutation.mutate({
-                    skuId: currentSku.id,
-                    quantity,
-                  })
-                }
+                loading={cartPending}
+                onClick={() => addToCart(currentSku.id)}
               >
                 <ShoppingCart size={16} aria-hidden />
                 Thêm vào giỏ hàng
               </Button>
               <Button
-                loading={addMutation.isPending}
+                loading={cartPending}
                 onClick={() => buyNow(currentSku.id)}
               >
                 Mua ngay

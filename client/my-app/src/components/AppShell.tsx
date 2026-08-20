@@ -12,8 +12,9 @@ import {
   User,
   X,
 } from "lucide-react";
-import { useCartControllerGetCart, useWishlistControllerFindAll } from "../api/hooks";
+import { useWishlistControllerFindAll } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
+import { useCart } from "../lib/useCart";
 import { Dropdown, DropdownItem } from "./ui/Dropdown";
 
 export function AppShell() {
@@ -23,15 +24,10 @@ export function AppShell() {
   const [keyword, setKeyword] = useState("");
   const [mobileNav, setMobileNav] = useState(false);
 
-  const cartQuery = useCartControllerGetCart({
-    query: { select: (res) => res.data, enabled: authenticated },
-  });
+  const { count: cartCount } = useCart();
   const wishlistQuery = useWishlistControllerFindAll({
     query: { select: (res) => res.data, enabled: authenticated },
   });
-  const groups = cartQuery.data ?? [];
-  const items = groups.flatMap((group) => group.items);
-  const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const wishlistCount = wishlistQuery.data?.length ?? 0;
 
   const submitSearch = (e: FormEvent) => {
@@ -142,7 +138,7 @@ export function AppShell() {
             >
               <ShoppingCart size={22} aria-hidden />
               <span className="hidden text-sm font-medium lg:inline"></span>
-              {authenticated && cartCount > 0 && (
+              {cartCount > 0 && (
                 <span className="tnum absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none text-white">
                   {cartCount > 99 ? "99+" : cartCount}
                 </span>

@@ -1,17 +1,21 @@
 import {
   createContext,
   useContext,
+  useEffect,
+  useRef,
 } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   authControllerLogin,
   authControllerRegister,
   authControllerLogout,
+  cartControllerAddItem,
 } from '../api/hooks';
 import { profileControllerGetProfile } from '../api/hooks';
 import { tokenStore } from '../api/token';
+import { clearGuestCart, loadGuestCart } from '../lib/guestCart';
 import type { AuthControllerLoginBody } from '../api/hooks';
 import type { AuthControllerRegisterBody } from '../api/hooks';
 import type { ProfileControllerGetProfile200 } from '../api/hooks';
@@ -44,6 +48,7 @@ export function errorMessage(err: unknown): string {
 
 export function AuthProvider() {
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
 
   const hasToken = Boolean(
@@ -65,12 +70,34 @@ export function AuthProvider() {
         ? 'guest'
         : 'authenticated';
 
+  // Gộp giỏ hàng khách vào tài khoản ngay sau khi đăng nhập (mọi đường: form, Google)
+  const mergedRef = useRef(false);
+  useEffect(() => {
+    if (status !== 'authenticated' || mergedRef.current) return;
+    mergedRef.current = true;
+    const guest = loadGuestCart();
+    if (guest.length === 0) return;
+    Promise.allSettled(
+      guest.map((item) =>
+        cartControllerAddItem({ skuId: item.skuId, quantity: item.quantity }),
+      ),
+    ).finally(() => {
+      clearGuestCart();
+      queryClient.invalidateQueries({ queryKey: ['/cart'] });
+      toast.success(
+        `Đã gộp ${guest.length} sản phẩm từ giỏ hàng tạm vào tài khoản`,
+      );
+    });
+  }, [status, queryClient]);
+
   const loginMutation = useMutation({
     mutationFn: (body: AuthControllerLoginBody) => authControllerLogin(body),
     onSuccess: ({ data }) => {
       tokenStore.setTokens(data.accessToken, data.refreshToken);
       queryClient.setQueryData(['profile'], { data: data.user });
-      navigate('/', { replace: true });
+      // Quay lại trang trước khi đăng nhập (vd: giỏ hàng) nếu có
+      const from = (location.state as { from?: string } | null)?.from;
+      navigate(from && from !== '/login' ? from : '/', { replace: true });
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -93,6 +120,7 @@ export function AuthProvider() {
     onSettled: () => {
       tokenStore.clear();
       queryClient.clear();
+      mergedRef.current = false;
       navigate('/login', { replace: true });
     },
   });
