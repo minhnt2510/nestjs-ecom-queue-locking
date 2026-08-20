@@ -1,10 +1,10 @@
-import { useState, type CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { z } from 'zod';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
 import { errorMessage } from '../auth/AuthContext';
 import {
@@ -60,6 +60,21 @@ export function UsersPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState<User | null>(null);
   const [deleting, setDeleting] = useState<User | null>(null);
+  const [keyword, setKeyword] = useState('');
+  const [roleFilter, setRoleFilter] = useState('');
+
+  const filteredUsers = useMemo(() => {
+    const kw = keyword.trim().toLowerCase();
+    return (usersQuery.data ?? []).filter((user) => {
+      if (roleFilter && user.roleId !== Number(roleFilter)) return false;
+      if (!kw) return true;
+      return (
+        user.name.toLowerCase().includes(kw) ||
+        user.email.toLowerCase().includes(kw) ||
+        user.phoneNumber.includes(kw)
+      );
+    });
+  }, [usersQuery.data, keyword, roleFilter]);
 
   const invalidateUsers = () =>
     queryClient.invalidateQueries({ queryKey: ['/users'] });
@@ -106,7 +121,43 @@ export function UsersPage() {
         </Button>
       </div>
 
-      <div className="card-hairline mt-4 overflow-x-auto">
+      <div className="card-hairline mt-4">
+        {/* toolbar: tìm kiếm + lọc */}
+        <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
+          <div className="relative flex-1 sm:max-w-xs">
+            <Search
+              size={15}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft"
+              aria-hidden
+            />
+            <input
+              className="input pl-9"
+              placeholder="Tìm tên, email, số điện thoại..."
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              aria-label="Tìm kiếm người dùng"
+            />
+          </div>
+          <SelectField
+            label=""
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+            className="w-44"
+            aria-label="Lọc theo vai trò"
+          >
+            <option value="">Tất cả vai trò</option>
+            {rolesQuery.data?.map((role) => (
+              <option key={role.id} value={role.id}>
+                {role.name}
+              </option>
+            ))}
+          </SelectField>
+          <span className="ml-auto text-xs text-ink-soft">
+            {filteredUsers.length}/{usersQuery.data?.length ?? 0} người dùng
+          </span>
+        </div>
+
+        <div className="overflow-x-auto">
         {usersQuery.isPending ? (
           <p className="p-10 text-sm text-ink-soft">Đang tải danh sách…</p>
         ) : (
@@ -123,7 +174,7 @@ export function UsersPage() {
               </tr>
             </thead>
             <tbody>
-              {usersQuery.data?.map((user) => (
+              {filteredUsers.map((user) => (
                 <tr key={user.id}>
                   <td className="font-display text-lg">{user.name}</td>
                   <td className="text-sm text-ink-soft">{user.email}</td>
@@ -176,19 +227,22 @@ export function UsersPage() {
                   </td>
                 </tr>
               ))}
-              {!usersQuery.data?.length && (
+              {!filteredUsers.length && (
                 <tr>
                   <td
                     colSpan={7}
                     className="py-10 text-center text-sm text-ink-soft"
                   >
-                    Chưa có người dùng nào
+                    {keyword || roleFilter
+                      ? 'Không tìm thấy người dùng phù hợp'
+                      : 'Chưa có người dùng nào'}
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
         )}
+        </div>
       </div>
 
       {createOpen && (

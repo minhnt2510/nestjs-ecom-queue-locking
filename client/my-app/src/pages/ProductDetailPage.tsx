@@ -2,14 +2,16 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Minus, Plus, ShoppingCart } from 'lucide-react';
+import { ArrowRight, Minus, Plus, ShoppingCart } from 'lucide-react';
 import { errorMessage } from '../auth/AuthContext';
 import {
   cartControllerAddItem,
   getCartControllerGetCartQueryKey,
+  useProductControllerFindAll,
   useProductControllerFindById,
 } from '../api/hooks';
 import { Button } from '../components/ui/Button';
+import { ProductCard } from '../components/ProductCard';
 import { ProductImage } from '../components/ProductImage';
 import { ReviewSection } from '../components/ReviewSection';
 import { WishlistButton } from '../components/WishlistButton';
@@ -29,6 +31,25 @@ export function ProductDetailPage() {
     query: { select: (res) => res.data },
   });
   const product = productQuery.data;
+
+  // sản phẩm liên quan — cùng danh mục đầu tiên
+  const relatedQuery = useProductControllerFindAll(
+    {
+      page: 1,
+      limit: 7,
+      categoryId: product?.categories[0]?.categoryId,
+    },
+    {
+      query: {
+        enabled: Boolean(product?.categories[0]),
+        select: (res) => res.data,
+      },
+    },
+  );
+  const related =
+    relatedQuery.data?.data
+      .filter((p) => p.id !== product?.id)
+      .slice(0, 6) ?? [];
 
   const [selectionOverrides, setSelectionOverrides] = useState<
     Record<number, number>
@@ -352,6 +373,27 @@ export function ProductDetailPage() {
       </div>
 
       <ReviewSection productId={product.id} />
+
+      {related.length > 0 && (
+        <section className="mt-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] sm:p-6">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="border-b-0 pb-0 text-base font-bold text-ink">
+              Sản phẩm liên quan
+            </h2>
+            <Link
+              to={`/products?categoryId=${product.categories[0]?.categoryId}`}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-accent transition-opacity hover:opacity-80"
+            >
+              Xem thêm <ArrowRight size={13} aria-hidden />
+            </Link>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {related.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

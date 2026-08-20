@@ -8,6 +8,7 @@ import {
   Package,
   Search,
   ShoppingCart,
+  Star,
   User,
   X,
 } from "lucide-react";
@@ -212,6 +213,36 @@ export function AppShell() {
                       }}
                     >
                       Đơn mua
+                    </DropdownItem>
+                    <DropdownItem
+                      icon={
+                        <Star
+                          size={15}
+                          className="text-ink-soft"
+                          aria-hidden
+                        />
+                      }
+                      onClick={() => {
+                        close();
+                        navigate("/reviews/mine");
+                      }}
+                    >
+                      Đánh giá của tôi
+                    </DropdownItem>
+                    <DropdownItem
+                      icon={
+                        <Heart
+                          size={15}
+                          className="text-ink-soft"
+                          aria-hidden
+                        />
+                      }
+                      onClick={() => {
+                        close();
+                        navigate("/wishlist");
+                      }}
+                    >
+                      Sản phẩm yêu thích
                     </DropdownItem>
                     <div className="border-t border-line">
                       <DropdownItem
