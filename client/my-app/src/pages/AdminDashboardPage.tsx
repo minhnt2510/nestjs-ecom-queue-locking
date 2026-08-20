@@ -18,6 +18,10 @@ import {
   orderStatusClass,
   orderStatusLabel,
 } from '../lib/format';
+import {
+  buildRevenueSeries,
+  RevenueBars,
+} from '../components/RevenueBars';
 
 export function AdminDashboardPage() {
   const usersQuery = useUserControllerFindAll({
@@ -134,6 +138,11 @@ export function AdminDashboardPage() {
             <p className="mt-0.5 text-xs text-ink-soft">{sub ?? label}</p>
           </Link>
         ))}
+      </div>
+
+      {/* biểu đồ doanh thu */}
+      <div className="mt-4">
+        <RevenueBars data={buildRevenueSeries(orders)} />
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">

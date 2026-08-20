@@ -16,6 +16,10 @@ import {
   orderStatusClass,
   orderStatusLabel,
 } from '../../lib/format';
+import {
+  buildRevenueSeries,
+  RevenueBars,
+} from '../../components/RevenueBars';
 
 function hasLowStock(skus: Array<{ stock: number }>): boolean {
   return skus.some((sku) => sku.stock <= 5);
@@ -117,6 +121,11 @@ export function SellerHomePage() {
             <p className="mt-0.5 text-xs text-ink-soft">{label}</p>
           </Link>
         ))}
+      </div>
+
+      {/* biểu đồ doanh thu */}
+      <div className="mt-4">
+        <RevenueBars data={buildRevenueSeries(orders)} />
       </div>
 
       {/* revenue + recent orders */}
