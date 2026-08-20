@@ -2,6 +2,10 @@ import { Injectable, Logger } from '@nestjs/common';
 import { render } from '@react-email/render';
 import { Resend } from 'resend';
 import { OtpEmail } from '../../mailer/templates/otp-email.js';
+import {
+  OrderConfirmationEmail,
+  type OrderEmailItem,
+} from '../../mailer/templates/order-confirmation-email.js';
 import { ConfigService } from '../config/config.service.js';
 
 @Injectable()
@@ -26,6 +30,44 @@ export class MailService {
       from: this.configService.get('EMAIL_FROM'),
       to: email,
       subject: `Mã xác thực ${type}`,
+      html,
+    });
+
+    if (error) {
+      this.logger.error(`Resend failed: ${error.message}`);
+    }
+  }
+
+  /** Gửi email xác nhận đơn hàng — không throw khi chưa cấu hình Resend. */
+  async sendOrderConfirmationEmail(
+    email: string,
+    data: {
+      name: string;
+      orderId: number;
+      items: OrderEmailItem[];
+      total: number;
+    },
+  ) {
+    const html = await render(
+      OrderConfirmationEmail({
+        name: data.name,
+        orderId: data.orderId,
+        items: data.items,
+        total: data.total,
+      }),
+    );
+
+    if (!this.resend) {
+      this.logger.log(
+        `[DEV] Order #${data.orderId} confirmation for ${email} (${data.items.length} items, total ${data.total})`,
+      );
+      return;
+    }
+
+    const { error } = await this.resend.emails.send({
+      from: this.configService.get('EMAIL_FROM'),
+      to: email,
+      subject: `Xác nhận đơn hàng #${data.orderId}`,
       html,
     });
 
