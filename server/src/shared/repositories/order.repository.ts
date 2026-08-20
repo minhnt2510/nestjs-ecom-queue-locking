@@ -1,5 +1,11 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { Prisma } from '../../../generated/prisma/client.js';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { Prisma, OrderStatus } from '../../../generated/prisma/client.js';
+import { ROLES } from '../constants/role.constants.js';
 import { MessageService } from '../messages/index.js';
 import { PrismaService } from '../services/prisma.service.js';
 import { BaseRepository } from './base.repository.js';
@@ -7,6 +13,19 @@ import { BaseRepository } from './base.repository.js';
 const orderInclude = {
   snapshots: true,
 } satisfies Prisma.OrderInclude;
+
+/** Luồng trạng thái hợp lệ — chuyển tiếp chỉ được đi theo mũi tên. */
+const STATUS_FLOW: Record<OrderStatus, OrderStatus[]> = {
+  PENDING_CONFIRMATION: ['PENDING_PICKUP', 'CANCELLED'],
+  PENDING_PICKUP: ['PENDING_DELIVERY', 'CANCELLED'],
+  PENDING_DELIVERY: ['DELIVERED', 'RETURNED'],
+  DELIVERED: ['RETURNED'],
+  RETURNED: [],
+  CANCELLED: [],
+};
+
+const isOrderStatus = (value: string): value is OrderStatus =>
+  value in STATUS_FLOW;
 
 @Injectable()
 export class OrderRepository extends BaseRepository {
@@ -29,6 +48,99 @@ export class OrderRepository extends BaseRepository {
     return this.prisma.order.findFirst({
       where: { id, userId, deletedAt: null },
       include: orderInclude,
+    });
+  }
+
+  /**
+   * Đơn hàng theo góc nhìn quản lý:
+   *  - ADMIN: tất cả đơn
+   *  - SELLER: đơn chứa sản phẩm của shop
+   */
+  async findAllManage(userId: number, roleName: string) {
+    const where: Prisma.OrderWhereInput = {
+      deletedAt: null,
+      ...(roleName === ROLES.ADMIN
+        ? {}
+        : {
+            snapshots: {
+              some: { sku: { product: { createdById: userId } } },
+            },
+          }),
+    };
+    return this.prisma.order.findMany({
+      where,
+      include: { ...orderInclude, user: { select: { id: true, name: true, email: true } } },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  /** Kiểm tra quyền truy cập đơn hàng trong góc nhìn quản lý. */
+  private async assertManageAccess(
+    tx: Prisma.TransactionClient,
+    orderId: number,
+    userId: number,
+    roleName: string,
+  ) {
+    const order = await tx.order.findFirst({
+      where: { id: orderId, deletedAt: null },
+      include: {
+        snapshots: {
+          select: { sku: { select: { product: { select: { createdById: true } } } } },
+        },
+      },
+    });
+    if (!order) {
+      throw new NotFoundException(this.messageService.t('orderNotFound'));
+    }
+    if (roleName !== ROLES.ADMIN) {
+      const ownsAll = order.snapshots.every(
+        (s) => s.sku.product.createdById === userId,
+      );
+      if (!ownsAll) {
+        throw new ForbiddenException(this.messageService.t('permissionDenied'));
+      }
+    }
+    return order;
+  }
+
+  async updateStatus(
+    orderId: number,
+    nextStatus: string,
+    userId: number,
+    roleName: string,
+  ) {
+    if (!isOrderStatus(nextStatus)) {
+      throw new BadRequestException(this.messageService.t('invalidOrderStatus'));
+    }
+    return this.prisma.$transaction(async (tx) => {
+      const order = await this.assertManageAccess(tx, orderId, userId, roleName);
+      const allowed = STATUS_FLOW[order.status as OrderStatus] ?? [];
+      if (!allowed.includes(nextStatus)) {
+        throw new BadRequestException(
+          this.messageService.t('invalidOrderTransition'),
+        );
+      }
+
+      const updated = await tx.order.update({
+        where: { id: orderId },
+        data: { status: nextStatus, updatedById: userId },
+        include: orderInclude,
+      });
+
+      // Hoàn kho khi hủy / trả hàng
+      if (nextStatus === 'CANCELLED' || nextStatus === 'RETURNED') {
+        const snapshots = await tx.productSKUSnapshot.findMany({
+          where: { orderId },
+        });
+        for (const snap of snapshots) {
+          await tx.sKU.update({
+            where: { id: snap.skuId },
+            data: { stock: { increment: snap.quantity } },
+          });
+        }
+      }
+
+      return updated;
     });
   }
 
@@ -85,6 +197,7 @@ export class OrderRepository extends BaseRepository {
               price: item.sku.price,
               images: item.sku.images as Prisma.InputJsonValue,
               skuValue: item.sku.value,
+              quantity: item.quantity,
               skuId: item.skuId,
             })),
           },
@@ -126,11 +239,21 @@ export class OrderRepository extends BaseRepository {
         throw new BadRequestException(this.messageService.t('cannotCancelOrder'));
       }
 
-      return tx.order.update({
+      const updated = await tx.order.update({
         where: { id },
         data: { status: 'CANCELLED' },
         include: orderInclude,
       });
+
+      // Hoàn kho
+      for (const snap of order.snapshots) {
+        await tx.sKU.update({
+          where: { id: snap.skuId },
+          data: { stock: { increment: snap.quantity } },
+        });
+      }
+
+      return updated;
     });
   }
 }

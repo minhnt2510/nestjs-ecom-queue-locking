@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
@@ -15,7 +16,11 @@ import {
   ApiZodBody,
   ApiZodOkResponse,
 } from '../../shared/swagger/api-zod.decorators.js';
-import { CreateOrderDto, OrderResponseDto } from './dto/order.dto.js';
+import {
+  CreateOrderDto,
+  OrderResponseDto,
+  UpdateOrderStatusDto,
+} from './dto/order.dto.js';
 import { OrderService } from './order.service.js';
 
 @ApiTags('orders')
@@ -28,6 +33,14 @@ export class OrderController {
   @ApiZodOkResponse(OrderResponseDto.schema.array())
   findAll(@CurrentUser() user: AuthUser) {
     return this.orderService.findAll(user.sub);
+  }
+
+  /** Đơn hàng theo góc nhìn quản lý (seller/admin). Khai báo trước ':id'. */
+  @Get('manage')
+  @RequirePermissions(PERMISSIONS.order.read)
+  @ApiZodOkResponse(OrderResponseDto.schema.array())
+  findAllManage(@CurrentUser() user: AuthUser) {
+    return this.orderService.findAllManage(user.sub, user.roleName);
   }
 
   @Get(':id')
@@ -43,6 +56,18 @@ export class OrderController {
   @ApiZodOkResponse(OrderResponseDto)
   create(@Body() dto: CreateOrderDto, @CurrentUser() user: AuthUser) {
     return this.orderService.create(dto, user.sub);
+  }
+
+  @Patch(':id/status')
+  @RequirePermissions(PERMISSIONS.order.updateStatus)
+  @ApiZodBody(UpdateOrderStatusDto)
+  @ApiZodOkResponse(OrderResponseDto)
+  updateStatus(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateOrderStatusDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.orderService.updateStatus(id, dto, user.sub, user.roleName);
   }
 
   @Post(':id/cancel')

@@ -455,9 +455,12 @@ async function main() {
   const adminRole = await prisma.role.findFirst({ where: { name: 'ADMIN' } });
   const userRoleObj = await prisma.role.findFirst({ where: { name: 'USER' } });
   const sellerRoleObj = await prisma.role.findFirst({ where: { name: 'SELLER' } });
-  if (adminRole && reviewPermissions.length) {
+  if (adminRole) {
+    const adminPerms = await prisma.permission.findMany({
+      where: { deletedAt: null },
+    });
     await prisma.permissionsRole.createMany({
-      data: reviewPermissions.map((p) => ({ roleId: adminRole.id, permissionId: p.id })),
+      data: adminPerms.map((p) => ({ roleId: adminRole.id, permissionId: p.id })),
       skipDuplicates: true,
     });
   }

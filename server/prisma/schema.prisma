@@ -394,6 +394,7 @@ model ProductSKUSnapshot {
   price       Float
   images      Json
   skuValue    String
+  quantity    Int      @default(1)
   skuId       Int
   orderId     Int
   createdAt   DateTime @default(now())

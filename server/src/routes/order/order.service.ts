@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { MessageService } from '../../shared/messages/index.js';
 import { OrderRepository } from '../../shared/repositories/order.repository.js';
-import { CreateOrderDto } from './dto/order.dto.js';
+import { CreateOrderDto, UpdateOrderStatusDto } from './dto/order.dto.js';
 
 @Injectable()
 export class OrderService {
@@ -20,6 +20,20 @@ export class OrderService {
       throw new NotFoundException(this.messageService.t('orderNotFound'));
     }
     return order;
+  }
+
+  /** Danh sách đơn cho seller/admin (đơn chứa sản phẩm của shop). */
+  findAllManage(userId: number, roleName: string) {
+    return this.orderRepository.findAllManage(userId, roleName);
+  }
+
+  updateStatus(
+    id: number,
+    dto: UpdateOrderStatusDto,
+    userId: number,
+    roleName: string,
+  ) {
+    return this.orderRepository.updateStatus(id, dto.status, userId, roleName);
   }
 
   create(dto: CreateOrderDto, userId: number) {
