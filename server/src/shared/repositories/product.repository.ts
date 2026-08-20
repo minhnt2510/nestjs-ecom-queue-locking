@@ -53,7 +53,7 @@ export interface ProductUpdateData {
 
 export interface PublicProductFilters {
   brandId?: number;
-  categoryId?: number;
+  categoryIds?: number[];
   minPrice?: number;
   maxPrice?: number;
   keyword?: string;
@@ -68,7 +68,7 @@ export class ProductRepository extends BaseRepository {
   async findAllPublic(filters: PublicProductFilters) {
     const {
       brandId,
-      categoryId,
+      categoryIds,
       minPrice,
       maxPrice,
       keyword,
@@ -86,7 +86,9 @@ export class ProductRepository extends BaseRepository {
         gte: minPrice ?? undefined,
         lte: maxPrice ?? undefined,
       },
-      categories: categoryId ? { some: { categoryId } } : undefined,
+      categories: categoryIds?.length
+        ? { some: { categoryId: { in: categoryIds } } }
+        : undefined,
       translations: keyword
         ? {
             some: {

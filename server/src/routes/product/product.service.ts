@@ -25,7 +25,9 @@ export class ProductService {
   async findAllPublic(query: ProductListQueryDto) {
     return this.productRepository.findAllPublic({
       brandId: query.brandId,
-      categoryId: query.categoryId,
+      categoryIds: query.categoryId
+        ? await this.collectCategorySubtree(query.categoryId)
+        : undefined,
       minPrice: query.minPrice,
       maxPrice: query.maxPrice,
       keyword: query.keyword,
@@ -34,6 +36,22 @@ export class ProductService {
       page: query.page,
       limit: query.limit,
     });
+  }
+
+  private async collectCategorySubtree(rootId: number): Promise<number[]> {
+    const categories = await this.categoryRepository.findAll();
+    const ids = new Set<number>([rootId]);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const c of categories) {
+        if (c.parentCategoryId && ids.has(c.parentCategoryId) && !ids.has(c.id)) {
+          ids.add(c.id);
+          changed = true;
+        }
+      }
+    }
+    return [...ids];
   }
 
   async findPublicById(id: number) {
