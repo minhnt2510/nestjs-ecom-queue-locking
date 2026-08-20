@@ -12,6 +12,7 @@ export function ProductCard({
   const name = pickName(product.translations) ?? product.sku;
   const image = firstImage(product.skus[0]?.images);
   const discount = discountPercent(product.basePrice, product.virtualPrice);
+  const outOfStock = product.skus.every((sku) => sku.stock <= 0);
 
   return (
     <div className="card card-lift group relative block overflow-hidden">
@@ -27,13 +28,26 @@ export function ProductCard({
               −{discount}%
             </span>
           )}
+          {outOfStock && (
+            <div className="absolute inset-0 grid place-items-center bg-ink/40">
+              <span className="rounded-sm bg-white/95 px-2 py-1 text-xs font-bold uppercase tracking-wide text-ink">
+                Hết hàng
+              </span>
+            </div>
+          )}
         </div>
         <div className="p-3">
           <p className="line-clamp-2 min-h-10 text-sm leading-5 text-ink">
             {name}
           </p>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="tnum text-base font-bold text-accent">
+            <span
+              className={
+                outOfStock
+                  ? 'tnum text-base font-bold text-ink-soft line-through'
+                  : 'tnum text-base font-bold text-accent'
+              }
+            >
               {formatVND(product.virtualPrice)}
             </span>
             {discount > 0 && (
