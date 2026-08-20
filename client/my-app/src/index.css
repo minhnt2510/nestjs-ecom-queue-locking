@@ -76,6 +76,8 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+@layer components {
+
 /* ---------- wordmark ---------- */
 
 .logo {
@@ -515,6 +517,8 @@ select:focus-visible {
   top: 0;
   z-index: var(--z-nav);
   background: var(--paper);
+}
+
 }
 
 /* ---------- motion ---------- */

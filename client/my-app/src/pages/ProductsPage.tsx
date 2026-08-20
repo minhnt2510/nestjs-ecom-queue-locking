@@ -190,7 +190,7 @@ export function ProductsPage() {
         {/* filter rail */}
         <aside
           className={clsx(
-            'rounded-lg bg-white p-4 shadow-[var(--shadow-card)] lg:sticky lg:top-32',
+            'min-w-0 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] lg:sticky lg:top-32 lg:max-h-[calc(100svh-9rem)] lg:overflow-y-auto',
             mobileFilterOpen ? 'block' : 'hidden lg:block',
           )}
         >
@@ -279,9 +279,9 @@ export function ProductsPage() {
           </FilterGroup>
 
           <FilterGroup title="Khoảng giá">
-            <div className="flex items-center gap-2">
+            <div className="flex w-full items-center gap-2">
               <input
-                className="input"
+                className="input min-w-0 flex-1"
                 type="number"
                 min={0}
                 placeholder="Tối thiểu"
@@ -291,7 +291,7 @@ export function ProductsPage() {
               />
               <span className="text-ink-soft">–</span>
               <input
-                className="input"
+                className="input min-w-0 flex-1"
                 type="number"
                 min={0}
                 placeholder="Tối đa"
