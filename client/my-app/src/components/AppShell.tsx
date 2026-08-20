@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import clsx from "clsx";
 import {
+  Heart,
   LogOut,
   Menu,
   Package,
@@ -10,7 +11,7 @@ import {
   User,
   X,
 } from "lucide-react";
-import { useCartControllerGetCart } from "../api/hooks";
+import { useCartControllerGetCart, useWishlistControllerFindAll } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
 import { Dropdown, DropdownItem } from "./ui/Dropdown";
 
@@ -24,9 +25,13 @@ export function AppShell() {
   const cartQuery = useCartControllerGetCart({
     query: { select: (res) => res.data, enabled: authenticated },
   });
+  const wishlistQuery = useWishlistControllerFindAll({
+    query: { select: (res) => res.data, enabled: authenticated },
+  });
   const groups = cartQuery.data ?? [];
   const items = groups.flatMap((group) => group.items);
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
+  const wishlistCount = wishlistQuery.data?.length ?? 0;
 
   const submitSearch = (e: FormEvent) => {
     e.preventDefault();
@@ -115,6 +120,20 @@ export function AppShell() {
           </form>
 
           <div className="ml-auto flex items-center gap-1 md:ml-0 md:gap-2">
+            {authenticated && (
+              <Link
+                to="/wishlist"
+                className="relative inline-flex items-center p-2 text-ink transition-colors hover:text-accent"
+                aria-label={`Sản phẩm yêu thích${wishlistCount ? `, ${wishlistCount} sản phẩm` : ""}`}
+              >
+                <Heart size={22} aria-hidden />
+                {wishlistCount > 0 && (
+                  <span className="tnum absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-bold leading-none text-white">
+                    {wishlistCount > 99 ? "99+" : wishlistCount}
+                  </span>
+                )}
+              </Link>
+            )}
             <Link
               to="/cart"
               className="relative inline-flex items-center gap-1.5 p-2 text-ink transition-colors hover:text-accent"

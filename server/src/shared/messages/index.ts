@@ -47,6 +47,8 @@ const vi = {
   reviewRequiresDelivery: 'Chỉ có thể đánh giá sản phẩm sau khi đã nhận hàng',
   reviewNotFound: 'Không tìm thấy đánh giá',
   reviewDeleted: 'Đã xóa đánh giá',
+  wishlistAdded: 'Đã thêm vào danh sách yêu thích',
+  wishlistRemoved: 'Đã xóa khỏi danh sách yêu thích',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -96,6 +98,8 @@ const en: Record<keyof typeof vi, string> = {
   reviewRequiresDelivery: 'You can only review products after receiving them',
   reviewNotFound: 'Review not found',
   reviewDeleted: 'Review deleted',
+  wishlistAdded: 'Added to wishlist',
+  wishlistRemoved: 'Removed from wishlist',
 };
 
 export type MessageKey = keyof typeof vi;

@@ -9491,6 +9491,499 @@
           "reviews"
         ]
       }
+    },
+    "/wishlist": {
+      "get": {
+        "operationId": "WishlistController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "number"
+                      },
+                      "userId": {
+                        "type": "number"
+                      },
+                      "productId": {
+                        "type": "number"
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      },
+                      "product": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "basePrice": {
+                            "type": "number"
+                          },
+                          "virtualPrice": {
+                            "type": "number"
+                          },
+                          "sku": {
+                            "type": "string"
+                          },
+                          "isPublic": {
+                            "type": "boolean"
+                          },
+                          "brandId": {
+                            "type": "number"
+                          },
+                          "createdById": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "updatedById": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "deletedAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "translations": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "number"
+                                },
+                                "productId": {
+                                  "type": "number"
+                                },
+                                "languageId": {
+                                  "type": "number"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "description": {
+                                  "type": "string"
+                                },
+                                "createdAt": {
+                                  "type": "string"
+                                },
+                                "updatedAt": {
+                                  "type": "string"
+                                },
+                                "language": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "number"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "code": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name",
+                                    "code"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "productId",
+                                "languageId",
+                                "name",
+                                "description",
+                                "createdAt",
+                                "updatedAt",
+                                "language"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "variants": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "number"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "productId": {
+                                  "type": "number"
+                                },
+                                "createdAt": {
+                                  "type": "string"
+                                },
+                                "updatedAt": {
+                                  "type": "string"
+                                },
+                                "options": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "number"
+                                      },
+                                      "value": {
+                                        "type": "string"
+                                      },
+                                      "variantId": {
+                                        "type": "number"
+                                      },
+                                      "createdAt": {
+                                        "type": "string"
+                                      },
+                                      "updatedAt": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "value",
+                                      "variantId",
+                                      "createdAt",
+                                      "updatedAt"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "productId",
+                                "createdAt",
+                                "updatedAt",
+                                "options"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "skus": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "number"
+                                },
+                                "value": {
+                                  "type": "string"
+                                },
+                                "price": {
+                                  "type": "number"
+                                },
+                                "stock": {
+                                  "type": "number"
+                                },
+                                "images": {},
+                                "productId": {
+                                  "type": "number"
+                                },
+                                "createdAt": {
+                                  "type": "string"
+                                },
+                                "updatedAt": {
+                                  "type": "string"
+                                },
+                                "variantOptions": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "skuId": {
+                                        "type": "number"
+                                      },
+                                      "variantOptionId": {
+                                        "type": "number"
+                                      },
+                                      "variantOption": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "number"
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          },
+                                          "variantId": {
+                                            "type": "number"
+                                          },
+                                          "variant": {
+                                            "type": "object",
+                                            "properties": {
+                                              "id": {
+                                                "type": "number"
+                                              },
+                                              "name": {
+                                                "type": "string"
+                                              },
+                                              "productId": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": [
+                                              "id",
+                                              "name",
+                                              "productId"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "value",
+                                          "variantId",
+                                          "variant"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "required": [
+                                      "skuId",
+                                      "variantOptionId",
+                                      "variantOption"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "value",
+                                "price",
+                                "stock",
+                                "images",
+                                "productId",
+                                "createdAt",
+                                "updatedAt",
+                                "variantOptions"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "categories": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "productId": {
+                                  "type": "number"
+                                },
+                                "categoryId": {
+                                  "type": "number"
+                                },
+                                "category": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "number"
+                                    },
+                                    "parentCategoryId": {
+                                      "type": "number",
+                                      "nullable": true
+                                    },
+                                    "translations": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "number"
+                                          },
+                                          "categoryId": {
+                                            "type": "number"
+                                          },
+                                          "languageId": {
+                                            "type": "number"
+                                          },
+                                          "name": {
+                                            "type": "string"
+                                          },
+                                          "description": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "categoryId",
+                                          "languageId",
+                                          "name",
+                                          "description"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "parentCategoryId",
+                                    "translations"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "productId",
+                                "categoryId",
+                                "category"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "brand": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "number"
+                              },
+                              "logo": {
+                                "type": "string"
+                              },
+                              "translations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "number"
+                                    },
+                                    "brandId": {
+                                      "type": "number"
+                                    },
+                                    "languageId": {
+                                      "type": "number"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "description": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "brandId",
+                                    "languageId",
+                                    "name",
+                                    "description"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "logo",
+                              "translations"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "basePrice",
+                          "virtualPrice",
+                          "sku",
+                          "isPublic",
+                          "brandId",
+                          "createdById",
+                          "updatedById",
+                          "deletedAt",
+                          "createdAt",
+                          "updatedAt",
+                          "translations",
+                          "variants",
+                          "skus",
+                          "categories",
+                          "brand"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "userId",
+                      "productId",
+                      "createdAt",
+                      "product"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "wishlist"
+        ]
+      }
+    },
+    "/wishlist/{productId}": {
+      "post": {
+        "operationId": "WishlistController_add",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thêm sản phẩm vào danh sách yêu thích"
+          }
+        },
+        "tags": [
+          "wishlist"
+        ]
+      },
+      "delete": {
+        "operationId": "WishlistController_remove",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Xóa sản phẩm khỏi danh sách yêu thích"
+          }
+        },
+        "tags": [
+          "wishlist"
+        ]
+      }
     }
   },
   "info": {

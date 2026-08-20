@@ -12,6 +12,7 @@ import {
 import { Button } from '../components/ui/Button';
 import { ProductImage } from '../components/ProductImage';
 import { ReviewSection } from '../components/ReviewSection';
+import { WishlistButton } from '../components/WishlistButton';
 import {
   discountPercent,
   formatDateTime,
@@ -178,9 +179,12 @@ export function ProductDetailPage() {
         {/* info */}
         <div>
           {brandName && (
-            <p className="text-xs font-semibold tracking-wide text-ink-soft">
-              {brandName}
-            </p>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs font-semibold tracking-wide text-ink-soft">
+                {brandName}
+              </p>
+              <WishlistButton productId={product.id} />
+            </div>
           )}
           <h1 className="mt-1.5 text-lg font-bold leading-normal text-ink md:text-xl">
             {name}

@@ -1,22 +1,48 @@
+/**
+ * Áp migration thủ công cho các bản chưa được áp (sandbox chặn prisma engine).
+ * Idempotent — chỉ áp các migration chưa có trong _prisma_migrations.
+ */
 import 'dotenv/config';
 import { randomUUID, createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import pg from 'pg';
 
 const { Client } = pg;
 
+// Các migration mới nhất theo thứ tự thời gian
+const MIGRATIONS = [
+  '20260820090000_add_snapshot_quantity',
+  '20260820120000_add_wishlist',
+];
+
 async function main() {
   const client = new Client({ connectionString: process.env.DATABASE_URL });
   await client.connect();
-  await client.query(`
-    ALTER TABLE "ProductSKUSnapshot" ADD COLUMN IF NOT EXISTS "quantity" INTEGER NOT NULL DEFAULT 1;
-  `);
-  // Ghi nhận migration đã áp dụng để `prisma migrate` không áp lại
-  await client.query(`
-    INSERT INTO "_prisma_migrations" (id, checksum, finished_at, migration_name, logs, rolled_back_at, started_at, applied_steps_count)
-    VALUES ($1, $2, NOW(), '20260820090000_add_snapshot_quantity', 'applied manually', NULL, NOW(), 1)
-    ON CONFLICT (id) DO NOTHING
-  `, [randomUUID(), createHash('sha256').update('ALTER TABLE "ProductSKUSnapshot" ADD COLUMN "quantity" INTEGER NOT NULL DEFAULT 1;').digest('hex')]);
-  console.log('✓ Applied add_snapshot_quantity migration + recorded in _prisma_migrations');
+
+  for (const name of MIGRATIONS) {
+    const applied = await client.query(
+      'SELECT 1 FROM "_prisma_migrations" WHERE "migration_name" = $1',
+      [name],
+    );
+    if (applied.rowCount > 0) {
+      console.log(`• Bỏ qua ${name} (đã áp)`);
+      continue;
+    }
+    const sql = readFileSync(
+      `prisma/migrations/${name}/migration.sql`,
+      'utf-8',
+    );
+    await client.query(sql);
+    const checksum = createHash('sha256').update(sql).digest('hex');
+    await client.query(
+      `INSERT INTO "_prisma_migrations" (id, checksum, finished_at, migration_name, logs, rolled_back_at, started_at, applied_steps_count)
+       VALUES ($1, $2, NOW(), $3, 'applied manually', NULL, NOW(), 1)
+       ON CONFLICT (id) DO NOTHING`,
+      [randomUUID(), checksum, name],
+    );
+    console.log(`✓ Đã áp ${name}`);
+  }
+
   await client.end();
 }
 

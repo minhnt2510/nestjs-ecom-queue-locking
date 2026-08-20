@@ -2639,6 +2639,136 @@ export type ReviewControllerRemove200 = {
   product: ReviewControllerRemove200Product;
 };
 
+export type WishlistControllerFindAll200ItemProductTranslationsItemLanguage = {
+  id: number;
+  name: string;
+  code: string;
+};
+
+export type WishlistControllerFindAll200ItemProductTranslationsItem = {
+  id: number;
+  productId: number;
+  languageId: number;
+  name: string;
+  description: string;
+  createdAt: string;
+  updatedAt: string;
+  language: WishlistControllerFindAll200ItemProductTranslationsItemLanguage;
+};
+
+export type WishlistControllerFindAll200ItemProductVariantsItemOptionsItem = {
+  id: number;
+  value: string;
+  variantId: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type WishlistControllerFindAll200ItemProductVariantsItem = {
+  id: number;
+  name: string;
+  productId: number;
+  createdAt: string;
+  updatedAt: string;
+  options: WishlistControllerFindAll200ItemProductVariantsItemOptionsItem[];
+};
+
+export type WishlistControllerFindAll200ItemProductSkusItemVariantOptionsItemVariantOptionVariant = {
+  id: number;
+  name: string;
+  productId: number;
+};
+
+export type WishlistControllerFindAll200ItemProductSkusItemVariantOptionsItemVariantOption = {
+  id: number;
+  value: string;
+  variantId: number;
+  variant: WishlistControllerFindAll200ItemProductSkusItemVariantOptionsItemVariantOptionVariant;
+};
+
+export type WishlistControllerFindAll200ItemProductSkusItemVariantOptionsItem = {
+  skuId: number;
+  variantOptionId: number;
+  variantOption: WishlistControllerFindAll200ItemProductSkusItemVariantOptionsItemVariantOption;
+};
+
+export type WishlistControllerFindAll200ItemProductSkusItem = {
+  id: number;
+  value: string;
+  price: number;
+  stock: number;
+  images: unknown;
+  productId: number;
+  createdAt: string;
+  updatedAt: string;
+  variantOptions: WishlistControllerFindAll200ItemProductSkusItemVariantOptionsItem[];
+};
+
+export type WishlistControllerFindAll200ItemProductCategoriesItemCategoryTranslationsItem = {
+  id: number;
+  categoryId: number;
+  languageId: number;
+  name: string;
+  description: string;
+};
+
+export type WishlistControllerFindAll200ItemProductCategoriesItemCategory = {
+  id: number;
+  /** @nullable */
+  parentCategoryId: number | null;
+  translations: WishlistControllerFindAll200ItemProductCategoriesItemCategoryTranslationsItem[];
+};
+
+export type WishlistControllerFindAll200ItemProductCategoriesItem = {
+  productId: number;
+  categoryId: number;
+  category: WishlistControllerFindAll200ItemProductCategoriesItemCategory;
+};
+
+export type WishlistControllerFindAll200ItemProductBrandTranslationsItem = {
+  id: number;
+  brandId: number;
+  languageId: number;
+  name: string;
+  description: string;
+};
+
+export type WishlistControllerFindAll200ItemProductBrand = {
+  id: number;
+  logo: string;
+  translations: WishlistControllerFindAll200ItemProductBrandTranslationsItem[];
+};
+
+export type WishlistControllerFindAll200ItemProduct = {
+  id: number;
+  basePrice: number;
+  virtualPrice: number;
+  sku: string;
+  isPublic: boolean;
+  brandId: number;
+  /** @nullable */
+  createdById: number | null;
+  /** @nullable */
+  updatedById: number | null;
+  /** @nullable */
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  translations: WishlistControllerFindAll200ItemProductTranslationsItem[];
+  variants: WishlistControllerFindAll200ItemProductVariantsItem[];
+  skus: WishlistControllerFindAll200ItemProductSkusItem[];
+  categories: WishlistControllerFindAll200ItemProductCategoriesItem[];
+  brand: WishlistControllerFindAll200ItemProductBrand;
+};
+
+export type WishlistControllerFindAll200Item = {
+  id: number;
+  userId: number;
+  productId: number;
+  createdAt: string;
+  product: WishlistControllerFindAll200ItemProduct;
+};
+
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
   for (const key of Object.keys(query)) {
@@ -9458,6 +9588,262 @@ export function useReviewControllerRemove<TData = Awaited<ReturnType<typeof revi
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getReviewControllerRemoveQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const wishlistControllerFindAll = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<WishlistControllerFindAll200Item[]>> => {
+
+
+    return axios.default.get(
+      `/wishlist`,options
+    );
+  }
+
+
+
+
+export const getWishlistControllerFindAllQueryKey = () => {
+    return [
+    `/wishlist`
+    ] as const;
+    }
+
+
+export const getWishlistControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof wishlistControllerFindAll>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof wishlistControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWishlistControllerFindAllQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof wishlistControllerFindAll>>> = ({ signal }) => wishlistControllerFindAll({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof wishlistControllerFindAll>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WishlistControllerFindAllQueryResult = NonNullable<Awaited<ReturnType<typeof wishlistControllerFindAll>>>
+export type WishlistControllerFindAllQueryError = AxiosError<unknown>
+
+
+export function useWishlistControllerFindAll<TData = Awaited<ReturnType<typeof wishlistControllerFindAll>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof wishlistControllerFindAll>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof wishlistControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof wishlistControllerFindAll>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWishlistControllerFindAll<TData = Awaited<ReturnType<typeof wishlistControllerFindAll>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof wishlistControllerFindAll>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof wishlistControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof wishlistControllerFindAll>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWishlistControllerFindAll<TData = Awaited<ReturnType<typeof wishlistControllerFindAll>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof wishlistControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useWishlistControllerFindAll<TData = Awaited<ReturnType<typeof wishlistControllerFindAll>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof wishlistControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWishlistControllerFindAllQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const wishlistControllerAdd = (
+    productId: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/wishlist/${productId}`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getWishlistControllerAddQueryKey = (productId: number,) => {
+    return [
+    'POST', `/wishlist/${productId}`
+    ] as const;
+    }
+
+
+export const getWishlistControllerAddQueryOptions = <TData = Awaited<ReturnType<typeof wishlistControllerAdd>>, TError = AxiosError<unknown>>(productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof wishlistControllerAdd>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWishlistControllerAddQueryKey(productId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof wishlistControllerAdd>>> = ({ signal }) => wishlistControllerAdd(productId, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: productId !== null && productId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof wishlistControllerAdd>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WishlistControllerAddQueryResult = NonNullable<Awaited<ReturnType<typeof wishlistControllerAdd>>>
+export type WishlistControllerAddQueryError = AxiosError<unknown>
+
+
+export function useWishlistControllerAdd<TData = Awaited<ReturnType<typeof wishlistControllerAdd>>, TError = AxiosError<unknown>>(
+ productId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof wishlistControllerAdd>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof wishlistControllerAdd>>,
+          TError,
+          Awaited<ReturnType<typeof wishlistControllerAdd>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWishlistControllerAdd<TData = Awaited<ReturnType<typeof wishlistControllerAdd>>, TError = AxiosError<unknown>>(
+ productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof wishlistControllerAdd>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof wishlistControllerAdd>>,
+          TError,
+          Awaited<ReturnType<typeof wishlistControllerAdd>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWishlistControllerAdd<TData = Awaited<ReturnType<typeof wishlistControllerAdd>>, TError = AxiosError<unknown>>(
+ productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof wishlistControllerAdd>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useWishlistControllerAdd<TData = Awaited<ReturnType<typeof wishlistControllerAdd>>, TError = AxiosError<unknown>>(
+ productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof wishlistControllerAdd>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWishlistControllerAddQueryOptions(productId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const wishlistControllerRemove = (
+    productId: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.delete(
+      `/wishlist/${productId}`,options
+    );
+  }
+
+
+
+
+export const getWishlistControllerRemoveQueryKey = (productId: number,) => {
+    return [
+    'DELETE', `/wishlist/${productId}`
+    ] as const;
+    }
+
+
+export const getWishlistControllerRemoveQueryOptions = <TData = Awaited<ReturnType<typeof wishlistControllerRemove>>, TError = AxiosError<unknown>>(productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof wishlistControllerRemove>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWishlistControllerRemoveQueryKey(productId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof wishlistControllerRemove>>> = ({ signal }) => wishlistControllerRemove(productId, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: productId !== null && productId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof wishlistControllerRemove>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WishlistControllerRemoveQueryResult = NonNullable<Awaited<ReturnType<typeof wishlistControllerRemove>>>
+export type WishlistControllerRemoveQueryError = AxiosError<unknown>
+
+
+export function useWishlistControllerRemove<TData = Awaited<ReturnType<typeof wishlistControllerRemove>>, TError = AxiosError<unknown>>(
+ productId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof wishlistControllerRemove>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof wishlistControllerRemove>>,
+          TError,
+          Awaited<ReturnType<typeof wishlistControllerRemove>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWishlistControllerRemove<TData = Awaited<ReturnType<typeof wishlistControllerRemove>>, TError = AxiosError<unknown>>(
+ productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof wishlistControllerRemove>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof wishlistControllerRemove>>,
+          TError,
+          Awaited<ReturnType<typeof wishlistControllerRemove>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWishlistControllerRemove<TData = Awaited<ReturnType<typeof wishlistControllerRemove>>, TError = AxiosError<unknown>>(
+ productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof wishlistControllerRemove>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useWishlistControllerRemove<TData = Awaited<ReturnType<typeof wishlistControllerRemove>>, TError = AxiosError<unknown>>(
+ productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof wishlistControllerRemove>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWishlistControllerRemoveQueryOptions(productId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

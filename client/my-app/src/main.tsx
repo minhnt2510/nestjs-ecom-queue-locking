@@ -28,6 +28,7 @@ import { OrderDetailPage } from './pages/OrderDetailPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { HomePage } from './pages/HomePage';
+import { WishlistPage } from './pages/WishlistPage';
 import { SellerLayout } from './pages/seller/SellerLayout';
 import { SellerHomePage } from './pages/seller/SellerHomePage';
 import { SellerProductsPage } from './pages/seller/SellerProductsPage';
@@ -63,6 +64,7 @@ const router = createBrowserRouter([
             element: <RequireAuth />,
             children: [
               { path: 'cart', element: <CartPage /> },
+              { path: 'wishlist', element: <WishlistPage /> },
               { path: 'orders', element: <OrdersPage /> },
               { path: 'orders/:id', element: <OrderDetailPage /> },
               { path: 'profile', element: <ProfilePage /> },

@@ -18,6 +18,7 @@ import { ProductModule } from './routes/product/product.module.js';
 import { CartModule } from './routes/cart/cart.module.js';
 import { OrderModule } from './routes/order/order.module.js';
 import { ReviewModule } from './routes/review/review.module.js';
+import { WishlistModule } from './routes/wishlist/wishlist.module.js';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { ReviewModule } from './routes/review/review.module.js';
     CartModule,
     OrderModule,
     ReviewModule,
+    WishlistModule,
   ],
   controllers: [AppController],
   providers: [

@@ -445,6 +445,9 @@ async function main() {
     { name: 'review:create', description: 'Tạo đánh giá sản phẩm', path: '/products/:id/reviews', method: 'POST' },
     { name: 'review:delete', description: 'Xóa đánh giá', path: '/reviews/:id', method: 'DELETE' },
     { name: 'order:updateStatus', description: 'Cập nhật trạng thái đơn hàng', path: '/orders/:id/status', method: 'PATCH' },
+    { name: 'wishlist:read', description: 'Xem danh sách yêu thích', path: '/wishlist', method: 'GET' },
+    { name: 'wishlist:create', description: 'Thêm vào yêu thích', path: '/wishlist/:productId', method: 'POST' },
+    { name: 'wishlist:delete', description: 'Xóa khỏi yêu thích', path: '/wishlist/:productId', method: 'DELETE' },
   ];
   await prisma.permission.createMany({ data: extraPermissions, skipDuplicates: true });
   console.log('✓ Permission review/order được đảm bảo');
@@ -464,15 +467,37 @@ async function main() {
       skipDuplicates: true,
     });
   }
-  if (userRoleObj && reviewPermissions.length) {
+  if (userRoleObj) {
+    const userPerms = await prisma.permission.findMany({
+      where: {
+        OR: [
+          { name: { startsWith: 'cart:' } },
+          { name: { startsWith: 'order:' } },
+          { name: { startsWith: 'review:' } },
+          { name: { startsWith: 'wishlist:' } },
+        ],
+        deletedAt: null,
+      },
+    });
     await prisma.permissionsRole.createMany({
-      data: reviewPermissions.map((p) => ({ roleId: userRoleObj.id, permissionId: p.id })),
+      data: userPerms.map((p) => ({ roleId: userRoleObj.id, permissionId: p.id })),
       skipDuplicates: true,
     });
   }
   if (sellerRoleObj) {
     const sellerPerms = await prisma.permission.findMany({
-      where: { name: { in: ['order:read', 'order:updateStatus', 'review:read'] } },
+      where: {
+        name: {
+          in: [
+            'order:read',
+            'order:updateStatus',
+            'review:read',
+            'wishlist:read',
+            'wishlist:create',
+            'wishlist:delete',
+          ],
+        },
+      },
     });
     await prisma.permissionsRole.createMany({
       data: sellerPerms.map((p) => ({ roleId: sellerRoleObj.id, permissionId: p.id })),

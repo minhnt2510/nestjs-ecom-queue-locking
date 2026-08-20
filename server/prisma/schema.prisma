@@ -119,6 +119,7 @@ model User {
   cartItems        CartItem[]
   orders           Order[]        @relation("UserOrders")
   reviews          Review[]
+  wishlistItems    WishlistItem[]
   sentMessages     Message[]      @relation("SentMessages")
   receivedMessages Message[]      @relation("ReceivedMessages")
 }
@@ -231,6 +232,7 @@ model Product {
   skus         SKU[]
   categories   ProductsCategory[]
   reviews      Review[]
+  wishlistItems WishlistItem[]
 }
 
 model ProductTranslation {
@@ -487,4 +489,16 @@ model SkusVariantOption {
   variantOption VariantOption @relation(fields: [variantOptionId], references: [id])
 
   @@id([skuId, variantOptionId])
+}
+
+model WishlistItem {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  productId Int
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+
+  @@unique([userId, productId])
 }

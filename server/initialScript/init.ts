@@ -45,6 +45,9 @@ const defaultPermissions = [
   { name: 'review:read', description: 'Xem đánh giá sản phẩm', path: '/products/:id/reviews', method: 'GET' },
   { name: 'review:create', description: 'Tạo đánh giá sản phẩm', path: '/products/:id/reviews', method: 'POST' },
   { name: 'review:delete', description: 'Xóa đánh giá', path: '/reviews/:id', method: 'DELETE' },
+  { name: 'wishlist:read', description: 'Xem danh sách yêu thích', path: '/wishlist', method: 'GET' },
+  { name: 'wishlist:create', description: 'Thêm vào yêu thích', path: '/wishlist/:productId', method: 'POST' },
+  { name: 'wishlist:delete', description: 'Xóa khỏi yêu thích', path: '/wishlist/:productId', method: 'DELETE' },
 ];
 
 async function main() {
