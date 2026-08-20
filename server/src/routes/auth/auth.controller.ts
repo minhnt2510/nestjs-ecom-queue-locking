@@ -15,7 +15,9 @@ import { AuthService } from './auth.service.js';
 import {
   Activate2faDto,
   AuthResponseDto,
+  ChangePasswordDto,
   Disable2faDto,
+  Enable2faResponseDto,
   LoginDto,
   LogoutDto,
   RefreshTokenDto,
@@ -114,8 +116,16 @@ export class AuthController {
     return this.authService.resetPassword(dto);
   }
 
+  @Post('change-password')
+  @ApiZodBody(ChangePasswordDto)
+  @ApiOkResponse({ description: 'Đổi mật khẩu khi đã đăng nhập' })
+  changePassword(@CurrentUser() user: AuthUser, @Body() dto: ChangePasswordDto) {
+    return this.authService.changePassword(user.sub, dto);
+  }
+
   @Post('2fa/enable')
-  @ApiOkResponse({ description: 'Tạo secret 2FA + URL quét QR' })
+  @ApiZodOkResponse(Enable2faResponseDto)
+  @ZodSerializerDto(Enable2faResponseDto)
   enable2fa(@CurrentUser() user: AuthUser) {
     return this.authService.enable2fa(user.sub, user.email);
   }

@@ -19,4 +19,8 @@ export class RefreshTokenRepository extends BaseRepository {
   async deleteManyByToken(token: string) {
     return this.prisma.refreshToken.deleteMany({ where: { token } });
   }
+
+  async deleteManyByUserId(userId: number) {
+    return this.prisma.refreshToken.deleteMany({ where: { userId } });
+  }
 }

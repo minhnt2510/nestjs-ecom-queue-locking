@@ -197,6 +197,18 @@ export type AuthControllerResetPasswordBody = {
   confirmPassword: string;
 };
 
+export type AuthControllerChangePasswordBody = {
+  /** @minLength 6 */
+  oldPassword: string;
+  /** @minLength 6 */
+  newPassword: string;
+};
+
+export type AuthControllerEnable2fa200 = {
+  secret: string;
+  otpauthUrl: string;
+};
+
 export type AuthControllerActivate2faBody = {
   /** @minLength 16 */
   secret: string;
@@ -482,6 +494,7 @@ export type ProfileControllerGetProfile200 = {
   dateOfBirth?: string | null;
   status: string;
   roleId: number;
+  twoFactorEnabled: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -520,6 +533,7 @@ export type ProfileControllerUpdateProfile200 = {
   dateOfBirth?: string | null;
   status: string;
   roleId: number;
+  twoFactorEnabled: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -3608,9 +3622,95 @@ export function useAuthControllerResetPassword<TData = Awaited<ReturnType<typeof
 
 
 
+export const authControllerChangePassword = (
+    authControllerChangePasswordBody: AuthControllerChangePasswordBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/auth/change-password`,
+      authControllerChangePasswordBody,options
+    );
+  }
+
+
+
+
+export const getAuthControllerChangePasswordQueryKey = (authControllerChangePasswordBody?: AuthControllerChangePasswordBody,) => {
+    return [
+    'POST', `/auth/change-password`, authControllerChangePasswordBody
+    ] as const;
+    }
+
+
+export const getAuthControllerChangePasswordQueryOptions = <TData = Awaited<ReturnType<typeof authControllerChangePassword>>, TError = AxiosError<unknown>>(authControllerChangePasswordBody: AuthControllerChangePasswordBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerChangePassword>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerChangePasswordQueryKey(authControllerChangePasswordBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerChangePassword>>> = ({ signal }) => authControllerChangePassword(authControllerChangePasswordBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerChangePassword>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AuthControllerChangePasswordQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerChangePassword>>>
+export type AuthControllerChangePasswordQueryError = AxiosError<unknown>
+
+
+export function useAuthControllerChangePassword<TData = Awaited<ReturnType<typeof authControllerChangePassword>>, TError = AxiosError<unknown>>(
+ authControllerChangePasswordBody: AuthControllerChangePasswordBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerChangePassword>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerChangePassword>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerChangePassword>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerChangePassword<TData = Awaited<ReturnType<typeof authControllerChangePassword>>, TError = AxiosError<unknown>>(
+ authControllerChangePasswordBody: AuthControllerChangePasswordBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerChangePassword>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerChangePassword>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerChangePassword>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerChangePassword<TData = Awaited<ReturnType<typeof authControllerChangePassword>>, TError = AxiosError<unknown>>(
+ authControllerChangePasswordBody: AuthControllerChangePasswordBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerChangePassword>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useAuthControllerChangePassword<TData = Awaited<ReturnType<typeof authControllerChangePassword>>, TError = AxiosError<unknown>>(
+ authControllerChangePasswordBody: AuthControllerChangePasswordBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerChangePassword>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAuthControllerChangePasswordQueryOptions(authControllerChangePasswordBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const authControllerEnable2fa = (
      options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
+ ): Promise<AxiosResponse<AuthControllerEnable2fa200>> => {
 
 
     return axios.default.post(

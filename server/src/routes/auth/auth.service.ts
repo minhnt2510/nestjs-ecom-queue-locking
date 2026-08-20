@@ -8,10 +8,12 @@ import {
 import { User, VerificationCodeType } from '../../../generated/prisma/client.js';
 import { MessageService } from '../../shared/messages/index.js';
 import { DeviceRepository } from '../../shared/repositories/device.repository.js';
+import { RefreshTokenRepository } from '../../shared/repositories/refresh-token.repository.js';
 import { UserRepository } from '../../shared/repositories/user.repository.js';
 import {
   Activate2faDto,
   AuthResponse,
+  ChangePasswordDto,
   Disable2faDto,
   LoginDto,
   LogoutDto,
@@ -37,6 +39,7 @@ export class AuthService {
     private readonly messageService: MessageService,
     private readonly otpService: OtpService,
     private readonly twoFactorService: TwoFactorService,
+    private readonly refreshTokenRepository: RefreshTokenRepository,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResponse> {
@@ -218,8 +221,7 @@ export class AuthService {
     return { accessToken, refreshToken, deviceToken, user };
   }
 
-  async resetPassword(dto: ResetPasswordDto): Promise<{ message: string }> {
-    const result = await this.otpService.verifyOtp(
+  async resetPassword(dto: ResetPasswordDto): Promise<{ message: string }> {    const result = await this.otpService.verifyOtp(
       dto.email,
       dto.code,
       VerificationCodeType.PASSWORD_RESET,
@@ -238,6 +240,31 @@ export class AuthService {
     await this.authRepository.updatePassword(user.id, hashedPassword);
 
     return { message: this.messageService.t('resetPasswordSuccess') };
+  }
+
+  /** Đổi mật khẩu khi đã đăng nhập — xác minh mật khẩu cũ, thu hồi mọi refresh token. */
+  async changePassword(
+    userId: number,
+    dto: ChangePasswordDto,
+  ): Promise<{ message: string }> {
+    const user = await this.authRepository.findById(userId);
+    if (!user) {
+      throw new UnauthorizedException(this.messageService.t('userNotFound'));
+    }
+
+    const isValid = await this.hashingService.compare(
+      dto.oldPassword,
+      user.password,
+    );
+    if (!isValid) {
+      throw new UnauthorizedException(this.messageService.t('invalidCredentials'));
+    }
+
+    const hashedPassword = await this.hashingService.hash(dto.newPassword);
+    await this.authRepository.updatePassword(userId, hashedPassword);
+    await this.refreshTokenRepository.deleteManyByUserId(userId);
+
+    return { message: this.messageService.t('passwordChanged') };
   }
 
   async enable2fa(userId: number, email: string) {

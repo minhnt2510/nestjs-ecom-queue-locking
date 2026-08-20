@@ -620,13 +620,72 @@
         ]
       }
     },
+    "/auth/change-password": {
+      "post": {
+        "operationId": "AuthController_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "oldPassword": {
+                    "type": "string",
+                    "minLength": 6
+                  },
+                  "newPassword": {
+                    "type": "string",
+                    "minLength": 6
+                  }
+                },
+                "required": [
+                  "oldPassword",
+                  "newPassword"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đổi mật khẩu khi đã đăng nhập"
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/auth/2fa/enable": {
       "post": {
         "operationId": "AuthController_enable2fa",
         "parameters": [],
         "responses": {
           "200": {
-            "description": "Tạo secret 2FA + URL quét QR"
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "secret": {
+                      "type": "string"
+                    },
+                    "otpauthUrl": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "secret",
+                    "otpauthUrl"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -1836,6 +1895,9 @@
                     "roleId": {
                       "type": "number"
                     },
+                    "twoFactorEnabled": {
+                      "type": "boolean"
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -1850,6 +1912,7 @@
                     "phoneNumber",
                     "status",
                     "roleId",
+                    "twoFactorEnabled",
                     "createdAt",
                     "updatedAt"
                   ],
@@ -1948,6 +2011,9 @@
                     "roleId": {
                       "type": "number"
                     },
+                    "twoFactorEnabled": {
+                      "type": "boolean"
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -1962,6 +2028,7 @@
                     "phoneNumber",
                     "status",
                     "roleId",
+                    "twoFactorEnabled",
                     "createdAt",
                     "updatedAt"
                   ],

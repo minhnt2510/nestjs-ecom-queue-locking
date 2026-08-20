@@ -18,7 +18,7 @@ export class ProfileService {
       throw new NotFoundException(this.messageService.t('userNotFound'));
     }
 
-    return user;
+    return { ...user, twoFactorEnabled: Boolean(user.totpSecret) };
   }
 
   async updateProfile(userId: number, dto: UpdateProfileDto) {
@@ -27,7 +27,8 @@ export class ProfileService {
       throw new NotFoundException(this.messageService.t('userNotFound'));
     }
 
-    return this.userRepository.updateProfile(userId, dto);
+    const updated = await this.userRepository.updateProfile(userId, dto);
+    return { ...updated, twoFactorEnabled: Boolean(updated.totpSecret) };
   }
 
   async getTranslations(userId: number) {

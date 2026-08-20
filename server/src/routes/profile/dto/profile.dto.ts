@@ -37,6 +37,7 @@ const profileResponseSchema = z.object({
   dateOfBirth: z.union([z.string(), z.date()]).nullish(),
   status: z.string(),
   roleId: z.number(),
+  twoFactorEnabled: z.boolean(),
   createdAt: z.coerce.string(),
   updatedAt: z.coerce.string(),
 });

@@ -39,6 +39,13 @@ const disable2faSchema = z.object({
   code: z.string().length(6),
 });
 
+const changePasswordSchema = z
+  .object({
+    oldPassword: z.string().min(6),
+    newPassword: z.string().min(6),
+  })
+  .strict();
+
 const refreshTokenSchema = z.object({
   refreshToken: z.string().min(1),
   deviceToken: z.string().optional(),
@@ -53,6 +60,7 @@ export class RefreshTokenDto extends createZodDto(refreshTokenSchema) {}
 export class LogoutDto extends createZodDto(logoutSchema) {}
 export class Activate2faDto extends createZodDto(activate2faSchema) {}
 export class Disable2faDto extends createZodDto(disable2faSchema) {}
+export class ChangePasswordDto extends createZodDto(changePasswordSchema) {}
 
 // ─── Serializer DTOs (response) ─────────────────────────
 const authUserSchema = z.object({
@@ -77,8 +85,14 @@ const authResponseSchema = z.object({
   user: authUserSchema,
 });
 
+const enable2faResponseSchema = z.object({
+  secret: z.string(),
+  otpauthUrl: z.string(),
+});
+
 export class AuthUserDto extends createZodDto(authUserSchema) {}
 export class AuthResponseDto extends createZodDto(authResponseSchema) {}
+export class Enable2faResponseDto extends createZodDto(enable2faResponseSchema) {}
 
 export type AuthUser = Omit<User, 'password' | 'totpSecret'>;
 
