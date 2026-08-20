@@ -13,8 +13,15 @@ async function bootstrap() {
   const configService = app.get(ConfigService);
   app.enableShutdownHooks();
   app.useStaticAssets(join(process.cwd(), 'uploads'), { prefix: '/uploads/' });
+  // FRONTEND_URL là origin chính (dùng cho OAuth callback); CORS_ORIGINS bổ sung
+  // các origin phục vụ bản build (vd: vite preview 4173, domain deploy).
+  const frontendUrl = configService.get('FRONTEND_URL');
+  const extraOrigins = (configService.get('CORS_ORIGINS') ?? '')
+    .split(',')
+    .map((u) => u.trim())
+    .filter(Boolean);
   app.enableCors({
-    origin: configService.get('FRONTEND_URL'),
+    origin: [frontendUrl, ...extraOrigins],
     credentials: true,
   });
   app.useGlobalFilters(new CatchEverythingFilter());
