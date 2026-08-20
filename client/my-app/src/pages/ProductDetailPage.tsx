@@ -156,7 +156,6 @@ export function ProductDetailPage() {
     product.skus[0]?.images ??
     []
   ) as string[];
-  const image = images[activeImage] ?? images[0];
   const discount = discountPercent(product.basePrice, product.virtualPrice);
   const outOfStock = currentSku ? currentSku.stock <= 0 : false;
   const price = currentSku?.price ?? product.virtualPrice;
@@ -182,22 +181,21 @@ export function ProductDetailPage() {
       <div className="mt-3 grid grid-cols-1 gap-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] sm:p-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* image */}
         <div>
-          <div className="aspect-square overflow-hidden rounded-lg border border-line bg-paper-emit">
+          <div className="aspect-square overflow-hidden rounded-lg border border-line bg-white">
             <ProductImage
-              src={image}
               alt={name}
-              className="h-full w-full object-cover"
+              className="h-full w-full"
               iconSize="6rem"
             />
           </div>
           {images.length > 1 && (
             <div className="mt-2 grid grid-cols-4 gap-2">
-              {images.map((src, i) => (
+              {images.map((_, i) => (
                 <button
                   key={i}
                   type="button"
                   className={clsx(
-                    'aspect-square overflow-hidden rounded-md border-2 bg-paper-emit transition-colors',
+                    'aspect-square overflow-hidden rounded-md border-2 bg-white transition-colors',
                     activeImage === i
                       ? 'border-accent'
                       : 'border-transparent hover:border-line-strong',
@@ -206,12 +204,7 @@ export function ProductDetailPage() {
                   aria-label={`Xem ảnh ${i + 1}`}
                   aria-current={activeImage === i}
                 >
-                  <img
-                    src={src}
-                    alt=""
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                  />
+                  <ProductImage alt="" className="h-full w-full" />
                 </button>
               ))}
             </div>

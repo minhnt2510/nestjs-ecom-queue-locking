@@ -1,30 +1,23 @@
 import clsx from 'clsx';
 
+// demo dùng ảnh trắng placeholder thay vì ảnh sản phẩm thật
 export function ProductImage({
-  src,
   alt,
   className,
   iconSize = '1rem',
 }: {
-  src?: string;
   alt: string;
   className?: string;
   iconSize?: number | string;
 }) {
-  if (src) {
-    return <img src={src} alt={alt} className={className} loading="lazy" />;
-  }
   return (
     <div
-      className={clsx(
-        'grid place-items-center bg-paper-emit',
-        className,
-      )}
-      aria-label={alt}
+      className={clsx('grid place-items-center bg-white', className)}
       role="img"
+      aria-label={alt}
     >
       <span
-        className="block rounded-sm bg-line-strong"
+        className="block rounded-sm border border-line bg-paper-emit"
         style={{ width: iconSize, height: iconSize }}
         aria-hidden
       />

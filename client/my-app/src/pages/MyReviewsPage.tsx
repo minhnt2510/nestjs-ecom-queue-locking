@@ -65,10 +65,6 @@ export function MyReviewsPage() {
       ) : (
         <ul className="mt-4 flex flex-col gap-3">
           {reviews.map((review) => {
-            const image =
-              typeof review.product.image === 'string'
-                ? review.product.image
-                : undefined;
             return (
               <li
                 key={review.id}
@@ -80,9 +76,9 @@ export function MyReviewsPage() {
                     className="flex-shrink-0"
                   >
                     <ProductImage
-                      src={image}
                       alt=""
-                      className="h-16 w-16 rounded-md border border-line object-cover"
+                      className="h-16 w-16 rounded-md border border-line"
+                      iconSize="1.25rem"
                     />
                   </Link>
                   <div className="min-w-0 flex-1">

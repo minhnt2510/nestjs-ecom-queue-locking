@@ -10,14 +10,6 @@ export function formatDateTime(value: string): string {
   return new Date(value).toLocaleString('vi-VN');
 }
 
-export function firstImage(images: unknown): string | undefined {
-  if (typeof images === 'string') return images;
-  if (Array.isArray(images)) {
-    return images.find((item): item is string => typeof item === 'string');
-  }
-  return undefined;
-}
-
 interface Translatable {
   name: string;
   language?: { code?: string };

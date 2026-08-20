@@ -81,7 +81,6 @@ export function SellerProductsPage() {
             </thead>
             <tbody>
               {products.map((product) => {
-                const image = (product.skus[0]?.images as string[] | undefined)?.[0];
                 const name = pickName(product.translations) ?? product.sku;
                 const stock = product.skus.reduce(
                   (sum, sku) => sum + sku.stock,
@@ -93,9 +92,8 @@ export function SellerProductsPage() {
                     <td>
                       <div className="flex items-center gap-3">
                         <ProductImage
-                          src={image}
                           alt=""
-                          className="h-12 w-12 flex-shrink-0 rounded-md border border-line object-cover"
+                          className="h-12 w-12 flex-shrink-0 rounded-md border border-line"
                         />
                         <div className="min-w-0">
                           <p className="max-w-56 truncate text-sm font-semibold text-ink">

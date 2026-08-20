@@ -9,7 +9,7 @@ import { orderControllerCreate } from '../api/hooks';
 import { useCart, type CartItemView } from '../lib/useCart';
 import { Button } from '../components/ui/Button';
 import { ProductImage } from '../components/ProductImage';
-import { formatVND, firstImage, pickName } from '../lib/format';
+import { formatVND, pickName } from '../lib/format';
 
 export function CartPage() {
   const { status, user } = useAuth();
@@ -207,7 +207,6 @@ export function CartPage() {
                   </div>
 
                   {group.items.map((item, idx) => {
-                    const image = firstImage(item.sku.images);
                     const productName = pickName(item.sku.product.translations);
                     const brandName = pickName(item.sku.product.brand.translations);
                     const lineTotal = item.quantity * item.sku.price;
@@ -231,9 +230,9 @@ export function CartPage() {
                         />
                         <div className="flex items-center gap-3">
                           <ProductImage
-                            src={image}
                             alt={productName ?? item.sku.value}
-                            className="h-16 w-16 flex-shrink-0 rounded-md border border-line object-cover"
+                            className="h-16 w-16 flex-shrink-0 rounded-md border border-line"
+                            iconSize="1.25rem"
                           />
                           <div className="min-w-0">
                             <Link

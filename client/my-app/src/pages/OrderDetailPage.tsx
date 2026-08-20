@@ -16,7 +16,6 @@ import { OrderStatusTimeline } from '../components/OrderStatusTimeline';
 import {
   formatDateTime,
   formatVND,
-  firstImage,
   orderStatusClass,
   orderStatusLabel,
 } from '../lib/format';
@@ -88,7 +87,6 @@ export function OrderDetailPage() {
           {/* ledger */}
           <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-[var(--shadow-card)]">
             {order.snapshots.map((item, idx) => {
-              const image = firstImage(item.images);
               return (
                 <div
                   key={item.id}
@@ -97,9 +95,9 @@ export function OrderDetailPage() {
                   }`}
                 >
                   <ProductImage
-                    src={image}
                     alt={item.productName}
-                    className="h-16 w-16 flex-shrink-0 rounded-md border border-line object-cover"
+                    className="h-16 w-16 flex-shrink-0 rounded-md border border-line"
+                    iconSize="1.25rem"
                   />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold leading-snug text-ink">

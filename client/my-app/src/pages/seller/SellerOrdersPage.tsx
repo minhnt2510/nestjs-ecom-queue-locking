@@ -15,7 +15,6 @@ import { OrderStatusTimeline } from '../../components/OrderStatusTimeline';
 import {
   formatDateTime,
   formatVND,
-  firstImage,
   orderStatusClass,
   orderStatusLabel,
 } from '../../lib/format';
@@ -249,9 +248,8 @@ export function SellerOrdersPage() {
               {detail.snapshots.map((snap) => (
                 <div key={snap.id} className="flex items-center gap-3 py-2.5">
                   <ProductImage
-                    src={firstImage(snap.images)}
                     alt=""
-                    className="h-11 w-11 flex-shrink-0 rounded-md border border-line object-cover"
+                    className="h-11 w-11 flex-shrink-0 rounded-md border border-line"
                   />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-ink">
