@@ -52,7 +52,7 @@ export function AppShell() {
       ? [{ to: "/seller", label: "Kênh bán", end: false }]
       : []),
     ...(user?.roleId === 1
-      ? [{ to: "/users", label: "Người dùng", end: false }]
+      ? [{ to: "/admin", label: "Quản trị", end: false }]
       : []),
   ];
 
@@ -73,7 +73,7 @@ export function AppShell() {
               ></Link>
               {user?.roleId === 1 && (
                 <Link
-                  to="/users"
+                  to="/admin"
                   className="transition-colors hover:text-accent"
                 >
                   Quản trị

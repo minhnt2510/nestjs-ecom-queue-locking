@@ -34,6 +34,7 @@ import { SellerHomePage } from './pages/seller/SellerHomePage';
 import { SellerProductsPage } from './pages/seller/SellerProductsPage';
 import { SellerOrdersPage } from './pages/seller/SellerOrdersPage';
 import { ProductFormPage } from './pages/seller/ProductFormPage';
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -69,6 +70,13 @@ const router = createBrowserRouter([
               { path: 'orders/:id', element: <OrderDetailPage /> },
               { path: 'profile', element: <ProfilePage /> },
               { path: 'users', element: <UsersPage /> },
+              {
+                // admin — chỉ ADMIN (1)
+                element: <RequireRole roles={[1]} />,
+                children: [
+                  { path: 'admin', element: <AdminDashboardPage /> },
+                ],
+              },
               {
                 // kênh người bán — SELLER (2) và ADMIN (1)
                 element: <RequireRole roles={[1, 2]} />,
