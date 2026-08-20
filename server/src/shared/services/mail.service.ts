@@ -6,6 +6,7 @@ import {
   OrderConfirmationEmail,
   type OrderEmailItem,
 } from '../../mailer/templates/order-confirmation-email.js';
+import { OrderStatusEmail } from '../../mailer/templates/order-status-email.js';
 import { ConfigService } from '../config/config.service.js';
 
 @Injectable()
@@ -68,6 +69,39 @@ export class MailService {
       from: this.configService.get('EMAIL_FROM'),
       to: email,
       subject: `Xác nhận đơn hàng #${data.orderId}`,
+      html,
+    });
+
+    if (error) {
+      this.logger.error(`Resend failed: ${error.message}`);
+    }
+  }
+
+  /** Gửi email thông báo trạng thái đơn hàng — không throw khi chưa cấu hình Resend. */
+  async sendOrderStatusEmail(
+    email: string,
+    data: { name: string; orderId: number; statusLabel: string; statusNote: string },
+  ) {
+    const html = await render(
+      OrderStatusEmail({
+        name: data.name,
+        orderId: data.orderId,
+        statusLabel: data.statusLabel,
+        statusNote: data.statusNote,
+      }),
+    );
+
+    if (!this.resend) {
+      this.logger.log(
+        `[DEV] Order #${data.orderId} status for ${email}: ${data.statusLabel}`,
+      );
+      return;
+    }
+
+    const { error } = await this.resend.emails.send({
+      from: this.configService.get('EMAIL_FROM'),
+      to: email,
+      subject: `Cập nhật đơn hàng #${data.orderId}: ${data.statusLabel}`,
       html,
     });
 

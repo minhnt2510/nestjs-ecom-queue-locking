@@ -7,6 +7,7 @@ import { CreateOrderDto, UpdateOrderStatusDto } from './dto/order.dto.js';
 
 interface OrderWithSnapshots {
   id: number;
+  userId: number;
   snapshots: Array<{
     productName: string;
     skuValue: string;
@@ -14,6 +15,27 @@ interface OrderWithSnapshots {
     price: number;
   }>;
 }
+
+const STATUS_LABELS: Record<string, { label: string; note: string }> = {
+  PENDING_CONFIRMATION: {
+    label: 'Chờ xác nhận',
+    note: 'Người bán đang xác nhận đơn hàng của bạn.',
+  },
+  PENDING_PICKUP: {
+    label: 'Chờ lấy hàng',
+    note: 'Đơn hàng đã được xác nhận và đang chuẩn bị bàn giao.',
+  },
+  PENDING_DELIVERY: {
+    label: 'Đang giao',
+    note: 'Đơn hàng đang trên đường giao đến bạn.',
+  },
+  DELIVERED: {
+    label: 'Đã giao',
+    note: 'Đơn hàng đã giao thành công. Cảm ơn bạn đã mua sắm!',
+  },
+  RETURNED: { label: 'Đã trả hàng', note: 'Đơn hàng đã được hoàn trả.' },
+  CANCELLED: { label: 'Đã hủy', note: 'Đơn hàng đã bị hủy.' },
+};
 
 @Injectable()
 export class OrderService {
@@ -47,7 +69,19 @@ export class OrderService {
     userId: number,
     roleName: string,
   ) {
-    return this.orderRepository.updateStatus(id, dto.status, userId, roleName);
+    const updated = this.orderRepository.updateStatus(
+      id,
+      dto.status,
+      userId,
+      roleName,
+    );
+    // Email thông báo cho người mua — chạy nền
+    void updated.then((order) => {
+      if (order) {
+        void this.sendStatusEmail(order, dto.status);
+      }
+    });
+    return updated;
   }
 
   async create(dto: CreateOrderDto, userId: number) {
@@ -87,6 +121,25 @@ export class OrderService {
       });
     } catch {
       // Lỗi email không được làm hỏng luồng tạo đơn
+    }
+  }
+
+  private async sendStatusEmail(order: OrderWithSnapshots, status: string) {
+    try {
+      const user = await this.userRepository.findById(order.userId);
+      if (!user) return;
+      const meta = STATUS_LABELS[status] ?? {
+        label: status,
+        note: '',
+      };
+      await this.mailService.sendOrderStatusEmail(user.email, {
+        name: user.name,
+        orderId: order.id,
+        statusLabel: meta.label,
+        statusNote: meta.note,
+      });
+    } catch {
+      // Lỗi email không được làm hỏng luồng cập nhật trạng thái
     }
   }
 }
