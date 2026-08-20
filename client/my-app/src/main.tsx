@@ -30,6 +30,7 @@ import { ProductDetailPage } from './pages/ProductDetailPage';
 import { HomePage } from './pages/HomePage';
 import { WishlistPage } from './pages/WishlistPage';
 import { MyReviewsPage } from './pages/MyReviewsPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { SellerLayout } from './pages/seller/SellerLayout';
 import { SellerHomePage } from './pages/seller/SellerHomePage';
 import { SellerProductsPage } from './pages/seller/SellerProductsPage';
@@ -104,6 +105,8 @@ const router = createBrowserRouter([
               },
             ],
           },
+          // 404 — mọi đường dẫn không khớp
+          { path: '*', element: <NotFoundPage /> },
         ],
       },
     ],
