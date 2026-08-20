@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowRight, Minus, Plus, ShoppingCart } from 'lucide-react';
 import {
@@ -51,6 +51,7 @@ export function ProductDetailPage() {
     Record<number, number>
   >({});
   const [requestedQuantity, setRequestedQuantity] = useState(1);
+  const [activeImage, setActiveImage] = useState(0);
 
   const selection = useMemo(() => {
     if (!product) return selectionOverrides;
@@ -150,10 +151,15 @@ export function ProductDetailPage() {
     product.skus[0]?.images ??
     []
   ) as string[];
-  const image = images[0];
+  const image = images[activeImage] ?? images[0];
   const discount = discountPercent(product.basePrice, product.virtualPrice);
   const outOfStock = currentSku ? currentSku.stock <= 0 : false;
   const price = currentSku?.price ?? product.virtualPrice;
+
+  // đổi SKU/phân loại → quay về ảnh đầu tiên
+  useEffect(() => {
+    setActiveImage(0);
+  }, [currentSku?.id]);
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-4">
@@ -187,12 +193,26 @@ export function ProductDetailPage() {
           {images.length > 1 && (
             <div className="mt-2 grid grid-cols-4 gap-2">
               {images.map((src, i) => (
-                <div
+                <button
                   key={i}
-                  className="aspect-square overflow-hidden rounded-md border border-line bg-paper-emit"
+                  type="button"
+                  className={clsx(
+                    'aspect-square overflow-hidden rounded-md border-2 bg-paper-emit transition-colors',
+                    activeImage === i
+                      ? 'border-accent'
+                      : 'border-transparent hover:border-line-strong',
+                  )}
+                  onClick={() => setActiveImage(i)}
+                  aria-label={`Xem ảnh ${i + 1}`}
+                  aria-current={activeImage === i}
                 >
-                  <img src={src} alt="" className="h-full w-full object-cover" />
-                </div>
+                  <img
+                    src={src}
+                    alt=""
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                </button>
               ))}
             </div>
           )}
