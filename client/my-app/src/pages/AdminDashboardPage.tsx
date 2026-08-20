@@ -114,6 +114,13 @@ export function AdminDashboardPage() {
         <span className="text-sm text-ink-soft">
           Tổng quan toàn hệ thống sàn
         </span>
+        <Link
+          to="/admin/catalog"
+          className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-line-strong px-3 py-1.5 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+        >
+          Danh mục &amp; Thương hiệu
+          <ArrowRight size={14} aria-hidden />
+        </Link>
       </div>
 
       {/* stats */}

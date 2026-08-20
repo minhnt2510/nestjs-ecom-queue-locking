@@ -36,6 +36,7 @@ import { SellerProductsPage } from './pages/seller/SellerProductsPage';
 import { SellerOrdersPage } from './pages/seller/SellerOrdersPage';
 import { ProductFormPage } from './pages/seller/ProductFormPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { AdminCatalogPage } from './pages/admin/AdminCatalogPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -78,6 +79,7 @@ const router = createBrowserRouter([
                 element: <RequireRole roles={[1]} />,
                 children: [
                   { path: 'admin', element: <AdminDashboardPage /> },
+                  { path: 'admin/catalog', element: <AdminCatalogPage /> },
                 ],
               },
               {
