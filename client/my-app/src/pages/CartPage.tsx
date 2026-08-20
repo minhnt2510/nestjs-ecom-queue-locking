@@ -1,8 +1,9 @@
+import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ArrowLeft, Lock, MapPin, Minus, Plus, Trash2 } from 'lucide-react';
+import clsx from 'clsx';
 import { errorMessage, useAuth } from '../auth/AuthContext';
 import { orderControllerCreate } from '../api/hooks';
 import { useCart, type CartItemView } from '../lib/useCart';
@@ -17,9 +18,10 @@ export function CartPage() {
   const queryClient = useQueryClient();
   const authenticated = status === 'authenticated';
 
-  const { groups, items, total, isPending, updateItem, removeItem } = useCart();
+  const { groups, items, isPending, updateItem, removeItem } = useCart();
 
-  // thông tin giao hàng — mặc định lấy từ profile
+  // chọn sản phẩm để đặt — mặc định chọn tất cả
+  const [selected, setSelected] = useState<Set<number>>(() => new Set());
   const [shippingName, setShippingName] = useState('');
   const [shippingPhone, setShippingPhone] = useState('');
   const [shippingAddress, setShippingAddress] = useState('');
@@ -31,6 +33,58 @@ export function CartPage() {
       setShippingPhone((prev) => prev || user.phoneNumber || '');
     }
   }, [user]);
+
+  // đồng bộ lựa chọn khi giỏ thay đổi (thêm/xóa/đăng nhập)
+  useEffect(() => {
+    setSelected((prev) => {
+      const valid = new Set(items.map((i) => i.id));
+      const next = new Set([...prev].filter((id) => valid.has(id)));
+      if (prev.size === 0 && items.length > 0) {
+        items.forEach((i) => next.add(i.id));
+      }
+      return next;
+    });
+  }, [items]);
+
+  const selectedItems = useMemo(
+    () => items.filter((i) => selected.has(i.id)),
+    [items, selected],
+  );
+  const selectedCount = selectedItems.reduce((s, i) => s + i.quantity, 0);
+  const selectedTotal = selectedItems.reduce(
+    (s, i) => s + i.quantity * i.sku.price,
+    0,
+  );
+  const allSelected = items.length > 0 && selected.size === items.length;
+
+  const toggle = (id: number) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleGroup = (groupItems: CartItemView[]) => {
+    const ids = groupItems.map((i) => i.id);
+    const allInGroup = ids.every((id) => selected.has(id));
+    setSelected((prev) => {
+      const next = new Set(prev);
+      ids.forEach((id) => (allInGroup ? next.delete(id) : next.add(id)));
+      return next;
+    });
+  };
+
+  const toggleAll = () => {
+    setSelected((prev) => {
+      const next = new Set<number>();
+      if (prev.size !== items.length) {
+        items.forEach((i) => next.add(i.id));
+      }
+      return next;
+    });
+  };
 
   const orderMutation = useMutation({
     mutationFn: (cartItemIds: number[]) =>
@@ -63,12 +117,16 @@ export function CartPage() {
       });
       return;
     }
+    if (selectedItems.length === 0) {
+      setShippingError('Vui lòng chọn ít nhất một sản phẩm để đặt hàng');
+      return;
+    }
     if (!shippingName.trim() || !shippingPhone.trim() || !shippingAddress.trim()) {
       setShippingError('Vui lòng điền đầy đủ tên người nhận, số điện thoại và địa chỉ');
       return;
     }
     setShippingError(null);
-    orderMutation.mutate(items.map((item) => item.id));
+    orderMutation.mutate(selectedItems.map((item) => item.id));
   };
 
   return (
@@ -114,108 +172,140 @@ export function CartPage() {
       ) : (
         <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_320px]">
           <div className="flex flex-col gap-4">
-            {groups.map((group) => (
-              <section
-                key={group.shopId}
-                className="overflow-hidden rounded-lg bg-white shadow-[var(--shadow-card)]"
-              >
-                <header className="flex items-center justify-between gap-4 border-b border-line px-4 py-3">
-                  <h2 className="text-sm font-bold text-ink">
-                    {group.shopName || 'Sàn'}
-                  </h2>
-                  <span className="text-xs text-ink-soft">
-                    {group.items.length} mục
-                  </span>
-                </header>
+            {groups.map((group) => {
+              const groupIds = group.items.map((i) => i.id);
+              const groupAll = groupIds.every((id) => selected.has(id));
+              return (
+                <section
+                  key={group.shopId}
+                  className="overflow-hidden rounded-lg bg-white shadow-[var(--shadow-card)]"
+                >
+                  <header className="flex items-center gap-3 border-b border-line px-4 py-3">
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 accent-accent"
+                      checked={groupAll}
+                      onChange={() => toggleGroup(group.items)}
+                      aria-label={`Chọn toàn bộ ${group.shopName || 'cửa hàng'}`}
+                    />
+                    <h2 className="text-sm font-bold text-ink">
+                      {group.shopName || 'Sàn'}
+                    </h2>
+                    <span className="text-xs text-ink-soft">
+                      {group.items.length} mục
+                    </span>
+                  </header>
 
-                {/* ledger header */}
-                <div className="hidden grid-cols-[minmax(0,1fr)_110px_130px_110px_44px] items-center gap-3 border-b border-line bg-paper-emit px-4 py-2 text-xs font-semibold text-ink-soft md:grid">
-                  <span>Sản phẩm</span>
-                  <span className="text-right">Đơn giá</span>
-                  <span className="text-center">Số lượng</span>
-                  <span className="text-right">Thành tiền</span>
-                  <span aria-hidden />
-                </div>
+                  {/* ledger header */}
+                  <div className="hidden grid-cols-[32px_minmax(0,1fr)_110px_130px_110px_44px] items-center gap-3 border-b border-line bg-paper-emit px-4 py-2 text-xs font-semibold text-ink-soft md:grid">
+                    <span aria-hidden />
+                    <span>Sản phẩm</span>
+                    <span className="text-right">Đơn giá</span>
+                    <span className="text-center">Số lượng</span>
+                    <span className="text-right">Thành tiền</span>
+                    <span aria-hidden />
+                  </div>
 
-                {group.items.map((item, idx) => {
-                  const image = firstImage(item.sku.images);
-                  const productName = pickName(item.sku.product.translations);
-                  const brandName = pickName(item.sku.product.brand.translations);
-                  const lineTotal = item.quantity * item.sku.price;
-                  const atMax = item.quantity >= item.sku.stock;
-                  return (
-                    <div
-                      key={item.id}
-                      className={`grid grid-cols-1 items-center gap-3 px-4 py-4 md:grid-cols-[minmax(0,1fr)_110px_130px_110px_44px] ${
-                        idx > 0 ? 'border-t border-line' : ''
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <ProductImage
-                          src={image}
-                          alt={productName ?? item.sku.value}
-                          className="h-16 w-16 flex-shrink-0 rounded-md border border-line object-cover"
+                  {group.items.map((item, idx) => {
+                    const image = firstImage(item.sku.images);
+                    const productName = pickName(item.sku.product.translations);
+                    const brandName = pickName(item.sku.product.brand.translations);
+                    const lineTotal = item.quantity * item.sku.price;
+                    const atMax = item.quantity >= item.sku.stock;
+                    const checked = selected.has(item.id);
+                    return (
+                      <div
+                        key={item.id}
+                        className={clsx(
+                          'grid grid-cols-1 items-center gap-3 px-4 py-4 md:grid-cols-[32px_minmax(0,1fr)_110px_130px_110px_44px]',
+                          idx > 0 ? 'border-t border-line' : '',
+                          !checked && 'opacity-55',
+                        )}
+                      >
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4 accent-accent"
+                          checked={checked}
+                          onChange={() => toggle(item.id)}
+                          aria-label={`Chọn ${productName ?? item.sku.value}`}
                         />
-                        <div className="min-w-0">
-                          <Link
-                            to={`/products/${item.sku.product.id}`}
-                            className="line-clamp-2 text-sm font-semibold leading-snug text-ink transition-colors hover:text-accent"
+                        <div className="flex items-center gap-3">
+                          <ProductImage
+                            src={image}
+                            alt={productName ?? item.sku.value}
+                            className="h-16 w-16 flex-shrink-0 rounded-md border border-line object-cover"
+                          />
+                          <div className="min-w-0">
+                            <Link
+                              to={`/products/${item.sku.product.id}`}
+                              className="line-clamp-2 text-sm font-semibold leading-snug text-ink transition-colors hover:text-accent"
+                            >
+                              {productName ?? item.sku.product.sku}
+                            </Link>
+                            <p className="mt-1 text-xs text-ink-soft">
+                              {brandName ? `${brandName} · ` : ''}
+                              <span className="tnum">{item.sku.value}</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <p className="tnum text-left text-sm text-ink-soft md:text-right">
+                          {formatVND(item.sku.price)}
+                        </p>
+
+                        <div className="flex items-center justify-start md:justify-center">
+                          <div className="flex items-center rounded-md border border-line-strong">
+                            <button
+                              className="grid h-8 w-8 place-items-center text-ink transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+                              disabled={item.quantity <= 1}
+                              onClick={() => step(item, -1)}
+                              aria-label="Giảm số lượng"
+                            >
+                              <Minus size={13} aria-hidden />
+                            </button>
+                            <span className="tnum grid h-8 w-10 place-items-center border-x border-line-strong text-sm font-semibold text-ink">
+                              {item.quantity}
+                            </span>
+                            <button
+                              className="grid h-8 w-8 place-items-center text-ink transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+                              disabled={atMax}
+                              onClick={() => step(item, 1)}
+                              aria-label="Tăng số lượng"
+                            >
+                              <Plus size={13} aria-hidden />
+                            </button>
+                          </div>
+                        </div>
+
+                        <p className="tnum text-left text-sm font-bold text-accent md:text-right">
+                          {formatVND(lineTotal)}
+                        </p>
+
+                        <div className="flex justify-end">
+                          <button
+                            className="grid h-8 w-8 place-items-center rounded-md text-ink-soft transition-colors hover:bg-paper-emit hover:text-error"
+                            onClick={() => removeItem(item.id)}
+                            aria-label="Xóa khỏi giỏ"
                           >
-                            {productName ?? item.sku.product.sku}
-                          </Link>
-                          <p className="mt-1 text-xs text-ink-soft">
-                            {brandName ? `${brandName} · ` : ''}
-                            <span className="tnum">{item.sku.value}</span>
-                          </p>
+                            <Trash2 size={15} aria-hidden />
+                          </button>
                         </div>
                       </div>
+                    );
+                  })}
+                </section>
+              );
+            })}
 
-                      <p className="tnum text-left text-sm text-ink-soft md:text-right">
-                        {formatVND(item.sku.price)}
-                      </p>
-
-                      <div className="flex items-center justify-start md:justify-center">
-                        <div className="flex items-center rounded-md border border-line-strong">
-                          <button
-                            className="grid h-8 w-8 place-items-center text-ink transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
-                            disabled={item.quantity <= 1}
-                            onClick={() => step(item, -1)}
-                            aria-label="Giảm số lượng"
-                          >
-                            <Minus size={13} aria-hidden />
-                          </button>
-                          <span className="tnum grid h-8 w-10 place-items-center border-x border-line-strong text-sm font-semibold text-ink">
-                            {item.quantity}
-                          </span>
-                          <button
-                            className="grid h-8 w-8 place-items-center text-ink transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
-                            disabled={atMax}
-                            onClick={() => step(item, 1)}
-                            aria-label="Tăng số lượng"
-                          >
-                            <Plus size={13} aria-hidden />
-                          </button>
-                        </div>
-                      </div>
-
-                      <p className="tnum text-left text-sm font-bold text-accent md:text-right">
-                        {formatVND(lineTotal)}
-                      </p>
-
-                      <div className="flex justify-end">
-                        <button
-                          className="grid h-8 w-8 place-items-center rounded-md text-ink-soft transition-colors hover:bg-paper-emit hover:text-error"
-                          onClick={() => removeItem(item.id)}
-                          aria-label="Xóa khỏi giỏ"
-                        >
-                          <Trash2 size={15} aria-hidden />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </section>
-            ))}
+            <label className="flex cursor-pointer items-center gap-2.5 self-start rounded-md bg-white px-4 py-2.5 text-sm font-medium text-ink shadow-[var(--shadow-card)]">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-accent"
+                checked={allSelected}
+                onChange={toggleAll}
+              />
+              Chọn tất cả ({items.length})
+            </label>
           </div>
 
           <aside className="rounded-lg bg-white p-5 shadow-[var(--shadow-card)] lg:sticky lg:top-32">
@@ -262,15 +352,15 @@ export function CartPage() {
 
             <dl className="mt-4 space-y-3">
               <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-sm text-ink-soft">Số sản phẩm</dt>
+                <dt className="text-sm text-ink-soft">Sản phẩm đã chọn</dt>
                 <dd className="tnum text-sm font-semibold text-ink">
-                  {items.length}
+                  {selectedCount} ({selectedItems.length} loại)
                 </dd>
               </div>
               <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
                 <dt className="text-sm text-ink-soft">Tổng tiền</dt>
                 <dd className="tnum text-2xl font-extrabold text-accent">
-                  {formatVND(total)}
+                  {formatVND(selectedTotal)}
                 </dd>
               </div>
             </dl>
@@ -279,6 +369,7 @@ export function CartPage() {
               className="mt-5"
               loading={orderMutation.isPending}
               onClick={checkout}
+              disabled={selectedItems.length === 0}
             >
               {authenticated ? 'Đặt hàng' : 'Đăng nhập để đặt hàng'}
             </Button>
