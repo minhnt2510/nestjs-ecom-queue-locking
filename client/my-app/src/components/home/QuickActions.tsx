@@ -1,33 +1,46 @@
 import { Link } from 'react-router-dom';
+import {
+  BadgePercent,
+  CreditCard,
+  Crown,
+  Globe,
+  Radio,
+  Tag,
+  Ticket,
+  Truck,
+  Video,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
 
-const ACTIONS = [
-  { id: 1, name: 'Voucher Giảm Giá', emoji: '🏷️', to: '/products' },
-  { id: 2, name: 'Miễn Phí Ship', emoji: '🚚', to: '/products' },
-  { id: 3, name: 'Mã Giảm Giá', emoji: '🎟️', to: '/products' },
-  { id: 4, name: 'Hàng Outlet', emoji: '🔥', to: '/products' },
-  { id: 5, name: 'Nạp Thẻ', emoji: '💳', to: '/products' },
-  { id: 6, name: 'Deal 1K', emoji: '⚡', to: '/products' },
-  { id: 7, name: 'Shop Video', emoji: '▶️', to: '/products' },
-  { id: 8, name: 'Shop Live', emoji: '📡', to: '/products' },
-  { id: 9, name: 'Hàng Quốc Tế', emoji: '🌏', to: '/products' },
-  { id: 10, name: 'Khách Thân Thiết', emoji: '⭐', to: '/products' },
+const ACTIONS: Array<{ id: number; name: string; icon: LucideIcon; to: string }> = [
+  { id: 1, name: 'Voucher Giảm Giá', icon: Ticket, to: '/products' },
+  { id: 2, name: 'Miễn Phí Ship', icon: Truck, to: '/products' },
+  { id: 3, name: 'Mã Giảm Giá', icon: BadgePercent, to: '/products' },
+  { id: 4, name: 'Hàng Outlet', icon: Tag, to: '/products' },
+  { id: 5, name: 'Nạp Thẻ', icon: CreditCard, to: '/products' },
+  { id: 6, name: 'Deal 1K', icon: Zap, to: '/products' },
+  { id: 7, name: 'Shop Video', icon: Video, to: '/products' },
+  { id: 8, name: 'Shop Live', icon: Radio, to: '/products' },
+  { id: 9, name: 'Hàng Quốc Tế', icon: Globe, to: '/products' },
+  { id: 10, name: 'Khách Thân Thiết', icon: Crown, to: '/products' },
 ];
 
 export function QuickActions() {
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-line/50 p-4">
+    <div className="bg-white border border-line/50 p-4">
       <div className="grid grid-cols-5 md:grid-cols-10 gap-y-4 gap-x-2">
-        {ACTIONS.map((action) => (
+        {ACTIONS.map(({ id, name, icon: Icon, to }) => (
           <Link
-            key={action.id}
-            to={action.to}
-            className="flex flex-col items-center gap-2 hover:-translate-y-0.5 transition-transform"
+            key={id}
+            to={to}
+            className="flex flex-col items-center gap-2 hover:opacity-80 transition-opacity"
           >
-            <div className="w-12 h-12 rounded-full bg-accent-soft flex items-center justify-center text-2xl">
-              {action.emoji}
-            </div>
+            <span className="grid h-11 w-11 place-items-center bg-accent-soft text-accent">
+              <Icon size={20} aria-hidden />
+            </span>
             <span className="text-[11px] text-center leading-tight text-ink-soft font-medium">
-              {action.name}
+              {name}
             </span>
           </Link>
         ))}
