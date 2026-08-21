@@ -5,7 +5,7 @@ const ADS = [
     id: 1,
     title: 'Flash Sale 12:00',
     subtitle: 'Giảm đến 90%',
-    bg: 'from-[#ee4d2d] to-[#f05d40]',
+    bg: 'from-accent to-accent-strong',
     emoji: '⚡',
     to: '/products?sortBy=price&order=asc',
   },
