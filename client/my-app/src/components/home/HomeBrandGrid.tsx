@@ -17,7 +17,7 @@ export function HomeBrandGrid({
         </h2>
         <Link
           to="/products"
-          className="flex items-center gap-1 text-xs text-[#ee4d2d] hover:opacity-80 font-medium"
+          className="flex items-center gap-1 text-xs text-accent hover:opacity-80 font-medium"
         >
           Xem tất cả <ArrowRight size={13} />
         </Link>
@@ -32,10 +32,10 @@ export function HomeBrandGrid({
               to={`/products?brandId=${brand.id}`}
               className="snap-start shrink-0 flex flex-col items-center gap-2 w-20 group"
             >
-              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-orange-100 to-orange-200 flex items-center justify-center text-[#ee4d2d] font-extrabold text-lg border-2 border-orange-200 group-hover:border-[#ee4d2d] transition-colors shadow-sm">
+              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-gold-soft to-accent-soft flex items-center justify-center text-accent font-extrabold text-lg border-2 border-gold/40 group-hover:border-accent transition-colors shadow-sm">
                 {initials}
               </div>
-              <span className="text-[11px] text-center text-ink-soft font-medium line-clamp-2 group-hover:text-[#ee4d2d] transition-colors leading-tight">
+              <span className="text-[11px] text-center text-ink-soft font-medium line-clamp-2 group-hover:text-accent transition-colors leading-tight">
                 {name}
               </span>
             </Link>
