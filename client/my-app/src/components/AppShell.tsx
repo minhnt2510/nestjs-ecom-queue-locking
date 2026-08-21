@@ -55,42 +55,34 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="nav shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
-        {/* top strip */}
-        <div className="hidden border-b border-line md:block">
-          <div className="mx-auto flex h-9 max-w-7xl items-center justify-between px-4 text-xs text-ink-soft">
-            <div className="flex items-center gap-6">
-              <Link
-                to="/products"
-                className="transition-colors hover:text-accent"
-              ></Link>
-              <Link
-                to="/orders"
-                className="transition-colors hover:text-accent"
-              ></Link>
+      <header className="nav sticky top-0 z-40 shadow-[0_2px_8px_rgba(33,29,25,0.18)]">
+        {/* top strip — brand accent-strong */}
+        <div className="hidden border-b border-white/10 md:block" style={{ background: 'var(--accent-strong)' }}>
+          <div className="mx-auto flex h-8 max-w-7xl items-center justify-between px-4 text-[11px] text-white/75">
+            <div className="flex items-center gap-4">
+              <Link to="/products" className="hover:text-white transition-colors">Kênh Người Bán</Link>
+              <span className="text-white/30">|</span>
+              <Link to="/orders" className="hover:text-white transition-colors">Đơn hàng của tôi</Link>
               {user?.roleId === 1 && (
-                <Link
-                  to="/admin"
-                  className="transition-colors hover:text-accent"
-                >
-                  Quản trị
-                </Link>
+                <>
+                  <span className="text-white/30">|</span>
+                  <Link to="/admin" className="hover:text-white transition-colors">Quản trị hệ thống</Link>
+                </>
               )}
             </div>
-            <div className="flex items-center gap-6">
-              <span className="cursor-pointer transition-colors hover:text-accent">
-                Trợ giúp
-              </span>
-              <span className="cursor-pointer transition-colors hover:text-accent">
-                Tiếng Việt
-              </span>
+            <div className="flex items-center gap-4">
+              <span className="cursor-pointer hover:text-white transition-colors">Thông Báo</span>
+              <span className="text-white/30">|</span>
+              <span className="cursor-pointer hover:text-white transition-colors">Trợ Giúp</span>
+              <span className="text-white/30">|</span>
+              <span className="cursor-pointer hover:text-white transition-colors">Tiếng Việt ▾</span>
             </div>
           </div>
         </div>
 
         {/* main bar — logo · search · cart */}
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
-          <Link to="/" className="logo" aria-label="sàn — trang chủ">
+          <Link to="/" className="logo shrink-0" aria-label="sàn — trang chủ">
             sàn
             <span className="period" aria-hidden />
           </Link>
