@@ -17,5 +17,22 @@ services:
       timeout: 5s
       retries: 5
 
+  # ─────────────────────────────────────────────────
+  # Khi deploy backend bằng Docker, thêm service sau
+  # và mount volume uploads để ảnh không bị mất:
+  #
+  # server:
+  #   build: .
+  #   ports:
+  #     - "3000:3000"
+  #   volumes:
+  #     - server_uploads:/app/uploads   # <-- QUAN TRỌNG: persist local uploads
+  #   env_file: .env
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  # ─────────────────────────────────────────────────
+
 volumes:
   postgres_data:
+  # server_uploads:  # bỏ comment khi thêm service backend vào compose
