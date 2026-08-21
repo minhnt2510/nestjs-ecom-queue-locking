@@ -61,7 +61,7 @@ export function HomePage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#f5f5f5]">
+    <div className="min-h-screen bg-body-bg">
       {/* ─── Hero Banner Carousel ─── */}
       <BannerCarousel total={total} brandCount={brandCount} categoryCount={categoryCount} />
 
@@ -121,7 +121,7 @@ export function HomePage() {
           <div className="border-t border-line/60 p-4 text-center">
             <Link
               to="/products"
-              className="inline-flex items-center gap-2 border border-[#ee4d2d] text-[#ee4d2d] hover:bg-[#ee4d2d] hover:text-white transition-colors rounded-sm px-8 py-2.5 text-sm font-semibold"
+              className="inline-flex items-center gap-2 border border-accent text-accent hover:bg-accent hover:text-white transition-colors rounded-sm px-8 py-2.5 text-sm font-semibold"
             >
               Xem thêm <ArrowRight size={15} />
             </Link>
@@ -166,7 +166,7 @@ function BannerCarousel({
         cta: 'Xem sản phẩm',
         background:
           'radial-gradient(1000px 520px at 78% -10%, rgba(191,155,48,0.35), transparent 55%),' +
-          'radial-gradient(820px 600px at 105% 100%, rgba(238,77,45,0.55), transparent 60%),' +
+          'radial-gradient(820px 600px at 105% 100%, rgba(179,18,23,0.55), transparent 60%),' +
           'linear-gradient(150deg, #2a211a 0%, #15110d 100%)',
       },
       {
@@ -177,8 +177,8 @@ function BannerCarousel({
         to: '/products?sortBy=price&order=asc',
         cta: 'Săn Flash Sale',
         background:
-          'radial-gradient(1000px 520px at 20% -10%, rgba(238,77,45,0.30), transparent 55%),' +
-          'radial-gradient(820px 620px at 0% 110%, rgba(238,77,45,0.5), transparent 60%),' +
+          'radial-gradient(1000px 520px at 20% -10%, rgba(179,18,23,0.30), transparent 55%),' +
+          'radial-gradient(820px 620px at 0% 110%, rgba(179,18,23,0.5), transparent 60%),' +
           'linear-gradient(150deg, #20151a 0%, #160d10 100%)',
       },
       {
@@ -190,7 +190,7 @@ function BannerCarousel({
         cta: 'Duyệt danh mục',
         background:
           'radial-gradient(1000px 520px at 80% 110%, rgba(191,155,48,0.28), transparent 55%),' +
-          'radial-gradient(820px 600px at 10% -10%, rgba(238,77,45,0.45), transparent 60%),' +
+          'radial-gradient(820px 600px at 10% -10%, rgba(179,18,23,0.45), transparent 60%),' +
           'linear-gradient(150deg, #1c1a15 0%, #100f0c 100%)',
       },
     ],
@@ -231,7 +231,7 @@ function BannerCarousel({
           >
             <div className="mx-auto flex h-full w-full max-w-7xl items-center px-4 lg:px-8">
               <div className="max-w-2xl">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f6a609]">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
                   {slide.label}
                 </p>
                 <h2 className="mt-3 font-display text-3xl font-bold leading-[1.1] text-white sm:text-4xl lg:text-5xl">
@@ -242,7 +242,7 @@ function BannerCarousel({
                 </p>
                 <Link
                   to={slide.to}
-                  className="mt-6 inline-flex items-center gap-2 rounded-sm bg-[#ee4d2d] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#d44528] transition-colors"
+                  className="mt-6 inline-flex items-center gap-2 rounded-sm bg-accent px-6 py-2.5 text-sm font-semibold text-white hover:bg-accent-strong transition-colors"
                 >
                   {slide.cta} <ArrowRight size={15} aria-hidden />
                 </Link>
@@ -279,7 +279,7 @@ function BannerCarousel({
             onClick={() => go(i)}
             className={clsx(
               'h-1.5 rounded-full transition-all',
-              i === current ? 'w-5 bg-[#ee4d2d]' : 'w-1.5 bg-white/40 hover:bg-white/70',
+              i === current ? 'w-5 bg-accent' : 'w-1.5 bg-white/40 hover:bg-white/70',
             )}
             aria-label={`Banner ${i + 1}`}
           />
