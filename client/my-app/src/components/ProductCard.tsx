@@ -28,7 +28,7 @@ export function ProductCard({
 
           {/* Discount badge */}
           {discount > 0 && (
-            <span className="absolute top-0 left-0 bg-[#ee4d2d] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-br-md">
+            <span className="absolute top-0 left-0 bg-accent text-white text-[10px] font-bold px-1.5 py-0.5 rounded-br-md">
               -{discount}%
             </span>
           )}
@@ -61,7 +61,7 @@ export function ProductCard({
               className={
                 outOfStock
                   ? 'tnum text-sm font-bold text-ink-soft line-through'
-                  : 'tnum text-sm font-bold text-[#ee4d2d]'
+                  : 'tnum text-sm font-bold text-accent'
               }
             >
               {formatVND(product.virtualPrice)}
@@ -86,7 +86,7 @@ export function ProductCard({
                     size={10}
                     className={
                       i < Math.round(rating)
-                        ? 'fill-[#f6a609] text-[#f6a609]'
+                        ? 'fill-gold text-gold'
                         : 'text-line-strong'
                     }
                   />
@@ -105,7 +105,7 @@ export function ProductCard({
 
           {/* Brand tag */}
           {product.brand && (
-            <span className="mt-1 inline-block rounded bg-orange-50 px-1.5 py-0.5 text-[10px] font-medium text-[#ee4d2d] leading-none">
+            <span className="mt-1 inline-block rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-medium text-accent leading-none">
               {pickName(product.brand.translations) ?? ''}
             </span>
           )}
