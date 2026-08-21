@@ -15,6 +15,7 @@ import {
 import { useWishlistControllerFindAll } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
 import { useCart } from "../lib/useCart";
+import { AppFooter } from "./AppFooter";
 import { Dropdown, DropdownItem } from "./ui/Dropdown";
 
 export function AppShell() {
@@ -352,73 +353,7 @@ export function AppShell() {
         <Outlet />
       </main>
 
-      <Footer />
+      <AppFooter />
     </div>
-  );
-}
-
-const FOOTER_COLUMNS: Array<{ title: string; links: string[] }> = [
-  {
-    title: "Chăm sóc khách hàng",
-    links: [
-      "Trung tâm trợ giúp",
-      "Hướng dẫn mua hàng",
-      "Hướng dẫn bán hàng",
-      "Gửi yêu cầu",
-    ],
-  },
-  {
-    title: "Về sàn",
-    links: [
-      "Giới thiệu về sàn.",
-      "Khóa luận tốt nghiệp",
-      "Điều khoản sử dụng",
-      "Chính sách bảo mật",
-    ],
-  },
-  {
-    title: "Theo dõi chúng tôi",
-    links: ["Facebook", "Instagram", "TikTok", "YouTube"],
-  },
-];
-
-function Footer() {
-  return (
-    <footer className="mt-10 bg-[var(--footer-bg)] text-[#9ba3b0]">
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-10 text-sm md:grid-cols-4">
-        <div>
-          <p className="logo logo--light">
-            sàn
-            <span className="period period--light" aria-hidden />
-          </p>
-          <p className="mt-3 text-xs leading-relaxed text-[#7c8698]">
-            Nền tảng thương mại điện tử — khóa luận tốt nghiệp xây dựng trên
-            NestJS, Prisma và React.
-          </p>
-        </div>
-        {FOOTER_COLUMNS.map((col) => (
-          <div key={col.title}>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-white">
-              {col.title}
-            </p>
-            <ul className="flex flex-col gap-2">
-              {col.links.map((link) => (
-                <li key={link}>
-                  <span className="cursor-pointer transition-colors hover:text-white">
-                    {link}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-      <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-[#6f7887]">
-          <span>© 2026 sàn. — Khóa luận tốt nghiệp</span>
-          <span>NestJS · Prisma · React</span>
-        </div>
-      </div>
-    </footer>
   );
 }
