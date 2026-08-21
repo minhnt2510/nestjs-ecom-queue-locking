@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import type { BrandControllerFindAll200Item } from '../../api/hooks';
 import { pickName } from '../../lib/format';
 
 export function HomeBrandGrid({
   brands,
 }: {
-  brands: Array<{ id: number; translations: Array<{ languageId: string; name: string }> }>;
+  brands: BrandControllerFindAll200Item[];
 }) {
   if (!brands.length) return null;
 

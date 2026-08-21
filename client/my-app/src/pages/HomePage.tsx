@@ -1,13 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
-import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Zap,
-  type LucideIcon,
-} from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect } from 'react';
 import {
   useBrandControllerFindAll,

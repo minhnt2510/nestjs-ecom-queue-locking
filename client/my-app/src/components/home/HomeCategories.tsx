@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import type { CategoryControllerFindAll200Item } from '../../api/hooks';
 import { pickName } from '../../lib/format';
 
 const CAT_EMOJIS = [
@@ -8,7 +9,7 @@ const CAT_EMOJIS = [
   '🔧', '⚽', '🎵', '🎁',
 ];
 
-export function HomeCategories({ categories }: { categories: Array<{ id: number; parentCategoryId: number | null; translations: Array<{ languageId: string; name: string }> }> }) {
+export function HomeCategories({ categories }: { categories: CategoryControllerFindAll200Item[] }) {
   const topCats = categories.slice(0, 20);
 
   return (
