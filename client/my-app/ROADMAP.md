@@ -20,12 +20,12 @@
 
 | Module | Chức năng | Trạng thái | Ghi chú |
 |---|---|---|---|
-| **Trang chủ** | Banner, Danh mục, Sản phẩm nổi bật (`HomePage`) | 🔄 Đang hoàn thiện | Đọc cấu trúc thiết kế ở `design.md` |
-| **Sản phẩm** | Danh sách + Lọc/Sort (`ProductsPage`) | 🔄 Đang hoàn thiện | Gọi API `/products` với query (minPrice, keyword...) |
+| **Trang chủ** | Banner, Danh mục, Sản phẩm nổi bật (`HomePage`) | ✅ Hoàn thành | Lắp ghép 8 component (QuickActions, BannerAds, PromoSection, Categories, FlashSale, TopSearches, BrandGrid, SuggestionTabs) + ProductCard; dùng đúng Design System token |
+| **Sản phẩm** | Danh sách + Lọc/Sort (`ProductsPage`) | ✅ Hoàn thành | Gọi API `/products` với query (minPrice, keyword...); tách `ProductFilter` thành component riêng |
 | **Chi tiết SP** | Hiển thị SKU, Variants, Hình ảnh (`ProductDetailPage`) | 🔄 Đang hoàn thiện | Xử lý logic chọn Options sinh ra SKU |
 | **Giỏ hàng** | Thêm/Xóa/Sửa số lượng (`CartPage`) | 🔄 Đang hoàn thiện | Validate số lượng tồn kho (stock) |
 | **Đơn hàng** | Danh sách đơn (`OrdersPage`) + Chi tiết (`OrderDetailPage`) | 🔄 Đang hoàn thiện | Xử lý trạng thái đơn hàng |
-| **Wishlist** | Thêm sản phẩm yêu thích (`WishlistPage`) | 🔄 Đang hoàn thiện | |
+| **Wishlist** | Thêm sản phẩm yêu thích (`WishlistPage`) | ✅ Hoàn thành | Empty state + skeleton loading nâng cấp |
 | **Đánh giá** | Lịch sử đánh giá (`MyReviewsPage`) | 🔄 Đang hoàn thiện | |
 
 ---
@@ -41,7 +41,15 @@
 
 ---
 
-## 4. Công việc tiếp theo (Next Steps)
+## 4. Đã hoàn thành (UI)
+
+- [x] Đồng bộ toàn bộ màu Shopee (`#ee4d2d`, `bg-orange-50`, `#f5f5f5`) sang Design System token (`accent`, `gold`, `body-bg`) — 9 file trang chủ + ProductCard.
+- [x] Tách `ProductFilter` khỏi `ProductsPage` (giảm tải file, logic giữ nguyên).
+- [x] Tạo `AppFooter` (thương hiệu, cột link hỗ trợ, social icon) thay Footer inline trong `AppShell`.
+- [x] Nâng cấp empty state `WishlistPage` + trang 404 `NotFoundPage`.
+- [x] Thêm `HomePromoSection` (4 ô khuyến mãi) dưới `HomeBannerAds`.
+
+## 5. Công việc tiếp theo (Next Steps)
 
 - [ ] Cập nhật toàn bộ các file generated API (Orval) dựa trên OpenAPI mới nhất của BE (`npx orval`).
 - [ ] Ráp các endpoint còn thiếu cho phần Products và Giỏ hàng.
