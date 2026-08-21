@@ -54,7 +54,8 @@ export class OrderRepository extends BaseRepository {
   /**
    * Đơn hàng theo góc nhìn quản lý:
    *  - ADMIN: tất cả đơn
-   *  - SELLER: đơn chứa sản phẩm của shop
+   *  - SELLER: đơn shop sở hữu TOÀN BỘ sản phẩm — khớp với assertManageAccess
+   *    (đơn đa shop không thao tác được nên không hiện trong danh sách)
    */
   async findAllManage(userId: number, roleName: string) {
     const where: Prisma.OrderWhereInput = {
@@ -63,7 +64,7 @@ export class OrderRepository extends BaseRepository {
         ? {}
         : {
             snapshots: {
-              some: { sku: { product: { createdById: userId } } },
+              every: { sku: { product: { createdById: userId } } },
             },
           }),
     };
