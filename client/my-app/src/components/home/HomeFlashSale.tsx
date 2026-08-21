@@ -44,7 +44,7 @@ export function HomeFlashSale({
   const time = useCountdown(21); // countdown đến 21:00
 
   return (
-    <section className="mt-4 bg-white rounded-xl shadow-sm border border-line/50 overflow-hidden">
+    <section className="mt-4 bg-white border border-line/50 overflow-hidden">
       {/* header */}
       <div className="flex items-center justify-between px-4 py-3 bg-accent">
         <div className="flex items-center gap-2 text-white">

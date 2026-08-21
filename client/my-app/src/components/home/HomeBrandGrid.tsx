@@ -11,7 +11,7 @@ export function HomeBrandGrid({
   if (!brands.length) return null;
 
   return (
-    <section className="mt-4 bg-white rounded-xl shadow-sm border border-line/50 overflow-hidden">
+    <section className="mt-4 bg-white border border-line/50 overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3 border-b border-line/60">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-ink">
           Thương Hiệu Nổi Bật
@@ -33,7 +33,7 @@ export function HomeBrandGrid({
               to={`/products?brandId=${brand.id}`}
               className="snap-start shrink-0 flex flex-col items-center gap-2 w-20 group"
             >
-              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-gold-soft to-accent-soft flex items-center justify-center text-accent font-extrabold text-lg border-2 border-gold/40 group-hover:border-accent transition-colors shadow-sm">
+              <div className="w-16 h-16 bg-accent-soft flex items-center justify-center text-accent font-extrabold text-lg group-hover:bg-accent-soft/60 transition-colors">
                 {initials}
               </div>
               <span className="text-[11px] text-center text-ink-soft font-medium line-clamp-2 group-hover:text-accent transition-colors leading-tight">

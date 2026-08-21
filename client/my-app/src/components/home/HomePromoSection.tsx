@@ -30,17 +30,15 @@ const PROMOS = [
 
 export function HomePromoSection() {
   return (
-    <section
-      className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4"
-      aria-label="Khuyến mãi"
-    >
-      {PROMOS.map(({ icon: Icon, title, subtitle, to }) => (
-        <Link
-          key={title}
-          to={to}
-          className="group flex items-center gap-3 rounded-xl border border-line/60 bg-white p-3.5 shadow-[var(--shadow-card)] transition-colors hover:border-accent/30 sm:p-4"
-        >
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent-soft text-accent transition-colors group-hover:bg-accent group-hover:text-white">
+    <section className="mt-4 bg-white border border-line/50" aria-label="Khuyến mãi">
+      <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-line/50">
+        {PROMOS.map(({ icon: Icon, title, subtitle, to }) => (
+          <Link
+            key={title}
+            to={to}
+            className="group flex items-center gap-3 p-3.5 transition-colors hover:bg-accent-soft/60 sm:p-4"
+          >
+          <span className="grid h-10 w-10 shrink-0 place-items-center bg-accent-soft text-accent">
             <Icon size={20} aria-hidden />
           </span>
           <span className="min-w-0">
@@ -52,7 +50,8 @@ export function HomePromoSection() {
             </span>
           </span>
         </Link>
-      ))}
+        ))}
+      </div>
     </section>
   );
 }

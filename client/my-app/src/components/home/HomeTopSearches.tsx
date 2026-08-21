@@ -18,7 +18,7 @@ const RANK_COLORS = ['text-accent', 'text-accent', 'text-accent', 'text-ink', 't
 
 export function HomeTopSearches() {
   return (
-    <section className="mt-4 bg-white rounded-xl shadow-sm border border-line/50 overflow-hidden">
+    <section className="mt-4 bg-white border border-line/50 overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3 border-b border-line/60">
         <div className="flex items-center gap-2 font-semibold text-sm text-ink uppercase tracking-wide">
           <TrendingUp size={18} className="text-accent" />
