@@ -23,7 +23,7 @@ export function QuickActions() {
             to={action.to}
             className="flex flex-col items-center gap-2 hover:-translate-y-0.5 transition-transform"
           >
-            <div className="w-12 h-12 rounded-full bg-orange-50 flex items-center justify-center text-2xl">
+            <div className="w-12 h-12 rounded-full bg-accent-soft flex items-center justify-center text-2xl">
               {action.emoji}
             </div>
             <span className="text-[11px] text-center leading-tight text-ink-soft font-medium">
