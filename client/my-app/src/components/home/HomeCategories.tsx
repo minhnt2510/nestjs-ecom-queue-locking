@@ -20,7 +20,7 @@ export function HomeCategories({ categories }: { categories: Array<{ id: number;
         </h2>
         <Link
           to="/products"
-          className="flex items-center gap-1 text-xs text-[#ee4d2d] hover:opacity-80 transition-opacity font-medium"
+          className="flex items-center gap-1 text-xs text-accent hover:opacity-80 transition-opacity font-medium"
         >
           Xem tất cả <ArrowRight size={13} />
         </Link>
@@ -32,12 +32,12 @@ export function HomeCategories({ categories }: { categories: Array<{ id: number;
           <Link
             key={cat.id}
             to={`/products?categoryId=${cat.id}`}
-            className="flex flex-col items-center gap-2 py-4 px-2 hover:bg-orange-50 transition-colors group border-r border-b border-line/40 last:border-r-0"
+            className="flex flex-col items-center gap-2 py-4 px-2 hover:bg-accent-soft transition-colors group border-r border-b border-line/40 last:border-r-0"
           >
-            <div className="w-14 h-14 rounded-full bg-orange-50 group-hover:bg-orange-100 flex items-center justify-center text-2xl transition-colors shadow-sm">
+            <div className="w-14 h-14 rounded-full bg-accent-soft group-hover:bg-gold-soft flex items-center justify-center text-2xl transition-colors shadow-sm">
               {CAT_EMOJIS[idx % CAT_EMOJIS.length]}
             </div>
-            <span className="text-[11px] text-center leading-tight text-ink-soft group-hover:text-[#ee4d2d] transition-colors font-medium line-clamp-2 min-h-[28px]">
+            <span className="text-[11px] text-center leading-tight text-ink-soft group-hover:text-accent transition-colors font-medium line-clamp-2 min-h-[28px]">
               {pickName(cat.translations) ?? `Danh mục ${cat.id}`}
             </span>
           </Link>
