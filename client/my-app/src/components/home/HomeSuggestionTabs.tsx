@@ -17,7 +17,7 @@ export function HomeSuggestionTabs({
   onChange: (key: SuggestionTabKey) => void;
 }) {
   return (
-    <div className="sticky top-0 z-20 bg-[#f5f5f5] py-2">
+    <div className="sticky top-0 z-20 bg-body-bg py-2">
       <div className="bg-white rounded-t-xl shadow-sm border border-line/50 border-b-0 flex overflow-x-auto no-scrollbar">
         {TABS.map((tab) => (
           <button
@@ -26,8 +26,8 @@ export function HomeSuggestionTabs({
             className={clsx(
               'flex-1 min-w-max py-3.5 px-4 text-xs sm:text-sm font-bold uppercase tracking-wide transition-all whitespace-nowrap',
               active === tab.key
-                ? 'text-[#ee4d2d] border-b-2 border-[#ee4d2d]'
-                : 'text-ink-soft hover:text-[#ee4d2d] border-b-2 border-transparent',
+                ? 'text-accent border-b-2 border-accent'
+                : 'text-ink-soft hover:text-accent border-b-2 border-transparent',
             )}
           >
             {tab.label}
