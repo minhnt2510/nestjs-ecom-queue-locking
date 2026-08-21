@@ -91,7 +91,7 @@ export function HomePage() {
         {/* ─── Gợi ý sản phẩm ─── */}
         <HomeSuggestionTabs active={tab} onChange={setTab} />
 
-        <div className="bg-white rounded-b-xl border border-t-0 border-line/50 shadow-sm">
+        <div className="bg-white border border-t-0 border-line/50">
           {discoverQuery.isPending ? (
             <div className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
               {Array.from({ length: 10 }, (_, i) => (
@@ -127,7 +127,7 @@ export function HomePage() {
         </div>
 
         {/* Footer SEO text block */}
-        <div className="mt-6 bg-white rounded-xl border border-line/50 shadow-sm p-6 text-center pb-12">
+        <div className="mt-6 bg-white border border-line/50 p-6 text-center pb-12">
           <h2 className="text-base font-bold text-ink mb-2">
             MUA SẮM TRỰC TUYẾN – GÌ CŨNG CÓ
           </h2>

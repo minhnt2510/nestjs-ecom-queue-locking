@@ -205,6 +205,10 @@ select:focus-visible {
   border-color: var(--gold);
 }
 
+.card--sharp {
+  border-radius: 0;
+}
+
 .hairline-t {
   border-top: 1px solid var(--line);
 }

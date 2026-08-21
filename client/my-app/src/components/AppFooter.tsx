@@ -60,7 +60,7 @@ export function AppFooter() {
                 key={label}
                 to="/"
                 aria-label={label}
-                className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white/70 transition-colors hover:bg-accent hover:text-white"
+                className="grid h-8 w-8 place-items-center bg-white/10 text-white/70 transition-colors hover:bg-accent hover:text-white"
               >
                 <Icon size={15} aria-hidden />
               </Link>

@@ -17,7 +17,7 @@ export function ProductCard({
   const reviewCount = product.reviewSummary?.count ?? 0;
 
   return (
-    <div className="card card-lift group relative block overflow-hidden bg-white border border-line/50 hover:border-accent/30 transition-colors rounded-md">
+    <div className="card card-lift card--sharp group relative block overflow-hidden bg-white border border-line/50 hover:border-accent/30 transition-colors">
       <Link to={`/products/${product.id}`} className="block">
         {/* Image */}
         <div className="relative aspect-square overflow-hidden bg-paper-emit">

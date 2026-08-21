@@ -10,16 +10,10 @@ export function NotFoundPage() {
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col items-center px-4 py-24 text-center">
       <p
-        className="font-display text-[7rem] font-bold leading-none sm:text-[9rem]"
+        className="font-display text-[7rem] font-bold leading-none text-ink sm:text-[9rem]"
         aria-label="404"
       >
-        <span className="bg-gradient-to-b from-accent to-accent-strong bg-clip-text text-transparent">
-          4
-        </span>
-        <span className="text-gold">0</span>
-        <span className="bg-gradient-to-b from-accent to-accent-strong bg-clip-text text-transparent">
-          4
-        </span>
+        4<span className="text-accent">0</span>4
       </p>
 
       <h1 className="mt-4 text-xl font-bold text-ink">
@@ -45,7 +39,7 @@ export function NotFoundPage() {
           <Link
             key={link.label}
             to={link.to}
-            className="rounded-full border border-line-strong px-3.5 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:border-accent hover:text-accent"
+            className="border border-line-strong px-3.5 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:border-accent hover:text-accent"
           >
             {link.label}
           </Link>
