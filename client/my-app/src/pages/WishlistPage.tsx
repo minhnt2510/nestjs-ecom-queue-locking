@@ -16,24 +16,43 @@ export function WishlistPage() {
       </div>
 
       {isPending ? (
-        <p className="mt-6 text-sm text-ink-soft">Đang tải…</p>
+        <div
+          className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5"
+          aria-hidden
+        >
+          {Array.from({ length: 10 }, (_, i) => (
+            <div key={i} className="animate-pulse">
+              <div className="aspect-square rounded-lg bg-paper-emit" />
+              <div className="mt-2 h-3 w-4/5 rounded bg-paper-emit" />
+              <div className="mt-2 h-4 w-1/2 rounded bg-paper-emit" />
+            </div>
+          ))}
+        </div>
       ) : items.length === 0 ? (
-        <div className="mt-4 flex flex-col items-center gap-4 rounded-lg bg-white px-6 py-24 text-center shadow-[var(--shadow-card)]">
-          <span className="grid h-16 w-16 place-items-center rounded-full bg-accent-soft text-accent">
-            <Heart size={28} aria-hidden />
-          </span>
-          <p className="text-base font-bold text-ink">
-            Chưa có sản phẩm yêu thích
+        <div className="mt-4 flex flex-col items-center gap-4 rounded-xl border border-dashed border-line-strong bg-white px-6 py-20 text-center shadow-[var(--shadow-card)]">
+          <div className="relative">
+            <span className="grid h-20 w-20 place-items-center rounded-full bg-accent-soft text-accent">
+              <Heart size={34} aria-hidden />
+            </span>
+            <span className="absolute -right-1 -top-1 grid h-7 w-7 place-items-center rounded-full bg-gold text-white">
+              <Heart size={13} className="fill-current" aria-hidden />
+            </span>
+          </div>
+          <p className="text-lg font-bold text-ink">
+            Danh sách yêu thích đang trống
           </p>
           <p className="max-w-sm text-sm leading-relaxed text-ink-soft">
-            Nhấn vào biểu tượng trái tim trên sản phẩm để lưu lại và mua sau.
+            Nhấn vào biểu tượng trái tim trên mỗi sản phẩm để lưu lại — sàn sẽ
+            giữ chúng cho bạn xem lại bất cứ lúc nào.
           </p>
-          <Link
-            to="/products"
-            className="mt-1 rounded-md bg-accent px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-strong"
-          >
-            Khám phá sản phẩm
-          </Link>
+          <div className="mt-2 flex flex-wrap justify-center gap-3">
+            <Link to="/products" className="btn btn--primary">
+              Khám phá sản phẩm
+            </Link>
+            <Link to="/" className="btn btn--ghost">
+              Về trang chủ
+            </Link>
+          </div>
         </div>
       ) : (
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
