@@ -521,6 +521,17 @@ select:focus-visible {
 
 }
 
+/* ---------- scrollbar utilities ---------- */
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* ---------- motion ---------- */
 
 @keyframes spin {
