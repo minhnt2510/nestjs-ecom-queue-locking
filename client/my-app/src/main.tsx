@@ -74,11 +74,11 @@ const router = createBrowserRouter([
               { path: 'orders/:id', element: <OrderDetailPage /> },
               { path: 'reviews/mine', element: <MyReviewsPage /> },
               { path: 'profile', element: <ProfilePage /> },
-              { path: 'users', element: <UsersPage /> },
               {
                 // admin — chỉ ADMIN (1)
                 element: <RequireRole roles={[1]} />,
                 children: [
+                  { path: 'users', element: <UsersPage /> },
                   { path: 'admin', element: <AdminDashboardPage /> },
                   { path: 'admin/catalog', element: <AdminCatalogPage /> },
                 ],
