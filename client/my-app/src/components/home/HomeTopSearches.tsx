@@ -14,19 +14,19 @@ const TOP_SEARCHES = [
   { id: 10, name: 'Set Bộ Đồ Nữ', sold: '15k+ / tháng' },
 ];
 
-const RANK_COLORS = ['text-[#ee4d2d]', 'text-[#ee4d2d]', 'text-[#ee4d2d]', 'text-ink', 'text-ink'];
+const RANK_COLORS = ['text-accent', 'text-accent', 'text-accent', 'text-ink', 'text-ink'];
 
 export function HomeTopSearches() {
   return (
     <section className="mt-4 bg-white rounded-xl shadow-sm border border-line/50 overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3 border-b border-line/60">
         <div className="flex items-center gap-2 font-semibold text-sm text-ink uppercase tracking-wide">
-          <TrendingUp size={18} className="text-[#ee4d2d]" />
+          <TrendingUp size={18} className="text-accent" />
           Tìm Kiếm Hàng Đầu
         </div>
         <Link
           to="/products"
-          className="flex items-center gap-1 text-xs text-[#ee4d2d] hover:opacity-80 font-medium"
+          className="flex items-center gap-1 text-xs text-accent hover:opacity-80 font-medium"
         >
           Xem tất cả <ArrowRight size={13} />
         </Link>
@@ -37,7 +37,7 @@ export function HomeTopSearches() {
           <Link
             key={item.id}
             to={`/products?keyword=${encodeURIComponent(item.name)}`}
-            className="flex items-center gap-3 px-4 py-3 hover:bg-orange-50 transition-colors"
+            className="flex items-center gap-3 px-4 py-3 hover:bg-accent-soft transition-colors"
           >
             <span
               className={`text-base font-extrabold w-5 text-center shrink-0 ${
@@ -50,7 +50,7 @@ export function HomeTopSearches() {
               <p className="text-sm text-ink font-medium truncate">{item.name}</p>
               <p className="text-xs text-ink-soft">Bán {item.sold}</p>
             </div>
-            <span className="text-xs text-[#ee4d2d] font-semibold shrink-0">HOT</span>
+            <span className="text-xs text-accent font-semibold shrink-0">HOT</span>
           </Link>
         ))}
       </div>
