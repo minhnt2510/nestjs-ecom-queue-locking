@@ -5,7 +5,7 @@ export type SuggestionTabKey = 'new' | 'cheap' | 'premium' | 'mall';
 const TABS: { key: SuggestionTabKey; label: string }[] = [
   { key: 'new', label: 'Gợi Ý Hôm Nay' },
   { key: 'cheap', label: 'Giá Siêu Rẻ' },
-  { key: 'premium', label: 'Shopee Mall' },
+  { key: 'premium', label: 'Hàng Hiệu' },
   { key: 'mall', label: 'Bán Chạy' },
 ];
 
@@ -18,7 +18,7 @@ export function HomeSuggestionTabs({
 }) {
   return (
     <div className="sticky top-0 z-20 bg-body-bg py-2">
-      <div className="bg-white rounded-t-xl shadow-sm border border-line/50 border-b-0 flex overflow-x-auto no-scrollbar">
+      <div className="bg-white border border-line/50 border-b-0 flex overflow-x-auto no-scrollbar">
         {TABS.map((tab) => (
           <button
             key={tab.key}
