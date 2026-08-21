@@ -138,6 +138,29 @@ async function main() {
     });
     console.log('Default users created (admin@test.com / minh@test.com — 123456)');
   }
+
+  // Tài khoản seller demo — idempotent, chạy lại seed vẫn giữ nguyên
+  const sellerRoleForUser = sellerRole ?? adminRole;
+  if (sellerRoleForUser) {
+    const seller = await prisma.user.findFirst({
+      where: { email: 'seller@test.com' },
+    });
+    if (!seller) {
+      const hash = await bcrypt.hash('123456', 10);
+      await prisma.user.create({
+        data: {
+          email: 'seller@test.com',
+          password: hash,
+          name: 'Seller Demo',
+          phoneNumber: '0900000003',
+          roleId: sellerRoleForUser.id,
+        },
+      });
+      console.log('Seller account created (seller@test.com — 123456)');
+    } else {
+      console.log('Seller account already exists, skipping');
+    }
+  }
 }
 
 main()
