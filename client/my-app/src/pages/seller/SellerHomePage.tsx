@@ -55,12 +55,14 @@ export function SellerHomePage() {
     'PENDING_PICKUP',
     'PENDING_DELIVERY',
   ]);
-  const lowStockCount = products.filter((p) => hasLowStock(p.skus)).length;
+  const lowStockCount = products.filter(
+    (p) => p.isPublic && hasLowStock(p.skus),
+  ).length;
 
   const stats = [
     {
       label: 'Sản phẩm đang bán',
-      value: String(products.length),
+      value: String(products.filter((p) => p.isPublic).length),
       icon: Package,
       to: '/seller/products',
     },

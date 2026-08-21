@@ -35,6 +35,7 @@ export function SellerProductsPage() {
   });
 
   const products = productsQuery.data ?? [];
+  const activeCount = products.filter((p) => p.isPublic).length;
 
   return (
     <div>
@@ -42,7 +43,13 @@ export function SellerProductsPage() {
         <div className="mr-auto">
           <h1 className="page-title">Sản phẩm của tôi</h1>
           <p className="mt-1 text-sm text-ink-soft">
-            {products.length} sản phẩm đang bán
+            {activeCount} sản phẩm đang bán
+            {products.length - activeCount > 0 && (
+              <span className="text-ink-soft/70">
+                {' '}
+                · {products.length - activeCount} ẩn
+              </span>
+            )}
           </p>
         </div>
         <Link to="/seller/products/new" className="btn btn--primary">
