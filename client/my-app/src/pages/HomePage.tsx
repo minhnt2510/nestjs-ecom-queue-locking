@@ -22,6 +22,7 @@ import { HomeCategories } from '../components/home/HomeCategories';
 import { HomeFlashSale } from '../components/home/HomeFlashSale';
 import { HomeTopSearches } from '../components/home/HomeTopSearches';
 import { HomeBrandGrid } from '../components/home/HomeBrandGrid';
+import { HomePromoSection } from '../components/home/HomePromoSection';
 import { HomeSuggestionTabs, type SuggestionTabKey } from '../components/home/HomeSuggestionTabs';
 
 const TAB_PARAMS: Record<SuggestionTabKey, Omit<ProductControllerFindAllParams, 'page' | 'limit'>> = {
@@ -73,6 +74,9 @@ export function HomePage() {
 
         {/* Banner quảng cáo nhỏ */}
         <HomeBannerAds />
+
+        {/* Khuyến mãi */}
+        <HomePromoSection />
 
         {/* Danh mục */}
         <HomeCategories categories={parentCategories} />
