@@ -6,7 +6,13 @@ import { ConfigService } from '../../shared/config/config.service.js';
 import { MessageService } from '../../shared/messages/index.js';
 import { S3Service } from './services/s3.service.js';
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+/**
+ * Giới hạn upload — đặt ở đây để dễ tìm.
+ * TODO: chuyển sang env var (UPLOAD_MAX_MB, UPLOAD_ALLOWED_TYPES) để
+ *       thay đổi ở runtime mà không cần build lại. Khi S3 đã kết nối,
+ *       có thể mở thêm type (video/mp4, application/pdf...) tuỳ nhu cầu.
+ */
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg'];
 const ALLOWED_MIMETYPES = [
   'image/jpeg',
@@ -40,6 +46,9 @@ export class MediaService {
       };
     }
 
+    // Local fallback — lưu vào uploads/ khi chưa cấu hình S3.
+    // Lưu ý: uploads/ phải được mount vào Docker volume để không bị mất
+    // khi restart. Xem docker-compose.yml để biết thêm.
     const filePath = join(process.cwd(), 'uploads', key);
     await mkdir(dirname(filePath), { recursive: true });
     await writeFile(filePath, file.buffer);
@@ -86,7 +95,9 @@ export class MediaService {
       throw new BadRequestException(this.messageService.t('fileRequired'));
     }
     if (file.size > MAX_FILE_SIZE) {
-      throw new BadRequestException('File quá lớn (tối đa 5MB)');
+      throw new BadRequestException(
+        this.messageService.t('fileTooLarge') ?? `File quá lớn (tối đa ${MAX_FILE_SIZE / 1024 / 1024}MB)`,
+      );
     }
     if (!ALLOWED_MIMETYPES.includes(file.mimetype)) {
       throw new BadRequestException(this.messageService.t('invalidFileType'));
