@@ -53,6 +53,7 @@ const vi = {
   reviewDeleted: 'Đã xóa đánh giá',
   wishlistAdded: 'Đã thêm vào danh sách yêu thích',
   wishlistRemoved: 'Đã xóa khỏi danh sách yêu thích',
+  fileTooLarge: 'File quá lớn',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -108,6 +109,7 @@ const en: Record<keyof typeof vi, string> = {
   reviewDeleted: 'Review deleted',
   wishlistAdded: 'Added to wishlist',
   wishlistRemoved: 'Removed from wishlist',
+  fileTooLarge: 'File too large',
 };
 
 export type MessageKey = keyof typeof vi;
