@@ -8,12 +8,7 @@ const createPromotionSchema = z
     name: z.string().min(1).max(100),
     type: z.enum(PROMOTION_TYPES),
     discountPercent: z.number().min(1).max(90),
-    code: z
-      .string()
-      .regex(/^[A-Z0-9]{4,20}$/)
-      .trim()
-      .transform((v) => v.toUpperCase())
-      .optional(),
+    code: z.string().regex(/^[A-Z0-9]{4,20}$/).optional(),
     startAt: z.coerce.date().optional(),
     endAt: z.coerce.date().optional(),
     maxUses: z.number().int().min(1).optional(),
@@ -80,12 +75,7 @@ const updatePromotionSchema = z
   .object({
     name: z.string().min(1).max(100).optional(),
     discountPercent: z.number().min(1).max(90).optional(),
-    code: z
-      .string()
-      .regex(/^[A-Z0-9]{4,20}$/)
-      .trim()
-      .transform((v) => v.toUpperCase())
-      .optional(),
+    code: z.string().regex(/^[A-Z0-9]{4,20}$/).optional(),
     startAt: z.coerce.date().nullish(),
     endAt: z.coerce.date().nullish(),
     maxUses: z.number().int().min(1).optional(),

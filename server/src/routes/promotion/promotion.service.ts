@@ -53,7 +53,7 @@ export class PromotionService {
         name: dto.name,
         type: dto.type,
         discountPercent: dto.discountPercent,
-        code: dto.code ?? null,
+        code: dto.code ? dto.code.toUpperCase() : null,
         startAt: dto.startAt ?? null,
         endAt: dto.endAt ?? null,
         maxUses: dto.maxUses ?? null,
@@ -81,7 +81,7 @@ export class PromotionService {
     return this.promotionRepository.update(id, {
       name: dto.name,
       discountPercent: dto.discountPercent,
-      code: dto.code,
+      code: dto.code ? dto.code.toUpperCase() : undefined,
       startAt: dto.startAt ?? null,
       endAt: dto.endAt ?? null,
       maxUses: dto.maxUses,

@@ -93,7 +93,7 @@ export class OrderService {
         shippingPhone: dto.shippingPhone,
         shippingAddress: dto.shippingAddress,
       },
-      dto.voucherCode,
+      dto.voucherCode?.toUpperCase(),
     );
     // Gửi email xác nhận — chạy nền, không làm chậm response
     if (order) {

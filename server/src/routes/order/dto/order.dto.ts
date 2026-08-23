@@ -4,12 +4,7 @@ import { z } from 'zod';
 const createOrderSchema = z
   .object({
     cartItemIds: z.array(z.number().int().positive()).min(1).optional(),
-    voucherCode: z
-      .string()
-      .regex(/^[A-Z0-9]{4,20}$/)
-      .trim()
-      .transform((v) => v.toUpperCase())
-      .optional(),
+    voucherCode: z.string().regex(/^[A-Z0-9]{4,20}$/).optional(),
     shippingName: z.string().trim().min(1).max(100).optional(),
     shippingPhone: z.string().trim().min(8).max(20).optional(),
     shippingAddress: z.string().trim().min(5).max(500).optional(),

@@ -92,9 +92,12 @@ export class PromotionRepository extends BaseRepository {
   }
 
   /** Khuyến mãi giảm giá theo sản phẩm đang hiệu lực của các shop trong đơn. */
-  async findActiveByShop(tx: Prisma.TransactionClient, shopIds: number[]) {
+  async findActiveByShop(
+    client: Pick<Prisma.TransactionClient, 'promotion'>,
+    shopIds: number[],
+  ) {
     if (shopIds.length === 0) return [];
-    return tx.promotion.findMany({
+    return client.promotion.findMany({
       where: {
         ...activeWhere(new Date()),
         type: { in: ['DISCOUNT', 'FLASH_SALE'] },
