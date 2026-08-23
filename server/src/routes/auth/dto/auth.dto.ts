@@ -23,6 +23,30 @@ const registerSchema = z
 
 export class RegisterDto extends createZodDto(registerSchema) {}
 
+const registerSellerSchema = z
+  .object({
+    email: z.string().email(),
+    password: z.string().min(6),
+    confirmPassword: z.string().min(6),
+    phoneNumber: z.string().min(10).max(15),
+    name: z.string().min(1),
+    shopName: z.string().min(2).max(100),
+    citizenId: z.string().min(9).max(12),
+    address: z.string().min(5),
+  })
+  .strict()
+  .superRefine(({ password, confirmPassword }, ctx) => {
+    if (password !== confirmPassword) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Password and confirm password do not match',
+        path: ['confirmPassword'],
+      });
+    }
+  });
+
+export class RegisterSellerDto extends createZodDto(registerSellerSchema) {}
+
 const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
@@ -68,6 +92,7 @@ const authUserSchema = z.object({
   email: z.string(),
   name: z.string(),
   phoneNumber: z.string(),
+  shopName: z.string().nullable(),
   avatar: z.string().nullable(),
   status: z.string(),
   roleId: z.number(),

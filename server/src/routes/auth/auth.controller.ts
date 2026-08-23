@@ -22,6 +22,7 @@ import {
   LogoutDto,
   RefreshTokenDto,
   RegisterDto,
+  RegisterSellerDto,
   UpgradeSellerResponseDto,
 } from './dto/auth.dto.js';
 import {
@@ -70,6 +71,15 @@ export class AuthController {
   @ZodSerializerDto(AuthResponseDto)
   register(@Body() registerDto: RegisterDto) {
     return this.authService.register(registerDto);
+  }
+
+  @IsPublic()
+  @Post('register-seller')
+  @ApiZodBody(RegisterSellerDto)
+  @ApiZodOkResponse(AuthResponseDto)
+  @ZodSerializerDto(AuthResponseDto)
+  registerSeller(@Body() registerSellerDto: RegisterSellerDto) {
+    return this.authService.registerSeller(registerSellerDto);
   }
 
   @IsPublic()

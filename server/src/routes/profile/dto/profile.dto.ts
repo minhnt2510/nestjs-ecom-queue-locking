@@ -30,6 +30,8 @@ const profileResponseSchema = z.object({
   name: z.string(),
   phoneNumber: z.string(),
   /** @nullable */
+  shopName: z.string().nullish(),
+  /** @nullable */
   avatar: z.string().nullish(),
   /** @nullable */
   gender: z.string().nullish(),

@@ -7,7 +7,10 @@ import {
 } from '@nestjs/common';
 import { User, VerificationCodeType } from '../../../generated/prisma/client.js';
 import { MessageService } from '../../shared/messages/index.js';
-import { ROLES } from '../../shared/constants/role.constants.js';
+import {
+  ROLES,
+  SELLER_PERMISSIONS,
+} from '../../shared/constants/role.constants.js';
 import { DeviceRepository } from '../../shared/repositories/device.repository.js';
 import { RefreshTokenRepository } from '../../shared/repositories/refresh-token.repository.js';
 import { RoleRepository } from '../../shared/repositories/role.repository.js';
@@ -21,6 +24,7 @@ import {
   LogoutDto,
   RefreshTokenDto,
   RegisterDto,
+  RegisterSellerDto,
 } from './dto/auth.dto.js';
 import { ResetPasswordDto } from './dto/otp.dto.js';
 import { HashingService } from './services/hashing.service.js';
@@ -61,6 +65,47 @@ export class AuthService {
       phoneNumber: dto.phoneNumber,
       role: { connect: { id: role.id } },
     });
+
+    const [accessToken, refreshToken] = await Promise.all([
+      this.tokenService.generateAccessToken({
+        sub: user.id,
+        email: user.email,
+        roleId: user.roleId,
+        roleName: role.name,
+      }),
+      this.tokenService.generateRefreshToken(user.id),
+    ]);
+
+    return { accessToken, refreshToken, user };
+  }
+
+  /** Đăng ký tài khoản SELLER ngay — kèm thông tin xác minh chống lừa đảo. */
+  async registerSeller(dto: RegisterSellerDto): Promise<AuthResponse> {
+    const existing = await this.authRepository.findByEmail(dto.email);
+    if (existing) {
+      throw new ConflictException(this.messageService.t('emailExists'));
+    }
+
+    const role = await this.roleRepository.findByName(ROLES.SELLER);
+    if (!role) {
+      throw new BadRequestException(this.messageService.t('roleNotFound'));
+    }
+
+    const hashedPassword = await this.hashingService.hash(dto.password);
+    const user = await this.authRepository.create({
+      email: dto.email,
+      name: dto.name,
+      password: hashedPassword,
+      phoneNumber: dto.phoneNumber,
+      shopName: dto.shopName,
+      citizenId: dto.citizenId,
+      address: dto.address,
+      role: { connect: { id: role.id } },
+    });
+
+    await this.roleRepository.assignPermissionsByName(role.id, [
+      ...SELLER_PERMISSIONS,
+    ]);
 
     const [accessToken, refreshToken] = await Promise.all([
       this.tokenService.generateAccessToken({

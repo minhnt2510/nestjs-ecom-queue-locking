@@ -36,6 +36,8 @@ const userResponseSchema = z.object({
   email: z.string(),
   name: z.string(),
   phoneNumber: z.string(),
+  /** @nullable */
+  shopName: z.string().nullish(),
   avatar: z.string().nullable(),
   status: userStatusSchema,
   roleId: z.number(),
