@@ -5,6 +5,8 @@ import {
 } from '@nestjs/common';
 import { MessageService } from '../../shared/messages/index.js';
 import { CartRepository } from '../../shared/repositories/cart.repository.js';
+import { PromotionRepository } from '../../shared/repositories/promotion.repository.js';
+import { PrismaService } from '../../shared/services/prisma.service.js';
 import { AddCartItemDto, UpdateCartItemDto } from './dto/cart.dto.js';
 
 @Injectable()
@@ -12,10 +14,30 @@ export class CartService {
   constructor(
     private readonly cartRepository: CartRepository,
     private readonly messageService: MessageService,
+    private readonly promotionRepository: PromotionRepository,
+    private readonly prisma: PrismaService,
   ) {}
 
   async getCart(userId: number) {
     const items = await this.cartRepository.findByUserId(userId);
+
+    // Khuyến mãi giảm giá đang hiệu lực của các shop trong giỏ
+    const shopIds = [
+      ...new Set(items.map((i) => i.sku.product.createdById).filter((id): id is number => id != null)),
+    ];
+    const promotions = await this.promotionRepository.findActiveByShop(
+      this.prisma,
+      shopIds,
+    );
+    const productDiscount = new Map<number, number>();
+    for (const promo of promotions) {
+      for (const link of promo.products) {
+        const current = productDiscount.get(link.productId) ?? 0;
+        if (promo.discountPercent > current) {
+          productDiscount.set(link.productId, promo.discountPercent);
+        }
+      }
+    }
 
     const groups = new Map<number, { shopId: number; shopName: string; items: unknown[] }>();
     for (const item of items) {
@@ -23,11 +45,12 @@ export class CartService {
       const shopId = product.createdById ?? 0;
       const shopName =
         product.createdBy?.shopName ?? product.createdBy?.name ?? '';
+      const promotionPercent = productDiscount.get(product.id) ?? null;
 
       if (!groups.has(shopId)) {
         groups.set(shopId, { shopId, shopName, items: [] });
       }
-      groups.get(shopId)!.items.push(item);
+      groups.get(shopId)!.items.push({ ...item, promotionPercent });
     }
 
     return [...groups.values()];

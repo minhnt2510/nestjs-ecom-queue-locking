@@ -24,6 +24,7 @@ const cartTranslationSchema = z.object({
 const cartItemResponseSchema = z.object({
   id: z.number(),
   quantity: z.number(),
+  promotionPercent: z.number().nullable(),
   createdAt: z.coerce.string(),
   updatedAt: z.coerce.string(),
   sku: z.object({
