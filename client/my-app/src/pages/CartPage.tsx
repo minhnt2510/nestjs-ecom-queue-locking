@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowLeft, Lock, MapPin, Minus, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, BadgePercent, Lock, MapPin, Minus, Plus, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
 import { errorMessage, useAuth } from '../auth/AuthContext';
 import { orderControllerCreate } from '../api/hooks';
@@ -10,6 +10,13 @@ import { useCart, type CartItemView } from '../lib/useCart';
 import { Button } from '../components/ui/Button';
 import { ProductImage } from '../components/ProductImage';
 import { formatVND, pickName } from '../lib/format';
+
+/** Giá sau khuyến mãi của một item (làm tròn 2 chữ số thập phân). */
+function unitPrice(item: CartItemView): number {
+  const percent = item.promotionPercent ?? 0;
+  if (percent <= 0) return item.sku.price;
+  return Math.round(item.sku.price * (1 - percent / 100) * 100) / 100;
+}
 
 export function CartPage() {
   const { status, user } = useAuth();
@@ -26,6 +33,7 @@ export function CartPage() {
   const [shippingPhone, setShippingPhone] = useState('');
   const [shippingAddress, setShippingAddress] = useState('');
   const [shippingError, setShippingError] = useState<string | null>(null);
+  const [voucherCode, setVoucherCode] = useState('');
 
   useEffect(() => {
     if (user) {
@@ -51,10 +59,15 @@ export function CartPage() {
     [items, selected],
   );
   const selectedCount = selectedItems.reduce((s, i) => s + i.quantity, 0);
-  const selectedTotal = selectedItems.reduce(
+  const selectedOriginal = selectedItems.reduce(
     (s, i) => s + i.quantity * i.sku.price,
     0,
   );
+  const selectedTotal = selectedItems.reduce(
+    (s, i) => s + i.quantity * unitPrice(i),
+    0,
+  );
+  const selectedDiscount = selectedOriginal - selectedTotal;
   const allSelected = items.length > 0 && selected.size === items.length;
 
   const toggle = (id: number) => {
@@ -90,6 +103,7 @@ export function CartPage() {
     mutationFn: (cartItemIds: number[]) =>
       orderControllerCreate({
         cartItemIds,
+        voucherCode: voucherCode.trim() || undefined,
         shippingName: shippingName.trim(),
         shippingPhone: shippingPhone.trim(),
         shippingAddress: shippingAddress.trim(),
@@ -209,7 +223,8 @@ export function CartPage() {
                   {group.items.map((item, idx) => {
                     const productName = pickName(item.sku.product.translations);
                     const brandName = pickName(item.sku.product.brand.translations);
-                    const lineTotal = item.quantity * item.sku.price;
+                    const finalPrice = unitPrice(item);
+                    const lineTotal = item.quantity * finalPrice;
                     const atMax = item.quantity >= item.sku.stock;
                     const checked = selected.has(item.id);
                     return (
@@ -248,8 +263,22 @@ export function CartPage() {
                           </div>
                         </div>
 
-                        <p className="tnum text-left text-sm text-ink-soft md:text-right">
-                          {formatVND(item.sku.price)}
+                        <p className="tnum text-left text-sm md:text-right">
+                          {item.promotionPercent ? (
+                            <span className="inline-flex flex-col items-start gap-0.5 md:items-end">
+                              <span className="flex items-center gap-1">
+                                <s className="text-ink-soft">{formatVND(item.sku.price)}</s>
+                                <span className="rounded-sm bg-error/10 px-1 py-px text-[10px] font-bold text-error">
+                                  -{item.promotionPercent}%
+                                </span>
+                              </span>
+                              <span className="font-semibold text-accent">
+                                {formatVND(finalPrice)}
+                              </span>
+                            </span>
+                          ) : (
+                            <span className="text-ink-soft">{formatVND(item.sku.price)}</span>
+                          )}
                         </p>
 
                         <div className="flex items-center justify-start md:justify-center">
@@ -349,6 +378,31 @@ export function CartPage() {
               </div>
             )}
 
+            {authenticated && items.length > 0 && (
+              <div className="mt-4 border-t border-line pt-4">
+                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-soft">
+                  <BadgePercent size={13} aria-hidden />
+                  Mã giảm giá
+                </p>
+                <div className="mt-2.5 flex items-stretch gap-2">
+                  <input
+                    className="input tnum"
+                    placeholder="Nhập mã (vd: SALE20)"
+                    value={voucherCode}
+                    onChange={(e) =>
+                      setVoucherCode(e.target.value.toUpperCase())
+                    }
+                    maxLength={20}
+                    aria-label="Mã giảm giá"
+                  />
+                </div>
+                <p className="mt-1.5 text-xs text-ink-soft">
+                  Mã sẽ được kiểm tra khi đặt hàng. Mã sai hoặc hết lượt sẽ báo
+                  lỗi.
+                </p>
+              </div>
+            )}
+
             <dl className="mt-4 space-y-3">
               <div className="flex items-baseline justify-between gap-4">
                 <dt className="text-sm text-ink-soft">Sản phẩm đã chọn</dt>
@@ -356,6 +410,14 @@ export function CartPage() {
                   {selectedCount} ({selectedItems.length} loại)
                 </dd>
               </div>
+              {selectedDiscount > 0 && (
+                <div className="flex items-baseline justify-between gap-4">
+                  <dt className="text-sm text-ink-soft">Giảm giá</dt>
+                  <dd className="tnum text-sm font-semibold text-error">
+                    -{formatVND(selectedDiscount)}
+                  </dd>
+                </div>
+              )}
               <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
                 <dt className="text-sm text-ink-soft">Tổng tiền</dt>
                 <dd className="tnum text-2xl font-extrabold text-accent">

@@ -45,6 +45,9 @@ export function OrderDetailPage() {
     (sum, item) => sum + item.price * item.quantity,
     0,
   );
+  const discountTotal =
+    order?.snapshots.reduce((sum, item) => sum + item.discountAmount, 0) ?? 0;
+  const subtotal = (total ?? 0) + discountTotal;
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6">
@@ -118,12 +121,34 @@ export function OrderDetailPage() {
                 </div>
               );
             })}
-            <div className="flex items-baseline justify-between gap-4 border-t border-line bg-paper-emit px-5 py-4">
-              <span className="text-sm font-semibold text-ink-soft">Tổng tiền</span>
-              <span className="tnum text-xl font-extrabold text-accent">
-                {formatVND(total ?? 0)}
-              </span>
-            </div>
+            <dl className="border-t border-line bg-paper-emit px-5 py-4">
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-sm text-ink-soft">Tạm tính</dt>
+                <dd className="tnum text-sm text-ink">{formatVND(subtotal)}</dd>
+              </div>
+              {discountTotal > 0 && (
+                <div className="mt-1.5 flex items-baseline justify-between gap-4">
+                  <dt className="text-sm text-ink-soft">Giảm giá</dt>
+                  <dd className="tnum text-sm font-semibold text-error">
+                    -{formatVND(discountTotal)}
+                  </dd>
+                </div>
+              )}
+              {order.voucherCode && (
+                <div className="mt-1.5 flex items-baseline justify-between gap-4">
+                  <dt className="text-sm text-ink-soft">Mã giảm giá</dt>
+                  <dd className="tnum text-sm font-bold tracking-wide text-accent">
+                    {order.voucherCode}
+                  </dd>
+                </div>
+              )}
+              <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-line pt-2">
+                <dt className="text-sm font-semibold text-ink">Tổng tiền</dt>
+                <dd className="tnum text-xl font-extrabold text-accent">
+                  {formatVND(total ?? 0)}
+                </dd>
+              </div>
+            </dl>
           </div>
 
           {/* thông tin giao hàng */}

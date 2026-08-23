@@ -20,6 +20,8 @@ import {
 export interface CartItemView {
   id: number;
   quantity: number;
+  /** % giảm từ khuyến mãi DISCOUNT/FLASH_SALE (server), guest = null */
+  promotionPercent?: number | null;
   sku: {
     id: number;
     value: string;

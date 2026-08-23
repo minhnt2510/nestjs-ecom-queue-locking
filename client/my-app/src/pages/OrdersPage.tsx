@@ -137,12 +137,19 @@ export function OrdersPage() {
                   <td className="tnum text-sm text-ink-soft">
                     {order.snapshots.length} mục
                   </td>
-                  <td className="tnum text-sm font-bold text-ink">
-                    {formatVND(
-                      order.snapshots.reduce(
-                        (sum, item) => sum + item.price * item.quantity,
-                        0,
-                      ),
+                  <td>
+                    <p className="tnum text-sm font-bold text-ink">
+                      {formatVND(
+                        order.snapshots.reduce(
+                          (sum, item) => sum + item.price * item.quantity,
+                          0,
+                        ),
+                      )}
+                    </p>
+                    {order.snapshots.some((s) => s.discountAmount > 0) && (
+                      <p className="tnum text-xs text-error">
+                        Giảm -{formatVND(order.snapshots.reduce((sum, s) => sum + s.discountAmount, 0))}
+                      </p>
                     )}
                   </td>
                   <td className="text-sm text-ink-soft">
