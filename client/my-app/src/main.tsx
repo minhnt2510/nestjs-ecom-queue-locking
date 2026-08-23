@@ -36,6 +36,7 @@ import { SellerLayout } from './pages/seller/SellerLayout';
 import { SellerHomePage } from './pages/seller/SellerHomePage';
 import { SellerProductsPage } from './pages/seller/SellerProductsPage';
 import { SellerOrdersPage } from './pages/seller/SellerOrdersPage';
+import { SellerMarketingPage } from './pages/seller/SellerMarketingPage';
 import { ProductFormPage } from './pages/seller/ProductFormPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AdminCatalogPage } from './pages/admin/AdminCatalogPage';
@@ -108,6 +109,7 @@ const router = createBrowserRouter([
                         element: <ProductFormPage />,
                       },
                       { path: 'orders', element: <SellerOrdersPage /> },
+                      { path: 'promotions', element: <SellerMarketingPage /> },
                     ],
                   },
                 ],
