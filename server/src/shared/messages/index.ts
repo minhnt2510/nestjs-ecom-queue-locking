@@ -54,6 +54,10 @@ const vi = {
   wishlistAdded: 'Đã thêm vào danh sách yêu thích',
   wishlistRemoved: 'Đã xóa khỏi danh sách yêu thích',
   fileTooLarge: 'File quá lớn',
+  promotionNotFound: 'Không tìm thấy khuyến mãi',
+  promotionExpired: 'Khuyến mãi không còn hiệu lực',
+  promotionUsageExceeded: 'Mã giảm giá đã hết lượt sử dụng',
+  promotionNotApplicable: 'Mã giảm giá không áp dụng cho đơn hàng này',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -110,6 +114,10 @@ const en: Record<keyof typeof vi, string> = {
   wishlistAdded: 'Added to wishlist',
   wishlistRemoved: 'Removed from wishlist',
   fileTooLarge: 'File too large',
+  promotionNotFound: 'Promotion not found',
+  promotionExpired: 'Promotion is no longer valid',
+  promotionUsageExceeded: 'Voucher usage limit reached',
+  promotionNotApplicable: 'Voucher is not applicable to this order',
 };
 
 export type MessageKey = keyof typeof vi;

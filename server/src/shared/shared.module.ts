@@ -18,6 +18,7 @@ import { CartRepository } from './repositories/cart.repository.js';
 import { OrderRepository } from './repositories/order.repository.js';
 import { ReviewRepository } from './repositories/review.repository.js';
 import { WishlistRepository } from './repositories/wishlist.repository.js';
+import { PromotionRepository } from './repositories/promotion.repository.js';
 import { ConfigModule } from './config/config.module.js';
 import { MessageService } from './messages/index.js';
 import { PermissionCacheService } from './services/permission-cache.service.js';
@@ -41,6 +42,7 @@ const sharedServices = [
   OrderRepository,
   ReviewRepository,
   WishlistRepository,
+  PromotionRepository,
   MailService,
   MessageService,
   PermissionCacheService,
