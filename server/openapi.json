@@ -8354,6 +8354,10 @@
                             "quantity": {
                               "type": "number"
                             },
+                            "promotionPercent": {
+                              "type": "number",
+                              "nullable": true
+                            },
                             "createdAt": {
                               "type": "string"
                             },
@@ -8518,6 +8522,7 @@
                           "required": [
                             "id",
                             "quantity",
+                            "promotionPercent",
                             "createdAt",
                             "updatedAt",
                             "sku"
@@ -8670,6 +8675,10 @@
                       "status": {
                         "type": "string"
                       },
+                      "voucherCode": {
+                        "type": "string",
+                        "nullable": true
+                      },
                       "shippingName": {
                         "type": "string",
                         "nullable": true
@@ -8714,6 +8723,9 @@
                             "price": {
                               "type": "number"
                             },
+                            "discountAmount": {
+                              "type": "number"
+                            },
                             "images": {},
                             "skuValue": {
                               "type": "string"
@@ -8735,6 +8747,7 @@
                             "id",
                             "productName",
                             "price",
+                            "discountAmount",
                             "images",
                             "skuValue",
                             "quantity",
@@ -8807,6 +8820,10 @@
                       "maximum": 9007199254740991
                     }
                   },
+                  "voucherCode": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9]{4,20}$"
+                  },
                   "shippingName": {
                     "type": "string",
                     "minLength": 1,
@@ -8844,6 +8861,10 @@
                     },
                     "status": {
                       "type": "string"
+                    },
+                    "voucherCode": {
+                      "type": "string",
+                      "nullable": true
                     },
                     "shippingName": {
                       "type": "string",
@@ -8889,6 +8910,9 @@
                           "price": {
                             "type": "number"
                           },
+                          "discountAmount": {
+                            "type": "number"
+                          },
                           "images": {},
                           "skuValue": {
                             "type": "string"
@@ -8910,6 +8934,7 @@
                           "id",
                           "productName",
                           "price",
+                          "discountAmount",
                           "images",
                           "skuValue",
                           "quantity",
@@ -8986,6 +9011,10 @@
                       "status": {
                         "type": "string"
                       },
+                      "voucherCode": {
+                        "type": "string",
+                        "nullable": true
+                      },
                       "shippingName": {
                         "type": "string",
                         "nullable": true
@@ -9030,6 +9059,9 @@
                             "price": {
                               "type": "number"
                             },
+                            "discountAmount": {
+                              "type": "number"
+                            },
                             "images": {},
                             "skuValue": {
                               "type": "string"
@@ -9051,6 +9083,7 @@
                             "id",
                             "productName",
                             "price",
+                            "discountAmount",
                             "images",
                             "skuValue",
                             "quantity",
@@ -9135,6 +9168,10 @@
                     "status": {
                       "type": "string"
                     },
+                    "voucherCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
                     "shippingName": {
                       "type": "string",
                       "nullable": true
@@ -9179,6 +9216,9 @@
                           "price": {
                             "type": "number"
                           },
+                          "discountAmount": {
+                            "type": "number"
+                          },
                           "images": {},
                           "skuValue": {
                             "type": "string"
@@ -9200,6 +9240,7 @@
                           "id",
                           "productName",
                           "price",
+                          "discountAmount",
                           "images",
                           "skuValue",
                           "quantity",
@@ -9310,6 +9351,10 @@
                     "status": {
                       "type": "string"
                     },
+                    "voucherCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
                     "shippingName": {
                       "type": "string",
                       "nullable": true
@@ -9354,6 +9399,9 @@
                           "price": {
                             "type": "number"
                           },
+                          "discountAmount": {
+                            "type": "number"
+                          },
                           "images": {},
                           "skuValue": {
                             "type": "string"
@@ -9375,6 +9423,7 @@
                           "id",
                           "productName",
                           "price",
+                          "discountAmount",
                           "images",
                           "skuValue",
                           "quantity",
@@ -9458,6 +9507,10 @@
                     "status": {
                       "type": "string"
                     },
+                    "voucherCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
                     "shippingName": {
                       "type": "string",
                       "nullable": true
@@ -9502,6 +9555,9 @@
                           "price": {
                             "type": "number"
                           },
+                          "discountAmount": {
+                            "type": "number"
+                          },
                           "images": {},
                           "skuValue": {
                             "type": "string"
@@ -9523,6 +9579,7 @@
                           "id",
                           "productName",
                           "price",
+                          "discountAmount",
                           "images",
                           "skuValue",
                           "quantity",
@@ -10519,6 +10576,826 @@
         },
         "tags": [
           "wishlist"
+        ]
+      }
+    },
+    "/manage/promotions": {
+      "get": {
+        "operationId": "PromotionController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "number"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "VOUCHER",
+                          "DISCOUNT",
+                          "FLASH_SALE"
+                        ]
+                      },
+                      "discountPercent": {
+                        "type": "number"
+                      },
+                      "code": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "startAt": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "endAt": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "maxUses": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "usedCount": {
+                        "type": "number"
+                      },
+                      "isActive": {
+                        "type": "boolean"
+                      },
+                      "createdById": {
+                        "type": "number"
+                      },
+                      "deletedAt": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      },
+                      "updatedAt": {
+                        "type": "string"
+                      },
+                      "products": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "productId": {
+                              "type": "number"
+                            },
+                            "product": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "number"
+                                },
+                                "basePrice": {
+                                  "type": "number"
+                                },
+                                "virtualPrice": {
+                                  "type": "number"
+                                },
+                                "sku": {
+                                  "type": "string"
+                                },
+                                "isPublic": {
+                                  "type": "boolean"
+                                },
+                                "translations": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "number"
+                                      },
+                                      "productId": {
+                                        "type": "number"
+                                      },
+                                      "languageId": {
+                                        "type": "number"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "description": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "productId",
+                                      "languageId",
+                                      "name",
+                                      "description"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "basePrice",
+                                "virtualPrice",
+                                "sku",
+                                "isPublic",
+                                "translations"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "productId",
+                            "product"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "type",
+                      "discountPercent",
+                      "code",
+                      "startAt",
+                      "endAt",
+                      "maxUses",
+                      "usedCount",
+                      "isActive",
+                      "createdById",
+                      "deletedAt",
+                      "createdAt",
+                      "updatedAt"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "manage promotions"
+        ]
+      },
+      "post": {
+        "operationId": "PromotionController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "VOUCHER",
+                      "DISCOUNT",
+                      "FLASH_SALE"
+                    ]
+                  },
+                  "discountPercent": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 90
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9]{4,20}$"
+                  },
+                  "startAt": {
+                    "type": "string"
+                  },
+                  "endAt": {
+                    "type": "string"
+                  },
+                  "maxUses": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "productIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "type",
+                  "discountPercent"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "VOUCHER",
+                        "DISCOUNT",
+                        "FLASH_SALE"
+                      ]
+                    },
+                    "discountPercent": {
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "startAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "endAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "maxUses": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "usedCount": {
+                      "type": "number"
+                    },
+                    "isActive": {
+                      "type": "boolean"
+                    },
+                    "createdById": {
+                      "type": "number"
+                    },
+                    "deletedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "products": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "productId": {
+                            "type": "number"
+                          },
+                          "product": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "number"
+                              },
+                              "basePrice": {
+                                "type": "number"
+                              },
+                              "virtualPrice": {
+                                "type": "number"
+                              },
+                              "sku": {
+                                "type": "string"
+                              },
+                              "isPublic": {
+                                "type": "boolean"
+                              },
+                              "translations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "number"
+                                    },
+                                    "productId": {
+                                      "type": "number"
+                                    },
+                                    "languageId": {
+                                      "type": "number"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "description": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "productId",
+                                    "languageId",
+                                    "name",
+                                    "description"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "basePrice",
+                              "virtualPrice",
+                              "sku",
+                              "isPublic",
+                              "translations"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "productId",
+                          "product"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "type",
+                    "discountPercent",
+                    "code",
+                    "startAt",
+                    "endAt",
+                    "maxUses",
+                    "usedCount",
+                    "isActive",
+                    "createdById",
+                    "deletedAt",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "manage promotions"
+        ]
+      }
+    },
+    "/manage/promotions/{id}": {
+      "get": {
+        "operationId": "PromotionController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "VOUCHER",
+                        "DISCOUNT",
+                        "FLASH_SALE"
+                      ]
+                    },
+                    "discountPercent": {
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "startAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "endAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "maxUses": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "usedCount": {
+                      "type": "number"
+                    },
+                    "isActive": {
+                      "type": "boolean"
+                    },
+                    "createdById": {
+                      "type": "number"
+                    },
+                    "deletedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "products": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "productId": {
+                            "type": "number"
+                          },
+                          "product": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "number"
+                              },
+                              "basePrice": {
+                                "type": "number"
+                              },
+                              "virtualPrice": {
+                                "type": "number"
+                              },
+                              "sku": {
+                                "type": "string"
+                              },
+                              "isPublic": {
+                                "type": "boolean"
+                              },
+                              "translations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "number"
+                                    },
+                                    "productId": {
+                                      "type": "number"
+                                    },
+                                    "languageId": {
+                                      "type": "number"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "description": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "productId",
+                                    "languageId",
+                                    "name",
+                                    "description"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "basePrice",
+                              "virtualPrice",
+                              "sku",
+                              "isPublic",
+                              "translations"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "productId",
+                          "product"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "type",
+                    "discountPercent",
+                    "code",
+                    "startAt",
+                    "endAt",
+                    "maxUses",
+                    "usedCount",
+                    "isActive",
+                    "createdById",
+                    "deletedAt",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "manage promotions"
+        ]
+      },
+      "patch": {
+        "operationId": "PromotionController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "discountPercent": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 90
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9]{4,20}$"
+                  },
+                  "startAt": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "endAt": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "maxUses": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "isActive": {
+                    "type": "boolean"
+                  },
+                  "productIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "VOUCHER",
+                        "DISCOUNT",
+                        "FLASH_SALE"
+                      ]
+                    },
+                    "discountPercent": {
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "startAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "endAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "maxUses": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "usedCount": {
+                      "type": "number"
+                    },
+                    "isActive": {
+                      "type": "boolean"
+                    },
+                    "createdById": {
+                      "type": "number"
+                    },
+                    "deletedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "products": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "productId": {
+                            "type": "number"
+                          },
+                          "product": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "number"
+                              },
+                              "basePrice": {
+                                "type": "number"
+                              },
+                              "virtualPrice": {
+                                "type": "number"
+                              },
+                              "sku": {
+                                "type": "string"
+                              },
+                              "isPublic": {
+                                "type": "boolean"
+                              },
+                              "translations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "number"
+                                    },
+                                    "productId": {
+                                      "type": "number"
+                                    },
+                                    "languageId": {
+                                      "type": "number"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "description": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "productId",
+                                    "languageId",
+                                    "name",
+                                    "description"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "basePrice",
+                              "virtualPrice",
+                              "sku",
+                              "isPublic",
+                              "translations"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "productId",
+                          "product"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "type",
+                    "discountPercent",
+                    "code",
+                    "startAt",
+                    "endAt",
+                    "maxUses",
+                    "usedCount",
+                    "isActive",
+                    "createdById",
+                    "deletedAt",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "manage promotions"
+        ]
+      },
+      "delete": {
+        "operationId": "PromotionController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Xóa (soft delete) khuyến mãi"
+          }
+        },
+        "tags": [
+          "manage promotions"
         ]
       }
     }

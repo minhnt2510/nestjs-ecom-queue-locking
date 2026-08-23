@@ -2410,6 +2410,8 @@ export type CartControllerGetCart200ItemItemsItemSku = {
 export type CartControllerGetCart200ItemItemsItem = {
   id: number;
   quantity: number;
+  /** @nullable */
+  promotionPercent: number | null;
   createdAt: string;
   updatedAt: string;
   sku: CartControllerGetCart200ItemItemsItemSku;
@@ -2446,6 +2448,7 @@ export type OrderControllerFindAll200ItemSnapshotsItem = {
   id: number;
   productName: string;
   price: number;
+  discountAmount: number;
   images: unknown;
   skuValue: string;
   quantity: number;
@@ -2464,6 +2467,8 @@ export type OrderControllerFindAll200Item = {
   id: number;
   userId: number;
   status: string;
+  /** @nullable */
+  voucherCode?: string | null;
   /** @nullable */
   shippingName?: string | null;
   /** @nullable */
@@ -2489,6 +2494,8 @@ export type OrderControllerCreateBody = {
      * @items.maximum 9007199254740991
      */
   cartItemIds?: number[];
+  /** @pattern ^[A-Z0-9]{4,20}$ */
+  voucherCode?: string;
   /**
      * @minLength 1
      * @maxLength 100
@@ -2510,6 +2517,7 @@ export type OrderControllerCreate200SnapshotsItem = {
   id: number;
   productName: string;
   price: number;
+  discountAmount: number;
   images: unknown;
   skuValue: string;
   quantity: number;
@@ -2528,6 +2536,8 @@ export type OrderControllerCreate200 = {
   id: number;
   userId: number;
   status: string;
+  /** @nullable */
+  voucherCode?: string | null;
   /** @nullable */
   shippingName?: string | null;
   /** @nullable */
@@ -2550,6 +2560,7 @@ export type OrderControllerFindAllManage200ItemSnapshotsItem = {
   id: number;
   productName: string;
   price: number;
+  discountAmount: number;
   images: unknown;
   skuValue: string;
   quantity: number;
@@ -2568,6 +2579,8 @@ export type OrderControllerFindAllManage200Item = {
   id: number;
   userId: number;
   status: string;
+  /** @nullable */
+  voucherCode?: string | null;
   /** @nullable */
   shippingName?: string | null;
   /** @nullable */
@@ -2590,6 +2603,7 @@ export type OrderControllerFindOne200SnapshotsItem = {
   id: number;
   productName: string;
   price: number;
+  discountAmount: number;
   images: unknown;
   skuValue: string;
   quantity: number;
@@ -2608,6 +2622,8 @@ export type OrderControllerFindOne200 = {
   id: number;
   userId: number;
   status: string;
+  /** @nullable */
+  voucherCode?: string | null;
   /** @nullable */
   shippingName?: string | null;
   /** @nullable */
@@ -2646,6 +2662,7 @@ export type OrderControllerUpdateStatus200SnapshotsItem = {
   id: number;
   productName: string;
   price: number;
+  discountAmount: number;
   images: unknown;
   skuValue: string;
   quantity: number;
@@ -2664,6 +2681,8 @@ export type OrderControllerUpdateStatus200 = {
   id: number;
   userId: number;
   status: string;
+  /** @nullable */
+  voucherCode?: string | null;
   /** @nullable */
   shippingName?: string | null;
   /** @nullable */
@@ -2686,6 +2705,7 @@ export type OrderControllerCancel200SnapshotsItem = {
   id: number;
   productName: string;
   price: number;
+  discountAmount: number;
   images: unknown;
   skuValue: string;
   quantity: number;
@@ -2704,6 +2724,8 @@ export type OrderControllerCancel200 = {
   id: number;
   userId: number;
   status: string;
+  /** @nullable */
+  voucherCode?: string | null;
   /** @nullable */
   shippingName?: string | null;
   /** @nullable */
@@ -2966,6 +2988,289 @@ export type WishlistControllerFindAll200Item = {
   productId: number;
   createdAt: string;
   product: WishlistControllerFindAll200ItemProduct;
+};
+
+export type PromotionControllerFindAll200ItemType = typeof PromotionControllerFindAll200ItemType[keyof typeof PromotionControllerFindAll200ItemType];
+
+
+export const PromotionControllerFindAll200ItemType = {
+  VOUCHER: 'VOUCHER',
+  DISCOUNT: 'DISCOUNT',
+  FLASH_SALE: 'FLASH_SALE',
+} as const;
+
+export type PromotionControllerFindAll200ItemProductsItemProductTranslationsItem = {
+  id: number;
+  productId: number;
+  languageId: number;
+  name: string;
+  description: string;
+};
+
+export type PromotionControllerFindAll200ItemProductsItemProduct = {
+  id: number;
+  basePrice: number;
+  virtualPrice: number;
+  sku: string;
+  isPublic: boolean;
+  translations: PromotionControllerFindAll200ItemProductsItemProductTranslationsItem[];
+};
+
+export type PromotionControllerFindAll200ItemProductsItem = {
+  productId: number;
+  product: PromotionControllerFindAll200ItemProductsItemProduct;
+};
+
+export type PromotionControllerFindAll200Item = {
+  id: number;
+  name: string;
+  type: PromotionControllerFindAll200ItemType;
+  discountPercent: number;
+  /** @nullable */
+  code: string | null;
+  /** @nullable */
+  startAt: string | null;
+  /** @nullable */
+  endAt: string | null;
+  /** @nullable */
+  maxUses: number | null;
+  usedCount: number;
+  isActive: boolean;
+  createdById: number;
+  /** @nullable */
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  products?: PromotionControllerFindAll200ItemProductsItem[];
+};
+
+export type PromotionControllerCreateBodyType = typeof PromotionControllerCreateBodyType[keyof typeof PromotionControllerCreateBodyType];
+
+
+export const PromotionControllerCreateBodyType = {
+  VOUCHER: 'VOUCHER',
+  DISCOUNT: 'DISCOUNT',
+  FLASH_SALE: 'FLASH_SALE',
+} as const;
+
+export type PromotionControllerCreateBody = {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  name: string;
+  type: PromotionControllerCreateBodyType;
+  /**
+     * @minimum 1
+     * @maximum 90
+     */
+  discountPercent: number;
+  /** @pattern ^[A-Z0-9]{4,20}$ */
+  code?: string;
+  startAt?: string;
+  endAt?: string;
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  maxUses?: number;
+  /**
+     * @items.minimum 0
+     * @items.maximum 9007199254740991
+     */
+  productIds?: number[];
+};
+
+export type PromotionControllerCreate200Type = typeof PromotionControllerCreate200Type[keyof typeof PromotionControllerCreate200Type];
+
+
+export const PromotionControllerCreate200Type = {
+  VOUCHER: 'VOUCHER',
+  DISCOUNT: 'DISCOUNT',
+  FLASH_SALE: 'FLASH_SALE',
+} as const;
+
+export type PromotionControllerCreate200ProductsItemProductTranslationsItem = {
+  id: number;
+  productId: number;
+  languageId: number;
+  name: string;
+  description: string;
+};
+
+export type PromotionControllerCreate200ProductsItemProduct = {
+  id: number;
+  basePrice: number;
+  virtualPrice: number;
+  sku: string;
+  isPublic: boolean;
+  translations: PromotionControllerCreate200ProductsItemProductTranslationsItem[];
+};
+
+export type PromotionControllerCreate200ProductsItem = {
+  productId: number;
+  product: PromotionControllerCreate200ProductsItemProduct;
+};
+
+export type PromotionControllerCreate200 = {
+  id: number;
+  name: string;
+  type: PromotionControllerCreate200Type;
+  discountPercent: number;
+  /** @nullable */
+  code: string | null;
+  /** @nullable */
+  startAt: string | null;
+  /** @nullable */
+  endAt: string | null;
+  /** @nullable */
+  maxUses: number | null;
+  usedCount: number;
+  isActive: boolean;
+  createdById: number;
+  /** @nullable */
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  products?: PromotionControllerCreate200ProductsItem[];
+};
+
+export type PromotionControllerFindOne200Type = typeof PromotionControllerFindOne200Type[keyof typeof PromotionControllerFindOne200Type];
+
+
+export const PromotionControllerFindOne200Type = {
+  VOUCHER: 'VOUCHER',
+  DISCOUNT: 'DISCOUNT',
+  FLASH_SALE: 'FLASH_SALE',
+} as const;
+
+export type PromotionControllerFindOne200ProductsItemProductTranslationsItem = {
+  id: number;
+  productId: number;
+  languageId: number;
+  name: string;
+  description: string;
+};
+
+export type PromotionControllerFindOne200ProductsItemProduct = {
+  id: number;
+  basePrice: number;
+  virtualPrice: number;
+  sku: string;
+  isPublic: boolean;
+  translations: PromotionControllerFindOne200ProductsItemProductTranslationsItem[];
+};
+
+export type PromotionControllerFindOne200ProductsItem = {
+  productId: number;
+  product: PromotionControllerFindOne200ProductsItemProduct;
+};
+
+export type PromotionControllerFindOne200 = {
+  id: number;
+  name: string;
+  type: PromotionControllerFindOne200Type;
+  discountPercent: number;
+  /** @nullable */
+  code: string | null;
+  /** @nullable */
+  startAt: string | null;
+  /** @nullable */
+  endAt: string | null;
+  /** @nullable */
+  maxUses: number | null;
+  usedCount: number;
+  isActive: boolean;
+  createdById: number;
+  /** @nullable */
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  products?: PromotionControllerFindOne200ProductsItem[];
+};
+
+export type PromotionControllerUpdateBody = {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  name?: string;
+  /**
+     * @minimum 1
+     * @maximum 90
+     */
+  discountPercent?: number;
+  /** @pattern ^[A-Z0-9]{4,20}$ */
+  code?: string;
+  /** @nullable */
+  startAt?: string | null;
+  /** @nullable */
+  endAt?: string | null;
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  maxUses?: number;
+  isActive?: boolean;
+  /**
+     * @items.minimum 0
+     * @items.maximum 9007199254740991
+     */
+  productIds?: number[];
+};
+
+export type PromotionControllerUpdate200Type = typeof PromotionControllerUpdate200Type[keyof typeof PromotionControllerUpdate200Type];
+
+
+export const PromotionControllerUpdate200Type = {
+  VOUCHER: 'VOUCHER',
+  DISCOUNT: 'DISCOUNT',
+  FLASH_SALE: 'FLASH_SALE',
+} as const;
+
+export type PromotionControllerUpdate200ProductsItemProductTranslationsItem = {
+  id: number;
+  productId: number;
+  languageId: number;
+  name: string;
+  description: string;
+};
+
+export type PromotionControllerUpdate200ProductsItemProduct = {
+  id: number;
+  basePrice: number;
+  virtualPrice: number;
+  sku: string;
+  isPublic: boolean;
+  translations: PromotionControllerUpdate200ProductsItemProductTranslationsItem[];
+};
+
+export type PromotionControllerUpdate200ProductsItem = {
+  productId: number;
+  product: PromotionControllerUpdate200ProductsItemProduct;
+};
+
+export type PromotionControllerUpdate200 = {
+  id: number;
+  name: string;
+  type: PromotionControllerUpdate200Type;
+  discountPercent: number;
+  /** @nullable */
+  code: string | null;
+  /** @nullable */
+  startAt: string | null;
+  /** @nullable */
+  endAt: string | null;
+  /** @nullable */
+  maxUses: number | null;
+  usedCount: number;
+  isActive: boolean;
+  createdById: number;
+  /** @nullable */
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  products?: PromotionControllerUpdate200ProductsItem[];
 };
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -10301,6 +10606,440 @@ export function useWishlistControllerRemove<TData = Awaited<ReturnType<typeof wi
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getWishlistControllerRemoveQueryOptions(productId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const promotionControllerFindAll = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<PromotionControllerFindAll200Item[]>> => {
+
+
+    return axios.default.get(
+      `/manage/promotions`,options
+    );
+  }
+
+
+
+
+export const getPromotionControllerFindAllQueryKey = () => {
+    return [
+    `/manage/promotions`
+    ] as const;
+    }
+
+
+export const getPromotionControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof promotionControllerFindAll>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPromotionControllerFindAllQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof promotionControllerFindAll>>> = ({ signal }) => promotionControllerFindAll({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof promotionControllerFindAll>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PromotionControllerFindAllQueryResult = NonNullable<Awaited<ReturnType<typeof promotionControllerFindAll>>>
+export type PromotionControllerFindAllQueryError = AxiosError<unknown>
+
+
+export function usePromotionControllerFindAll<TData = Awaited<ReturnType<typeof promotionControllerFindAll>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerFindAll>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof promotionControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof promotionControllerFindAll>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePromotionControllerFindAll<TData = Awaited<ReturnType<typeof promotionControllerFindAll>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerFindAll>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof promotionControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof promotionControllerFindAll>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePromotionControllerFindAll<TData = Awaited<ReturnType<typeof promotionControllerFindAll>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function usePromotionControllerFindAll<TData = Awaited<ReturnType<typeof promotionControllerFindAll>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPromotionControllerFindAllQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const promotionControllerCreate = (
+    promotionControllerCreateBody: PromotionControllerCreateBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<PromotionControllerCreate200>> => {
+
+
+    return axios.default.post(
+      `/manage/promotions`,
+      promotionControllerCreateBody,options
+    );
+  }
+
+
+
+
+export const getPromotionControllerCreateQueryKey = (promotionControllerCreateBody?: PromotionControllerCreateBody,) => {
+    return [
+    'POST', `/manage/promotions`, promotionControllerCreateBody
+    ] as const;
+    }
+
+
+export const getPromotionControllerCreateQueryOptions = <TData = Awaited<ReturnType<typeof promotionControllerCreate>>, TError = AxiosError<unknown>>(promotionControllerCreateBody: PromotionControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPromotionControllerCreateQueryKey(promotionControllerCreateBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof promotionControllerCreate>>> = ({ signal }) => promotionControllerCreate(promotionControllerCreateBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof promotionControllerCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PromotionControllerCreateQueryResult = NonNullable<Awaited<ReturnType<typeof promotionControllerCreate>>>
+export type PromotionControllerCreateQueryError = AxiosError<unknown>
+
+
+export function usePromotionControllerCreate<TData = Awaited<ReturnType<typeof promotionControllerCreate>>, TError = AxiosError<unknown>>(
+ promotionControllerCreateBody: PromotionControllerCreateBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof promotionControllerCreate>>,
+          TError,
+          Awaited<ReturnType<typeof promotionControllerCreate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePromotionControllerCreate<TData = Awaited<ReturnType<typeof promotionControllerCreate>>, TError = AxiosError<unknown>>(
+ promotionControllerCreateBody: PromotionControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof promotionControllerCreate>>,
+          TError,
+          Awaited<ReturnType<typeof promotionControllerCreate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePromotionControllerCreate<TData = Awaited<ReturnType<typeof promotionControllerCreate>>, TError = AxiosError<unknown>>(
+ promotionControllerCreateBody: PromotionControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function usePromotionControllerCreate<TData = Awaited<ReturnType<typeof promotionControllerCreate>>, TError = AxiosError<unknown>>(
+ promotionControllerCreateBody: PromotionControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPromotionControllerCreateQueryOptions(promotionControllerCreateBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const promotionControllerFindOne = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<PromotionControllerFindOne200>> => {
+
+
+    return axios.default.get(
+      `/manage/promotions/${id}`,options
+    );
+  }
+
+
+
+
+export const getPromotionControllerFindOneQueryKey = (id: number,) => {
+    return [
+    `/manage/promotions/${id}`
+    ] as const;
+    }
+
+
+export const getPromotionControllerFindOneQueryOptions = <TData = Awaited<ReturnType<typeof promotionControllerFindOne>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerFindOne>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPromotionControllerFindOneQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof promotionControllerFindOne>>> = ({ signal }) => promotionControllerFindOne(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof promotionControllerFindOne>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PromotionControllerFindOneQueryResult = NonNullable<Awaited<ReturnType<typeof promotionControllerFindOne>>>
+export type PromotionControllerFindOneQueryError = AxiosError<unknown>
+
+
+export function usePromotionControllerFindOne<TData = Awaited<ReturnType<typeof promotionControllerFindOne>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerFindOne>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof promotionControllerFindOne>>,
+          TError,
+          Awaited<ReturnType<typeof promotionControllerFindOne>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePromotionControllerFindOne<TData = Awaited<ReturnType<typeof promotionControllerFindOne>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerFindOne>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof promotionControllerFindOne>>,
+          TError,
+          Awaited<ReturnType<typeof promotionControllerFindOne>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePromotionControllerFindOne<TData = Awaited<ReturnType<typeof promotionControllerFindOne>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerFindOne>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function usePromotionControllerFindOne<TData = Awaited<ReturnType<typeof promotionControllerFindOne>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerFindOne>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPromotionControllerFindOneQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const promotionControllerUpdate = (
+    id: number,
+    promotionControllerUpdateBody: PromotionControllerUpdateBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<PromotionControllerUpdate200>> => {
+
+
+    return axios.default.patch(
+      `/manage/promotions/${id}`,
+      promotionControllerUpdateBody,options
+    );
+  }
+
+
+
+
+export const getPromotionControllerUpdateQueryKey = (id: number,
+    promotionControllerUpdateBody?: PromotionControllerUpdateBody,) => {
+    return [
+    'PATCH', `/manage/promotions/${id}`, promotionControllerUpdateBody
+    ] as const;
+    }
+
+
+export const getPromotionControllerUpdateQueryOptions = <TData = Awaited<ReturnType<typeof promotionControllerUpdate>>, TError = AxiosError<unknown>>(id: number,
+    promotionControllerUpdateBody: PromotionControllerUpdateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerUpdate>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPromotionControllerUpdateQueryKey(id,promotionControllerUpdateBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof promotionControllerUpdate>>> = ({ signal }) => promotionControllerUpdate(id,promotionControllerUpdateBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof promotionControllerUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PromotionControllerUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof promotionControllerUpdate>>>
+export type PromotionControllerUpdateQueryError = AxiosError<unknown>
+
+
+export function usePromotionControllerUpdate<TData = Awaited<ReturnType<typeof promotionControllerUpdate>>, TError = AxiosError<unknown>>(
+ id: number,
+    promotionControllerUpdateBody: PromotionControllerUpdateBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof promotionControllerUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof promotionControllerUpdate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePromotionControllerUpdate<TData = Awaited<ReturnType<typeof promotionControllerUpdate>>, TError = AxiosError<unknown>>(
+ id: number,
+    promotionControllerUpdateBody: PromotionControllerUpdateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof promotionControllerUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof promotionControllerUpdate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePromotionControllerUpdate<TData = Awaited<ReturnType<typeof promotionControllerUpdate>>, TError = AxiosError<unknown>>(
+ id: number,
+    promotionControllerUpdateBody: PromotionControllerUpdateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerUpdate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function usePromotionControllerUpdate<TData = Awaited<ReturnType<typeof promotionControllerUpdate>>, TError = AxiosError<unknown>>(
+ id: number,
+    promotionControllerUpdateBody: PromotionControllerUpdateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerUpdate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPromotionControllerUpdateQueryOptions(id,promotionControllerUpdateBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const promotionControllerRemove = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.delete(
+      `/manage/promotions/${id}`,options
+    );
+  }
+
+
+
+
+export const getPromotionControllerRemoveQueryKey = (id: number,) => {
+    return [
+    'DELETE', `/manage/promotions/${id}`
+    ] as const;
+    }
+
+
+export const getPromotionControllerRemoveQueryOptions = <TData = Awaited<ReturnType<typeof promotionControllerRemove>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerRemove>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPromotionControllerRemoveQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof promotionControllerRemove>>> = ({ signal }) => promotionControllerRemove(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof promotionControllerRemove>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PromotionControllerRemoveQueryResult = NonNullable<Awaited<ReturnType<typeof promotionControllerRemove>>>
+export type PromotionControllerRemoveQueryError = AxiosError<unknown>
+
+
+export function usePromotionControllerRemove<TData = Awaited<ReturnType<typeof promotionControllerRemove>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerRemove>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof promotionControllerRemove>>,
+          TError,
+          Awaited<ReturnType<typeof promotionControllerRemove>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePromotionControllerRemove<TData = Awaited<ReturnType<typeof promotionControllerRemove>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerRemove>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof promotionControllerRemove>>,
+          TError,
+          Awaited<ReturnType<typeof promotionControllerRemove>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePromotionControllerRemove<TData = Awaited<ReturnType<typeof promotionControllerRemove>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerRemove>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function usePromotionControllerRemove<TData = Awaited<ReturnType<typeof promotionControllerRemove>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof promotionControllerRemove>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPromotionControllerRemoveQueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
