@@ -61,15 +61,35 @@ export function AppShell() {
         <div className="hidden border-b border-white/10 md:block" style={{ background: 'var(--accent-strong)' }}>
           <div className="mx-auto flex h-8 max-w-7xl items-center justify-between px-4 text-[11px] text-white/75">
             <div className="flex items-center gap-4">
-              <Link to="/products" className="hover:text-white transition-colors">Kênh Người Bán</Link>
+              {user?.roleId === 2 ? (
+                <>
+                  <Link
+                    to="/seller"
+                    className="font-semibold text-white transition-colors hover:text-white/80"
+                  >
+                    Kênh bán
+                  </Link>
+                  {user.shopName && (
+                    <span className="text-white/60">{user.shopName}</span>
+                  )}
+                </>
+              ) : user?.roleId === 1 ? (
+                <Link
+                  to="/admin"
+                  className="font-semibold text-white transition-colors hover:text-white/80"
+                >
+                  Quản trị hệ thống
+                </Link>
+              ) : (
+                <Link
+                  to="/register-seller"
+                  className="hover:text-white transition-colors"
+                >
+                  Kênh Người Bán
+                </Link>
+              )}
               <span className="text-white/30">|</span>
               <Link to="/orders" className="hover:text-white transition-colors">Đơn hàng của tôi</Link>
-              {user?.roleId === 1 && (
-                <>
-                  <span className="text-white/30">|</span>
-                  <Link to="/admin" className="hover:text-white transition-colors">Quản trị hệ thống</Link>
-                </>
-              )}
             </div>
             <div className="flex items-center gap-4">
               <span className="cursor-pointer hover:text-white transition-colors">Thông Báo</span>
@@ -176,6 +196,21 @@ export function AppShell() {
                       <p className="truncate text-xs text-ink-soft">
                         {user?.email}
                       </p>
+                      {user?.roleId === 1 && (
+                        <span className="mt-1.5 inline-block rounded-sm bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
+                          Quản trị viên
+                        </span>
+                      )}
+                      {user?.roleId === 2 && (
+                        <span className="mt-1.5 inline-block rounded-sm bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
+                          Người bán{user.shopName ? ` · ${user.shopName}` : ""}
+                        </span>
+                      )}
+                      {user?.roleId === 3 && (
+                        <span className="mt-1.5 inline-block rounded-sm bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
+                          Thành viên
+                        </span>
+                      )}
                     </div>
                     <DropdownItem
                       icon={

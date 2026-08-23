@@ -97,7 +97,14 @@ export function AuthProvider() {
       queryClient.setQueryData(['profile'], { data: data.user });
       // Quay lại trang trước khi đăng nhập (vd: giỏ hàng) nếu có
       const from = (location.state as { from?: string } | null)?.from;
-      navigate(from && from !== '/login' ? from : '/', { replace: true });
+      if (from && from !== '/login') {
+        navigate(from, { replace: true });
+        return;
+      }
+      // Không có đích đến cụ thể → về trang chính của vai
+      const home =
+        data.user.roleId === 1 ? '/admin' : data.user.roleId === 2 ? '/seller' : '/';
+      navigate(home, { replace: true });
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
