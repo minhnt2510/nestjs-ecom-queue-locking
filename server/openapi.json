@@ -85,6 +85,10 @@
                         "phoneNumber": {
                           "type": "string"
                         },
+                        "shopName": {
+                          "type": "string",
+                          "nullable": true
+                        },
                         "avatar": {
                           "type": "string",
                           "nullable": true
@@ -119,6 +123,7 @@
                         "email",
                         "name",
                         "phoneNumber",
+                        "shopName",
                         "avatar",
                         "status",
                         "roleId",
@@ -225,6 +230,10 @@
                         "phoneNumber": {
                           "type": "string"
                         },
+                        "shopName": {
+                          "type": "string",
+                          "nullable": true
+                        },
                         "avatar": {
                           "type": "string",
                           "nullable": true
@@ -259,6 +268,169 @@
                         "email",
                         "name",
                         "phoneNumber",
+                        "shopName",
+                        "avatar",
+                        "status",
+                        "roleId",
+                        "createdById",
+                        "updatedById",
+                        "deletedAt",
+                        "createdAt",
+                        "updatedAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "accessToken",
+                    "refreshToken",
+                    "user"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/register-seller": {
+      "post": {
+        "operationId": "AuthController_registerSeller",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 6
+                  },
+                  "confirmPassword": {
+                    "type": "string",
+                    "minLength": 6
+                  },
+                  "phoneNumber": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 15
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "shopName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "citizenId": {
+                    "type": "string",
+                    "minLength": 9,
+                    "maxLength": 12
+                  },
+                  "address": {
+                    "type": "string",
+                    "minLength": 5
+                  }
+                },
+                "required": [
+                  "email",
+                  "password",
+                  "confirmPassword",
+                  "phoneNumber",
+                  "name",
+                  "shopName",
+                  "citizenId",
+                  "address"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "refreshToken": {
+                      "type": "string"
+                    },
+                    "deviceToken": {
+                      "type": "string"
+                    },
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "phoneNumber": {
+                          "type": "string"
+                        },
+                        "shopName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "avatar": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "roleId": {
+                          "type": "number"
+                        },
+                        "createdById": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "updatedById": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "deletedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "email",
+                        "name",
+                        "phoneNumber",
+                        "shopName",
                         "avatar",
                         "status",
                         "roleId",
@@ -346,6 +518,10 @@
                         "phoneNumber": {
                           "type": "string"
                         },
+                        "shopName": {
+                          "type": "string",
+                          "nullable": true
+                        },
                         "avatar": {
                           "type": "string",
                           "nullable": true
@@ -380,6 +556,7 @@
                         "email",
                         "name",
                         "phoneNumber",
+                        "shopName",
                         "avatar",
                         "status",
                         "roleId",
@@ -1908,6 +2085,10 @@
                     "phoneNumber": {
                       "type": "string"
                     },
+                    "shopName": {
+                      "type": "string",
+                      "nullable": true
+                    },
                     "avatar": {
                       "type": "string",
                       "nullable": true
@@ -2023,6 +2204,10 @@
                     },
                     "phoneNumber": {
                       "type": "string"
+                    },
+                    "shopName": {
+                      "type": "string",
+                      "nullable": true
                     },
                     "avatar": {
                       "type": "string",
@@ -2247,6 +2432,10 @@
                       "phoneNumber": {
                         "type": "string"
                       },
+                      "shopName": {
+                        "type": "string",
+                        "nullable": true
+                      },
                       "avatar": {
                         "type": "string",
                         "nullable": true
@@ -2395,6 +2584,10 @@
                     "phoneNumber": {
                       "type": "string"
                     },
+                    "shopName": {
+                      "type": "string",
+                      "nullable": true
+                    },
                     "avatar": {
                       "type": "string",
                       "nullable": true
@@ -2503,6 +2696,10 @@
                     },
                     "phoneNumber": {
                       "type": "string"
+                    },
+                    "shopName": {
+                      "type": "string",
+                      "nullable": true
                     },
                     "avatar": {
                       "type": "string",
@@ -2651,6 +2848,10 @@
                     },
                     "phoneNumber": {
                       "type": "string"
+                    },
+                    "shopName": {
+                      "type": "string",
+                      "nullable": true
                     },
                     "avatar": {
                       "type": "string",

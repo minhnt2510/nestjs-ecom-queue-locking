@@ -46,6 +46,8 @@ export type AuthControllerLogin200User = {
   name: string;
   phoneNumber: string;
   /** @nullable */
+  shopName: string | null;
+  /** @nullable */
   avatar: string | null;
   status: string;
   roleId: number;
@@ -88,6 +90,8 @@ export type AuthControllerRegister200User = {
   name: string;
   phoneNumber: string;
   /** @nullable */
+  shopName: string | null;
+  /** @nullable */
   avatar: string | null;
   status: string;
   roleId: number;
@@ -108,6 +112,62 @@ export type AuthControllerRegister200 = {
   user: AuthControllerRegister200User;
 };
 
+export type AuthControllerRegisterSellerBody = {
+  /** @pattern ^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$ */
+  email: string;
+  /** @minLength 6 */
+  password: string;
+  /** @minLength 6 */
+  confirmPassword: string;
+  /**
+     * @minLength 10
+     * @maxLength 15
+     */
+  phoneNumber: string;
+  /** @minLength 1 */
+  name: string;
+  /**
+     * @minLength 2
+     * @maxLength 100
+     */
+  shopName: string;
+  /**
+     * @minLength 9
+     * @maxLength 12
+     */
+  citizenId: string;
+  /** @minLength 5 */
+  address: string;
+};
+
+export type AuthControllerRegisterSeller200User = {
+  id: number;
+  email: string;
+  name: string;
+  phoneNumber: string;
+  /** @nullable */
+  shopName: string | null;
+  /** @nullable */
+  avatar: string | null;
+  status: string;
+  roleId: number;
+  /** @nullable */
+  createdById: number | null;
+  /** @nullable */
+  updatedById: number | null;
+  /** @nullable */
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AuthControllerRegisterSeller200 = {
+  accessToken: string;
+  refreshToken: string;
+  deviceToken?: string;
+  user: AuthControllerRegisterSeller200User;
+};
+
 export type AuthControllerRefreshTokenBody = {
   /** @minLength 1 */
   refreshToken: string;
@@ -119,6 +179,8 @@ export type AuthControllerRefreshToken200User = {
   email: string;
   name: string;
   phoneNumber: string;
+  /** @nullable */
+  shopName: string | null;
   /** @nullable */
   avatar: string | null;
   status: string;
@@ -494,6 +556,8 @@ export type ProfileControllerGetProfile200 = {
   name: string;
   phoneNumber: string;
   /** @nullable */
+  shopName?: string | null;
+  /** @nullable */
   avatar?: string | null;
   /** @nullable */
   gender?: string | null;
@@ -532,6 +596,8 @@ export type ProfileControllerUpdateProfile200 = {
   email: string;
   name: string;
   phoneNumber: string;
+  /** @nullable */
+  shopName?: string | null;
   /** @nullable */
   avatar?: string | null;
   /** @nullable */
@@ -595,6 +661,8 @@ export type UserControllerFindAll200Item = {
   name: string;
   phoneNumber: string;
   /** @nullable */
+  shopName?: string | null;
+  /** @nullable */
   avatar: string | null;
   status: UserControllerFindAll200ItemStatus;
   roleId: number;
@@ -657,6 +725,8 @@ export type UserControllerCreate200 = {
   name: string;
   phoneNumber: string;
   /** @nullable */
+  shopName?: string | null;
+  /** @nullable */
   avatar: string | null;
   status: UserControllerCreate200Status;
   roleId: number;
@@ -693,6 +763,8 @@ export type UserControllerFindById200 = {
   email: string;
   name: string;
   phoneNumber: string;
+  /** @nullable */
+  shopName?: string | null;
   /** @nullable */
   avatar: string | null;
   status: UserControllerFindById200Status;
@@ -754,6 +826,8 @@ export type UserControllerUpdate200 = {
   email: string;
   name: string;
   phoneNumber: string;
+  /** @nullable */
+  shopName?: string | null;
   /** @nullable */
   avatar: string | null;
   status: UserControllerUpdate200Status;
@@ -3154,6 +3228,92 @@ export function useAuthControllerRegister<TData = Awaited<ReturnType<typeof auth
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getAuthControllerRegisterQueryOptions(authControllerRegisterBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const authControllerRegisterSeller = (
+    authControllerRegisterSellerBody: AuthControllerRegisterSellerBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<AuthControllerRegisterSeller200>> => {
+
+
+    return axios.default.post(
+      `/auth/register-seller`,
+      authControllerRegisterSellerBody,options
+    );
+  }
+
+
+
+
+export const getAuthControllerRegisterSellerQueryKey = (authControllerRegisterSellerBody?: AuthControllerRegisterSellerBody,) => {
+    return [
+    'POST', `/auth/register-seller`, authControllerRegisterSellerBody
+    ] as const;
+    }
+
+
+export const getAuthControllerRegisterSellerQueryOptions = <TData = Awaited<ReturnType<typeof authControllerRegisterSeller>>, TError = AxiosError<unknown>>(authControllerRegisterSellerBody: AuthControllerRegisterSellerBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerRegisterSeller>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerRegisterSellerQueryKey(authControllerRegisterSellerBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerRegisterSeller>>> = ({ signal }) => authControllerRegisterSeller(authControllerRegisterSellerBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerRegisterSeller>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AuthControllerRegisterSellerQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerRegisterSeller>>>
+export type AuthControllerRegisterSellerQueryError = AxiosError<unknown>
+
+
+export function useAuthControllerRegisterSeller<TData = Awaited<ReturnType<typeof authControllerRegisterSeller>>, TError = AxiosError<unknown>>(
+ authControllerRegisterSellerBody: AuthControllerRegisterSellerBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerRegisterSeller>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerRegisterSeller>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerRegisterSeller>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerRegisterSeller<TData = Awaited<ReturnType<typeof authControllerRegisterSeller>>, TError = AxiosError<unknown>>(
+ authControllerRegisterSellerBody: AuthControllerRegisterSellerBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerRegisterSeller>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerRegisterSeller>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerRegisterSeller>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerRegisterSeller<TData = Awaited<ReturnType<typeof authControllerRegisterSeller>>, TError = AxiosError<unknown>>(
+ authControllerRegisterSellerBody: AuthControllerRegisterSellerBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerRegisterSeller>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useAuthControllerRegisterSeller<TData = Awaited<ReturnType<typeof authControllerRegisterSeller>>, TError = AxiosError<unknown>>(
+ authControllerRegisterSellerBody: AuthControllerRegisterSellerBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerRegisterSeller>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAuthControllerRegisterSellerQueryOptions(authControllerRegisterSellerBody,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
