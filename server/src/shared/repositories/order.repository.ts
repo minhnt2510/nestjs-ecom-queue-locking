@@ -4,11 +4,12 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma, OrderStatus } from '../../../generated/prisma/client.js';
+import { Prisma, OrderStatus, Promotion } from '../../../generated/prisma/client.js';
 import { ROLES } from '../constants/role.constants.js';
 import { MessageService } from '../messages/index.js';
 import { PrismaService } from '../services/prisma.service.js';
 import { BaseRepository } from './base.repository.js';
+import { PromotionRepository } from './promotion.repository.js';
 
 const orderInclude = {
   snapshots: true,
@@ -32,6 +33,7 @@ export class OrderRepository extends BaseRepository {
   constructor(
     protected readonly prisma: PrismaService,
     private readonly messageService: MessageService,
+    private readonly promotionRepository: PromotionRepository,
   ) {
     super(prisma);
   }
@@ -153,6 +155,7 @@ export class OrderRepository extends BaseRepository {
       shippingPhone?: string;
       shippingAddress?: string;
     },
+    voucherCode?: string,
   ) {
     return this.prisma.$transaction(async (tx) => {
       const items = await tx.cartItem.findMany({
@@ -196,25 +199,92 @@ export class OrderRepository extends BaseRepository {
         }
       }
 
+      // Khuyến mãi DISCOUNT/FLASH_SALE theo sản phẩm đang hiệu lực
+      const shopIds = new Set(
+        items.map((i) => i.sku.product.createdById).filter((id): id is number => id != null),
+      );
+      const activePromotions = await this.promotionRepository.findActiveByShop(
+        tx,
+        [...shopIds],
+      );
+      // map productId → % giảm cao nhất (không cộng dồn nhiều khuyến mãi)
+      const productDiscount = new Map<number, number>();
+      for (const promo of activePromotions) {
+        for (const link of promo.products) {
+          const current = productDiscount.get(link.productId) ?? 0;
+          if (promo.discountPercent > current) {
+            productDiscount.set(link.productId, promo.discountPercent);
+          }
+        }
+      }
+
+      // VOUCHER áp dụng theo shop (áp lên giá sau khi đã giảm DISCOUNT/FLASH_SALE)
+      let voucher: (Promotion & { products: Array<{ product: { createdById: number | null } }> }) | null = null;
+      if (voucherCode) {
+        voucher = await this.promotionRepository.findByCode(tx, voucherCode);
+        if (!voucher) {
+          throw new BadRequestException(this.messageService.t('promotionNotFound'));
+        }
+        if (!voucher.isActive) {
+          throw new BadRequestException(this.messageService.t('promotionExpired'));
+        }
+        const now = new Date();
+        if (
+          (voucher.startAt && voucher.startAt > now) ||
+          (voucher.endAt && voucher.endAt < now)
+        ) {
+          throw new BadRequestException(this.messageService.t('promotionExpired'));
+        }
+        if (voucher.maxUses != null && voucher.usedCount >= voucher.maxUses) {
+          throw new BadRequestException(
+            this.messageService.t('promotionUsageExceeded'),
+          );
+        }
+        if (!voucher.createdById || !shopIds.has(voucher.createdById)) {
+          throw new BadRequestException(
+            this.messageService.t('promotionNotApplicable'),
+          );
+        }
+      }
+
+      const round2 = (n: number) => Math.round(n * 100) / 100;
+      const snapshotRows = items.map((item) => {
+        const percent = productDiscount.get(item.sku.productId) ?? 0;
+        let unit = round2(item.sku.price * (1 - percent / 100));
+        if (voucher && voucher.createdById === item.sku.product.createdById) {
+          unit = round2(unit * (1 - voucher.discountPercent / 100));
+        }
+        return {
+          productName: item.sku.product.translations[0]?.name ?? '',
+          price: unit,
+          discountAmount: round2((item.sku.price - unit) * item.quantity),
+          images: item.sku.images as Prisma.InputJsonValue,
+          skuValue: item.sku.value,
+          quantity: item.quantity,
+          skuId: item.skuId,
+        };
+      });
+
       const order = await tx.order.create({
         data: {
           user: { connect: { id: userId } },
           status: 'PENDING_CONFIRMATION',
+          voucherCode: voucherCode ?? null,
           shippingName: shipping?.shippingName ?? null,
           shippingPhone: shipping?.shippingPhone ?? null,
           shippingAddress: shipping?.shippingAddress ?? null,
           snapshots: {
-            create: items.map((item) => ({
-              productName: item.sku.product.translations[0]?.name ?? '',
-              price: item.sku.price,
-              images: item.sku.images as Prisma.InputJsonValue,
-              skuValue: item.sku.value,
-              quantity: item.quantity,
-              skuId: item.skuId,
-            })),
+            create: snapshotRows,
           },
         },
       });
+
+      if (voucher) {
+        await tx.promotion.update({
+          where: { id: voucher.id },
+          data: { usedCount: { increment: 1 } },
+        });
+      }
 
       for (const item of items) {
         await tx.sKU.update({

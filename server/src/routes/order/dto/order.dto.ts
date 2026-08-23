@@ -4,6 +4,12 @@ import { z } from 'zod';
 const createOrderSchema = z
   .object({
     cartItemIds: z.array(z.number().int().positive()).min(1).optional(),
+    voucherCode: z
+      .string()
+      .regex(/^[A-Z0-9]{4,20}$/)
+      .trim()
+      .transform((v) => v.toUpperCase())
+      .optional(),
     shippingName: z.string().trim().min(1).max(100).optional(),
     shippingPhone: z.string().trim().min(8).max(20).optional(),
     shippingAddress: z.string().trim().min(5).max(500).optional(),
@@ -27,6 +33,7 @@ const orderSnapshotSchema = z.object({
   id: z.number(),
   productName: z.string(),
   price: z.number(),
+  discountAmount: z.number(),
   images: z.any(),
   skuValue: z.string(),
   quantity: z.number(),
@@ -39,6 +46,7 @@ const orderResponseSchema = z.object({
   id: z.number(),
   userId: z.number(),
   status: z.string(),
+  voucherCode: z.string().nullable().optional(),
   shippingName: z.string().nullable().optional(),
   shippingPhone: z.string().nullable().optional(),
   shippingAddress: z.string().nullable().optional(),
