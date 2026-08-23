@@ -92,6 +92,16 @@ export function RegisterPage() {
         </Button>
       </form>
 
+      <p className="mt-3 text-center text-sm text-ink-soft">
+        Muốn mở cửa hàng trên sàn?{' '}
+        <Link
+          to="/register-seller"
+          className="font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
+        >
+          Đăng ký bán hàng
+        </Link>
+      </p>
+
       {/* divider + Google */}
       <div className="mt-6 flex items-center gap-3" aria-hidden>
         <span className="h-px flex-1 bg-line" />

@@ -20,6 +20,7 @@ import { AppShell } from './components/AppShell';
 import { AuthCallbackPage } from './pages/AuthCallbackPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { RegisterSellerPage } from './pages/RegisterSellerPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { UsersPage } from './pages/UsersPage';
 import { CartPage } from './pages/CartPage';
@@ -55,6 +56,7 @@ const router = createBrowserRouter([
     children: [
       { path: '/login', element: <LoginPage /> },
       { path: '/register', element: <RegisterPage /> },
+      { path: '/register-seller', element: <RegisterSellerPage /> },
       { path: '/auth/callback', element: <AuthCallbackPage /> },
       {
         element: <AppShell />,
