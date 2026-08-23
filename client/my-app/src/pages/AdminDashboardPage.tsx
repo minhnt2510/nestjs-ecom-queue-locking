@@ -108,7 +108,7 @@ export function AdminDashboardPage() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6">
+    <div>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
         <h1 className="page-title">Bảng điều khiển quản trị</h1>
         <span className="text-sm text-ink-soft">

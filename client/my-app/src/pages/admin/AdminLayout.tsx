@@ -1,0 +1,50 @@
+import { NavLink, Outlet } from 'react-router-dom';
+import clsx from 'clsx';
+import { LayoutDashboard, Tags, Users } from 'lucide-react';
+
+const LINKS = [
+  { to: '/admin', label: 'Tổng quan', icon: LayoutDashboard, end: true },
+  { to: '/users', label: 'Người dùng', icon: Users, end: false },
+  {
+    to: '/admin/catalog',
+    label: 'Danh mục & Thương hiệu',
+    icon: Tags,
+    end: false,
+  },
+];
+
+export function AdminLayout() {
+  return (
+    <div className="mx-auto w-full max-w-7xl px-4 py-6">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[220px_1fr]">
+        <aside className="rounded-lg bg-white p-3 shadow-[var(--shadow-card)] lg:sticky lg:top-32">
+          <p className="label-caps px-3 pb-2 pt-1">Quản trị hệ thống</p>
+          <nav className="flex flex-col gap-1" aria-label="Quản trị hệ thống">
+            {LINKS.map(({ to, label, icon: Icon, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  clsx(
+                    'flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-medium transition-colors',
+                    isActive
+                      ? 'bg-accent-soft font-semibold text-accent'
+                      : 'text-ink-soft hover:bg-paper-emit hover:text-ink',
+                  )
+                }
+              >
+                <Icon size={16} aria-hidden />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+        </aside>
+
+        <main className="min-w-0">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}
