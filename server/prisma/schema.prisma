@@ -26,6 +26,12 @@ enum OrderStatus {
   CANCELLED
 }
 
+enum PromotionType {
+  VOUCHER
+  DISCOUNT
+  FLASH_SALE
+}
+
 model Language {
   id          Int       @id @default(autoincrement())
   name        String
@@ -89,6 +95,8 @@ model User {
 
   createdProducts Product[] @relation("ProductCreatedBy")
   updatedProducts Product[] @relation("ProductUpdatedBy")
+
+  promotions Promotion[] @relation("PromotionCreatedBy")
 
   createdProductTranslations ProductTranslation[] @relation("ProductTranslationCreatedBy")
   updatedProductTranslations ProductTranslation[] @relation("ProductTranslationUpdatedBy")
@@ -236,6 +244,7 @@ model Product {
   categories   ProductsCategory[]
   reviews      Review[]
   wishlistItems WishlistItem[]
+  promotions   PromotionProduct[]
 }
 
 model ProductTranslation {
@@ -394,37 +403,68 @@ model CartItem {
 }
 
 model ProductSKUSnapshot {
-  id          Int      @id @default(autoincrement())
-  productName String
-  price       Float
-  images      Json
-  skuValue    String
-  quantity    Int      @default(1)
-  skuId       Int
-  orderId     Int
-  createdAt   DateTime @default(now())
+  id             Int      @id @default(autoincrement())
+  productName    String
+  price          Float
+  discountAmount Float    @default(0) // tổng tiền giảm so với sku.price
+  images         Json
+  skuValue       String
+  quantity       Int      @default(1)
+  skuId          Int
+  orderId        Int
+  createdAt      DateTime @default(now())
 
   sku   SKU   @relation(fields: [skuId], references: [id])
   order Order @relation(fields: [orderId], references: [id])
 }
 
 model Order {
-  id          Int         @id @default(autoincrement())
-  userId      Int
-  status      OrderStatus
+  id              Int         @id @default(autoincrement())
+  userId          Int
+  status          OrderStatus
+  voucherCode     String?
   shippingName    String?
   shippingPhone   String?
   shippingAddress String?
-  createdById Int?
-  updatedById Int?
-  deletedAt   DateTime?
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  createdById     Int?
+  updatedById     Int?
+  deletedAt       DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 
   user      User                @relation("UserOrders", fields: [userId], references: [id])
   createdBy User?               @relation("OrderCreatedBy", fields: [createdById], references: [id])
   updatedBy User?               @relation("OrderUpdatedBy", fields: [updatedById], references: [id])
   snapshots ProductSKUSnapshot[]
+}
+
+model Promotion {
+  id              Int             @id @default(autoincrement())
+  name            String
+  type            PromotionType
+  discountPercent Float // 1–90
+  code            String?         @unique // chỉ VOUCHER, uppercase
+  startAt         DateTime?
+  endAt           DateTime?
+  maxUses         Int? // giới hạn lượt dùng — chỉ VOUCHER
+  usedCount       Int             @default(0)
+  isActive        Boolean         @default(true)
+  createdById     Int
+  deletedAt       DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  createdBy User              @relation("PromotionCreatedBy", fields: [createdById], references: [id])
+  products  PromotionProduct[]
+}
+
+model PromotionProduct {
+  promotionId Int
+  productId   Int
+  promotion   Promotion @relation(fields: [promotionId], references: [id])
+  product     Product   @relation(fields: [productId], references: [id])
+
+  @@id([promotionId, productId])
 }
 
 model Review {
