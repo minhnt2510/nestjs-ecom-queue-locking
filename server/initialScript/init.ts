@@ -154,11 +154,17 @@ async function main() {
           name: 'Seller Demo',
           phoneNumber: '0900000003',
           roleId: sellerRoleForUser.id,
+          shopName: 'Cửa hàng demo',
+          address: 'Hà Nội',
         },
       });
       console.log('Seller account created (seller@test.com — 123456)');
     } else {
-      console.log('Seller account already exists, skipping');
+      await prisma.user.update({
+        where: { id: seller.id },
+        data: { shopName: seller.shopName ?? 'Cửa hàng demo' },
+      });
+      console.log('Seller account exists, shopName ensured');
     }
   }
 }

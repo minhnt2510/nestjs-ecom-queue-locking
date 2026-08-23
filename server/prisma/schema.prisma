@@ -51,6 +51,9 @@ model User {
   name        String
   password    String
   phoneNumber String
+  shopName    String? // tên cửa hàng — chỉ seller
+  citizenId   String? // CCCD/CMND — chỉ seller, không expose API
+  address     String? // địa chỉ kho/kinh doanh — chỉ seller
   avatar      String?
   gender      String?
   dateOfBirth DateTime?
