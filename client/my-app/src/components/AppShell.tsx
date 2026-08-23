@@ -42,8 +42,12 @@ export function AppShell() {
     await logout();
   };
 
+  // Trang chủ theo vai: ADMIN → /admin, SELLER → /seller, USER/khách → /
+  const homePath =
+    user?.roleId === 1 ? "/admin" : user?.roleId === 2 ? "/seller" : "/";
+
   const navItems = [
-    { to: "/", label: "Trang chủ", end: true },
+    { to: homePath, label: "Trang chủ", end: true },
     { to: "/products", label: "Sản phẩm", end: false },
     { to: "/orders", label: "Đơn hàng", end: false },
     ...(user?.roleId === 1 || user?.roleId === 2
@@ -103,7 +107,7 @@ export function AppShell() {
 
         {/* main bar — logo · search · cart */}
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
-          <Link to="/" className="logo shrink-0" aria-label="sàn — trang chủ">
+          <Link to={homePath} className="logo shrink-0" aria-label="sàn — trang chủ">
             sàn
             <span className="period" aria-hidden />
           </Link>
