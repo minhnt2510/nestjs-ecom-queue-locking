@@ -14,6 +14,7 @@ type UserWithRole = User & { role?: { id: number; name: string } | null };
 import { MessageService } from '../../shared/messages/index.js';
 import { RoleRepository } from '../../shared/repositories/role.repository.js';
 import { UserRepository } from '../../shared/repositories/user.repository.js';
+import { PermissionCacheService } from '../../shared/services/permission-cache.service.js';
 import { HashingService } from '../auth/services/hashing.service.js';
 import { CreateUserDto, UpdateUserDto } from './dto/user.dto.js';
 
@@ -24,6 +25,7 @@ export class UserService {
     private readonly roleRepository: RoleRepository,
     private readonly hashingService: HashingService,
     private readonly messageService: MessageService,
+    private readonly permissionCache: PermissionCacheService,
   ) {}
 
   async findAll() {
@@ -67,6 +69,7 @@ export class UserService {
         user.roleId,
         [...SELLER_PERMISSIONS],
       );
+      this.permissionCache.invalidateRole(user.roleId);
     }
 
     return this.toResponse(user);
@@ -96,6 +99,7 @@ export class UserService {
           dto.roleId,
           [...SELLER_PERMISSIONS],
         );
+        this.permissionCache.invalidateRole(dto.roleId);
       }
     }
 

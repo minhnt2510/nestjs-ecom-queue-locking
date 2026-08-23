@@ -48,6 +48,10 @@ const defaultPermissions = [
   { name: 'wishlist:read', description: 'Xem danh sách yêu thích', path: '/wishlist', method: 'GET' },
   { name: 'wishlist:create', description: 'Thêm vào yêu thích', path: '/wishlist/:productId', method: 'POST' },
   { name: 'wishlist:delete', description: 'Xóa khỏi yêu thích', path: '/wishlist/:productId', method: 'DELETE' },
+  { name: 'promotion:read', description: 'Xem khuyến mãi', path: '/manage/promotions', method: 'GET' },
+  { name: 'promotion:create', description: 'Tạo khuyến mãi', path: '/manage/promotions', method: 'POST' },
+  { name: 'promotion:update', description: 'Cập nhật khuyến mãi', path: '/manage/promotions/:id', method: 'PATCH' },
+  { name: 'promotion:delete', description: 'Xóa khuyến mãi', path: '/manage/promotions/:id', method: 'DELETE' },
 ];
 
 async function main() {

@@ -71,6 +71,12 @@ export const PERMISSIONS = {
     create: 'wishlist:create',
     delete: 'wishlist:delete',
   },
+  promotion: {
+    read: 'promotion:read',
+    create: 'promotion:create',
+    update: 'promotion:update',
+    delete: 'promotion:delete',
+  },
 } as const;
 
 export const SELLER_PERMISSIONS = [
@@ -84,4 +90,8 @@ export const SELLER_PERMISSIONS = [
   'wishlist:read',
   'wishlist:create',
   'wishlist:delete',
+  'promotion:read',
+  'promotion:create',
+  'promotion:update',
+  'promotion:delete',
 ] as const;

@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { User, VerificationCodeType } from '../../../generated/prisma/client.js';
 import { MessageService } from '../../shared/messages/index.js';
+import { PermissionCacheService } from '../../shared/services/permission-cache.service.js';
 import {
   ROLES,
   SELLER_PERMISSIONS,
@@ -47,6 +48,7 @@ export class AuthService {
     private readonly twoFactorService: TwoFactorService,
     private readonly refreshTokenRepository: RefreshTokenRepository,
     private readonly roleRepository: RoleRepository,
+    private readonly permissionCache: PermissionCacheService,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResponse> {
@@ -106,6 +108,7 @@ export class AuthService {
     await this.roleRepository.assignPermissionsByName(role.id, [
       ...SELLER_PERMISSIONS,
     ]);
+    this.permissionCache.invalidateRole(role.id);
 
     const [accessToken, refreshToken] = await Promise.all([
       this.tokenService.generateAccessToken({
