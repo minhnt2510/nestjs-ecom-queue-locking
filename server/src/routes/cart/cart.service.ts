@@ -21,7 +21,8 @@ export class CartService {
     for (const item of items) {
       const product = item.sku.product;
       const shopId = product.createdById ?? 0;
-      const shopName = product.createdBy?.name ?? '';
+      const shopName =
+        product.createdBy?.shopName ?? product.createdBy?.name ?? '';
 
       if (!groups.has(shopId)) {
         groups.set(shopId, { shopId, shopName, items: [] });

@@ -7,7 +7,7 @@ const cartItemInclude = {
     include: {
       product: {
         include: {
-          createdBy: { select: { id: true, name: true } },
+          createdBy: { select: { id: true, name: true, shopName: true } },
           translations: {
             where: { deletedAt: null },
             include: { language: true },
