@@ -68,6 +68,10 @@ const vi = {
   productNotOfSeller: 'Sản phẩm không thuộc người bán này',
   notProductOwner: 'Bạn không phải chủ sản phẩm này',
   replyEmpty: 'Phản hồi không được để trống',
+  insufficientBalance: 'Số dư không đủ để rút tiền',
+  invalidWithdrawalAmount: 'Số tiền rút không hợp lệ',
+  withdrawalNotFound: 'Không tìm thấy lệnh rút tiền',
+  withdrawalAlreadyReviewed: 'Lệnh rút tiền đã được xử lý',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -138,6 +142,10 @@ const en: Record<keyof typeof vi, string> = {
   productNotOfSeller: 'Product does not belong to this seller',
   notProductOwner: 'You are not the owner of this product',
   replyEmpty: 'Reply cannot be empty',
+  insufficientBalance: 'Insufficient balance to withdraw',
+  invalidWithdrawalAmount: 'Invalid withdrawal amount',
+  withdrawalNotFound: 'Withdrawal request not found',
+  withdrawalAlreadyReviewed: 'Withdrawal request has already been reviewed',
 };
 
 export type MessageKey = keyof typeof vi;

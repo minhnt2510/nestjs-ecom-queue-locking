@@ -21,6 +21,7 @@ import { ReviewModule } from './routes/review/review.module.js';
 import { WishlistModule } from './routes/wishlist/wishlist.module.js';
 import { PromotionModule } from './routes/promotion/promotion.module.js';
 import { ChatModule } from './routes/chat/chat.module.js';
+import { FinanceModule } from './routes/finance/finance.module.js';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { ChatModule } from './routes/chat/chat.module.js';
     WishlistModule,
     PromotionModule,
     ChatModule,
+    FinanceModule,
   ],
   controllers: [AppController],
   providers: [
