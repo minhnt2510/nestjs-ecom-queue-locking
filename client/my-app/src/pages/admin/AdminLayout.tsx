@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import clsx from 'clsx';
-import { LayoutDashboard, Tags, Users } from 'lucide-react';
+import { LayoutDashboard, Tags, Users, Wallet } from 'lucide-react';
 
 const LINKS = [
   { to: '/admin', label: 'Tổng quan', icon: LayoutDashboard, end: true },
@@ -9,6 +9,12 @@ const LINKS = [
     to: '/admin/catalog',
     label: 'Danh mục & Thương hiệu',
     icon: Tags,
+    end: false,
+  },
+  {
+    to: '/admin/withdrawals',
+    label: 'Rút tiền',
+    icon: Wallet,
     end: false,
   },
 ];

@@ -43,6 +43,7 @@ import { SellerFinancePage } from './pages/seller/SellerFinancePage';
 import { ProductFormPage } from './pages/seller/ProductFormPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AdminCatalogPage } from './pages/admin/AdminCatalogPage';
+import { AdminWithdrawalsPage } from './pages/admin/AdminWithdrawalsPage';
 import { AdminLayout } from './pages/admin/AdminLayout';
 
 const queryClient = new QueryClient({
@@ -92,6 +93,7 @@ const router = createBrowserRouter([
                     children: [
                       { index: true, element: <AdminDashboardPage /> },
                       { path: 'catalog', element: <AdminCatalogPage /> },
+                      { path: 'withdrawals', element: <AdminWithdrawalsPage /> },
                     ],
                   },
                   { path: 'users', element: <UsersPage /> },
