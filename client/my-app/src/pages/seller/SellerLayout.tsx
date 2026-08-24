@@ -6,6 +6,7 @@ import {
   MessageCircle,
   Package,
   ShoppingBag,
+  Star,
 } from 'lucide-react';
 
 const LINKS = [
@@ -13,6 +14,7 @@ const LINKS = [
   { to: '/seller/products', label: 'Sản phẩm', icon: Package, end: false },
   { to: '/seller/orders', label: 'Đơn hàng', icon: ShoppingBag, end: false },
   { to: '/seller/promotions', label: 'Khuyến mãi', icon: BadgePercent, end: false },
+  { to: '/seller/reviews', label: 'Đánh giá', icon: Star, end: false },
   { to: '/seller/chat', label: 'Chat', icon: MessageCircle, end: false },
 ];
 
