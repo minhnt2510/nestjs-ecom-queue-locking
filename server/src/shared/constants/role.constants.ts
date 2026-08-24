@@ -65,6 +65,7 @@ export const PERMISSIONS = {
     read: 'review:read',
     create: 'review:create',
     delete: 'review:delete',
+    reply: 'review:reply',
   },
   wishlist: {
     read: 'wishlist:read',
@@ -87,6 +88,7 @@ export const SELLER_PERMISSIONS = [
   'order:read',
   'order:updateStatus',
   'review:read',
+  'review:reply',
   'wishlist:read',
   'wishlist:create',
   'wishlist:delete',
