@@ -2358,6 +2358,61 @@ export type ManageProductControllerUpsertTranslation200 = {
   reviewSummary?: ManageProductControllerUpsertTranslation200ReviewSummary;
 };
 
+export type AnalyticsControllerOverviewParams = {
+days: string;
+};
+
+export type AnalyticsControllerOverview200ViewsSeriesItem = {
+  date: string;
+  views: number;
+};
+
+export type AnalyticsControllerOverview200Views = {
+  total: number;
+  series: AnalyticsControllerOverview200ViewsSeriesItem[];
+};
+
+export type AnalyticsControllerOverview200Orders = {
+  total: number;
+  delivered: number;
+  cancelled: number;
+  returned: number;
+  pending: number;
+};
+
+export type AnalyticsControllerOverview200Revenue = {
+  delivered: number;
+  pending: number;
+};
+
+export type AnalyticsControllerOverview200Rating = {
+  average: number;
+  count: number;
+};
+
+export type AnalyticsControllerOverview200TopProductsItem = {
+  productId: number;
+  name: string;
+  views: number;
+  sales: number;
+  revenue: number;
+};
+
+export type AnalyticsControllerOverview200AlertsItem = {
+  type: string;
+  message: string;
+};
+
+export type AnalyticsControllerOverview200 = {
+  views: AnalyticsControllerOverview200Views;
+  orders: AnalyticsControllerOverview200Orders;
+  revenue: AnalyticsControllerOverview200Revenue;
+  conversionRate: number;
+  rating: AnalyticsControllerOverview200Rating;
+  topProducts: AnalyticsControllerOverview200TopProductsItem[];
+  alerts: AnalyticsControllerOverview200AlertsItem[];
+};
+
 export type CartControllerGetCart200ItemItemsItemSkuProductTranslationsItemLanguage = {
   id: number;
   name: string;
@@ -9711,6 +9766,93 @@ export function useManageProductControllerUpsertTranslation<TData = Awaited<Retu
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getManageProductControllerUpsertTranslationQueryOptions(id,languageId,manageProductControllerUpsertTranslationBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const analyticsControllerOverview = (
+    params: AnalyticsControllerOverviewParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<AnalyticsControllerOverview200>> => {
+
+
+    return axios.default.get(
+      `/manage/analytics/overview`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getAnalyticsControllerOverviewQueryKey = (params?: AnalyticsControllerOverviewParams,) => {
+    return [
+    `/manage/analytics/overview`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getAnalyticsControllerOverviewQueryOptions = <TData = Awaited<ReturnType<typeof analyticsControllerOverview>>, TError = AxiosError<unknown>>(params: AnalyticsControllerOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof analyticsControllerOverview>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAnalyticsControllerOverviewQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof analyticsControllerOverview>>> = ({ signal }) => analyticsControllerOverview(params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof analyticsControllerOverview>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AnalyticsControllerOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof analyticsControllerOverview>>>
+export type AnalyticsControllerOverviewQueryError = AxiosError<unknown>
+
+
+export function useAnalyticsControllerOverview<TData = Awaited<ReturnType<typeof analyticsControllerOverview>>, TError = AxiosError<unknown>>(
+ params: AnalyticsControllerOverviewParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof analyticsControllerOverview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof analyticsControllerOverview>>,
+          TError,
+          Awaited<ReturnType<typeof analyticsControllerOverview>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAnalyticsControllerOverview<TData = Awaited<ReturnType<typeof analyticsControllerOverview>>, TError = AxiosError<unknown>>(
+ params: AnalyticsControllerOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof analyticsControllerOverview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof analyticsControllerOverview>>,
+          TError,
+          Awaited<ReturnType<typeof analyticsControllerOverview>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAnalyticsControllerOverview<TData = Awaited<ReturnType<typeof analyticsControllerOverview>>, TError = AxiosError<unknown>>(
+ params: AnalyticsControllerOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof analyticsControllerOverview>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useAnalyticsControllerOverview<TData = Awaited<ReturnType<typeof analyticsControllerOverview>>, TError = AxiosError<unknown>>(
+ params: AnalyticsControllerOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof analyticsControllerOverview>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAnalyticsControllerOverviewQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
