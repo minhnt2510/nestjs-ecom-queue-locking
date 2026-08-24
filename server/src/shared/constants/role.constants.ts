@@ -83,6 +83,9 @@ export const PERMISSIONS = {
     withdraw: 'finance:withdraw',
     manage: 'finance:manage',
   },
+  analytics: {
+    read: 'analytics:read',
+  },
 } as const;
 
 export const SELLER_PERMISSIONS = [
@@ -103,4 +106,5 @@ export const SELLER_PERMISSIONS = [
   'promotion:delete',
   'finance:read',
   'finance:withdraw',
+  'analytics:read',
 ] as const;

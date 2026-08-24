@@ -56,6 +56,7 @@ const defaultPermissions = [
   { name: 'finance:read', description: 'Xem ví tiền và lịch sử giao dịch', path: '/finance/summary', method: 'GET' },
   { name: 'finance:withdraw', description: 'Tạo lệnh rút tiền', path: '/finance/withdrawals', method: 'POST' },
   { name: 'finance:manage', description: 'Duyệt lệnh rút tiền', path: '/manage/withdrawals/:id/status', method: 'PATCH' },
+  { name: 'analytics:read', description: 'Xem báo cáo hiệu suất', path: '/manage/analytics/overview', method: 'GET' },
 ];
 
 async function main() {
