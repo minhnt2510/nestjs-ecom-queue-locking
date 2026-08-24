@@ -20,6 +20,7 @@ import { OrderModule } from './routes/order/order.module.js';
 import { ReviewModule } from './routes/review/review.module.js';
 import { WishlistModule } from './routes/wishlist/wishlist.module.js';
 import { PromotionModule } from './routes/promotion/promotion.module.js';
+import { ChatModule } from './routes/chat/chat.module.js';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { PromotionModule } from './routes/promotion/promotion.module.js';
     ReviewModule,
     WishlistModule,
     PromotionModule,
+    ChatModule,
   ],
   controllers: [AppController],
   providers: [

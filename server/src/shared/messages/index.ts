@@ -58,6 +58,16 @@ const vi = {
   promotionExpired: 'Khuyến mãi không còn hiệu lực',
   promotionUsageExceeded: 'Mã giảm giá đã hết lượt sử dụng',
   promotionNotApplicable: 'Mã giảm giá không áp dụng cho đơn hàng này',
+  conversationNotFound: 'Không tìm thấy hội thoại',
+  notConversationParticipant: 'Bạn không tham gia hội thoại này',
+  messageEmpty: 'Tin nhắn không được để trống',
+  voucherNotFound: 'Không tìm thấy mã giảm giá',
+  voucherNotYours: 'Mã giảm giá không thuộc shop của bạn',
+  voucherExpired: 'Mã giảm giá không còn hiệu lực',
+  sellerNotFound: 'Không tìm thấy người bán',
+  productNotOfSeller: 'Sản phẩm không thuộc người bán này',
+  notProductOwner: 'Bạn không phải chủ sản phẩm này',
+  replyEmpty: 'Phản hồi không được để trống',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -118,6 +128,16 @@ const en: Record<keyof typeof vi, string> = {
   promotionExpired: 'Promotion is no longer valid',
   promotionUsageExceeded: 'Voucher usage limit reached',
   promotionNotApplicable: 'Voucher is not applicable to this order',
+  conversationNotFound: 'Conversation not found',
+  notConversationParticipant: 'You are not a participant of this conversation',
+  messageEmpty: 'Message cannot be empty',
+  voucherNotFound: 'Voucher not found',
+  voucherNotYours: 'Voucher does not belong to your shop',
+  voucherExpired: 'Voucher is no longer valid',
+  sellerNotFound: 'Seller not found',
+  productNotOfSeller: 'Product does not belong to this seller',
+  notProductOwner: 'You are not the owner of this product',
+  replyEmpty: 'Reply cannot be empty',
 };
 
 export type MessageKey = keyof typeof vi;
