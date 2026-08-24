@@ -32,6 +32,18 @@ enum PromotionType {
   FLASH_SALE
 }
 
+enum WalletTransactionType {
+  REVENUE
+  WITHDRAW
+  REFUND
+}
+
+enum WithdrawalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model Language {
   id          Int       @id @default(autoincrement())
   name        String
@@ -137,6 +149,10 @@ model User {
   receivedMessages    Message[]        @relation("ReceivedMessages")
   buyerConversations  Conversation[]   @relation("BuyerConversations")
   sellerConversations Conversation[]   @relation("SellerConversations")
+
+  wallet             Wallet?
+  withdrawalRequests WithdrawalRequest[] @relation("WithdrawalRequests")
+  withdrawalReviews  WithdrawalRequest[] @relation("WithdrawalReviews")
 }
 
 model UserTranslation {
@@ -501,6 +517,56 @@ model PaymentTransaction {
   referenceNumber    String?
   body               String?
   createdAt          DateTime @default(now())
+}
+
+model Wallet {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  balance   Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user         User                @relation(fields: [userId], references: [id])
+  transactions WalletTransaction[]
+  withdrawals  WithdrawalRequest[]
+}
+
+model WalletTransaction {
+  id            Int      @id @default(autoincrement())
+  walletId      Int
+  type          WalletTransactionType
+  amount        Float // có dấu: REVENUE +, WITHDRAW/REFUND −
+  balanceAfter  Float
+  referenceType String? // 'ORDER' | 'WITHDRAWAL'
+  referenceId   Int?
+  note          String?
+  createdAt     DateTime @default(now())
+
+  wallet Wallet @relation(fields: [walletId], references: [id])
+
+  @@index([walletId, createdAt])
+}
+
+model WithdrawalRequest {
+  id           Int             @id @default(autoincrement())
+  walletId     Int
+  sellerId     Int
+  amount       Float
+  bankName     String
+  bankAccount  String
+  bankHolder   String
+  status       WithdrawalStatus @default(PENDING)
+  reviewedById Int?
+  reviewedAt   DateTime?
+  note         String?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  wallet     Wallet @relation(fields: [walletId], references: [id])
+  seller     User   @relation("WithdrawalRequests", fields: [sellerId], references: [id])
+  reviewedBy User?  @relation("WithdrawalReviews", fields: [reviewedById], references: [id])
+
+  @@index([status, createdAt])
 }
 
 model Conversation {

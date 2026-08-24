@@ -53,6 +53,9 @@ const defaultPermissions = [
   { name: 'promotion:create', description: 'Tạo khuyến mãi', path: '/manage/promotions', method: 'POST' },
   { name: 'promotion:update', description: 'Cập nhật khuyến mãi', path: '/manage/promotions/:id', method: 'PATCH' },
   { name: 'promotion:delete', description: 'Xóa khuyến mãi', path: '/manage/promotions/:id', method: 'DELETE' },
+  { name: 'finance:read', description: 'Xem ví tiền và lịch sử giao dịch', path: '/finance/summary', method: 'GET' },
+  { name: 'finance:withdraw', description: 'Tạo lệnh rút tiền', path: '/finance/withdrawals', method: 'POST' },
+  { name: 'finance:manage', description: 'Duyệt lệnh rút tiền', path: '/manage/withdrawals/:id/status', method: 'PATCH' },
 ];
 
 async function main() {
