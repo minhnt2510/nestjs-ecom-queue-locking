@@ -29,6 +29,7 @@ Thumbs.db
 # Docs nội bộ — không push lên GitHub
 /docs/ROADMAP.md
 /docs/ARCHITECTURE.md
+/docs/BACKEND_REPOSITORY_PATTERN_GUIDE.md
 
 # Uploaded files
 /uploads
