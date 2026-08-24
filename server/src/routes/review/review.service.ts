@@ -22,7 +22,7 @@ export class ReviewService {
     const safeLimit = Math.min(Math.max(1, limit), 50);
     const [result, summary] = await Promise.all([
       this.reviewRepository.findByProduct(productId, safePage, safeLimit),
-      this.reviewRepository.summary(productId),
+      this.reviewRepository.summary({ productId }),
     ]);
     return {
       data: result.rows,

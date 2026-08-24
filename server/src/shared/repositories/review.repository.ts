@@ -29,17 +29,17 @@ export class ReviewRepository extends BaseRepository {
     return { rows, total };
   }
 
-  /** Tổng hợp điểm trung bình + phân bố số sao của một sản phẩm. */
-  async summary(productId: number) {
+  /** Tổng hợp điểm trung bình + phân bố số sao theo điều kiện (sản phẩm / seller). */
+  async summary(where: Prisma.ReviewWhereInput) {
     const [avg, groups] = await Promise.all([
       this.prisma.review.aggregate({
-        where: { productId },
+        where,
         _avg: { rating: true },
         _count: { _all: true },
       }),
       this.prisma.review.groupBy({
         by: ['rating'],
-        where: { productId },
+        where,
         _count: { _all: true },
       }),
     ]);
