@@ -40,6 +40,7 @@ import { SellerOrdersPage } from './pages/seller/SellerOrdersPage';
 import { SellerMarketingPage } from './pages/seller/SellerMarketingPage';
 import { SellerReviewsPage } from './pages/seller/SellerReviewsPage';
 import { SellerFinancePage } from './pages/seller/SellerFinancePage';
+import { SellerAnalyticsPage } from './pages/seller/SellerAnalyticsPage';
 import { ProductFormPage } from './pages/seller/ProductFormPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AdminCatalogPage } from './pages/admin/AdminCatalogPage';
@@ -117,6 +118,7 @@ const router = createBrowserRouter([
                       { path: 'orders', element: <SellerOrdersPage /> },
                       { path: 'promotions', element: <SellerMarketingPage /> },
                       { path: 'finance', element: <SellerFinancePage /> },
+                      { path: 'analytics', element: <SellerAnalyticsPage /> },
                       { path: 'reviews', element: <SellerReviewsPage /> },
                       { path: 'chat', element: <ChatPage /> },
                     ],

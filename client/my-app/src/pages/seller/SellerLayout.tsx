@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import clsx from 'clsx';
 import {
   BadgePercent,
+  BarChart3,
   LayoutDashboard,
   MessageCircle,
   Package,
@@ -12,6 +13,7 @@ import {
 
 const LINKS = [
   { to: '/seller', label: 'Tổng quan', icon: LayoutDashboard, end: true },
+  { to: '/seller/analytics', label: 'Phân tích', icon: BarChart3, end: false },
   { to: '/seller/products', label: 'Sản phẩm', icon: Package, end: false },
   { to: '/seller/orders', label: 'Đơn hàng', icon: ShoppingBag, end: false },
   { to: '/seller/promotions', label: 'Khuyến mãi', icon: BadgePercent, end: false },
