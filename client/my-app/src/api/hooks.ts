@@ -2764,6 +2764,10 @@ export type ReviewControllerFindByProduct200DataItem = {
   userId: number;
   createdAt: string;
   updatedAt: string;
+  /** @nullable */
+  replyContent?: string | null;
+  /** @nullable */
+  repliedAt?: string | null;
   user: ReviewControllerFindByProduct200DataItemUser;
 };
 
@@ -2817,6 +2821,10 @@ export type ReviewControllerCreate200 = {
   userId: number;
   createdAt: string;
   updatedAt: string;
+  /** @nullable */
+  replyContent?: string | null;
+  /** @nullable */
+  repliedAt?: string | null;
   user: ReviewControllerCreate200User;
 };
 
@@ -2852,6 +2860,79 @@ export type ReviewControllerRemove200 = {
   productId: number;
   createdAt: string;
   product: ReviewControllerRemove200Product;
+};
+
+export type ManageReviewControllerFindAllParams = {
+page: string;
+limit: string;
+};
+
+export type ManageReviewControllerFindAll200DataItemUser = {
+  id: number;
+  name: string;
+  /** @nullable */
+  avatar: string | null;
+};
+
+export type ManageReviewControllerFindAll200DataItemProduct = {
+  id: number;
+  sku: string;
+  name: string;
+  /** @nullable */
+  image: string | null;
+};
+
+export type ManageReviewControllerFindAll200DataItem = {
+  id: number;
+  rating: number;
+  content: string;
+  productId: number;
+  userId: number;
+  createdAt: string;
+  updatedAt: string;
+  /** @nullable */
+  replyContent?: string | null;
+  /** @nullable */
+  repliedAt?: string | null;
+  user: ManageReviewControllerFindAll200DataItemUser;
+  product: ManageReviewControllerFindAll200DataItemProduct;
+};
+
+export type ManageReviewControllerFindAll200 = {
+  data: ManageReviewControllerFindAll200DataItem[];
+  total: number;
+  page: number;
+  limit: number;
+};
+
+export type ManageReviewControllerReplyBody = {
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  content: string;
+};
+
+export type ManageReviewControllerReply200User = {
+  id: number;
+  name: string;
+  /** @nullable */
+  avatar: string | null;
+};
+
+export type ManageReviewControllerReply200 = {
+  id: number;
+  rating: number;
+  content: string;
+  productId: number;
+  userId: number;
+  createdAt: string;
+  updatedAt: string;
+  /** @nullable */
+  replyContent?: string | null;
+  /** @nullable */
+  repliedAt?: string | null;
+  user: ManageReviewControllerReply200User;
 };
 
 export type WishlistControllerFindAll200ItemProductTranslationsItemLanguage = {
@@ -3271,6 +3352,345 @@ export type PromotionControllerUpdate200 = {
   createdAt: string;
   updatedAt: string;
   products?: PromotionControllerUpdate200ProductsItem[];
+};
+
+export type ChatControllerFindAll200ItemBuyer = {
+  id: number;
+  name: string;
+  /** @nullable */
+  avatar: string | null;
+  /** @nullable */
+  shopName: string | null;
+};
+
+export type ChatControllerFindAll200ItemSeller = {
+  id: number;
+  name: string;
+  /** @nullable */
+  avatar: string | null;
+  /** @nullable */
+  shopName: string | null;
+};
+
+export type ChatControllerFindAll200ItemLastMessageFromUser = {
+  id: number;
+  name: string;
+  /** @nullable */
+  avatar: string | null;
+  /** @nullable */
+  shopName: string | null;
+};
+
+/**
+ * @nullable
+ */
+export type ChatControllerFindAll200ItemLastMessage = {
+  id: number;
+  conversationId: number;
+  fromUserId: number;
+  toUserId: number;
+  content: string;
+  /** @nullable */
+  imageUrl: string | null;
+  /** @nullable */
+  voucherCode: string | null;
+  /** @nullable */
+  productId: number | null;
+  /** @nullable */
+  readAt: string | null;
+  createdAt: string;
+  fromUser: ChatControllerFindAll200ItemLastMessageFromUser;
+} | null;
+
+/**
+ * @nullable
+ */
+export type ChatControllerFindAll200ItemProduct = {
+  id: number;
+  sku: string;
+  name: string;
+  /** @nullable */
+  image: string | null;
+} | null;
+
+export type ChatControllerFindAll200Item = {
+  id: number;
+  buyerId: number;
+  sellerId: number;
+  /** @nullable */
+  productId: number | null;
+  /** @nullable */
+  lastMessageAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  buyer: ChatControllerFindAll200ItemBuyer;
+  seller: ChatControllerFindAll200ItemSeller;
+  unreadCount: number;
+  /** @nullable */
+  lastMessage?: ChatControllerFindAll200ItemLastMessage;
+  /** @nullable */
+  product?: ChatControllerFindAll200ItemProduct;
+};
+
+export type ChatControllerCreateBody = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  sellerId: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  productId?: number;
+};
+
+export type ChatControllerCreate200Buyer = {
+  id: number;
+  name: string;
+  /** @nullable */
+  avatar: string | null;
+  /** @nullable */
+  shopName: string | null;
+};
+
+export type ChatControllerCreate200Seller = {
+  id: number;
+  name: string;
+  /** @nullable */
+  avatar: string | null;
+  /** @nullable */
+  shopName: string | null;
+};
+
+export type ChatControllerCreate200LastMessageFromUser = {
+  id: number;
+  name: string;
+  /** @nullable */
+  avatar: string | null;
+  /** @nullable */
+  shopName: string | null;
+};
+
+/**
+ * @nullable
+ */
+export type ChatControllerCreate200LastMessage = {
+  id: number;
+  conversationId: number;
+  fromUserId: number;
+  toUserId: number;
+  content: string;
+  /** @nullable */
+  imageUrl: string | null;
+  /** @nullable */
+  voucherCode: string | null;
+  /** @nullable */
+  productId: number | null;
+  /** @nullable */
+  readAt: string | null;
+  createdAt: string;
+  fromUser: ChatControllerCreate200LastMessageFromUser;
+} | null;
+
+/**
+ * @nullable
+ */
+export type ChatControllerCreate200Product = {
+  id: number;
+  sku: string;
+  name: string;
+  /** @nullable */
+  image: string | null;
+} | null;
+
+export type ChatControllerCreate200 = {
+  id: number;
+  buyerId: number;
+  sellerId: number;
+  /** @nullable */
+  productId: number | null;
+  /** @nullable */
+  lastMessageAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  buyer: ChatControllerCreate200Buyer;
+  seller: ChatControllerCreate200Seller;
+  unreadCount: number;
+  /** @nullable */
+  lastMessage?: ChatControllerCreate200LastMessage;
+  /** @nullable */
+  product?: ChatControllerCreate200Product;
+};
+
+export type ChatControllerFindOne200Buyer = {
+  id: number;
+  name: string;
+  /** @nullable */
+  avatar: string | null;
+  /** @nullable */
+  shopName: string | null;
+};
+
+export type ChatControllerFindOne200Seller = {
+  id: number;
+  name: string;
+  /** @nullable */
+  avatar: string | null;
+  /** @nullable */
+  shopName: string | null;
+};
+
+export type ChatControllerFindOne200LastMessageFromUser = {
+  id: number;
+  name: string;
+  /** @nullable */
+  avatar: string | null;
+  /** @nullable */
+  shopName: string | null;
+};
+
+/**
+ * @nullable
+ */
+export type ChatControllerFindOne200LastMessage = {
+  id: number;
+  conversationId: number;
+  fromUserId: number;
+  toUserId: number;
+  content: string;
+  /** @nullable */
+  imageUrl: string | null;
+  /** @nullable */
+  voucherCode: string | null;
+  /** @nullable */
+  productId: number | null;
+  /** @nullable */
+  readAt: string | null;
+  createdAt: string;
+  fromUser: ChatControllerFindOne200LastMessageFromUser;
+} | null;
+
+/**
+ * @nullable
+ */
+export type ChatControllerFindOne200Product = {
+  id: number;
+  sku: string;
+  name: string;
+  /** @nullable */
+  image: string | null;
+} | null;
+
+export type ChatControllerFindOne200 = {
+  id: number;
+  buyerId: number;
+  sellerId: number;
+  /** @nullable */
+  productId: number | null;
+  /** @nullable */
+  lastMessageAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  buyer: ChatControllerFindOne200Buyer;
+  seller: ChatControllerFindOne200Seller;
+  unreadCount: number;
+  /** @nullable */
+  lastMessage?: ChatControllerFindOne200LastMessage;
+  /** @nullable */
+  product?: ChatControllerFindOne200Product;
+};
+
+export type ChatControllerMessagesParams = {
+page: string;
+limit: string;
+};
+
+export type ChatControllerMessages200DataItemFromUser = {
+  id: number;
+  name: string;
+  /** @nullable */
+  avatar: string | null;
+  /** @nullable */
+  shopName: string | null;
+};
+
+export type ChatControllerMessages200DataItem = {
+  id: number;
+  conversationId: number;
+  fromUserId: number;
+  toUserId: number;
+  content: string;
+  /** @nullable */
+  imageUrl: string | null;
+  /** @nullable */
+  voucherCode: string | null;
+  /** @nullable */
+  productId: number | null;
+  /** @nullable */
+  readAt: string | null;
+  createdAt: string;
+  fromUser: ChatControllerMessages200DataItemFromUser;
+};
+
+export type ChatControllerMessages200 = {
+  data: ChatControllerMessages200DataItem[];
+  total: number;
+  page: number;
+  limit: number;
+};
+
+export type ChatControllerSendBody = {
+  /** @maxLength 2000 */
+  content?: string;
+  /** @maxLength 500 */
+  imageUrl?: string;
+  /** @maxLength 20 */
+  voucherCode?: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  productId?: number;
+};
+
+export type ChatControllerSend200FromUser = {
+  id: number;
+  name: string;
+  /** @nullable */
+  avatar: string | null;
+  /** @nullable */
+  shopName: string | null;
+};
+
+export type ChatControllerSend200 = {
+  id: number;
+  conversationId: number;
+  fromUserId: number;
+  toUserId: number;
+  content: string;
+  /** @nullable */
+  imageUrl: string | null;
+  /** @nullable */
+  voucherCode: string | null;
+  /** @nullable */
+  productId: number | null;
+  /** @nullable */
+  readAt: string | null;
+  createdAt: string;
+  fromUser: ChatControllerSend200FromUser;
+};
+
+export type ChatControllerUpdateSettingsBody = {
+  autoReplyEnabled?: boolean;
+  /** @maxLength 500 */
+  autoReplyMessage?: string;
+};
+
+export type ChatControllerUpdateSettings200 = {
+  autoReplyEnabled: boolean;
+  /** @nullable */
+  autoReplyMessage: string | null;
 };
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -10362,6 +10782,186 @@ export function useReviewControllerRemove<TData = Awaited<ReturnType<typeof revi
 
 
 
+export const manageReviewControllerFindAll = (
+    params: ManageReviewControllerFindAllParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ManageReviewControllerFindAll200>> => {
+
+
+    return axios.default.get(
+      `/manage/reviews`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getManageReviewControllerFindAllQueryKey = (params?: ManageReviewControllerFindAllParams,) => {
+    return [
+    `/manage/reviews`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getManageReviewControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof manageReviewControllerFindAll>>, TError = AxiosError<unknown>>(params: ManageReviewControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReviewControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageReviewControllerFindAllQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageReviewControllerFindAll>>> = ({ signal }) => manageReviewControllerFindAll(params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageReviewControllerFindAll>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageReviewControllerFindAllQueryResult = NonNullable<Awaited<ReturnType<typeof manageReviewControllerFindAll>>>
+export type ManageReviewControllerFindAllQueryError = AxiosError<unknown>
+
+
+export function useManageReviewControllerFindAll<TData = Awaited<ReturnType<typeof manageReviewControllerFindAll>>, TError = AxiosError<unknown>>(
+ params: ManageReviewControllerFindAllParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReviewControllerFindAll>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageReviewControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof manageReviewControllerFindAll>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageReviewControllerFindAll<TData = Awaited<ReturnType<typeof manageReviewControllerFindAll>>, TError = AxiosError<unknown>>(
+ params: ManageReviewControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReviewControllerFindAll>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageReviewControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof manageReviewControllerFindAll>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageReviewControllerFindAll<TData = Awaited<ReturnType<typeof manageReviewControllerFindAll>>, TError = AxiosError<unknown>>(
+ params: ManageReviewControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReviewControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageReviewControllerFindAll<TData = Awaited<ReturnType<typeof manageReviewControllerFindAll>>, TError = AxiosError<unknown>>(
+ params: ManageReviewControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReviewControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageReviewControllerFindAllQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const manageReviewControllerReply = (
+    id: number,
+    manageReviewControllerReplyBody: ManageReviewControllerReplyBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ManageReviewControllerReply200>> => {
+
+
+    return axios.default.patch(
+      `/manage/reviews/${id}/reply`,
+      manageReviewControllerReplyBody,options
+    );
+  }
+
+
+
+
+export const getManageReviewControllerReplyQueryKey = (id: number,
+    manageReviewControllerReplyBody?: ManageReviewControllerReplyBody,) => {
+    return [
+    'PATCH', `/manage/reviews/${id}/reply`, manageReviewControllerReplyBody
+    ] as const;
+    }
+
+
+export const getManageReviewControllerReplyQueryOptions = <TData = Awaited<ReturnType<typeof manageReviewControllerReply>>, TError = AxiosError<unknown>>(id: number,
+    manageReviewControllerReplyBody: ManageReviewControllerReplyBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReviewControllerReply>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageReviewControllerReplyQueryKey(id,manageReviewControllerReplyBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageReviewControllerReply>>> = ({ signal }) => manageReviewControllerReply(id,manageReviewControllerReplyBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageReviewControllerReply>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageReviewControllerReplyQueryResult = NonNullable<Awaited<ReturnType<typeof manageReviewControllerReply>>>
+export type ManageReviewControllerReplyQueryError = AxiosError<unknown>
+
+
+export function useManageReviewControllerReply<TData = Awaited<ReturnType<typeof manageReviewControllerReply>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageReviewControllerReplyBody: ManageReviewControllerReplyBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReviewControllerReply>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageReviewControllerReply>>,
+          TError,
+          Awaited<ReturnType<typeof manageReviewControllerReply>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageReviewControllerReply<TData = Awaited<ReturnType<typeof manageReviewControllerReply>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageReviewControllerReplyBody: ManageReviewControllerReplyBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReviewControllerReply>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageReviewControllerReply>>,
+          TError,
+          Awaited<ReturnType<typeof manageReviewControllerReply>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageReviewControllerReply<TData = Awaited<ReturnType<typeof manageReviewControllerReply>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageReviewControllerReplyBody: ManageReviewControllerReplyBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReviewControllerReply>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageReviewControllerReply<TData = Awaited<ReturnType<typeof manageReviewControllerReply>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageReviewControllerReplyBody: ManageReviewControllerReplyBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReviewControllerReply>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageReviewControllerReplyQueryOptions(id,manageReviewControllerReplyBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const wishlistControllerFindAll = (
      options?: AxiosRequestConfig
  ): Promise<AxiosResponse<WishlistControllerFindAll200Item[]>> => {
@@ -11040,6 +11640,621 @@ export function usePromotionControllerRemove<TData = Awaited<ReturnType<typeof p
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getPromotionControllerRemoveQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const chatControllerFindAll = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ChatControllerFindAll200Item[]>> => {
+
+
+    return axios.default.get(
+      `/chat/conversations`,options
+    );
+  }
+
+
+
+
+export const getChatControllerFindAllQueryKey = () => {
+    return [
+    `/chat/conversations`
+    ] as const;
+    }
+
+
+export const getChatControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof chatControllerFindAll>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getChatControllerFindAllQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof chatControllerFindAll>>> = ({ signal }) => chatControllerFindAll({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof chatControllerFindAll>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ChatControllerFindAllQueryResult = NonNullable<Awaited<ReturnType<typeof chatControllerFindAll>>>
+export type ChatControllerFindAllQueryError = AxiosError<unknown>
+
+
+export function useChatControllerFindAll<TData = Awaited<ReturnType<typeof chatControllerFindAll>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerFindAll>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof chatControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof chatControllerFindAll>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useChatControllerFindAll<TData = Awaited<ReturnType<typeof chatControllerFindAll>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerFindAll>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof chatControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof chatControllerFindAll>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useChatControllerFindAll<TData = Awaited<ReturnType<typeof chatControllerFindAll>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useChatControllerFindAll<TData = Awaited<ReturnType<typeof chatControllerFindAll>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getChatControllerFindAllQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const chatControllerCreate = (
+    chatControllerCreateBody: ChatControllerCreateBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ChatControllerCreate200>> => {
+
+
+    return axios.default.post(
+      `/chat/conversations`,
+      chatControllerCreateBody,options
+    );
+  }
+
+
+
+
+export const getChatControllerCreateQueryKey = (chatControllerCreateBody?: ChatControllerCreateBody,) => {
+    return [
+    'POST', `/chat/conversations`, chatControllerCreateBody
+    ] as const;
+    }
+
+
+export const getChatControllerCreateQueryOptions = <TData = Awaited<ReturnType<typeof chatControllerCreate>>, TError = AxiosError<unknown>>(chatControllerCreateBody: ChatControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getChatControllerCreateQueryKey(chatControllerCreateBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof chatControllerCreate>>> = ({ signal }) => chatControllerCreate(chatControllerCreateBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof chatControllerCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ChatControllerCreateQueryResult = NonNullable<Awaited<ReturnType<typeof chatControllerCreate>>>
+export type ChatControllerCreateQueryError = AxiosError<unknown>
+
+
+export function useChatControllerCreate<TData = Awaited<ReturnType<typeof chatControllerCreate>>, TError = AxiosError<unknown>>(
+ chatControllerCreateBody: ChatControllerCreateBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof chatControllerCreate>>,
+          TError,
+          Awaited<ReturnType<typeof chatControllerCreate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useChatControllerCreate<TData = Awaited<ReturnType<typeof chatControllerCreate>>, TError = AxiosError<unknown>>(
+ chatControllerCreateBody: ChatControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof chatControllerCreate>>,
+          TError,
+          Awaited<ReturnType<typeof chatControllerCreate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useChatControllerCreate<TData = Awaited<ReturnType<typeof chatControllerCreate>>, TError = AxiosError<unknown>>(
+ chatControllerCreateBody: ChatControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useChatControllerCreate<TData = Awaited<ReturnType<typeof chatControllerCreate>>, TError = AxiosError<unknown>>(
+ chatControllerCreateBody: ChatControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getChatControllerCreateQueryOptions(chatControllerCreateBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const chatControllerFindOne = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ChatControllerFindOne200>> => {
+
+
+    return axios.default.get(
+      `/chat/conversations/${id}`,options
+    );
+  }
+
+
+
+
+export const getChatControllerFindOneQueryKey = (id: number,) => {
+    return [
+    `/chat/conversations/${id}`
+    ] as const;
+    }
+
+
+export const getChatControllerFindOneQueryOptions = <TData = Awaited<ReturnType<typeof chatControllerFindOne>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerFindOne>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getChatControllerFindOneQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof chatControllerFindOne>>> = ({ signal }) => chatControllerFindOne(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof chatControllerFindOne>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ChatControllerFindOneQueryResult = NonNullable<Awaited<ReturnType<typeof chatControllerFindOne>>>
+export type ChatControllerFindOneQueryError = AxiosError<unknown>
+
+
+export function useChatControllerFindOne<TData = Awaited<ReturnType<typeof chatControllerFindOne>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerFindOne>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof chatControllerFindOne>>,
+          TError,
+          Awaited<ReturnType<typeof chatControllerFindOne>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useChatControllerFindOne<TData = Awaited<ReturnType<typeof chatControllerFindOne>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerFindOne>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof chatControllerFindOne>>,
+          TError,
+          Awaited<ReturnType<typeof chatControllerFindOne>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useChatControllerFindOne<TData = Awaited<ReturnType<typeof chatControllerFindOne>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerFindOne>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useChatControllerFindOne<TData = Awaited<ReturnType<typeof chatControllerFindOne>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerFindOne>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getChatControllerFindOneQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const chatControllerMessages = (
+    id: number,
+    params: ChatControllerMessagesParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ChatControllerMessages200>> => {
+
+
+    return axios.default.get(
+      `/chat/conversations/${id}/messages`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getChatControllerMessagesQueryKey = (id: number,
+    params?: ChatControllerMessagesParams,) => {
+    return [
+    `/chat/conversations/${id}/messages`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getChatControllerMessagesQueryOptions = <TData = Awaited<ReturnType<typeof chatControllerMessages>>, TError = AxiosError<unknown>>(id: number,
+    params: ChatControllerMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerMessages>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getChatControllerMessagesQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof chatControllerMessages>>> = ({ signal }) => chatControllerMessages(id,params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof chatControllerMessages>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ChatControllerMessagesQueryResult = NonNullable<Awaited<ReturnType<typeof chatControllerMessages>>>
+export type ChatControllerMessagesQueryError = AxiosError<unknown>
+
+
+export function useChatControllerMessages<TData = Awaited<ReturnType<typeof chatControllerMessages>>, TError = AxiosError<unknown>>(
+ id: number,
+    params: ChatControllerMessagesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerMessages>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof chatControllerMessages>>,
+          TError,
+          Awaited<ReturnType<typeof chatControllerMessages>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useChatControllerMessages<TData = Awaited<ReturnType<typeof chatControllerMessages>>, TError = AxiosError<unknown>>(
+ id: number,
+    params: ChatControllerMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerMessages>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof chatControllerMessages>>,
+          TError,
+          Awaited<ReturnType<typeof chatControllerMessages>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useChatControllerMessages<TData = Awaited<ReturnType<typeof chatControllerMessages>>, TError = AxiosError<unknown>>(
+ id: number,
+    params: ChatControllerMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerMessages>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useChatControllerMessages<TData = Awaited<ReturnType<typeof chatControllerMessages>>, TError = AxiosError<unknown>>(
+ id: number,
+    params: ChatControllerMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerMessages>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getChatControllerMessagesQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const chatControllerSend = (
+    id: number,
+    chatControllerSendBody: ChatControllerSendBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ChatControllerSend200>> => {
+
+
+    return axios.default.post(
+      `/chat/conversations/${id}/messages`,
+      chatControllerSendBody,options
+    );
+  }
+
+
+
+
+export const getChatControllerSendQueryKey = (id: number,
+    chatControllerSendBody?: ChatControllerSendBody,) => {
+    return [
+    'POST', `/chat/conversations/${id}/messages`, chatControllerSendBody
+    ] as const;
+    }
+
+
+export const getChatControllerSendQueryOptions = <TData = Awaited<ReturnType<typeof chatControllerSend>>, TError = AxiosError<unknown>>(id: number,
+    chatControllerSendBody: ChatControllerSendBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerSend>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getChatControllerSendQueryKey(id,chatControllerSendBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof chatControllerSend>>> = ({ signal }) => chatControllerSend(id,chatControllerSendBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof chatControllerSend>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ChatControllerSendQueryResult = NonNullable<Awaited<ReturnType<typeof chatControllerSend>>>
+export type ChatControllerSendQueryError = AxiosError<unknown>
+
+
+export function useChatControllerSend<TData = Awaited<ReturnType<typeof chatControllerSend>>, TError = AxiosError<unknown>>(
+ id: number,
+    chatControllerSendBody: ChatControllerSendBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerSend>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof chatControllerSend>>,
+          TError,
+          Awaited<ReturnType<typeof chatControllerSend>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useChatControllerSend<TData = Awaited<ReturnType<typeof chatControllerSend>>, TError = AxiosError<unknown>>(
+ id: number,
+    chatControllerSendBody: ChatControllerSendBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerSend>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof chatControllerSend>>,
+          TError,
+          Awaited<ReturnType<typeof chatControllerSend>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useChatControllerSend<TData = Awaited<ReturnType<typeof chatControllerSend>>, TError = AxiosError<unknown>>(
+ id: number,
+    chatControllerSendBody: ChatControllerSendBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerSend>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useChatControllerSend<TData = Awaited<ReturnType<typeof chatControllerSend>>, TError = AxiosError<unknown>>(
+ id: number,
+    chatControllerSendBody: ChatControllerSendBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerSend>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getChatControllerSendQueryOptions(id,chatControllerSendBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const chatControllerMarkRead = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.patch(
+      `/chat/conversations/${id}/read`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getChatControllerMarkReadQueryKey = (id: number,) => {
+    return [
+    'PATCH', `/chat/conversations/${id}/read`
+    ] as const;
+    }
+
+
+export const getChatControllerMarkReadQueryOptions = <TData = Awaited<ReturnType<typeof chatControllerMarkRead>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerMarkRead>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getChatControllerMarkReadQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof chatControllerMarkRead>>> = ({ signal }) => chatControllerMarkRead(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof chatControllerMarkRead>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ChatControllerMarkReadQueryResult = NonNullable<Awaited<ReturnType<typeof chatControllerMarkRead>>>
+export type ChatControllerMarkReadQueryError = AxiosError<unknown>
+
+
+export function useChatControllerMarkRead<TData = Awaited<ReturnType<typeof chatControllerMarkRead>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerMarkRead>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof chatControllerMarkRead>>,
+          TError,
+          Awaited<ReturnType<typeof chatControllerMarkRead>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useChatControllerMarkRead<TData = Awaited<ReturnType<typeof chatControllerMarkRead>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerMarkRead>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof chatControllerMarkRead>>,
+          TError,
+          Awaited<ReturnType<typeof chatControllerMarkRead>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useChatControllerMarkRead<TData = Awaited<ReturnType<typeof chatControllerMarkRead>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerMarkRead>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useChatControllerMarkRead<TData = Awaited<ReturnType<typeof chatControllerMarkRead>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerMarkRead>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getChatControllerMarkReadQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const chatControllerUpdateSettings = (
+    chatControllerUpdateSettingsBody: ChatControllerUpdateSettingsBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ChatControllerUpdateSettings200>> => {
+
+
+    return axios.default.patch(
+      `/chat/settings`,
+      chatControllerUpdateSettingsBody,options
+    );
+  }
+
+
+
+
+export const getChatControllerUpdateSettingsQueryKey = (chatControllerUpdateSettingsBody?: ChatControllerUpdateSettingsBody,) => {
+    return [
+    'PATCH', `/chat/settings`, chatControllerUpdateSettingsBody
+    ] as const;
+    }
+
+
+export const getChatControllerUpdateSettingsQueryOptions = <TData = Awaited<ReturnType<typeof chatControllerUpdateSettings>>, TError = AxiosError<unknown>>(chatControllerUpdateSettingsBody: ChatControllerUpdateSettingsBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerUpdateSettings>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getChatControllerUpdateSettingsQueryKey(chatControllerUpdateSettingsBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof chatControllerUpdateSettings>>> = ({ signal }) => chatControllerUpdateSettings(chatControllerUpdateSettingsBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof chatControllerUpdateSettings>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ChatControllerUpdateSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof chatControllerUpdateSettings>>>
+export type ChatControllerUpdateSettingsQueryError = AxiosError<unknown>
+
+
+export function useChatControllerUpdateSettings<TData = Awaited<ReturnType<typeof chatControllerUpdateSettings>>, TError = AxiosError<unknown>>(
+ chatControllerUpdateSettingsBody: ChatControllerUpdateSettingsBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerUpdateSettings>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof chatControllerUpdateSettings>>,
+          TError,
+          Awaited<ReturnType<typeof chatControllerUpdateSettings>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useChatControllerUpdateSettings<TData = Awaited<ReturnType<typeof chatControllerUpdateSettings>>, TError = AxiosError<unknown>>(
+ chatControllerUpdateSettingsBody: ChatControllerUpdateSettingsBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerUpdateSettings>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof chatControllerUpdateSettings>>,
+          TError,
+          Awaited<ReturnType<typeof chatControllerUpdateSettings>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useChatControllerUpdateSettings<TData = Awaited<ReturnType<typeof chatControllerUpdateSettings>>, TError = AxiosError<unknown>>(
+ chatControllerUpdateSettingsBody: ChatControllerUpdateSettingsBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerUpdateSettings>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useChatControllerUpdateSettings<TData = Awaited<ReturnType<typeof chatControllerUpdateSettings>>, TError = AxiosError<unknown>>(
+ chatControllerUpdateSettingsBody: ChatControllerUpdateSettingsBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof chatControllerUpdateSettings>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getChatControllerUpdateSettingsQueryOptions(chatControllerUpdateSettingsBody,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
