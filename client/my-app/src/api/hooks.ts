@@ -3370,6 +3370,9 @@ export type ChatControllerFindAll200ItemSeller = {
   avatar: string | null;
   /** @nullable */
   shopName: string | null;
+  autoReplyEnabled?: boolean;
+  /** @nullable */
+  autoReplyMessage?: string | null;
 };
 
 export type ChatControllerFindAll200ItemLastMessageFromUser = {
@@ -3461,6 +3464,9 @@ export type ChatControllerCreate200Seller = {
   avatar: string | null;
   /** @nullable */
   shopName: string | null;
+  autoReplyEnabled?: boolean;
+  /** @nullable */
+  autoReplyMessage?: string | null;
 };
 
 export type ChatControllerCreate200LastMessageFromUser = {
@@ -3539,6 +3545,9 @@ export type ChatControllerFindOne200Seller = {
   avatar: string | null;
   /** @nullable */
   shopName: string | null;
+  autoReplyEnabled?: boolean;
+  /** @nullable */
+  autoReplyMessage?: string | null;
 };
 
 export type ChatControllerFindOne200LastMessageFromUser = {

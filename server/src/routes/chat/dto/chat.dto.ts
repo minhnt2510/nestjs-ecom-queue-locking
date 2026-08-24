@@ -52,6 +52,11 @@ const productContextSchema = z.object({
   image: z.string().nullable(),
 });
 
+const sellerChatSchema = userSummarySchema.extend({
+  autoReplyEnabled: z.boolean().optional(),
+  autoReplyMessage: z.string().nullable().optional(),
+});
+
 const conversationResponseSchema = z.object({
   id: z.number(),
   buyerId: z.number(),
@@ -61,7 +66,7 @@ const conversationResponseSchema = z.object({
   createdAt: z.coerce.string(),
   updatedAt: z.coerce.string(),
   buyer: userSummarySchema,
-  seller: userSummarySchema,
+  seller: sellerChatSchema,
   unreadCount: z.number(),
   lastMessage: messageResponseSchema.nullable().optional(),
   product: productContextSchema.nullable().optional(),

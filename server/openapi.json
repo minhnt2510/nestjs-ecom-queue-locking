@@ -11759,6 +11759,13 @@
                           "shopName": {
                             "type": "string",
                             "nullable": true
+                          },
+                          "autoReplyEnabled": {
+                            "type": "boolean"
+                          },
+                          "autoReplyMessage": {
+                            "type": "string",
+                            "nullable": true
                           }
                         },
                         "required": [
@@ -12004,6 +12011,13 @@
                         "shopName": {
                           "type": "string",
                           "nullable": true
+                        },
+                        "autoReplyEnabled": {
+                          "type": "boolean"
+                        },
+                        "autoReplyMessage": {
+                          "type": "string",
+                          "nullable": true
                         }
                       },
                       "required": [
@@ -12231,6 +12245,13 @@
                           "nullable": true
                         },
                         "shopName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "autoReplyEnabled": {
+                          "type": "boolean"
+                        },
+                        "autoReplyMessage": {
                           "type": "string",
                           "nullable": true
                         }

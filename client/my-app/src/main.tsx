@@ -31,6 +31,7 @@ import { ProductDetailPage } from './pages/ProductDetailPage';
 import { HomePage } from './pages/HomePage';
 import { WishlistPage } from './pages/WishlistPage';
 import { MyReviewsPage } from './pages/MyReviewsPage';
+import { ChatPage } from './pages/ChatPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { SellerLayout } from './pages/seller/SellerLayout';
 import { SellerHomePage } from './pages/seller/SellerHomePage';
@@ -76,6 +77,7 @@ const router = createBrowserRouter([
               { path: 'wishlist', element: <WishlistPage /> },
               { path: 'orders', element: <OrdersPage /> },
               { path: 'orders/:id', element: <OrderDetailPage /> },
+              { path: 'chat', element: <ChatPage /> },
               { path: 'reviews/mine', element: <MyReviewsPage /> },
               { path: 'profile', element: <ProfilePage /> },
               {
@@ -110,6 +112,7 @@ const router = createBrowserRouter([
                       },
                       { path: 'orders', element: <SellerOrdersPage /> },
                       { path: 'promotions', element: <SellerMarketingPage /> },
+                      { path: 'chat', element: <ChatPage /> },
                     ],
                   },
                 ],
