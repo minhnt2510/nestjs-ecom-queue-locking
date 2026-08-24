@@ -38,6 +38,21 @@ const withdrawalListResponseSchema = z.object({
   limit: z.number(),
 });
 
+const withdrawalManageResponseSchema = withdrawalResponseSchema.extend({
+  seller: z.object({
+    id: z.number(),
+    name: z.string(),
+    shopName: z.string().nullable(),
+  }),
+});
+
+const withdrawalManageListResponseSchema = z.object({
+  data: z.array(withdrawalManageResponseSchema),
+  total: z.number(),
+  page: z.number(),
+  limit: z.number(),
+});
+
 const financeSummaryResponseSchema = z.object({
   balance: z.number(),
   totalRevenue: z.number(),
@@ -66,5 +81,6 @@ export class CreateWithdrawalDto extends createZodDto(createWithdrawalSchema) {}
 export class ReviewWithdrawalDto extends createZodDto(reviewWithdrawalSchema) {}
 export class WithdrawalResponseDto extends createZodDto(withdrawalResponseSchema) {}
 export class WithdrawalListResponseDto extends createZodDto(withdrawalListResponseSchema) {}
+export class WithdrawalManageListResponseDto extends createZodDto(withdrawalManageListResponseSchema) {}
 export class FinanceSummaryResponseDto extends createZodDto(financeSummaryResponseSchema) {}
 export class TransactionListResponseDto extends createZodDto(transactionListResponseSchema) {}

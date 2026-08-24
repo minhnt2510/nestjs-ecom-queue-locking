@@ -24,7 +24,8 @@ export class FinanceService {
       this.walletRepository.sumAmount(wallet.id, 'REVENUE'),
       this.walletRepository.sumAmount(wallet.id, 'WITHDRAW'),
     ]);
-    return { balance: wallet.balance, totalRevenue, totalWithdrawn };
+    // WITHDRAW lưu âm → đổi dấu cho số dương
+    return { balance: wallet.balance, totalRevenue, totalWithdrawn: -totalWithdrawn };
   }
 
   async transactions(userId: number, page: number, limit: number) {
