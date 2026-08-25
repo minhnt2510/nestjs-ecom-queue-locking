@@ -45,7 +45,10 @@ import { ProductFormPage } from './pages/seller/ProductFormPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AdminCatalogPage } from './pages/admin/AdminCatalogPage';
 import { AdminWithdrawalsPage } from './pages/admin/AdminWithdrawalsPage';
+import { AdminModerationPage } from './pages/admin/AdminModerationPage';
+import { AdminShopsPage } from './pages/admin/AdminShopsPage';
 import { AdminLayout } from './pages/admin/AdminLayout';
+import { SellerShopSettingsPage } from './pages/seller/SellerShopSettingsPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -95,6 +98,8 @@ const router = createBrowserRouter([
                       { index: true, element: <AdminDashboardPage /> },
                       { path: 'catalog', element: <AdminCatalogPage /> },
                       { path: 'withdrawals', element: <AdminWithdrawalsPage /> },
+                      { path: 'moderation', element: <AdminModerationPage /> },
+                      { path: 'shops', element: <AdminShopsPage /> },
                     ],
                   },
                   { path: 'users', element: <UsersPage /> },
@@ -121,6 +126,7 @@ const router = createBrowserRouter([
                       { path: 'analytics', element: <SellerAnalyticsPage /> },
                       { path: 'reviews', element: <SellerReviewsPage /> },
                       { path: 'chat', element: <ChatPage /> },
+                      { path: 'settings', element: <SellerShopSettingsPage /> },
                     ],
                   },
                 ],

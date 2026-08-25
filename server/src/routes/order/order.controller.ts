@@ -37,7 +37,7 @@ export class OrderController {
 
   /** Đơn hàng theo góc nhìn quản lý (seller/admin). Khai báo trước ':id'. */
   @Get('manage')
-  @RequirePermissions(PERMISSIONS.order.read)
+  @RequirePermissions(PERMISSIONS.order.manage)
   @ApiZodOkResponse(OrderResponseDto.schema.array())
   findAllManage(@CurrentUser() user: AuthUser) {
     return this.orderService.findAllManage(user.sub, user.roleName);

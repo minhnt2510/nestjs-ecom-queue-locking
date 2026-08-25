@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   MessageCircle,
   Package,
+  Settings,
   ShoppingBag,
   Star,
   Wallet,
@@ -20,6 +21,7 @@ const LINKS = [
   { to: '/seller/finance', label: 'Tài chính', icon: Wallet, end: false },
   { to: '/seller/reviews', label: 'Đánh giá', icon: Star, end: false },
   { to: '/seller/chat', label: 'Chat', icon: MessageCircle, end: false },
+  { to: '/seller/settings', label: 'Cài đặt shop', icon: Settings, end: false },
 ];
 
 export function SellerLayout() {

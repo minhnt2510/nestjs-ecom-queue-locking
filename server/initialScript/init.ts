@@ -57,6 +57,8 @@ const defaultPermissions = [
   { name: 'finance:withdraw', description: 'Tạo lệnh rút tiền', path: '/finance/withdrawals', method: 'POST' },
   { name: 'finance:manage', description: 'Duyệt lệnh rút tiền', path: '/manage/withdrawals/:id/status', method: 'PATCH' },
   { name: 'analytics:read', description: 'Xem báo cáo hiệu suất', path: '/manage/analytics/overview', method: 'GET' },
+  { name: 'order:manage', description: 'Quản lý đơn hàng (seller/admin)', path: '/orders/manage', method: 'GET' },
+  { name: 'product:moderate', description: 'Kiểm duyệt sản phẩm (admin)', path: '/manage/products/:id/moderate', method: 'PATCH' },
 ];
 
 async function main() {

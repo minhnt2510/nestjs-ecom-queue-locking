@@ -214,4 +214,17 @@ export class ProductService {
       userId,
     );
   }
+
+  /** Admin duyệt/từ chối listing sản phẩm. APPROVED → isPublic=true, REJECTED → isPublic=false. */
+  async moderate(id: number, status: 'APPROVED' | 'REJECTED') {
+    const product = await this.productRepository.findById(id);
+    if (!product) {
+      throw new NotFoundException(this.messageService.t('productNotFound'));
+    }
+    // dùng update của productRepository — updatedById là optional khi admin action
+    return this.productRepository.update(id, {
+      isPublic: status === 'APPROVED',
+      updatedById: product.updatedById ?? product.createdById ?? 0,
+    });
+  }
 }

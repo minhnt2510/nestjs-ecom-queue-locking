@@ -48,6 +48,7 @@ export const PERMISSIONS = {
     create: 'product:create',
     update: 'product:update',
     delete: 'product:delete',
+    moderate: 'product:moderate',
   },
   cart: {
     read: 'cart:read',
@@ -60,6 +61,7 @@ export const PERMISSIONS = {
     create: 'order:create',
     cancel: 'order:cancel',
     updateStatus: 'order:updateStatus',
+    manage: 'order:manage',
   },
   review: {
     read: 'review:read',
@@ -94,6 +96,7 @@ export const SELLER_PERMISSIONS = [
   'product:update',
   'product:delete',
   'order:read',
+  'order:manage',
   'order:updateStatus',
   'review:read',
   'review:reply',

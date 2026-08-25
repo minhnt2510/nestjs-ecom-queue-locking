@@ -130,6 +130,20 @@ export class UserService {
     return { message: this.messageService.t('deleteSuccess') };
   }
 
+  async toggleBlock(id: number, block: boolean, requesterId: number) {
+    if (id === requesterId) {
+      throw new BadRequestException('Không thể tự khóa tài khoản mình');
+    }
+    const existing = await this.userRepository.findById(id);
+    if (!existing) {
+      throw new NotFoundException(this.messageService.t('userNotFound'));
+    }
+    const updated = await this.userRepository.update(id, {
+      status: block ? 'BLOCKED' : 'ACTIVE',
+    });
+    return this.toResponse(updated);
+  }
+
   private toResponse(user: UserWithRole) {
     return {
       id: user.id,

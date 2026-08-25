@@ -63,6 +63,17 @@ export class UserController {
     return this.userService.update(id, dto, user.sub);
   }
 
+  @Patch(':id/block')
+  @RequirePermissions(PERMISSIONS.user.update)
+  @ApiOkResponse({ description: 'Khóa/mở tài khoản user' })
+  toggleBlock(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: { block: boolean },
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.userService.toggleBlock(id, body.block, user.sub);
+  }
+
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.user.delete)
   @ApiOkResponse({ description: 'Xóa (soft delete) user' })

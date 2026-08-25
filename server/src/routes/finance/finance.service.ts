@@ -134,6 +134,13 @@ export class FinanceService {
     await this.prisma.$transaction(async (tx) => {
       for (const sellerId of await this.orderSellerIds(tx, orderId)) {
         const wallet = await this.walletRepository.getOrCreate(sellerId, tx);
+
+        // Idempotency: bỏ qua nếu đã ghi doanh thu đơn này cho seller
+        const existing = await tx.walletTransaction.findFirst({
+          where: { walletId: wallet.id, referenceType: 'ORDER', referenceId: orderId, type: 'REVENUE' },
+        });
+        if (existing) continue;
+
         const net = this.round2((await this.sellerGross(tx, orderId, sellerId)) * (1 - FEE_PERCENT));
         if (net <= 0) continue;
         const balanceAfter = this.round2(wallet.balance + net);
