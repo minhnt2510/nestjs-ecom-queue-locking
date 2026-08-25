@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import clsx from 'clsx';
@@ -13,7 +13,7 @@ import { Dialog } from '../../components/ui/Dialog';
 type User = UserControllerFindAll200Item;
 
 const patchBlock = (id: number, block: boolean) =>
-  axios.patch(/users//block, { block }).then((r) => r.data);
+  axios.patch(`/users/${id}/block`, { block }).then((r) => r.data);
 
 export function AdminShopsPage() {
   const queryClient = useQueryClient();
@@ -93,10 +93,9 @@ export function AdminShopsPage() {
                     <td className="px-4 py-3">
                       <div className="flex justify-end">
                         <Button
-                          size="sm"
-                          variant={isBlocked ? 'outline' : 'destructive'}
+                          variant="ghost"
+                          className={clsx('btn--sm flex items-center gap-1', !isBlocked && 'text-error')}
                           onClick={() => setConfirm({ user: u, block: !isBlocked })}
-                          className="flex items-center gap-1"
                         >
                           {isBlocked ? (
                             <><Unlock size={13} /> Mở khóa</>
@@ -124,19 +123,20 @@ export function AdminShopsPage() {
           <div className="space-y-4">
             <p className="text-sm text-ink">
               {confirm.block
-                ? Bạn có chắc muốn khóa tài khoản của "" ()? Seller sẽ không thể đăng nhập.
-                : Bạn có chắc muốn mở khóa tài khoản của ""?}
+                ? `Bạn có chắc muốn khóa tài khoản của "${confirm.user.name}" (${confirm.user.email})? Seller sẽ không thể đăng nhập.`
+                : `Bạn có chắc muốn mở khóa tài khoản của "${confirm.user.name}"?`}
             </p>
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setConfirm(null)}>
+              <Button variant="ghost" className="btn--sm" onClick={() => setConfirm(null)}>
                 Hủy
               </Button>
               <Button
-                variant={confirm.block ? 'destructive' : undefined}
+                variant={confirm.block ? 'ghost' : 'primary'}
+                className={clsx('btn--sm', confirm.block && 'text-error')}
                 onClick={() => mutation.mutate({ id: confirm.user.id, block: confirm.block })}
-                disabled={mutation.isPending}
+                loading={mutation.isPending}
               >
-                {mutation.isPending ? 'Đang xử lý...' : 'Xác nhận'}
+                Xác nhận
               </Button>
             </div>
           </div>

@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import clsx from 'clsx';
@@ -22,7 +22,7 @@ const getProducts = (): Promise<Product[]> =>
   axios.get('/manage/products').then((r) => r.data?.data ?? r.data ?? []);
 
 const moderateProduct = (id: number, status: 'APPROVED' | 'REJECTED') =>
-  axios.patch(/manage/products//moderate, { status }).then((r) => r.data);
+  axios.patch(`/manage/products/${id}/moderate`, { status }).then((r) => r.data);
 
 export function AdminModerationPage() {
   const queryClient = useQueryClient();
@@ -52,7 +52,7 @@ export function AdminModerationPage() {
   });
 
   const getName = (p: Product) =>
-    p.translations?.[0]?.name ?? Sản phẩm #;
+    p.translations?.[0]?.name ?? `Sản phẩm #${p.id}`;
 
   const TABS: { key: Tab; label: string }[] = [
     { key: 'all', label: 'Tất cả' },
@@ -125,9 +125,8 @@ export function AdminModerationPage() {
                     <div className="flex items-center justify-end gap-2">
                       {!p.isPublic && (
                         <Button
-                          size="sm"
+                          className="btn--sm flex items-center gap-1 bg-green-600 text-white hover:bg-green-700"
                           onClick={() => setConfirm({ id: p.id, name: getName(p), action: 'APPROVED' })}
-                          className="flex items-center gap-1 bg-green-600 text-white hover:bg-green-700"
                         >
                           <CheckCircle size={13} />
                           Duyệt
@@ -135,10 +134,9 @@ export function AdminModerationPage() {
                       )}
                       {p.isPublic && (
                         <Button
-                          size="sm"
-                          variant="destructive"
+                          variant="ghost"
+                          className="btn--sm flex items-center gap-1 text-error"
                           onClick={() => setConfirm({ id: p.id, name: getName(p), action: 'REJECTED' })}
-                          className="flex items-center gap-1"
                         >
                           <XCircle size={13} />
                           Từ chối
@@ -163,24 +161,25 @@ export function AdminModerationPage() {
           <div className="space-y-4">
             <p className="text-sm text-ink">
               {confirm.action === 'APPROVED'
-                ? Bạn có chắc muốn duyệt sản phẩm ""? Sản phẩm sẽ hiển thị công khai.
-                : Bạn có chắc muốn ẩn sản phẩm ""?}
+                ? `Bạn có chắc muốn duyệt sản phẩm "${confirm.name}"? Sản phẩm sẽ hiển thị công khai.`
+                : `Bạn có chắc muốn ẩn sản phẩm "${confirm.name}"?`}
             </p>
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setConfirm(null)}>
+              <Button variant="ghost" className="btn--sm" onClick={() => setConfirm(null)}>
                 Hủy
               </Button>
               <Button
-                onClick={() => mutation.mutate({ id: confirm.id, status: confirm.action })}
-                disabled={mutation.isPending}
                 className={clsx(
+                  'btn--sm',
                   confirm.action === 'APPROVED'
                     ? 'bg-green-600 text-white hover:bg-green-700'
-                    : '',
+                    : 'text-error',
                 )}
-                variant={confirm.action === 'REJECTED' ? 'destructive' : undefined}
+                variant={confirm.action === 'REJECTED' ? 'ghost' : 'primary'}
+                onClick={() => mutation.mutate({ id: confirm.id, status: confirm.action })}
+                loading={mutation.isPending}
               >
-                {mutation.isPending ? 'Đang xử lý...' : 'Xác nhận'}
+                Xác nhận
               </Button>
             </div>
           </div>
