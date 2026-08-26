@@ -198,3 +198,8 @@ export class ProductListResponseDto extends createZodDto(
 export class UpsertProductTranslationDto extends createZodDto(
   upsertProductTranslationSchema,
 ) {}
+
+const moderateProductSchema = z.object({
+  status: z.enum(['APPROVED', 'REJECTED']),
+});
+export class ModerateProductDto extends createZodDto(moderateProductSchema) {}

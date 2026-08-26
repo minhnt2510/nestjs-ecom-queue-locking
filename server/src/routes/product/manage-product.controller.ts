@@ -10,9 +10,7 @@ import {
   Put,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { createZodDto } from 'nestjs-zod';
 import { ZodSerializerDto } from 'nestjs-zod';
-import { z } from 'zod';
 import { PERMISSIONS } from '../../shared/constants/role.constants.js';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator.js';
 import { RequirePermissions } from '../../shared/decorators/require-permissions.decorator.js';
@@ -23,16 +21,12 @@ import {
 } from '../../shared/swagger/api-zod.decorators.js';
 import {
   CreateProductDto,
+  ModerateProductDto,
   ProductResponseDto,
   UpdateProductDto,
   UpsertProductTranslationDto,
 } from './dto/product.dto.js';
 import { ProductService } from './product.service.js';
-
-const moderateProductSchema = z.object({
-  status: z.enum(['APPROVED', 'REJECTED']),
-});
-class ModerateProductDto extends createZodDto(moderateProductSchema) {}
 
 @ApiTags('manage products')
 @Controller('manage/products')
