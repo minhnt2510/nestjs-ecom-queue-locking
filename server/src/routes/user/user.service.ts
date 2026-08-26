@@ -132,7 +132,7 @@ export class UserService {
 
   async toggleBlock(id: number, block: boolean, requesterId: number) {
     if (id === requesterId) {
-      throw new BadRequestException('Không thể tự khóa tài khoản mình');
+      throw new BadRequestException(this.messageService.t('cannotBlockSelf'));
     }
     const existing = await this.userRepository.findById(id);
     if (!existing) {

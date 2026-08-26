@@ -18,7 +18,7 @@ import {
   ApiZodBody,
   ApiZodOkResponse,
 } from '../../shared/swagger/api-zod.decorators.js';
-import { CreateUserDto, UpdateUserDto, UserResponseDto } from './dto/user.dto.js';
+import { CreateUserDto, UpdateUserDto, UserResponseDto, BlockUserDto } from './dto/user.dto.js';
 import { UserService } from './user.service.js';
 
 @ApiTags('users')
@@ -65,13 +65,15 @@ export class UserController {
 
   @Patch(':id/block')
   @RequirePermissions(PERMISSIONS.user.update)
-  @ApiOkResponse({ description: 'Khóa/mở tài khoản user' })
+  @ApiZodBody(BlockUserDto)
+  @ApiZodOkResponse(UserResponseDto)
+  @ZodSerializerDto(UserResponseDto)
   toggleBlock(
     @Param('id', ParseIntPipe) id: number,
-    @Body() body: { block: boolean },
+    @Body() dto: BlockUserDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.userService.toggleBlock(id, body.block, user.sub);
+    return this.userService.toggleBlock(id, dto.block, user.sub);
   }
 
   @Delete(':id')

@@ -52,3 +52,6 @@ const userResponseSchema = z.object({
 export class CreateUserDto extends createZodDto(createUserSchema) {}
 export class UpdateUserDto extends createZodDto(updateUserSchema) {}
 export class UserResponseDto extends createZodDto(userResponseSchema) {}
+
+const blockUserSchema = z.object({ block: z.boolean() });
+export class BlockUserDto extends createZodDto(blockUserSchema) {}

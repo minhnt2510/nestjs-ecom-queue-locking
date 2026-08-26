@@ -31,6 +31,7 @@ const vi = {
   assignSuccess: 'Gán permission thành công',
   permissionDenied: 'Bạn không có quyền thực hiện hành động này',
   cannotDeleteSelf: 'Không thể xóa chính mình',
+  cannotBlockSelf: 'Không thể tự khóa tài khoản của mình',
   s3NotConfigured:
     'S3 chưa được cấu hình (AWS_REGION/AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY/AWS_BUCKET)',
   invalidFileType: 'Loại file không hợp lệ',
@@ -105,6 +106,7 @@ const en: Record<keyof typeof vi, string> = {
   assignSuccess: 'Permissions assigned successfully',
   permissionDenied: 'You do not have permission to perform this action',
   cannotDeleteSelf: 'You cannot delete yourself',
+  cannotBlockSelf: 'You cannot block your own account',
   s3NotConfigured:
     'S3 is not configured (AWS_REGION/AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY/AWS_BUCKET)',
   invalidFileType: 'Invalid file type',
