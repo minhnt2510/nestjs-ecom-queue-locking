@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import clsx from 'clsx';
 import {
   ArrowRight,
+  BarChart3,
   CircleDollarSign,
   Package,
   ShoppingBag,
@@ -89,11 +90,21 @@ export function SellerHomePage() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-        <h1 className="page-title">Tổng quan cửa hàng</h1>
-        <span className="text-sm text-ink-soft">
-          Quản lý sản phẩm, đơn hàng và doanh thu
-        </span>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+          <h1 className="page-title">Tổng quan cửa hàng</h1>
+          <span className="text-sm text-ink-soft">
+            Quản lý sản phẩm, đơn hàng và doanh thu
+          </span>
+        </div>
+        <Link
+          to="/seller/analytics"
+          className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-xs font-semibold text-accent shadow-xs transition-colors hover:bg-paper-emit"
+        >
+          <BarChart3 size={14} aria-hidden />
+          Phân tích chi tiết
+          <ArrowRight size={13} aria-hidden />
+        </Link>
       </div>
 
       {/* stats */}

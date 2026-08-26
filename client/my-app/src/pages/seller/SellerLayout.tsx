@@ -1,12 +1,27 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import clsx from 'clsx';
-import { BadgePercent, LayoutDashboard, Package, ShoppingBag } from 'lucide-react';
+import {
+  BadgePercent,
+  BarChart3,
+  LayoutDashboard,
+  MessageCircle,
+  Package,
+  Settings,
+  ShoppingBag,
+  Star,
+  Wallet,
+} from 'lucide-react';
 
 const LINKS = [
   { to: '/seller', label: 'Tổng quan', icon: LayoutDashboard, end: true },
+  { to: '/seller/analytics', label: 'Phân tích', icon: BarChart3, end: false },
   { to: '/seller/products', label: 'Sản phẩm', icon: Package, end: false },
   { to: '/seller/orders', label: 'Đơn hàng', icon: ShoppingBag, end: false },
   { to: '/seller/promotions', label: 'Khuyến mãi', icon: BadgePercent, end: false },
+  { to: '/seller/finance', label: 'Tài chính', icon: Wallet, end: false },
+  { to: '/seller/reviews', label: 'Đánh giá', icon: Star, end: false },
+  { to: '/seller/chat', label: 'Chat', icon: MessageCircle, end: false },
+  { to: '/seller/settings', label: 'Cài đặt shop', icon: Settings, end: false },
 ];
 
 export function SellerLayout() {

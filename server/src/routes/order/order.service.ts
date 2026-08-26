@@ -3,6 +3,7 @@ import { MessageService } from '../../shared/messages/index.js';
 import { OrderRepository } from '../../shared/repositories/order.repository.js';
 import { UserRepository } from '../../shared/repositories/user.repository.js';
 import { MailService } from '../../shared/services/mail.service.js';
+import { FinanceService } from '../finance/finance.service.js';
 import { CreateOrderDto, UpdateOrderStatusDto } from './dto/order.dto.js';
 
 interface OrderWithSnapshots {
@@ -44,6 +45,7 @@ export class OrderService {
     private readonly userRepository: UserRepository,
     private readonly mailService: MailService,
     private readonly messageService: MessageService,
+    private readonly financeService: FinanceService,
   ) {}
 
   async findAll(userId: number) {
@@ -63,24 +65,29 @@ export class OrderService {
     return this.orderRepository.findAllManage(userId, roleName);
   }
 
-  updateStatus(
+  async updateStatus(
     id: number,
     dto: UpdateOrderStatusDto,
     userId: number,
     roleName: string,
   ) {
-    const updated = this.orderRepository.updateStatus(
+    const prev = await this.orderRepository.findStatusById(id);
+    const updated = await this.orderRepository.updateStatus(
       id,
       dto.status,
       userId,
       roleName,
     );
-    // Email thông báo cho người mua — chạy nền
-    void updated.then((order) => {
-      if (order) {
-        void this.sendStatusEmail(order, dto.status);
+    if (updated) {
+      // Ghi nhận doanh thu khi giao hàng; hoàn lại nếu trả hàng từ DELIVERED
+      if (dto.status === 'DELIVERED') {
+        await this.financeService.creditOrderRevenue(updated.id);
+      } else if (dto.status === 'RETURNED' && prev?.status === 'DELIVERED') {
+        await this.financeService.refundOrderRevenue(updated.id);
       }
-    });
+      // Email thông báo cho người mua — chạy nền
+      void this.sendStatusEmail(updated, dto.status);
+    }
     return updated;
   }
 

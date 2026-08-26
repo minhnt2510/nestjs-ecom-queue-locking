@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowRight, Minus, Plus, ShoppingCart } from 'lucide-react';
+import { ArrowRight, MessageCircle, Minus, Plus, ShoppingCart } from 'lucide-react';
 import {
   useProductControllerFindAll,
   useProductControllerFindById,
 } from '../api/hooks';
+import { useAuth } from '../auth/AuthContext';
 import { useCart } from '../lib/useCart';
 import { Button } from '../components/ui/Button';
 import { ProductCard } from '../components/ProductCard';
@@ -22,6 +23,7 @@ import clsx from 'clsx';
 export function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { status } = useAuth();
   const { addItem, isPending: cartPending } = useCart();
   const productQuery = useProductControllerFindById(Number(id), {
     query: { select: (res) => res.data },
@@ -342,6 +344,17 @@ export function ProductDetailPage() {
                 Mua ngay
               </Button>
             </div>
+          )}
+
+          {/* chat với người bán — cần đăng nhập */}
+          {status === 'authenticated' && (
+            <Link
+              to={`/chat?sellerId=${product.createdById}&productId=${product.id}`}
+              className="mt-3 flex items-center justify-center gap-2 rounded-md border border-accent px-4 py-2.5 text-sm font-semibold text-accent transition-colors hover:bg-accent-soft/50"
+            >
+              <MessageCircle size={16} aria-hidden />
+              Chat với người bán
+            </Link>
           )}
         </div>
       </div>

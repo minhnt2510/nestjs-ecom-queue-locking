@@ -8,7 +8,7 @@ import { ROLES } from '../../shared/constants/role.constants.js';
 import { MessageService } from '../../shared/messages/index.js';
 import { ReviewRepository } from '../../shared/repositories/review.repository.js';
 import type { AuthUser } from '../../shared/guards/auth.guard.js';
-import { CreateReviewDto } from './dto/review.dto.js';
+import { CreateReviewDto, ReviewReplyDto } from './dto/review.dto.js';
 
 @Injectable()
 export class ReviewService {
@@ -22,7 +22,7 @@ export class ReviewService {
     const safeLimit = Math.min(Math.max(1, limit), 50);
     const [result, summary] = await Promise.all([
       this.reviewRepository.findByProduct(productId, safePage, safeLimit),
-      this.reviewRepository.summary(productId),
+      this.reviewRepository.summary({ productId }),
     ]);
     return {
       data: result.rows,
@@ -96,5 +96,62 @@ export class ReviewService {
     }
     await this.reviewRepository.remove(id);
     return { message: this.messageService.t('reviewDeleted') };
+  }
+
+  async findAllManage(userId: number, roleName: string, page = 1, limit = 10) {
+    const safePage = Math.max(1, page);
+    const safeLimit = Math.min(Math.max(1, limit), 50);
+    const { rows, total } = await this.reviewRepository.findBySellerProducts(
+      userId,
+      roleName,
+      safePage,
+      safeLimit,
+    );
+    return {
+      data: rows.map((review) => {
+        const vi = review.product.translations.find(
+          (t) => t.language.code === 'vi',
+        );
+        return {
+          id: review.id,
+          rating: review.rating,
+          content: review.content,
+          productId: review.productId,
+          userId: review.userId,
+          createdAt: review.createdAt,
+          updatedAt: review.updatedAt,
+          replyContent: review.replyContent,
+          repliedAt: review.repliedAt,
+          user: review.user,
+          product: {
+            id: review.product.id,
+            sku: review.product.sku,
+            name: vi?.name ?? review.product.sku,
+            image:
+              (review.product.skus[0]?.images as string[] | undefined)?.[0] ??
+              null,
+          },
+        };
+      }),
+      total,
+      page: safePage,
+      limit: safeLimit,
+    };
+  }
+
+  async reply(id: number, dto: ReviewReplyDto, user: AuthUser) {
+    const review = await this.reviewRepository.findById(id);
+    if (!review) {
+      throw new NotFoundException(this.messageService.t('reviewNotFound'));
+    }
+    if (user.roleName !== ROLES.ADMIN) {
+      const ownerId = await this.reviewRepository.findProductOwner(
+        review.productId,
+      );
+      if (ownerId !== user.sub) {
+        throw new ForbiddenException(this.messageService.t('notProductOwner'));
+      }
+    }
+    return this.reviewRepository.reply(id, dto.content);
   }
 }

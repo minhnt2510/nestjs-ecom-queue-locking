@@ -32,6 +32,18 @@ enum PromotionType {
   FLASH_SALE
 }
 
+enum WalletTransactionType {
+  REVENUE
+  WITHDRAW
+  REFUND
+}
+
+enum WithdrawalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model Language {
   id          Int       @id @default(autoincrement())
   name        String
@@ -65,13 +77,15 @@ model User {
   dateOfBirth DateTime?
   totpSecret  String?     @unique
   googleId    String?     @unique
-  status      UserStatus  @default(ACTIVE)
-  roleId      Int
-  createdById Int?
-  updatedById Int?
-  deletedAt   DateTime?
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  status              UserStatus  @default(ACTIVE)
+  roleId              Int
+  createdById         Int?
+  updatedById         Int?
+  deletedAt           DateTime?
+  autoReplyEnabled    Boolean   @default(false) // chat: tự động trả lời — chỉ seller
+  autoReplyMessage    String? // chat: nội dung tự động trả lời — chỉ seller
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
   role      Role  @relation(fields: [roleId], references: [id])
   createdBy User? @relation("UserCreatedBy", fields: [createdById], references: [id])
@@ -131,8 +145,14 @@ model User {
   orders           Order[]        @relation("UserOrders")
   reviews          Review[]
   wishlistItems    WishlistItem[]
-  sentMessages     Message[]      @relation("SentMessages")
-  receivedMessages Message[]      @relation("ReceivedMessages")
+  sentMessages        Message[]        @relation("SentMessages")
+  receivedMessages    Message[]        @relation("ReceivedMessages")
+  buyerConversations  Conversation[]   @relation("BuyerConversations")
+  sellerConversations Conversation[]   @relation("SellerConversations")
+
+  wallet             Wallet?
+  withdrawalRequests WithdrawalRequest[] @relation("WithdrawalRequests")
+  withdrawalReviews  WithdrawalRequest[] @relation("WithdrawalReviews")
 }
 
 model UserTranslation {
@@ -245,6 +265,20 @@ model Product {
   reviews      Review[]
   wishlistItems WishlistItem[]
   promotions   PromotionProduct[]
+  conversations Conversation[]
+  views        ProductView[]
+}
+
+model ProductView {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  date      DateTime @db.Date
+  views     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id])
+
+  @@unique([productId, date])
 }
 
 model ProductTranslation {
@@ -468,13 +502,15 @@ model PromotionProduct {
 }
 
 model Review {
-  id        Int      @id @default(autoincrement())
-  content   String
-  rating    Int
-  productId Int
-  userId    Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           Int       @id @default(autoincrement())
+  content      String
+  rating       Int
+  productId    Int
+  userId       Int
+  replyContent String? // phản hồi của người bán
+  repliedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   product Product @relation(fields: [productId], references: [id])
   user    User    @relation(fields: [userId], references: [id])
@@ -496,15 +532,93 @@ model PaymentTransaction {
   createdAt          DateTime @default(now())
 }
 
-model Message {
-  id         Int        @id @default(autoincrement())
-  fromUserId Int
-  toUserId   Int
-  content    String
-  readAt     DateTime?
+model Wallet {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  balance   Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  fromUser User @relation("SentMessages", fields: [fromUserId], references: [id])
-  toUser   User @relation("ReceivedMessages", fields: [toUserId], references: [id])
+  user         User                @relation(fields: [userId], references: [id])
+  transactions WalletTransaction[]
+  withdrawals  WithdrawalRequest[]
+}
+
+model WalletTransaction {
+  id            Int      @id @default(autoincrement())
+  walletId      Int
+  type          WalletTransactionType
+  amount        Float // có dấu: REVENUE +, WITHDRAW/REFUND −
+  balanceAfter  Float
+  referenceType String? // 'ORDER' | 'WITHDRAWAL'
+  referenceId   Int?
+  note          String?
+  createdAt     DateTime @default(now())
+
+  wallet Wallet @relation(fields: [walletId], references: [id])
+
+  @@index([walletId, createdAt])
+}
+
+model WithdrawalRequest {
+  id           Int             @id @default(autoincrement())
+  walletId     Int
+  sellerId     Int
+  amount       Float
+  bankName     String
+  bankAccount  String
+  bankHolder   String
+  status       WithdrawalStatus @default(PENDING)
+  reviewedById Int?
+  reviewedAt   DateTime?
+  note         String?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  wallet     Wallet @relation(fields: [walletId], references: [id])
+  seller     User   @relation("WithdrawalRequests", fields: [sellerId], references: [id])
+  reviewedBy User?  @relation("WithdrawalReviews", fields: [reviewedById], references: [id])
+
+  @@index([status, createdAt])
+}
+
+model Conversation {
+  id            Int       @id @default(autoincrement())
+  buyerId       Int
+  sellerId      Int
+  productId     Int? // sản phẩm bắt đầu hội thoại (lời mời đặt hàng)
+  lastMessageAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  buyer    User      @relation("BuyerConversations", fields: [buyerId], references: [id])
+  seller   User      @relation("SellerConversations", fields: [sellerId], references: [id])
+  product  Product?  @relation(fields: [productId], references: [id])
+  messages Message[]
+
+  @@unique([buyerId, sellerId])
+  @@index([sellerId, lastMessageAt])
+  @@index([buyerId, lastMessageAt])
+}
+
+model Message {
+  id             Int        @id @default(autoincrement())
+  conversationId Int
+  fromUserId     Int // người gửi
+  toUserId       Int // người nhận (đếm chưa đọc)
+  content        String // tin ảnh/voucher dùng ""
+  imageUrl       String?
+  voucherCode    String?
+  productId      Int? // lời mời đặt hàng
+  readAt         DateTime?
+  createdAt      DateTime   @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+  fromUser     User         @relation("SentMessages", fields: [fromUserId], references: [id])
+  toUser       User         @relation("ReceivedMessages", fields: [toUserId], references: [id])
+
+  @@index([conversationId, createdAt])
+  @@index([toUserId, readAt])
 }
 
 model ProductsCategory {

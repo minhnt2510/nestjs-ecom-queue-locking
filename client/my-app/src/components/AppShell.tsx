@@ -5,6 +5,7 @@ import {
   Heart,
   LogOut,
   Menu,
+  MessageCircle,
   Package,
   Search,
   ShoppingCart,
@@ -12,9 +13,10 @@ import {
   User,
   X,
 } from "lucide-react";
-import { useWishlistControllerFindAll } from "../api/hooks";
+import { useChatControllerFindAll, useWishlistControllerFindAll } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
 import { useCart } from "../lib/useCart";
+import { useChatConnection, useChatRealtime } from "../lib/socket";
 import { AppFooter } from "./AppFooter";
 import { Dropdown, DropdownItem } from "./ui/Dropdown";
 
@@ -31,6 +33,15 @@ export function AppShell() {
   });
   const wishlistCount = wishlistQuery.data?.length ?? 0;
 
+  // socket chat: giữ kết nối + cập nhật badge chưa đọc realtime
+  useChatConnection(authenticated);
+  useChatRealtime();
+  const chatQuery = useChatControllerFindAll({
+    query: { select: (res) => res.data, enabled: authenticated },
+  });
+  const chatUnread =
+    chatQuery.data?.reduce((sum, c) => sum + (c.unreadCount ?? 0), 0) ?? 0;
+
   const submitSearch = (e: FormEvent) => {
     e.preventDefault();
     const q = keyword.trim();
@@ -42,8 +53,12 @@ export function AppShell() {
     await logout();
   };
 
+  // Trang chủ theo vai: ADMIN → /admin, SELLER → /seller, USER/khách → /
+  const homePath =
+    user?.roleId === 1 ? "/admin" : user?.roleId === 2 ? "/seller" : "/";
+
   const navItems = [
-    { to: "/", label: "Trang chủ", end: true },
+    { to: homePath, label: "Trang chủ", end: true },
     { to: "/products", label: "Sản phẩm", end: false },
     { to: "/orders", label: "Đơn hàng", end: false },
     ...(user?.roleId === 1 || user?.roleId === 2
@@ -103,7 +118,7 @@ export function AppShell() {
 
         {/* main bar — logo · search · cart */}
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
-          <Link to="/" className="logo shrink-0" aria-label="sàn — trang chủ">
+          <Link to={homePath} className="logo shrink-0" aria-label="sàn — trang chủ">
             sàn
             <span className="period" aria-hidden />
           </Link>
@@ -140,6 +155,20 @@ export function AppShell() {
                 {wishlistCount > 0 && (
                   <span className="tnum absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-bold leading-none text-white">
                     {wishlistCount > 99 ? "99+" : wishlistCount}
+                  </span>
+                )}
+              </Link>
+            )}
+            {authenticated && (
+              <Link
+                to="/chat"
+                className="relative inline-flex items-center p-2 text-ink transition-colors hover:text-accent"
+                aria-label={`Tin nhắn${chatUnread ? `, ${chatUnread} tin chưa đọc` : ""}`}
+              >
+                <MessageCircle size={22} aria-hidden />
+                {chatUnread > 0 && (
+                  <span className="tnum absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-bold leading-none text-white">
+                    {chatUnread > 99 ? "99+" : chatUnread}
                   </span>
                 )}
               </Link>

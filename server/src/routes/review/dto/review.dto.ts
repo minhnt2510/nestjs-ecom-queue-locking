@@ -22,8 +22,42 @@ const reviewResponseSchema = z.object({
   userId: z.number(),
   createdAt: z.coerce.string(),
   updatedAt: z.coerce.string(),
+  replyContent: z.string().nullable().optional(),
+  repliedAt: z.coerce.string().nullable().optional(),
   user: reviewUserSchema,
 });
+
+const manageReviewResponseSchema = z.object({
+  id: z.number(),
+  rating: z.number(),
+  content: z.string(),
+  productId: z.number(),
+  userId: z.number(),
+  createdAt: z.coerce.string(),
+  updatedAt: z.coerce.string(),
+  replyContent: z.string().nullable().optional(),
+  repliedAt: z.coerce.string().nullable().optional(),
+  user: reviewUserSchema,
+  product: z.object({
+    id: z.number(),
+    sku: z.string(),
+    name: z.string(),
+    image: z.string().nullable(),
+  }),
+});
+
+const manageReviewListResponseSchema = z.object({
+  data: z.array(manageReviewResponseSchema),
+  total: z.number(),
+  page: z.number(),
+  limit: z.number(),
+});
+
+const reviewReplySchema = z
+  .object({
+    content: z.string().trim().min(1).max(1000),
+  })
+  .strict();
 
 const reviewSummarySchema = z.object({
   average: z.number(),
@@ -63,3 +97,5 @@ export class CreateReviewDto extends createZodDto(createReviewSchema) {}
 export class ReviewResponseDto extends createZodDto(reviewResponseSchema) {}
 export class ReviewListResponseDto extends createZodDto(reviewListResponseSchema) {}
 export class MyReviewResponseDto extends createZodDto(myReviewResponseSchema) {}
+export class ManageReviewListResponseDto extends createZodDto(manageReviewListResponseSchema) {}
+export class ReviewReplyDto extends createZodDto(reviewReplySchema) {}

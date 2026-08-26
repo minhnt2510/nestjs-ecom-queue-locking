@@ -48,6 +48,7 @@ export const PERMISSIONS = {
     create: 'product:create',
     update: 'product:update',
     delete: 'product:delete',
+    moderate: 'product:moderate',
   },
   cart: {
     read: 'cart:read',
@@ -60,11 +61,13 @@ export const PERMISSIONS = {
     create: 'order:create',
     cancel: 'order:cancel',
     updateStatus: 'order:updateStatus',
+    manage: 'order:manage',
   },
   review: {
     read: 'review:read',
     create: 'review:create',
     delete: 'review:delete',
+    reply: 'review:reply',
   },
   wishlist: {
     read: 'wishlist:read',
@@ -77,6 +80,14 @@ export const PERMISSIONS = {
     update: 'promotion:update',
     delete: 'promotion:delete',
   },
+  finance: {
+    read: 'finance:read',
+    withdraw: 'finance:withdraw',
+    manage: 'finance:manage',
+  },
+  analytics: {
+    read: 'analytics:read',
+  },
 } as const;
 
 export const SELLER_PERMISSIONS = [
@@ -85,8 +96,10 @@ export const SELLER_PERMISSIONS = [
   'product:update',
   'product:delete',
   'order:read',
+  'order:manage',
   'order:updateStatus',
   'review:read',
+  'review:reply',
   'wishlist:read',
   'wishlist:create',
   'wishlist:delete',
@@ -94,4 +107,7 @@ export const SELLER_PERMISSIONS = [
   'promotion:create',
   'promotion:update',
   'promotion:delete',
+  'finance:read',
+  'finance:withdraw',
+  'analytics:read',
 ] as const;

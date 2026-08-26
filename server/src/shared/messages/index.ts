@@ -31,6 +31,7 @@ const vi = {
   assignSuccess: 'Gán permission thành công',
   permissionDenied: 'Bạn không có quyền thực hiện hành động này',
   cannotDeleteSelf: 'Không thể xóa chính mình',
+  cannotBlockSelf: 'Không thể tự khóa tài khoản của mình',
   s3NotConfigured:
     'S3 chưa được cấu hình (AWS_REGION/AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY/AWS_BUCKET)',
   invalidFileType: 'Loại file không hợp lệ',
@@ -58,6 +59,20 @@ const vi = {
   promotionExpired: 'Khuyến mãi không còn hiệu lực',
   promotionUsageExceeded: 'Mã giảm giá đã hết lượt sử dụng',
   promotionNotApplicable: 'Mã giảm giá không áp dụng cho đơn hàng này',
+  conversationNotFound: 'Không tìm thấy hội thoại',
+  notConversationParticipant: 'Bạn không tham gia hội thoại này',
+  messageEmpty: 'Tin nhắn không được để trống',
+  voucherNotFound: 'Không tìm thấy mã giảm giá',
+  voucherNotYours: 'Mã giảm giá không thuộc shop của bạn',
+  voucherExpired: 'Mã giảm giá không còn hiệu lực',
+  sellerNotFound: 'Không tìm thấy người bán',
+  productNotOfSeller: 'Sản phẩm không thuộc người bán này',
+  notProductOwner: 'Bạn không phải chủ sản phẩm này',
+  replyEmpty: 'Phản hồi không được để trống',
+  insufficientBalance: 'Số dư không đủ để rút tiền',
+  invalidWithdrawalAmount: 'Số tiền rút không hợp lệ',
+  withdrawalNotFound: 'Không tìm thấy lệnh rút tiền',
+  withdrawalAlreadyReviewed: 'Lệnh rút tiền đã được xử lý',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -91,6 +106,7 @@ const en: Record<keyof typeof vi, string> = {
   assignSuccess: 'Permissions assigned successfully',
   permissionDenied: 'You do not have permission to perform this action',
   cannotDeleteSelf: 'You cannot delete yourself',
+  cannotBlockSelf: 'You cannot block your own account',
   s3NotConfigured:
     'S3 is not configured (AWS_REGION/AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY/AWS_BUCKET)',
   invalidFileType: 'Invalid file type',
@@ -118,6 +134,20 @@ const en: Record<keyof typeof vi, string> = {
   promotionExpired: 'Promotion is no longer valid',
   promotionUsageExceeded: 'Voucher usage limit reached',
   promotionNotApplicable: 'Voucher is not applicable to this order',
+  conversationNotFound: 'Conversation not found',
+  notConversationParticipant: 'You are not a participant of this conversation',
+  messageEmpty: 'Message cannot be empty',
+  voucherNotFound: 'Voucher not found',
+  voucherNotYours: 'Voucher does not belong to your shop',
+  voucherExpired: 'Voucher is no longer valid',
+  sellerNotFound: 'Seller not found',
+  productNotOfSeller: 'Product does not belong to this seller',
+  notProductOwner: 'You are not the owner of this product',
+  replyEmpty: 'Reply cannot be empty',
+  insufficientBalance: 'Insufficient balance to withdraw',
+  invalidWithdrawalAmount: 'Invalid withdrawal amount',
+  withdrawalNotFound: 'Withdrawal request not found',
+  withdrawalAlreadyReviewed: 'Withdrawal request has already been reviewed',
 };
 
 export type MessageKey = keyof typeof vi;

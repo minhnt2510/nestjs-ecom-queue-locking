@@ -21,6 +21,7 @@ import {
 } from '../../shared/swagger/api-zod.decorators.js';
 import {
   CreateProductDto,
+  ModerateProductDto,
   ProductResponseDto,
   UpdateProductDto,
   UpsertProductTranslationDto,
@@ -104,5 +105,16 @@ export class ManageProductController {
       user.sub,
       user.roleName,
     );
+  }
+
+  @Patch(':id/moderate')
+  @RequirePermissions(PERMISSIONS.product.moderate)
+  @ApiZodBody(ModerateProductDto)
+  @ApiOkResponse({ description: 'Duyệt / từ chối sản phẩm' })
+  moderate(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ModerateProductDto,
+  ) {
+    return this.productService.moderate(id, dto.status);
   }
 }

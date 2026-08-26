@@ -16,6 +16,8 @@ import {
 } from '../../shared/swagger/api-zod.decorators.js';
 import {
   ProfileResponseDto,
+  ShopSettingsDto,
+  ShopSettingsResponseDto,
   UpdateProfileDto,
   UpsertUserTranslationDto,
   UserTranslationResponseDto,
@@ -58,5 +60,20 @@ export class ProfileController {
     @Body() dto: UpsertUserTranslationDto,
   ) {
     return this.profileService.upsertTranslation(user.sub, languageId, dto);
+  }
+
+  @Get('shop-settings')
+  @ApiZodOkResponse(ShopSettingsResponseDto)
+  @ZodSerializerDto(ShopSettingsResponseDto)
+  getShopSettings(@CurrentUser() user: AuthUser) {
+    return this.profileService.getShopSettings(user.sub);
+  }
+
+  @Put('shop-settings')
+  @ApiZodBody(ShopSettingsDto)
+  @ApiZodOkResponse(ShopSettingsResponseDto)
+  @ZodSerializerDto(ShopSettingsResponseDto)
+  updateShopSettings(@CurrentUser() user: AuthUser, @Body() dto: ShopSettingsDto) {
+    return this.profileService.updateShopSettings(user.sub, dto);
   }
 }

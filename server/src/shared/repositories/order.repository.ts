@@ -77,6 +77,10 @@ export class OrderRepository extends BaseRepository {
     });
   }
 
+  async findStatusById(id: number) {
+    return this.prisma.order.findUnique({ where: { id }, select: { status: true } });
+  }
+
   /** Kiểm tra quyền truy cập đơn hàng trong góc nhìn quản lý. */
   private async assertManageAccess(
     tx: Prisma.TransactionClient,

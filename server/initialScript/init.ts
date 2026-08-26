@@ -45,6 +45,7 @@ const defaultPermissions = [
   { name: 'review:read', description: 'Xem đánh giá sản phẩm', path: '/products/:id/reviews', method: 'GET' },
   { name: 'review:create', description: 'Tạo đánh giá sản phẩm', path: '/products/:id/reviews', method: 'POST' },
   { name: 'review:delete', description: 'Xóa đánh giá', path: '/reviews/:id', method: 'DELETE' },
+  { name: 'review:reply', description: 'Trả lời đánh giá', path: '/manage/reviews/:id/reply', method: 'PATCH' },
   { name: 'wishlist:read', description: 'Xem danh sách yêu thích', path: '/wishlist', method: 'GET' },
   { name: 'wishlist:create', description: 'Thêm vào yêu thích', path: '/wishlist/:productId', method: 'POST' },
   { name: 'wishlist:delete', description: 'Xóa khỏi yêu thích', path: '/wishlist/:productId', method: 'DELETE' },
@@ -52,6 +53,12 @@ const defaultPermissions = [
   { name: 'promotion:create', description: 'Tạo khuyến mãi', path: '/manage/promotions', method: 'POST' },
   { name: 'promotion:update', description: 'Cập nhật khuyến mãi', path: '/manage/promotions/:id', method: 'PATCH' },
   { name: 'promotion:delete', description: 'Xóa khuyến mãi', path: '/manage/promotions/:id', method: 'DELETE' },
+  { name: 'finance:read', description: 'Xem ví tiền và lịch sử giao dịch', path: '/finance/summary', method: 'GET' },
+  { name: 'finance:withdraw', description: 'Tạo lệnh rút tiền', path: '/finance/withdrawals', method: 'POST' },
+  { name: 'finance:manage', description: 'Duyệt lệnh rút tiền', path: '/manage/withdrawals/:id/status', method: 'PATCH' },
+  { name: 'analytics:read', description: 'Xem báo cáo hiệu suất', path: '/manage/analytics/overview', method: 'GET' },
+  { name: 'order:manage', description: 'Quản lý đơn hàng (seller/admin)', path: '/orders/manage', method: 'GET' },
+  { name: 'product:moderate', description: 'Kiểm duyệt sản phẩm (admin)', path: '/manage/products/:id/moderate', method: 'PATCH' },
 ];
 
 async function main() {

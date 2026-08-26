@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client.js';
+import { ROLES } from '../constants/role.constants.js';
 import { PrismaService } from '../services/prisma.service.js';
 import { BaseRepository } from './base.repository.js';
 
@@ -28,17 +29,17 @@ export class ReviewRepository extends BaseRepository {
     return { rows, total };
   }
 
-  /** Tổng hợp điểm trung bình + phân bố số sao của một sản phẩm. */
-  async summary(productId: number) {
+  /** Tổng hợp điểm trung bình + phân bố số sao theo điều kiện (sản phẩm / seller). */
+  async summary(where: Prisma.ReviewWhereInput) {
     const [avg, groups] = await Promise.all([
       this.prisma.review.aggregate({
-        where: { productId },
+        where,
         _avg: { rating: true },
         _count: { _all: true },
       }),
       this.prisma.review.groupBy({
         by: ['rating'],
-        where: { productId },
+        where,
         _count: { _all: true },
       }),
     ]);
@@ -94,6 +95,62 @@ export class ReviewRepository extends BaseRepository {
 
   async remove(id: number) {
     return this.prisma.review.delete({ where: { id } });
+  }
+
+  /** Đánh giá theo góc nhìn quản lý: seller thấy review sản phẩm của mình, ADMIN thấy tất cả. */
+  async findBySellerProducts(
+    userId: number,
+    roleName: string,
+    page: number,
+    limit: number,
+  ) {
+    const where: Prisma.ReviewWhereInput =
+      roleName === ROLES.ADMIN ? {} : { product: { createdById: userId } };
+    const [rows, total] = await Promise.all([
+      this.prisma.review.findMany({
+        where,
+        include: {
+          user: { select: { id: true, name: true, avatar: true } },
+          product: {
+            select: {
+              id: true,
+              sku: true,
+              translations: {
+                where: { deletedAt: null },
+                select: { name: true, language: { select: { code: true } } },
+              },
+              skus: {
+                where: { deletedAt: null },
+                take: 1,
+                select: { images: true },
+              },
+            },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.review.count({ where }),
+    ]);
+    return { rows, total };
+  }
+
+  /** Chủ shop của sản phẩm — kiểm tra quyền trả lời đánh giá. */
+  async findProductOwner(productId: number) {
+    const product = await this.prisma.product.findFirst({
+      where: { id: productId, deletedAt: null },
+      select: { createdById: true },
+    });
+    return product?.createdById ?? null;
+  }
+
+  async reply(id: number, content: string) {
+    return this.prisma.review.update({
+      where: { id },
+      data: { replyContent: content, repliedAt: new Date() },
+      include: reviewInclude,
+    });
   }
 
   /** Đếm số đơn ĐÃ GIAO chứa sản phẩm — dùng kiểm tra "đã mua hàng thật". */

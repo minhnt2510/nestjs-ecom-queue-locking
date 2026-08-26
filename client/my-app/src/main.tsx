@@ -31,16 +31,24 @@ import { ProductDetailPage } from './pages/ProductDetailPage';
 import { HomePage } from './pages/HomePage';
 import { WishlistPage } from './pages/WishlistPage';
 import { MyReviewsPage } from './pages/MyReviewsPage';
+import { ChatPage } from './pages/ChatPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { SellerLayout } from './pages/seller/SellerLayout';
 import { SellerHomePage } from './pages/seller/SellerHomePage';
 import { SellerProductsPage } from './pages/seller/SellerProductsPage';
 import { SellerOrdersPage } from './pages/seller/SellerOrdersPage';
 import { SellerMarketingPage } from './pages/seller/SellerMarketingPage';
+import { SellerReviewsPage } from './pages/seller/SellerReviewsPage';
+import { SellerFinancePage } from './pages/seller/SellerFinancePage';
+import { SellerAnalyticsPage } from './pages/seller/SellerAnalyticsPage';
 import { ProductFormPage } from './pages/seller/ProductFormPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AdminCatalogPage } from './pages/admin/AdminCatalogPage';
+import { AdminWithdrawalsPage } from './pages/admin/AdminWithdrawalsPage';
+import { AdminModerationPage } from './pages/admin/AdminModerationPage';
+import { AdminShopsPage } from './pages/admin/AdminShopsPage';
 import { AdminLayout } from './pages/admin/AdminLayout';
+import { SellerShopSettingsPage } from './pages/seller/SellerShopSettingsPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -76,6 +84,7 @@ const router = createBrowserRouter([
               { path: 'wishlist', element: <WishlistPage /> },
               { path: 'orders', element: <OrdersPage /> },
               { path: 'orders/:id', element: <OrderDetailPage /> },
+              { path: 'chat', element: <ChatPage /> },
               { path: 'reviews/mine', element: <MyReviewsPage /> },
               { path: 'profile', element: <ProfilePage /> },
               {
@@ -88,6 +97,9 @@ const router = createBrowserRouter([
                     children: [
                       { index: true, element: <AdminDashboardPage /> },
                       { path: 'catalog', element: <AdminCatalogPage /> },
+                      { path: 'withdrawals', element: <AdminWithdrawalsPage /> },
+                      { path: 'moderation', element: <AdminModerationPage /> },
+                      { path: 'shops', element: <AdminShopsPage /> },
                     ],
                   },
                   { path: 'users', element: <UsersPage /> },
@@ -110,6 +122,11 @@ const router = createBrowserRouter([
                       },
                       { path: 'orders', element: <SellerOrdersPage /> },
                       { path: 'promotions', element: <SellerMarketingPage /> },
+                      { path: 'finance', element: <SellerFinancePage /> },
+                      { path: 'analytics', element: <SellerAnalyticsPage /> },
+                      { path: 'reviews', element: <SellerReviewsPage /> },
+                      { path: 'chat', element: <ChatPage /> },
+                      { path: 'settings', element: <SellerShopSettingsPage /> },
                     ],
                   },
                 ],

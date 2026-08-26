@@ -19,6 +19,8 @@ import { OrderRepository } from './repositories/order.repository.js';
 import { ReviewRepository } from './repositories/review.repository.js';
 import { WishlistRepository } from './repositories/wishlist.repository.js';
 import { PromotionRepository } from './repositories/promotion.repository.js';
+import { ConversationRepository } from './repositories/conversation.repository.js';
+import { WalletRepository } from './repositories/wallet.repository.js';
 import { ConfigModule } from './config/config.module.js';
 import { MessageService } from './messages/index.js';
 import { PermissionCacheService } from './services/permission-cache.service.js';
@@ -43,6 +45,8 @@ const sharedServices = [
   ReviewRepository,
   WishlistRepository,
   PromotionRepository,
+  ConversationRepository,
+  WalletRepository,
   MailService,
   MessageService,
   PermissionCacheService,
