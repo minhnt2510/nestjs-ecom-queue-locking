@@ -53,11 +53,12 @@ export class AnalyticsService {
         where: {
           createdAt: { gte: start },
           deletedAt: null,
-          snapshots: { every: { sku: { product: { createdById: userId } } } },
+          snapshots: { some: { sku: { product: { createdById: userId } } } },
         },
         select: {
           status: true,
           snapshots: {
+            where: { sku: { product: { createdById: userId } } },
             select: {
               price: true,
               quantity: true,
@@ -126,7 +127,7 @@ export class AnalyticsService {
     }
     // groupBy theo skuId → map ngược sang productId để gom sản phẩm
     const skuToProduct = await this.prisma.sKU.findMany({
-      where: { id: { in: [...byProduct.keys()] } },
+      where: { id: { in: [...byProduct.keys()] }, product: { createdById: userId } },
       select: { id: true, productId: true },
     });
     const productByProductId = new Map<
