@@ -36,11 +36,11 @@ export class ManageReviewController {
   findAll(
     @Query('page') page?: string,
     @Query('limit') limit?: string,
-    @CurrentUser() user?: AuthUser,
+    @CurrentUser() user: AuthUser,
   ) {
     return this.reviewService.findAllManage(
-      user!.sub,
-      user!.roleName,
+      user.sub,
+      user.roleName,
       Number(page ?? 1),
       Number(limit ?? 10),
     );

@@ -65,13 +65,13 @@ export class ChatController {
     @Param('id', ParseIntPipe) id: number,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
-    @CurrentUser() user?: AuthUser,
+    @CurrentUser() user: AuthUser,
   ) {
     return this.chatService.messages(
       id,
       Number(page ?? 1),
       Number(limit ?? 30),
-      user!,
+      user,
     );
   }
 
