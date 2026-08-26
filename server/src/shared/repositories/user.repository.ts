@@ -66,6 +66,9 @@ export class UserRepository extends BaseRepository {
       avatar?: string;
       gender?: string;
       dateOfBirth?: Date;
+      shopName?: string;
+      address?: string;
+      citizenId?: string;
     },
   ) {
     return this.prisma.user.update({

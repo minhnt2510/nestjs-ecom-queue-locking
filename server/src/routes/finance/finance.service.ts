@@ -170,6 +170,13 @@ export class FinanceService {
         // Seller chưa có ví (đơn chưa từng ghi doanh thu) → bỏ qua
         const wallet = await tx.wallet.findUnique({ where: { userId: sellerId } });
         if (!wallet) continue;
+
+        // Idempotency: bỏ qua nếu đã hoàn doanh thu đơn này cho seller
+        const existing = await tx.walletTransaction.findFirst({
+          where: { walletId: wallet.id, referenceType: 'ORDER', referenceId: orderId, type: 'REFUND' },
+        });
+        if (existing) continue;
+
         const refund = this.round2((await this.sellerGross(tx, orderId, sellerId)) * (1 - FEE_PERCENT));
         if (refund <= 0) continue;
         const balanceAfter = this.round2(wallet.balance - refund);

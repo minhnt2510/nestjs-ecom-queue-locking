@@ -53,20 +53,20 @@ export class ProfileService {
     return {
       id: user.id,
       shopName: user.shopName ?? null,
-      address: (user as any).address ?? null,
-      citizenId: (user as any).citizenId ?? null,
+      address: user.address ?? null,
+      citizenId: user.citizenId ?? null,
     };
   }
 
   async updateShopSettings(userId: number, dto: ShopSettingsDto) {
     const user = await this.userRepository.findById(userId);
     if (!user) throw new NotFoundException(this.messageService.t('userNotFound'));
-    const updated = await this.userRepository.updateProfile(userId, dto as any);
+    const updated = await this.userRepository.updateProfile(userId, dto);
     return {
       id: updated.id,
       shopName: updated.shopName ?? null,
-      address: (updated as any).address ?? null,
-      citizenId: (updated as any).citizenId ?? null,
+      address: updated.address ?? null,
+      citizenId: updated.citizenId ?? null,
     };
   }
 }
