@@ -29,6 +29,7 @@ export class ProductService {
   async findAllPublic(query: ProductListQueryDto) {
     return this.productRepository.findAllPublic({
       brandId: query.brandId,
+      sellerId: query.sellerId,
       categoryIds: query.categoryId
         ? await this.collectCategorySubtree(query.categoryId)
         : undefined,

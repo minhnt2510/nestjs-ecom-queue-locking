@@ -12,6 +12,7 @@ import {
   Star,
   User,
   X,
+  Store,
 } from "lucide-react";
 import { useChatControllerFindAll, useWishlistControllerFindAll } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
@@ -123,26 +124,44 @@ export function AppShell() {
             <span className="period" aria-hidden />
           </Link>
 
-          <form
-            className="hidden flex-1 items-stretch md:flex"
-            role="search"
-            onSubmit={submitSearch}
-          >
-            <input
-              className="h-10 w-full rounded-l-sm border border-accent bg-white px-4 text-sm text-ink outline-none placeholder:text-ink-soft/60"
-              placeholder="Tìm kiếm sản phẩm..."
-              aria-label="Tìm kiếm sản phẩm"
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-            />
-            <button
-              type="submit"
-              className="flex h-10 items-center gap-1.5 rounded-r-sm bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-strong"
-              aria-label="Tìm kiếm"
+          <div className="hidden flex-1 items-stretch md:flex relative">
+            <form
+              className="flex-1 flex items-stretch"
+              role="search"
+              onSubmit={submitSearch}
             >
-              <Search size={16} aria-hidden />
-            </button>
-          </form>
+              <input
+                className="h-10 w-full rounded-l-sm border border-accent bg-white px-4 text-sm text-ink outline-none placeholder:text-ink-soft/60"
+                placeholder="Tìm kiếm sản phẩm..."
+                aria-label="Tìm kiếm sản phẩm"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+              />
+              <button
+                type="submit"
+                className="flex h-10 items-center gap-1.5 rounded-r-sm bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-strong"
+                aria-label="Tìm kiếm"
+              >
+                <Search size={16} aria-hidden />
+              </button>
+            </form>
+            {keyword.trim() && (
+              <div className="absolute top-full left-0 w-full mt-1 bg-white rounded-md shadow-lg border border-border z-50 overflow-hidden">
+                <Link
+                  to={`/shops?keyword=${encodeURIComponent(keyword.trim())}`}
+                  className="flex items-center gap-3 px-4 py-3 hover:bg-paper-emit transition-colors"
+                  onClick={() => setKeyword('')} // Clear to hide dropdown
+                >
+                  <div className="grid h-8 w-8 place-items-center rounded-full bg-accent/10 text-accent">
+                    <Store size={16} />
+                  </div>
+                  <span className="text-sm font-medium text-ink">
+                    Tìm shop "<span className="text-accent">{keyword}</span>"
+                  </span>
+                </Link>
+              </div>
+            )}
+          </div>
 
           <div className="ml-auto flex items-center gap-1 md:ml-0 md:gap-2">
             {authenticated && (

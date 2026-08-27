@@ -4464,6 +4464,17 @@
             }
           },
           {
+            "name": "sellerId",
+            "required": false,
+            "in": "query",
+            "x-nestjs_zod-uses-3-point-1-syntax": true,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
             "name": "minPrice",
             "required": false,
             "in": "query",
@@ -14134,6 +14145,39 @@
         },
         "tags": [
           "shop-settings"
+        ]
+      }
+    },
+    "/shops/search": {
+      "get": {
+        "operationId": "ShopsController_searchShops",
+        "parameters": [
+          {
+            "name": "keyword",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "shops"
         ]
       }
     }

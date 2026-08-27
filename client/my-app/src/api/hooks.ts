@@ -1186,6 +1186,11 @@ brandId?: number;
 categoryId?: number;
 /**
  * @minimum 0
+ * @maximum 9007199254740991
+ */
+sellerId?: number;
+/**
+ * @minimum 0
  */
 minPrice?: number;
 /**
@@ -4142,6 +4147,12 @@ export type ShopSettingsControllerGetPublicSettings200 = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type ShopsControllerSearchShopsParams = {
+keyword: string;
+};
+
+export type ShopsControllerSearchShops200Item = { [key: string]: unknown };
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -13930,6 +13941,93 @@ export function useShopSettingsControllerGetPublicSettings<TData = Awaited<Retur
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getShopSettingsControllerGetPublicSettingsQueryOptions(sellerId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const shopsControllerSearchShops = (
+    params: ShopsControllerSearchShopsParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ShopsControllerSearchShops200Item[]>> => {
+
+
+    return axios.default.get(
+      `/shops/search`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getShopsControllerSearchShopsQueryKey = (params?: ShopsControllerSearchShopsParams,) => {
+    return [
+    `/shops/search`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getShopsControllerSearchShopsQueryOptions = <TData = Awaited<ReturnType<typeof shopsControllerSearchShops>>, TError = AxiosError<unknown>>(params: ShopsControllerSearchShopsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerSearchShops>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getShopsControllerSearchShopsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof shopsControllerSearchShops>>> = ({ signal }) => shopsControllerSearchShops(params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof shopsControllerSearchShops>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopsControllerSearchShopsQueryResult = NonNullable<Awaited<ReturnType<typeof shopsControllerSearchShops>>>
+export type ShopsControllerSearchShopsQueryError = AxiosError<unknown>
+
+
+export function useShopsControllerSearchShops<TData = Awaited<ReturnType<typeof shopsControllerSearchShops>>, TError = AxiosError<unknown>>(
+ params: ShopsControllerSearchShopsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerSearchShops>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopsControllerSearchShops>>,
+          TError,
+          Awaited<ReturnType<typeof shopsControllerSearchShops>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useShopsControllerSearchShops<TData = Awaited<ReturnType<typeof shopsControllerSearchShops>>, TError = AxiosError<unknown>>(
+ params: ShopsControllerSearchShopsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerSearchShops>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopsControllerSearchShops>>,
+          TError,
+          Awaited<ReturnType<typeof shopsControllerSearchShops>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useShopsControllerSearchShops<TData = Awaited<ReturnType<typeof shopsControllerSearchShops>>, TError = AxiosError<unknown>>(
+ params: ShopsControllerSearchShopsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerSearchShops>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useShopsControllerSearchShops<TData = Awaited<ReturnType<typeof shopsControllerSearchShops>>, TError = AxiosError<unknown>>(
+ params: ShopsControllerSearchShopsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerSearchShops>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getShopsControllerSearchShopsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

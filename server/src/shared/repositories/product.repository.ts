@@ -55,6 +55,7 @@ export interface ProductUpdateData {
 export interface PublicProductFilters {
   brandId?: number;
   categoryIds?: number[];
+  sellerId?: number;
   minPrice?: number;
   maxPrice?: number;
   keyword?: string;
@@ -70,6 +71,7 @@ export class ProductRepository extends BaseRepository {
     const {
       brandId,
       categoryIds,
+      sellerId,
       minPrice,
       maxPrice,
       keyword,
@@ -84,6 +86,7 @@ export class ProductRepository extends BaseRepository {
       isPublic: true,
       moderationStatus: 'APPROVED',
       brandId: brandId ?? undefined,
+      createdById: sellerId ?? undefined,
       virtualPrice: {
         gte: minPrice ?? undefined,
         lte: maxPrice ?? undefined,

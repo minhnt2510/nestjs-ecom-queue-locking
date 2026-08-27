@@ -58,11 +58,13 @@ export function ProductsPage() {
     };
     const brandId = searchParams.get('brandId');
     const categoryId = searchParams.get('categoryId');
+    const sellerId = searchParams.get('sellerId');
     const min = searchParams.get('minPrice');
     const max = searchParams.get('maxPrice');
     const kw = searchParams.get('keyword');
     if (brandId) p.brandId = Number(brandId);
     if (categoryId) p.categoryId = Number(categoryId);
+    if (sellerId) p.sellerId = Number(sellerId);
     if (min) p.minPrice = Number(min);
     if (max) p.maxPrice = Number(max);
     if (kw) p.keyword = kw;
@@ -138,6 +140,7 @@ export function ProductsPage() {
     !!searchParams.get('keyword') ||
     !!brandId ||
     !!categoryId ||
+    !!searchParams.get('sellerId') ||
     !!searchParams.get('minPrice') ||
     !!searchParams.get('maxPrice');
 

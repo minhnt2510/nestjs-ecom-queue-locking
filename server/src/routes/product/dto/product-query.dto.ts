@@ -4,6 +4,7 @@ import { z } from 'zod';
 const productListQuerySchema = z.object({
   brandId: z.coerce.number().int().positive().optional(),
   categoryId: z.coerce.number().int().positive().optional(),
+  sellerId: z.coerce.number().int().positive().optional(),
   minPrice: z.coerce.number().nonnegative().optional(),
   maxPrice: z.coerce.number().nonnegative().optional(),
   keyword: z.string().optional(),
