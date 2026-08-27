@@ -82,7 +82,7 @@ export class AuthService {
   }
 
   /** Đăng ký tài khoản SELLER ngay — kèm thông tin xác minh chống lừa đảo. */
-  async registerSeller(dto: RegisterSellerDto): Promise<AuthResponse> {
+  async registerSeller(dto: RegisterSellerDto) {
     const existing = await this.authRepository.findByEmail(dto.email);
     if (existing) {
       throw new ConflictException(this.messageService.t('emailExists'));
@@ -102,6 +102,7 @@ export class AuthService {
       shopName: dto.shopName,
       citizenId: dto.citizenId,
       address: dto.address,
+      status: 'BLOCKED',
       role: { connect: { id: role.id } },
     });
 
@@ -110,17 +111,10 @@ export class AuthService {
     ]);
     this.permissionCache.invalidateRole(role.id);
 
-    const [accessToken, refreshToken] = await Promise.all([
-      this.tokenService.generateAccessToken({
-        sub: user.id,
-        email: user.email,
-        roleId: user.roleId,
-        roleName: role.name,
-      }),
-      this.tokenService.generateRefreshToken(user.id),
-    ]);
-
-    return { accessToken, refreshToken, user };
+    return { 
+      success: true, 
+      message: 'Đăng ký thành công. Vui lòng chờ quản trị viên phê duyệt tài khoản của bạn.' 
+    };
   }
 
   async login(

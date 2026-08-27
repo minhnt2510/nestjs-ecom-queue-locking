@@ -41,6 +41,15 @@ export function AdminShopsPage() {
     onError: (err) => toast.error(errorMessage(err)),
   });
 
+  const [searchTerm, setSearchTerm] = useState('');
+  const filteredSellers = sellers.filter((u) => {
+    const term = searchTerm.toLowerCase();
+    const shopName = ((u as any).shopName || '').toLowerCase();
+    const name = (u.name || '').toLowerCase();
+    const email = (u.email || '').toLowerCase();
+    return shopName.includes(term) || name.includes(term) || email.includes(term);
+  });
+
   return (
     <div className="space-y-6">
       <div>
@@ -48,11 +57,21 @@ export function AdminShopsPage() {
         <p className="mt-1 text-sm text-ink-soft">Xem và khóa/mở tài khoản Seller</p>
       </div>
 
+      <div className="flex justify-end">
+        <input
+          type="text"
+          className="w-full max-w-sm rounded-lg border border-border bg-white px-4 py-2 text-sm text-ink outline-none transition-all placeholder:text-ink-soft focus:border-accent focus:ring-1 focus:ring-accent"
+          placeholder="Tìm kiếm theo tên shop, tên, email..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+
       {isLoading ? (
         <div className="flex h-40 items-center justify-center text-ink-soft">Đang tải...</div>
-      ) : sellers.length === 0 ? (
+      ) : filteredSellers.length === 0 ? (
         <div className="rounded-xl bg-white p-8 text-center text-ink-soft shadow-[var(--shadow-card)]">
-          Chưa có tài khoản Seller nào
+          {searchTerm ? 'Không tìm thấy kết quả phù hợp' : 'Chưa có tài khoản Seller nào'}
         </div>
       ) : (
         <div className="rounded-xl bg-white shadow-[var(--shadow-card)] overflow-hidden">
@@ -68,7 +87,7 @@ export function AdminShopsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-paper-emit">
-              {sellers.map((u) => {
+              {filteredSellers.map((u) => {
                 const isBlocked = u.status === 'BLOCKED';
                 return (
                   <tr key={u.id} className="hover:bg-paper-emit/50 transition-colors">

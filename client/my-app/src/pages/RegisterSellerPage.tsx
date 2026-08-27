@@ -1,11 +1,10 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import { authControllerRegisterSeller } from '../api/hooks';
-import { tokenStore } from '../api/token';
 import { errorMessage } from '../auth/AuthContext';
 import { AuthHero } from '../components/AuthHero';
 import { Button } from '../components/ui/Button';
@@ -37,7 +36,7 @@ type RegisterSellerForm = z.infer<typeof registerSellerSchema>;
 
 export function RegisterSellerPage() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
+
   const {
     register,
     handleSubmit,
@@ -47,11 +46,8 @@ export function RegisterSellerPage() {
   const registerSellerMutation = useMutation({
     mutationFn: (body: RegisterSellerForm) => authControllerRegisterSeller(body),
     onSuccess: ({ data }) => {
-      tokenStore.setTokens(data.accessToken, data.refreshToken);
-      queryClient.setQueryData(['profile'], { data: data.user });
-      queryClient.invalidateQueries({ queryKey: ['profile'] });
-      toast.success('Đăng ký bán hàng thành công! Chào mừng đến kênh người bán');
-      navigate('/seller', { replace: true });
+      toast.success(data.message || 'Đăng ký thành công. Vui lòng chờ quản trị viên phê duyệt.');
+      navigate('/', { replace: true });
     },
     onError: (err) => toast.error(errorMessage(err)),
   });

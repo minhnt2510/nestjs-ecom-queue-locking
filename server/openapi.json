@@ -368,85 +368,16 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "accessToken": {
-                      "type": "string"
+                    "success": {
+                      "type": "boolean"
                     },
-                    "refreshToken": {
+                    "message": {
                       "type": "string"
-                    },
-                    "deviceToken": {
-                      "type": "string"
-                    },
-                    "user": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "number"
-                        },
-                        "email": {
-                          "type": "string"
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "phoneNumber": {
-                          "type": "string"
-                        },
-                        "shopName": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "avatar": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "status": {
-                          "type": "string"
-                        },
-                        "roleId": {
-                          "type": "number"
-                        },
-                        "createdById": {
-                          "type": "number",
-                          "nullable": true
-                        },
-                        "updatedById": {
-                          "type": "number",
-                          "nullable": true
-                        },
-                        "deletedAt": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "createdAt": {
-                          "type": "string"
-                        },
-                        "updatedAt": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "email",
-                        "name",
-                        "phoneNumber",
-                        "shopName",
-                        "avatar",
-                        "status",
-                        "roleId",
-                        "createdById",
-                        "updatedById",
-                        "deletedAt",
-                        "createdAt",
-                        "updatedAt"
-                      ],
-                      "additionalProperties": false
                     }
                   },
                   "required": [
-                    "accessToken",
-                    "refreshToken",
-                    "user"
+                    "success",
+                    "message"
                   ],
                   "additionalProperties": false
                 }

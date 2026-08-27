@@ -140,32 +140,9 @@ export type AuthControllerRegisterSellerBody = {
   address: string;
 };
 
-export type AuthControllerRegisterSeller200User = {
-  id: number;
-  email: string;
-  name: string;
-  phoneNumber: string;
-  /** @nullable */
-  shopName: string | null;
-  /** @nullable */
-  avatar: string | null;
-  status: string;
-  roleId: number;
-  /** @nullable */
-  createdById: number | null;
-  /** @nullable */
-  updatedById: number | null;
-  /** @nullable */
-  deletedAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
-
 export type AuthControllerRegisterSeller200 = {
-  accessToken: string;
-  refreshToken: string;
-  deviceToken?: string;
-  user: AuthControllerRegisterSeller200User;
+  success: boolean;
+  message: string;
 };
 
 export type AuthControllerRefreshTokenBody = {

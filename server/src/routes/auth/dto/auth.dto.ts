@@ -136,3 +136,9 @@ export interface AuthResponse {
   deviceToken?: string;
   user: AuthUser;
 }
+
+const registerSellerResponseSchema = z.object({
+  success: z.boolean(),
+  message: z.string(),
+});
+export class RegisterSellerResponseDto extends createZodDto(registerSellerResponseSchema) {}
