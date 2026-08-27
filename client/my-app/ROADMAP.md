@@ -48,16 +48,16 @@
 | **Seller Tài chính**| Ví & Rút tiền (`SellerFinancePage`) | ✅ Hoàn thành | Xem số dư ví, lịch sử cộng trừ doanh thu (phí sàn 5%), tạo lệnh rút tiền |
 | **Seller Phân tích**| Dữ liệu hiệu suất (`SellerAnalyticsPage`) | ✅ Hoàn thành | Báo cáo lượt xem (`ProductView`), chuyển đổi, top sản phẩm |
 | **Seller Đánh giá**| Phản hồi khách hàng (`SellerReviewsPage`) | ✅ Hoàn thành | Xem đánh giá sản phẩm shop và gửi phản hồi trả lời |
-| **Seller Cài đặt Shop**| Cài đặt thông tin shop (T5) | ⬜ Chưa làm | Logo, banner gian hàng, vacation mode |
+| **Seller Cài đặt Shop**| Cài đặt thông tin shop (T5) | ✅ Hoàn thành | Cập nhật tên shop, mô tả, kho hàng, vacation mode, chat |
 
 ---
 
-## 4. Danh sách Bug & Thiếu sót cần xử lý (Action Items)
+## 4. Danh sách Bug & Thiếu sót cần xử lý (Action Items) - ĐÃ HOÀN TẤT ✅
 
 | Ưu tiên | Hạng mục | Chi tiết |
 |---|---|---|
-| 🔴 **Critical** | `ProductImage.tsx` | Component hiện tại chỉ render ô vuông placeholder `bg-paper-emit`, chưa render thẻ `<img>` khi có `src`. Cần bổ sung prop `src` và fallback. |
-| 🔴 **Critical** | `LoginPage.tsx` | Khi user bật 2FA, BE báo lỗi `totpRequired` nhưng FE chưa có input để nhập mã 6 số gửi kèm. |
-| 🟠 **Medium** | `ProfilePage.tsx` | Nút "Thay đổi" cạnh email và số điện thoại đang thiếu handler `onClick`; các link sidebar `#` chưa có trang nên ẩn/disable. |
-| 🟡 **Low** | `OrderDetailPage.tsx` | Khi đơn hàng ở trạng thái `DELIVERED`, cần thêm nút "Đánh giá sản phẩm" để dẫn tới form viết review. |
-| 🟡 **Low** | Seller Profile | `ProfilePage` chưa có field cho phép SELLER chỉnh sửa `shopName`. |
+| 🔴 **Critical** | `ProductImage.tsx` | ✅ Đã xử lý thẻ `<img>` và fallback. |
+| 🔴 **Critical** | `LoginPage.tsx` | ✅ Đã bổ sung form nhập mã TOTP 2FA. |
+| 🟠 **Medium** | `ProfilePage.tsx` | ✅ Đã thêm toast info và ẩn các link chưa dùng. |
+| 🟡 **Low** | `OrderDetailPage.tsx` | ✅ Đã thêm nút "Viết đánh giá" cho đơn DELIVERED. |
+| 🟡 **Low** | Seller Profile | ✅ Đã thêm field `shopName` cho Seller. |

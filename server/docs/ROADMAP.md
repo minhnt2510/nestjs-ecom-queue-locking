@@ -309,9 +309,9 @@ src/routes/languages/
 | T2 | Tài chính | Phí nền tảng 5% cố định; DELIVERED → credit doanh thu vào `Wallet` (trừ 5%), RETURNED từ DELIVERED → hoàn; rút tiền về ngân hàng (ADMIN duyệt APPROVED/REJECTED), summary/transactions, seller `/seller/finance` + admin `/admin/withdrawals` | ✅ Hoàn thành (`Wallet`, `SellerFinancePage`, `AdminWithdrawalsPage`) |
 | T3 | Dữ liệu & hiệu suất | Doanh số, lượt xem, tỷ lệ chuyển đổi, top sản phẩm; fulfillment rate, tỷ lệ hủy/trả, rating; cảnh báo dưới target | ✅ Hoàn thành (`ProductView`, `SellerAnalyticsPage`) |
 | T4 | Chat & CSKH | Chat buyer↔seller, gửi ảnh/voucher, lời mời đặt hàng; auto-reply, block; quản lý review | ✅ Hoàn thành (`Conversation`, `Message`, Socket.io, `ChatPage`) |
-| T5 | Cài đặt shop | Thông tin shop, logo/banner, trang trí gian hàng, địa chỉ kho, kênh vận chuyển, giờ hoạt động, Vacation Mode, cài đặt chat/thông báo/thanh toán | ⏳ Chưa làm (`ShopSettings`) |
+| T5 | Cài đặt shop | Thông tin shop, logo/banner, trang trí gian hàng, địa chỉ kho, kênh vận chuyển, giờ hoạt động, Vacation Mode, cài đặt chat/thông báo/thanh toán | ✅ Hoàn thành (`ShopSettings`) |
 | T6 | Sub-account | Seller chính tạo tài khoản nhân viên: Admin/Merchandiser/Fulfillment/Finance/CS/KOL; giới hạn quyền theo module | ⏳ Tùy chọn (chưa làm) |
-| T7 | Admin platform | Kiểm duyệt listing (vi phạm/hàng giả), khóa/mở shop (`User.status` BLOCKED + UI), campaign toàn sàn, phí sàn | ⏳ Chưa làm (`Product.moderationStatus`) |
+| T7 | Admin platform | Kiểm duyệt listing (vi phạm/hàng giả), khóa/mở shop (`User.status` BLOCKED + UI), campaign toàn sàn, phí sàn | ✅ Hoàn thành (`Product.moderationStatus`) |
 
 ---
 
