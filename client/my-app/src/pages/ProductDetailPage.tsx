@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowRight, MessageCircle, Minus, Plus, ShoppingCart } from 'lucide-react';
+import { ArrowRight, MessageCircle, Minus, Plus, ShoppingCart, Store } from 'lucide-react';
 import {
   useProductControllerFindAll,
   useProductControllerFindById,
+  useShopsControllerGetShop,
 } from '../api/hooks';
 import { useAuth } from '../auth/AuthContext';
 import { useCart } from '../lib/useCart';
@@ -29,6 +30,12 @@ export function ProductDetailPage() {
     query: { select: (res) => res.data },
   });
   const product = productQuery.data;
+
+  const sellerId = product?.createdById;
+  const shopQuery = useShopsControllerGetShop(Number(sellerId), {
+    query: { enabled: !!sellerId, select: (res) => res.data },
+  });
+  const shop = shopQuery.data;
 
   // sản phẩm liên quan — cùng danh mục đầu tiên
   const relatedQuery = useProductControllerFindAll(
@@ -346,18 +353,49 @@ export function ProductDetailPage() {
             </div>
           )}
 
-          {/* chat với người bán — cần đăng nhập */}
-          {status === 'authenticated' && (
-            <Link
-              to={`/chat?sellerId=${product.createdById}&productId=${product.id}`}
-              className="mt-3 flex items-center justify-center gap-2 rounded-md border border-accent px-4 py-2.5 text-sm font-semibold text-accent transition-colors hover:bg-accent-soft/50"
-            >
-              <MessageCircle size={16} aria-hidden />
-              Chat với người bán
-            </Link>
-          )}
+          </div>
         </div>
-      </div>
+
+        {/* shop info */}
+        {shop && (
+          <div className="mt-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] sm:p-6 flex flex-col sm:flex-row items-center gap-6">
+            <Link to={`/products?sellerId=${shop.id}`} className="shrink-0 relative">
+              <div className="h-20 w-20 rounded-full overflow-hidden border-2 border-paper-emit grid place-items-center bg-paper-emit">
+                {(shop.shopSetting as any)?.logo ? (
+                  <img src={(shop.shopSetting as any).logo} alt={shop.shopName as string} className="h-full w-full object-cover" />
+                ) : (
+                  <Store className="text-ink-soft" size={32} />
+                )}
+              </div>
+            </Link>
+            <div className="flex-1 text-center sm:text-left">
+              <Link to={`/products?sellerId=${shop.id}`} className="text-lg font-bold text-ink hover:text-accent transition-colors">
+                {shop.shopName as string}
+              </Link>
+              <div className="mt-1 flex items-center justify-center sm:justify-start gap-2 text-sm text-ink-soft">
+                <span>{(shop.shopSetting as any)?.vacationMode ? 'Đang tạm nghỉ' : 'Đang hoạt động'}</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 w-full sm:w-auto">
+              {status === 'authenticated' && (
+                <Link
+                  to={`/chat?sellerId=${shop.id}&productId=${product.id}`}
+                  className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-md border border-accent px-6 py-2.5 text-sm font-semibold text-accent transition-colors hover:bg-accent-soft/50"
+                >
+                  <MessageCircle size={16} aria-hidden />
+                  Chat ngay
+                </Link>
+              )}
+              <Link
+                to={`/products?sellerId=${shop.id}`}
+                className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-md bg-paper-emit border border-line px-6 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-line/50"
+              >
+                <Store size={16} aria-hidden />
+                Xem Shop
+              </Link>
+            </div>
+          </div>
+        )}
 
       {/* description */}
       {description && (
