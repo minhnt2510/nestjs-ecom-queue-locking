@@ -82,8 +82,9 @@ export function SellerProductsPage() {
                 <th>Sản phẩm</th>
                 <th>Giá</th>
                 <th>Kho</th>
-                <th>Trạng thái</th>
-                <th aria-label="Thao tác" />
+                <th>Hiển thị</th>
+                <th>Kiểm duyệt</th>
+                <th className="text-right">Hành động</th>
               </tr>
             </thead>
             <tbody>
@@ -126,13 +127,30 @@ export function SellerProductsPage() {
                     <td>
                       {product.isPublic ? (
                         <span className="inline-flex items-center gap-1 text-xs font-semibold text-success">
-                          <Eye size={13} aria-hidden /> Đang bán
+                          <Eye size={13} aria-hidden /> Đang hiển thị
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink-soft">
-                          <EyeOff size={13} aria-hidden /> Ẩn
+                          <EyeOff size={13} aria-hidden /> Đang ẩn
                         </span>
                       )}
+                    </td>
+                    <td>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                          product.moderationStatus === 'APPROVED'
+                            ? 'bg-green-100 text-green-700'
+                            : product.moderationStatus === 'REJECTED'
+                            ? 'bg-red-100 text-red-700'
+                            : 'bg-yellow-100 text-yellow-700'
+                        }`}
+                      >
+                        {product.moderationStatus === 'APPROVED'
+                          ? 'ĐÃ DUYỆT'
+                          : product.moderationStatus === 'REJECTED'
+                          ? 'TỪ CHỐI'
+                          : 'CHỜ DUYỆT'}
+                      </span>
                     </td>
                     <td>
                       <div className="flex justify-end gap-1">

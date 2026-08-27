@@ -81,6 +81,7 @@ export class ProductRepository extends BaseRepository {
     const where: Prisma.ProductWhereInput = {
       deletedAt: null,
       isPublic: true,
+      moderationStatus: 'APPROVED',
       brandId: brandId ?? undefined,
       virtualPrice: {
         gte: minPrice ?? undefined,

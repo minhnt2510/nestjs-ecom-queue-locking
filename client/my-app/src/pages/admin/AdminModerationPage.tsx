@@ -11,12 +11,13 @@ import { Dialog } from '../../components/ui/Dialog';
 type Product = {
   id: number;
   isPublic: boolean;
+  moderationStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
   createdById?: number | null;
   translations?: { name: string }[];
   brand?: { translations?: { name: string }[] };
 };
 
-type Tab = 'all' | 'public' | 'hidden';
+type Tab = 'all' | 'PENDING' | 'APPROVED' | 'REJECTED';
 
 const getProducts = (): Promise<Product[]> =>
   axios.get('/manage/products').then((r) => r.data?.data ?? r.data ?? []);
@@ -26,7 +27,7 @@ const moderateProduct = (id: number, status: 'APPROVED' | 'REJECTED') =>
 
 export function AdminModerationPage() {
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<Tab>('all');
+  const [tab, setTab] = useState<Tab>('PENDING');
   const [confirm, setConfirm] = useState<{ id: number; name: string; action: 'APPROVED' | 'REJECTED' } | null>(null);
 
   const { data: products = [], isLoading } = useQuery({
@@ -46,18 +47,18 @@ export function AdminModerationPage() {
   });
 
   const filtered = products.filter((p) => {
-    if (tab === 'public') return p.isPublic;
-    if (tab === 'hidden') return !p.isPublic;
-    return true;
+    if (tab === 'all') return true;
+    return p.moderationStatus === tab;
   });
 
   const getName = (p: Product) =>
     p.translations?.[0]?.name ?? `Sản phẩm #${p.id}`;
 
   const TABS: { key: Tab; label: string }[] = [
+    { key: 'PENDING', label: 'Chờ duyệt' },
+    { key: 'APPROVED', label: 'Đã duyệt' },
+    { key: 'REJECTED', label: 'Từ chối' },
     { key: 'all', label: 'Tất cả' },
-    { key: 'public', label: 'Đang hiển thị' },
-    { key: 'hidden', label: 'Đang ẩn' },
   ];
 
   return (
@@ -113,17 +114,23 @@ export function AdminModerationPage() {
                     <span
                       className={clsx(
                         'rounded-full px-2.5 py-0.5 text-xs font-medium',
-                        p.isPublic
+                        p.moderationStatus === 'APPROVED'
                           ? 'bg-green-50 text-green-700'
-                          : 'bg-gray-100 text-gray-600',
+                          : p.moderationStatus === 'REJECTED'
+                          ? 'bg-red-50 text-red-700'
+                          : 'bg-yellow-50 text-yellow-700'
                       )}
                     >
-                      {p.isPublic ? 'Đang hiển thị' : 'Đang ẩn'}
+                      {p.moderationStatus === 'APPROVED'
+                        ? 'Đã duyệt'
+                        : p.moderationStatus === 'REJECTED'
+                        ? 'Từ chối'
+                        : 'Chờ duyệt'}
                     </span>
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-2">
-                      {!p.isPublic && (
+                      {p.moderationStatus !== 'APPROVED' && (
                         <Button
                           className="btn--sm flex items-center gap-1 bg-green-600 text-white hover:bg-green-700"
                           onClick={() => setConfirm({ id: p.id, name: getName(p), action: 'APPROVED' })}
@@ -132,7 +139,7 @@ export function AdminModerationPage() {
                           Duyệt
                         </Button>
                       )}
-                      {p.isPublic && (
+                      {p.moderationStatus !== 'REJECTED' && (
                         <Button
                           variant="ghost"
                           className="btn--sm flex items-center gap-1 text-error"

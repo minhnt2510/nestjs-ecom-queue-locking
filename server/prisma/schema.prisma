@@ -44,6 +44,12 @@ enum WithdrawalStatus {
   REJECTED
 }
 
+enum ModerationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model Language {
   id          Int       @id @default(autoincrement())
   name        String
@@ -246,6 +252,7 @@ model Product {
   sku          String    @unique
   isPublic     Boolean   @default(true)
   brandId      Int
+  moderationStatus ModerationStatus @default(PENDING)
   createdById  Int?
   updatedById  Int?
   deletedAt    DateTime?

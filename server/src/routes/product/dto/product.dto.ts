@@ -126,6 +126,7 @@ const productResponseSchema = z.object({
   virtualPrice: z.number(),
   sku: z.string(),
   isPublic: z.boolean(),
+  moderationStatus: z.enum(['PENDING', 'APPROVED', 'REJECTED']),
   brandId: z.number(),
   createdById: z.number().nullable(),
   updatedById: z.number().nullable(),
@@ -200,6 +201,6 @@ export class UpsertProductTranslationDto extends createZodDto(
 ) {}
 
 const moderateProductSchema = z.object({
-  status: z.enum(['APPROVED', 'REJECTED']),
+  status: z.enum(['PENDING', 'APPROVED', 'REJECTED']),
 });
 export class ModerateProductDto extends createZodDto(moderateProductSchema) {}
