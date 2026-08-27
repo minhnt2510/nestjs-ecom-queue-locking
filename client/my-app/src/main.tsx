@@ -51,6 +51,7 @@ import { AdminLayout } from './pages/admin/AdminLayout';
 import { SellerShopSettingsPage } from './pages/seller/SellerShopSettingsPage';
 
 import { ShopsPage } from './pages/ShopsPage';
+import { ShopFrontPage } from './pages/ShopFrontPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -78,6 +79,7 @@ const router = createBrowserRouter([
           { path: 'products', element: <ProductsPage /> },
           { path: 'products/:id', element: <ProductDetailPage /> },
           { path: 'shops', element: <ShopsPage /> },
+          { path: 'shop/:id', element: <ShopFrontPage /> },
           // giỏ hàng mở cho cả khách vãng lai (lưu localStorage, gộp khi đăng nhập)
           { path: 'cart', element: <CartPage /> },
           {

@@ -28,7 +28,7 @@ export function ShopsPage() {
           {shops.map((shop: any) => (
             <Link
               key={shop.id}
-              to={`/products?sellerId=${shop.id}`}
+              to={`/shop/${shop.id}`}
               className="flex items-center gap-4 rounded-xl bg-white p-4 shadow-sm hover:shadow-md transition-shadow"
             >
               <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-paper-emit text-ink-soft">

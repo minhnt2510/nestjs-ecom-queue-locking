@@ -359,7 +359,7 @@ export function ProductDetailPage() {
         {/* shop info */}
         {shop && (
           <div className="mt-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] sm:p-6 flex flex-col sm:flex-row items-center gap-6">
-            <Link to={`/products?sellerId=${shop.id}`} className="shrink-0 relative">
+            <Link to={`/shop/${shop.id}`} className="shrink-0 relative">
               <div className="h-20 w-20 rounded-full overflow-hidden border-2 border-paper-emit grid place-items-center bg-paper-emit">
                 {(shop.shopSetting as any)?.logo ? (
                   <img src={(shop.shopSetting as any).logo} alt={shop.shopName as string} className="h-full w-full object-cover" />
@@ -369,7 +369,7 @@ export function ProductDetailPage() {
               </div>
             </Link>
             <div className="flex-1 text-center sm:text-left">
-              <Link to={`/products?sellerId=${shop.id}`} className="text-lg font-bold text-ink hover:text-accent transition-colors">
+              <Link to={`/shop/${shop.id}`} className="text-lg font-bold text-ink hover:text-accent transition-colors">
                 {shop.shopName as string}
               </Link>
               <div className="mt-1 flex items-center justify-center sm:justify-start gap-2 text-sm text-ink-soft">
@@ -387,7 +387,7 @@ export function ProductDetailPage() {
                 </Link>
               )}
               <Link
-                to={`/products?sellerId=${shop.id}`}
+                to={`/shop/${shop.id}`}
                 className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-md bg-paper-emit border border-line px-6 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-line/50"
               >
                 <Store size={16} aria-hidden />
