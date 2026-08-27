@@ -93,6 +93,8 @@ model User {
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
+  shopSetting         ShopSetting?
+
   role      Role  @relation(fields: [roleId], references: [id])
   createdBy User? @relation("UserCreatedBy", fields: [createdById], references: [id])
   updatedBy User? @relation("UserUpdatedBy", fields: [updatedById], references: [id])
@@ -668,4 +670,23 @@ model WishlistItem {
   product Product @relation(fields: [productId], references: [id])
 
   @@unique([userId, productId])
+}
+
+model ShopSetting {
+  id           Int      @id @default(autoincrement())
+  sellerId     Int      @unique
+  logo         String?
+  banner       String?
+  description  String?
+  pickupAddress String?
+  shippingChannels Json?
+  operatingHours   Json?
+  vacationMode Boolean  @default(false)
+  chatEnabled  Boolean  @default(true)
+  notificationsEnabled Boolean @default(true)
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  seller       User     @relation(fields: [sellerId], references: [id])
 }

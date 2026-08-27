@@ -42,6 +42,7 @@ export interface ProductUpdateData {
   virtualPrice?: number;
   brandId?: number;
   isPublic?: boolean;
+  moderationStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
   updatedById: number;
   brandName?: string;
   categoryName?: string;
@@ -222,6 +223,7 @@ export class ProductRepository extends BaseRepository {
           basePrice: data.basePrice,
           virtualPrice: data.virtualPrice,
           isPublic: data.isPublic,
+          moderationStatus: data.moderationStatus,
           brand: data.brandId ? { connect: { id: data.brandId } } : undefined,
           updatedBy: { connect: { id: data.updatedById } },
           translations:

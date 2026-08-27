@@ -2178,6 +2178,10 @@
                   },
                   "dateOfBirth": {
                     "type": "string"
+                  },
+                  "shopName": {
+                    "type": "string",
+                    "minLength": 1
                   }
                 },
                 "additionalProperties": false
@@ -2394,6 +2398,111 @@
                     "description",
                     "createdAt",
                     "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "profile"
+        ]
+      }
+    },
+    "/profile/shop-settings": {
+      "get": {
+        "operationId": "ProfileController_getShopSettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "shopName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "address": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "citizenId": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "profile"
+        ]
+      },
+      "put": {
+        "operationId": "ProfileController_updateShopSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "shopName": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "address": {
+                    "type": "string"
+                  },
+                  "citizenId": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "shopName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "address": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "citizenId": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "id"
                   ],
                   "additionalProperties": false
                 }
@@ -2943,6 +3052,138 @@
         "responses": {
           "200": {
             "description": "Xóa (soft delete) user"
+          }
+        },
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/users/{id}/block": {
+      "patch": {
+        "operationId": "UserController_toggleBlock",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "block": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "block"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "phoneNumber": {
+                      "type": "string"
+                    },
+                    "shopName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "avatar": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ACTIVE",
+                        "BLOCKED"
+                      ]
+                    },
+                    "roleId": {
+                      "type": "number"
+                    },
+                    "role": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false,
+                      "nullable": true
+                    },
+                    "createdById": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "updatedById": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "deletedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email",
+                    "name",
+                    "phoneNumber",
+                    "avatar",
+                    "status",
+                    "roleId",
+                    "role",
+                    "createdById",
+                    "updatedById",
+                    "deletedAt",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -4401,6 +4642,14 @@
                           "isPublic": {
                             "type": "boolean"
                           },
+                          "moderationStatus": {
+                            "type": "string",
+                            "enum": [
+                              "PENDING",
+                              "APPROVED",
+                              "REJECTED"
+                            ]
+                          },
                           "brandId": {
                             "type": "number"
                           },
@@ -4788,6 +5037,7 @@
                           "virtualPrice",
                           "sku",
                           "isPublic",
+                          "moderationStatus",
                           "brandId",
                           "createdById",
                           "updatedById",
@@ -4865,6 +5115,14 @@
                     },
                     "isPublic": {
                       "type": "boolean"
+                    },
+                    "moderationStatus": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "APPROVED",
+                        "REJECTED"
+                      ]
                     },
                     "brandId": {
                       "type": "number"
@@ -5253,6 +5511,7 @@
                     "virtualPrice",
                     "sku",
                     "isPublic",
+                    "moderationStatus",
                     "brandId",
                     "createdById",
                     "updatedById",
@@ -5304,6 +5563,14 @@
                       },
                       "isPublic": {
                         "type": "boolean"
+                      },
+                      "moderationStatus": {
+                        "type": "string",
+                        "enum": [
+                          "PENDING",
+                          "APPROVED",
+                          "REJECTED"
+                        ]
                       },
                       "brandId": {
                         "type": "number"
@@ -5692,6 +5959,7 @@
                       "virtualPrice",
                       "sku",
                       "isPublic",
+                      "moderationStatus",
                       "brandId",
                       "createdById",
                       "updatedById",
@@ -5915,6 +6183,14 @@
                     "isPublic": {
                       "type": "boolean"
                     },
+                    "moderationStatus": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "APPROVED",
+                        "REJECTED"
+                      ]
+                    },
                     "brandId": {
                       "type": "number"
                     },
@@ -6302,6 +6578,7 @@
                     "virtualPrice",
                     "sku",
                     "isPublic",
+                    "moderationStatus",
                     "brandId",
                     "createdById",
                     "updatedById",
@@ -6361,6 +6638,14 @@
                     "isPublic": {
                       "type": "boolean"
                     },
+                    "moderationStatus": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "APPROVED",
+                        "REJECTED"
+                      ]
+                    },
                     "brandId": {
                       "type": "number"
                     },
@@ -6748,6 +7033,7 @@
                     "virtualPrice",
                     "sku",
                     "isPublic",
+                    "moderationStatus",
                     "brandId",
                     "createdById",
                     "updatedById",
@@ -6967,6 +7253,14 @@
                     "isPublic": {
                       "type": "boolean"
                     },
+                    "moderationStatus": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "APPROVED",
+                        "REJECTED"
+                      ]
+                    },
                     "brandId": {
                       "type": "number"
                     },
@@ -7354,6 +7648,7 @@
                     "virtualPrice",
                     "sku",
                     "isPublic",
+                    "moderationStatus",
                     "brandId",
                     "createdById",
                     "updatedById",
@@ -7434,6 +7729,14 @@
                     "isPublic": {
                       "type": "boolean"
                     },
+                    "moderationStatus": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "APPROVED",
+                        "REJECTED"
+                      ]
+                    },
                     "brandId": {
                       "type": "number"
                     },
@@ -7821,6 +8124,7 @@
                     "virtualPrice",
                     "sku",
                     "isPublic",
+                    "moderationStatus",
                     "brandId",
                     "createdById",
                     "updatedById",
@@ -7913,6 +8217,14 @@
                     "isPublic": {
                       "type": "boolean"
                     },
+                    "moderationStatus": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "APPROVED",
+                        "REJECTED"
+                      ]
+                    },
                     "brandId": {
                       "type": "number"
                     },
@@ -8300,6 +8612,7 @@
                     "virtualPrice",
                     "sku",
                     "isPublic",
+                    "moderationStatus",
                     "brandId",
                     "createdById",
                     "updatedById",
@@ -8316,6 +8629,53 @@
                 }
               }
             }
+          }
+        },
+        "tags": [
+          "manage products"
+        ]
+      }
+    },
+    "/manage/products/{id}/moderate": {
+      "patch": {
+        "operationId": "ManageProductController_moderate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "PENDING",
+                      "APPROVED",
+                      "REJECTED"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Duyệt / từ chối sản phẩm"
           }
         },
         "tags": [
@@ -11180,6 +11540,14 @@
                           "isPublic": {
                             "type": "boolean"
                           },
+                          "moderationStatus": {
+                            "type": "string",
+                            "enum": [
+                              "PENDING",
+                              "APPROVED",
+                              "REJECTED"
+                            ]
+                          },
                           "brandId": {
                             "type": "number"
                           },
@@ -11567,6 +11935,7 @@
                           "virtualPrice",
                           "sku",
                           "isPublic",
+                          "moderationStatus",
                           "brandId",
                           "createdById",
                           "updatedById",

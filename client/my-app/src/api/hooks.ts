@@ -589,6 +589,8 @@ export type ProfileControllerUpdateProfileBody = {
   avatar?: string;
   gender?: ProfileControllerUpdateProfileBodyGender;
   dateOfBirth?: string;
+  /** @minLength 1 */
+  shopName?: string;
 };
 
 export type ProfileControllerUpdateProfile200 = {
@@ -637,6 +639,33 @@ export type ProfileControllerUpsertTranslation200 = {
   description: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+export type ProfileControllerGetShopSettings200 = {
+  id: number;
+  /** @nullable */
+  shopName?: string | null;
+  /** @nullable */
+  address?: string | null;
+  /** @nullable */
+  citizenId?: string | null;
+};
+
+export type ProfileControllerUpdateShopSettingsBody = {
+  /** @minLength 1 */
+  shopName?: string;
+  address?: string;
+  citizenId?: string;
+};
+
+export type ProfileControllerUpdateShopSettings200 = {
+  id: number;
+  /** @nullable */
+  shopName?: string | null;
+  /** @nullable */
+  address?: string | null;
+  /** @nullable */
+  citizenId?: string | null;
 };
 
 export type UserControllerFindAll200ItemStatus = typeof UserControllerFindAll200ItemStatus[keyof typeof UserControllerFindAll200ItemStatus];
@@ -834,6 +863,49 @@ export type UserControllerUpdate200 = {
   roleId: number;
   /** @nullable */
   role: UserControllerUpdate200Role;
+  /** @nullable */
+  createdById: number | null;
+  /** @nullable */
+  updatedById: number | null;
+  /** @nullable */
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type UserControllerToggleBlockBody = {
+  block: boolean;
+};
+
+export type UserControllerToggleBlock200Status = typeof UserControllerToggleBlock200Status[keyof typeof UserControllerToggleBlock200Status];
+
+
+export const UserControllerToggleBlock200Status = {
+  ACTIVE: 'ACTIVE',
+  BLOCKED: 'BLOCKED',
+} as const;
+
+/**
+ * @nullable
+ */
+export type UserControllerToggleBlock200Role = {
+  id: number;
+  name: string;
+} | null;
+
+export type UserControllerToggleBlock200 = {
+  id: number;
+  email: string;
+  name: string;
+  phoneNumber: string;
+  /** @nullable */
+  shopName?: string | null;
+  /** @nullable */
+  avatar: string | null;
+  status: UserControllerToggleBlock200Status;
+  roleId: number;
+  /** @nullable */
+  role: UserControllerToggleBlock200Role;
   /** @nullable */
   createdById: number | null;
   /** @nullable */
@@ -1174,6 +1246,15 @@ export const ProductControllerFindAllOrder = {
   desc: 'desc',
 } as const;
 
+export type ProductControllerFindAll200DataItemModerationStatus = typeof ProductControllerFindAll200DataItemModerationStatus[keyof typeof ProductControllerFindAll200DataItemModerationStatus];
+
+
+export const ProductControllerFindAll200DataItemModerationStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+} as const;
+
 export type ProductControllerFindAll200DataItemTranslationsItemLanguage = {
   id: number;
   name: string;
@@ -1285,6 +1366,7 @@ export type ProductControllerFindAll200DataItem = {
   virtualPrice: number;
   sku: string;
   isPublic: boolean;
+  moderationStatus: ProductControllerFindAll200DataItemModerationStatus;
   brandId: number;
   /** @nullable */
   createdById: number | null;
@@ -1308,6 +1390,15 @@ export type ProductControllerFindAll200 = {
   page: number;
   limit: number;
 };
+
+export type ProductControllerFindById200ModerationStatus = typeof ProductControllerFindById200ModerationStatus[keyof typeof ProductControllerFindById200ModerationStatus];
+
+
+export const ProductControllerFindById200ModerationStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+} as const;
 
 export type ProductControllerFindById200TranslationsItemLanguage = {
   id: number;
@@ -1420,6 +1511,7 @@ export type ProductControllerFindById200 = {
   virtualPrice: number;
   sku: string;
   isPublic: boolean;
+  moderationStatus: ProductControllerFindById200ModerationStatus;
   brandId: number;
   /** @nullable */
   createdById: number | null;
@@ -1436,6 +1528,15 @@ export type ProductControllerFindById200 = {
   brand: ProductControllerFindById200Brand;
   reviewSummary?: ProductControllerFindById200ReviewSummary;
 };
+
+export type ManageProductControllerFindAll200ItemModerationStatus = typeof ManageProductControllerFindAll200ItemModerationStatus[keyof typeof ManageProductControllerFindAll200ItemModerationStatus];
+
+
+export const ManageProductControllerFindAll200ItemModerationStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+} as const;
 
 export type ManageProductControllerFindAll200ItemTranslationsItemLanguage = {
   id: number;
@@ -1548,6 +1649,7 @@ export type ManageProductControllerFindAll200Item = {
   virtualPrice: number;
   sku: string;
   isPublic: boolean;
+  moderationStatus: ManageProductControllerFindAll200ItemModerationStatus;
   brandId: number;
   /** @nullable */
   createdById: number | null;
@@ -1637,6 +1739,15 @@ export type ManageProductControllerCreateBody = {
   /** @minItems 1 */
   skus: ManageProductControllerCreateBodySkusItem[];
 };
+
+export type ManageProductControllerCreate200ModerationStatus = typeof ManageProductControllerCreate200ModerationStatus[keyof typeof ManageProductControllerCreate200ModerationStatus];
+
+
+export const ManageProductControllerCreate200ModerationStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+} as const;
 
 export type ManageProductControllerCreate200TranslationsItemLanguage = {
   id: number;
@@ -1749,6 +1860,7 @@ export type ManageProductControllerCreate200 = {
   virtualPrice: number;
   sku: string;
   isPublic: boolean;
+  moderationStatus: ManageProductControllerCreate200ModerationStatus;
   brandId: number;
   /** @nullable */
   createdById: number | null;
@@ -1765,6 +1877,15 @@ export type ManageProductControllerCreate200 = {
   brand: ManageProductControllerCreate200Brand;
   reviewSummary?: ManageProductControllerCreate200ReviewSummary;
 };
+
+export type ManageProductControllerFindOne200ModerationStatus = typeof ManageProductControllerFindOne200ModerationStatus[keyof typeof ManageProductControllerFindOne200ModerationStatus];
+
+
+export const ManageProductControllerFindOne200ModerationStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+} as const;
 
 export type ManageProductControllerFindOne200TranslationsItemLanguage = {
   id: number;
@@ -1877,6 +1998,7 @@ export type ManageProductControllerFindOne200 = {
   virtualPrice: number;
   sku: string;
   isPublic: boolean;
+  moderationStatus: ManageProductControllerFindOne200ModerationStatus;
   brandId: number;
   /** @nullable */
   createdById: number | null;
@@ -1967,6 +2089,15 @@ export type ManageProductControllerUpdateBody = {
   /** @minItems 1 */
   skus?: ManageProductControllerUpdateBodySkusItem[];
 };
+
+export type ManageProductControllerUpdate200ModerationStatus = typeof ManageProductControllerUpdate200ModerationStatus[keyof typeof ManageProductControllerUpdate200ModerationStatus];
+
+
+export const ManageProductControllerUpdate200ModerationStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+} as const;
 
 export type ManageProductControllerUpdate200TranslationsItemLanguage = {
   id: number;
@@ -2079,6 +2210,7 @@ export type ManageProductControllerUpdate200 = {
   virtualPrice: number;
   sku: string;
   isPublic: boolean;
+  moderationStatus: ManageProductControllerUpdate200ModerationStatus;
   brandId: number;
   /** @nullable */
   createdById: number | null;
@@ -2095,6 +2227,15 @@ export type ManageProductControllerUpdate200 = {
   brand: ManageProductControllerUpdate200Brand;
   reviewSummary?: ManageProductControllerUpdate200ReviewSummary;
 };
+
+export type ManageProductControllerGetTranslations200ModerationStatus = typeof ManageProductControllerGetTranslations200ModerationStatus[keyof typeof ManageProductControllerGetTranslations200ModerationStatus];
+
+
+export const ManageProductControllerGetTranslations200ModerationStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+} as const;
 
 export type ManageProductControllerGetTranslations200TranslationsItemLanguage = {
   id: number;
@@ -2207,6 +2348,7 @@ export type ManageProductControllerGetTranslations200 = {
   virtualPrice: number;
   sku: string;
   isPublic: boolean;
+  moderationStatus: ManageProductControllerGetTranslations200ModerationStatus;
   brandId: number;
   /** @nullable */
   createdById: number | null;
@@ -2229,6 +2371,15 @@ export type ManageProductControllerUpsertTranslationBody = {
   name: string;
   description: string;
 };
+
+export type ManageProductControllerUpsertTranslation200ModerationStatus = typeof ManageProductControllerUpsertTranslation200ModerationStatus[keyof typeof ManageProductControllerUpsertTranslation200ModerationStatus];
+
+
+export const ManageProductControllerUpsertTranslation200ModerationStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+} as const;
 
 export type ManageProductControllerUpsertTranslation200TranslationsItemLanguage = {
   id: number;
@@ -2341,6 +2492,7 @@ export type ManageProductControllerUpsertTranslation200 = {
   virtualPrice: number;
   sku: string;
   isPublic: boolean;
+  moderationStatus: ManageProductControllerUpsertTranslation200ModerationStatus;
   brandId: number;
   /** @nullable */
   createdById: number | null;
@@ -2356,6 +2508,19 @@ export type ManageProductControllerUpsertTranslation200 = {
   categories: ManageProductControllerUpsertTranslation200CategoriesItem[];
   brand: ManageProductControllerUpsertTranslation200Brand;
   reviewSummary?: ManageProductControllerUpsertTranslation200ReviewSummary;
+};
+
+export type ManageProductControllerModerateBodyStatus = typeof ManageProductControllerModerateBodyStatus[keyof typeof ManageProductControllerModerateBodyStatus];
+
+
+export const ManageProductControllerModerateBodyStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+} as const;
+
+export type ManageProductControllerModerateBody = {
+  status: ManageProductControllerModerateBodyStatus;
 };
 
 export type AnalyticsControllerOverviewParams = {
@@ -3148,6 +3313,15 @@ export type ManageReviewControllerReply200 = {
   user: ManageReviewControllerReply200User;
 };
 
+export type WishlistControllerFindAll200ItemProductModerationStatus = typeof WishlistControllerFindAll200ItemProductModerationStatus[keyof typeof WishlistControllerFindAll200ItemProductModerationStatus];
+
+
+export const WishlistControllerFindAll200ItemProductModerationStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+} as const;
+
 export type WishlistControllerFindAll200ItemProductTranslationsItemLanguage = {
   id: number;
   name: string;
@@ -3259,6 +3433,7 @@ export type WishlistControllerFindAll200ItemProduct = {
   virtualPrice: number;
   sku: string;
   isPublic: boolean;
+  moderationStatus: WishlistControllerFindAll200ItemProductModerationStatus;
   brandId: number;
   /** @nullable */
   createdById: number | null;
@@ -7057,6 +7232,177 @@ export function useProfileControllerUpsertTranslation<TData = Awaited<ReturnType
 
 
 
+export const profileControllerGetShopSettings = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ProfileControllerGetShopSettings200>> => {
+
+
+    return axios.default.get(
+      `/profile/shop-settings`,options
+    );
+  }
+
+
+
+
+export const getProfileControllerGetShopSettingsQueryKey = () => {
+    return [
+    `/profile/shop-settings`
+    ] as const;
+    }
+
+
+export const getProfileControllerGetShopSettingsQueryOptions = <TData = Awaited<ReturnType<typeof profileControllerGetShopSettings>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetShopSettings>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getProfileControllerGetShopSettingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof profileControllerGetShopSettings>>> = ({ signal }) => profileControllerGetShopSettings({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetShopSettings>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ProfileControllerGetShopSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof profileControllerGetShopSettings>>>
+export type ProfileControllerGetShopSettingsQueryError = AxiosError<unknown>
+
+
+export function useProfileControllerGetShopSettings<TData = Awaited<ReturnType<typeof profileControllerGetShopSettings>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetShopSettings>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof profileControllerGetShopSettings>>,
+          TError,
+          Awaited<ReturnType<typeof profileControllerGetShopSettings>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProfileControllerGetShopSettings<TData = Awaited<ReturnType<typeof profileControllerGetShopSettings>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetShopSettings>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof profileControllerGetShopSettings>>,
+          TError,
+          Awaited<ReturnType<typeof profileControllerGetShopSettings>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProfileControllerGetShopSettings<TData = Awaited<ReturnType<typeof profileControllerGetShopSettings>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetShopSettings>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useProfileControllerGetShopSettings<TData = Awaited<ReturnType<typeof profileControllerGetShopSettings>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetShopSettings>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getProfileControllerGetShopSettingsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const profileControllerUpdateShopSettings = (
+    profileControllerUpdateShopSettingsBody: ProfileControllerUpdateShopSettingsBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ProfileControllerUpdateShopSettings200>> => {
+
+
+    return axios.default.put(
+      `/profile/shop-settings`,
+      profileControllerUpdateShopSettingsBody,options
+    );
+  }
+
+
+
+
+export const getProfileControllerUpdateShopSettingsQueryKey = (profileControllerUpdateShopSettingsBody?: ProfileControllerUpdateShopSettingsBody,) => {
+    return [
+    'PUT', `/profile/shop-settings`, profileControllerUpdateShopSettingsBody
+    ] as const;
+    }
+
+
+export const getProfileControllerUpdateShopSettingsQueryOptions = <TData = Awaited<ReturnType<typeof profileControllerUpdateShopSettings>>, TError = AxiosError<unknown>>(profileControllerUpdateShopSettingsBody: ProfileControllerUpdateShopSettingsBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerUpdateShopSettings>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getProfileControllerUpdateShopSettingsQueryKey(profileControllerUpdateShopSettingsBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof profileControllerUpdateShopSettings>>> = ({ signal }) => profileControllerUpdateShopSettings(profileControllerUpdateShopSettingsBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof profileControllerUpdateShopSettings>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ProfileControllerUpdateShopSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof profileControllerUpdateShopSettings>>>
+export type ProfileControllerUpdateShopSettingsQueryError = AxiosError<unknown>
+
+
+export function useProfileControllerUpdateShopSettings<TData = Awaited<ReturnType<typeof profileControllerUpdateShopSettings>>, TError = AxiosError<unknown>>(
+ profileControllerUpdateShopSettingsBody: ProfileControllerUpdateShopSettingsBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerUpdateShopSettings>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof profileControllerUpdateShopSettings>>,
+          TError,
+          Awaited<ReturnType<typeof profileControllerUpdateShopSettings>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProfileControllerUpdateShopSettings<TData = Awaited<ReturnType<typeof profileControllerUpdateShopSettings>>, TError = AxiosError<unknown>>(
+ profileControllerUpdateShopSettingsBody: ProfileControllerUpdateShopSettingsBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerUpdateShopSettings>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof profileControllerUpdateShopSettings>>,
+          TError,
+          Awaited<ReturnType<typeof profileControllerUpdateShopSettings>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProfileControllerUpdateShopSettings<TData = Awaited<ReturnType<typeof profileControllerUpdateShopSettings>>, TError = AxiosError<unknown>>(
+ profileControllerUpdateShopSettingsBody: ProfileControllerUpdateShopSettingsBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerUpdateShopSettings>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useProfileControllerUpdateShopSettings<TData = Awaited<ReturnType<typeof profileControllerUpdateShopSettings>>, TError = AxiosError<unknown>>(
+ profileControllerUpdateShopSettingsBody: ProfileControllerUpdateShopSettingsBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerUpdateShopSettings>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getProfileControllerUpdateShopSettingsQueryOptions(profileControllerUpdateShopSettingsBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const userControllerFindAll = (
      options?: AxiosRequestConfig
  ): Promise<AxiosResponse<UserControllerFindAll200Item[]>> => {
@@ -7479,6 +7825,99 @@ export function useUserControllerRemove<TData = Awaited<ReturnType<typeof userCo
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getUserControllerRemoveQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const userControllerToggleBlock = (
+    id: number,
+    userControllerToggleBlockBody: UserControllerToggleBlockBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<UserControllerToggleBlock200>> => {
+
+
+    return axios.default.patch(
+      `/users/${id}/block`,
+      userControllerToggleBlockBody,options
+    );
+  }
+
+
+
+
+export const getUserControllerToggleBlockQueryKey = (id: number,
+    userControllerToggleBlockBody?: UserControllerToggleBlockBody,) => {
+    return [
+    'PATCH', `/users/${id}/block`, userControllerToggleBlockBody
+    ] as const;
+    }
+
+
+export const getUserControllerToggleBlockQueryOptions = <TData = Awaited<ReturnType<typeof userControllerToggleBlock>>, TError = AxiosError<unknown>>(id: number,
+    userControllerToggleBlockBody: UserControllerToggleBlockBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userControllerToggleBlock>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getUserControllerToggleBlockQueryKey(id,userControllerToggleBlockBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof userControllerToggleBlock>>> = ({ signal }) => userControllerToggleBlock(id,userControllerToggleBlockBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof userControllerToggleBlock>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type UserControllerToggleBlockQueryResult = NonNullable<Awaited<ReturnType<typeof userControllerToggleBlock>>>
+export type UserControllerToggleBlockQueryError = AxiosError<unknown>
+
+
+export function useUserControllerToggleBlock<TData = Awaited<ReturnType<typeof userControllerToggleBlock>>, TError = AxiosError<unknown>>(
+ id: number,
+    userControllerToggleBlockBody: UserControllerToggleBlockBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userControllerToggleBlock>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof userControllerToggleBlock>>,
+          TError,
+          Awaited<ReturnType<typeof userControllerToggleBlock>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUserControllerToggleBlock<TData = Awaited<ReturnType<typeof userControllerToggleBlock>>, TError = AxiosError<unknown>>(
+ id: number,
+    userControllerToggleBlockBody: UserControllerToggleBlockBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userControllerToggleBlock>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof userControllerToggleBlock>>,
+          TError,
+          Awaited<ReturnType<typeof userControllerToggleBlock>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUserControllerToggleBlock<TData = Awaited<ReturnType<typeof userControllerToggleBlock>>, TError = AxiosError<unknown>>(
+ id: number,
+    userControllerToggleBlockBody: UserControllerToggleBlockBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userControllerToggleBlock>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useUserControllerToggleBlock<TData = Awaited<ReturnType<typeof userControllerToggleBlock>>, TError = AxiosError<unknown>>(
+ id: number,
+    userControllerToggleBlockBody: UserControllerToggleBlockBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userControllerToggleBlock>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getUserControllerToggleBlockQueryOptions(id,userControllerToggleBlockBody,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -9766,6 +10205,99 @@ export function useManageProductControllerUpsertTranslation<TData = Awaited<Retu
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getManageProductControllerUpsertTranslationQueryOptions(id,languageId,manageProductControllerUpsertTranslationBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const manageProductControllerModerate = (
+    id: number,
+    manageProductControllerModerateBody: ManageProductControllerModerateBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.patch(
+      `/manage/products/${id}/moderate`,
+      manageProductControllerModerateBody,options
+    );
+  }
+
+
+
+
+export const getManageProductControllerModerateQueryKey = (id: number,
+    manageProductControllerModerateBody?: ManageProductControllerModerateBody,) => {
+    return [
+    'PATCH', `/manage/products/${id}/moderate`, manageProductControllerModerateBody
+    ] as const;
+    }
+
+
+export const getManageProductControllerModerateQueryOptions = <TData = Awaited<ReturnType<typeof manageProductControllerModerate>>, TError = AxiosError<unknown>>(id: number,
+    manageProductControllerModerateBody: ManageProductControllerModerateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageProductControllerModerate>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageProductControllerModerateQueryKey(id,manageProductControllerModerateBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageProductControllerModerate>>> = ({ signal }) => manageProductControllerModerate(id,manageProductControllerModerateBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageProductControllerModerate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageProductControllerModerateQueryResult = NonNullable<Awaited<ReturnType<typeof manageProductControllerModerate>>>
+export type ManageProductControllerModerateQueryError = AxiosError<unknown>
+
+
+export function useManageProductControllerModerate<TData = Awaited<ReturnType<typeof manageProductControllerModerate>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageProductControllerModerateBody: ManageProductControllerModerateBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageProductControllerModerate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageProductControllerModerate>>,
+          TError,
+          Awaited<ReturnType<typeof manageProductControllerModerate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageProductControllerModerate<TData = Awaited<ReturnType<typeof manageProductControllerModerate>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageProductControllerModerateBody: ManageProductControllerModerateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageProductControllerModerate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageProductControllerModerate>>,
+          TError,
+          Awaited<ReturnType<typeof manageProductControllerModerate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageProductControllerModerate<TData = Awaited<ReturnType<typeof manageProductControllerModerate>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageProductControllerModerateBody: ManageProductControllerModerateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageProductControllerModerate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageProductControllerModerate<TData = Awaited<ReturnType<typeof manageProductControllerModerate>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageProductControllerModerateBody: ManageProductControllerModerateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageProductControllerModerate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageProductControllerModerateQueryOptions(id,manageProductControllerModerateBody,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

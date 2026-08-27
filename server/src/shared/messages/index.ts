@@ -73,6 +73,7 @@ const vi = {
   invalidWithdrawalAmount: 'Số tiền rút không hợp lệ',
   withdrawalNotFound: 'Không tìm thấy lệnh rút tiền',
   withdrawalAlreadyReviewed: 'Lệnh rút tiền đã được xử lý',
+  shopNotFound: 'Không tìm thấy cài đặt shop',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -148,6 +149,7 @@ const en: Record<keyof typeof vi, string> = {
   invalidWithdrawalAmount: 'Invalid withdrawal amount',
   withdrawalNotFound: 'Withdrawal request not found',
   withdrawalAlreadyReviewed: 'Withdrawal request has already been reviewed',
+  shopNotFound: 'Shop settings not found',
 };
 
 export type MessageKey = keyof typeof vi;

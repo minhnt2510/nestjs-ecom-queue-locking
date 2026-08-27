@@ -1,32 +1,24 @@
-﻿import { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { z } from 'zod';
-import { MapPin, Save, Store } from 'lucide-react';
-import axios from 'axios';
+import { Save, Store, Truck, MapPin, Power } from 'lucide-react';
 import { errorMessage } from '../../auth/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { Field } from '../../components/ui/Field';
-
-type ShopSettings = {
-  id: number;
-  shopName?: string | null;
-  address?: string | null;
-  citizenId?: string | null;
-};
-
-const getShopSettings = (): Promise<ShopSettings> =>
-  axios.get('/profile/shop-settings').then((r) => r.data);
-
-const putShopSettings = (body: Record<string, string | undefined>) =>
-  axios.put('/profile/shop-settings', body).then((r) => r.data);
+import {
+  shopSettingsControllerUpdateMySettings,
+  useShopSettingsControllerGetMySettings,
+} from '../../api/hooks';
 
 const schema = z.object({
-  shopName: z.string().optional().or(z.literal('')),
-  address: z.string().optional(),
-  citizenId: z.string().optional(),
+  description: z.string().optional().nullable(),
+  pickupAddress: z.string().optional().nullable(),
+  vacationMode: z.boolean().optional(),
+  chatEnabled: z.boolean().optional(),
+  notificationsEnabled: z.boolean().optional(),
 });
 
 type Form = z.infer<typeof schema>;
@@ -34,9 +26,8 @@ type Form = z.infer<typeof schema>;
 export function SellerShopSettingsPage() {
   const queryClient = useQueryClient();
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['shopSettings'],
-    queryFn: getShopSettings,
+  const { data, isLoading } = useShopSettingsControllerGetMySettings({
+    query: { select: (res) => res.data },
   });
 
   const {
@@ -46,38 +37,38 @@ export function SellerShopSettingsPage() {
     formState: { errors, isDirty },
   } = useForm<Form>({
     resolver: zodResolver(schema),
-    defaultValues: { shopName: '', address: '', citizenId: '' },
+    defaultValues: {
+      description: '',
+      pickupAddress: '',
+      vacationMode: false,
+      chatEnabled: true,
+      notificationsEnabled: true,
+    },
   });
 
   useEffect(() => {
     if (data) {
       reset({
-        shopName: data.shopName ?? '',
-        address: data.address ?? '',
-        citizenId: data.citizenId ?? '',
+        description: data.description ?? '',
+        pickupAddress: data.pickupAddress ?? '',
+        vacationMode: data.vacationMode ?? false,
+        chatEnabled: data.chatEnabled ?? true,
+        notificationsEnabled: data.notificationsEnabled ?? true,
       });
     }
   }, [data, reset]);
 
   const mutation = useMutation({
-    mutationFn: putShopSettings,
+    mutationFn: shopSettingsControllerUpdateMySettings,
     onSuccess: () => {
-      toast.success('Cập nhật thông tin shop thành công');
-      queryClient.invalidateQueries({ queryKey: ['shopSettings'] });
+      toast.success('Cập nhật cài đặt shop thành công');
+      queryClient.invalidateQueries({ queryKey: ['/shop-settings/my-settings'] });
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
 
   const onSubmit = (values: Form) => {
-    const payload: Record<string, string | undefined> = {};
-    if (values.shopName) payload.shopName = values.shopName;
-    if (values.address !== undefined) payload.address = values.address;
-    if (values.citizenId !== undefined) payload.citizenId = values.citizenId;
-    if (Object.keys(payload).length === 0) {
-      toast.error('Vui lòng nhập ít nhất một trường');
-      return;
-    }
-    mutation.mutate(payload);
+    mutation.mutate(values);
   };
 
   if (isLoading) {
@@ -92,40 +83,86 @@ export function SellerShopSettingsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold text-ink">Cài đặt shop</h1>
-        <p className="mt-1 text-sm text-ink-soft">Quản lý thông tin gian hàng của bạn</p>
+        <p className="mt-1 text-sm text-ink-soft">
+          Thiết lập thông tin, địa chỉ lấy hàng và các cấu hình khác
+        </p>
       </div>
+
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        {/* Basic Info */}
         <section className="rounded-xl bg-white p-6 shadow-[var(--shadow-card)]">
           <div className="mb-4 flex items-center gap-2">
             <Store size={18} className="text-accent" />
-            <h2 className="font-semibold text-ink">Thông tin shop</h2>
+            <h2 className="font-semibold text-ink">Mô tả gian hàng</h2>
           </div>
-          <div className="space-y-4">
-            <Field
-              label="Tên shop"
-              error={errors.shopName?.message}
-              {...register('shopName')}
-            />
-            <Field
-              label="Số CMND/CCCD"
-              placeholder="Dùng để xác thực danh tính"
-              error={errors.citizenId?.message}
-              {...register('citizenId')}
-            />
-          </div>
+          <Field
+            label="Mô tả shop"
+            placeholder="Giới thiệu ngắn gọn về gian hàng của bạn"
+            error={errors.description?.message}
+            {...register('description')}
+          />
         </section>
+
+        {/* Shipping & Address */}
         <section className="rounded-xl bg-white p-6 shadow-[var(--shadow-card)]">
           <div className="mb-4 flex items-center gap-2">
             <MapPin size={18} className="text-accent" />
-            <h2 className="font-semibold text-ink">Địa chỉ kho hàng</h2>
+            <h2 className="font-semibold text-ink">Địa chỉ lấy hàng (Kho)</h2>
           </div>
           <Field
-            label="Địa chỉ"
-            placeholder="Số nhà, đường, quận/huyện, tỉnh/thành phố"
-            error={errors.address?.message}
-            {...register('address')}
+            label="Địa chỉ lấy hàng"
+            placeholder="Nhập địa chỉ chi tiết để shipper đến lấy hàng"
+            error={errors.pickupAddress?.message}
+            {...register('pickupAddress')}
           />
         </section>
+
+        {/* Advanced Settings */}
+        <section className="rounded-xl bg-white p-6 shadow-[var(--shadow-card)]">
+          <div className="mb-4 flex items-center gap-2">
+            <Power size={18} className="text-accent" />
+            <h2 className="font-semibold text-ink">Thiết lập trạng thái</h2>
+          </div>
+          
+          <div className="space-y-4">
+            <label className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                className="h-4 w-4 rounded border-gray-300 text-accent focus:ring-accent"
+                {...register('vacationMode')}
+              />
+              <span className="text-sm font-medium text-ink">
+                Chế độ Tạm nghỉ (Vacation Mode)
+              </span>
+            </label>
+            <p className="pl-7 text-xs text-ink-soft">
+              Bật chế độ này để ẩn toàn bộ sản phẩm và thông báo cho người mua bạn đang tạm nghỉ.
+            </p>
+
+            <label className="mt-4 flex items-center gap-3">
+              <input
+                type="checkbox"
+                className="h-4 w-4 rounded border-gray-300 text-accent focus:ring-accent"
+                {...register('chatEnabled')}
+              />
+              <span className="text-sm font-medium text-ink">
+                Cho phép Chat
+              </span>
+            </label>
+            
+            <label className="mt-4 flex items-center gap-3">
+              <input
+                type="checkbox"
+                className="h-4 w-4 rounded border-gray-300 text-accent focus:ring-accent"
+                {...register('notificationsEnabled')}
+              />
+              <span className="text-sm font-medium text-ink">
+                Bật Thông báo
+              </span>
+            </label>
+          </div>
+        </section>
+
         <div className="flex justify-end">
           <Button
             type="submit"
@@ -133,7 +170,7 @@ export function SellerShopSettingsPage() {
             className="flex items-center gap-2"
           >
             <Save size={15} />
-            {mutation.isPending ? 'Đang lưu...' : 'Lưu thay đổi'}
+            {mutation.isPending ? 'Đang lưu...' : 'Lưu cài đặt'}
           </Button>
         </div>
       </form>
