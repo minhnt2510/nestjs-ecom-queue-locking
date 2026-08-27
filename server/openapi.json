@@ -13908,6 +13908,303 @@
           "chat"
         ]
       }
+    },
+    "/shop-settings/my-settings": {
+      "get": {
+        "operationId": "ShopSettingsController_getMySettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "sellerId": {
+                      "type": "number"
+                    },
+                    "logo": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "banner": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "pickupAddress": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingChannels": {
+                      "nullable": true
+                    },
+                    "operatingHours": {
+                      "nullable": true
+                    },
+                    "vacationMode": {
+                      "type": "boolean"
+                    },
+                    "chatEnabled": {
+                      "type": "boolean"
+                    },
+                    "notificationsEnabled": {
+                      "type": "boolean"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "sellerId",
+                    "logo",
+                    "banner",
+                    "description",
+                    "pickupAddress",
+                    "shippingChannels",
+                    "operatingHours",
+                    "vacationMode",
+                    "chatEnabled",
+                    "notificationsEnabled",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "shop-settings"
+        ]
+      },
+      "put": {
+        "operationId": "ShopSettingsController_updateMySettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "logo": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "banner": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "description": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "pickupAddress": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "shippingChannels": {
+                    "nullable": true
+                  },
+                  "operatingHours": {
+                    "nullable": true
+                  },
+                  "vacationMode": {
+                    "type": "boolean"
+                  },
+                  "chatEnabled": {
+                    "type": "boolean"
+                  },
+                  "notificationsEnabled": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "sellerId": {
+                      "type": "number"
+                    },
+                    "logo": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "banner": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "pickupAddress": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingChannels": {
+                      "nullable": true
+                    },
+                    "operatingHours": {
+                      "nullable": true
+                    },
+                    "vacationMode": {
+                      "type": "boolean"
+                    },
+                    "chatEnabled": {
+                      "type": "boolean"
+                    },
+                    "notificationsEnabled": {
+                      "type": "boolean"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "sellerId",
+                    "logo",
+                    "banner",
+                    "description",
+                    "pickupAddress",
+                    "shippingChannels",
+                    "operatingHours",
+                    "vacationMode",
+                    "chatEnabled",
+                    "notificationsEnabled",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "shop-settings"
+        ]
+      }
+    },
+    "/shop-settings/public/{sellerId}": {
+      "get": {
+        "operationId": "ShopSettingsController_getPublicSettings",
+        "parameters": [
+          {
+            "name": "sellerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "sellerId": {
+                      "type": "number"
+                    },
+                    "logo": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "banner": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "pickupAddress": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingChannels": {
+                      "nullable": true
+                    },
+                    "operatingHours": {
+                      "nullable": true
+                    },
+                    "vacationMode": {
+                      "type": "boolean"
+                    },
+                    "chatEnabled": {
+                      "type": "boolean"
+                    },
+                    "notificationsEnabled": {
+                      "type": "boolean"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "sellerId",
+                    "logo",
+                    "banner",
+                    "description",
+                    "pickupAddress",
+                    "shippingChannels",
+                    "operatingHours",
+                    "vacationMode",
+                    "chatEnabled",
+                    "notificationsEnabled",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "shop-settings"
+        ]
+      }
     }
   },
   "info": {

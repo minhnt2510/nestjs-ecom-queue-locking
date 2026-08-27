@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { z } from 'zod';
-import { Save, Store, Truck, MapPin, Power } from 'lucide-react';
+import { Save, Store, MapPin, Power } from 'lucide-react';
 import { errorMessage } from '../../auth/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { Field } from '../../components/ui/Field';
@@ -27,7 +27,7 @@ export function SellerShopSettingsPage() {
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useShopSettingsControllerGetMySettings({
-    query: { select: (res) => res.data },
+    query: { select: (res: any) => res.data },
   });
 
   const {
@@ -59,12 +59,12 @@ export function SellerShopSettingsPage() {
   }, [data, reset]);
 
   const mutation = useMutation({
-    mutationFn: shopSettingsControllerUpdateMySettings,
+    mutationFn: (values: Form) => shopSettingsControllerUpdateMySettings(values),
     onSuccess: () => {
       toast.success('Cập nhật cài đặt shop thành công');
       queryClient.invalidateQueries({ queryKey: ['/shop-settings/my-settings'] });
     },
-    onError: (err) => toast.error(errorMessage(err)),
+    onError: (err: any) => toast.error(errorMessage(err)),
   });
 
   const onSubmit = (values: Form) => {

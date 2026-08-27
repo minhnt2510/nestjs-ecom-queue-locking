@@ -4090,6 +4090,82 @@ export type ChatControllerUpdateSettings200 = {
   autoReplyMessage: string | null;
 };
 
+export type ShopSettingsControllerGetMySettings200 = {
+  id: number;
+  sellerId: number;
+  /** @nullable */
+  logo: string | null;
+  /** @nullable */
+  banner: string | null;
+  /** @nullable */
+  description: string | null;
+  /** @nullable */
+  pickupAddress: string | null;
+  shippingChannels: unknown | null;
+  operatingHours: unknown | null;
+  vacationMode: boolean;
+  chatEnabled: boolean;
+  notificationsEnabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ShopSettingsControllerUpdateMySettingsBody = {
+  /** @nullable */
+  logo?: string | null;
+  /** @nullable */
+  banner?: string | null;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  pickupAddress?: string | null;
+  shippingChannels?: unknown | null;
+  operatingHours?: unknown | null;
+  vacationMode?: boolean;
+  chatEnabled?: boolean;
+  notificationsEnabled?: boolean;
+};
+
+export type ShopSettingsControllerUpdateMySettings200 = {
+  id: number;
+  sellerId: number;
+  /** @nullable */
+  logo: string | null;
+  /** @nullable */
+  banner: string | null;
+  /** @nullable */
+  description: string | null;
+  /** @nullable */
+  pickupAddress: string | null;
+  shippingChannels: unknown | null;
+  operatingHours: unknown | null;
+  vacationMode: boolean;
+  chatEnabled: boolean;
+  notificationsEnabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ShopSettingsControllerGetPublicSettings200 = {
+  id: number;
+  sellerId: number;
+  /** @nullable */
+  logo: string | null;
+  /** @nullable */
+  banner: string | null;
+  /** @nullable */
+  description: string | null;
+  /** @nullable */
+  pickupAddress: string | null;
+  shippingChannels: unknown | null;
+  operatingHours: unknown | null;
+  vacationMode: boolean;
+  chatEnabled: boolean;
+  notificationsEnabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
   for (const key of Object.keys(query)) {
@@ -13621,6 +13697,262 @@ export function useChatControllerUpdateSettings<TData = Awaited<ReturnType<typeo
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getChatControllerUpdateSettingsQueryOptions(chatControllerUpdateSettingsBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const shopSettingsControllerGetMySettings = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ShopSettingsControllerGetMySettings200>> => {
+
+
+    return axios.default.get(
+      `/shop-settings/my-settings`,options
+    );
+  }
+
+
+
+
+export const getShopSettingsControllerGetMySettingsQueryKey = () => {
+    return [
+    `/shop-settings/my-settings`
+    ] as const;
+    }
+
+
+export const getShopSettingsControllerGetMySettingsQueryOptions = <TData = Awaited<ReturnType<typeof shopSettingsControllerGetMySettings>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopSettingsControllerGetMySettings>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getShopSettingsControllerGetMySettingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof shopSettingsControllerGetMySettings>>> = ({ signal }) => shopSettingsControllerGetMySettings({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof shopSettingsControllerGetMySettings>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopSettingsControllerGetMySettingsQueryResult = NonNullable<Awaited<ReturnType<typeof shopSettingsControllerGetMySettings>>>
+export type ShopSettingsControllerGetMySettingsQueryError = AxiosError<unknown>
+
+
+export function useShopSettingsControllerGetMySettings<TData = Awaited<ReturnType<typeof shopSettingsControllerGetMySettings>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopSettingsControllerGetMySettings>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopSettingsControllerGetMySettings>>,
+          TError,
+          Awaited<ReturnType<typeof shopSettingsControllerGetMySettings>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useShopSettingsControllerGetMySettings<TData = Awaited<ReturnType<typeof shopSettingsControllerGetMySettings>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopSettingsControllerGetMySettings>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopSettingsControllerGetMySettings>>,
+          TError,
+          Awaited<ReturnType<typeof shopSettingsControllerGetMySettings>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useShopSettingsControllerGetMySettings<TData = Awaited<ReturnType<typeof shopSettingsControllerGetMySettings>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopSettingsControllerGetMySettings>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useShopSettingsControllerGetMySettings<TData = Awaited<ReturnType<typeof shopSettingsControllerGetMySettings>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopSettingsControllerGetMySettings>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getShopSettingsControllerGetMySettingsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const shopSettingsControllerUpdateMySettings = (
+    shopSettingsControllerUpdateMySettingsBody: ShopSettingsControllerUpdateMySettingsBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ShopSettingsControllerUpdateMySettings200>> => {
+
+
+    return axios.default.put(
+      `/shop-settings/my-settings`,
+      shopSettingsControllerUpdateMySettingsBody,options
+    );
+  }
+
+
+
+
+export const getShopSettingsControllerUpdateMySettingsQueryKey = (shopSettingsControllerUpdateMySettingsBody?: ShopSettingsControllerUpdateMySettingsBody,) => {
+    return [
+    'PUT', `/shop-settings/my-settings`, shopSettingsControllerUpdateMySettingsBody
+    ] as const;
+    }
+
+
+export const getShopSettingsControllerUpdateMySettingsQueryOptions = <TData = Awaited<ReturnType<typeof shopSettingsControllerUpdateMySettings>>, TError = AxiosError<unknown>>(shopSettingsControllerUpdateMySettingsBody: ShopSettingsControllerUpdateMySettingsBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopSettingsControllerUpdateMySettings>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getShopSettingsControllerUpdateMySettingsQueryKey(shopSettingsControllerUpdateMySettingsBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof shopSettingsControllerUpdateMySettings>>> = ({ signal }) => shopSettingsControllerUpdateMySettings(shopSettingsControllerUpdateMySettingsBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof shopSettingsControllerUpdateMySettings>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopSettingsControllerUpdateMySettingsQueryResult = NonNullable<Awaited<ReturnType<typeof shopSettingsControllerUpdateMySettings>>>
+export type ShopSettingsControllerUpdateMySettingsQueryError = AxiosError<unknown>
+
+
+export function useShopSettingsControllerUpdateMySettings<TData = Awaited<ReturnType<typeof shopSettingsControllerUpdateMySettings>>, TError = AxiosError<unknown>>(
+ shopSettingsControllerUpdateMySettingsBody: ShopSettingsControllerUpdateMySettingsBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopSettingsControllerUpdateMySettings>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopSettingsControllerUpdateMySettings>>,
+          TError,
+          Awaited<ReturnType<typeof shopSettingsControllerUpdateMySettings>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useShopSettingsControllerUpdateMySettings<TData = Awaited<ReturnType<typeof shopSettingsControllerUpdateMySettings>>, TError = AxiosError<unknown>>(
+ shopSettingsControllerUpdateMySettingsBody: ShopSettingsControllerUpdateMySettingsBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopSettingsControllerUpdateMySettings>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopSettingsControllerUpdateMySettings>>,
+          TError,
+          Awaited<ReturnType<typeof shopSettingsControllerUpdateMySettings>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useShopSettingsControllerUpdateMySettings<TData = Awaited<ReturnType<typeof shopSettingsControllerUpdateMySettings>>, TError = AxiosError<unknown>>(
+ shopSettingsControllerUpdateMySettingsBody: ShopSettingsControllerUpdateMySettingsBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopSettingsControllerUpdateMySettings>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useShopSettingsControllerUpdateMySettings<TData = Awaited<ReturnType<typeof shopSettingsControllerUpdateMySettings>>, TError = AxiosError<unknown>>(
+ shopSettingsControllerUpdateMySettingsBody: ShopSettingsControllerUpdateMySettingsBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopSettingsControllerUpdateMySettings>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getShopSettingsControllerUpdateMySettingsQueryOptions(shopSettingsControllerUpdateMySettingsBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const shopSettingsControllerGetPublicSettings = (
+    sellerId: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ShopSettingsControllerGetPublicSettings200>> => {
+
+
+    return axios.default.get(
+      `/shop-settings/public/${sellerId}`,options
+    );
+  }
+
+
+
+
+export const getShopSettingsControllerGetPublicSettingsQueryKey = (sellerId: number,) => {
+    return [
+    `/shop-settings/public/${sellerId}`
+    ] as const;
+    }
+
+
+export const getShopSettingsControllerGetPublicSettingsQueryOptions = <TData = Awaited<ReturnType<typeof shopSettingsControllerGetPublicSettings>>, TError = AxiosError<unknown>>(sellerId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopSettingsControllerGetPublicSettings>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getShopSettingsControllerGetPublicSettingsQueryKey(sellerId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof shopSettingsControllerGetPublicSettings>>> = ({ signal }) => shopSettingsControllerGetPublicSettings(sellerId, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: sellerId !== null && sellerId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof shopSettingsControllerGetPublicSettings>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopSettingsControllerGetPublicSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof shopSettingsControllerGetPublicSettings>>>
+export type ShopSettingsControllerGetPublicSettingsQueryError = AxiosError<unknown>
+
+
+export function useShopSettingsControllerGetPublicSettings<TData = Awaited<ReturnType<typeof shopSettingsControllerGetPublicSettings>>, TError = AxiosError<unknown>>(
+ sellerId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopSettingsControllerGetPublicSettings>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopSettingsControllerGetPublicSettings>>,
+          TError,
+          Awaited<ReturnType<typeof shopSettingsControllerGetPublicSettings>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useShopSettingsControllerGetPublicSettings<TData = Awaited<ReturnType<typeof shopSettingsControllerGetPublicSettings>>, TError = AxiosError<unknown>>(
+ sellerId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopSettingsControllerGetPublicSettings>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopSettingsControllerGetPublicSettings>>,
+          TError,
+          Awaited<ReturnType<typeof shopSettingsControllerGetPublicSettings>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useShopSettingsControllerGetPublicSettings<TData = Awaited<ReturnType<typeof shopSettingsControllerGetPublicSettings>>, TError = AxiosError<unknown>>(
+ sellerId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopSettingsControllerGetPublicSettings>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useShopSettingsControllerGetPublicSettings<TData = Awaited<ReturnType<typeof shopSettingsControllerGetPublicSettings>>, TError = AxiosError<unknown>>(
+ sellerId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopSettingsControllerGetPublicSettings>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getShopSettingsControllerGetPublicSettingsQueryOptions(sellerId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

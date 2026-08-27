@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { z } from 'zod';
-import { Camera, User, Package, ShoppingBag, Bell, Lock, Shield, ChevronRight } from 'lucide-react';
+import { Camera, User, Package, Lock, Shield, ChevronRight } from 'lucide-react';
 import { useAuth, errorMessage } from '../auth/AuthContext';
 import {
   authControllerActivate2fa,
@@ -55,10 +55,10 @@ type ProfileForm = z.infer<typeof profileSchema>;
 const sidebarNav = [
   { label: 'Hồ sơ', icon: User, href: '/profile', active: true },
   /* 
-  { label: 'Ngân hàng', icon: ShoppingBag, href: '#', active: false },
+  { label: 'Ngân hàng', icon: href: '#', active: false },
   { label: 'Địa chỉ', icon: Package, href: '#', active: false },
   { label: 'Đổi mật khẩu', icon: Lock, href: '#', active: false },
-  { label: 'Cài đặt thông báo', icon: Bell, href: '#', active: false },
+  { label: 'Cài đặt thông báo', icon: href: '#', active: false },
   { label: 'Những thiết lập riêng tư', icon: Shield, href: '#', active: false },
   */
 ];
