@@ -27,6 +27,7 @@ type UpdateProfileBody = {
   avatar?: string;
   gender?: string;
   dateOfBirth?: Date | string;
+  shopName?: string;
 };
 
 const updateProfileApi = (body: UpdateProfileBody) =>
@@ -45,6 +46,7 @@ const profileSchema = z.object({
     ),
   gender: z.enum(['MALE', 'FEMALE', 'OTHER', '']).optional(),
   dateOfBirth: z.string().optional(),
+  shopName: z.string().optional(),
 });
 
 type ProfileForm = z.infer<typeof profileSchema>;
@@ -52,11 +54,13 @@ type ProfileForm = z.infer<typeof profileSchema>;
 /* ─── sidebar nav ─────────────────────────────────────────── */
 const sidebarNav = [
   { label: 'Hồ sơ', icon: User, href: '/profile', active: true },
+  /* 
   { label: 'Ngân hàng', icon: ShoppingBag, href: '#', active: false },
   { label: 'Địa chỉ', icon: Package, href: '#', active: false },
   { label: 'Đổi mật khẩu', icon: Lock, href: '#', active: false },
   { label: 'Cài đặt thông báo', icon: Bell, href: '#', active: false },
   { label: 'Những thiết lập riêng tư', icon: Shield, href: '#', active: false },
+  */
 ];
 
 /* ─── component ──────────────────────────────────────────── */
@@ -91,6 +95,7 @@ export function ProfilePage() {
       dateOfBirth: user?.dateOfBirth
         ? new Date(user.dateOfBirth).toISOString().split('T')[0]
         : '',
+      shopName: (user as any)?.shopName ?? '',
     },
   });
 
@@ -139,6 +144,7 @@ export function ProfilePage() {
     if (values.phoneNumber.trim()) payload.phoneNumber = values.phoneNumber.trim();
     if (values.gender) payload.gender = values.gender;
     if (values.dateOfBirth) payload.dateOfBirth = new Date(values.dateOfBirth);
+    if (values.shopName?.trim()) payload.shopName = values.shopName.trim();
 
     await updateMutation.mutateAsync(payload);
   };
@@ -275,6 +281,7 @@ export function ProfilePage() {
                     </span>
                     <button
                       type="button"
+                      onClick={() => toast.info('Tính năng đang phát triển')}
                       className="text-xs text-accent transition-colors hover:text-accent-strong"
                     >
                       Thay đổi
@@ -303,6 +310,7 @@ export function ProfilePage() {
                       />
                       <button
                         type="button"
+                        onClick={() => toast.info('Tính năng đang phát triển')}
                         className="shrink-0 text-xs text-accent transition-colors hover:text-accent-strong"
                       >
                         Thay đổi
@@ -313,6 +321,30 @@ export function ProfilePage() {
                     )}
                   </div>
                 </div>
+
+                {/* shopName (for seller) */}
+                {user?.roleId === 3 && (
+                  <div className="mb-5 grid grid-cols-[140px_1fr] items-start gap-4">
+                    <label
+                      htmlFor="profile-shop-name"
+                      className="pt-2.5 text-right text-sm text-ink-soft"
+                    >
+                      Tên shop
+                    </label>
+                    <div>
+                      <input
+                        id="profile-shop-name"
+                        className="input max-w-sm"
+                        autoComplete="organization"
+                        aria-invalid={!!errors.shopName}
+                        {...register('shopName')}
+                      />
+                      {errors.shopName && (
+                        <p className="field-error mt-1">{errors.shopName.message}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 {/* gender */}
                 <div className="mb-5 grid grid-cols-[140px_1fr] items-center gap-4">

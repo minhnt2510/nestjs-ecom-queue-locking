@@ -34,9 +34,9 @@ export class ManageReviewController {
   @ApiZodOkResponse(ManageReviewListResponseDto)
   @ZodSerializerDto(ManageReviewListResponseDto)
   findAll(
+    @CurrentUser() user: AuthUser,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
-    @CurrentUser() user: AuthUser,
   ) {
     return this.reviewService.findAllManage(
       user.sub,

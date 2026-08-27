@@ -98,6 +98,7 @@ export function OrderDetailPage() {
                   }`}
                 >
                   <ProductImage
+                    src={(item.images as string[])?.[0]}
                     alt={item.productName}
                     className="h-16 w-16 flex-shrink-0 rounded-md border border-line"
                     iconSize="1.25rem"
@@ -185,6 +186,14 @@ export function OrderDetailPage() {
               <Button variant="ghost" onClick={() => setConfirming(true)}>
                 <X size={16} aria-hidden />
                 Hủy đơn hàng
+              </Button>
+            </div>
+          )}
+          
+          {order.status === 'DELIVERED' && (
+            <div className="mt-6 flex justify-end">
+              <Button onClick={() => toast.info('Tính năng đang phát triển')}>
+                Viết đánh giá
               </Button>
             </div>
           )}

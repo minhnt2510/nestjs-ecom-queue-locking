@@ -63,9 +63,9 @@ export class ChatController {
   @ZodSerializerDto(MessageListResponseDto)
   messages(
     @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: AuthUser,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
-    @CurrentUser() user: AuthUser,
   ) {
     return this.chatService.messages(
       id,
