@@ -4154,6 +4154,8 @@ keyword: string;
 
 export type ShopsControllerSearchShops200Item = { [key: string]: unknown };
 
+export type ShopsControllerGetShop200 = { [key: string]: unknown };
+
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
   for (const key of Object.keys(query)) {
@@ -14028,6 +14030,91 @@ export function useShopsControllerSearchShops<TData = Awaited<ReturnType<typeof 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getShopsControllerSearchShopsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const shopsControllerGetShop = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ShopsControllerGetShop200>> => {
+
+
+    return axios.default.get(
+      `/shops/${id}`,options
+    );
+  }
+
+
+
+
+export const getShopsControllerGetShopQueryKey = (id: number,) => {
+    return [
+    `/shops/${id}`
+    ] as const;
+    }
+
+
+export const getShopsControllerGetShopQueryOptions = <TData = Awaited<ReturnType<typeof shopsControllerGetShop>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerGetShop>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getShopsControllerGetShopQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof shopsControllerGetShop>>> = ({ signal }) => shopsControllerGetShop(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof shopsControllerGetShop>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopsControllerGetShopQueryResult = NonNullable<Awaited<ReturnType<typeof shopsControllerGetShop>>>
+export type ShopsControllerGetShopQueryError = AxiosError<unknown>
+
+
+export function useShopsControllerGetShop<TData = Awaited<ReturnType<typeof shopsControllerGetShop>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerGetShop>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopsControllerGetShop>>,
+          TError,
+          Awaited<ReturnType<typeof shopsControllerGetShop>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useShopsControllerGetShop<TData = Awaited<ReturnType<typeof shopsControllerGetShop>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerGetShop>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopsControllerGetShop>>,
+          TError,
+          Awaited<ReturnType<typeof shopsControllerGetShop>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useShopsControllerGetShop<TData = Awaited<ReturnType<typeof shopsControllerGetShop>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerGetShop>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useShopsControllerGetShop<TData = Awaited<ReturnType<typeof shopsControllerGetShop>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerGetShop>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getShopsControllerGetShopQueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query, Param, ParseIntPipe, NotFoundException } from '@nestjs/common';
 import { ApiTags, ApiOkResponse } from '@nestjs/swagger';
 import { IsPublic } from '../../shared/decorators/is-public.decorator.js';
 import { PrismaService } from '../../shared/services/prisma.service.js';
@@ -20,5 +20,28 @@ export class ShopsController {
       select: { id: true, shopName: true },
       take: 20,
     });
+  }
+
+  @IsPublic()
+  @Get(':id')
+  @ApiOkResponse({ schema: { type: 'object' } })
+  async getShop(@Param('id', ParseIntPipe) id: number) {
+    const shop = await this.prisma.user.findFirst({
+      where: {
+        id,
+        role: { name: 'SELLER' },
+        status: 'ACTIVE',
+      },
+      select: {
+        id: true,
+        shopName: true,
+        email: true,
+        shopSetting: true,
+      },
+    });
+    if (!shop) {
+      throw new NotFoundException('Shop not found');
+    }
+    return shop;
   }
 }

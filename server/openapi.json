@@ -14180,6 +14180,36 @@
           "shops"
         ]
       }
+    },
+    "/shops/{id}": {
+      "get": {
+        "operationId": "ShopsController_getShop",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "shops"
+        ]
+      }
     }
   },
   "info": {

@@ -5,11 +5,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Search,
+  Store,
+  MessageCircle,
 } from 'lucide-react';
 import {
   useBrandControllerFindAll,
   useCategoryControllerFindAll,
   useProductControllerFindAll,
+  useShopsControllerGetShop,
 } from '../api/hooks';
 import type {
   CategoryControllerFindAll200Item,
@@ -84,6 +87,12 @@ export function ProductsPage() {
   const categoryQuery = useCategoryControllerFindAll({
     query: { select: (res) => res.data },
   });
+  
+  const sellerIdStr = searchParams.get('sellerId');
+  const shopQuery = useShopsControllerGetShop(Number(sellerIdStr), {
+    query: { enabled: !!sellerIdStr, select: (res) => res.data },
+  });
+  const shop = shopQuery.data;
 
   const result = productQuery.data;
   const totalPages = result
@@ -180,9 +189,49 @@ export function ProductsPage() {
             </span>
           </>
         )}
-      </nav>
+        </nav>
 
-      <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+        {shop && (
+          <div className="mt-4 rounded-xl bg-white p-6 shadow-sm flex flex-col sm:flex-row items-center sm:items-start gap-6 relative overflow-hidden">
+            {((shop.shopSetting as any)?.banner) && (
+              <div 
+                className="absolute inset-0 w-full object-cover z-0 opacity-[0.15] bg-cover bg-center" 
+                style={{ backgroundImage: `url(${(shop.shopSetting as any).banner})` }} 
+              />
+            )}
+            <div className="z-10 flex flex-col sm:flex-row items-center gap-6 w-full">
+              <div className="h-24 w-24 shrink-0 rounded-full bg-paper-emit border-4 border-white shadow-sm overflow-hidden grid place-items-center relative z-10">
+                {((shop.shopSetting as any)?.logo) ? (
+                  <img src={(shop.shopSetting as any).logo as string} alt={(shop.shopName as string) || ''} className="h-full w-full object-cover" />
+                ) : (
+                  <Store size={40} className="text-ink-soft" />
+                )}
+              </div>
+              <div className="text-center sm:text-left flex-1 relative z-10">
+                <h2 className="text-2xl font-bold text-ink">{shop.shopName as string}</h2>
+                {((shop.shopSetting as any)?.description) && (
+                  <p className="mt-2 text-sm text-ink-soft line-clamp-2 max-w-3xl">{(shop.shopSetting as any).description}</p>
+                )}
+                {((shop.shopSetting as any)?.vacationMode) && (
+                  <span className="mt-2 inline-block rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+                    Đang tạm nghỉ
+                  </span>
+                )}
+              </div>
+              <div className="shrink-0 mt-4 sm:mt-0 relative z-10">
+                 <Link
+                  to={`/chat?sellerId=${shop.id}`}
+                  className="flex items-center justify-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-strong"
+                >
+                  <MessageCircle size={16} aria-hidden />
+                  Chat với người bán
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-2">
         <h1 className="page-title">{categoryName ?? 'Sản phẩm'}</h1>
         <span className="text-sm text-ink-soft">
           {result ? `${result.total} mục` : 'đang tải…'}
