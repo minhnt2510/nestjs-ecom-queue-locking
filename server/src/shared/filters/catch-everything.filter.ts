@@ -29,6 +29,8 @@ export class CatchEverythingFilter implements ExceptionFilter {
       this.logger.error(
         exception instanceof Error ? exception.stack : String(exception),
       );
+    } else {
+      this.logger.warn(`4xx Error: ${JSON.stringify(body)}`);
     }
 
     response.status(status).json(body);

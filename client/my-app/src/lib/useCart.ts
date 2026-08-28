@@ -93,9 +93,11 @@ function buildGuestGroups(items: GuestCartItem[]): CartGroupView[] {
  *  - Đã đăng nhập: dữ liệu server (react-query).
  *  - Khách: dữ liệu localStorage; khi đăng nhập sẽ được gộp (xem AuthContext).
  */
+const EMPTY_GROUPS: CartGroupView[] = [];
 export function useCart() {
   const { status } = useAuth();
   const authenticated = status === 'authenticated';
+  
   const queryClient = useQueryClient();
   const [guestItems, setGuestItems] = useState<GuestCartItem[]>(loadGuestCart);
 
@@ -216,7 +218,7 @@ export function useCart() {
   };
 
   const groups: CartGroupView[] = authenticated
-    ? (serverQuery.data as CartGroupView[] | undefined) ?? []
+    ? (serverQuery.data as CartGroupView[] | undefined) ?? EMPTY_GROUPS
     : buildGuestGroups(guestItems);
 
   const items = useMemo(() => groups.flatMap((g) => g.items), [groups]);

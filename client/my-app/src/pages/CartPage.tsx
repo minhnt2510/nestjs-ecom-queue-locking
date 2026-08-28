@@ -46,11 +46,17 @@ export function CartPage() {
   useEffect(() => {
     setSelected((prev) => {
       const valid = new Set(items.map((i) => i.id));
-      const next = new Set([...prev].filter((id) => valid.has(id)));
+      let changed = false;
+      const next = new Set<number>();
+      for (const id of prev) {
+        if (valid.has(id)) next.add(id);
+        else changed = true;
+      }
       if (prev.size === 0 && items.length > 0) {
         items.forEach((i) => next.add(i.id));
+        changed = true;
       }
-      return next;
+      return changed ? next : prev;
     });
   }, [items]);
 
@@ -104,9 +110,9 @@ export function CartPage() {
       buyerOrderControllerCreate({
         cartItemIds,
         voucherCode: voucherCode.trim() || undefined,
-        shippingName: shippingName.trim(),
-        shippingPhone: shippingPhone.trim(),
-        shippingAddress: shippingAddress.trim(),
+        shippingName: shippingName.trim() || undefined,
+        shippingPhone: shippingPhone.trim() || undefined,
+        shippingAddress: shippingAddress.trim() || undefined,
       }),
     onSuccess: ({ data }) => {
       queryClient.invalidateQueries({ queryKey: ['/cart'] });
@@ -137,6 +143,19 @@ export function CartPage() {
     }
     if (!shippingName.trim() || !shippingPhone.trim() || !shippingAddress.trim()) {
       setShippingError('Vui lòng điền đầy đủ tên người nhận, số điện thoại và địa chỉ');
+      return;
+    }
+    if (shippingPhone.trim().length < 8) {
+      setShippingError('Số điện thoại phải có ít nhất 8 chữ số');
+      return;
+    }
+    if (shippingAddress.trim().length < 5) {
+      setShippingError('Địa chỉ giao hàng quá ngắn (tối thiểu 5 ký tự)');
+      return;
+    }
+    const code = voucherCode.trim();
+    if (code && !/^[A-Z0-9]{4,20}$/i.test(code)) {
+      setShippingError('Mã giảm giá không hợp lệ (4-20 ký tự chữ và số)');
       return;
     }
     setShippingError(null);

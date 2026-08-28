@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma, OrderStatus, Promotion } from '../../../generated/prisma/client.js';
+import { Prisma, OrderStatus, Promotion, ActorType } from '../../../generated/prisma/client.js';
 import { ROLES } from '../constants/role.constants.js';
 import { MessageService } from '../messages/index.js';
 import { PrismaService } from '../services/prisma.service.js';
@@ -158,9 +158,9 @@ export class OrderRepository extends BaseRepository {
       });
 
       // Record Order History
-      let actorType = Prisma.ActorType.SELLER;
-      if (roleName === ROLES.ADMIN) actorType = Prisma.ActorType.SYSTEM;
-      else if (roleName === ROLES.USER) actorType = Prisma.ActorType.BUYER;
+      let actorType: ActorType = ActorType.SELLER;
+      if (roleName === ROLES.ADMIN) actorType = ActorType.SYSTEM;
+      else if (roleName === ROLES.USER) actorType = ActorType.BUYER;
       
       await tx.orderHistory.create({
         data: {
@@ -323,7 +323,7 @@ export class OrderRepository extends BaseRepository {
             history: {
               create: {
                 newStatus: 'PENDING_CONFIRMATION',
-                actorType: Prisma.ActorType.BUYER,
+                actorType: ActorType.BUYER,
                 actorId: userId,
                 note: 'Khách hàng đặt đơn'
               }
@@ -381,7 +381,7 @@ export class OrderRepository extends BaseRepository {
             create: {
               oldStatus: order.status as OrderStatus,
               newStatus: 'CANCELLED',
-              actorType: Prisma.ActorType.BUYER,
+              actorType: ActorType.BUYER,
               actorId: userId,
               note: 'Người mua hủy đơn'
             }
