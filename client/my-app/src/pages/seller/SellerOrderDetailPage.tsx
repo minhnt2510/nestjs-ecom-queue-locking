@@ -115,7 +115,7 @@ export function SellerOrderDetailPage() {
               {order.snapshots.map((snap: any) => (
                 <div key={snap.id} className="flex space-x-4 border-b border-gray-100 pb-4 last:border-0 last:pb-0">
                   <ProductImage
-                    src={(snap as Record<string, unknown>).images?.[0]}
+                    src={(snap as any).images?.[0]}
                     alt={snap.productName}
                     className="w-20 h-20 object-cover rounded-lg border border-gray-200"
                   />
@@ -144,7 +144,7 @@ export function SellerOrderDetailPage() {
               Lịch sử thao tác
             </h2>
             <div className="space-y-4 relative before:absolute before:inset-0 before:ml-2 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-gray-200 before:to-transparent">
-               {(order as Record<string, unknown>).history?.map((hist: any) => (
+               {(order as any).history?.map((hist: any) => (
                  <div key={hist.id} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
                   <div className="flex items-center justify-center w-4 h-4 rounded-full border border-white bg-primary text-slate-500 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow" />
                   <div className="w-[calc(100%-2rem)] md:w-[calc(50%-1.5rem)] p-4 rounded-xl border border-gray-100 bg-white shadow-sm">
@@ -163,7 +163,7 @@ export function SellerOrderDetailPage() {
                   </div>
                 </div>
                ))}
-               {!(order as Record<string, unknown>).history?.length && (
+               {!(order as any).history?.length && (
                  <p className="text-sm text-gray-500 text-center relative z-10 bg-white inline-block px-2">Chưa có lịch sử</p>
                )}
             </div>

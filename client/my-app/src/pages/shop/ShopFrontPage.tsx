@@ -53,23 +53,23 @@ export function ShopFrontPage() {
             {/* Banner Background */}
             <div 
               className="absolute inset-0 z-0 opacity-40 bg-cover bg-center blur-sm scale-105"
-              style={{ backgroundImage: `url(${(shop.shopSetting as Record<string, unknown>)?.banner || 'https://images.unsplash.com/photo-1557682250-33bd709cbe85'})` }}
+              style={{ backgroundImage: `url(${(shop.shopSetting as any)?.banner || 'https://images.unsplash.com/photo-1557682250-33bd709cbe85'})` }}
             />
             <div className="absolute inset-0 bg-black/30 z-0" />
 
             {/* Avatar & Basic Info */}
             <div className="relative z-10 flex flex-col sm:flex-row items-center gap-6 w-full md:w-auto">
               <div className="h-24 w-24 shrink-0 rounded-full bg-white border-4 border-white/20 shadow-lg overflow-hidden grid place-items-center">
-                {(shop.shopSetting as Record<string, unknown>)?.logo ? (
-                  <img src={(shop.shopSetting as Record<string, unknown>).logo} alt={shop.shopName as string} className="h-full w-full object-cover" />
+                {(shop.shopSetting as any)?.logo ? (
+                  <img src={(shop.shopSetting as any).logo as string} alt={(shop as any).shopName} className="h-full w-full object-cover" />
                 ) : (
                   <Store className="text-ink-soft" size={32} />
                 )}
               </div>
               <div className="text-center sm:text-left">
-                <h1 className="text-2xl font-bold text-white drop-shadow-md">{shop.shopName as string}</h1>
+                <h1 className="text-2xl font-bold text-white drop-shadow-md">{(shop as any).shopName}</h1>
                 <p className="text-white/80 text-sm mt-1">
-                  {(shop.shopSetting as Record<string, unknown>)?.vacationMode ? '🔴 Đang tạm nghỉ' : '🟢 Online 1 giờ trước'}
+                  {(shop.shopSetting as any)?.vacationMode ? '🔴 Đang tạm nghỉ' : '🟢 Online 1 giờ trước'}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2 justify-center sm:justify-start">
                   <button className="flex items-center gap-2 rounded-sm bg-white/20 px-4 py-2 text-sm font-semibold hover:bg-white/30 backdrop-blur-sm transition-colors border border-white/10">
@@ -188,7 +188,7 @@ export function ShopFrontPage() {
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {productsData?.data.map((p) => (
-              <ProductCard key={p.id} product={p as Record<string, unknown>} />
+              <ProductCard key={p.id} product={p as any} />
             ))}
           </div>
         )}

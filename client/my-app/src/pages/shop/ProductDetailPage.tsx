@@ -361,8 +361,8 @@ export function ProductDetailPage() {
           <div className="mt-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] sm:p-6 flex flex-col sm:flex-row items-center gap-6">
             <Link to={`/shop/${shop.id}`} className="shrink-0 relative">
               <div className="h-20 w-20 rounded-full overflow-hidden border-2 border-paper-emit grid place-items-center bg-paper-emit">
-                {(shop.shopSetting as Record<string, unknown>)?.logo ? (
-                  <img src={(shop.shopSetting as Record<string, unknown>).logo} alt={shop.shopName as string} className="h-full w-full object-cover" />
+                {(shop.shopSetting as any)?.logo ? (
+                  <img src={(shop.shopSetting as any).logo as string} alt={(shop as any).shopName} className="h-full w-full object-cover" />
                 ) : (
                   <Store className="text-ink-soft" size={32} />
                 )}
@@ -370,10 +370,10 @@ export function ProductDetailPage() {
             </Link>
             <div className="flex-1 text-center sm:text-left">
               <Link to={`/shop/${shop.id}`} className="text-lg font-bold text-ink hover:text-accent transition-colors">
-                {shop.shopName as string}
+                {(shop as any).shopName}
               </Link>
               <div className="mt-1 flex items-center justify-center sm:justify-start gap-2 text-sm text-ink-soft">
-                <span>{(shop.shopSetting as Record<string, unknown>)?.vacationMode ? 'Đang tạm nghỉ' : 'Đang hoạt động'}</span>
+                <span>{(shop.shopSetting as any)?.vacationMode ? 'Đang tạm nghỉ' : 'Đang hoạt động'}</span>
               </div>
             </div>
             <div className="flex items-center gap-3 w-full sm:w-auto">

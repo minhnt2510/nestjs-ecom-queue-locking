@@ -27,7 +27,7 @@ export function AdminShopsPage() {
 
   // Chỉ seller
   const sellers = (users as User[]).filter(
-    (u) => (u as Record<string, unknown>).role?.name === 'SELLER',
+    (u) => (u as any).role?.name === 'SELLER',
   );
 
   const mutation = useMutation({
@@ -44,7 +44,7 @@ export function AdminShopsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const filteredSellers = sellers.filter((u) => {
     const term = searchTerm.toLowerCase();
-    const shopName = ((u as Record<string, unknown>).shopName || '').toLowerCase();
+    const shopName = ((u as any).shopName || '').toLowerCase();
     const name = (u.name || '').toLowerCase();
     const email = (u.email || '').toLowerCase();
     return shopName.includes(term) || name.includes(term) || email.includes(term);
@@ -54,7 +54,7 @@ export function AdminShopsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold text-ink">Quản lý Shops</h1>
-        <p className="mt-1 text-sm text-ink-soft">Xem và khóa/mở tài khoản Seller</p>
+        <p className="mt-1 text-sm text-ink-soft">Xem và khóa/mở khóa tài khoản Seller</p>
       </div>
 
       <div className="flex justify-end">
@@ -93,7 +93,7 @@ export function AdminShopsPage() {
                   <tr key={u.id} className="hover:bg-paper-emit/50 transition-colors">
                     <td className="px-4 py-3 text-ink-soft">#{u.id}</td>
                     <td className="px-4 py-3 font-medium text-ink">
-                      {(u as Record<string, unknown>).shopName ?? <span className="text-ink-soft italic">Chưa đặt tên</span>}
+                      {((u as any).shopName as string) ?? <span className="text-ink-soft italic">Chưa đặt tên</span>}
                     </td>
                     <td className="px-4 py-3 text-ink-soft">{u.email}</td>
                     <td className="px-4 py-3 text-ink">{u.name}</td>
@@ -164,3 +164,4 @@ export function AdminShopsPage() {
     </div>
   );
 }
+

@@ -13,18 +13,14 @@ import {
   Shield,
   ChevronRight,
 } from "lucide-react";
-import { useAuth, errorMessage } from "../auth/AuthContext";
+import { useAuth, errorMessage } from "../../auth/AuthContext";
 import {
   authControllerActivate2fa,
   authControllerChangePassword,
   authControllerDisable2fa,
   authControllerEnable2fa,
-  authControllerUpgradeSeller,
-} from "../api/hooks";
-import { tokenStore } from "../api/token";
+} from "../../api/hooks";
 
-import { Button } from "../components/ui/Button";
-import { Dialog } from "../components/ui/Dialog";
 import axios from "axios";
 
 /* extended profile update body (beyond orval-generated type) */
@@ -102,7 +98,7 @@ export function ProfilePage() {
       dateOfBirth: user?.dateOfBirth
         ? new Date(user.dateOfBirth).toISOString().split("T")[0]
         : "",
-      shopName: (user as Record<string, unknown>)?.shopName ?? "",
+      shopName: ((user as any)?.shopName as string) ?? "",
     },
   });
 
@@ -144,7 +140,7 @@ export function ProfilePage() {
     }
   };
 
-  const onSubmit = async (values: ProfileForm) => {
+  const onSubmit = async (values: any) => {
     const payload: UpdateProfileBody = {
       name: values.name,
     };
