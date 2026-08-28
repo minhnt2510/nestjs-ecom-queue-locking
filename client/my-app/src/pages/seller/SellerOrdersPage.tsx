@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import clsx from 'clsx';
@@ -78,7 +79,11 @@ export function SellerOrdersPage() {
 
   const orders = ordersQuery.data ?? [];
 
-  const openDetail = (order: ManageOrder) => setDetail(order);
+  const navigate = useNavigate();
+
+  const openDetail = (order: ManageOrder) => {
+    navigate(`/seller/orders/${order.id}`);
+  };
 
   const act = (orderId: number, status: OrderStatusValue) => {
     updateMutation.mutate({ id: orderId, status });

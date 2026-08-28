@@ -71,6 +71,13 @@ export class SellerOrderController {
     return this.orderService.findAllManage(user.sub, user.roleName);
   }
 
+  @Get(':id')
+  @RequirePermissions(PERMISSIONS.order.manage)
+  @ApiZodOkResponse(OrderResponseDto)
+  findOneManage(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
+    return this.orderService.findOneManage(id, user.sub, user.roleName);
+  }
+
   @Patch(':id/status')
   @RequirePermissions(PERMISSIONS.order.updateStatus)
   @ApiZodBody(UpdateOrderStatusDto)

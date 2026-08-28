@@ -13,6 +13,9 @@ import { PromotionRepository } from './promotion.repository.js';
 
 const orderInclude = {
   snapshots: true,
+  history: {
+    orderBy: { createdAt: 'desc' },
+  },
 } satisfies Prisma.OrderInclude;
 
 /** Luồng trạng thái hợp lệ — chuyển tiếp chỉ được đi theo mũi tên. */
@@ -77,6 +80,24 @@ export class OrderRepository extends BaseRepository {
     });
   }
 
+  async findOneManage(id: number, userId: number, roleName: string) {
+    const where: Prisma.OrderWhereInput = {
+      id,
+      deletedAt: null,
+      ...(roleName === ROLES.ADMIN
+        ? {}
+        : {
+            snapshots: {
+              every: { sku: { product: { createdById: userId } } },
+            },
+          }),
+    };
+    return this.prisma.order.findFirst({
+      where,
+      include: { ...orderInclude, user: { select: { id: true, name: true, email: true } } },
+    });
+  }
+
   async findStatusById(id: number) {
     return this.prisma.order.findUnique({ where: { id }, select: { status: true } });
   }
@@ -115,6 +136,8 @@ export class OrderRepository extends BaseRepository {
     nextStatus: string,
     userId: number,
     roleName: string,
+    reason?: string,
+    note?: string
   ) {
     if (!isOrderStatus(nextStatus)) {
       throw new BadRequestException(this.messageService.t('invalidOrderStatus'));
@@ -132,6 +155,23 @@ export class OrderRepository extends BaseRepository {
         where: { id: orderId },
         data: { status: nextStatus, updatedById: userId },
         include: orderInclude,
+      });
+
+      // Record Order History
+      let actorType = Prisma.ActorType.SELLER;
+      if (roleName === ROLES.ADMIN) actorType = Prisma.ActorType.SYSTEM;
+      else if (roleName === ROLES.USER) actorType = Prisma.ActorType.BUYER;
+      
+      await tx.orderHistory.create({
+        data: {
+          orderId,
+          oldStatus: order.status as OrderStatus,
+          newStatus: nextStatus as OrderStatus,
+          actorType,
+          actorId: userId,
+          reason,
+          note
+        }
       });
 
       // Hoàn kho khi hủy / trả hàng
@@ -269,19 +309,27 @@ export class OrderRepository extends BaseRepository {
         };
       });
 
-      const order = await tx.order.create({
-        data: {
-          user: { connect: { id: userId } },
-          status: 'PENDING_CONFIRMATION',
-          voucherCode: voucherCode ?? null,
-          shippingName: shipping?.shippingName ?? null,
-          shippingPhone: shipping?.shippingPhone ?? null,
-          shippingAddress: shipping?.shippingAddress ?? null,
-          snapshots: {
-            create: snapshotRows,
+        const order = await tx.order.create({
+          data: {
+            user: { connect: { id: userId } },
+            status: 'PENDING_CONFIRMATION',
+            voucherCode: voucherCode ?? null,
+            shippingName: shipping?.shippingName ?? null,
+            shippingPhone: shipping?.shippingPhone ?? null,
+            shippingAddress: shipping?.shippingAddress ?? null,
+            snapshots: {
+              create: snapshotRows,
+            },
+            history: {
+              create: {
+                newStatus: 'PENDING_CONFIRMATION',
+                actorType: Prisma.ActorType.BUYER,
+                actorId: userId,
+                note: 'Khách hàng đặt đơn'
+              }
+            }
           },
-        },
-      });
+        });
 
       if (voucher) {
         await tx.promotion.update({
@@ -327,7 +375,18 @@ export class OrderRepository extends BaseRepository {
 
       const updated = await tx.order.update({
         where: { id },
-        data: { status: 'CANCELLED' },
+        data: { 
+          status: 'CANCELLED',
+          history: {
+            create: {
+              oldStatus: order.status as OrderStatus,
+              newStatus: 'CANCELLED',
+              actorType: Prisma.ActorType.BUYER,
+              actorId: userId,
+              note: 'Người mua hủy đơn'
+            }
+          }
+        },
         include: orderInclude,
       });
 

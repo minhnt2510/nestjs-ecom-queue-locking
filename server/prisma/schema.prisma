@@ -479,6 +479,7 @@ model Order {
   createdBy User?               @relation("OrderCreatedBy", fields: [createdById], references: [id])
   updatedBy User?               @relation("OrderUpdatedBy", fields: [updatedById], references: [id])
   snapshots ProductSKUSnapshot[]
+  history   OrderHistory[]
 }
 
 model Promotion {
@@ -689,4 +690,27 @@ model ShopSetting {
   updatedAt    DateTime @updatedAt
 
   seller       User     @relation(fields: [sellerId], references: [id])
+}
+
+// -----------------------------------------------------------------------------
+// ORDER HISTORY (AUDIT LOG)
+// -----------------------------------------------------------------------------
+model OrderHistory {
+  id          Int          @id @default(autoincrement())
+  orderId     Int
+  order       Order        @relation(fields: [orderId], references: [id])
+  oldStatus   OrderStatus?
+  newStatus   OrderStatus
+  actorType   ActorType
+  actorId     Int?
+  reason      String?
+  note        String?
+  createdAt   DateTime     @default(now())
+}
+
+enum ActorType {
+  SELLER
+  BUYER
+  SYSTEM
+  COURIER
 }

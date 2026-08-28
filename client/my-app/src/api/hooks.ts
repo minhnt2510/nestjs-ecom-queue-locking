@@ -2887,6 +2887,49 @@ export type SellerOrderControllerFindAllManage200Item = {
   user?: SellerOrderControllerFindAllManage200ItemUser;
 };
 
+export type SellerOrderControllerFindOneManage200SnapshotsItem = {
+  id: number;
+  productName: string;
+  price: number;
+  discountAmount: number;
+  images: unknown;
+  skuValue: string;
+  quantity: number;
+  skuId: number;
+  orderId: number;
+  createdAt: string;
+};
+
+export type SellerOrderControllerFindOneManage200User = {
+  id: number;
+  name: string;
+  email: string;
+};
+
+export type SellerOrderControllerFindOneManage200 = {
+  id: number;
+  userId: number;
+  status: string;
+  /** @nullable */
+  voucherCode?: string | null;
+  /** @nullable */
+  shippingName?: string | null;
+  /** @nullable */
+  shippingPhone?: string | null;
+  /** @nullable */
+  shippingAddress?: string | null;
+  /** @nullable */
+  createdById: number | null;
+  /** @nullable */
+  updatedById: number | null;
+  /** @nullable */
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  snapshots: SellerOrderControllerFindOneManage200SnapshotsItem[];
+  user?: SellerOrderControllerFindOneManage200User;
+};
+
 export type SellerOrderControllerUpdateStatusBodyStatus = typeof SellerOrderControllerUpdateStatusBodyStatus[keyof typeof SellerOrderControllerUpdateStatusBodyStatus];
 
 
@@ -2901,6 +2944,10 @@ export const SellerOrderControllerUpdateStatusBodyStatus = {
 
 export type SellerOrderControllerUpdateStatusBody = {
   status: SellerOrderControllerUpdateStatusBodyStatus;
+  /** @maxLength 500 */
+  reason?: string;
+  /** @maxLength 500 */
+  note?: string;
 };
 
 export type SellerOrderControllerUpdateStatus200SnapshotsItem = {
@@ -11227,6 +11274,91 @@ export function useSellerOrderControllerFindAllManage<TData = Awaited<ReturnType
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getSellerOrderControllerFindAllManageQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerOrderControllerFindOneManage = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<SellerOrderControllerFindOneManage200>> => {
+
+
+    return axios.default.get(
+      `/seller/orders/${id}`,options
+    );
+  }
+
+
+
+
+export const getSellerOrderControllerFindOneManageQueryKey = (id: number,) => {
+    return [
+    `/seller/orders/${id}`
+    ] as const;
+    }
+
+
+export const getSellerOrderControllerFindOneManageQueryOptions = <TData = Awaited<ReturnType<typeof sellerOrderControllerFindOneManage>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerOrderControllerFindOneManage>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerOrderControllerFindOneManageQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerOrderControllerFindOneManage>>> = ({ signal }) => sellerOrderControllerFindOneManage(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerOrderControllerFindOneManage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerOrderControllerFindOneManageQueryResult = NonNullable<Awaited<ReturnType<typeof sellerOrderControllerFindOneManage>>>
+export type SellerOrderControllerFindOneManageQueryError = AxiosError<unknown>
+
+
+export function useSellerOrderControllerFindOneManage<TData = Awaited<ReturnType<typeof sellerOrderControllerFindOneManage>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerOrderControllerFindOneManage>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerOrderControllerFindOneManage>>,
+          TError,
+          Awaited<ReturnType<typeof sellerOrderControllerFindOneManage>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerOrderControllerFindOneManage<TData = Awaited<ReturnType<typeof sellerOrderControllerFindOneManage>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerOrderControllerFindOneManage>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerOrderControllerFindOneManage>>,
+          TError,
+          Awaited<ReturnType<typeof sellerOrderControllerFindOneManage>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerOrderControllerFindOneManage<TData = Awaited<ReturnType<typeof sellerOrderControllerFindOneManage>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerOrderControllerFindOneManage>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerOrderControllerFindOneManage<TData = Awaited<ReturnType<typeof sellerOrderControllerFindOneManage>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerOrderControllerFindOneManage>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerOrderControllerFindOneManageQueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

@@ -21,6 +21,8 @@ const updateOrderStatusSchema = z
       'RETURNED',
       'CANCELLED',
     ]),
+    reason: z.string().trim().max(500).optional(),
+    note: z.string().trim().max(500).optional(),
   })
   .strict();
 

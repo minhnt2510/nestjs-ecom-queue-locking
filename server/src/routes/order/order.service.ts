@@ -65,6 +65,14 @@ export class OrderService {
     return this.orderRepository.findAllManage(userId, roleName);
   }
 
+  async findOneManage(id: number, userId: number, roleName: string) {
+    const order = await this.orderRepository.findOneManage(id, userId, roleName);
+    if (!order) {
+      throw new NotFoundException(this.messageService.t('orderNotFound'));
+    }
+    return order;
+  }
+
   async updateStatus(
     id: number,
     dto: UpdateOrderStatusDto,
@@ -77,6 +85,8 @@ export class OrderService {
       dto.status,
       userId,
       roleName,
+      dto.reason,
+      dto.note
     );
     if (updated) {
       // Ghi nhận doanh thu khi giao hàng; hoàn lại nếu trả hàng từ DELIVERED

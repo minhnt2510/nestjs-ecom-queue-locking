@@ -37,6 +37,7 @@ import { SellerLayout } from './pages/seller/SellerLayout';
 import { SellerHomePage } from './pages/seller/SellerHomePage';
 import { SellerProductsPage } from './pages/seller/SellerProductsPage';
 import { SellerOrdersPage } from './pages/seller/SellerOrdersPage';
+import { SellerOrderDetailPage } from './pages/seller/SellerOrderDetailPage';
 import { SellerMarketingPage } from './pages/seller/SellerMarketingPage';
 import { SellerReviewsPage } from './pages/seller/SellerReviewsPage';
 import { SellerFinancePage } from './pages/seller/SellerFinancePage';
@@ -130,11 +131,9 @@ const router = createBrowserRouter([
                   { index: true, element: <SellerHomePage /> },
                   { path: 'products', element: <SellerProductsPage /> },
                   { path: 'products/new', element: <ProductFormPage /> },
-                  {
-                    path: 'products/:id/edit',
-                    element: <ProductFormPage />,
-                  },
+                  { path: 'products/:id/edit', element: <ProductFormPage /> },
                   { path: 'orders', element: <SellerOrdersPage /> },
+                  { path: 'orders/:id', element: <SellerOrderDetailPage /> },
                   { path: 'promotions', element: <SellerMarketingPage /> },
                   { path: 'finance', element: <SellerFinancePage /> },
                   { path: 'analytics', element: <SellerAnalyticsPage /> },

@@ -1,19 +1,19 @@
 import { Link } from "react-router-dom";
 import clsx from "clsx";
 import {
-  ArrowRight,
-  BarChart3,
+  
+  
   CircleDollarSign,
   Package,
   ShoppingBag,
   TriangleAlert,
-  MessageCircle,
+  
   Megaphone,
   MapPin,
   Store,
   Calendar,
   TrendingUp,
-  Star,
+  
 } from "lucide-react";
 import {
   useManageProductControllerFindAll,
@@ -80,7 +80,7 @@ export function SellerHomePage() {
   ).length;
   const cancelled = orders.filter((o) => o.status === "CANCELLED").length;
   const returned = orders.filter((o) => o.status === "RETURNED").length;
-  const delivered = orders.filter((o) => o.status === "DELIVERED").length;
+  
 
   const cancellationRate =
     orders.length > 0 ? (cancelled / orders.length) * 100 : 0;
