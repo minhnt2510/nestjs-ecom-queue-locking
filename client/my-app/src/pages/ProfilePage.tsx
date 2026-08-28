@@ -1,24 +1,31 @@
-import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useForm, Controller } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
-import { z } from 'zod';
-import { Camera, User, Package, Lock, Shield, ChevronRight } from 'lucide-react';
-import { useAuth, errorMessage } from '../auth/AuthContext';
+import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { z } from "zod";
+import {
+  Camera,
+  User,
+  Package,
+  Lock,
+  Shield,
+  ChevronRight,
+} from "lucide-react";
+import { useAuth, errorMessage } from "../auth/AuthContext";
 import {
   authControllerActivate2fa,
   authControllerChangePassword,
   authControllerDisable2fa,
   authControllerEnable2fa,
   authControllerUpgradeSeller,
-} from '../api/hooks';
-import { tokenStore } from '../api/token';
-import { Store } from 'lucide-react';
-import { Button } from '../components/ui/Button';
-import { Dialog } from '../components/ui/Dialog';
-import axios from 'axios';
+} from "../api/hooks";
+import { tokenStore } from "../api/token";
+import { Store } from "lucide-react";
+import { Button } from "../components/ui/Button";
+import { Dialog } from "../components/ui/Dialog";
+import axios from "axios";
 
 /* extended profile update body (beyond orval-generated type) */
 type UpdateProfileBody = {
@@ -31,20 +38,19 @@ type UpdateProfileBody = {
 };
 
 const updateProfileApi = (body: UpdateProfileBody) =>
-  axios.put('/profile', body);
+  axios.put("/profile", body);
 
 /* ─── schema ─────────────────────────────────────────────── */
 const profileSchema = z.object({
-  name: z.string().min(1, 'Vui lòng nhập tên'),
+  name: z.string().min(1, "Vui lòng nhập tên"),
   phoneNumber: z
     .string()
     .refine(
       (v) =>
-        v.trim() === '' ||
-        (v.trim().length >= 10 && v.trim().length <= 15),
-      { message: 'Số điện thoại từ 10 đến 15 số' },
+        v.trim() === "" || (v.trim().length >= 10 && v.trim().length <= 15),
+      { message: "Số điện thoại từ 10 đến 15 số" },
     ),
-  gender: z.enum(['MALE', 'FEMALE', 'OTHER', '']).optional(),
+  gender: z.enum(["MALE", "FEMALE", "OTHER", ""]).optional(),
   dateOfBirth: z.string().optional(),
   shopName: z.string().optional(),
 });
@@ -53,7 +59,7 @@ type ProfileForm = z.infer<typeof profileSchema>;
 
 /* ─── sidebar nav ─────────────────────────────────────────── */
 const sidebarNav = [
-  { label: 'Hồ sơ', icon: User, href: '/profile', active: true },
+  { label: "Hồ sơ", icon: User, href: "/profile", active: true },
   /* 
   { label: 'Ngân hàng', icon: href: '#', active: false },
   { label: 'Địa chỉ', icon: Package, href: '#', active: false },
@@ -75,8 +81,8 @@ export function ProfilePage() {
   const updateMutation = useMutation({
     mutationFn: (body: UpdateProfileBody) => updateProfileApi(body),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['session'] });
-      toast.success('Cập nhật hồ sơ thành công!');
+      queryClient.invalidateQueries({ queryKey: ["session"] });
+      toast.success("Cập nhật hồ sơ thành công!");
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -89,13 +95,14 @@ export function ProfilePage() {
   } = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
     values: {
-      name: user?.name ?? '',
-      phoneNumber: user?.phoneNumber ?? '',
-      gender: (user?.gender as 'MALE' | 'FEMALE' | 'OTHER' | '' | undefined) ?? '',
+      name: user?.name ?? "",
+      phoneNumber: user?.phoneNumber ?? "",
+      gender:
+        (user?.gender as "MALE" | "FEMALE" | "OTHER" | "" | undefined) ?? "",
       dateOfBirth: user?.dateOfBirth
-        ? new Date(user.dateOfBirth).toISOString().split('T')[0]
-        : '',
-      shopName: (user as any)?.shopName ?? '',
+        ? new Date(user.dateOfBirth).toISOString().split("T")[0]
+        : "",
+      shopName: (user as any)?.shopName ?? "",
     },
   });
 
@@ -104,12 +111,12 @@ export function ProfilePage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      toast.error('Chỉ chấp nhận file ảnh');
+    if (!file.type.startsWith("image/")) {
+      toast.error("Chỉ chấp nhận file ảnh");
       return;
     }
     if (file.size > 1 * 1024 * 1024) {
-      toast.error('Dụng lượng file tối đa 1 MB');
+      toast.error("Dụng lượng file tối đa 1 MB");
       return;
     }
 
@@ -119,21 +126,21 @@ export function ProfilePage() {
 
     try {
       const form = new FormData();
-      form.append('file', file);
-      const res = await axios.post<{ url: string }>('/media/upload', form, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+      form.append("file", file);
+      const res = await axios.post<{ url: string }>("/media/upload", form, {
+        headers: { "Content-Type": "multipart/form-data" },
       });
       const avatarUrl = res.data.url;
 
       await updateProfileApi({ avatar: avatarUrl });
-      queryClient.invalidateQueries({ queryKey: ['session'] });
-      toast.success('Đã cập nhật ảnh đại diện');
+      queryClient.invalidateQueries({ queryKey: ["session"] });
+      toast.success("Đã cập nhật ảnh đại diện");
     } catch (err) {
       toast.error(errorMessage(err));
       setAvatarPreview(null);
     } finally {
       setIsUploadingAvatar(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
@@ -141,7 +148,8 @@ export function ProfilePage() {
     const payload: UpdateProfileBody = {
       name: values.name,
     };
-    if (values.phoneNumber.trim()) payload.phoneNumber = values.phoneNumber.trim();
+    if (values.phoneNumber.trim())
+      payload.phoneNumber = values.phoneNumber.trim();
     if (values.gender) payload.gender = values.gender;
     if (values.dateOfBirth) payload.dateOfBirth = new Date(values.dateOfBirth);
     if (values.shopName?.trim()) payload.shopName = values.shopName.trim();
@@ -151,7 +159,7 @@ export function ProfilePage() {
 
   /* avatar source: preview → user.avatar → initials */
   const avatarSrc = avatarPreview ?? user?.avatar ?? null;
-  const initials = (user?.name ?? 'U').charAt(0).toUpperCase();
+  const initials = (user?.name ?? "U").charAt(0).toUpperCase();
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8">
@@ -177,7 +185,9 @@ export function ProfilePage() {
               )}
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-ink">{user?.name}</p>
+              <p className="truncate text-sm font-semibold text-ink">
+                {user?.name}
+              </p>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
@@ -197,11 +207,14 @@ export function ProfilePage() {
                 to={item.href}
                 className={`flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm transition-colors ${
                   item.active
-                    ? 'font-semibold text-accent'
-                    : 'text-ink hover:text-accent'
+                    ? "font-semibold text-accent"
+                    : "text-ink hover:text-accent"
                 }`}
               >
-                <item.icon size={16} className={item.active ? 'text-accent' : 'text-ink-soft'} />
+                <item.icon
+                  size={16}
+                  className={item.active ? "text-accent" : "text-ink-soft"}
+                />
                 {item.label}
               </Link>
             ))}
@@ -243,7 +256,9 @@ export function ProfilePage() {
                   <label className="text-right text-sm text-ink-soft">
                     Tên đăng nhập
                   </label>
-                  <span className="text-sm text-ink">{user?.email?.split('@')[0]}</span>
+                  <span className="text-sm text-ink">
+                    {user?.email?.split("@")[0]}
+                  </span>
                 </div>
 
                 {/* name */}
@@ -260,7 +275,7 @@ export function ProfilePage() {
                       className="input max-w-sm"
                       autoComplete="name"
                       aria-invalid={!!errors.name}
-                      {...register('name')}
+                      {...register("name")}
                     />
                     {errors.name && (
                       <p className="field-error mt-1">{errors.name.message}</p>
@@ -270,18 +285,20 @@ export function ProfilePage() {
 
                 {/* email (readonly) */}
                 <div className="mb-5 grid grid-cols-[140px_1fr] items-center gap-4">
-                  <label className="text-right text-sm text-ink-soft">Email</label>
+                  <label className="text-right text-sm text-ink-soft">
+                    Email
+                  </label>
                   <div className="flex items-center gap-3">
                     <span className="text-sm text-ink">
                       {user?.email
                         ? user.email.slice(0, 2) +
-                          '*'.repeat(Math.max(0, user.email.indexOf('@') - 2)) +
-                          user.email.slice(user.email.indexOf('@'))
-                        : ''}
+                          "*".repeat(Math.max(0, user.email.indexOf("@") - 2)) +
+                          user.email.slice(user.email.indexOf("@"))
+                        : ""}
                     </span>
                     <button
                       type="button"
-                      onClick={() => toast.info('Tính năng đang phát triển')}
+                      onClick={() => toast.info("Tính năng đang phát triển")}
                       className="text-xs text-accent transition-colors hover:text-accent-strong"
                     >
                       Thay đổi
@@ -306,18 +323,20 @@ export function ProfilePage() {
                         className="input max-w-sm"
                         aria-invalid={!!errors.phoneNumber}
                         placeholder="Nhập số điện thoại"
-                        {...register('phoneNumber')}
+                        {...register("phoneNumber")}
                       />
                       <button
                         type="button"
-                        onClick={() => toast.info('Tính năng đang phát triển')}
+                        onClick={() => toast.info("Tính năng đang phát triển")}
                         className="shrink-0 text-xs text-accent transition-colors hover:text-accent-strong"
                       >
                         Thay đổi
                       </button>
                     </div>
                     {errors.phoneNumber && (
-                      <p className="field-error mt-1">{errors.phoneNumber.message}</p>
+                      <p className="field-error mt-1">
+                        {errors.phoneNumber.message}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -337,10 +356,12 @@ export function ProfilePage() {
                         className="input max-w-sm"
                         autoComplete="organization"
                         aria-invalid={!!errors.shopName}
-                        {...register('shopName')}
+                        {...register("shopName")}
                       />
                       {errors.shopName && (
-                        <p className="field-error mt-1">{errors.shopName.message}</p>
+                        <p className="field-error mt-1">
+                          {errors.shopName.message}
+                        </p>
                       )}
                     </div>
                   </div>
@@ -348,16 +369,18 @@ export function ProfilePage() {
 
                 {/* gender */}
                 <div className="mb-5 grid grid-cols-[140px_1fr] items-center gap-4">
-                  <span className="text-right text-sm text-ink-soft">Giới tính</span>
+                  <span className="text-right text-sm text-ink-soft">
+                    Giới tính
+                  </span>
                   <Controller
                     control={control}
                     name="gender"
                     render={({ field }) => (
                       <div className="flex items-center gap-5">
                         {[
-                          { value: 'MALE', label: 'Nam' },
-                          { value: 'FEMALE', label: 'Nữ' },
-                          { value: 'OTHER', label: 'Khác' },
+                          { value: "MALE", label: "Nam" },
+                          { value: "FEMALE", label: "Nữ" },
+                          { value: "OTHER", label: "Khác" },
                         ].map((opt) => (
                           <label
                             key={opt.value}
@@ -391,7 +414,7 @@ export function ProfilePage() {
                       id="profile-dob"
                       type="date"
                       className="input max-w-[200px]"
-                      {...register('dateOfBirth')}
+                      {...register("dateOfBirth")}
                     />
                     <button
                       type="button"
@@ -471,10 +494,12 @@ export function ProfilePage() {
           <PasswordSection />
 
           {/* 2FA */}
-          <TwoFactorSection twoFactorEnabled={Boolean(user?.twoFactorEnabled)} />
+          <TwoFactorSection
+            twoFactorEnabled={Boolean(user?.twoFactorEnabled)}
+          />
 
           {/* kênh người bán */}
-          {user?.roleId === 3 && <SellerUpgradeSection />}
+          
 
           {/* mobile sidebar nav */}
           <div className="mt-4 rounded-sm bg-white shadow-[var(--shadow-card)] lg:hidden">
@@ -509,8 +534,8 @@ function SellerUpgradeSection() {
     mutationFn: () => authControllerUpgradeSeller(),
     onSuccess: ({ data }) => {
       tokenStore.setTokens(data.accessToken, data.refreshToken);
-      queryClient.invalidateQueries({ queryKey: ['session'] });
-      toast.success(data.message ?? 'Bạn đã trở thành người bán');
+      queryClient.invalidateQueries({ queryKey: ["session"] });
+      toast.success(data.message ?? "Bạn đã trở thành người bán");
       setConfirming(false);
     },
     onError: (err) => toast.error(errorMessage(err)),
@@ -539,12 +564,16 @@ function SellerUpgradeSection() {
       </div>
 
       {confirming && (
-        <Dialog open title="Đăng ký kênh người bán" onClose={() => setConfirming(false)}>
+        <Dialog
+          open
+          title="Đăng ký kênh người bán"
+          onClose={() => setConfirming(false)}
+        >
           <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-            Tài khoản của bạn sẽ được nâng cấp thành{' '}
-            <span className="font-semibold text-ink">Người bán</span> — bật
-            quản lý sản phẩm, đơn hàng và doanh thu. Bạn vẫn mua sắm bình
-            thường như người dùng.
+            Tài khoản của bạn sẽ được nâng cấp thành{" "}
+            <span className="font-semibold text-ink">Người bán</span> — bật quản
+            lý sản phẩm, đơn hàng và doanh thu. Bạn vẫn mua sắm bình thường như
+            người dùng.
           </p>
           <div className="mt-8 flex gap-3">
             <Button variant="ghost" wide onClick={() => setConfirming(false)}>
@@ -566,30 +595,30 @@ function SellerUpgradeSection() {
 
 /* ─── Đổi mật khẩu ─────────────────────────────────────────── */
 function PasswordSection() {
-  const [oldPassword, setOldPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
+  const [oldPassword, setOldPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const mutation = useMutation({
     mutationFn: (body: { oldPassword: string; newPassword: string }) =>
       authControllerChangePassword(body),
     onSuccess: () => {
-      toast.success('Đã đổi mật khẩu thành công');
-      setOldPassword('');
-      setNewPassword('');
-      setConfirm('');
+      toast.success("Đã đổi mật khẩu thành công");
+      setOldPassword("");
+      setNewPassword("");
+      setConfirm("");
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
 
   const submit = () => {
     if (newPassword.length < 6) {
-      setError('Mật khẩu mới tối thiểu 6 ký tự');
+      setError("Mật khẩu mới tối thiểu 6 ký tự");
       return;
     }
     if (newPassword !== confirm) {
-      setError('Xác nhận mật khẩu không khớp');
+      setError("Xác nhận mật khẩu không khớp");
       return;
     }
     setError(null);
@@ -642,7 +671,8 @@ function PasswordSection() {
           <span className="btn-label">Cập nhật</span>
         </button>
         <p className="text-xs leading-relaxed text-ink-soft">
-          Sau khi đổi mật khẩu, bạn sẽ cần đăng nhập lại trên tất cả các thiết bị.
+          Sau khi đổi mật khẩu, bạn sẽ cần đăng nhập lại trên tất cả các thiết
+          bị.
         </p>
       </div>
     </div>
@@ -653,13 +683,13 @@ function PasswordSection() {
 function TwoFactorSection({ twoFactorEnabled }: { twoFactorEnabled: boolean }) {
   const queryClient = useQueryClient();
   const [enabling, setEnabling] = useState(false);
-  const [secret, setSecret] = useState('');
-  const [otpauthUrl, setOtpauthUrl] = useState('');
-  const [code, setCode] = useState('');
+  const [secret, setSecret] = useState("");
+  const [otpauthUrl, setOtpauthUrl] = useState("");
+  const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const refreshProfile = () =>
-    queryClient.invalidateQueries({ queryKey: ['session'] });
+    queryClient.invalidateQueries({ queryKey: ["session"] });
 
   const enableMutation = useMutation({
     mutationFn: () => authControllerEnable2fa(),
@@ -674,11 +704,11 @@ function TwoFactorSection({ twoFactorEnabled }: { twoFactorEnabled: boolean }) {
   const activateMutation = useMutation({
     mutationFn: () => authControllerActivate2fa({ secret, code }),
     onSuccess: () => {
-      toast.success('Đã bật xác thực 2 lớp');
+      toast.success("Đã bật xác thực 2 lớp");
       setEnabling(false);
-      setSecret('');
-      setOtpauthUrl('');
-      setCode('');
+      setSecret("");
+      setOtpauthUrl("");
+      setCode("");
       refreshProfile();
     },
     onError: (err) => toast.error(errorMessage(err)),
@@ -687,8 +717,8 @@ function TwoFactorSection({ twoFactorEnabled }: { twoFactorEnabled: boolean }) {
   const disableMutation = useMutation({
     mutationFn: () => authControllerDisable2fa({ code }),
     onSuccess: () => {
-      toast.success('Đã tắt xác thực 2 lớp');
-      setCode('');
+      toast.success("Đã tắt xác thực 2 lớp");
+      setCode("");
       refreshProfile();
     },
     onError: (err) => toast.error(errorMessage(err)),
@@ -696,7 +726,7 @@ function TwoFactorSection({ twoFactorEnabled }: { twoFactorEnabled: boolean }) {
 
   const submit = () => {
     if (!/^\d{6}$/.test(code)) {
-      setError('Mã xác thực gồm 6 chữ số');
+      setError("Mã xác thực gồm 6 chữ số");
       return;
     }
     setError(null);
@@ -754,8 +784,8 @@ function TwoFactorSection({ twoFactorEnabled }: { twoFactorEnabled: boolean }) {
                 className="btn btn--ghost"
                 onClick={() => {
                   setEnabling(false);
-                  setSecret('');
-                  setOtpauthUrl('');
+                  setSecret("");
+                  setOtpauthUrl("");
                 }}
               >
                 Hủy
@@ -782,18 +812,16 @@ function TwoFactorSection({ twoFactorEnabled }: { twoFactorEnabled: boolean }) {
           </h2>
           <p className="mt-1 text-sm text-ink-soft">
             {twoFactorEnabled
-              ? 'Đã bật — mỗi lần đăng nhập cần thêm mã xác thực 6 chữ số.'
-              : 'Tăng cường bảo mật tài khoản bằng mã xác thực khi đăng nhập.'}
+              ? "Đã bật — mỗi lần đăng nhập cần thêm mã xác thực 6 chữ số."
+              : "Tăng cường bảo mật tài khoản bằng mã xác thực khi đăng nhập."}
           </p>
         </div>
         <span
           className={
-            twoFactorEnabled
-              ? 'badge badge--active'
-              : 'badge badge--pending'
+            twoFactorEnabled ? "badge badge--active" : "badge badge--pending"
           }
         >
-          {twoFactorEnabled ? 'Đã bật' : 'Chưa bật'}
+          {twoFactorEnabled ? "Đã bật" : "Chưa bật"}
         </span>
       </div>
 
@@ -838,3 +866,4 @@ function TwoFactorSection({ twoFactorEnabled }: { twoFactorEnabled: boolean }) {
     </div>
   );
 }
+
