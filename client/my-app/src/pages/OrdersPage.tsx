@@ -33,7 +33,7 @@ export function OrdersPage() {
   const cancelMutation = useMutation({
     mutationFn: (id: number) => buyerOrderControllerCancel(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/orders'] });
+      queryClient.invalidateQueries({ queryKey: ['/buyer/orders'] });
       setCancelling(null);
       toast.success('Đã hủy đơn hàng');
     },

@@ -40,7 +40,7 @@ export function AdminModerationPage() {
       moderateProduct(id, status),
     onSuccess: (_, { status }) => {
       toast.success(status === 'APPROVED' ? 'Đã duyệt sản phẩm' : 'Đã từ chối sản phẩm');
-      queryClient.invalidateQueries({ queryKey: ['manage-products'] });
+      queryClient.invalidateQueries({ queryKey: ['/manage/products'] });
       setConfirm(null);
     },
     onError: (err) => toast.error(errorMessage(err)),

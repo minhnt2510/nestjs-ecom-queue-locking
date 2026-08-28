@@ -75,7 +75,7 @@ export function ProfilePage() {
   const updateMutation = useMutation({
     mutationFn: (body: UpdateProfileBody) => updateProfileApi(body),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['profile'] });
+      queryClient.invalidateQueries({ queryKey: ['session'] });
       toast.success('Cập nhật hồ sơ thành công!');
     },
     onError: (err) => toast.error(errorMessage(err)),
@@ -126,7 +126,7 @@ export function ProfilePage() {
       const avatarUrl = res.data.url;
 
       await updateProfileApi({ avatar: avatarUrl });
-      queryClient.invalidateQueries({ queryKey: ['profile'] });
+      queryClient.invalidateQueries({ queryKey: ['session'] });
       toast.success('Đã cập nhật ảnh đại diện');
     } catch (err) {
       toast.error(errorMessage(err));
@@ -509,7 +509,7 @@ function SellerUpgradeSection() {
     mutationFn: () => authControllerUpgradeSeller(),
     onSuccess: ({ data }) => {
       tokenStore.setTokens(data.accessToken, data.refreshToken);
-      queryClient.invalidateQueries({ queryKey: ['profile'] });
+      queryClient.invalidateQueries({ queryKey: ['session'] });
       toast.success(data.message ?? 'Bạn đã trở thành người bán');
       setConfirming(false);
     },
@@ -659,7 +659,7 @@ function TwoFactorSection({ twoFactorEnabled }: { twoFactorEnabled: boolean }) {
   const [error, setError] = useState<string | null>(null);
 
   const refreshProfile = () =>
-    queryClient.invalidateQueries({ queryKey: ['profile'] });
+    queryClient.invalidateQueries({ queryKey: ['session'] });
 
   const enableMutation = useMutation({
     mutationFn: () => authControllerEnable2fa(),

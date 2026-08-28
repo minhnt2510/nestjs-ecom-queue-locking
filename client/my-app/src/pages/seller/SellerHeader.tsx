@@ -22,6 +22,13 @@ export function SellerHeader() {
         </div>
 
         <div className="flex items-center gap-4">
+          <Link
+            to="/"
+            className="rounded-sm px-3 py-1.5 text-sm font-medium text-ink-soft transition-colors hover:bg-paper-emit hover:text-ink"
+          >
+            Về trang mua sắm
+          </Link>
+
           <button className="relative p-2 text-ink-soft transition-colors hover:text-accent">
             <Bell size={20} />
             <span className="absolute right-1.5 top-1.5 grid h-2 w-2 place-items-center rounded-full bg-accent"></span>

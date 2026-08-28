@@ -35,7 +35,7 @@ export function AdminShopsPage() {
       patchBlock(id, block),
     onSuccess: (_, { block }) => {
       toast.success(block ? 'Đã khóa tài khoản' : 'Đã mở khóa tài khoản');
-      queryClient.invalidateQueries({ queryKey: ['userControllerFindAll'] });
+      queryClient.invalidateQueries({ queryKey: ['/users'] });
       setConfirm(null);
     },
     onError: (err) => toast.error(errorMessage(err)),

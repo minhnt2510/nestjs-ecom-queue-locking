@@ -116,7 +116,7 @@ export function CartPage() {
       }),
     onSuccess: ({ data }) => {
       queryClient.invalidateQueries({ queryKey: ['/cart'] });
-      queryClient.invalidateQueries({ queryKey: ['/orders'] });
+      queryClient.invalidateQueries({ queryKey: ['/buyer/orders'] });
       toast.success('Đã tạo đơn hàng');
       navigate(`/orders/${data.id}`);
     },

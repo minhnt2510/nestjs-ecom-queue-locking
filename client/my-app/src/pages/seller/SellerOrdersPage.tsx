@@ -71,7 +71,7 @@ export function SellerOrdersPage() {
     mutationFn: ({ id, status }: { id: number; status: OrderStatusValue }) =>
       sellerOrderControllerUpdateStatus(id, { status }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/orders/manage'] });
+      queryClient.invalidateQueries({ queryKey: ['/seller/orders'] });
       toast.success('Đã cập nhật trạng thái đơn hàng');
     },
     onError: (err) => toast.error(errorMessage(err)),
