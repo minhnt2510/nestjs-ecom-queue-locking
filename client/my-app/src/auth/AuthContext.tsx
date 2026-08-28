@@ -23,9 +23,12 @@ import { Outlet } from 'react-router-dom';
 
 type AuthStatus = 'loading' | 'authenticated' | 'guest';
 
+type ViewMode = 'BUYER' | 'SELLER' | 'ADMIN';
+
 interface AuthContextValue {
   user: ProfileControllerGetProfile200 | null;
   status: AuthStatus;
+  viewMode: ViewMode;
   login: (body: AuthControllerLoginBody) => Promise<void>;
   register: (body: AuthControllerRegisterBody) => Promise<void>;
   logout: () => Promise<void>;
@@ -69,6 +72,12 @@ export function AuthProvider() {
       : profileQuery.isError
         ? 'guest'
         : 'authenticated';
+
+  const viewMode: ViewMode = location.pathname.startsWith('/admin')
+    ? 'ADMIN'
+    : location.pathname.startsWith('/seller')
+      ? 'SELLER'
+      : 'BUYER';
 
   // Gộp giỏ hàng khách vào tài khoản ngay sau khi đăng nhập (mọi đường: form, Google)
   const mergedRef = useRef(false);
@@ -135,6 +144,7 @@ export function AuthProvider() {
   const value: AuthContextValue = {
     user: profileQuery.data ?? null,
     status,
+    viewMode,
     login: async (body) => {
       await loginMutation.mutateAsync(body);
     },
@@ -160,3 +170,4 @@ export function useAuth(): AuthContextValue {
   }
   return ctx;
 }
+

@@ -6,9 +6,10 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { PERMISSIONS } from '../../shared/constants/role.constants.js';
+import { PERMISSIONS, ROLES } from '../../shared/constants/role.constants.js';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator.js';
 import { RequirePermissions } from '../../shared/decorators/require-permissions.decorator.js';
 import type { AuthUser } from '../../shared/guards/auth.guard.js';
@@ -23,9 +24,9 @@ import {
 } from './dto/order.dto.js';
 import { OrderService } from './order.service.js';
 
-@ApiTags('orders')
-@Controller('orders')
-export class OrderController {
+@ApiTags('orders-buyer')
+@Controller('buyer/orders')
+export class BuyerOrderController {
   constructor(private readonly orderService: OrderService) {}
 
   @Get()
@@ -33,14 +34,6 @@ export class OrderController {
   @ApiZodOkResponse(OrderResponseDto.schema.array())
   findAll(@CurrentUser() user: AuthUser) {
     return this.orderService.findAll(user.sub);
-  }
-
-  /** Đơn hàng theo góc nhìn quản lý (seller/admin). Khai báo trước ':id'. */
-  @Get('manage')
-  @RequirePermissions(PERMISSIONS.order.manage)
-  @ApiZodOkResponse(OrderResponseDto.schema.array())
-  findAllManage(@CurrentUser() user: AuthUser) {
-    return this.orderService.findAllManage(user.sub, user.roleName);
   }
 
   @Get(':id')
@@ -58,6 +51,26 @@ export class OrderController {
     return this.orderService.create(dto, user.sub);
   }
 
+  @Post(':id/cancel')
+  @RequirePermissions(PERMISSIONS.order.cancel)
+  @ApiZodOkResponse(OrderResponseDto)
+  cancel(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
+    return this.orderService.cancel(id, user.sub);
+  }
+}
+
+@ApiTags('orders-seller')
+@Controller('seller/orders')
+export class SellerOrderController {
+  constructor(private readonly orderService: OrderService) {}
+
+  @Get()
+  @RequirePermissions(PERMISSIONS.order.manage)
+  @ApiZodOkResponse(OrderResponseDto.schema.array())
+  findAllManage(@CurrentUser() user: AuthUser) {
+    return this.orderService.findAllManage(user.sub, user.roleName);
+  }
+
   @Patch(':id/status')
   @RequirePermissions(PERMISSIONS.order.updateStatus)
   @ApiZodBody(UpdateOrderStatusDto)
@@ -68,12 +81,5 @@ export class OrderController {
     @CurrentUser() user: AuthUser,
   ) {
     return this.orderService.updateStatus(id, dto, user.sub, user.roleName);
-  }
-
-  @Post(':id/cancel')
-  @RequirePermissions(PERMISSIONS.order.cancel)
-  @ApiZodOkResponse(OrderResponseDto)
-  cancel(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
-    return this.orderService.cancel(id, user.sub);
   }
 }

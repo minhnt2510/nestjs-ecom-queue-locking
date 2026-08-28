@@ -110,36 +110,41 @@ const router = createBrowserRouter([
                   { path: 'users', element: <UsersPage /> },
                 ],
               },
-              {
-                // kênh người bán — SELLER (2) và ADMIN (1)
-                element: <RequireRole roles={[1, 2]} />,
-                children: [
-                  {
-                    path: 'seller',
-                    element: <SellerLayout />,
-                    children: [
-                      { index: true, element: <SellerHomePage /> },
-                      { path: 'products', element: <SellerProductsPage /> },
-                      { path: 'products/new', element: <ProductFormPage /> },
-                      {
-                        path: 'products/:id/edit',
-                        element: <ProductFormPage />,
-                      },
-                      { path: 'orders', element: <SellerOrdersPage /> },
-                      { path: 'promotions', element: <SellerMarketingPage /> },
-                      { path: 'finance', element: <SellerFinancePage /> },
-                      { path: 'analytics', element: <SellerAnalyticsPage /> },
-                      { path: 'reviews', element: <SellerReviewsPage /> },
-                      { path: 'chat', element: <ChatPage /> },
-                      { path: 'settings', element: <SellerShopSettingsPage /> },
-                    ],
-                  },
-                ],
-              },
             ],
           },
           // 404 — mọi đường dẫn không khớp
           { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+      {
+        element: <RequireAuth />,
+        children: [
+          {
+            // kênh người bán — SELLER (2) và ADMIN (1)
+            element: <RequireRole roles={[1, 2]} />,
+            children: [
+              {
+                path: 'seller',
+                element: <SellerLayout />,
+                children: [
+                  { index: true, element: <SellerHomePage /> },
+                  { path: 'products', element: <SellerProductsPage /> },
+                  { path: 'products/new', element: <ProductFormPage /> },
+                  {
+                    path: 'products/:id/edit',
+                    element: <ProductFormPage />,
+                  },
+                  { path: 'orders', element: <SellerOrdersPage /> },
+                  { path: 'promotions', element: <SellerMarketingPage /> },
+                  { path: 'finance', element: <SellerFinancePage /> },
+                  { path: 'analytics', element: <SellerAnalyticsPage /> },
+                  { path: 'reviews', element: <SellerReviewsPage /> },
+                  { path: 'chat', element: <ChatPage /> },
+                  { path: 'settings', element: <SellerShopSettingsPage /> },
+                ],
+              },
+            ],
+          },
         ],
       },
     ],

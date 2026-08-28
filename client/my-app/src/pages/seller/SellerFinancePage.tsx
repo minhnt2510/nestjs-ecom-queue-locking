@@ -13,7 +13,7 @@ import {
   useFinanceControllerSummary,
   useFinanceControllerTransactions,
   useFinanceControllerWithdrawals,
-  useOrderControllerFindAllManage,
+  useSellerOrderControllerFindAllManage,
 } from '../../api/hooks';
 import { errorMessage } from '../../auth/AuthContext';
 import { Button } from '../../components/ui/Button';
@@ -35,7 +35,7 @@ export function SellerFinancePage() {
   const summaryQuery = useFinanceControllerSummary({
     query: { select: (res) => res.data },
   });
-  const ordersQuery = useOrderControllerFindAllManage({
+  const ordersQuery = useSellerOrderControllerFindAllManage({
     query: { select: (res) => res.data },
   });
   const withdrawalsQuery = useFinanceControllerWithdrawals(

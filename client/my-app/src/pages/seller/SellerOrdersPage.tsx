@@ -4,10 +4,10 @@ import { toast } from 'sonner';
 import clsx from 'clsx';
 import { errorMessage } from '../../auth/AuthContext';
 import {
-  orderControllerUpdateStatus,
-  useOrderControllerFindAllManage,
+  sellerOrderControllerUpdateStatus,
+  useSellerOrderControllerFindAllManage,
 } from '../../api/hooks';
-import type { OrderControllerUpdateStatusBody } from '../../api/hooks';
+import type { SellerOrderControllerUpdateStatusBody } from '../../api/hooks';
 import { Dialog } from '../../components/ui/Dialog';
 import { ProductImage } from '../../components/ProductImage';
 import { Button } from '../../components/ui/Button';
@@ -19,7 +19,7 @@ import {
   orderStatusLabel,
 } from '../../lib/format';
 
-type OrderStatusValue = OrderControllerUpdateStatusBody['status'];
+type OrderStatusValue = SellerOrderControllerUpdateStatusBody['status'];
 
 interface ManageOrder {
   id: number;
@@ -61,14 +61,14 @@ const NEXT_ACTIONS: Record<string, { status: OrderStatusValue; label: string; da
 
 export function SellerOrdersPage() {
   const queryClient = useQueryClient();
-  const ordersQuery = useOrderControllerFindAllManage({
+  const ordersQuery = useSellerOrderControllerFindAllManage({
     query: { select: (res) => res.data },
   });
   const [detail, setDetail] = useState<ManageOrder | null>(null);
 
   const updateMutation = useMutation({
     mutationFn: ({ id, status }: { id: number; status: OrderStatusValue }) =>
-      orderControllerUpdateStatus(id, { status }),
+      sellerOrderControllerUpdateStatus(id, { status }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/orders/manage'] });
       toast.success('Đã cập nhật trạng thái đơn hàng');

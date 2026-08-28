@@ -6,10 +6,10 @@ import { X } from 'lucide-react';
 import clsx from 'clsx';
 import { errorMessage } from '../auth/AuthContext';
 import {
-  orderControllerCancel,
-  useOrderControllerFindAll,
+  buyerOrderControllerCancel,
+  useBuyerOrderControllerFindAll,
 } from '../api/hooks';
-import type { OrderControllerFindAll200Item } from '../api/hooks';
+import type { BuyerOrderControllerFindAll200Item } from '../api/hooks';
 import { Button } from '../components/ui/Button';
 import { Dialog } from '../components/ui/Dialog';
 import {
@@ -19,19 +19,19 @@ import {
   orderStatusLabel,
 } from '../lib/format';
 
-type Order = OrderControllerFindAll200Item;
+type Order = BuyerOrderControllerFindAll200Item;
 
 export function OrdersPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const ordersQuery = useOrderControllerFindAll({
+  const ordersQuery = useBuyerOrderControllerFindAll({
     query: { select: (res) => res.data },
   });
   const [statusFilter, setStatusFilter] = useState('');
   const [cancelling, setCancelling] = useState<Order | null>(null);
 
   const cancelMutation = useMutation({
-    mutationFn: (id: number) => orderControllerCancel(id),
+    mutationFn: (id: number) => buyerOrderControllerCancel(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/orders'] });
       setCancelling(null);

@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import {
   useManageProductControllerFindAll,
-  useOrderControllerFindAllManage,
+  useSellerOrderControllerFindAllManage,
   useUserControllerFindAll,
 } from '../api/hooks';
 import {
@@ -30,7 +30,7 @@ export function AdminDashboardPage() {
   const productsQuery = useManageProductControllerFindAll({
     query: { select: (res) => res.data },
   });
-  const ordersQuery = useOrderControllerFindAllManage({
+  const ordersQuery = useSellerOrderControllerFindAllManage({
     query: { select: (res) => res.data },
   });
 

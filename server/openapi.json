@@ -9141,9 +9141,9 @@
         ]
       }
     },
-    "/orders": {
+    "/buyer/orders": {
       "get": {
-        "operationId": "OrderController_findAll",
+        "operationId": "BuyerOrderController_findAll",
         "parameters": [],
         "responses": {
           "200": {
@@ -9287,11 +9287,11 @@
           }
         },
         "tags": [
-          "orders"
+          "orders-buyer"
         ]
       },
       "post": {
-        "operationId": "OrderController_create",
+        "operationId": "BuyerOrderController_create",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -9473,163 +9473,13 @@
           }
         },
         "tags": [
-          "orders"
+          "orders-buyer"
         ]
       }
     },
-    "/orders/manage": {
+    "/buyer/orders/{id}": {
       "get": {
-        "operationId": "OrderController_findAllManage",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "number"
-                      },
-                      "userId": {
-                        "type": "number"
-                      },
-                      "status": {
-                        "type": "string"
-                      },
-                      "voucherCode": {
-                        "type": "string",
-                        "nullable": true
-                      },
-                      "shippingName": {
-                        "type": "string",
-                        "nullable": true
-                      },
-                      "shippingPhone": {
-                        "type": "string",
-                        "nullable": true
-                      },
-                      "shippingAddress": {
-                        "type": "string",
-                        "nullable": true
-                      },
-                      "createdById": {
-                        "type": "number",
-                        "nullable": true
-                      },
-                      "updatedById": {
-                        "type": "number",
-                        "nullable": true
-                      },
-                      "deletedAt": {
-                        "type": "string",
-                        "nullable": true
-                      },
-                      "createdAt": {
-                        "type": "string"
-                      },
-                      "updatedAt": {
-                        "type": "string"
-                      },
-                      "snapshots": {
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "number"
-                            },
-                            "productName": {
-                              "type": "string"
-                            },
-                            "price": {
-                              "type": "number"
-                            },
-                            "discountAmount": {
-                              "type": "number"
-                            },
-                            "images": {},
-                            "skuValue": {
-                              "type": "string"
-                            },
-                            "quantity": {
-                              "type": "number"
-                            },
-                            "skuId": {
-                              "type": "number"
-                            },
-                            "orderId": {
-                              "type": "number"
-                            },
-                            "createdAt": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "id",
-                            "productName",
-                            "price",
-                            "discountAmount",
-                            "images",
-                            "skuValue",
-                            "quantity",
-                            "skuId",
-                            "orderId",
-                            "createdAt"
-                          ],
-                          "additionalProperties": false
-                        }
-                      },
-                      "user": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "number"
-                          },
-                          "name": {
-                            "type": "string"
-                          },
-                          "email": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "name",
-                          "email"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "userId",
-                      "status",
-                      "createdById",
-                      "updatedById",
-                      "deletedAt",
-                      "createdAt",
-                      "updatedAt",
-                      "snapshots"
-                    ],
-                    "additionalProperties": false
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "orders"
-        ]
-      }
-    },
-    "/orders/{id}": {
-      "get": {
-        "operationId": "OrderController_findOne",
+        "operationId": "BuyerOrderController_findOne",
         "parameters": [
           {
             "name": "id",
@@ -9779,13 +9629,319 @@
           }
         },
         "tags": [
-          "orders"
+          "orders-buyer"
         ]
       }
     },
-    "/orders/{id}/status": {
+    "/buyer/orders/{id}/cancel": {
+      "post": {
+        "operationId": "BuyerOrderController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "userId": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "voucherCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingPhone": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingAddress": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "createdById": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "updatedById": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "deletedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "snapshots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "productName": {
+                            "type": "string"
+                          },
+                          "price": {
+                            "type": "number"
+                          },
+                          "discountAmount": {
+                            "type": "number"
+                          },
+                          "images": {},
+                          "skuValue": {
+                            "type": "string"
+                          },
+                          "quantity": {
+                            "type": "number"
+                          },
+                          "skuId": {
+                            "type": "number"
+                          },
+                          "orderId": {
+                            "type": "number"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "productName",
+                          "price",
+                          "discountAmount",
+                          "images",
+                          "skuValue",
+                          "quantity",
+                          "skuId",
+                          "orderId",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "email"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "userId",
+                    "status",
+                    "createdById",
+                    "updatedById",
+                    "deletedAt",
+                    "createdAt",
+                    "updatedAt",
+                    "snapshots"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "orders-buyer"
+        ]
+      }
+    },
+    "/seller/orders": {
+      "get": {
+        "operationId": "SellerOrderController_findAllManage",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "number"
+                      },
+                      "userId": {
+                        "type": "number"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "voucherCode": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "shippingName": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "shippingPhone": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "shippingAddress": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "createdById": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "updatedById": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "deletedAt": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      },
+                      "updatedAt": {
+                        "type": "string"
+                      },
+                      "snapshots": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "number"
+                            },
+                            "productName": {
+                              "type": "string"
+                            },
+                            "price": {
+                              "type": "number"
+                            },
+                            "discountAmount": {
+                              "type": "number"
+                            },
+                            "images": {},
+                            "skuValue": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "number"
+                            },
+                            "skuId": {
+                              "type": "number"
+                            },
+                            "orderId": {
+                              "type": "number"
+                            },
+                            "createdAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "productName",
+                            "price",
+                            "discountAmount",
+                            "images",
+                            "skuValue",
+                            "quantity",
+                            "skuId",
+                            "orderId",
+                            "createdAt"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "user": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "email": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "email"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "userId",
+                      "status",
+                      "createdById",
+                      "updatedById",
+                      "deletedAt",
+                      "createdAt",
+                      "updatedAt",
+                      "snapshots"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "orders-seller"
+        ]
+      }
+    },
+    "/seller/orders/{id}/status": {
       "patch": {
-        "operationId": "OrderController_updateStatus",
+        "operationId": "SellerOrderController_updateStatus",
         "parameters": [
           {
             "name": "id",
@@ -9962,163 +10118,7 @@
           }
         },
         "tags": [
-          "orders"
-        ]
-      }
-    },
-    "/orders/{id}/cancel": {
-      "post": {
-        "operationId": "OrderController_cancel",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "number"
-                    },
-                    "userId": {
-                      "type": "number"
-                    },
-                    "status": {
-                      "type": "string"
-                    },
-                    "voucherCode": {
-                      "type": "string",
-                      "nullable": true
-                    },
-                    "shippingName": {
-                      "type": "string",
-                      "nullable": true
-                    },
-                    "shippingPhone": {
-                      "type": "string",
-                      "nullable": true
-                    },
-                    "shippingAddress": {
-                      "type": "string",
-                      "nullable": true
-                    },
-                    "createdById": {
-                      "type": "number",
-                      "nullable": true
-                    },
-                    "updatedById": {
-                      "type": "number",
-                      "nullable": true
-                    },
-                    "deletedAt": {
-                      "type": "string",
-                      "nullable": true
-                    },
-                    "createdAt": {
-                      "type": "string"
-                    },
-                    "updatedAt": {
-                      "type": "string"
-                    },
-                    "snapshots": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "number"
-                          },
-                          "productName": {
-                            "type": "string"
-                          },
-                          "price": {
-                            "type": "number"
-                          },
-                          "discountAmount": {
-                            "type": "number"
-                          },
-                          "images": {},
-                          "skuValue": {
-                            "type": "string"
-                          },
-                          "quantity": {
-                            "type": "number"
-                          },
-                          "skuId": {
-                            "type": "number"
-                          },
-                          "orderId": {
-                            "type": "number"
-                          },
-                          "createdAt": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "productName",
-                          "price",
-                          "discountAmount",
-                          "images",
-                          "skuValue",
-                          "quantity",
-                          "skuId",
-                          "orderId",
-                          "createdAt"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "user": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "number"
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "email": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "name",
-                        "email"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "userId",
-                    "status",
-                    "createdById",
-                    "updatedById",
-                    "deletedAt",
-                    "createdAt",
-                    "updatedAt",
-                    "snapshots"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "orders"
+          "orders-seller"
         ]
       }
     },

@@ -6,8 +6,8 @@ import { ArrowLeft, X } from 'lucide-react';
 import clsx from 'clsx';
 import { errorMessage } from '../auth/AuthContext';
 import {
-  orderControllerCancel,
-  useOrderControllerFindOne,
+  buyerOrderControllerCancel,
+  useBuyerOrderControllerFindOne,
 } from '../api/hooks';
 import { Button } from '../components/ui/Button';
 import { Dialog } from '../components/ui/Dialog';
@@ -25,13 +25,13 @@ export function OrderDetailPage() {
   const orderId = Number(id);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const orderQuery = useOrderControllerFindOne(orderId, {
+  const orderQuery = useBuyerOrderControllerFindOne(orderId, {
     query: { select: (res) => res.data },
   });
   const [confirming, setConfirming] = useState(false);
 
   const cancelMutation = useMutation({
-    mutationFn: () => orderControllerCancel(orderId),
+    mutationFn: () => buyerOrderControllerCancel(orderId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/orders'] });
       setConfirming(false);

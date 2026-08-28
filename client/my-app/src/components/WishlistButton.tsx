@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Heart } from 'lucide-react';
 import clsx from 'clsx';
 import { useAuth } from '../auth/AuthContext';
+import { useRoleAccess } from '../auth/useRoleAccess';
 import { useWishlist } from '../lib/useWishlist';
 
 interface WishlistButtonProps {
@@ -12,6 +13,7 @@ interface WishlistButtonProps {
 /** Nút tim yêu thích — guest sẽ được chuyển sang trang đăng nhập. */
 export function WishlistButton({ productId, className }: WishlistButtonProps) {
   const { status } = useAuth();
+  const { isBuyerMode } = useRoleAccess();
   const navigate = useNavigate();
   const { isWishlisted, toggle, busy } = useWishlist();
   const active = isWishlisted(productId);
@@ -25,6 +27,10 @@ export function WishlistButton({ productId, className }: WishlistButtonProps) {
     }
     toggle(productId);
   };
+
+  if (!isBuyerMode) {
+    return null;
+  }
 
   return (
     <button

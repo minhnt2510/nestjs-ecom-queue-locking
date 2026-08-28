@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useChatControllerFindAll, useWishlistControllerFindAll } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
+import { useRoleAccess } from "../auth/useRoleAccess";
 import { useCart } from "../lib/useCart";
 import { useChatConnection, useChatRealtime } from "../lib/socket";
 import { AppFooter } from "./AppFooter";
@@ -23,6 +24,7 @@ import { Dropdown, DropdownItem } from "./ui/Dropdown";
 
 export function AppShell() {
   const { user, status, logout } = useAuth();
+  const { isBuyerMode } = useRoleAccess();
   const navigate = useNavigate();
   const authenticated = status === "authenticated";
   const [keyword, setKeyword] = useState("");
@@ -164,7 +166,7 @@ export function AppShell() {
           </div>
 
           <div className="ml-auto flex items-center gap-1 md:ml-0 md:gap-2">
-            {authenticated && (
+            {isBuyerMode && authenticated && (
               <Link
                 to="/wishlist"
                 className="relative inline-flex items-center p-2 text-ink transition-colors hover:text-accent"
@@ -178,7 +180,7 @@ export function AppShell() {
                 )}
               </Link>
             )}
-            {authenticated && (
+            {isBuyerMode && authenticated && (
               <Link
                 to="/chat"
                 className="relative inline-flex items-center p-2 text-ink transition-colors hover:text-accent"
@@ -192,19 +194,21 @@ export function AppShell() {
                 )}
               </Link>
             )}
-            <Link
-              to="/cart"
-              className="relative inline-flex items-center gap-1.5 p-2 text-ink transition-colors hover:text-accent"
-              aria-label={`Giỏ hàng${cartCount ? `, ${cartCount} sản phẩm` : ""}`}
-            >
-              <ShoppingCart size={22} aria-hidden />
-              <span className="hidden text-sm font-medium lg:inline"></span>
-              {cartCount > 0 && (
-                <span className="tnum absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none text-white">
-                  {cartCount > 99 ? "99+" : cartCount}
-                </span>
-              )}
-            </Link>
+            {isBuyerMode && (
+              <Link
+                to="/cart"
+                className="relative inline-flex items-center gap-1.5 p-2 text-ink transition-colors hover:text-accent"
+                aria-label={`Giỏ hàng${cartCount ? `, ${cartCount} sản phẩm` : ""}`}
+              >
+                <ShoppingCart size={22} aria-hidden />
+                <span className="hidden text-sm font-medium lg:inline"></span>
+                {cartCount > 0 && (
+                  <span className="tnum absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none text-white">
+                    {cartCount > 99 ? "99+" : cartCount}
+                  </span>
+                )}
+              </Link>
+            )}
 
             {authenticated ? (
               <Dropdown
