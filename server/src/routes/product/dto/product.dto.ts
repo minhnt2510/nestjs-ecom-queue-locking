@@ -25,7 +25,7 @@ const skuInputSchema = z.object({
   value: z.string().min(1),
   price: z.number().positive(),
   stock: z.number().int().min(0),
-  images: z.array(z.string().url()).default([]),
+  images: z.array(z.string()).default([]),
   optionRefs: z.array(optionRefSchema).default([]),
 });
 

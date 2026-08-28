@@ -2,12 +2,12 @@ import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
 const createBrandSchema = z.object({
-  logo: z.string().url(),
+  logo: z.string(),
 });
 
 const updateBrandSchema = z
   .object({
-    logo: z.string().url().optional(),
+    logo: z.string().optional(),
   })
   .strict()
   .refine((data) => data.logo !== undefined, {

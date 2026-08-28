@@ -5,7 +5,7 @@ const updateProfileSchema = z
   .object({
     name: z.string().min(1).optional(),
     phoneNumber: z.string().min(10).max(15).optional(),
-    avatar: z.string().url().optional(),
+    avatar: z.string().optional(),
     gender: z.enum(['MALE', 'FEMALE', 'OTHER']).optional(),
     dateOfBirth: z.coerce.date().optional(),
     shopName: z.string().min(1).optional(),
