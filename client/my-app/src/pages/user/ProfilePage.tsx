@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -77,7 +77,7 @@ export function ProfilePage() {
   const updateMutation = useMutation({
     mutationFn: (body: UpdateProfileBody) => updateProfileApi(body),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["session"] });
+      queryClient.invalidateQueries({ queryKey: ["profile"] });
       toast.success("Cập nhật hồ sơ thành công!");
     },
     onError: (err) => toast.error(errorMessage(err)),
@@ -129,7 +129,7 @@ export function ProfilePage() {
       const avatarUrl = res.data.url;
 
       await updateProfileApi({ avatar: avatarUrl });
-      queryClient.invalidateQueries({ queryKey: ["session"] });
+      queryClient.invalidateQueries({ queryKey: ["profile"] });
       toast.success("Đã cập nhật ảnh đại diện");
     } catch (err) {
       toast.error(errorMessage(err));
@@ -198,21 +198,27 @@ export function ProfilePage() {
           {/* nav items */}
           <nav className="flex flex-col" aria-label="Tài khoản">
             {sidebarNav.map((item) => (
-              <Link
+              <NavLink
                 key={item.label}
                 to={item.href}
-                className={`flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm transition-colors ${
-                  item.active
-                    ? "font-semibold text-accent"
-                    : "text-ink hover:text-accent"
-                }`}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm transition-colors ${
+                    isActive
+                      ? "font-semibold text-accent"
+                      : "text-ink hover:text-accent"
+                  }`
+                }
               >
-                <item.icon
-                  size={16}
-                  className={item.active ? "text-accent" : "text-ink-soft"}
-                />
-                {item.label}
-              </Link>
+                {({ isActive }) => (
+                  <>
+                    <item.icon
+                      size={16}
+                      className={isActive ? "text-accent" : "text-ink-soft"}
+                    />
+                    {item.label}
+                  </>
+                )}
+              </NavLink>
             ))}
           </nav>
 
@@ -616,7 +622,7 @@ function TwoFactorSection({ twoFactorEnabled }: { twoFactorEnabled: boolean }) {
   const [error, setError] = useState<string | null>(null);
 
   const refreshProfile = () =>
-    queryClient.invalidateQueries({ queryKey: ["session"] });
+    queryClient.invalidateQueries({ queryKey: ["profile"] });
 
   const enableMutation = useMutation({
     mutationFn: () => authControllerEnable2fa(),
