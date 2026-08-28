@@ -4,12 +4,12 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ArrowLeft, BadgePercent, Lock, MapPin, Minus, Plus, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
-import { errorMessage, useAuth } from '../auth/AuthContext';
-import { buyerOrderControllerCreate } from '../api/hooks';
-import { useCart, type CartItemView } from '../lib/useCart';
-import { Button } from '../components/ui/Button';
-import { ProductImage } from '../components/ProductImage';
-import { formatVND, pickName } from '../lib/format';
+import { errorMessage, useAuth } from '../../auth/AuthContext';
+import { buyerOrderControllerCreate } from '../../api/hooks';
+import { useCart, type CartItemView } from '../../lib/useCart';
+import { Button } from '../../components/ui/Button';
+import { ProductImage } from '../../components/ProductImage';
+import { formatVND, pickName } from '../../lib/format';
 
 /** Giá sau khuyến mãi của một item (làm tròn 2 chữ số thập phân). */
 function unitPrice(item: CartItemView): number {

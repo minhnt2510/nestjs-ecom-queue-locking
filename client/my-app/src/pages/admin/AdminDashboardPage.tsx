@@ -12,16 +12,16 @@ import {
   useManageProductControllerFindAll,
   useSellerOrderControllerFindAllManage,
   useUserControllerFindAll,
-} from '../api/hooks';
+} from '../../api/hooks';
 import {
   formatVND,
   orderStatusClass,
   orderStatusLabel,
-} from '../lib/format';
+} from '../../lib/format';
 import {
   buildRevenueSeries,
   RevenueBars,
-} from '../components/RevenueBars';
+} from '../../components/RevenueBars';
 
 export function AdminDashboardPage() {
   const usersQuery = useUserControllerFindAll({

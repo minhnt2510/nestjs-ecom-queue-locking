@@ -3,15 +3,15 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Star, Trash2 } from 'lucide-react';
-import { errorMessage } from '../auth/AuthContext';
+import { errorMessage } from '../../auth/AuthContext';
 import {
   reviewControllerRemove,
   useReviewControllerFindMine,
-} from '../api/hooks';
-import { Dialog } from '../components/ui/Dialog';
-import { Button } from '../components/ui/Button';
-import { ProductImage } from '../components/ProductImage';
-import { formatDate } from '../lib/format';
+} from '../../api/hooks';
+import { Dialog } from '../../components/ui/Dialog';
+import { Button } from '../../components/ui/Button';
+import { ProductImage } from '../../components/ProductImage';
+import { formatDate } from '../../lib/format';
 
 export function MyReviewsPage() {
   const queryClient = useQueryClient();

@@ -16,10 +16,10 @@ import {
   type ChatControllerFindAll200Item,
   type ChatControllerMessages200DataItem,
   type ChatControllerSendBody,
-} from '../api/hooks';
-import { errorMessage, useAuth } from '../auth/AuthContext';
-import { Button } from '../components/ui/Button';
-import { useChatConnection, useChatRealtime, onChatMessage } from '../lib/socket';
+} from '../../api/hooks';
+import { errorMessage, useAuth } from '../../auth/AuthContext';
+import { Button } from '../../components/ui/Button';
+import { useChatConnection, useChatRealtime, onChatMessage } from '../../lib/socket';
 
 function Avatar({ name, avatar, className }: { name: string; avatar: string | null; className?: string }) {
   return avatar ? (

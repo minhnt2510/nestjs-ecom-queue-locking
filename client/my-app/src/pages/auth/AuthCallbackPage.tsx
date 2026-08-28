@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { tokenStore } from '../api/token';
+import { tokenStore } from '../../api/token';
 
 /**
  * Nhận tokens từ BE sau khi đăng nhập Google:

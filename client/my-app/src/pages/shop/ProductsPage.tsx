@@ -10,15 +10,15 @@ import {
   useBrandControllerFindAll,
   useCategoryControllerFindAll,
   useProductControllerFindAll,
-} from '../api/hooks';
+} from '../../api/hooks';
 import type {
   CategoryControllerFindAll200Item,
   ProductControllerFindAllParams,
-} from '../api/hooks';
-import { Pagination } from '../components/Pagination';
-import { ProductCard } from '../components/ProductCard';
-import { ProductFilter } from '../components/ProductFilter';
-import { pickName } from '../lib/format';
+} from '../../api/hooks';
+import { Pagination } from '../../components/Pagination';
+import { ProductCard } from '../../components/ProductCard';
+import { ProductFilter } from '../../components/ProductFilter';
+import { pickName } from '../../lib/format';
 
 const PAGE_SIZE = 12;
 

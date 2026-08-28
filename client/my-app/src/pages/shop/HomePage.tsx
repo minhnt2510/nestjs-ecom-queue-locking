@@ -7,17 +7,17 @@ import {
   useBrandControllerFindAll,
   useCategoryControllerFindAll,
   useProductControllerFindAll,
-} from '../api/hooks';
-import type { ProductControllerFindAllParams } from '../api/hooks';
-import { ProductCard } from '../components/ProductCard';
-import { QuickActions } from '../components/home/QuickActions';
-import { HomeBannerAds } from '../components/home/HomeBannerAds';
-import { HomeCategories } from '../components/home/HomeCategories';
-import { HomeFlashSale } from '../components/home/HomeFlashSale';
-import { HomeTopSearches } from '../components/home/HomeTopSearches';
-import { HomeBrandGrid } from '../components/home/HomeBrandGrid';
-import { HomePromoSection } from '../components/home/HomePromoSection';
-import { HomeSuggestionTabs, type SuggestionTabKey } from '../components/home/HomeSuggestionTabs';
+} from '../../api/hooks';
+import type { ProductControllerFindAllParams } from '../../api/hooks';
+import { ProductCard } from '../../components/ProductCard';
+import { QuickActions } from '../../components/home/QuickActions';
+import { HomeBannerAds } from '../../components/home/HomeBannerAds';
+import { HomeCategories } from '../../components/home/HomeCategories';
+import { HomeFlashSale } from '../../components/home/HomeFlashSale';
+import { HomeTopSearches } from '../../components/home/HomeTopSearches';
+import { HomeBrandGrid } from '../../components/home/HomeBrandGrid';
+import { HomePromoSection } from '../../components/home/HomePromoSection';
+import { HomeSuggestionTabs, type SuggestionTabKey } from '../../components/home/HomeSuggestionTabs';
 
 const TAB_PARAMS: Record<SuggestionTabKey, Omit<ProductControllerFindAllParams, 'page' | 'limit'>> = {
   new: { sortBy: 'createdAt', order: 'desc' },

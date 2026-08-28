@@ -4,11 +4,11 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { authControllerRegisterSeller } from '../api/hooks';
-import { errorMessage } from '../auth/AuthContext';
-import { AuthHero } from '../components/AuthHero';
-import { Button } from '../components/ui/Button';
-import { Field } from '../components/ui/Field';
+import { authControllerRegisterSeller } from '../../api/hooks';
+import { errorMessage } from '../../auth/AuthContext';
+import { AuthHero } from '../../components/AuthHero';
+import { Button } from '../../components/ui/Button';
+import { Field } from '../../components/ui/Field';
 
 const registerSellerSchema = z
   .object({

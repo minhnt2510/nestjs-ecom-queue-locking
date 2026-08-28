@@ -5,20 +5,20 @@ import {
   useProductControllerFindAll,
   useProductControllerFindById,
   useShopsControllerGetShop,
-} from '../api/hooks';
-import { useAuth } from '../auth/AuthContext';
-import { useCart } from '../lib/useCart';
-import { Button } from '../components/ui/Button';
-import { ProductCard } from '../components/ProductCard';
-import { ProductImage } from '../components/ProductImage';
-import { ReviewSection } from '../components/ReviewSection';
-import { WishlistButton } from '../components/WishlistButton';
+} from '../../api/hooks';
+import { useAuth } from '../../auth/AuthContext';
+import { useCart } from '../../lib/useCart';
+import { Button } from '../../components/ui/Button';
+import { ProductCard } from '../../components/ProductCard';
+import { ProductImage } from '../../components/ProductImage';
+import { ReviewSection } from '../../components/ReviewSection';
+import { WishlistButton } from '../../components/WishlistButton';
 import {
   discountPercent,
   formatDateTime,
   formatVND,
   pickName,
-} from '../lib/format';
+} from '../../lib/format';
 import clsx from 'clsx';
 
 export function ProductDetailPage() {
@@ -361,8 +361,8 @@ export function ProductDetailPage() {
           <div className="mt-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] sm:p-6 flex flex-col sm:flex-row items-center gap-6">
             <Link to={`/shop/${shop.id}`} className="shrink-0 relative">
               <div className="h-20 w-20 rounded-full overflow-hidden border-2 border-paper-emit grid place-items-center bg-paper-emit">
-                {(shop.shopSetting as any)?.logo ? (
-                  <img src={(shop.shopSetting as any).logo} alt={shop.shopName as string} className="h-full w-full object-cover" />
+                {(shop.shopSetting as Record<string, unknown>)?.logo ? (
+                  <img src={(shop.shopSetting as Record<string, unknown>).logo} alt={shop.shopName as string} className="h-full w-full object-cover" />
                 ) : (
                   <Store className="text-ink-soft" size={32} />
                 )}
@@ -373,7 +373,7 @@ export function ProductDetailPage() {
                 {shop.shopName as string}
               </Link>
               <div className="mt-1 flex items-center justify-center sm:justify-start gap-2 text-sm text-ink-soft">
-                <span>{(shop.shopSetting as any)?.vacationMode ? 'Đang tạm nghỉ' : 'Đang hoạt động'}</span>
+                <span>{(shop.shopSetting as Record<string, unknown>)?.vacationMode ? 'Đang tạm nghỉ' : 'Đang hoạt động'}</span>
               </div>
             </div>
             <div className="flex items-center gap-3 w-full sm:w-auto">

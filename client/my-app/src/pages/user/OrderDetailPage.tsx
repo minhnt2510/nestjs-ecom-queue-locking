@@ -4,21 +4,21 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ArrowLeft, X } from 'lucide-react';
 import clsx from 'clsx';
-import { errorMessage } from '../auth/AuthContext';
+import { errorMessage } from '../../auth/AuthContext';
 import {
   buyerOrderControllerCancel,
   useBuyerOrderControllerFindOne,
-} from '../api/hooks';
-import { Button } from '../components/ui/Button';
-import { Dialog } from '../components/ui/Dialog';
-import { ProductImage } from '../components/ProductImage';
-import { OrderStatusTimeline } from '../components/OrderStatusTimeline';
+} from '../../api/hooks';
+import { Button } from '../../components/ui/Button';
+import { Dialog } from '../../components/ui/Dialog';
+import { ProductImage } from '../../components/ProductImage';
+import { OrderStatusTimeline } from '../../components/OrderStatusTimeline';
 import {
   formatDateTime,
   formatVND,
   orderStatusClass,
   orderStatusLabel,
-} from '../lib/format';
+} from '../../lib/format';
 
 export function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();

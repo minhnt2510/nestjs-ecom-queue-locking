@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Heart } from 'lucide-react';
-import { useWishlist } from '../lib/useWishlist';
-import { ProductCard } from '../components/ProductCard';
+import { useWishlist } from '../../lib/useWishlist';
+import { ProductCard } from '../../components/ProductCard';
 
 export function WishlistPage() {
   const { items, isPending } = useWishlist();

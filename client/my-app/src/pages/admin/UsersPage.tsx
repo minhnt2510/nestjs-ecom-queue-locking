@@ -6,24 +6,24 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
-import { errorMessage } from '../auth/AuthContext';
+import { errorMessage } from '../../auth/AuthContext';
 import {
   userControllerCreate,
   userControllerRemove,
   userControllerUpdate,
   useUserControllerFindAll,
-} from '../api/hooks';
-import { useRoleControllerFindAll } from '../api/hooks';
+} from '../../api/hooks';
+import { useRoleControllerFindAll } from '../../api/hooks';
 import type {
   RoleControllerFindAll200Item,
   UserControllerCreateBody,
   UserControllerFindAll200Item,
   UserControllerUpdateBody,
-} from '../api/hooks';
-import { Button } from '../components/ui/Button';
-import { Field } from '../components/ui/Field';
-import { SelectField } from '../components/ui/SelectField';
-import { Dialog } from '../components/ui/Dialog';
+} from '../../api/hooks';
+import { Button } from '../../components/ui/Button';
+import { Field } from '../../components/ui/Field';
+import { SelectField } from '../../components/ui/SelectField';
+import { Dialog } from '../../components/ui/Dialog';
 
 type User = UserControllerFindAll200Item;
 type Role = RoleControllerFindAll200Item;

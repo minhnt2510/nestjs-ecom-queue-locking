@@ -1,6 +1,6 @@
 import { useSearchParams, Link } from 'react-router-dom';
 import { Store } from 'lucide-react';
-import { useShopsControllerSearchShops } from '../api/hooks';
+import { useShopsControllerSearchShops } from '../../api/hooks';
 
 export function ShopsPage() {
   const [searchParams] = useSearchParams();

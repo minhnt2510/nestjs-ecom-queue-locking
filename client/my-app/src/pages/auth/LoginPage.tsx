@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useAuth } from '../auth/AuthContext';
-import { AuthHero } from '../components/AuthHero';
-import { Button } from '../components/ui/Button';
-import { Field } from '../components/ui/Field';
-import { GoogleButton } from '../components/GoogleButton';
+import { useAuth } from '../../auth/AuthContext';
+import { AuthHero } from '../../components/AuthHero';
+import { Button } from '../../components/ui/Button';
+import { Field } from '../../components/ui/Field';
+import { GoogleButton } from '../../components/GoogleButton';
 
 const loginSchema = z.object({
   email: z.string().min(1, 'Vui lòng nhập email').email('Email không hợp lệ'),
