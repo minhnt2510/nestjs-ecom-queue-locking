@@ -247,6 +247,17 @@ export class OrderRepository extends BaseRepository {
       const shopIds = new Set(
         items.map((i) => i.sku.product.createdById).filter((id): id is number => id != null),
       );
+
+      // Check vacation mode
+      const shopsOnVacation = await tx.shopSetting.findMany({
+        where: { sellerId: { in: [...shopIds] }, vacationMode: true },
+        select: { seller: { select: { shopName: true, name: true } } },
+      });
+      if (shopsOnVacation.length > 0) {
+        throw new BadRequestException(
+          `Cửa hàng ${shopsOnVacation[0].seller.shopName || shopsOnVacation[0].seller.name} đang trong chế độ tạm nghỉ, không thể đặt hàng.`
+        );
+      }
       const activePromotions = await this.promotionRepository.findActiveByShop(
         tx,
         [...shopIds],

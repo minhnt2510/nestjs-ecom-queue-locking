@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import { Bell, LogOut, Store, User } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { Dropdown, DropdownItem } from '../../components/ui/Dropdown';
+import { imageUrl } from '../../lib/format';
 
 export function SellerHeader() {
   const { user, logout } = useAuth();
@@ -44,7 +45,7 @@ export function SellerHeader() {
                 onClick={toggle}
               >
                 {user?.avatar ? (
-                  <img src={user.avatar} alt={user.name} className="h-7 w-7 rounded-full object-cover" />
+                  <img src={imageUrl(user.avatar)} alt={user.name} className="h-7 w-7 rounded-full object-cover" />
                 ) : (
                   <span className="grid h-7 w-7 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent">
                     {(user?.name ?? 'U').charAt(0).toUpperCase()}

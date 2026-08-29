@@ -20,10 +20,11 @@ import {
 import { errorMessage, useAuth } from '../../auth/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { useChatConnection, useChatRealtime, onChatMessage } from '../../lib/socket';
+import { imageUrl } from "../../lib/format";
 
 function Avatar({ name, avatar, className }: { name: string; avatar: string | null; className?: string }) {
   return avatar ? (
-    <img src={avatar} alt={name} className={clsx('rounded-full object-cover', className)} />
+    <img src={imageUrl(avatar)} alt={name} className={clsx('rounded-full object-cover', className)} />
   ) : (
     <span
       className={clsx(

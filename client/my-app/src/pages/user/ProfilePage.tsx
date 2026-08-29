@@ -20,6 +20,7 @@ import {
   authControllerDisable2fa,
   authControllerEnable2fa,
 } from "../../api/hooks";
+import { imageUrl } from "../../lib/format";
 
 import axios from "axios";
 
@@ -154,7 +155,7 @@ export function ProfilePage() {
   };
 
   /* avatar source: preview → user.avatar → initials */
-  const avatarSrc = avatarPreview ?? user?.avatar ?? null;
+  const avatarSrc = imageUrl(avatarPreview ?? user?.avatar ?? null);
   const initials = (user?.name ?? "U").charAt(0).toUpperCase();
 
   return (
@@ -343,31 +344,7 @@ export function ProfilePage() {
                   </div>
                 </div>
 
-                {/* shopName (for seller) */}
-                {user?.roleId === 3 && (
-                  <div className="mb-5 grid grid-cols-[140px_1fr] items-start gap-4">
-                    <label
-                      htmlFor="profile-shop-name"
-                      className="pt-2.5 text-right text-sm text-ink-soft"
-                    >
-                      Tên shop
-                    </label>
-                    <div>
-                      <input
-                        id="profile-shop-name"
-                        className="input max-w-sm"
-                        autoComplete="organization"
-                        aria-invalid={!!errors.shopName}
-                        {...register("shopName")}
-                      />
-                      {errors.shopName && (
-                        <p className="field-error mt-1">
-                          {errors.shopName.message}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                )}
+
 
                 {/* gender */}
                 <div className="mb-5 grid grid-cols-[140px_1fr] items-center gap-4">

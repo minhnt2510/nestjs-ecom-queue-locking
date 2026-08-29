@@ -21,6 +21,7 @@ import { useCart } from "../lib/useCart";
 import { useChatConnection, useChatRealtime } from "../lib/socket";
 import { AppFooter } from "./AppFooter";
 import { Dropdown, DropdownItem } from "./ui/Dropdown";
+import { imageUrl } from "../lib/format";
 
 export function AppShell() {
   const { user, status, logout } = useAuth();
@@ -98,14 +99,7 @@ export function AppShell() {
                 >
                   Quản trị hệ thống
                 </Link>
-              ) : (
-                <Link
-                  to="/register-seller"
-                  className="hover:text-white transition-colors"
-                >
-                  Kênh Người Bán
-                </Link>
-              )}
+              ) : null}
               <span className="text-white/30">|</span>
               <Link to="/orders" className="hover:text-white transition-colors">Đơn hàng của tôi</Link>
             </div>
@@ -224,7 +218,7 @@ export function AppShell() {
                   >
                     {user?.avatar ? (
                       <img
-                        src={user.avatar}
+                        src={imageUrl(user.avatar)}
                         alt={user.name}
                         className="h-8 w-8 rounded-full object-cover"
                       />

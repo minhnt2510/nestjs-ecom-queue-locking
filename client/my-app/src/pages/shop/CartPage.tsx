@@ -31,7 +31,9 @@ export function CartPage() {
   const [selected, setSelected] = useState<Set<number>>(() => new Set());
   const [shippingName, setShippingName] = useState('');
   const [shippingPhone, setShippingPhone] = useState('');
-  const [shippingAddress, setShippingAddress] = useState('');
+  const [shippingAddress, setShippingAddress] = useState(
+    () => localStorage.getItem('lastShippingAddress') || ''
+  );
   const [shippingError, setShippingError] = useState<string | null>(null);
   const [voucherCode, setVoucherCode] = useState('');
 
@@ -41,6 +43,12 @@ export function CartPage() {
       setShippingPhone((prev) => prev || user.phoneNumber || '');
     }
   }, [user]);
+
+  useEffect(() => {
+    if (shippingAddress) {
+      localStorage.setItem('lastShippingAddress', shippingAddress);
+    }
+  }, [shippingAddress]);
 
   // đồng bộ lựa chọn khi giỏ thay đổi (thêm/xóa/đăng nhập)
   useEffect(() => {

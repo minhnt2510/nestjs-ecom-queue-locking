@@ -11,6 +11,8 @@ import {
 } from '../api/hooks';
 import type { ReviewControllerFindByProduct200DataItem } from '../api/hooks';
 import { errorMessage, useAuth } from '../auth/AuthContext';
+import { ProductImage } from "./ProductImage";
+import { imageUrl } from "../lib/format";
 import { formatDate } from '../lib/format';
 import { Button } from './ui/Button';
 
@@ -274,8 +276,8 @@ export function ReviewSection({ productId }: { productId: number }) {
                   <div className="flex items-center gap-3">
                     {review.user.avatar ? (
                       <img
-                        src={review.user.avatar}
-                        alt=""
+                        src={imageUrl(review.user.avatar)}
+                        alt={review.user.name}
                         className="h-9 w-9 rounded-full object-cover"
                       />
                     ) : (
