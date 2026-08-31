@@ -1,1 +1,1 @@
-export function Deal1KPage() { return (<div className='p-8 min-h-screen text-center'><h1>Deal 1K</h1><p>T�nh nang dang ph�t tri?n...</p></div>); }
+export function Deal1KPage() { return (<div className='p-8 min-h-screen text-center'><h1>Deal 1K</h1><p>Tính năng đang phát triển...</p></div>); }

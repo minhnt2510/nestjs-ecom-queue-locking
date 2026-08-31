@@ -1,1 +1,1 @@
-export function FreeshipPage() { return (<div className='p-8 min-h-screen text-center'><h1>Mi?n Ph� Ship</h1><p>T�nh nang dang ph�t tri?n...</p></div>); }
+export function FreeshipPage() { return (<div className='p-8 min-h-screen text-center'><h1>Miễn Phí Ship</h1><p>Tính năng đang phát triển...</p></div>); }

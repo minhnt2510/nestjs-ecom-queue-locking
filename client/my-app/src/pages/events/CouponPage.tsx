@@ -1,1 +1,1 @@
-export function CouponPage() { return (<div className='p-8 min-h-screen text-center'><h1>M� Gi?m Gi�</h1><p>T�nh nang dang ph�t tri?n...</p></div>); }
+export function CouponPage() { return (<div className='p-8 min-h-screen text-center'><h1>Mã Giảm Giá</h1><p>Tính năng đang phát triển...</p></div>); }

@@ -1,1 +1,1 @@
-export function ZeroFeePage() { return (<div className='p-8 min-h-screen text-center'><h1>Mi?n Ph� V?n Chuy?n �on t? 0d</h1><p>T�nh nang dang ph�t tri?n...</p></div>); }
+export function ZeroFeePage() { return (<div className='p-8 min-h-screen text-center'><h1>Miễn Phí Vận Chuyển Đơn từ 0đ</h1><p>Tính năng đang phát triển...</p></div>); }

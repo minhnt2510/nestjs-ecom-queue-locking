@@ -1,1 +1,1 @@
-export function BogoPage() { return (<div className='p-8 min-h-screen text-center'><h1>Mua 1 t?ng 1</h1><p>T�nh nang dang ph�t tri?n...</p></div>); }
+export function BogoPage() { return (<div className='p-8 min-h-screen text-center'><h1>Mua 1 tặng 1</h1><p>Tính năng đang phát triển...</p></div>); }

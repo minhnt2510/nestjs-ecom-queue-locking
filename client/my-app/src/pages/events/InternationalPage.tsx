@@ -1,1 +1,1 @@
-export function InternationalPage() { return (<div className='p-8 min-h-screen text-center'><h1>H�ng Qu?c T?</h1><p>T�nh nang dang ph�t tri?n...</p></div>); }
+export function InternationalPage() { return (<div className='p-8 min-h-screen text-center'><h1>Hàng Quốc Tế</h1><p>Tính năng đang phát triển...</p></div>); }

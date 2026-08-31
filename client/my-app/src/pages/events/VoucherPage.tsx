@@ -1,1 +1,1 @@
-export function VoucherPage() { return (<div className='p-8 min-h-screen text-center'><h1>Trung t�m Voucher</h1><p>T�nh nang dang ph�t tri?n...</p></div>); }
+export function VoucherPage() { return (<div className='p-8 min-h-screen text-center'><h1>Trung tâm Voucher</h1><p>Tính năng đang phát triển...</p></div>); }

@@ -1,1 +1,1 @@
-export function TopupPage() { return (<div className='p-8 min-h-screen text-center'><h1>N?p Th? & D?ch v?</h1><p>T�nh nang dang ph�t tri?n...</p></div>); }
+export function TopupPage() { return (<div className='p-8 min-h-screen text-center'><h1>Nạp Thẻ & Dịch vụ</h1><p>Tính năng đang phát triển...</p></div>); }

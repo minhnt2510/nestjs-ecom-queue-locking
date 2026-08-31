@@ -1,1 +1,1 @@
-export function FlashSalePage() { return (<div className='p-8 min-h-screen text-center'><h1>Flash Sale 12:00</h1><p>T�nh nang dang ph�t tri?n...</p></div>); }
+export function FlashSalePage() { return (<div className='p-8 min-h-screen text-center'><h1>Flash Sale 12:00</h1><p>Tính năng đang phát triển...</p></div>); }

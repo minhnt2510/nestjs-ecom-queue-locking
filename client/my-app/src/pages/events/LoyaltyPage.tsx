@@ -1,1 +1,1 @@
-export function LoyaltyPage() { return (<div className='p-8 min-h-screen text-center'><h1>Kh�ch Th�n Thi?t</h1><p>T�nh nang dang ph�t tri?n...</p></div>); }
+export function LoyaltyPage() { return (<div className='p-8 min-h-screen text-center'><h1>Khách Thân Thiết</h1><p>Tính năng đang phát triển...</p></div>); }
