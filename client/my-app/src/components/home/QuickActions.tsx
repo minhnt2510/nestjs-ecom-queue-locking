@@ -14,16 +14,16 @@ import {
 } from 'lucide-react';
 
 const ACTIONS: Array<{ id: number; name: string; icon: LucideIcon; to: string }> = [
-  { id: 1, name: 'Voucher Giảm Giá', icon: Ticket, to: '/products' },
-  { id: 2, name: 'Miễn Phí Ship', icon: Truck, to: '/products' },
-  { id: 3, name: 'Mã Giảm Giá', icon: BadgePercent, to: '/products' },
-  { id: 4, name: 'Hàng Outlet', icon: Tag, to: '/products' },
-  { id: 5, name: 'Nạp Thẻ', icon: CreditCard, to: '/products' },
-  { id: 6, name: 'Deal 1K', icon: Zap, to: '/products' },
-  { id: 7, name: 'Shop Video', icon: Video, to: '/products' },
-  { id: 8, name: 'Shop Live', icon: Radio, to: '/products' },
-  { id: 9, name: 'Hàng Quốc Tế', icon: Globe, to: '/products' },
-  { id: 10, name: 'Khách Thân Thiết', icon: Crown, to: '/products' },
+  { id: 1, name: 'Voucher Giảm Giá', icon: Ticket, to: '/events/voucher' },
+  { id: 2, name: 'Miễn Phí Ship', icon: Truck, to: '/events/freeship' },
+  { id: 3, name: 'Mã Giảm Giá', icon: BadgePercent, to: '/events/coupon' },
+  { id: 4, name: 'Hàng Outlet', icon: Tag, to: '/events/outlet' },
+  { id: 5, name: 'Nạp Thẻ', icon: CreditCard, to: '/events/topup' },
+  { id: 6, name: 'Deal 1K', icon: Zap, to: '/events/deal-1k' },
+  { id: 7, name: 'Shop Video', icon: Video, to: '/events/video' },
+  { id: 8, name: 'Shop Live', icon: Radio, to: '/events/live' },
+  { id: 9, name: 'Hàng Quốc Tế', icon: Globe, to: '/events/international' },
+  { id: 10, name: 'Khách Thân Thiết', icon: Crown, to: '/events/loyalty' },
 ];
 
 export function QuickActions() {
