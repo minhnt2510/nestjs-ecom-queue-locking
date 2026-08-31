@@ -50,7 +50,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection {
   handleConnection(socket: Socket) {
     const user = socket.data.user as AuthUser | undefined;
     if (user) {
-      socket.join(`user:${user.sub}`);
+      socket.join(`user:${user.shopId}`);
     }
   }
 

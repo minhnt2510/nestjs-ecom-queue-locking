@@ -34,7 +34,7 @@ export class PromotionController {
   @RequirePermissions(PERMISSIONS.promotion.read)
   @ApiZodOkResponse(PromotionResponseDto.schema.array())
   findAll(@CurrentUser() user: AuthUser) {
-    return this.promotionService.findAll(user.sub, user.roleName);
+    return this.promotionService.findAll(user.shopId, user.roleName);
   }
 
   @Get(':id')
@@ -42,7 +42,7 @@ export class PromotionController {
   @ApiZodOkResponse(PromotionResponseDto)
   @ZodSerializerDto(PromotionResponseDto)
   findOne(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
-    return this.promotionService.findOne(id, user.sub, user.roleName);
+    return this.promotionService.findOne(id, user.shopId, user.roleName);
   }
 
   @Post()
@@ -51,7 +51,7 @@ export class PromotionController {
   @ApiZodOkResponse(PromotionResponseDto)
   @ZodSerializerDto(PromotionResponseDto)
   create(@Body() dto: CreatePromotionDto, @CurrentUser() user: AuthUser) {
-    return this.promotionService.create(dto, user.sub);
+    return this.promotionService.create(dto, user.shopId);
   }
 
   @Patch(':id')
@@ -64,13 +64,13 @@ export class PromotionController {
     @Body() dto: UpdatePromotionDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.promotionService.update(id, dto, user.sub, user.roleName);
+    return this.promotionService.update(id, dto, user.shopId, user.roleName);
   }
 
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.promotion.delete)
   @ApiOkResponse({ description: 'Xóa (soft delete) khuyến mãi' })
   remove(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
-    return this.promotionService.remove(id, user.sub, user.roleName);
+    return this.promotionService.remove(id, user.shopId, user.roleName);
   }
 }

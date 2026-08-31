@@ -99,6 +99,10 @@ model User {
   createdBy User? @relation("UserCreatedBy", fields: [createdById], references: [id])
   updatedBy User? @relation("UserUpdatedBy", fields: [updatedById], references: [id])
 
+  parentSellerId      Int?
+  parentSeller        User? @relation("SubAccounts", fields: [parentSellerId], references: [id])
+  subAccounts         User[] @relation("SubAccounts")
+
   createdByUsers   User[]   @relation("UserCreatedBy")
   updatedByUsers   User[]   @relation("UserUpdatedBy")
 

@@ -22,7 +22,7 @@ export class ShopSettingsController {
   @ApiZodOkResponse(ShopSettingsResponseDto)
   @ZodSerializerDto(ShopSettingsResponseDto)
   getMySettings(@CurrentUser() user: AuthUser) {
-    return this.shopSettingsService.getMySettings(user.sub);
+    return this.shopSettingsService.getMySettings(user.shopId);
   }
 
   @Put('my-settings')
@@ -34,7 +34,7 @@ export class ShopSettingsController {
     @Body() dto: UpdateShopSettingsDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.shopSettingsService.updateMySettings(user.sub, dto);
+    return this.shopSettingsService.updateMySettings(user.shopId, dto);
   }
 
   @Get('public/:sellerId')

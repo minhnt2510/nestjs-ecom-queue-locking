@@ -15,6 +15,7 @@ export interface AuthUser {
   email: string;
   roleId: number;
   roleName: string;
+  shopId: number;
 }
 
 @Injectable()

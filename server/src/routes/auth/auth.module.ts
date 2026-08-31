@@ -48,6 +48,6 @@ import { CustomZodValidatePipe } from '../../shared/pipe/custom-zod-validate.pip
     },
   ],
 
-  exports: [AuthService],
+  exports: [AuthService, HashingService],
 })
 export class AuthModule {}

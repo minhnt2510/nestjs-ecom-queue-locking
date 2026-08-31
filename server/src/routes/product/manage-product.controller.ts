@@ -37,7 +37,7 @@ export class ManageProductController {
   @RequirePermissions(PERMISSIONS.product.read)
   @ApiZodOkResponse(ProductResponseDto.schema.array())
   findAll(@CurrentUser() user: AuthUser) {
-    return this.productService.findAllManage(user.sub, user.roleName);
+    return this.productService.findAllManage(user.shopId, user.roleName);
   }
 
   @Get(':id')
@@ -45,7 +45,7 @@ export class ManageProductController {
   @ApiZodOkResponse(ProductResponseDto)
   @ZodSerializerDto(ProductResponseDto)
   findOne(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
-    return this.productService.findOneManage(id, user.sub, user.roleName);
+    return this.productService.findOneManage(id, user.shopId, user.roleName);
   }
 
   @Post()
@@ -54,7 +54,7 @@ export class ManageProductController {
   @ApiZodOkResponse(ProductResponseDto)
   @ZodSerializerDto(ProductResponseDto)
   create(@Body() dto: CreateProductDto, @CurrentUser() user: AuthUser) {
-    return this.productService.create(dto, user.sub);
+    return this.productService.create(dto, user.shopId);
   }
 
   @Patch(':id')
@@ -67,14 +67,14 @@ export class ManageProductController {
     @Body() dto: UpdateProductDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.productService.update(id, dto, user.sub, user.roleName);
+    return this.productService.update(id, dto, user.shopId, user.roleName);
   }
 
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.product.delete)
   @ApiOkResponse({ description: 'Xóa (soft delete) sản phẩm' })
   remove(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
-    return this.productService.remove(id, user.sub, user.roleName);
+    return this.productService.remove(id, user.shopId, user.roleName);
   }
 
   @Get(':id/translations')
@@ -84,7 +84,7 @@ export class ManageProductController {
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.productService.getTranslations(id, user.sub, user.roleName);
+    return this.productService.getTranslations(id, user.shopId, user.roleName);
   }
 
   @Put(':id/translations/:languageId')
@@ -102,7 +102,7 @@ export class ManageProductController {
       id,
       languageId,
       dto,
-      user.sub,
+      user.shopId,
       user.roleName,
     );
   }

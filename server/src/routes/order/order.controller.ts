@@ -68,14 +68,14 @@ export class SellerOrderController {
   @RequirePermissions(PERMISSIONS.order.manage)
   @ApiZodOkResponse(OrderResponseDto.schema.array())
   findAllManage(@CurrentUser() user: AuthUser) {
-    return this.orderService.findAllManage(user.sub, user.roleName);
+    return this.orderService.findAllManage(user.shopId, user.roleName);
   }
 
   @Get(':id')
   @RequirePermissions(PERMISSIONS.order.manage)
   @ApiZodOkResponse(OrderResponseDto)
   findOneManage(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
-    return this.orderService.findOneManage(id, user.sub, user.roleName);
+    return this.orderService.findOneManage(id, user.shopId, user.roleName);
   }
 
   @Patch(':id/status')
@@ -87,6 +87,6 @@ export class SellerOrderController {
     @Body() dto: UpdateOrderStatusDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.orderService.updateStatus(id, dto, user.sub, user.roleName);
+    return this.orderService.updateStatus(id, dto, user.shopId, user.roleName);
   }
 }

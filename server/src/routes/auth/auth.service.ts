@@ -74,6 +74,7 @@ export class AuthService {
         email: user.email,
         roleId: user.roleId,
         roleName: role.name,
+        shopId: user.parentSellerId || user.id,
       }),
       this.tokenService.generateRefreshToken(user.id),
     ]);
@@ -162,6 +163,7 @@ export class AuthService {
         email: user.email,
         roleId: user.roleId,
         roleName: user.role.name,
+        shopId: user.parentSellerId || user.id,
       }),
       this.tokenService.generateRefreshToken(user.id),
     ]);
@@ -193,6 +195,7 @@ export class AuthService {
       email: user.email,
       roleId: user.roleId,
       roleName: user.role.name,
+      shopId: user.parentSellerId || user.id,
     });
 
     if (dto.deviceToken) {
@@ -259,6 +262,7 @@ export class AuthService {
         email: user.email,
         roleId: user.roleId,
         roleName,
+        shopId: user.parentSellerId || user.id,
       }),
       this.tokenService.generateRefreshToken(user.id),
     ]);
@@ -335,6 +339,7 @@ export class AuthService {
         email: user.email,
         roleId: sellerRole.id,
         roleName: sellerRole.name,
+        shopId: user.parentSellerId || user.id,
       }),
       this.tokenService.generateRefreshToken(user.id),
     ]);

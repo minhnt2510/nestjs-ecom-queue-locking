@@ -17,6 +17,7 @@ export class TokenService {
     email: string;
     roleId: number;
     roleName: string;
+    shopId: number;
   }): Promise<string> {
     return this.jwtService.signAsync(payload, { expiresIn: '15m' });
   }

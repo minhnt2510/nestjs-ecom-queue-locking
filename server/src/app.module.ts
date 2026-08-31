@@ -24,6 +24,7 @@ import { ChatModule } from './routes/chat/chat.module.js';
 import { FinanceModule } from './routes/finance/finance.module.js';
 import { AnalyticsModule } from './routes/analytics/analytics.module.js';
 import { ShopSettingsModule } from './routes/shop-settings/shop-settings.module.js';
+import { SubAccountModule } from './routes/sub-account/sub-account.module.js';
 
 @Module({
   imports: [
@@ -47,6 +48,7 @@ import { ShopSettingsModule } from './routes/shop-settings/shop-settings.module.
     FinanceModule,
     AnalyticsModule,
     ShopSettingsModule,
+    SubAccountModule,
   ],
   controllers: [AppController],
   providers: [

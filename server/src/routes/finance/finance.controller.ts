@@ -28,7 +28,7 @@ export class FinanceController {
   @ApiZodOkResponse(FinanceSummaryResponseDto)
   @ZodSerializerDto(FinanceSummaryResponseDto)
   summary(@CurrentUser() user: AuthUser) {
-    return this.financeService.summary(user.sub);
+    return this.financeService.summary(user.shopId);
   }
 
   @Get('transactions')
@@ -53,7 +53,7 @@ export class FinanceController {
   @ApiZodOkResponse(WithdrawalResponseDto)
   @ZodSerializerDto(WithdrawalResponseDto)
   createWithdrawal(@Body() dto: CreateWithdrawalDto, @CurrentUser() user: AuthUser) {
-    return this.financeService.createWithdrawal(user.sub, dto);
+    return this.financeService.createWithdrawal(user.shopId, dto);
   }
 
   @Get('withdrawals')

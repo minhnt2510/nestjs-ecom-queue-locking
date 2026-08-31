@@ -31,9 +31,9 @@ export class ChatService {
   ) {}
 
   async findAll(user: AuthUser) {
-    const rows = await this.conversationRepository.findByUser(user.sub);
+    const rows = await this.conversationRepository.findByUser(user.shopId);
     const unreadMap = await this.conversationRepository.countUnreadGrouped(
-      user.sub,
+      user.shopId,
       rows.map((r) => r.id),
     );
     return rows.map((row) => {
@@ -49,13 +49,13 @@ export class ChatService {
   async getConversation(id: number, user: AuthUser) {
     const conversation = await this.conversationRepository.findByIdForParticipant(
       id,
-      user.sub,
+      user.shopId,
     );
     if (!conversation) {
       throw new NotFoundException(this.messageService.t('conversationNotFound'));
     }
     const unreadMap = await this.conversationRepository.countUnreadGrouped(
-      user.sub,
+      user.shopId,
       [id],
     );
     return this.shapeConversation(
@@ -79,7 +79,7 @@ export class ChatService {
       }
     }
     const conversation = await this.conversationRepository.getOrCreate(
-      user.sub,
+      user.shopId,
       dto.sellerId,
       dto.productId ?? null,
     );
@@ -94,7 +94,7 @@ export class ChatService {
   async messages(id: number, page: number, limit: number, user: AuthUser) {
     const conversation = await this.conversationRepository.findByIdForParticipant(
       id,
-      user.sub,
+      user.shopId,
     );
     if (!conversation) {
       throw new NotFoundException(this.messageService.t('conversationNotFound'));
@@ -113,12 +113,12 @@ export class ChatService {
   async sendMessage(id: number, dto: CreateMessageDto, user: AuthUser) {
     const conversation = await this.conversationRepository.findByIdForParticipant(
       id,
-      user.sub,
+      user.shopId,
     );
     if (!conversation) {
       throw new NotFoundException(this.messageService.t('conversationNotFound'));
     }
-    const isSeller = user.sub === conversation.sellerId;
+    const isSeller = user.shopId === conversation.sellerId;
     const content = dto.content ?? '';
 
     // Voucher: chỉ seller của hội thoại được gửi mã của shop mình
@@ -162,7 +162,7 @@ export class ChatService {
     const toUserId = isSeller ? conversation.buyerId : conversation.sellerId;
     const message = await this.conversationRepository.createMessage({
       conversationId: id,
-      fromUserId: user.sub,
+      fromUserId: user.shopId,
       toUserId,
       content,
       imageUrl: dto.imageUrl ?? null,
@@ -192,13 +192,13 @@ export class ChatService {
   async markRead(id: number, user: AuthUser) {
     const conversation = await this.conversationRepository.findByIdForParticipant(
       id,
-      user.sub,
+      user.shopId,
     );
     if (!conversation) {
       throw new NotFoundException(this.messageService.t('conversationNotFound'));
     }
-    await this.conversationRepository.markRead(id, user.sub);
-    this.chatGateway.emitRead(id, user.sub, conversation.buyerId, conversation.sellerId);
+    await this.conversationRepository.markRead(id, user.shopId);
+    this.chatGateway.emitRead(id, user.shopId, conversation.buyerId, conversation.sellerId);
   }
 
   async updateSettings(dto: UpdateChatSettingsDto, user: AuthUser) {
@@ -210,7 +210,7 @@ export class ChatService {
     if (dto.autoReplyMessage !== undefined) {
       data.autoReplyMessage = dto.autoReplyMessage.trim() || null;
     }
-    return this.conversationRepository.updateAutoReply(user.sub, data);
+    return this.conversationRepository.updateAutoReply(user.shopId, data);
   }
 
   private shapeConversation(
