@@ -11,7 +11,6 @@ import {
 } from '../api/hooks';
 import type { ReviewControllerFindByProduct200DataItem } from '../api/hooks';
 import { errorMessage, useAuth } from '../auth/AuthContext';
-import { ProductImage } from "./ProductImage";
 import { imageUrl } from "../lib/format";
 import { formatDate } from '../lib/format';
 import { Button } from './ui/Button';
