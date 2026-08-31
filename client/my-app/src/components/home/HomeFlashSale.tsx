@@ -59,7 +59,7 @@ export function HomeFlashSale({
           <TimeBox value={time.s} />
         </div>
         <Link
-          to="/products?sortBy=price&order=asc"
+          to="/events/flash-sale"
           className="flex items-center gap-1 text-xs text-white/90 hover:text-white font-semibold"
         >
           Xem tất cả <ArrowRight size={13} />
