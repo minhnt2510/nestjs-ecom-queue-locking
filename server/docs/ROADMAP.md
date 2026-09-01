@@ -329,3 +329,14 @@ src/routes/languages/
 | **ManageProductController** | `ModerateProductDto` định nghĩa inline trong controller thay vì trong file DTO. | Chuyển vào `product.dto.ts`. | ✅ Fixed |
 | **Controllers (chat, review)** | `@CurrentUser() user?: AuthUser` + `user!` assertion không nhất quán. | Đổi thành `user: AuthUser`, bỏ `!`. | ✅ Fixed |
 | **Order Repository** | `createOrder` kiểm tra tồn kho và trừ kho trong cùng `$transaction`. | ✅ An toàn, voucher tăng `usedCount` đúng logic. | ✅ OK |
+
+---
+
+## 17. Rà soát USER role (2026-09-01)
+
+| Hạng mục | Vấn đề | Giải pháp | Trạng thái |
+|---|---|---|---|
+| **USER permissions** | Seed chỉ gán `cart:*` và `order:*` cho USER → thiếu `wishlist:*` và `review:*` → user không dùng được wishlist/review | Thêm `USER_PERMISSIONS` constant; seed dùng list cụ thể thay filter `startsWith` | ✅ Fixed |
+| **Order filter** | `GET /buyer/orders` không có filter status → FE phải filter client-side toàn bộ đơn | Thêm `?status=` query param qua controller → service → repo | ✅ Fixed |
+| **Order history DTO** | `orderResponseSchema` thiếu `history` field dù repo đã include → FE không nhận được lịch sử trạng thái | Thêm `orderHistorySchema` và `history` vào `OrderResponseDto` | ✅ Fixed |
+| **Profile DTO** | `ProfileResponseDto` chỉ trả `roleId`, thiếu `role.name` → FE phải join thêm request | Thêm `role: { id, name }` vào schema | ✅ Fixed |
