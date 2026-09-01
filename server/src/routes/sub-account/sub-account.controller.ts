@@ -7,11 +7,12 @@ import {
   ParseIntPipe,
   Patch,
   Post,
-  ForbiddenException,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { ROLES } from '../../shared/constants/role.constants.js';
+import { ZodSerializerDto } from 'nestjs-zod';
+import { PERMISSIONS } from '../../shared/constants/role.constants.js';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator.js';
+import { RequirePermissions } from '../../shared/decorators/require-permissions.decorator.js';
 import type { AuthUser } from '../../shared/guards/auth.guard.js';
 import {
   ApiZodBody,
@@ -23,46 +24,42 @@ import {
   UpdateSubAccountDto,
 } from './dto/sub-account.dto.js';
 import { SubAccountService } from './sub-account.service.js';
-import { ZodSerializerDto } from 'nestjs-zod';
 
 @ApiTags('seller-sub-accounts')
 @Controller('seller/sub-accounts')
 export class SubAccountController {
   constructor(private readonly subAccountService: SubAccountService) {}
 
-  private checkMainSeller(user: AuthUser) {
-    if (user.roleName !== ROLES.SELLER || user.sub !== user.shopId) {
-      throw new ForbiddenException('Chỉ chủ shop mới có quyền quản lý tài khoản phụ');
-    }
-  }
-
   @Get()
+  @RequirePermissions(PERMISSIONS.subAccount.read)
   @ApiZodOkResponse(SubAccountResponseDto.schema.array())
   @ZodSerializerDto(SubAccountResponseDto)
   findAll(@CurrentUser() user: AuthUser) {
-    this.checkMainSeller(user);
-    // Only the main seller can manage sub-accounts (shopId === sub)
+    this.subAccountService.assertMainSeller(user);
     return this.subAccountService.findAll(user.shopId);
   }
 
   @Get(':id')
+  @RequirePermissions(PERMISSIONS.subAccount.read)
   @ApiZodOkResponse(SubAccountResponseDto)
   @ZodSerializerDto(SubAccountResponseDto)
   findOne(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
-    this.checkMainSeller(user);
+    this.subAccountService.assertMainSeller(user);
     return this.subAccountService.findOne(id, user.shopId);
   }
 
   @Post()
+  @RequirePermissions(PERMISSIONS.subAccount.create)
   @ApiZodBody(CreateSubAccountDto)
   @ApiZodOkResponse(SubAccountResponseDto)
   @ZodSerializerDto(SubAccountResponseDto)
   create(@Body() dto: CreateSubAccountDto, @CurrentUser() user: AuthUser) {
-    this.checkMainSeller(user);
+    this.subAccountService.assertMainSeller(user);
     return this.subAccountService.create(user.shopId, dto);
   }
 
   @Patch(':id')
+  @RequirePermissions(PERMISSIONS.subAccount.update)
   @ApiZodBody(UpdateSubAccountDto)
   @ApiZodOkResponse(SubAccountResponseDto)
   @ZodSerializerDto(SubAccountResponseDto)
@@ -71,14 +68,15 @@ export class SubAccountController {
     @Body() dto: UpdateSubAccountDto,
     @CurrentUser() user: AuthUser,
   ) {
-    this.checkMainSeller(user);
+    this.subAccountService.assertMainSeller(user);
     return this.subAccountService.update(id, user.shopId, dto);
   }
 
   @Delete(':id')
-  @ApiOkResponse({ description: 'Xóa tài khoản phụ' })
+  @RequirePermissions(PERMISSIONS.subAccount.delete)
+  @ApiOkResponse({ description: 'Xóa tài khoản phụ thành công' })
   remove(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
-    this.checkMainSeller(user);
+    this.subAccountService.assertMainSeller(user);
     return this.subAccountService.remove(id, user.shopId);
   }
 }
