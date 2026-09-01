@@ -88,6 +88,12 @@ export const PERMISSIONS = {
   analytics: {
     read: 'analytics:read',
   },
+  subAccount: {
+    read: 'subAccount:read',
+    create: 'subAccount:create',
+    update: 'subAccount:update',
+    delete: 'subAccount:delete',
+  },
 } as const;
 
 export const SELLER_PERMISSIONS = [
@@ -110,6 +116,10 @@ export const SELLER_PERMISSIONS = [
   'finance:read',
   'finance:withdraw',
   'analytics:read',
+  'subAccount:read',
+  'subAccount:create',
+  'subAccount:update',
+  'subAccount:delete',
 ] as const;
 
 export const USER_PERMISSIONS = [
