@@ -41,9 +41,9 @@ export class OrderRepository extends BaseRepository {
     super(prisma);
   }
 
-  async findByUserId(userId: number) {
+  async findByUserId(userId: number, status?: string) {
     return this.prisma.order.findMany({
-      where: { userId, deletedAt: null },
+      where: { userId, deletedAt: null, ...(status ? { status: status as OrderStatus } : {}) },
       include: orderInclude,
       orderBy: { createdAt: 'desc' },
     });
