@@ -74,6 +74,9 @@ const vi = {
   withdrawalNotFound: 'Không tìm thấy lệnh rút tiền',
   withdrawalAlreadyReviewed: 'Lệnh rút tiền đã được xử lý',
   shopNotFound: 'Không tìm thấy cài đặt shop',
+  onlyMainSellerCanManageSubAccounts: 'Chỉ chủ shop mới có quyền quản lý tài khoản phụ',
+  subAccountNotFound: 'Không tìm thấy tài khoản phụ',
+  subAccountRoleInvalid: 'Role không hợp lệ — tài khoản phụ phải dùng role SELLER',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -150,6 +153,9 @@ const en: Record<keyof typeof vi, string> = {
   withdrawalNotFound: 'Withdrawal request not found',
   withdrawalAlreadyReviewed: 'Withdrawal request has already been reviewed',
   shopNotFound: 'Shop settings not found',
+  onlyMainSellerCanManageSubAccounts: 'Only the main shop owner can manage sub-accounts',
+  subAccountNotFound: 'Sub-account not found',
+  subAccountRoleInvalid: 'Invalid role — sub-account must use SELLER role',
 };
 
 export type MessageKey = keyof typeof vi;
