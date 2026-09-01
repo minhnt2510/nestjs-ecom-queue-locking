@@ -6,10 +6,10 @@ import {
   ParseIntPipe,
   Patch,
   Post,
-  UseGuards,
+  Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { PERMISSIONS, ROLES } from '../../shared/constants/role.constants.js';
+import { PERMISSIONS } from '../../shared/constants/role.constants.js';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator.js';
 import { RequirePermissions } from '../../shared/decorators/require-permissions.decorator.js';
 import type { AuthUser } from '../../shared/guards/auth.guard.js';
@@ -32,8 +32,8 @@ export class BuyerOrderController {
   @Get()
   @RequirePermissions(PERMISSIONS.order.read)
   @ApiZodOkResponse(OrderResponseDto.schema.array())
-  findAll(@CurrentUser() user: AuthUser) {
-    return this.orderService.findAll(user.sub);
+  findAll(@CurrentUser() user: AuthUser, @Query('status') status?: string) {
+    return this.orderService.findAll(user.sub, status);
   }
 
   @Get(':id')
