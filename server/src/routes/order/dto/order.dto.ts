@@ -39,6 +39,18 @@ const orderSnapshotSchema = z.object({
   createdAt: z.coerce.string(),
 });
 
+const orderHistorySchema = z.object({
+  id: z.number(),
+  orderId: z.number(),
+  oldStatus: z.string(),
+  newStatus: z.string(),
+  actorType: z.string(),
+  actorId: z.number().nullable(),
+  reason: z.string().nullable(),
+  note: z.string().nullable(),
+  createdAt: z.coerce.string(),
+});
+
 const orderResponseSchema = z.object({
   id: z.number(),
   userId: z.number(),
@@ -53,6 +65,7 @@ const orderResponseSchema = z.object({
   createdAt: z.coerce.string(),
   updatedAt: z.coerce.string(),
   snapshots: z.array(orderSnapshotSchema),
+  history: z.array(orderHistorySchema).optional(),
   user: z
     .object({
       id: z.number(),
