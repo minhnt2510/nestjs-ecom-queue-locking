@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import bcrypt from 'bcrypt';
-import { SELLER_PERMISSIONS } from '../src/shared/constants/role.constants.js';
+import { SELLER_PERMISSIONS, USER_PERMISSIONS } from '../src/shared/constants/role.constants.js';
 import { PrismaService } from '../src/shared/services/prisma.service.js';
 
 const prisma = new PrismaService();
@@ -109,19 +109,13 @@ async function main() {
   const userRole = await prisma.role.findFirst({ where: { name: 'USER' } });
   if (userRole) {
     const userPermissions = await prisma.permission.findMany({
-      where: {
-        OR: [
-          { name: { startsWith: 'cart:' } },
-          { name: { startsWith: 'order:' } },
-        ],
-        deletedAt: null,
-      },
+      where: { name: { in: [...USER_PERMISSIONS] }, deletedAt: null },
     });
     await prisma.permissionsRole.createMany({
       data: userPermissions.map((p) => ({ roleId: userRole.id, permissionId: p.id })),
       skipDuplicates: true,
     });
-    console.log('Cart/Order permissions assigned to USER role');
+    console.log('User permissions assigned to USER role');
   }
 
   const userCount = await prisma.user.count();
