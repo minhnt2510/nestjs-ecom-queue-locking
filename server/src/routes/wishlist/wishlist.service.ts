@@ -23,8 +23,7 @@ export class WishlistService {
     if (!product || !product.isPublic) {
       throw new NotFoundException(this.messageService.t('productNotFound'));
     }
-    await this.wishlistRepository.add(userId, productId);
-    return { message: this.messageService.t('wishlistAdded') };
+    return this.wishlistRepository.add(userId, productId);
   }
 
   async remove(userId: number, productId: number) {
