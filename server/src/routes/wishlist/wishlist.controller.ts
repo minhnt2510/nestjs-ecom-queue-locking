@@ -29,7 +29,7 @@ export class WishlistController {
 
   @Post(':productId')
   @RequirePermissions(PERMISSIONS.wishlist.create)
-  @ApiOkResponse({ description: 'Thêm sản phẩm vào danh sách yêu thích' })
+  @ApiZodOkResponse(WishlistItemResponseDto)
   add(
     @Param('productId', ParseIntPipe) productId: number,
     @CurrentUser() user: AuthUser,
