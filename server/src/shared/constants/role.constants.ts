@@ -111,3 +111,19 @@ export const SELLER_PERMISSIONS = [
   'finance:withdraw',
   'analytics:read',
 ] as const;
+
+export const USER_PERMISSIONS = [
+  'cart:read',
+  'cart:create',
+  'cart:update',
+  'cart:delete',
+  'order:read',
+  'order:create',
+  'order:cancel',
+  'review:read',
+  'review:create',
+  'review:delete',
+  'wishlist:read',
+  'wishlist:create',
+  'wishlist:delete',
+] as const;
