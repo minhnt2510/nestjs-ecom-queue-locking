@@ -59,6 +59,10 @@ const defaultPermissions = [
   { name: 'analytics:read', description: 'Xem báo cáo hiệu suất', path: '/manage/analytics/overview', method: 'GET' },
   { name: 'order:manage', description: 'Quản lý đơn hàng (seller/admin)', path: '/orders/manage', method: 'GET' },
   { name: 'product:moderate', description: 'Kiểm duyệt sản phẩm (admin)', path: '/manage/products/:id/moderate', method: 'PATCH' },
+  { name: 'subAccount:read', description: 'Xem danh sách tài khoản phụ', path: '/seller/sub-accounts', method: 'GET' },
+  { name: 'subAccount:create', description: 'Tạo tài khoản phụ', path: '/seller/sub-accounts', method: 'POST' },
+  { name: 'subAccount:update', description: 'Cập nhật tài khoản phụ', path: '/seller/sub-accounts/:id', method: 'PATCH' },
+  { name: 'subAccount:delete', description: 'Xóa tài khoản phụ', path: '/seller/sub-accounts/:id', method: 'DELETE' },
 ];
 
 async function main() {
