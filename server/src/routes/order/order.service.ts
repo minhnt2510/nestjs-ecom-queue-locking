@@ -48,8 +48,8 @@ export class OrderService {
     private readonly financeService: FinanceService,
   ) {}
 
-  async findAll(userId: number) {
-    return this.orderRepository.findByUserId(userId);
+  async findAll(userId: number, status?: string) {
+    return this.orderRepository.findByUserId(userId, status);
   }
 
   async findOne(id: number, userId: number) {
