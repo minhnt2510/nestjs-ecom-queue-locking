@@ -42,6 +42,9 @@ export class OrderRepository extends BaseRepository {
   }
 
   async findByUserId(userId: number, status?: string) {
+    if (status && !isOrderStatus(status)) {
+      throw new BadRequestException(this.messageService.t('invalidOrderStatus'));
+    }
     return this.prisma.order.findMany({
       where: { userId, deletedAt: null, ...(status ? { status: status as OrderStatus } : {}) },
       include: orderInclude,
