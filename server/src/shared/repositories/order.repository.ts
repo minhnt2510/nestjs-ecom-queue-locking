@@ -134,6 +134,29 @@ export class OrderRepository extends BaseRepository {
     return order;
   }
 
+  async updateOrderNote(orderId: number, sellerNote: string | null | undefined, shopId: number, roleName: string) {
+    const order = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      include: orderInclude,
+    });
+    if (!order) {
+      throw new BadRequestException(this.messageService.t('orderNotFound'));
+    }
+
+    if (roleName !== ROLES.ADMIN) {
+      const allowed = await this.canAccessOrder(shopId, order);
+      if (!allowed) {
+        throw new ForbiddenException('Bạn không có quyền cập nhật đơn hàng này');
+      }
+    }
+
+    return this.prisma.order.update({
+      where: { id: orderId },
+      data: { sellerNote, updatedById: shopId },
+      include: orderInclude,
+    });
+  }
+
   async updateStatus(
     orderId: number,
     nextStatus: string,
@@ -413,6 +436,37 @@ export class OrderRepository extends BaseRepository {
       }
 
       return updated;
+    });
+  }
+
+  async buyerConfirmReceived(id: number, userId: number) {
+    return this.prisma.$transaction(async (tx) => {
+      const order = await tx.order.findFirst({
+        where: { id, userId, deletedAt: null },
+      });
+      if (!order) {
+        throw new BadRequestException(this.messageService.t('orderNotFound'));
+      }
+      if (order.status !== 'PENDING_DELIVERY') {
+        throw new BadRequestException(this.messageService.t('cannotUpdateOrderStatus'));
+      }
+
+      return tx.order.update({
+        where: { id },
+        data: {
+          status: 'DELIVERED',
+          history: {
+            create: {
+              oldStatus: order.status as OrderStatus,
+              newStatus: 'DELIVERED',
+              actorType: ActorType.BUYER,
+              actorId: userId,
+              note: 'Người mua xác nhận đã nhận hàng',
+            },
+          },
+        },
+        include: orderInclude,
+      });
     });
   }
 

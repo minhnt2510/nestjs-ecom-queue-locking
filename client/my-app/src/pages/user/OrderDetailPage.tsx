@@ -7,6 +7,7 @@ import clsx from 'clsx';
 import { errorMessage } from '../../auth/AuthContext';
 import {
   buyerOrderControllerCancel,
+  buyerOrderControllerConfirmReceived,
   useBuyerOrderControllerFindOne,
 } from '../../api/hooks';
 import { Button } from '../../components/ui/Button';
@@ -36,6 +37,15 @@ export function OrderDetailPage() {
       queryClient.invalidateQueries({ queryKey: ['/buyer/orders'] });
       setConfirming(false);
       toast.success('Đã hủy đơn hàng');
+    },
+    onError: (err) => toast.error(errorMessage(err)),
+  });
+
+  const confirmReceivedMutation = useMutation({
+    mutationFn: () => buyerOrderControllerConfirmReceived(orderId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/buyer/orders'] });
+      toast.success('Đã xác nhận nhận hàng thành công!');
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -186,6 +196,17 @@ export function OrderDetailPage() {
               <Button variant="ghost" onClick={() => setConfirming(true)}>
                 <X size={16} aria-hidden />
                 Hủy đơn hàng
+              </Button>
+            </div>
+          )}
+
+          {order.status === 'PENDING_DELIVERY' && (
+            <div className="mt-6 flex justify-end">
+              <Button 
+                onClick={() => confirmReceivedMutation.mutate()}
+                loading={confirmReceivedMutation.isPending}
+              >
+                Đã nhận được hàng
               </Button>
             </div>
           )}

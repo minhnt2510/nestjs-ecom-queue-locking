@@ -4,6 +4,8 @@ import {
   Param,
   ParseIntPipe,
   Patch,
+  Post,
+  Body,
   Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
@@ -13,11 +15,13 @@ import { RequirePermissions } from '../../shared/decorators/require-permissions.
 import type { AuthUser } from '../../shared/guards/auth.guard.js';
 import {
   ApiZodOkResponse,
+  ApiZodBody,
 } from '../../shared/swagger/api-zod.decorators.js';
 import {
   NotificationListResponseDto,
   NotificationQueryDto,
   UnreadCountResponseDto,
+  BroadcastNotificationDto,
 } from './dto/notification.dto.js';
 import { NotificationService } from './notification.service.js';
 
@@ -58,5 +62,12 @@ export class NotificationController {
   @RequirePermissions(PERMISSIONS.notification.read)
   markAllRead(@CurrentUser() user: AuthUser) {
     return this.notificationService.markAllRead(user.sub);
+  }
+
+  @Post('broadcast')
+  @RequirePermissions(PERMISSIONS.notification.manage)
+  @ApiZodBody(BroadcastNotificationDto)
+  broadcast(@Body() dto: BroadcastNotificationDto) {
+    return this.notificationService.broadcast(dto.role, dto.title, dto.message);
   }
 }

@@ -35,3 +35,10 @@ export const unreadCountResponseSchema = z.object({
   count: z.number(),
 });
 export class UnreadCountResponseDto extends createZodDto(unreadCountResponseSchema) {}
+
+export const broadcastNotificationSchema = z.object({
+  role: z.enum(['ALL', 'SELLER', 'USER']).default('ALL'),
+  title: z.string().trim().min(1).max(255),
+  message: z.string().trim().min(1).max(2000),
+});
+export class BroadcastNotificationDto extends createZodDto(broadcastNotificationSchema) {}

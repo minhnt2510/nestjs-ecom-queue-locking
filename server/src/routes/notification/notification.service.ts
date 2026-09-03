@@ -73,4 +73,25 @@ export class NotificationService {
     this.notificationGateway.emitUnreadCount(shopId, count);
     return notification;
   }
+  async broadcast(role: string, title: string, message: string) {
+    const userIds = await this.notificationRepository.findUserIdsByRole(role);
+    if (userIds.length === 0) return { success: true };
+    
+    // Batch create in DB
+    const notifications = userIds.map(userId => ({
+      userId,
+      type: 'SYSTEM' as NotificationType,
+      title,
+      message,
+    }));
+    await this.notificationRepository.createMany(notifications);
+
+    // Emit to all affected users
+    for (const userId of userIds) {
+      this.notificationGateway.emitToUser(userId, { type: 'SYSTEM', title, message, referenceId: null, referenceType: null });
+      // To get unread count accurately after batch insert without 1000s of queries, 
+      // we can just emit an invalidation or rely on the frontend invalidating on 'SYSTEM'.
+    }
+    return { success: true, count: userIds.length };
+  }
 }

@@ -51,6 +51,7 @@ import { AdminWithdrawalsPage } from './pages/admin/AdminWithdrawalsPage';
 import { AdminModerationPage } from './pages/admin/AdminModerationPage';
 import { AdminShopsPage } from './pages/admin/AdminShopsPage';
 import { AdminRolesPage } from './pages/admin/AdminRolesPage';
+import { AdminNotificationsPage } from './pages/admin/AdminNotificationsPage';
 import { AdminLayout } from './pages/admin/AdminLayout';
 import { SellerShopSettingsPage } from './pages/seller/SellerShopSettingsPage';
 
@@ -138,7 +139,9 @@ const router = createBrowserRouter([
                       { path: 'withdrawals', element: <AdminWithdrawalsPage /> },
                       { path: 'moderation', element: <AdminModerationPage /> },
                       { path: 'shops', element: <AdminShopsPage /> },
+                      { path: 'users', element: <UsersPage /> },
                       { path: 'roles', element: <AdminRolesPage /> },
+                      { path: 'notifications', element: <AdminNotificationsPage /> },
                     ],
                   },
                   { path: 'users', element: <UsersPage /> },

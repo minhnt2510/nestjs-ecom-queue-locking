@@ -96,6 +96,7 @@ export const PERMISSIONS = {
   },
   notification: {
     read: 'notification:read',
+    manage: 'notification:manage',
   },
   address: {
     read: 'address:read',

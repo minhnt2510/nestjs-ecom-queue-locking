@@ -60,4 +60,15 @@ export class NotificationRepository extends BaseRepository {
       data: { isRead: true },
     });
   }
+
+  async findUserIdsByRole(role: string): Promise<number[]> {
+    if (role === 'ALL') {
+      const users = await this.prisma.user.findMany({ select: { id: true }, where: { deletedAt: null } });
+      return users.map(u => u.id);
+    }
+    const roleId = role === 'SELLER' ? 2 : role === 'USER' ? 3 : null;
+    if (!roleId) return [];
+    const users = await this.prisma.user.findMany({ select: { id: true }, where: { roleId, deletedAt: null } });
+    return users.map(u => u.id);
+  }
 }

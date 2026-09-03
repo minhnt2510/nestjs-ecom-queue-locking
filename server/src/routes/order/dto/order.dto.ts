@@ -26,6 +26,12 @@ const updateOrderStatusSchema = z
   })
   .strict();
 
+const sellerUpdateOrderSchema = z
+  .object({
+    sellerNote: z.string().trim().max(1000).nullable(),
+  })
+  .strict();
+
 const orderSnapshotSchema = z.object({
   id: z.number(),
   productName: z.string(),
@@ -59,6 +65,7 @@ const orderResponseSchema = z.object({
   shippingName: z.string().nullable().optional(),
   shippingPhone: z.string().nullable().optional(),
   shippingAddress: z.string().nullable().optional(),
+  sellerNote: z.string().nullable().optional(),
   createdById: z.number().nullable(),
   updatedById: z.number().nullable(),
   deletedAt: z.coerce.string().nullable(),
@@ -77,4 +84,5 @@ const orderResponseSchema = z.object({
 
 export class CreateOrderDto extends createZodDto(createOrderSchema) {}
 export class UpdateOrderStatusDto extends createZodDto(updateOrderStatusSchema) {}
+export class SellerUpdateOrderDto extends createZodDto(sellerUpdateOrderSchema) {}
 export class OrderResponseDto extends createZodDto(orderResponseSchema) {}

@@ -139,6 +139,46 @@ export class OrderService {
     return this.orderRepository.cancelOrder(id, userId);
   }
 
+  async confirmReceived(id: number, userId: number) {
+    const updated = await this.orderRepository.buyerConfirmReceived(id, userId);
+    if (updated) {
+      await this.financeService.creditOrderRevenue(updated.id);
+      
+      const meta = STATUS_LABELS['DELIVERED'];
+      if (meta) {
+        void this.notificationService.notify({
+          userId: updated.userId,
+          type: 'ORDER',
+          title: `Đơn hàng #${updated.id}: ${meta.label}`,
+          message: meta.note,
+          referenceId: updated.id,
+          referenceType: 'ORDER',
+        });
+      }
+
+      try {
+        const sellerIds = await this.orderRepository.getSellerIds(updated.id);
+        for (const sellerId of sellerIds) {
+          void this.notificationService.notifyShop(sellerId, {
+            type: 'ORDER',
+            title: 'Khách đã nhận hàng',
+            message: `Đơn hàng #${updated.id} đã được khách hàng xác nhận nhận hàng thành công`,
+            referenceId: updated.id,
+            referenceType: 'ORDER',
+          });
+        }
+      } catch {}
+
+      void this.sendStatusEmail(updated, 'DELIVERED');
+    }
+    return updated;
+  }
+
+  updateOrder(id: number, dto: { sellerNote?: string | null }, shopId: number, role: string) {
+    // Only verify access, then update
+    return this.orderRepository.updateOrderNote(id, dto.sellerNote, shopId, role);
+  }
+
   /** Thông báo cho seller khi có đơn mới */
   private async notifyNewOrder(order: OrderWithSnapshots) {
     try {

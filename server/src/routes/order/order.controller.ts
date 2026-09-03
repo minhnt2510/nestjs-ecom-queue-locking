@@ -21,6 +21,7 @@ import {
   CreateOrderDto,
   OrderResponseDto,
   UpdateOrderStatusDto,
+  SellerUpdateOrderDto,
 } from './dto/order.dto.js';
 import { OrderService } from './order.service.js';
 
@@ -57,6 +58,13 @@ export class BuyerOrderController {
   cancel(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
     return this.orderService.cancel(id, user.sub);
   }
+
+  @Post(':id/confirm-received')
+  @RequirePermissions(PERMISSIONS.order.read) // Assuming buyer who can read can confirm
+  @ApiZodOkResponse(OrderResponseDto)
+  confirmReceived(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
+    return this.orderService.confirmReceived(id, user.sub);
+  }
 }
 
 @ApiTags('orders-seller')
@@ -88,5 +96,17 @@ export class SellerOrderController {
     @CurrentUser() user: AuthUser,
   ) {
     return this.orderService.updateStatus(id, dto, user.shopId, user.roleName);
+  }
+
+  @Patch(':id')
+  @RequirePermissions(PERMISSIONS.order.manage)
+  @ApiZodBody(SellerUpdateOrderDto)
+  @ApiZodOkResponse(OrderResponseDto)
+  updateOrder(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: SellerUpdateOrderDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.orderService.updateOrder(id, dto, user.shopId, user.roleName);
   }
 }

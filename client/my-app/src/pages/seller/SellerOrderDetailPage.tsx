@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import {
   useSellerOrderControllerFindOneManage,
   sellerOrderControllerUpdateStatus,
+  sellerOrderControllerUpdateOrder,
 } from '../../api/hooks';
 import type { SellerOrderControllerUpdateStatusBody } from '../../api/hooks';
 import { Button } from '../../components/ui/Button';
@@ -61,6 +62,19 @@ export function SellerOrderDetailPage() {
     onError: () => toast.error('Lỗi khi cập nhật trạng thái'),
   });
 
+  const [note, setNote] = useState('');
+  const [isEditingNote, setIsEditingNote] = useState(false);
+
+  const updateNoteMutation = useMutation({
+    mutationFn: (sellerNote: string) => sellerOrderControllerUpdateOrder(Number(id), { sellerNote }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/seller/orders'] });
+      toast.success('Đã lưu ghi chú');
+      setIsEditingNote(false);
+    },
+    onError: () => toast.error('Lỗi khi lưu ghi chú'),
+  });
+
   if (isLoading) return <div className="p-8 text-center text-gray-500">Đang tải...</div>;
   if (!order) return <div className="p-8 text-center text-red-500">Không tìm thấy đơn hàng.</div>;
 
@@ -95,7 +109,7 @@ export function SellerOrderDetailPage() {
           </span>
         </div>
         <div className="flex space-x-3">
-          <Button variant="soft" className="flex items-center">
+          <Button variant="soft" className="flex items-center" onClick={() => window.print()}>
             <Printer className="w-4 h-4 mr-2" />
             In vận đơn
           </Button>
@@ -178,6 +192,47 @@ export function SellerOrderDetailPage() {
               <p><span className="text-gray-500 block mb-1">Số điện thoại:</span> <span className="font-medium text-gray-900">{order.shippingPhone}</span></p>
               <p><span className="text-gray-500 block mb-1">Địa chỉ giao hàng:</span> <span className="font-medium text-gray-900">{order.shippingAddress}</span></p>
             </div>
+          </div>
+
+          <div className="bg-paper-emit p-6 rounded-xl border border-gray-100 shadow-sm">
+            <h2 className="text-lg font-semibold mb-4">Ghi chú nội bộ</h2>
+            {isEditingNote ? (
+              <div className="space-y-3">
+                <textarea
+                  className="w-full text-sm border-gray-300 rounded-md shadow-sm focus:border-primary focus:ring focus:ring-primary/50"
+                  rows={4}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="Ghi chú về đơn hàng..."
+                />
+                <div className="flex space-x-2">
+                  <Button 
+                    className="flex-1" 
+                    loading={updateNoteMutation.isPending}
+                    onClick={() => updateNoteMutation.mutate(note)}
+                  >
+                    Lưu
+                  </Button>
+                  <Button variant="ghost" onClick={() => setIsEditingNote(false)}>Hủy</Button>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <p className="text-sm text-gray-700 whitespace-pre-wrap min-h-10">
+                  {order.sellerNote || <span className="text-gray-400 italic">Chưa có ghi chú</span>}
+                </p>
+                <Button 
+                  variant="soft" 
+                  className="w-full mt-4 text-sm"
+                  onClick={() => {
+                    setNote(order.sellerNote || '');
+                    setIsEditingNote(true);
+                  }}
+                >
+                  {order.sellerNote ? 'Sửa ghi chú' : 'Thêm ghi chú'}
+                </Button>
+              </div>
+            )}
           </div>
 
           <div className="bg-paper-emit p-6 rounded-xl border border-gray-100 shadow-sm">

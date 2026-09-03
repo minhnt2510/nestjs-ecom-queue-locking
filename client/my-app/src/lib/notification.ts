@@ -92,11 +92,24 @@ const isNotificationQuery = (query: { queryKey: readonly unknown[] }) =>
 export function useNotificationRealtime() {
   const queryClient = useQueryClient();
   useEffect(() => {
-    const invalidate = () => {
+    const handleNewNotification = (payload: NotificationPayload) => {
       queryClient.invalidateQueries({ predicate: isNotificationQuery });
+      
+      // Invalidate relevant screens to make dashboard/lists real-time
+      if (payload.type === 'ORDER') {
+        queryClient.invalidateQueries({ queryKey: ['/buyer/orders'] });
+        queryClient.invalidateQueries({ queryKey: ['/seller/orders'] });
+      } else if (payload.type === 'WALLET') {
+        queryClient.invalidateQueries({ queryKey: ['/finance'] });
+      } else if (payload.type === 'REVIEW') {
+        queryClient.invalidateQueries({ queryKey: ['/manage/reviews'] });
+      } else if (payload.type === 'PRODUCT') {
+        queryClient.invalidateQueries({ queryKey: ['/manage/products'] });
+      }
     };
+
     const offs = [
-      onNewNotification(invalidate),
+      onNewNotification(handleNewNotification),
       onUnreadCount((payload) => {
         queryClient.setQueryData(['/notifications/unread-count'], payload);
       }),
