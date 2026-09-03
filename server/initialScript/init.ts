@@ -63,6 +63,11 @@ const defaultPermissions = [
   { name: 'subAccount:create', description: 'Tạo tài khoản phụ', path: '/seller/sub-accounts', method: 'POST' },
   { name: 'subAccount:update', description: 'Cập nhật tài khoản phụ', path: '/seller/sub-accounts/:id', method: 'PATCH' },
   { name: 'subAccount:delete', description: 'Xóa tài khoản phụ', path: '/seller/sub-accounts/:id', method: 'DELETE' },
+  { name: 'notification:read', description: 'Xem thông báo', path: '/notifications', method: 'GET' },
+  { name: 'address:read', description: 'Xem sổ địa chỉ', path: '/addresses', method: 'GET' },
+  { name: 'address:create', description: 'Thêm địa chỉ', path: '/addresses', method: 'POST' },
+  { name: 'address:update', description: 'Cập nhật địa chỉ', path: '/addresses/:id', method: 'PATCH' },
+  { name: 'address:delete', description: 'Xóa địa chỉ', path: '/addresses/:id', method: 'DELETE' },
 ];
 
 async function main() {

@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { ArrowLeft, BadgePercent, Lock, MapPin, Minus, Plus, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
 import { errorMessage, useAuth } from '../../auth/AuthContext';
-import { buyerOrderControllerCreate } from '../../api/hooks';
+import { buyerOrderControllerCreate, useAddressControllerFindAll } from '../../api/hooks';
 import { useCart, type CartItemView } from '../../lib/useCart';
 import { Button } from '../../components/ui/Button';
 import { ProductImage } from '../../components/ProductImage';
@@ -37,12 +37,25 @@ export function CartPage() {
   const [shippingError, setShippingError] = useState<string | null>(null);
   const [voucherCode, setVoucherCode] = useState('');
 
+  const { data: addressesRes } = useAddressControllerFindAll({
+    query: { enabled: authenticated },
+  });
+  const addresses = addressesRes?.data ?? [];
+
   useEffect(() => {
     if (user) {
-      setShippingName((prev) => prev || user.name || '');
-      setShippingPhone((prev) => prev || user.phoneNumber || '');
+      if (!shippingName) setShippingName(user.name || '');
+      if (!shippingPhone) setShippingPhone(user.phoneNumber || '');
+      
+      // Tự động điền địa chỉ mặc định nếu chưa có địa chỉ lưu trong localStorage
+      if (!shippingAddress && addresses.length > 0) {
+        const defaultAddr = addresses.find((a) => a.isDefault) || addresses[0];
+        setShippingName(defaultAddr.fullName);
+        setShippingPhone(defaultAddr.phone);
+        setShippingAddress(`${defaultAddr.detail}, ${defaultAddr.ward}, ${defaultAddr.district}, ${defaultAddr.province}`);
+      }
     }
-  }, [user]);
+  }, [user, addresses, shippingAddress, shippingName, shippingPhone]);
 
   useEffect(() => {
     if (shippingAddress) {
@@ -373,6 +386,29 @@ export function CartPage() {
                   <MapPin size={13} aria-hidden />
                   Thông tin giao hàng
                 </p>
+                {addresses.length > 0 && (
+                  <div className="mt-2.5 mb-3">
+                    <select
+                      className="input w-full cursor-pointer text-sm font-medium text-ink bg-paper-emit border-line"
+                      onChange={(e) => {
+                        const addr = addresses.find(a => a.id.toString() === e.target.value);
+                        if (addr) {
+                          setShippingName(addr.fullName);
+                          setShippingPhone(addr.phone);
+                          setShippingAddress(`${addr.detail}, ${addr.ward}, ${addr.district}, ${addr.province}`);
+                        }
+                      }}
+                      defaultValue=""
+                    >
+                      <option value="" disabled>-- Chọn địa chỉ đã lưu --</option>
+                      {addresses.map(a => (
+                        <option key={a.id} value={a.id}>
+                          {a.fullName} - {a.phone} ({a.detail}, {a.ward}, {a.district}, {a.province})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
                 <div className="mt-2.5 flex flex-col gap-2.5">
                   <input
                     className="input"
@@ -397,6 +433,11 @@ export function CartPage() {
                     aria-label="Địa chỉ nhận hàng"
                   />
                 </div>
+                {addresses.length === 0 && (
+                  <Link to="/addresses" className="mt-2 inline-block text-xs text-blue-600 hover:underline">
+                    + Thêm địa chỉ mới vào sổ địa chỉ
+                  </Link>
+                )}
                 {shippingError && (
                   <p className="mt-2 text-xs font-medium text-error" role="alert">
                     {shippingError}

@@ -8,6 +8,7 @@ import { ROLES } from '../../shared/constants/role.constants.js';
 import { MessageService } from '../../shared/messages/index.js';
 import { ReviewRepository } from '../../shared/repositories/review.repository.js';
 import type { AuthUser } from '../../shared/guards/auth.guard.js';
+import { NotificationService } from '../notification/notification.service.js';
 import { CreateReviewDto, ReviewReplyDto } from './dto/review.dto.js';
 
 @Injectable()
@@ -15,6 +16,7 @@ export class ReviewService {
   constructor(
     private readonly reviewRepository: ReviewRepository,
     private readonly messageService: MessageService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   async findByProduct(productId: number, page = 1, limit = 5) {
@@ -54,12 +56,28 @@ export class ReviewService {
       );
     }
 
-    return this.reviewRepository.create(
+    const review = await this.reviewRepository.create(
       productId,
       user.sub,
       dto.rating,
       dto.content,
     );
+
+    // Notify seller
+    try {
+      const ownerId = await this.reviewRepository.findProductOwner(productId);
+      if (ownerId && ownerId !== user.sub) {
+        void this.notificationService.notifyShop(ownerId, {
+          type: 'REVIEW',
+          title: 'Đánh giá mới',
+          message: `Sản phẩm của bạn vừa nhận được đánh giá ${dto.rating} sao`,
+          referenceId: review.id,
+          referenceType: 'REVIEW',
+        });
+      }
+    } catch {}
+
+    return review;
   }
 
   async findMine(userId: number) {
@@ -152,6 +170,22 @@ export class ReviewService {
         throw new ForbiddenException(this.messageService.t('notProductOwner'));
       }
     }
-    return this.reviewRepository.reply(id, dto.content);
+    const updated = await this.reviewRepository.reply(id, dto.content);
+
+    // Notify buyer
+    try {
+      if (review.userId !== user.sub) {
+        void this.notificationService.notify({
+          userId: review.userId,
+          type: 'REVIEW',
+          title: 'Phản hồi đánh giá',
+          message: `Người bán đã phản hồi đánh giá của bạn`,
+          referenceId: review.id,
+          referenceType: 'REVIEW',
+        });
+      }
+    } catch {}
+
+    return updated;
   }
 }

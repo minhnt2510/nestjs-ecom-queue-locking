@@ -25,6 +25,8 @@ import { FinanceModule } from './routes/finance/finance.module.js';
 import { AnalyticsModule } from './routes/analytics/analytics.module.js';
 import { ShopSettingsModule } from './routes/shop-settings/shop-settings.module.js';
 import { SubAccountModule } from './routes/sub-account/sub-account.module.js';
+import { NotificationModule } from './routes/notification/notification.module.js';
+import { AddressModule } from './routes/address/address.module.js';
 
 @Module({
   imports: [
@@ -49,6 +51,8 @@ import { SubAccountModule } from './routes/sub-account/sub-account.module.js';
     AnalyticsModule,
     ShopSettingsModule,
     SubAccountModule,
+    NotificationModule,
+    AddressModule,
   ],
   controllers: [AppController],
   providers: [

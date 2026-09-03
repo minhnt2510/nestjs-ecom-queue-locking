@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import { Bell, LogOut, Store, User } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { Dropdown, DropdownItem } from '../../components/ui/Dropdown';
+import { NotificationDropdown } from '../../components/layout/NotificationDropdown';
 import { imageUrl } from '../../lib/format';
 
 export function SellerHeader() {
@@ -30,10 +31,9 @@ export function SellerHeader() {
             Về trang mua sắm
           </Link>
 
-          <button className="relative p-2 text-ink-soft transition-colors hover:text-accent">
-            <Bell size={20} />
-            <span className="absolute right-1.5 top-1.5 grid h-2 w-2 place-items-center rounded-full bg-accent"></span>
-          </button>
+          <div className="text-ink-soft *:text-ink-soft hover:*:text-accent">
+            <NotificationDropdown />
+          </div>
 
           <Dropdown
             trigger={({ open, toggle }) => (

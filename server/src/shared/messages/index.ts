@@ -77,6 +77,9 @@ const vi = {
   onlyMainSellerCanManageSubAccounts: 'Chỉ chủ shop mới có quyền quản lý tài khoản phụ',
   subAccountNotFound: 'Không tìm thấy tài khoản phụ',
   subAccountRoleInvalid: 'Role không hợp lệ — tài khoản phụ phải dùng role SELLER',
+  notificationNotFound: 'Không tìm thấy thông báo',
+  addressNotFound: 'Không tìm thấy địa chỉ',
+  addressLimitReached: 'Số lượng địa chỉ đã đạt giới hạn tối đa',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -156,6 +159,9 @@ const en: Record<keyof typeof vi, string> = {
   onlyMainSellerCanManageSubAccounts: 'Only the main shop owner can manage sub-accounts',
   subAccountNotFound: 'Sub-account not found',
   subAccountRoleInvalid: 'Invalid role — sub-account must use SELLER role',
+  notificationNotFound: 'Notification not found',
+  addressNotFound: 'Address not found',
+  addressLimitReached: 'Maximum number of addresses reached',
 };
 
 export type MessageKey = keyof typeof vi;

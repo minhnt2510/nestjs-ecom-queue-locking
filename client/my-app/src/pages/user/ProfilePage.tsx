@@ -57,9 +57,9 @@ type ProfileForm = z.infer<typeof profileSchema>;
 /* ─── sidebar nav ─────────────────────────────────────────── */
 const sidebarNav = [
   { label: "Hồ sơ", icon: User, href: "/profile", active: true },
+  { label: 'Sổ địa chỉ', icon: Package, href: '/addresses', active: false },
   /* 
   { label: 'Ngân hàng', icon: href: '#', active: false },
-  { label: 'Địa chỉ', icon: Package, href: '#', active: false },
   { label: 'Đổi mật khẩu', icon: Lock, href: '#', active: false },
   { label: 'Cài đặt thông báo', icon: href: '#', active: false },
   { label: 'Những thiết lập riêng tư', icon: Shield, href: '#', active: false },

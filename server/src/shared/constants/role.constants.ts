@@ -94,6 +94,15 @@ export const PERMISSIONS = {
     update: 'subAccount:update',
     delete: 'subAccount:delete',
   },
+  notification: {
+    read: 'notification:read',
+  },
+  address: {
+    read: 'address:read',
+    create: 'address:create',
+    update: 'address:update',
+    delete: 'address:delete',
+  },
 } as const;
 
 export const SELLER_PERMISSIONS = [
@@ -120,6 +129,7 @@ export const SELLER_PERMISSIONS = [
   'subAccount:create',
   'subAccount:update',
   'subAccount:delete',
+  'notification:read',
 ] as const;
 
 export const USER_PERMISSIONS = [
@@ -136,4 +146,9 @@ export const USER_PERMISSIONS = [
   'wishlist:read',
   'wishlist:create',
   'wishlist:delete',
+  'notification:read',
+  'address:read',
+  'address:create',
+  'address:update',
+  'address:delete',
 ] as const;

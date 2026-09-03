@@ -3,6 +3,7 @@ import { Prisma } from '../../../generated/prisma/client.js';
 import { MessageService } from '../../shared/messages/index.js';
 import { WalletRepository } from '../../shared/repositories/wallet.repository.js';
 import { PrismaService } from '../../shared/services/prisma.service.js';
+import { NotificationService } from '../notification/notification.service.js';
 import { CreateWithdrawalDto, ReviewWithdrawalDto } from './dto/finance.dto.js';
 
 /** Phí nền tảng cố định 5% trên doanh thu. */
@@ -14,6 +15,7 @@ export class FinanceService {
     private readonly prisma: PrismaService,
     private readonly walletRepository: WalletRepository,
     private readonly messageService: MessageService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   private round2 = (n: number) => Math.round(n * 100) / 100;
@@ -126,6 +128,15 @@ export class FinanceService {
         },
       });
     }
+
+    void this.notificationService.notifyShop(withdrawal.sellerId, {
+      type: 'WALLET',
+      title: 'Yêu cầu rút tiền',
+      message: `Yêu cầu rút ${withdrawal.amount.toLocaleString()}đ đã bị ${dto.status === 'APPROVED' ? 'chấp nhận' : 'từ chối'}`,
+      referenceId: withdrawal.id,
+      referenceType: 'WITHDRAWAL',
+    });
+
     return this.walletRepository.findWithdrawalById(id);
   }
 
@@ -158,6 +169,14 @@ export class FinanceService {
             referenceId: orderId,
             note: `Doanh thu đơn #${orderId} (phí ${FEE_PERCENT * 100}%)`,
           },
+        });
+
+        void this.notificationService.notifyShop(sellerId, {
+          type: 'WALLET',
+          title: 'Nhận doanh thu',
+          message: `Bạn nhận được ${net.toLocaleString()}đ từ đơn hàng #${orderId}`,
+          referenceId: orderId,
+          referenceType: 'ORDER',
         });
       }
     });
@@ -194,6 +213,14 @@ export class FinanceService {
             referenceId: orderId,
             note: `Hoàn doanh thu đơn #${orderId}`,
           },
+        });
+
+        void this.notificationService.notifyShop(sellerId, {
+          type: 'WALLET',
+          title: 'Hoàn doanh thu',
+          message: `Ví của bạn bị trừ ${refund.toLocaleString()}đ do đơn hàng #${orderId} bị hoàn trả`,
+          referenceId: orderId,
+          referenceType: 'ORDER',
         });
       }
     });

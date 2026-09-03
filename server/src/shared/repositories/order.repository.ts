@@ -415,4 +415,20 @@ export class OrderRepository extends BaseRepository {
       return updated;
     });
   }
+
+  /** Lấy danh sách sellerId sở hữu sản phẩm trong đơn hàng */
+  async getSellerIds(orderId: number): Promise<number[]> {
+    const rows = await this.prisma.productSKUSnapshot.findMany({
+      where: { orderId },
+      select: { sku: { select: { product: { select: { createdById: true } } } } },
+      distinct: ['skuId'],
+    });
+    return [
+      ...new Set(
+        rows
+          .map((r) => r.sku.product.createdById)
+          .filter((id): id is number => id != null),
+      ),
+    ];
+  }
 }

@@ -527,6 +527,11 @@ export type PermissionControllerUpdate200 = {
   updatedAt: string;
 };
 
+export type ProfileControllerGetProfile200Role = {
+  id: number;
+  name: string;
+};
+
 export type ProfileControllerGetProfile200 = {
   id: number;
   email: string;
@@ -541,6 +546,7 @@ export type ProfileControllerGetProfile200 = {
   dateOfBirth?: string | null;
   status: string;
   roleId: number;
+  role?: ProfileControllerGetProfile200Role;
   twoFactorEnabled: boolean;
   createdAt: string;
   updatedAt: string;
@@ -570,6 +576,11 @@ export type ProfileControllerUpdateProfileBody = {
   shopName?: string;
 };
 
+export type ProfileControllerUpdateProfile200Role = {
+  id: number;
+  name: string;
+};
+
 export type ProfileControllerUpdateProfile200 = {
   id: number;
   email: string;
@@ -584,6 +595,7 @@ export type ProfileControllerUpdateProfile200 = {
   dateOfBirth?: string | null;
   status: string;
   roleId: number;
+  role?: ProfileControllerUpdateProfile200Role;
   twoFactorEnabled: boolean;
   createdAt: string;
   updatedAt: string;
@@ -2646,6 +2658,10 @@ export type CartControllerUpdateItemBody = {
   quantity: number;
 };
 
+export type BuyerOrderControllerFindAllParams = {
+status: string;
+};
+
 export type BuyerOrderControllerFindAll200ItemSnapshotsItem = {
   id: number;
   productName: string;
@@ -2656,6 +2672,21 @@ export type BuyerOrderControllerFindAll200ItemSnapshotsItem = {
   quantity: number;
   skuId: number;
   orderId: number;
+  createdAt: string;
+};
+
+export type BuyerOrderControllerFindAll200ItemHistoryItem = {
+  id: number;
+  orderId: number;
+  oldStatus: string;
+  newStatus: string;
+  actorType: string;
+  /** @nullable */
+  actorId: number | null;
+  /** @nullable */
+  reason: string | null;
+  /** @nullable */
+  note: string | null;
   createdAt: string;
 };
 
@@ -2686,6 +2717,7 @@ export type BuyerOrderControllerFindAll200Item = {
   createdAt: string;
   updatedAt: string;
   snapshots: BuyerOrderControllerFindAll200ItemSnapshotsItem[];
+  history?: BuyerOrderControllerFindAll200ItemHistoryItem[];
   user?: BuyerOrderControllerFindAll200ItemUser;
 };
 
@@ -2728,6 +2760,21 @@ export type BuyerOrderControllerCreate200SnapshotsItem = {
   createdAt: string;
 };
 
+export type BuyerOrderControllerCreate200HistoryItem = {
+  id: number;
+  orderId: number;
+  oldStatus: string;
+  newStatus: string;
+  actorType: string;
+  /** @nullable */
+  actorId: number | null;
+  /** @nullable */
+  reason: string | null;
+  /** @nullable */
+  note: string | null;
+  createdAt: string;
+};
+
 export type BuyerOrderControllerCreate200User = {
   id: number;
   name: string;
@@ -2755,6 +2802,7 @@ export type BuyerOrderControllerCreate200 = {
   createdAt: string;
   updatedAt: string;
   snapshots: BuyerOrderControllerCreate200SnapshotsItem[];
+  history?: BuyerOrderControllerCreate200HistoryItem[];
   user?: BuyerOrderControllerCreate200User;
 };
 
@@ -2768,6 +2816,21 @@ export type BuyerOrderControllerFindOne200SnapshotsItem = {
   quantity: number;
   skuId: number;
   orderId: number;
+  createdAt: string;
+};
+
+export type BuyerOrderControllerFindOne200HistoryItem = {
+  id: number;
+  orderId: number;
+  oldStatus: string;
+  newStatus: string;
+  actorType: string;
+  /** @nullable */
+  actorId: number | null;
+  /** @nullable */
+  reason: string | null;
+  /** @nullable */
+  note: string | null;
   createdAt: string;
 };
 
@@ -2798,6 +2861,7 @@ export type BuyerOrderControllerFindOne200 = {
   createdAt: string;
   updatedAt: string;
   snapshots: BuyerOrderControllerFindOne200SnapshotsItem[];
+  history?: BuyerOrderControllerFindOne200HistoryItem[];
   user?: BuyerOrderControllerFindOne200User;
 };
 
@@ -2811,6 +2875,21 @@ export type BuyerOrderControllerCancel200SnapshotsItem = {
   quantity: number;
   skuId: number;
   orderId: number;
+  createdAt: string;
+};
+
+export type BuyerOrderControllerCancel200HistoryItem = {
+  id: number;
+  orderId: number;
+  oldStatus: string;
+  newStatus: string;
+  actorType: string;
+  /** @nullable */
+  actorId: number | null;
+  /** @nullable */
+  reason: string | null;
+  /** @nullable */
+  note: string | null;
   createdAt: string;
 };
 
@@ -2841,6 +2920,7 @@ export type BuyerOrderControllerCancel200 = {
   createdAt: string;
   updatedAt: string;
   snapshots: BuyerOrderControllerCancel200SnapshotsItem[];
+  history?: BuyerOrderControllerCancel200HistoryItem[];
   user?: BuyerOrderControllerCancel200User;
 };
 
@@ -2854,6 +2934,21 @@ export type SellerOrderControllerFindAllManage200ItemSnapshotsItem = {
   quantity: number;
   skuId: number;
   orderId: number;
+  createdAt: string;
+};
+
+export type SellerOrderControllerFindAllManage200ItemHistoryItem = {
+  id: number;
+  orderId: number;
+  oldStatus: string;
+  newStatus: string;
+  actorType: string;
+  /** @nullable */
+  actorId: number | null;
+  /** @nullable */
+  reason: string | null;
+  /** @nullable */
+  note: string | null;
   createdAt: string;
 };
 
@@ -2884,6 +2979,7 @@ export type SellerOrderControllerFindAllManage200Item = {
   createdAt: string;
   updatedAt: string;
   snapshots: SellerOrderControllerFindAllManage200ItemSnapshotsItem[];
+  history?: SellerOrderControllerFindAllManage200ItemHistoryItem[];
   user?: SellerOrderControllerFindAllManage200ItemUser;
 };
 
@@ -2897,6 +2993,21 @@ export type SellerOrderControllerFindOneManage200SnapshotsItem = {
   quantity: number;
   skuId: number;
   orderId: number;
+  createdAt: string;
+};
+
+export type SellerOrderControllerFindOneManage200HistoryItem = {
+  id: number;
+  orderId: number;
+  oldStatus: string;
+  newStatus: string;
+  actorType: string;
+  /** @nullable */
+  actorId: number | null;
+  /** @nullable */
+  reason: string | null;
+  /** @nullable */
+  note: string | null;
   createdAt: string;
 };
 
@@ -2927,6 +3038,7 @@ export type SellerOrderControllerFindOneManage200 = {
   createdAt: string;
   updatedAt: string;
   snapshots: SellerOrderControllerFindOneManage200SnapshotsItem[];
+  history?: SellerOrderControllerFindOneManage200HistoryItem[];
   user?: SellerOrderControllerFindOneManage200User;
 };
 
@@ -2963,6 +3075,21 @@ export type SellerOrderControllerUpdateStatus200SnapshotsItem = {
   createdAt: string;
 };
 
+export type SellerOrderControllerUpdateStatus200HistoryItem = {
+  id: number;
+  orderId: number;
+  oldStatus: string;
+  newStatus: string;
+  actorType: string;
+  /** @nullable */
+  actorId: number | null;
+  /** @nullable */
+  reason: string | null;
+  /** @nullable */
+  note: string | null;
+  createdAt: string;
+};
+
 export type SellerOrderControllerUpdateStatus200User = {
   id: number;
   name: string;
@@ -2990,6 +3117,7 @@ export type SellerOrderControllerUpdateStatus200 = {
   createdAt: string;
   updatedAt: string;
   snapshots: SellerOrderControllerUpdateStatus200SnapshotsItem[];
+  history?: SellerOrderControllerUpdateStatus200HistoryItem[];
   user?: SellerOrderControllerUpdateStatus200User;
 };
 
@@ -3486,6 +3614,152 @@ export type WishlistControllerFindAll200Item = {
   productId: number;
   createdAt: string;
   product: WishlistControllerFindAll200ItemProduct;
+};
+
+export type WishlistControllerAdd200ProductModerationStatus = typeof WishlistControllerAdd200ProductModerationStatus[keyof typeof WishlistControllerAdd200ProductModerationStatus];
+
+
+export const WishlistControllerAdd200ProductModerationStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+} as const;
+
+export type WishlistControllerAdd200ProductTranslationsItemLanguage = {
+  id: number;
+  name: string;
+  code: string;
+};
+
+export type WishlistControllerAdd200ProductTranslationsItem = {
+  id: number;
+  productId: number;
+  languageId: number;
+  name: string;
+  description: string;
+  createdAt: string;
+  updatedAt: string;
+  language: WishlistControllerAdd200ProductTranslationsItemLanguage;
+};
+
+export type WishlistControllerAdd200ProductVariantsItemOptionsItem = {
+  id: number;
+  value: string;
+  variantId: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type WishlistControllerAdd200ProductVariantsItem = {
+  id: number;
+  name: string;
+  productId: number;
+  createdAt: string;
+  updatedAt: string;
+  options: WishlistControllerAdd200ProductVariantsItemOptionsItem[];
+};
+
+export type WishlistControllerAdd200ProductSkusItemVariantOptionsItemVariantOptionVariant = {
+  id: number;
+  name: string;
+  productId: number;
+};
+
+export type WishlistControllerAdd200ProductSkusItemVariantOptionsItemVariantOption = {
+  id: number;
+  value: string;
+  variantId: number;
+  variant: WishlistControllerAdd200ProductSkusItemVariantOptionsItemVariantOptionVariant;
+};
+
+export type WishlistControllerAdd200ProductSkusItemVariantOptionsItem = {
+  skuId: number;
+  variantOptionId: number;
+  variantOption: WishlistControllerAdd200ProductSkusItemVariantOptionsItemVariantOption;
+};
+
+export type WishlistControllerAdd200ProductSkusItem = {
+  id: number;
+  value: string;
+  price: number;
+  stock: number;
+  images: unknown;
+  productId: number;
+  createdAt: string;
+  updatedAt: string;
+  variantOptions: WishlistControllerAdd200ProductSkusItemVariantOptionsItem[];
+};
+
+export type WishlistControllerAdd200ProductCategoriesItemCategoryTranslationsItem = {
+  id: number;
+  categoryId: number;
+  languageId: number;
+  name: string;
+  description: string;
+};
+
+export type WishlistControllerAdd200ProductCategoriesItemCategory = {
+  id: number;
+  /** @nullable */
+  parentCategoryId: number | null;
+  translations: WishlistControllerAdd200ProductCategoriesItemCategoryTranslationsItem[];
+};
+
+export type WishlistControllerAdd200ProductCategoriesItem = {
+  productId: number;
+  categoryId: number;
+  category: WishlistControllerAdd200ProductCategoriesItemCategory;
+};
+
+export type WishlistControllerAdd200ProductBrandTranslationsItem = {
+  id: number;
+  brandId: number;
+  languageId: number;
+  name: string;
+  description: string;
+};
+
+export type WishlistControllerAdd200ProductBrand = {
+  id: number;
+  logo: string;
+  translations: WishlistControllerAdd200ProductBrandTranslationsItem[];
+};
+
+export type WishlistControllerAdd200ProductReviewSummary = {
+  average: number;
+  count: number;
+};
+
+export type WishlistControllerAdd200Product = {
+  id: number;
+  basePrice: number;
+  virtualPrice: number;
+  sku: string;
+  isPublic: boolean;
+  moderationStatus: WishlistControllerAdd200ProductModerationStatus;
+  brandId: number;
+  /** @nullable */
+  createdById: number | null;
+  /** @nullable */
+  updatedById: number | null;
+  /** @nullable */
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  translations: WishlistControllerAdd200ProductTranslationsItem[];
+  variants: WishlistControllerAdd200ProductVariantsItem[];
+  skus: WishlistControllerAdd200ProductSkusItem[];
+  categories: WishlistControllerAdd200ProductCategoriesItem[];
+  brand: WishlistControllerAdd200ProductBrand;
+  reviewSummary?: WishlistControllerAdd200ProductReviewSummary;
+};
+
+export type WishlistControllerAdd200 = {
+  id: number;
+  userId: number;
+  productId: number;
+  createdAt: string;
+  product: WishlistControllerAdd200Product;
 };
 
 export type PromotionControllerFindAll200ItemType = typeof PromotionControllerFindAll200ItemType[keyof typeof PromotionControllerFindAll200ItemType];
@@ -4202,6 +4476,109 @@ keyword: string;
 export type ShopsControllerSearchShops200Item = { [key: string]: unknown };
 
 export type ShopsControllerGetShop200 = { [key: string]: unknown };
+
+export type SubAccountControllerFindAll200ItemRole = {
+  id: number;
+  name: string;
+};
+
+export type SubAccountControllerFindAll200Item = {
+  id: number;
+  email: string;
+  name: string;
+  phoneNumber: string;
+  status: string;
+  roleId: number;
+  role: SubAccountControllerFindAll200ItemRole;
+  createdAt: string;
+};
+
+export type SubAccountControllerCreateBody = {
+  /** @pattern ^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$ */
+  email: string;
+  /** @minLength 1 */
+  name: string;
+  /** @minLength 6 */
+  password: string;
+  /** @minLength 10 */
+  phoneNumber: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  roleId: number;
+};
+
+export type SubAccountControllerCreate200Role = {
+  id: number;
+  name: string;
+};
+
+export type SubAccountControllerCreate200 = {
+  id: number;
+  email: string;
+  name: string;
+  phoneNumber: string;
+  status: string;
+  roleId: number;
+  role: SubAccountControllerCreate200Role;
+  createdAt: string;
+};
+
+export type SubAccountControllerFindOne200Role = {
+  id: number;
+  name: string;
+};
+
+export type SubAccountControllerFindOne200 = {
+  id: number;
+  email: string;
+  name: string;
+  phoneNumber: string;
+  status: string;
+  roleId: number;
+  role: SubAccountControllerFindOne200Role;
+  createdAt: string;
+};
+
+export type SubAccountControllerUpdateBodyStatus = typeof SubAccountControllerUpdateBodyStatus[keyof typeof SubAccountControllerUpdateBodyStatus];
+
+
+export const SubAccountControllerUpdateBodyStatus = {
+  ACTIVE: 'ACTIVE',
+  BLOCKED: 'BLOCKED',
+} as const;
+
+export type SubAccountControllerUpdateBody = {
+  /** @minLength 1 */
+  name?: string;
+  /** @minLength 10 */
+  phoneNumber?: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  roleId?: number;
+  status?: SubAccountControllerUpdateBodyStatus;
+  /** @minLength 6 */
+  password?: string;
+};
+
+export type SubAccountControllerUpdate200Role = {
+  id: number;
+  name: string;
+};
+
+export type SubAccountControllerUpdate200 = {
+  id: number;
+  email: string;
+  name: string;
+  phoneNumber: string;
+  status: string;
+  roleId: number;
+  role: SubAccountControllerUpdate200Role;
+  createdAt: string;
+};
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -10860,35 +11237,37 @@ export function useCartControllerRemoveItem<TData = Awaited<ReturnType<typeof ca
 
 
 export const buyerOrderControllerFindAll = (
-     options?: AxiosRequestConfig
+    params: BuyerOrderControllerFindAllParams, options?: AxiosRequestConfig
  ): Promise<AxiosResponse<BuyerOrderControllerFindAll200Item[]>> => {
 
 
     return axios.default.get(
-      `/buyer/orders`,options
+      `/buyer/orders`,{
+    ...options,
+        params: {...params, ...options?.params},}
     );
   }
 
 
 
 
-export const getBuyerOrderControllerFindAllQueryKey = () => {
+export const getBuyerOrderControllerFindAllQueryKey = (params?: BuyerOrderControllerFindAllParams,) => {
     return [
-    `/buyer/orders`
+    `/buyer/orders`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getBuyerOrderControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof buyerOrderControllerFindAll>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getBuyerOrderControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof buyerOrderControllerFindAll>>, TError = AxiosError<unknown>>(params: BuyerOrderControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
 ) => {
 
 const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBuyerOrderControllerFindAllQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getBuyerOrderControllerFindAllQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof buyerOrderControllerFindAll>>> = ({ signal }) => buyerOrderControllerFindAll({ signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof buyerOrderControllerFindAll>>> = ({ signal }) => buyerOrderControllerFindAll(params, { signal, ...axiosOptions });
 
 
 
@@ -10902,7 +11281,7 @@ export type BuyerOrderControllerFindAllQueryError = AxiosError<unknown>
 
 
 export function useBuyerOrderControllerFindAll<TData = Awaited<ReturnType<typeof buyerOrderControllerFindAll>>, TError = AxiosError<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerFindAll>>, TError, TData>> & Pick<
+ params: BuyerOrderControllerFindAllParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerFindAll>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof buyerOrderControllerFindAll>>,
           TError,
@@ -10912,7 +11291,7 @@ export function useBuyerOrderControllerFindAll<TData = Awaited<ReturnType<typeof
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useBuyerOrderControllerFindAll<TData = Awaited<ReturnType<typeof buyerOrderControllerFindAll>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerFindAll>>, TError, TData>> & Pick<
+ params: BuyerOrderControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerFindAll>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof buyerOrderControllerFindAll>>,
           TError,
@@ -10922,16 +11301,16 @@ export function useBuyerOrderControllerFindAll<TData = Awaited<ReturnType<typeof
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useBuyerOrderControllerFindAll<TData = Awaited<ReturnType<typeof buyerOrderControllerFindAll>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+ params: BuyerOrderControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
 export function useBuyerOrderControllerFindAll<TData = Awaited<ReturnType<typeof buyerOrderControllerFindAll>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+ params: BuyerOrderControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBuyerOrderControllerFindAllQueryOptions(options)
+  const queryOptions = getBuyerOrderControllerFindAllQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -12613,7 +12992,7 @@ export function useWishlistControllerFindAll<TData = Awaited<ReturnType<typeof w
 
 export const wishlistControllerAdd = (
     productId: number, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
+ ): Promise<AxiosResponse<WishlistControllerAdd200>> => {
 
 
     return axios.default.post(
@@ -14247,6 +14626,440 @@ export function useShopsControllerGetShop<TData = Awaited<ReturnType<typeof shop
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getShopsControllerGetShopQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const subAccountControllerFindAll = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<SubAccountControllerFindAll200Item[]>> => {
+
+
+    return axios.default.get(
+      `/seller/sub-accounts`,options
+    );
+  }
+
+
+
+
+export const getSubAccountControllerFindAllQueryKey = () => {
+    return [
+    `/seller/sub-accounts`
+    ] as const;
+    }
+
+
+export const getSubAccountControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof subAccountControllerFindAll>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSubAccountControllerFindAllQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof subAccountControllerFindAll>>> = ({ signal }) => subAccountControllerFindAll({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerFindAll>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SubAccountControllerFindAllQueryResult = NonNullable<Awaited<ReturnType<typeof subAccountControllerFindAll>>>
+export type SubAccountControllerFindAllQueryError = AxiosError<unknown>
+
+
+export function useSubAccountControllerFindAll<TData = Awaited<ReturnType<typeof subAccountControllerFindAll>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerFindAll>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof subAccountControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof subAccountControllerFindAll>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSubAccountControllerFindAll<TData = Awaited<ReturnType<typeof subAccountControllerFindAll>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerFindAll>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof subAccountControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof subAccountControllerFindAll>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSubAccountControllerFindAll<TData = Awaited<ReturnType<typeof subAccountControllerFindAll>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSubAccountControllerFindAll<TData = Awaited<ReturnType<typeof subAccountControllerFindAll>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSubAccountControllerFindAllQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const subAccountControllerCreate = (
+    subAccountControllerCreateBody: SubAccountControllerCreateBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<SubAccountControllerCreate200>> => {
+
+
+    return axios.default.post(
+      `/seller/sub-accounts`,
+      subAccountControllerCreateBody,options
+    );
+  }
+
+
+
+
+export const getSubAccountControllerCreateQueryKey = (subAccountControllerCreateBody?: SubAccountControllerCreateBody,) => {
+    return [
+    'POST', `/seller/sub-accounts`, subAccountControllerCreateBody
+    ] as const;
+    }
+
+
+export const getSubAccountControllerCreateQueryOptions = <TData = Awaited<ReturnType<typeof subAccountControllerCreate>>, TError = AxiosError<unknown>>(subAccountControllerCreateBody: SubAccountControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSubAccountControllerCreateQueryKey(subAccountControllerCreateBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof subAccountControllerCreate>>> = ({ signal }) => subAccountControllerCreate(subAccountControllerCreateBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SubAccountControllerCreateQueryResult = NonNullable<Awaited<ReturnType<typeof subAccountControllerCreate>>>
+export type SubAccountControllerCreateQueryError = AxiosError<unknown>
+
+
+export function useSubAccountControllerCreate<TData = Awaited<ReturnType<typeof subAccountControllerCreate>>, TError = AxiosError<unknown>>(
+ subAccountControllerCreateBody: SubAccountControllerCreateBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof subAccountControllerCreate>>,
+          TError,
+          Awaited<ReturnType<typeof subAccountControllerCreate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSubAccountControllerCreate<TData = Awaited<ReturnType<typeof subAccountControllerCreate>>, TError = AxiosError<unknown>>(
+ subAccountControllerCreateBody: SubAccountControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof subAccountControllerCreate>>,
+          TError,
+          Awaited<ReturnType<typeof subAccountControllerCreate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSubAccountControllerCreate<TData = Awaited<ReturnType<typeof subAccountControllerCreate>>, TError = AxiosError<unknown>>(
+ subAccountControllerCreateBody: SubAccountControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSubAccountControllerCreate<TData = Awaited<ReturnType<typeof subAccountControllerCreate>>, TError = AxiosError<unknown>>(
+ subAccountControllerCreateBody: SubAccountControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSubAccountControllerCreateQueryOptions(subAccountControllerCreateBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const subAccountControllerFindOne = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<SubAccountControllerFindOne200>> => {
+
+
+    return axios.default.get(
+      `/seller/sub-accounts/${id}`,options
+    );
+  }
+
+
+
+
+export const getSubAccountControllerFindOneQueryKey = (id: number,) => {
+    return [
+    `/seller/sub-accounts/${id}`
+    ] as const;
+    }
+
+
+export const getSubAccountControllerFindOneQueryOptions = <TData = Awaited<ReturnType<typeof subAccountControllerFindOne>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerFindOne>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSubAccountControllerFindOneQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof subAccountControllerFindOne>>> = ({ signal }) => subAccountControllerFindOne(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerFindOne>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SubAccountControllerFindOneQueryResult = NonNullable<Awaited<ReturnType<typeof subAccountControllerFindOne>>>
+export type SubAccountControllerFindOneQueryError = AxiosError<unknown>
+
+
+export function useSubAccountControllerFindOne<TData = Awaited<ReturnType<typeof subAccountControllerFindOne>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerFindOne>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof subAccountControllerFindOne>>,
+          TError,
+          Awaited<ReturnType<typeof subAccountControllerFindOne>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSubAccountControllerFindOne<TData = Awaited<ReturnType<typeof subAccountControllerFindOne>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerFindOne>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof subAccountControllerFindOne>>,
+          TError,
+          Awaited<ReturnType<typeof subAccountControllerFindOne>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSubAccountControllerFindOne<TData = Awaited<ReturnType<typeof subAccountControllerFindOne>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerFindOne>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSubAccountControllerFindOne<TData = Awaited<ReturnType<typeof subAccountControllerFindOne>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerFindOne>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSubAccountControllerFindOneQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const subAccountControllerUpdate = (
+    id: number,
+    subAccountControllerUpdateBody: SubAccountControllerUpdateBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<SubAccountControllerUpdate200>> => {
+
+
+    return axios.default.patch(
+      `/seller/sub-accounts/${id}`,
+      subAccountControllerUpdateBody,options
+    );
+  }
+
+
+
+
+export const getSubAccountControllerUpdateQueryKey = (id: number,
+    subAccountControllerUpdateBody?: SubAccountControllerUpdateBody,) => {
+    return [
+    'PATCH', `/seller/sub-accounts/${id}`, subAccountControllerUpdateBody
+    ] as const;
+    }
+
+
+export const getSubAccountControllerUpdateQueryOptions = <TData = Awaited<ReturnType<typeof subAccountControllerUpdate>>, TError = AxiosError<unknown>>(id: number,
+    subAccountControllerUpdateBody: SubAccountControllerUpdateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerUpdate>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSubAccountControllerUpdateQueryKey(id,subAccountControllerUpdateBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof subAccountControllerUpdate>>> = ({ signal }) => subAccountControllerUpdate(id,subAccountControllerUpdateBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SubAccountControllerUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof subAccountControllerUpdate>>>
+export type SubAccountControllerUpdateQueryError = AxiosError<unknown>
+
+
+export function useSubAccountControllerUpdate<TData = Awaited<ReturnType<typeof subAccountControllerUpdate>>, TError = AxiosError<unknown>>(
+ id: number,
+    subAccountControllerUpdateBody: SubAccountControllerUpdateBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof subAccountControllerUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof subAccountControllerUpdate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSubAccountControllerUpdate<TData = Awaited<ReturnType<typeof subAccountControllerUpdate>>, TError = AxiosError<unknown>>(
+ id: number,
+    subAccountControllerUpdateBody: SubAccountControllerUpdateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof subAccountControllerUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof subAccountControllerUpdate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSubAccountControllerUpdate<TData = Awaited<ReturnType<typeof subAccountControllerUpdate>>, TError = AxiosError<unknown>>(
+ id: number,
+    subAccountControllerUpdateBody: SubAccountControllerUpdateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerUpdate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSubAccountControllerUpdate<TData = Awaited<ReturnType<typeof subAccountControllerUpdate>>, TError = AxiosError<unknown>>(
+ id: number,
+    subAccountControllerUpdateBody: SubAccountControllerUpdateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerUpdate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSubAccountControllerUpdateQueryOptions(id,subAccountControllerUpdateBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const subAccountControllerRemove = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.delete(
+      `/seller/sub-accounts/${id}`,options
+    );
+  }
+
+
+
+
+export const getSubAccountControllerRemoveQueryKey = (id: number,) => {
+    return [
+    'DELETE', `/seller/sub-accounts/${id}`
+    ] as const;
+    }
+
+
+export const getSubAccountControllerRemoveQueryOptions = <TData = Awaited<ReturnType<typeof subAccountControllerRemove>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerRemove>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSubAccountControllerRemoveQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof subAccountControllerRemove>>> = ({ signal }) => subAccountControllerRemove(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerRemove>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SubAccountControllerRemoveQueryResult = NonNullable<Awaited<ReturnType<typeof subAccountControllerRemove>>>
+export type SubAccountControllerRemoveQueryError = AxiosError<unknown>
+
+
+export function useSubAccountControllerRemove<TData = Awaited<ReturnType<typeof subAccountControllerRemove>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerRemove>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof subAccountControllerRemove>>,
+          TError,
+          Awaited<ReturnType<typeof subAccountControllerRemove>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSubAccountControllerRemove<TData = Awaited<ReturnType<typeof subAccountControllerRemove>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerRemove>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof subAccountControllerRemove>>,
+          TError,
+          Awaited<ReturnType<typeof subAccountControllerRemove>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSubAccountControllerRemove<TData = Awaited<ReturnType<typeof subAccountControllerRemove>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerRemove>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSubAccountControllerRemove<TData = Awaited<ReturnType<typeof subAccountControllerRemove>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subAccountControllerRemove>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSubAccountControllerRemoveQueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

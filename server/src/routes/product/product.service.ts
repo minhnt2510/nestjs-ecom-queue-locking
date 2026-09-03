@@ -9,6 +9,10 @@ import { AnalyticsService } from '../analytics/analytics.service.js';
 import {
   CreateProductDto,
   UpdateProductDto,
+import { NotificationService } from '../notification/notification.service.js';
+import {
+  CreateProductDto,
+  UpdateProductDto,
   UpsertProductTranslationDto,
 } from './dto/product.dto.js';
 import { ProductListQueryDto } from './dto/product-query.dto.js';
@@ -24,6 +28,7 @@ export class ProductService {
     private readonly languageRepository: LanguageRepository,
     private readonly messageService: MessageService,
     private readonly analyticsService: AnalyticsService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   async findAllPublic(query: ProductListQueryDto) {
@@ -223,9 +228,21 @@ export class ProductService {
       throw new NotFoundException(this.messageService.t('productNotFound'));
     }
     // dùng update của productRepository — updatedById là optional khi admin action
-    return this.productRepository.update(id, {
+    const updated = await this.productRepository.update(id, {
       moderationStatus: status,
       updatedById: product.updatedById ?? product.createdById ?? 0,
     });
+
+    if (updated.createdById && status !== 'PENDING') {
+      void this.notificationService.notifyShop(updated.createdById, {
+        type: 'PRODUCT',
+        title: 'Kiểm duyệt sản phẩm',
+        message: `Sản phẩm "${product.translations[0]?.name ?? product.sku}" đã bị ${status === 'APPROVED' ? 'chấp nhận' : 'từ chối'}`,
+        referenceId: product.id,
+        referenceType: 'PRODUCT',
+      });
+    }
+
+    return updated;
   }
 }

@@ -4,6 +4,7 @@ import { OrderRepository } from '../../shared/repositories/order.repository.js';
 import { UserRepository } from '../../shared/repositories/user.repository.js';
 import { MailService } from '../../shared/services/mail.service.js';
 import { FinanceService } from '../finance/finance.service.js';
+import { NotificationService } from '../notification/notification.service.js';
 import { CreateOrderDto, UpdateOrderStatusDto } from './dto/order.dto.js';
 
 interface OrderWithSnapshots {
@@ -46,6 +47,7 @@ export class OrderService {
     private readonly mailService: MailService,
     private readonly messageService: MessageService,
     private readonly financeService: FinanceService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   async findAll(userId: number, status?: string) {
@@ -95,6 +97,18 @@ export class OrderService {
       } else if (dto.status === 'RETURNED' && prev?.status === 'DELIVERED') {
         await this.financeService.refundOrderRevenue(updated.id);
       }
+      // Thông báo realtime cho người mua về trạng thái đơn hàng
+      const meta = STATUS_LABELS[dto.status];
+      if (meta) {
+        void this.notificationService.notify({
+          userId: updated.userId,
+          type: 'ORDER',
+          title: `Đơn hàng #${updated.id}: ${meta.label}`,
+          message: meta.note,
+          referenceId: updated.id,
+          referenceType: 'ORDER',
+        });
+      }
       // Email thông báo cho người mua — chạy nền
       void this.sendStatusEmail(updated, dto.status);
     }
@@ -115,12 +129,33 @@ export class OrderService {
     // Gửi email xác nhận — chạy nền, không làm chậm response
     if (order) {
       void this.sendConfirmationEmail(order, userId);
+      // Thông báo cho seller(s) về đơn hàng mới
+      void this.notifyNewOrder(order);
     }
     return order;
   }
 
   cancel(id: number, userId: number) {
     return this.orderRepository.cancelOrder(id, userId);
+  }
+
+  /** Thông báo cho seller khi có đơn mới */
+  private async notifyNewOrder(order: OrderWithSnapshots) {
+    try {
+      // Lấy danh sách seller sở hữu sản phẩm trong đơn
+      const sellerIds = await this.orderRepository.getSellerIds(order.id);
+      for (const sellerId of sellerIds) {
+        void this.notificationService.notifyShop(sellerId, {
+          type: 'ORDER',
+          title: 'Đơn hàng mới',
+          message: `Bạn có đơn hàng mới #${order.id} (${order.snapshots.length} sản phẩm)`,
+          referenceId: order.id,
+          referenceType: 'ORDER',
+        });
+      }
+    } catch {
+      // Không block luồng tạo đơn
+    }
   }
 
   private async sendConfirmationEmail(order: OrderWithSnapshots, userId: number) {

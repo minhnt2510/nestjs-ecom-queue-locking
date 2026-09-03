@@ -22,6 +22,7 @@ import { useChatConnection, useChatRealtime } from "../lib/socket";
 import { AppFooter } from "./AppFooter";
 import { Dropdown, DropdownItem } from "./ui/Dropdown";
 import { imageUrl } from "../lib/format";
+import { NotificationDropdown } from "./layout/NotificationDropdown";
 
 export function AppShell() {
   const { user, status, logout } = useAuth();
@@ -104,7 +105,7 @@ export function AppShell() {
               <Link to="/orders" className="hover:text-white transition-colors">Đơn hàng của tôi</Link>
             </div>
             <div className="flex items-center gap-4">
-              <span className="cursor-pointer hover:text-white transition-colors">Thông Báo</span>
+              <NotificationDropdown />
               <span className="text-white/30">|</span>
               <span className="cursor-pointer hover:text-white transition-colors">Trợ Giúp</span>
               <span className="text-white/30">|</span>
