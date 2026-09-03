@@ -12,6 +12,7 @@ const productListQuerySchema = z.object({
   order: z.enum(['asc', 'desc']).optional().default('desc'),
   page: z.coerce.number().int().positive().optional().default(1),
   limit: z.coerce.number().int().positive().max(48).optional().default(12),
+  isFlashSale: z.coerce.boolean().optional(),
 });
 
 export class ProductListQueryDto extends createZodDto(productListQuerySchema) {}

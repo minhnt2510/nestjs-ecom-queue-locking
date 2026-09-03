@@ -63,6 +63,7 @@ export interface PublicProductFilters {
   order?: 'asc' | 'desc';
   page?: number;
   limit?: number;
+  isFlashSale?: boolean;
 }
 
 @Injectable()
@@ -102,6 +103,21 @@ export class ProductRepository extends BaseRepository {
             },
           }
         : undefined,
+      ...(filters.isFlashSale
+        ? {
+            promotions: {
+              some: {
+                promotion: {
+                  type: 'FLASH_SALE',
+                  isActive: true,
+                  startAt: { lte: new Date() },
+                  endAt: { gte: new Date() },
+                  deletedAt: null,
+                },
+              },
+            },
+          }
+        : {}),
     };
 
     const [data, total] = await Promise.all([

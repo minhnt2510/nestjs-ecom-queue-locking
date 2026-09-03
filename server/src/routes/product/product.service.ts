@@ -45,6 +45,7 @@ export class ProductService {
       order: query.order,
       page: query.page,
       limit: query.limit,
+      isFlashSale: query.isFlashSale,
     });
   }
 
