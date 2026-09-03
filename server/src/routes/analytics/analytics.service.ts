@@ -203,6 +203,37 @@ export class AnalyticsService {
       }
     }
 
+    // Cảnh báo tồn kho thấp (dưới 10 sản phẩm)
+    const lowStockSkus = await this.prisma.productSku.findMany({
+      where: {
+        stock: { lte: 10 },
+        product: { createdById: userId, deletedAt: null },
+        deletedAt: null,
+      },
+      select: {
+        sku: true,
+        stock: true,
+        product: {
+          select: {
+            translations: {
+              where: { deletedAt: null },
+              select: { name: true },
+              take: 1,
+            },
+          },
+        },
+      },
+      take: 10, // Giới hạn lấy 10 SKU để tránh quá tải tin nhắn
+    });
+
+    for (const sku of lowStockSkus) {
+      const productName = sku.product?.translations[0]?.name ?? 'Sản phẩm không xác định';
+      alerts.push({
+        type: 'LOW_STOCK',
+        message: `Sản phẩm "${productName}" (SKU: ${sku.sku}) sắp hết hàng. Còn lại: ${sku.stock}`,
+      });
+    }
+
     return {
       views: { total: viewsTotal, series: viewsSeries },
       orders: {

@@ -1,35 +1,29 @@
-import { Link } from "react-router-dom";
+﻿import { Link } from "react-router-dom";
 import clsx from "clsx";
 import {
-  
-  
   CircleDollarSign,
   Package,
   ShoppingBag,
   TriangleAlert,
-  
-  Megaphone,
   MapPin,
   Store,
   Calendar,
   TrendingUp,
-  
+  ArrowRight,
+  Bell,
+  Box,
+  Truck,
+  RotateCcw,
+  Ban,
+  MessageSquare
 } from "lucide-react";
 import {
   useManageProductControllerFindAll,
   useSellerOrderControllerFindAllManage,
   useChatControllerFindAll,
+  useAnalyticsControllerOverview,
 } from "../../api/hooks";
-import {
-  formatVND,
-  orderStatusClass,
-  orderStatusLabel,
-} from "../../lib/format";
-import { buildRevenueSeries, RevenueBars } from "../../components/RevenueBars";
-
-function hasLowStock(skus: Array<{ stock: number }>): boolean {
-  return skus.some((sku) => sku.stock > 0 && sku.stock <= 5);
-}
+import { formatVND } from "../../lib/format";
 
 export function SellerHomePage() {
   const productsQuery = useManageProductControllerFindAll({
@@ -41,469 +35,225 @@ export function SellerHomePage() {
   const chatQuery = useChatControllerFindAll({
     query: { select: (res) => res.data },
   });
+  const analyticsQuery = useAnalyticsControllerOverview(
+    { days: "7" },
+    { query: { select: (res) => res.data } }
+  );
 
   const products = productsQuery.data ?? [];
   const orders = ordersQuery.data ?? [];
   const chats = chatQuery.data ?? [];
+  const analytics = analyticsQuery.data;
 
   const chatUnread = chats.reduce((sum, c) => sum + (c.unreadCount ?? 0), 0);
+  const outOfStockCount = products.filter((p) => p.isPublic && p.skus.every((s) => s.stock <= 0)).length;
 
-  const orderTotal = (statuses: string[]) =>
-    orders
-      .filter((o) => statuses.includes(o.status))
-      .reduce(
-        (sum, o) =>
-          sum +
-          o.snapshots.reduce((s, snap) => s + snap.price * snap.quantity, 0),
-        0,
-      );
-
-  const revenue = orderTotal(["DELIVERED"]);
-  const pendingRevenue = orderTotal([
-    "PENDING_CONFIRMATION",
-    "PENDING_PICKUP",
-    "PENDING_DELIVERY",
-  ]);
-  const lowStockCount = products.filter(
-    (p) => p.isPublic && hasLowStock(p.skus),
-  ).length;
-
-  const outOfStockCount = products.filter(
-    (p) => p.isPublic && p.skus.every((s) => s.stock <= 0),
-  ).length;
-
-  const pendingConfirm = orders.filter(
-    (o) => o.status === "PENDING_CONFIRMATION",
-  ).length;
-  const pendingPickup = orders.filter(
-    (o) => o.status === "PENDING_PICKUP",
-  ).length;
+  const pendingConfirm = orders.filter((o) => o.status === "PENDING_CONFIRMATION").length;
+  const pendingPickup = orders.filter((o) => o.status === "PENDING_PICKUP").length;
   const cancelled = orders.filter((o) => o.status === "CANCELLED").length;
   const returned = orders.filter((o) => o.status === "RETURNED").length;
-  
-
-  const cancellationRate =
-    orders.length > 0 ? (cancelled / orders.length) * 100 : 0;
-
-  // Mock Data for Advanced Analytics
-  const shopVisits = 432;
-  const conversionRate =
-    shopVisits > 0 ? (orders.length / shopVisits) * 100 : 0;
-  const avgOrderValue =
-    orders.length > 0 ? (revenue + pendingRevenue) / orders.length : 0;
-
-  // Top products calculation
-  const productSales = products
-    .map((p) => {
-      // Tạm tính dựa trên số tồn giảm đi (nếu dữ liệu thật thì có thể dùng order snapshots)
-      // Để mock, dùng (100 - max(stock)) làm lượt bán ảo hoặc từ bảng sku
-      const totalSold = p.skus.reduce(
-        (a, s) => a + Math.max(0, 100 - s.stock),
-        0,
-      );
-      return { ...p, totalSold };
-    })
-    .filter((p) => p.totalSold > 0)
-    .sort((a, b) => b.totalSold - a.totalSold)
-    .slice(0, 5);
 
   const todoItems = [
-    {
-      label: "Chờ xác nhận",
-      value: pendingConfirm,
-      to: "/seller/orders",
-      alert: pendingConfirm > 0,
-    },
-    { label: "Chờ lấy hàng", value: pendingPickup, to: "/seller/orders" },
-    {
-      label: "Đơn trả hàng",
-      value: returned,
-      to: "/seller/orders",
-      alert: returned > 0,
-    },
-    { label: "Đơn đã hủy", value: cancelled, to: "/seller/orders" },
-    {
-      label: "Sắp hết hàng",
-      value: lowStockCount,
-      to: "/seller/products",
-      alert: lowStockCount > 0,
-    },
-    {
-      label: "Hết hàng",
-      value: outOfStockCount,
-      to: "/seller/products",
-      alert: outOfStockCount > 0,
-    },
-    { label: "Chờ phản hồi", value: 0, to: "/seller/reviews" }, // mock 0
-    {
-      label: "Tin nhắn mới",
-      value: chatUnread,
-      to: "/chat",
-      alert: chatUnread > 0,
-    },
+    { label: "Chờ xác nhận", value: pendingConfirm, to: "/seller/orders", alert: pendingConfirm > 0, icon: Box, color: "text-blue-500", bg: "bg-blue-50" },
+    { label: "Chờ lấy hàng", value: pendingPickup, to: "/seller/orders", icon: Truck, color: "text-amber-500", bg: "bg-amber-50" },
+    { label: "Đơn hủy", value: cancelled, to: "/seller/orders", icon: Ban, color: "text-red-500", bg: "bg-red-50" },
+    { label: "Trả hàng/Hoàn tiền", value: returned, to: "/seller/orders", alert: returned > 0, icon: RotateCcw, color: "text-purple-500", bg: "bg-purple-50" },
+    { label: "Hết hàng", value: outOfStockCount, to: "/seller/products", alert: outOfStockCount > 0, icon: Package, color: "text-gray-500", bg: "bg-gray-100" },
+    { label: "Tin nhắn mới", value: chatUnread, to: "/chat", alert: chatUnread > 0, icon: MessageSquare, color: "text-green-500", bg: "bg-green-50" },
   ];
 
   const quickActions = [
-    { label: "Thêm sản phẩm", icon: Package, to: "/seller/products" },
-    { label: "Tạo khuyến mãi", icon: ShoppingBag, to: "/seller/promotions" },
-    {
-      label: "Báo cáo tài chính",
-      icon: CircleDollarSign,
-      to: "/seller/finance",
-    },
-    { label: "Cài đặt Shop", icon: Store, to: "/seller/settings" },
+    { label: "Thêm sản phẩm", icon: Package, to: "/seller/products", color: "bg-blue-600" },
+    { label: "Chương trình KM", icon: ShoppingBag, to: "/seller/promotions", color: "bg-rose-500" },
+    { label: "Báo cáo tài chính", icon: CircleDollarSign, to: "/seller/finance", color: "bg-emerald-500" },
+    { label: "Cài đặt Shop", icon: Store, to: "/seller/settings", color: "bg-slate-700" },
   ];
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-10">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink">Tổng quan Shop</h1>
+          <h1 className="text-2xl font-bold text-ink flex items-center gap-2">
+            Tổng quan Kênh Người Bán
+          </h1>
           <p className="text-sm text-ink-soft mt-1">
-            Cập nhật trạng thái và hiệu suất bán hàng
+            Hiệu suất bán hàng và các công việc cần xử lý trong ngày.
           </p>
         </div>
+        <Link to="/seller/analytics" className="btn btn--outline btn--sm bg-white">
+          <TrendingUp size={16} className="mr-2" />
+          <span className="btn-label">Phân tích chi tiết</span>
+        </Link>
       </div>
 
-      {pendingConfirm > 0 && (
-        <div className="rounded-lg bg-error/10 border border-error/20 p-4 flex gap-3 items-start">
-          <TriangleAlert className="text-error mt-0.5 shrink-0" size={20} />
-          <div>
-            <h3 className="text-sm font-bold text-error">
-              Bạn có {pendingConfirm} đơn hàng chờ xác nhận
-            </h3>
-            <p className="text-sm text-error/80 mt-1">
-              Hãy xử lý ngay để tránh ảnh hưởng đến tỷ lệ giao hàng trễ và làm
-              giảm điểm đánh giá của Shop.
-            </p>
-          </div>
+      {/* ALERTS MODULE */}
+      {(analytics?.alerts && analytics.alerts.length > 0) && (
+        <div className="space-y-3">
+          {analytics.alerts.map((alert, i) => (
+            <div key={i} className={clsx(
+              "rounded-xl border p-4 flex gap-4 items-start shadow-sm",
+              alert.type === "LOW_STOCK" ? "bg-amber-50 border-amber-200" :
+              alert.type.includes("HIGH") || alert.type.includes("LOW_FULFILLMENT") ? "bg-red-50 border-red-200" :
+              "bg-blue-50 border-blue-200"
+            )}>
+              <div className={clsx(
+                "p-2 rounded-full mt-0.5",
+                alert.type === "LOW_STOCK" ? "bg-amber-100 text-amber-600" :
+                alert.type.includes("HIGH") || alert.type.includes("LOW_FULFILLMENT") ? "bg-red-100 text-red-600" :
+                "bg-blue-100 text-blue-600"
+              )}>
+                {alert.type === "LOW_STOCK" ? <Package size={18} /> :
+                 alert.type === "NO_SALES" ? <TrendingUp size={18} /> :
+                 <TriangleAlert size={18} />}
+              </div>
+              <div className="flex-1">
+                <h3 className={clsx(
+                  "text-sm font-bold",
+                  alert.type === "LOW_STOCK" ? "text-amber-800" :
+                  alert.type.includes("HIGH") || alert.type.includes("LOW_FULFILLMENT") ? "text-red-800" :
+                  "text-blue-800"
+                )}>
+                  {alert.type === "LOW_STOCK" ? "Cảnh báo Tồn kho" :
+                   alert.type === "NO_SALES" ? "Cảnh báo Sản phẩm" : "Cảnh báo Vận hành"}
+                </h3>
+                <p className={clsx(
+                  "text-sm mt-1",
+                  alert.type === "LOW_STOCK" ? "text-amber-700" :
+                  alert.type.includes("HIGH") || alert.type.includes("LOW_FULFILLMENT") ? "text-red-700" :
+                  "text-blue-700"
+                )}>
+                  {alert.message}
+                </p>
+              </div>
+              {alert.type === "LOW_STOCK" && (
+                <Link to="/seller/products" className="btn btn--outline btn--sm border-amber-300 text-amber-700 hover:bg-amber-100 shrink-0">
+                  <span className="btn-label">Nhập thêm hàng</span>
+                </Link>
+              )}
+            </div>
+          ))}
         </div>
       )}
 
-      {/* Việc cần làm - 2 rows of 4 items for cleanliness */}
-      <section className="bg-white rounded-xl shadow-[var(--shadow-card)] p-5 md:p-6">
-        <h2 className="text-lg font-bold text-ink mb-5">Việc cần làm</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
-          {todoItems.map((item, idx) => (
-            <Link
-              key={idx}
-              to={item.to}
-              className="flex flex-col items-center group p-3 rounded-xl hover:bg-paper-emit transition-colors"
-            >
-              <span
-                className={clsx(
-                  "text-3xl font-black tnum mb-2 transition-colors",
-                  item.alert
-                    ? "text-error"
-                    : "text-accent group-hover:text-accent/80",
-                )}
-              >
-                {item.value}
-              </span>
-              <span className="text-sm font-medium text-ink-soft text-center group-hover:text-ink">
-                {item.label}
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-6">
-        {/* Cột trái (Rộng) */}
-        <section className="space-y-6">
-          {/* Phân tích bán hàng */}
-          <div className="bg-white rounded-xl shadow-[var(--shadow-card)] p-5 md:p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-bold text-ink">
-                Phân tích bán hàng (Hôm nay)
-              </h2>
-              <Link
-                to="/seller/analytics"
-                className="text-sm font-semibold text-accent hover:underline"
-              >
-                Xem thêm
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-              <div className="bg-paper-emit rounded-xl p-4 border border-line/50">
-                <p className="text-xs font-semibold text-ink-soft mb-1 uppercase tracking-wider">
-                  Lượt truy cập
-                </p>
-                <p className="text-2xl font-bold text-ink tnum">{shopVisits}</p>
-              </div>
-              <div className="bg-paper-emit rounded-xl p-4 border border-line/50">
-                <p className="text-xs font-semibold text-ink-soft mb-1 uppercase tracking-wider">
-                  Chuyển đổi
-                </p>
-                <p className="text-2xl font-bold text-ink tnum">
-                  {conversionRate.toFixed(1)}%
-                </p>
-              </div>
-              <div className="bg-paper-emit rounded-xl p-4 border border-line/50">
-                <p className="text-xs font-semibold text-ink-soft mb-1 uppercase tracking-wider">
-                  Đơn hàng
-                </p>
-                <p className="text-2xl font-bold text-ink tnum">
-                  {orders.length}
-                </p>
-              </div>
-              <div className="bg-paper-emit rounded-xl p-4 border border-line/50">
-                <p className="text-xs font-semibold text-ink-soft mb-1 uppercase tracking-wider">
-                  TB/Đơn
-                </p>
-                <p className="text-2xl font-bold text-ink tnum">
-                  {formatVND(avgOrderValue)}
-                </p>
-              </div>
-
-              <div className="bg-accent-soft/20 rounded-xl p-4 border border-accent/10 col-span-2">
-                <p className="text-xs font-semibold text-accent mb-1 uppercase tracking-wider">
-                  Doanh thu đã giao
-                </p>
-                <p className="text-2xl font-bold text-ink tnum">
-                  {formatVND(revenue)}
-                </p>
-              </div>
-              <div className="bg-gold/10 rounded-xl p-4 border border-gold/20 col-span-2">
-                <p className="text-xs font-semibold text-gold mb-1 uppercase tracking-wider">
-                  Doanh thu chờ xử lý
-                </p>
-                <p className="text-2xl font-bold text-ink tnum">
-                  {formatVND(pendingRevenue)}
-                </p>
-              </div>
-            </div>
-
-            <RevenueBars data={buildRevenueSeries(orders)} />
-          </div>
-
-          {/* Sản phẩm & Đơn hàng */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Sản phẩm bán chạy */}
-            <div className="bg-white rounded-xl shadow-[var(--shadow-card)] overflow-hidden flex flex-col border border-line/30">
-              <div className="px-5 py-4 border-b border-line/50 flex items-center justify-between bg-paper-emit/30">
-                <h2 className="text-base font-bold text-ink flex items-center gap-2">
-                  <TrendingUp size={18} className="text-accent" /> Sản phẩm bán
-                  chạy
-                </h2>
-              </div>
-              <div className="p-2 flex-1">
-                {productSales.length === 0 ? (
-                  <p className="text-center text-sm text-ink-soft py-8">
-                    Chưa có dữ liệu bán hàng.
-                  </p>
-                ) : (
-                  <ul className="space-y-1">
-                    {productSales.map((p, i) => (
-                      <li
-                        key={p.id}
-                        className="flex items-center gap-3 p-3 rounded-lg hover:bg-paper-emit transition-colors"
-                      >
-                        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-line/50 text-xs font-bold text-ink-soft tnum">
-                          {i + 1}
-                        </span>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-ink truncate">
-                            {p.translations[0]?.name ?? p.sku}
-                          </p>
-                          <p className="text-xs text-ink-soft mt-0.5">
-                            Đã bán {p.totalSold}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </div>
-
-            {/* Đơn hàng gần đây */}
-            <div className="bg-white rounded-xl shadow-[var(--shadow-card)] overflow-hidden flex flex-col border border-line/30">
-              <div className="px-5 py-4 border-b border-line/50 flex items-center justify-between bg-paper-emit/30">
-                <h2 className="text-base font-bold text-ink">
-                  Đơn hàng gần đây
-                </h2>
-                <Link
-                  to="/seller/orders"
-                  className="text-sm font-semibold text-accent hover:underline"
-                >
-                  Xem tất cả
-                </Link>
-              </div>
-              <div className="flex-1 p-2">
-                {ordersQuery.isPending ? (
-                  <p className="p-8 text-sm text-ink-soft text-center">
-                    Đang tải…
-                  </p>
-                ) : orders.length === 0 ? (
-                  <p className="p-8 text-center text-sm text-ink-soft">
-                    Chưa có đơn hàng nào.
-                  </p>
-                ) : (
-                  <ul className="space-y-1">
-                    {orders.slice(0, 4).map((order) => {
-                      return (
-                        <li key={order.id}>
-                          <Link
-                            to="/seller/orders"
-                            className="flex items-center justify-between gap-3 p-3 rounded-lg hover:bg-paper-emit transition-colors"
-                          >
-                            <div className="min-w-0 flex-1">
-                              <p className="text-sm font-semibold text-ink tnum">
-                                #{order.id}
-                                <span className="ml-2 font-normal text-ink-soft truncate inline-block max-w-[120px] align-bottom">
-                                  {order.user?.name ?? "Khách"}
-                                </span>
-                              </p>
-                            </div>
-                            <span
-                              className={clsx(
-                                "badge text-[10px] px-2 py-0.5",
-                                orderStatusClass(order.status),
-                              )}
-                            >
-                              {orderStatusLabel(order.status)}
-                            </span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Cột phải (Sidebar hẹp) */}
-        <section className="space-y-6">
-          {/* Hiệu suất Shop */}
-          <div className="bg-white rounded-xl shadow-[var(--shadow-card)] p-5 md:p-6 border border-line/30">
-            <h2 className="text-lg font-bold text-ink mb-5">Hiệu suất Shop</h2>
-            <div className="space-y-5">
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-medium text-ink-soft">
-                  Giao đúng hạn
-                </span>
-                <span className="text-base font-bold text-success">100%</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-medium text-ink-soft">
-                  Phản hồi Chat
-                </span>
-                <span className="text-base font-bold text-ink">95%</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-medium text-ink-soft">
-                  Tỷ lệ hủy đơn
-                </span>
-                <span
-                  className={clsx(
-                    "text-base font-bold",
-                    cancellationRate > 5 ? "text-error" : "text-ink",
-                  )}
-                >
-                  {cancellationRate.toFixed(1)}%
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-medium text-ink-soft">
-                  Điểm phạt
-                </span>
-                <span className="text-base font-bold text-ink">0</span>
-              </div>
-            </div>
-            <div className="mt-5 pt-4 border-t border-line/50">
-              <p className="text-xs text-ink-soft text-center leading-relaxed">
-                Được tính toán dựa trên hoạt động 30 ngày qua.
-              </p>
-            </div>
-          </div>
-
-          {/* Lối tắt nhanh */}
-          <div className="bg-white rounded-xl shadow-[var(--shadow-card)] p-5 md:p-6 border border-line/30">
-            <h2 className="text-lg font-bold text-ink mb-5">Lối tắt nhanh</h2>
-            <div className="grid grid-cols-2 gap-3">
-              {quickActions.map(({ label, icon: Icon, to }, idx) => (
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* COLUMN 1: TO-DO (2/3 width on desktop) */}
+        <div className="lg:col-span-2 space-y-6">
+          <section className="bg-white rounded-2xl shadow-sm border border-line p-6">
+            <h2 className="text-lg font-bold text-ink mb-5 flex items-center gap-2">
+              <Bell className="text-accent" size={20} />
+              Việc cần làm
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+              {todoItems.map((item, idx) => (
                 <Link
                   key={idx}
-                  to={to}
-                  className="flex flex-col items-center justify-center gap-2 p-4 rounded-xl border border-line/50 bg-paper-emit/30 hover:border-accent/50 hover:bg-accent-soft/20 transition-all"
+                  to={item.to}
+                  className="group block rounded-xl border border-line hover:border-accent hover:shadow-md transition-all p-4 bg-white relative overflow-hidden"
                 >
-                  <Icon size={24} className="text-accent" aria-hidden />
-                  <span className="text-[11px] font-semibold text-center text-ink">
-                    {label}
-                  </span>
+                  <div className={`absolute top-0 right-0 w-16 h-16 rounded-bl-full ${item.bg} opacity-50 -z-0 group-hover:scale-110 transition-transform`} />
+                  <div className="flex items-start justify-between relative z-10 mb-3">
+                    <div className={`p-2 rounded-lg ${item.bg} ${item.color}`}>
+                      <item.icon size={20} />
+                    </div>
+                    {item.alert && (
+                      <span className="flex h-3 w-3 relative">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-3 w-3 bg-error"></span>
+                      </span>
+                    )}
+                  </div>
+                  <div className="relative z-10">
+                    <div className="text-3xl font-black text-ink group-hover:text-accent transition-colors">
+                      {item.value}
+                    </div>
+                    <div className="text-sm font-medium text-ink-soft mt-1">
+                      {item.label}
+                    </div>
+                  </div>
                 </Link>
               ))}
             </div>
-          </div>
+          </section>
 
-          {/* Công cụ nâng cao */}
-          <div className="bg-white rounded-xl shadow-[var(--shadow-card)] p-5 md:p-6 border border-line/30">
-            <h2 className="text-lg font-bold text-ink mb-5">
-              Công cụ nâng cao
-            </h2>
-            <ul className="space-y-2">
-              <li>
+          {/* Quick Stats Summary */}
+          <section className="bg-white rounded-2xl shadow-sm border border-line p-6">
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-lg font-bold text-ink flex items-center gap-2">
+                <TrendingUp className="text-emerald-500" size={20} />
+                Chỉ số quan trọng (7 ngày qua)
+              </h2>
+            </div>
+            
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 divide-x divide-line">
+              <div className="px-2">
+                <div className="text-sm text-ink-soft mb-1">Doanh thu</div>
+                <div className="text-xl font-bold text-emerald-600">{formatVND(analytics?.revenue.delivered ?? 0)}</div>
+              </div>
+              <div className="px-4">
+                <div className="text-sm text-ink-soft mb-1">Đơn hàng</div>
+                <div className="text-xl font-bold text-ink">{analytics?.orders.total ?? 0}</div>
+              </div>
+              <div className="px-4">
+                <div className="text-sm text-ink-soft mb-1">Lượt truy cập</div>
+                <div className="text-xl font-bold text-ink">{analytics?.views.total ?? 0}</div>
+              </div>
+              <div className="px-4">
+                <div className="text-sm text-ink-soft mb-1">Tỷ lệ chuyển đổi</div>
+                <div className="text-xl font-bold text-blue-600">{(analytics?.conversionRate ?? 0) * 100}%</div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* COLUMN 2: QUICK ACTIONS & TOP PRODUCTS */}
+        <div className="space-y-6">
+          <section className="bg-white rounded-2xl shadow-sm border border-line p-6">
+            <h2 className="text-lg font-bold text-ink mb-5">Công cụ nhanh</h2>
+            <div className="grid grid-cols-2 gap-3">
+              {quickActions.map((action, i) => (
                 <Link
-                  to="/seller/promotions"
-                  className="flex items-center gap-4 p-3 rounded-xl hover:bg-paper-emit transition-colors border border-transparent hover:border-line/50"
+                  key={i}
+                  to={action.to}
+                  className={`${action.color} text-white p-4 rounded-xl hover:brightness-110 transition-all flex flex-col items-center justify-center text-center gap-2 shadow-sm`}
                 >
-                  <span className="grid place-items-center w-10 h-10 rounded-full bg-accent-soft text-accent shrink-0">
-                    <Megaphone size={18} />
-                  </span>
-                  <span className="text-sm font-semibold text-ink">
-                    Trung tâm Marketing
-                  </span>
+                  <action.icon size={24} />
+                  <span className="text-sm font-semibold">{action.label}</span>
                 </Link>
-              </li>
-              <li>
-                <Link
-                  to="/seller/finance"
-                  className="flex items-center gap-4 p-3 rounded-xl hover:bg-paper-emit transition-colors border border-transparent hover:border-line/50"
-                >
-                  <span className="grid place-items-center w-10 h-10 rounded-full bg-gold/10 text-gold shrink-0">
-                    <CircleDollarSign size={18} />
-                  </span>
-                  <span className="text-sm font-semibold text-ink">
-                    Tài khoản Ngân hàng
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/seller/settings"
-                  className="flex items-center gap-4 p-3 rounded-xl hover:bg-paper-emit transition-colors border border-transparent hover:border-line/50"
-                >
-                  <span className="grid place-items-center w-10 h-10 rounded-full bg-ink/5 text-ink-soft shrink-0">
-                    <MapPin size={18} />
-                  </span>
-                  <span className="text-sm font-semibold text-ink">
-                    Địa chỉ lấy hàng
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <button className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-paper-emit transition-colors border border-transparent hover:border-line/50 group text-left">
-                  <div className="flex items-center gap-4">
-                    <span className="grid place-items-center w-10 h-10 rounded-full bg-ink/5 text-ink-soft shrink-0">
-                      <Calendar size={18} />
-                    </span>
-                    <span className="text-sm font-semibold text-ink">
-                      Chế độ Tạm nghỉ
-                    </span>
+              ))}
+            </div>
+          </section>
+
+          <section className="bg-white rounded-2xl shadow-sm border border-line p-6">
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-lg font-bold text-ink">Sản phẩm bán chạy</h2>
+              <Link to="/seller/analytics" className="text-sm text-accent hover:underline">Xem thêm</Link>
+            </div>
+            <div className="space-y-4">
+              {analytics?.topProducts && analytics.topProducts.length > 0 ? (
+                analytics.topProducts.slice(0, 4).map((p, i) => (
+                  <div key={i} className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                    <div className="w-8 h-8 rounded-full bg-orange-100 text-orange-600 font-bold flex items-center justify-center shrink-0">
+                      #{i + 1}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-ink truncate">{p.name}</p>
+                      <p className="text-xs text-ink-soft">{p.sales} đã bán</p>
+                    </div>
+                    <div className="text-sm font-bold text-ink">
+                      {formatVND(p.revenue)}
+                    </div>
                   </div>
-                  <span className="text-[10px] bg-line text-ink-soft px-2 py-1 rounded-md font-bold uppercase tracking-wider">
-                    Tắt
-                  </span>
-                </button>
-              </li>
-            </ul>
-          </div>
-        </section>
+                ))
+              ) : (
+                <div className="text-center py-6 text-ink-soft text-sm">
+                  Chưa có dữ liệu bán hàng trong thời gian này
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );
 }
+
