@@ -19,6 +19,10 @@ axios.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  
+  const lang = localStorage.getItem('language') || 'vi';
+  config.headers['Accept-Language'] = lang;
+  
   return config;
 });
 
