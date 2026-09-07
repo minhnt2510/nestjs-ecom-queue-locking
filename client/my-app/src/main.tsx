@@ -186,15 +186,19 @@ const router = createBrowserRouter([
   },
 ]);
 
+import { I18nProvider } from './lib/i18n';
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-      <Toaster
-        richColors
-        position="top-center"
-        toastOptions={{ style: { fontFamily: 'var(--font-body)' } }}
-      />
-    </QueryClientProvider>
+    <I18nProvider>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+        <Toaster
+          richColors
+          position="top-center"
+          toastOptions={{ style: { fontFamily: 'var(--font-body)' } }}
+        />
+      </QueryClientProvider>
+    </I18nProvider>
   </StrictMode>,
 );

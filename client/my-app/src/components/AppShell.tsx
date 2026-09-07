@@ -23,6 +23,7 @@ import { AppFooter } from "./AppFooter";
 import { Dropdown, DropdownItem } from "./ui/Dropdown";
 import { imageUrl } from "../lib/format";
 import { NotificationDropdown } from "./layout/NotificationDropdown";
+import { useTranslation } from "../lib/i18n";
 
 export function AppShell() {
   const { user, status, logout } = useAuth();
@@ -31,6 +32,7 @@ export function AppShell() {
   const authenticated = status === "authenticated";
   const [keyword, setKeyword] = useState("");
   const [mobileNav, setMobileNav] = useState(false);
+  const { t, language, setLanguage } = useTranslation();
 
   const { count: cartCount } = useCart();
   const wishlistQuery = useWishlistControllerFindAll({
@@ -63,14 +65,14 @@ export function AppShell() {
     user?.roleId === 1 ? "/admin" : user?.roleId === 2 ? "/seller" : "/";
 
   const navItems = [
-    { to: homePath, label: "Trang chủ", end: true },
-    { to: "/products", label: "Sản phẩm", end: false },
-    { to: "/orders", label: "Đơn hàng", end: false },
+    { to: homePath, label: t("nav.home"), end: true },
+    { to: "/products", label: t("nav.products"), end: false },
+    { to: "/orders", label: t("nav.orders"), end: false },
     ...(user?.roleId === 1 || user?.roleId === 2
-      ? [{ to: "/seller", label: "Kênh bán", end: false }]
+      ? [{ to: "/seller", label: t("nav.seller"), end: false }]
       : []),
     ...(user?.roleId === 1
-      ? [{ to: "/admin", label: "Quản trị", end: false }]
+      ? [{ to: "/admin", label: t("nav.admin"), end: false }]
       : []),
   ];
 
@@ -109,7 +111,25 @@ export function AppShell() {
               <span className="text-white/30">|</span>
               <span className="cursor-pointer hover:text-white transition-colors">Trợ Giúp</span>
               <span className="text-white/30">|</span>
-              <span className="cursor-pointer hover:text-white transition-colors">Tiếng Việt ▾</span>
+              <div className="relative group">
+                <span className="cursor-pointer hover:text-white transition-colors">
+                  {language === 'vi' ? 'Tiếng Việt' : 'English'} ▾
+                </span>
+                <div className="absolute right-0 top-full mt-0 hidden w-32 flex-col rounded-sm bg-white py-1 shadow-lg group-hover:flex z-50">
+                  <button
+                    className={clsx("px-4 py-2 text-left text-sm text-ink hover:bg-paper-emit", language === 'vi' && "font-bold text-accent")}
+                    onClick={() => setLanguage('vi')}
+                  >
+                    Tiếng Việt
+                  </button>
+                  <button
+                    className={clsx("px-4 py-2 text-left text-sm text-ink hover:bg-paper-emit", language === 'en' && "font-bold text-accent")}
+                    onClick={() => setLanguage('en')}
+                  >
+                    English
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -129,15 +149,15 @@ export function AppShell() {
             >
               <input
                 className="h-10 w-full rounded-l-sm border border-accent bg-white px-4 text-sm text-ink outline-none placeholder:text-ink-soft/60"
-                placeholder="Tìm kiếm sản phẩm..."
-                aria-label="Tìm kiếm sản phẩm"
+                placeholder={t('nav.search_placeholder')}
+                aria-label={t('nav.search_placeholder')}
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
               />
               <button
                 type="submit"
                 className="flex h-10 items-center gap-1.5 rounded-r-sm bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-strong"
-                aria-label="Tìm kiếm"
+                aria-label={t('nav.search')}
               >
                 <Search size={16} aria-hidden />
               </button>
