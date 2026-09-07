@@ -67,6 +67,8 @@ model Language {
   productTranslations  ProductTranslation[]
   categoryTranslations CategoryTranslation[]
   brandTranslations    BrandTranslation[]
+
+  @@unique([code])
 }
 
 model User {

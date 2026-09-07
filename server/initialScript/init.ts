@@ -181,7 +181,28 @@ async function main() {
       console.log('Seller account exists, shopName ensured');
     }
   }
+
+  // Khởi tạo Language vi và en
+  const languageCount = await prisma.language.count();
+  if (languageCount === 0) {
+    await prisma.language.createMany({
+      data: [
+        { code: 'vi', name: 'Tiếng Việt' },
+        { code: 'en', name: 'English' },
+      ],
+      skipDuplicates: true,
+    });
+    console.log('Languages created successfully (vi, en)');
+  } else {
+    // Đảm bảo có cả vi và en
+    const langs = await prisma.language.findMany({ select: { code: true } });
+    const codes = langs.map((l) => l.code);
+    if (!codes.includes('vi')) await prisma.language.create({ data: { code: 'vi', name: 'Tiếng Việt' } });
+    if (!codes.includes('en')) await prisma.language.create({ data: { code: 'en', name: 'English' } });
+    console.log('Languages ensured (vi, en)');
+  }
 }
+
 
 main()
   .then(() => prisma.$disconnect())
