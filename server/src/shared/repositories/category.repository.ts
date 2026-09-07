@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { BaseRepository } from './base.repository.js';
+import { getCurrentLang } from '../language/language-context.js';
 
 @Injectable()
 export class CategoryRepository extends BaseRepository {
@@ -8,7 +9,7 @@ export class CategoryRepository extends BaseRepository {
     return this.prisma.category.findMany({
       where: { deletedAt: null },
       include: {
-        translations: { where: { deletedAt: null } },
+        translations: { where: { deletedAt: null, language: { code: getCurrentLang() } } },
       },
       orderBy: { id: 'asc' },
     });
@@ -18,7 +19,7 @@ export class CategoryRepository extends BaseRepository {
     return this.prisma.category.findFirst({
       where: { id, deletedAt: null },
       include: {
-        translations: { where: { deletedAt: null } },
+        translations: { where: { deletedAt: null, language: { code: getCurrentLang() } } },
       },
     });
   }
@@ -26,7 +27,7 @@ export class CategoryRepository extends BaseRepository {
   async create(data: Prisma.CategoryCreateInput) {
     return this.prisma.category.create({
       data,
-      include: { translations: { where: { deletedAt: null } } },
+      include: { translations: { where: { deletedAt: null, language: { code: getCurrentLang() } } } },
     });
   }
 
@@ -34,7 +35,7 @@ export class CategoryRepository extends BaseRepository {
     return this.prisma.category.update({
       where: { id },
       data,
-      include: { translations: { where: { deletedAt: null } } },
+      include: { translations: { where: { deletedAt: null, language: { code: getCurrentLang() } } } },
     });
   }
 

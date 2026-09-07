@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { generateSku } from '../utils/sku.util.js';
 import { BaseRepository } from './base.repository.js';
-import { productIncludes } from './product.includes.js';
+import { getProductIncludes } from './product.includes.js';
 
 export interface ProductSkuInput {
   value: string;
@@ -123,7 +123,7 @@ export class ProductRepository extends BaseRepository {
     const [data, total] = await Promise.all([
       this.prisma.product.findMany({
         where,
-        include: productIncludes,
+        include: getProductIncludes(),
         orderBy:
           sortBy === 'price'
             ? { virtualPrice: order }
@@ -140,7 +140,7 @@ export class ProductRepository extends BaseRepository {
   async findById(id: number) {
     const product = await this.prisma.product.findFirst({
       where: { id, deletedAt: null },
-      include: productIncludes,
+      include: getProductIncludes(),
     });
     if (!product) return null;
     return (await this.attachReviewSummary([product]))[0];
@@ -149,7 +149,7 @@ export class ProductRepository extends BaseRepository {
   async findAll() {
     return this.prisma.product.findMany({
       where: { deletedAt: null },
-      include: productIncludes,
+      include: getProductIncludes(),
       orderBy: { id: 'desc' },
     });
   }
@@ -157,7 +157,7 @@ export class ProductRepository extends BaseRepository {
   async findAllByOwner(ownerId: number) {
     return this.prisma.product.findMany({
       where: { createdById: ownerId, deletedAt: null },
-      include: productIncludes,
+      include: getProductIncludes(),
       orderBy: { id: 'desc' },
     });
   }
@@ -165,7 +165,7 @@ export class ProductRepository extends BaseRepository {
   async findOneByOwner(id: number, ownerId: number) {
     return this.prisma.product.findFirst({
       where: { id, createdById: ownerId, deletedAt: null },
-      include: productIncludes,
+      include: getProductIncludes(),
     });
   }
 
@@ -417,7 +417,7 @@ export class ProductRepository extends BaseRepository {
   private async findByIdWithTx(tx: Prisma.TransactionClient, id: number) {
     return tx.product.findFirst({
       where: { id, deletedAt: null },
-      include: productIncludes,
+      include: getProductIncludes(),
     });
   }
 

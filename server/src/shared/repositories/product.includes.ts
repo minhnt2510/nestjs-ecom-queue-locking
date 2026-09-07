@@ -1,7 +1,8 @@
 import { Prisma } from '../../../generated/prisma/client.js';
+import { getCurrentLang } from '../language/language-context.js';
 
-export const productIncludes = {
-  translations: { where: { deletedAt: null }, include: { language: true } },
+export const getProductIncludes = () => ({
+  translations: { where: { deletedAt: null, language: { code: getCurrentLang() } }, include: { language: true } },
   variants: {
     where: { deletedAt: null },
     include: { options: { where: { deletedAt: null } } },
@@ -12,10 +13,11 @@ export const productIncludes = {
       variantOptions: { include: { variantOption: { include: { variant: true } } } },
     },
   },
-  categories: { include: { category: { include: { translations: { where: { deletedAt: null } } } } } },
-  brand: { include: { translations: { where: { deletedAt: null } } } },
-} satisfies Prisma.ProductInclude;
+  categories: { include: { category: { include: { translations: { where: { deletedAt: null, language: { code: getCurrentLang() } } } } } } },
+  brand: { include: { translations: { where: { deletedAt: null, language: { code: getCurrentLang() } } } } },
+} satisfies Prisma.ProductInclude);
 
 export type ProductWithRelations = Prisma.ProductGetPayload<{
-  include: typeof productIncludes;
+  include: ReturnType<typeof getProductIncludes>;
 }>;
+
