@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../services/prisma.service.js';
 import { BaseRepository } from './base.repository.js';
-import { productIncludes } from './product.includes.js';
+import { getProductIncludes } from './product.includes.js';
 
 @Injectable()
 export class WishlistRepository extends BaseRepository {
@@ -12,7 +12,7 @@ export class WishlistRepository extends BaseRepository {
   async findAllByUser(userId: number) {
     return this.prisma.wishlistItem.findMany({
       where: { userId },
-      include: { product: { include: productIncludes } },
+      include: { product: { include: getProductIncludes() } },
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -20,7 +20,7 @@ export class WishlistRepository extends BaseRepository {
   async findOne(userId: number, productId: number) {
     return this.prisma.wishlistItem.findUnique({
       where: { userId_productId: { userId, productId } },
-      include: { product: { include: productIncludes } },
+      include: { product: { include: getProductIncludes() } },
     });
   }
 
@@ -29,7 +29,7 @@ export class WishlistRepository extends BaseRepository {
       where: { userId_productId: { userId, productId } },
       create: { userId, productId },
       update: {},
-      include: { product: { include: productIncludes } },
+      include: { product: { include: getProductIncludes() } },
     });
   }
 
