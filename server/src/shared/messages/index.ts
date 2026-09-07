@@ -164,6 +164,8 @@ const en: Record<keyof typeof vi, string> = {
   addressLimitReached: 'Maximum number of addresses reached',
 };
 
+import { getCurrentLang } from '../language/language-context.js';
+
 export type MessageKey = keyof typeof vi;
 export type Lang = 'vi' | 'en';
 
@@ -171,13 +173,12 @@ const messages: Record<Lang, Record<MessageKey, string>> = { vi, en };
 
 @Injectable()
 export class MessageService {
-  private lang: Lang = 'vi';
-
+  /** @deprecated Do not use this method. Language is now handled by LanguageContext per-request. */
   setLang(lang: Lang) {
-    this.lang = lang;
+    // No-op. Maintained for backward compatibility if called elsewhere.
   }
 
   t(key: MessageKey): string {
-    return messages[this.lang][key];
+    return messages[getCurrentLang()][key];
   }
 }

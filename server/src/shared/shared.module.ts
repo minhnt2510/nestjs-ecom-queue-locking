@@ -56,10 +56,19 @@ const sharedServices = [
   PermissionCacheService,
 ];
 
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { LanguageInterceptor } from './interceptors/language.interceptor.js';
+
 @Global()
 @Module({
   imports: [ConfigModule],
-  providers: sharedServices,
+  providers: [
+    ...sharedServices,
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: LanguageInterceptor,
+    },
+  ],
   exports: [...sharedServices, ConfigModule],
 })
 export class SharedModule {}
