@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, useRef, type FormEvent } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import clsx from "clsx";
 import {
@@ -13,6 +13,8 @@ import {
   User,
   X,
   Store,
+  Phone,
+  Truck,
 } from "lucide-react";
 import { useChatControllerFindAll, useWishlistControllerFindAll } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
@@ -24,6 +26,7 @@ import { Dropdown, DropdownItem } from "./ui/Dropdown";
 import { imageUrl } from "../lib/format";
 import { NotificationDropdown } from "./layout/NotificationDropdown";
 import { useTranslation } from "../lib/i18n";
+import { NavigationMenu } from "./home/NavigationMenu";
 
 export function AppShell() {
   const { user, status, logout } = useAuth();
@@ -49,8 +52,25 @@ export function AppShell() {
   const chatUnread =
     chatQuery.data?.reduce((sum, c) => sum + (c.unreadCount ?? 0), 0) ?? 0;
 
+  const [showShopDropdown, setShowShopDropdown] = useState(false);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        searchContainerRef.current &&
+        !searchContainerRef.current.contains(e.target as Node)
+      ) {
+        setShowShopDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   const submitSearch = (e: FormEvent) => {
     e.preventDefault();
+    setShowShopDropdown(false);
     const q = keyword.trim();
     navigate(q ? `/products?keyword=${encodeURIComponent(q)}` : "/products");
     setMobileNav(false);
@@ -76,13 +96,49 @@ export function AppShell() {
       : []),
   ];
 
+  const [showTopBar, setShowTopBar] = useState(true);
+
+  useEffect(() => {
+    let ticking = false;
+
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const currentY = window.scrollY;
+          // Chỉ hiện khi ở trên cùng của trang (currentY <= 20)
+          // Khi đang ở giữa trang (currentY > 20), lướt lên hay xuống đều không hiện ra
+          setShowTopBar(currentY <= 20);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
     <div className="flex min-h-svh flex-col">
       <header className="nav sticky top-0 z-40 shadow-[0_2px_8px_rgba(33,29,25,0.18)]">
-        {/* top strip — brand accent-strong */}
-        <div className="hidden border-b border-white/10 md:block" style={{ background: 'var(--accent-strong)' }}>
-          <div className="mx-auto flex h-8 max-w-7xl items-center justify-between px-4 text-[11px] text-white/75">
-            <div className="flex items-center gap-4">
+        {/* top strip — unified announcement & utility bar (ẩn khi lướt xuống, hiện khi lướt lên) */}
+        <div
+          className={clsx(
+            "hidden border-white/10 md:block transition-all duration-300 ease-in-out overflow-hidden",
+            showTopBar
+              ? "max-h-8 opacity-100 border-b"
+              : "max-h-0 opacity-0 pointer-events-none border-b-0",
+          )}
+          style={{ background: 'var(--accent-strong)' }}
+        >
+          <div className="mx-auto flex h-8 max-w-7xl items-center justify-between px-4 text-[11px] text-white/80">
+            {/* Left: Freeship perk + User role/orders */}
+            <div className="flex items-center gap-3">
+              <span className="flex items-center gap-1.5 font-medium text-white">
+                <Truck size={13} className="text-white" aria-hidden />
+                <span>Miễn phí ship từ <strong className="font-bold">499k</strong></span>
+              </span>
+              <span className="text-white/30">|</span>
               {user?.roleId === 2 ? (
                 <>
                   <Link
@@ -92,21 +148,36 @@ export function AppShell() {
                     Kênh bán
                   </Link>
                   {user.shopName && (
-                    <span className="text-white/60">{user.shopName}</span>
+                    <span className="text-white/60">({user.shopName})</span>
                   )}
+                  <span className="text-white/30">|</span>
                 </>
               ) : user?.roleId === 1 ? (
-                <Link
-                  to="/admin"
-                  className="font-semibold text-white transition-colors hover:text-white/80"
-                >
-                  Quản trị hệ thống
-                </Link>
+                <>
+                  <Link
+                    to="/admin"
+                    className="font-semibold text-white transition-colors hover:text-white/80"
+                  >
+                    Quản trị hệ thống
+                  </Link>
+                  <span className="text-white/30">|</span>
+                </>
               ) : null}
-              <span className="text-white/30">|</span>
-              <Link to="/orders" className="hover:text-white transition-colors">Đơn hàng của tôi</Link>
+              <Link to="/orders" className="hover:text-white transition-colors">
+                Đơn hàng của tôi
+              </Link>
             </div>
-            <div className="flex items-center gap-4">
+
+            {/* Right: Hotline, Notification, Help, Language */}
+            <div className="flex items-center gap-3">
+              <a
+                href="tel:19001234"
+                className="flex items-center gap-1 hover:text-white transition-colors text-white/75"
+              >
+                <Phone size={11} aria-hidden />
+                1900 1234
+              </a>
+              <span className="text-white/30">|</span>
               <NotificationDropdown />
               <span className="text-white/30">|</span>
               <span className="cursor-pointer hover:text-white transition-colors">Trợ Giúp</span>
@@ -135,24 +206,37 @@ export function AppShell() {
         </div>
 
         {/* main bar — logo · search · cart */}
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
-          <Link to={homePath} className="logo shrink-0" aria-label="sàn — trang chủ">
-            sàn
-            <span className="period" aria-hidden />
-          </Link>
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
+          {/* Logo — width matching sidebar to align vertically with Danh Mục */}
+          <div className="w-[240px] shrink-0 flex items-center">
+            <Link to={homePath} className="logo shrink-0" aria-label="sàn — trang chủ">
+              sàn
+              <span className="period" aria-hidden />
+            </Link>
+          </div>
 
-          <div className="hidden flex-1 items-stretch md:flex relative">
+          {/* Search bar — centered in the header */}
+          <div ref={searchContainerRef} className="hidden md:flex flex-1 max-w-xl mx-auto items-stretch relative">
             <form
               className="flex-1 flex items-stretch"
               role="search"
               onSubmit={submitSearch}
             >
               <input
-                className="h-10 w-full rounded-l-sm border border-accent bg-white px-4 text-sm text-ink outline-none placeholder:text-ink-soft/60"
+                className="h-10 w-full rounded-l-sm border border-line-strong bg-white px-4 text-sm text-ink outline-none placeholder:text-ink-soft/60 focus:border-accent"
                 placeholder={t('nav.search_placeholder')}
                 aria-label={t('nav.search_placeholder')}
                 value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
+                onChange={(e) => {
+                  setKeyword(e.target.value);
+                  setShowShopDropdown(true);
+                }}
+                onFocus={() => {
+                  if (keyword.trim()) setShowShopDropdown(true);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setShowShopDropdown(false);
+                }}
               />
               <button
                 type="submit"
@@ -162,12 +246,12 @@ export function AppShell() {
                 <Search size={16} aria-hidden />
               </button>
             </form>
-            {keyword.trim() && (
+            {showShopDropdown && keyword.trim() && (
               <div className="absolute top-full left-0 w-full mt-1 bg-white rounded-md shadow-lg border border-border z-50 overflow-hidden">
                 <Link
                   to={`/shops?keyword=${encodeURIComponent(keyword.trim())}`}
                   className="flex items-center gap-3 px-4 py-3 hover:bg-paper-emit transition-colors"
-                  onClick={() => setKeyword('')} // Clear to hide dropdown
+                  onClick={() => setShowShopDropdown(false)}
                 >
                   <div className="grid h-8 w-8 place-items-center rounded-full bg-accent/10 text-accent">
                     <Store size={16} />
@@ -180,7 +264,8 @@ export function AppShell() {
             )}
           </div>
 
-          <div className="ml-auto flex items-center gap-1 md:ml-0 md:gap-2">
+          {/* Right actions — right aligned, balanced width */}
+          <div className="flex items-center justify-end min-w-[240px] gap-1 md:gap-2 shrink-0">
             {isBuyerMode && authenticated && (
               <Link
                 to="/wishlist"
@@ -392,7 +477,7 @@ export function AppShell() {
           onSubmit={submitSearch}
         >
           <input
-            className="h-9 w-full rounded-l-sm border border-accent bg-white px-3 text-sm text-ink outline-none placeholder:text-ink-soft/60"
+            className="h-9 w-full rounded-l-sm border border-line-strong bg-white px-3 text-sm text-ink outline-none placeholder:text-ink-soft/60 focus:border-accent"
             placeholder="Tìm kiếm sản phẩm..."
             aria-label="Tìm kiếm sản phẩm"
             value={keyword}
@@ -406,6 +491,9 @@ export function AppShell() {
             <Search size={16} aria-hidden />
           </button>
         </form>
+
+        {/* desktop 2nd-tier navigation — hidden for sellers */}
+        {user?.roleId !== 2 && <NavigationMenu />}
 
         {/* mobile nav */}
         {mobileNav && (

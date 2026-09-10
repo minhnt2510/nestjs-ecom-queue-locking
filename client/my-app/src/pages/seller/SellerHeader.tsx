@@ -24,13 +24,6 @@ export function SellerHeader() {
         </div>
 
         <div className="flex items-center gap-4">
-          <Link
-            to="/"
-            className="rounded-sm px-3 py-1.5 text-sm font-medium text-ink-soft transition-colors hover:bg-paper-emit hover:text-ink"
-          >
-            Về trang mua sắm
-          </Link>
-
           <div className="text-ink-soft *:text-ink-soft hover:*:text-accent">
             <NotificationDropdown />
           </div>

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Gift, Sparkles, ArrowRight } from "lucide-react";
 import { useProductControllerFindAll } from "../../api/hooks";
-import { formatCurrency, imageUrl } from "../../lib/format";
+import { formatVND, imageUrl } from "../../lib/format";
 
 export function BogoPage() {
   const { data, isLoading } = useProductControllerFindAll({
@@ -83,7 +83,7 @@ export function BogoPage() {
                   <div className="mt-auto">
                     <div className="flex items-center gap-2 mb-4">
                       <span className="text-xl font-bold text-rose-500">
-                        {formatCurrency(product.basePrice)}
+                        {formatVND(product.basePrice)}
                       </span>
                     </div>
                     

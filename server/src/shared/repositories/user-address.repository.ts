@@ -4,6 +4,10 @@ import { BaseRepository } from './base.repository.js';
 @Injectable()
 export class UserAddressRepository extends BaseRepository {
 
+  count(args: import('../../../generated/prisma/client.js').Prisma.UserAddressCountArgs) {
+    return this.prisma.userAddress.count(args);
+  }
+
   findByUserId(userId: number) {
     return this.prisma.userAddress.findMany({
       where: { userId },

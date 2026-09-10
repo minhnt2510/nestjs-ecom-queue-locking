@@ -1628,6 +1628,7 @@
                     "items": {
                       "type": "integer",
                       "minimum": 0,
+                      "exclusiveMinimum": true,
                       "maximum": 9007199254740991
                     }
                   }
@@ -2613,6 +2614,7 @@
                   "roleId": {
                     "type": "integer",
                     "minimum": 0,
+                    "exclusiveMinimum": true,
                     "maximum": 9007199254740991
                   },
                   "status": {
@@ -2885,6 +2887,7 @@
                   "roleId": {
                     "type": "integer",
                     "minimum": 0,
+                    "exclusiveMinimum": true,
                     "maximum": 9007199254740991
                   },
                   "status": {
@@ -3953,6 +3956,7 @@
                   "parentCategoryId": {
                     "type": "integer",
                     "minimum": 0,
+                    "exclusiveMinimum": true,
                     "maximum": 9007199254740991
                   }
                 },
@@ -4183,6 +4187,7 @@
                   "parentCategoryId": {
                     "type": "integer",
                     "minimum": 0,
+                    "exclusiveMinimum": true,
                     "maximum": 9007199254740991,
                     "nullable": true
                   }
@@ -4478,6 +4483,7 @@
             "schema": {
               "maximum": 9007199254740991,
               "minimum": 0,
+              "exclusiveMinimum": true,
               "type": "integer"
             }
           },
@@ -4489,6 +4495,7 @@
             "schema": {
               "maximum": 9007199254740991,
               "minimum": 0,
+              "exclusiveMinimum": true,
               "type": "integer"
             }
           },
@@ -4500,6 +4507,7 @@
             "schema": {
               "maximum": 9007199254740991,
               "minimum": 0,
+              "exclusiveMinimum": true,
               "type": "integer"
             }
           },
@@ -4568,6 +4576,7 @@
             "schema": {
               "maximum": 9007199254740991,
               "minimum": 0,
+              "exclusiveMinimum": true,
               "default": 1,
               "type": "integer"
             }
@@ -4580,8 +4589,18 @@
             "schema": {
               "maximum": 48,
               "minimum": 0,
+              "exclusiveMinimum": true,
               "default": 12,
               "type": "integer"
+            }
+          },
+          {
+            "name": "isFlashSale",
+            "required": false,
+            "in": "query",
+            "x-nestjs_zod-uses-3-point-1-syntax": true,
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -5966,15 +5985,18 @@
                 "properties": {
                   "basePrice": {
                     "type": "number",
-                    "minimum": 0
+                    "minimum": 0,
+                    "exclusiveMinimum": true
                   },
                   "virtualPrice": {
                     "type": "number",
-                    "minimum": 0
+                    "minimum": 0,
+                    "exclusiveMinimum": true
                   },
                   "brandId": {
                     "type": "integer",
                     "minimum": 0,
+                    "exclusiveMinimum": true,
                     "maximum": 9007199254740991
                   },
                   "isPublic": {
@@ -5990,6 +6012,7 @@
                         "languageId": {
                           "type": "integer",
                           "minimum": 0,
+                          "exclusiveMinimum": true,
                           "maximum": 9007199254740991
                         },
                         "name": {
@@ -6015,6 +6038,7 @@
                     "items": {
                       "type": "integer",
                       "minimum": 0,
+                      "exclusiveMinimum": true,
                       "maximum": 9007199254740991
                     }
                   },
@@ -6065,7 +6089,8 @@
                         },
                         "price": {
                           "type": "number",
-                          "minimum": 0
+                          "minimum": 0,
+                          "exclusiveMinimum": true
                         },
                         "stock": {
                           "type": "integer",
@@ -7047,15 +7072,18 @@
                 "properties": {
                   "basePrice": {
                     "type": "number",
-                    "minimum": 0
+                    "minimum": 0,
+                    "exclusiveMinimum": true
                   },
                   "virtualPrice": {
                     "type": "number",
-                    "minimum": 0
+                    "minimum": 0,
+                    "exclusiveMinimum": true
                   },
                   "brandId": {
                     "type": "integer",
                     "minimum": 0,
+                    "exclusiveMinimum": true,
                     "maximum": 9007199254740991
                   },
                   "isPublic": {
@@ -7070,6 +7098,7 @@
                         "languageId": {
                           "type": "integer",
                           "minimum": 0,
+                          "exclusiveMinimum": true,
                           "maximum": 9007199254740991
                         },
                         "name": {
@@ -7094,6 +7123,7 @@
                     "items": {
                       "type": "integer",
                       "minimum": 0,
+                      "exclusiveMinimum": true,
                       "maximum": 9007199254740991
                     }
                   },
@@ -7144,7 +7174,8 @@
                         },
                         "price": {
                           "type": "number",
-                          "minimum": 0
+                          "minimum": 0,
+                          "exclusiveMinimum": true
                         },
                         "stock": {
                           "type": "integer",
@@ -8839,6 +8870,259 @@
         ]
       }
     },
+    "/notifications": {
+      "get": {
+        "operationId": "NotificationController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ORDER",
+                "WALLET",
+                "REVIEW",
+                "PROMOTION",
+                "PRODUCT",
+                "SYSTEM"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "userId": {
+                            "type": "number"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "ORDER",
+                              "WALLET",
+                              "REVIEW",
+                              "PROMOTION",
+                              "PRODUCT",
+                              "SYSTEM"
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "referenceId": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "referenceType": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "isRead": {
+                            "type": "boolean"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "type",
+                          "title",
+                          "message",
+                          "referenceId",
+                          "referenceType",
+                          "isRead",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "total": {
+                      "type": "number"
+                    },
+                    "page": {
+                      "type": "number"
+                    },
+                    "limit": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "total",
+                    "page",
+                    "limit"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/notifications/unread-count": {
+      "get": {
+        "operationId": "NotificationController_unreadCount",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "count"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/notifications/{id}/read": {
+      "patch": {
+        "operationId": "NotificationController_markRead",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/notifications/read-all": {
+      "patch": {
+        "operationId": "NotificationController_markAllRead",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/notifications/broadcast": {
+      "post": {
+        "operationId": "NotificationController_broadcast",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "default": "ALL",
+                    "type": "string",
+                    "enum": [
+                      "ALL",
+                      "SELLER",
+                      "USER"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "role",
+                  "title",
+                  "message"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/cart": {
       "get": {
         "operationId": "CartController_getCart",
@@ -9076,6 +9360,7 @@
                   "skuId": {
                     "type": "integer",
                     "minimum": 0,
+                    "exclusiveMinimum": true,
                     "maximum": 9007199254740991
                   },
                   "quantity": {
@@ -9213,6 +9498,10 @@
                         "nullable": true
                       },
                       "shippingAddress": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "sellerNote": {
                         "type": "string",
                         "nullable": true
                       },
@@ -9392,6 +9681,7 @@
                     "items": {
                       "type": "integer",
                       "minimum": 0,
+                      "exclusiveMinimum": true,
                       "maximum": 9007199254740991
                     }
                   },
@@ -9450,6 +9740,10 @@
                       "nullable": true
                     },
                     "shippingAddress": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sellerNote": {
                       "type": "string",
                       "nullable": true
                     },
@@ -9659,6 +9953,10 @@
                       "type": "string",
                       "nullable": true
                     },
+                    "sellerNote": {
+                      "type": "string",
+                      "nullable": true
+                    },
                     "createdById": {
                       "type": "number",
                       "nullable": true
@@ -9865,6 +10163,220 @@
                       "type": "string",
                       "nullable": true
                     },
+                    "sellerNote": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "createdById": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "updatedById": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "deletedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "snapshots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "productName": {
+                            "type": "string"
+                          },
+                          "price": {
+                            "type": "number"
+                          },
+                          "discountAmount": {
+                            "type": "number"
+                          },
+                          "images": {},
+                          "skuValue": {
+                            "type": "string"
+                          },
+                          "quantity": {
+                            "type": "number"
+                          },
+                          "skuId": {
+                            "type": "number"
+                          },
+                          "orderId": {
+                            "type": "number"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "productName",
+                          "price",
+                          "discountAmount",
+                          "images",
+                          "skuValue",
+                          "quantity",
+                          "skuId",
+                          "orderId",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "orderId": {
+                            "type": "number"
+                          },
+                          "oldStatus": {
+                            "type": "string"
+                          },
+                          "newStatus": {
+                            "type": "string"
+                          },
+                          "actorType": {
+                            "type": "string"
+                          },
+                          "actorId": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "reason": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "note": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "orderId",
+                          "oldStatus",
+                          "newStatus",
+                          "actorType",
+                          "actorId",
+                          "reason",
+                          "note",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "email"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "userId",
+                    "status",
+                    "createdById",
+                    "updatedById",
+                    "deletedAt",
+                    "createdAt",
+                    "updatedAt",
+                    "snapshots"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "orders-buyer"
+        ]
+      }
+    },
+    "/buyer/orders/{id}/confirm-received": {
+      "post": {
+        "operationId": "BuyerOrderController_confirmReceived",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "userId": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "voucherCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingPhone": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingAddress": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sellerNote": {
+                      "type": "string",
+                      "nullable": true
+                    },
                     "createdById": {
                       "type": "number",
                       "nullable": true
@@ -10061,6 +10573,10 @@
                         "nullable": true
                       },
                       "shippingAddress": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "sellerNote": {
                         "type": "string",
                         "nullable": true
                       },
@@ -10268,6 +10784,239 @@
                       "nullable": true
                     },
                     "shippingAddress": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sellerNote": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "createdById": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "updatedById": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "deletedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "snapshots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "productName": {
+                            "type": "string"
+                          },
+                          "price": {
+                            "type": "number"
+                          },
+                          "discountAmount": {
+                            "type": "number"
+                          },
+                          "images": {},
+                          "skuValue": {
+                            "type": "string"
+                          },
+                          "quantity": {
+                            "type": "number"
+                          },
+                          "skuId": {
+                            "type": "number"
+                          },
+                          "orderId": {
+                            "type": "number"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "productName",
+                          "price",
+                          "discountAmount",
+                          "images",
+                          "skuValue",
+                          "quantity",
+                          "skuId",
+                          "orderId",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "orderId": {
+                            "type": "number"
+                          },
+                          "oldStatus": {
+                            "type": "string"
+                          },
+                          "newStatus": {
+                            "type": "string"
+                          },
+                          "actorType": {
+                            "type": "string"
+                          },
+                          "actorId": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "reason": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "note": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "orderId",
+                          "oldStatus",
+                          "newStatus",
+                          "actorType",
+                          "actorId",
+                          "reason",
+                          "note",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "email"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "userId",
+                    "status",
+                    "createdById",
+                    "updatedById",
+                    "deletedAt",
+                    "createdAt",
+                    "updatedAt",
+                    "snapshots"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "orders-seller"
+        ]
+      },
+      "patch": {
+        "operationId": "SellerOrderController_updateOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sellerNote": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "sellerNote"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "userId": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "voucherCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingPhone": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "shippingAddress": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sellerNote": {
                       "type": "string",
                       "nullable": true
                     },
@@ -10509,6 +11258,10 @@
                       "nullable": true
                     },
                     "shippingAddress": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sellerNote": {
                       "type": "string",
                       "nullable": true
                     },
@@ -10822,7 +11575,8 @@
                 "properties": {
                   "amount": {
                     "type": "number",
-                    "minimum": 0
+                    "minimum": 0,
+                    "exclusiveMinimum": true
                   },
                   "bankName": {
                     "type": "string",
@@ -13181,6 +13935,7 @@
                     "items": {
                       "type": "integer",
                       "minimum": 0,
+                      "exclusiveMinimum": true,
                       "maximum": 9007199254740991
                     }
                   }
@@ -13589,6 +14344,7 @@
                     "items": {
                       "type": "integer",
                       "minimum": 0,
+                      "exclusiveMinimum": true,
                       "maximum": 9007199254740991
                     }
                   }
@@ -14025,11 +14781,13 @@
                   "sellerId": {
                     "type": "integer",
                     "minimum": 0,
+                    "exclusiveMinimum": true,
                     "maximum": 9007199254740991
                   },
                   "productId": {
                     "type": "integer",
                     "minimum": 0,
+                    "exclusiveMinimum": true,
                     "maximum": 9007199254740991
                   }
                 },
@@ -14679,6 +15437,7 @@
                   "productId": {
                     "type": "integer",
                     "minimum": 0,
+                    "exclusiveMinimum": true,
                     "maximum": 9007199254740991
                   }
                 },
@@ -15321,6 +16080,7 @@
                   "roleId": {
                     "type": "integer",
                     "minimum": 0,
+                    "exclusiveMinimum": true,
                     "maximum": 9007199254740991
                   }
                 },
@@ -15512,6 +16272,7 @@
                   "roleId": {
                     "type": "integer",
                     "minimum": 0,
+                    "exclusiveMinimum": true,
                     "maximum": 9007199254740991
                   },
                   "status": {
@@ -15611,11 +16372,355 @@
         ],
         "responses": {
           "200": {
-            "description": "Xóa tài khoản phụ"
+            "description": "Xóa tài khoản phụ thành công"
           }
         },
         "tags": [
           "seller-sub-accounts"
+        ]
+      }
+    },
+    "/addresses": {
+      "get": {
+        "operationId": "AddressController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "fullName": {
+                        "type": "string",
+                        "minLength": 2
+                      },
+                      "phone": {
+                        "type": "string",
+                        "minLength": 9
+                      },
+                      "province": {
+                        "type": "string",
+                        "minLength": 2
+                      },
+                      "district": {
+                        "type": "string",
+                        "minLength": 2
+                      },
+                      "ward": {
+                        "type": "string",
+                        "minLength": 2
+                      },
+                      "detail": {
+                        "type": "string",
+                        "minLength": 2
+                      },
+                      "isDefault": {
+                        "type": "boolean"
+                      },
+                      "id": {
+                        "type": "number"
+                      },
+                      "userId": {
+                        "type": "number"
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      },
+                      "updatedAt": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "fullName",
+                      "phone",
+                      "province",
+                      "district",
+                      "ward",
+                      "detail",
+                      "id",
+                      "userId",
+                      "createdAt",
+                      "updatedAt"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "addresses"
+        ]
+      },
+      "post": {
+        "operationId": "AddressController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "phone": {
+                    "type": "string",
+                    "minLength": 9
+                  },
+                  "province": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "district": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "ward": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "detail": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "isDefault": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "fullName",
+                  "phone",
+                  "province",
+                  "district",
+                  "ward",
+                  "detail"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "fullName": {
+                      "type": "string",
+                      "minLength": 2
+                    },
+                    "phone": {
+                      "type": "string",
+                      "minLength": 9
+                    },
+                    "province": {
+                      "type": "string",
+                      "minLength": 2
+                    },
+                    "district": {
+                      "type": "string",
+                      "minLength": 2
+                    },
+                    "ward": {
+                      "type": "string",
+                      "minLength": 2
+                    },
+                    "detail": {
+                      "type": "string",
+                      "minLength": 2
+                    },
+                    "isDefault": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "number"
+                    },
+                    "userId": {
+                      "type": "number"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "fullName",
+                    "phone",
+                    "province",
+                    "district",
+                    "ward",
+                    "detail",
+                    "id",
+                    "userId",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "addresses"
+        ]
+      }
+    },
+    "/addresses/{id}": {
+      "patch": {
+        "operationId": "AddressController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "phone": {
+                    "type": "string",
+                    "minLength": 9
+                  },
+                  "province": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "district": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "ward": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "detail": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "isDefault": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "fullName": {
+                      "type": "string",
+                      "minLength": 2
+                    },
+                    "phone": {
+                      "type": "string",
+                      "minLength": 9
+                    },
+                    "province": {
+                      "type": "string",
+                      "minLength": 2
+                    },
+                    "district": {
+                      "type": "string",
+                      "minLength": 2
+                    },
+                    "ward": {
+                      "type": "string",
+                      "minLength": 2
+                    },
+                    "detail": {
+                      "type": "string",
+                      "minLength": 2
+                    },
+                    "isDefault": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "number"
+                    },
+                    "userId": {
+                      "type": "number"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "fullName",
+                    "phone",
+                    "province",
+                    "district",
+                    "ward",
+                    "detail",
+                    "id",
+                    "userId",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "addresses"
+        ]
+      },
+      "delete": {
+        "operationId": "AddressController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "addresses"
         ]
       }
     }

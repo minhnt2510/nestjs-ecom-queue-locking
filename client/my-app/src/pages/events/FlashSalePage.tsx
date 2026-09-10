@@ -1,8 +1,8 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Zap, Clock, TrendingUp } from "lucide-react";
 import { useProductControllerFindAll } from "../../api/hooks";
-import { formatCurrency, imageUrl } from "../../lib/format";
+import { formatVND, imageUrl } from "../../lib/format";
 
 export function FlashSalePage() {
   const [page, setPage] = useState(1);
@@ -78,11 +78,11 @@ export function FlashSalePage() {
                   <div className="mt-auto">
                     <div className="flex items-end gap-1.5 mb-1">
                       <span className="text-lg font-bold text-red-500">
-                        {formatCurrency(product.basePrice * 0.8)} {/* Giả lập giảm 20% trên UI */}
+                        {formatVND(product.basePrice * 0.8)} {/* Giả lập giảm 20% trên UI */}
                       </span>
                     </div>
                     <div className="text-xs text-ink-soft line-through mb-2">
-                      {formatCurrency(product.basePrice)}
+                      {formatVND(product.basePrice)}
                     </div>
                     <div className="w-full bg-red-100 rounded-full h-4 relative overflow-hidden flex items-center justify-center">
                       <div className="absolute top-0 left-0 h-full bg-gradient-to-r from-red-500 to-orange-400" style={{ width: "85%" }}></div>

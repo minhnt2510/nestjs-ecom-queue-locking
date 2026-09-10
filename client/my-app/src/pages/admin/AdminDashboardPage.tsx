@@ -62,6 +62,16 @@ export function AdminDashboardPage() {
     'PENDING_DELIVERY',
   ]);
 
+  const pendingProducts = products.filter(
+    (p) => (p as any).moderationStatus === 'PENDING',
+  ).length;
+
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  const newSellers = users.filter(
+    (u) => u.roleId === 2 && new Date(u.createdAt) >= sevenDaysAgo,
+  ).length;
+
   // Sản phẩm bán chạy — gom theo tên snapshot
   const sales = new Map<string, { qty: number; revenue: number }>();
   for (const order of orders) {
@@ -109,15 +119,13 @@ export function AdminDashboardPage() {
   ];
 
   return (
-    <div>
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-        <h1 className="page-title">Bảng điều khiển quản trị</h1>
-        <span className="text-sm text-ink-soft">
-          Tổng quan toàn hệ thống sàn
-        </span>
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-ink">Dashboard Quản Trị</h1>
+        <div>
+          <h1 className="page-title">Bảng điều khiển quản trị</h1>
+          <p className="text-sm text-ink-soft">Tổng quan toàn hệ thống sàn</p>
+        </div>
         <div className="flex gap-3">
           <Link
             to="/admin/notifications"
@@ -129,6 +137,7 @@ export function AdminDashboardPage() {
         </div>
       </div>
 
+      {/* Stat cards */}
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
           <Link
@@ -156,13 +165,19 @@ export function AdminDashboardPage() {
         ))}
       </div>
 
+      {/* Action items + Revenue chart */}
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-line">
           <h2 className="text-lg font-bold text-ink">Cần xử lý</h2>
           <div className="mt-4 space-y-4">
-            <Link to="/admin/products?status=PENDING" className="flex items-center justify-between p-4 rounded-xl border border-line hover:border-accent hover:bg-paper-emit transition-colors">
+            <Link
+              to="/admin/products?status=PENDING"
+              className="flex items-center justify-between p-4 rounded-xl border border-line hover:border-accent hover:bg-paper-emit transition-colors"
+            >
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-amber-100 text-amber-600 rounded-lg"><Package size={20} /></div>
+                <div className="p-2 bg-amber-100 text-amber-600 rounded-lg">
+                  <Package size={20} />
+                </div>
                 <div>
                   <p className="font-semibold text-ink">Sản phẩm chờ duyệt</p>
                   <p className="text-sm text-ink-soft">Sản phẩm mới đăng bởi người bán</p>
@@ -173,10 +188,15 @@ export function AdminDashboardPage() {
                 <ArrowRight size={16} className="text-ink-soft" />
               </div>
             </Link>
-            
-            <Link to="/admin/shops?tab=new" className="flex items-center justify-between p-4 rounded-xl border border-line hover:border-accent hover:bg-paper-emit transition-colors">
+
+            <Link
+              to="/admin/shops?tab=new"
+              className="flex items-center justify-between p-4 rounded-xl border border-line hover:border-accent hover:bg-paper-emit transition-colors"
+            >
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-100 text-blue-600 rounded-lg"><Store size={20} /></div>
+                <div className="p-2 bg-blue-100 text-blue-600 rounded-lg">
+                  <Store size={20} />
+                </div>
                 <div>
                   <p className="font-semibold text-ink">Người bán mới</p>
                   <p className="text-sm text-ink-soft">Cửa hàng mới đăng ký (7 ngày)</p>
@@ -191,12 +211,13 @@ export function AdminDashboardPage() {
         </div>
 
         <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-line">
-            <RevenueBars data={buildRevenueSeries(orders)} />
+          <RevenueBars data={buildRevenueSeries(orders)} />
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
-        {/* đơn gần đây */}
+      {/* Recent orders + Top products */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
+        {/* Đơn gần đây */}
         <div className="overflow-hidden rounded-lg bg-white shadow-[var(--shadow-card)]">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <h2 className="text-sm font-bold text-ink">Đơn hàng gần đây</h2>
@@ -262,7 +283,7 @@ export function AdminDashboardPage() {
           )}
         </div>
 
-        {/* top sản phẩm */}
+        {/* Top sản phẩm */}
         <div className="rounded-lg bg-white p-4 shadow-[var(--shadow-card)]">
           <div className="flex items-center gap-2">
             <Store size={15} className="text-accent" aria-hidden />

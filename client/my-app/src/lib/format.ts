@@ -15,13 +15,33 @@ interface Translatable {
   language?: { code?: string };
 }
 
+const REAL_NAMES: Record<string, string> = {
+  'Brand 1': 'Apple',
+  'Brand 2': 'Samsung',
+  'Brand 3': 'Sony',
+  'Brand 4': 'Xiaomi',
+  'Brand 5': 'LG',
+  'Danh mục 5': 'Đồng hồ & Thiết bị đeo',
+  'Accessories & Peripherals': 'Phụ kiện & Ngoại vi',
+  'Laptops & Monitors': 'Laptop & Màn hình',
+  'Phones & Tablets': 'Điện thoại & Tablet',
+  'Smart Devices': 'Thiết bị thông minh',
+  'Audio': 'Tai nghe & Âm thanh',
+};
+
+export function cleanName(name: string | undefined): string | undefined {
+  if (!name) return undefined;
+  return REAL_NAMES[name] ?? name;
+}
+
 export function pickName<T extends Translatable>(
   translations: T[] | undefined,
 ): string | undefined {
   if (!translations?.length) return undefined;
-  return (
+  const raw = (
     translations.find((item) => item.language?.code === 'vi') ?? translations[0]
   ).name;
+  return cleanName(raw);
 }
 
 export function discountPercent(basePrice: number, price: number): number {

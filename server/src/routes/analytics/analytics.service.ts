@@ -204,14 +204,14 @@ export class AnalyticsService {
     }
 
     // Cảnh báo tồn kho thấp (dưới 10 sản phẩm)
-    const lowStockSkus = await this.prisma.productSku.findMany({
+    const lowStockSkus = await this.prisma.sKU.findMany({
       where: {
         stock: { lte: 10 },
         product: { createdById: userId, deletedAt: null },
         deletedAt: null,
       },
       select: {
-        sku: true,
+        value: true,
         stock: true,
         product: {
           select: {
@@ -230,7 +230,7 @@ export class AnalyticsService {
       const productName = sku.product?.translations[0]?.name ?? 'Sản phẩm không xác định';
       alerts.push({
         type: 'LOW_STOCK',
-        message: `Sản phẩm "${productName}" (SKU: ${sku.sku}) sắp hết hàng. Còn lại: ${sku.stock}`,
+        message: `Sản phẩm "${productName}" (SKU: ${sku.value}) sắp hết hàng. Còn lại: ${sku.stock}`,
       });
     }
 

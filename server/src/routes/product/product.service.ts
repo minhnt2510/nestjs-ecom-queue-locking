@@ -6,9 +6,6 @@ import { CategoryRepository } from '../../shared/repositories/category.repositor
 import { LanguageRepository } from '../../shared/repositories/language.repository.js';
 import { ProductRepository } from '../../shared/repositories/product.repository.js';
 import { AnalyticsService } from '../analytics/analytics.service.js';
-import {
-  CreateProductDto,
-  UpdateProductDto,
 import { NotificationService } from '../notification/notification.service.js';
 import {
   CreateProductDto,
@@ -234,7 +231,7 @@ export class ProductService {
       updatedById: product.updatedById ?? product.createdById ?? 0,
     });
 
-    if (updated.createdById && status !== 'PENDING') {
+    if (updated?.createdById && status !== 'PENDING') {
       void this.notificationService.notifyShop(updated.createdById, {
         type: 'PRODUCT',
         title: 'Kiểm duyệt sản phẩm',

@@ -102,13 +102,6 @@ export function ProductCard({
               Đã bán {product.skus.reduce((a, s) => a + Math.max(0, 100 - s.stock), 0)}
             </span>
           </div>
-
-          {/* Brand tag */}
-          {product.brand && (
-            <span className="mt-1 inline-block rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-medium text-accent leading-none">
-              {pickName(product.brand.translations) ?? ''}
-            </span>
-          )}
         </div>
       </Link>
     </div>

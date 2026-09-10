@@ -24,9 +24,12 @@ type Order = BuyerOrderControllerFindAll200Item;
 export function OrdersPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const ordersQuery = useBuyerOrderControllerFindAll({
-    query: { select: (res) => res.data },
-  });
+  const ordersQuery = useBuyerOrderControllerFindAll(
+    {},
+    {
+      query: { select: (res) => res.data },
+    },
+  );
   const [statusFilter, setStatusFilter] = useState('');
   const [cancelling, setCancelling] = useState<Order | null>(null);
 
@@ -40,9 +43,14 @@ export function OrdersPage() {
     onError: (err) => toast.error(errorMessage(err)),
   });
 
-  const orders = ordersQuery.data;
+  const raw = ordersQuery.data;
+  const orders: Order[] = Array.isArray(raw)
+    ? raw
+    : Array.isArray((raw as any)?.data)
+      ? (raw as any).data
+      : [];
   const filtered = statusFilter
-    ? (orders ?? []).filter((o) => o.status === statusFilter)
+    ? orders.filter((o) => o.status === statusFilter)
     : orders;
 
   const FILTERS = [

@@ -32,11 +32,6 @@ type SortKey = (typeof SORTS)[number]['key'];
 
 export function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [keyword, setKeyword] = useState(searchParams.get('keyword') ?? '');
-
-  useEffect(() => {
-    setKeyword(searchParams.get('keyword') ?? '');
-  }, [searchParams]);
 
   const setParam = (key: string, value: string | null) => {
     const next = new URLSearchParams(searchParams);
@@ -247,34 +242,6 @@ export function ProductsPage() {
               </button>
             </span>
           </div>
-
-          {/* inline search */}
-          <form
-            className="mt-3 flex items-stretch"
-            role="search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setParam('keyword', keyword.trim() || null);
-            }}
-          >
-            <div className="relative flex-1">
-              <Search
-                size={15}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft"
-                aria-hidden
-              />
-              <input
-                className="input rounded-r-none pl-9"
-                placeholder="Tìm trong cửa hàng..."
-                aria-label="Tìm trong cửa hàng"
-                value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
-              />
-            </div>
-            <button type="submit" className="btn btn--primary rounded-l-none">
-              Tìm
-            </button>
-          </form>
 
           {productQuery.isPending ? (
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">

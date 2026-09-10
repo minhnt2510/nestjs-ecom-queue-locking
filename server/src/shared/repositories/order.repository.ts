@@ -135,20 +135,7 @@ export class OrderRepository extends BaseRepository {
   }
 
   async updateOrderNote(orderId: number, sellerNote: string | null | undefined, shopId: number, roleName: string) {
-    const order = await this.prisma.order.findUnique({
-      where: { id: orderId },
-      include: orderInclude,
-    });
-    if (!order) {
-      throw new BadRequestException(this.messageService.t('orderNotFound'));
-    }
-
-    if (roleName !== ROLES.ADMIN) {
-      const allowed = await this.canAccessOrder(shopId, order);
-      if (!allowed) {
-        throw new ForbiddenException('Bạn không có quyền cập nhật đơn hàng này');
-      }
-    }
+    await this.assertManageAccess(this.prisma, orderId, shopId, roleName);
 
     return this.prisma.order.update({
       where: { id: orderId },
@@ -448,7 +435,7 @@ export class OrderRepository extends BaseRepository {
         throw new BadRequestException(this.messageService.t('orderNotFound'));
       }
       if (order.status !== 'PENDING_DELIVERY') {
-        throw new BadRequestException(this.messageService.t('cannotUpdateOrderStatus'));
+        throw new BadRequestException(this.messageService.t('invalidOrderTransition'));
       }
 
       return tx.order.update({

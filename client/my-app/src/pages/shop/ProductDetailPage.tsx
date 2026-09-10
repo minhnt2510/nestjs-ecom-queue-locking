@@ -432,7 +432,11 @@ export function ProductDetailPage() {
         </dl>
       </div>
 
-      <ReviewSection productId={product.id} />
+      <ReviewSection
+        productId={product.id}
+        productSkuIds={product.skus?.map((s) => s.id)}
+        productName={name}
+      />
 
       {related.length > 0 && (
         <section className="mt-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] sm:p-6">

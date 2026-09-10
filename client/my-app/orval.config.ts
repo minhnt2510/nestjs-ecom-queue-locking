@@ -2,7 +2,10 @@ import { defineConfig } from 'orval';
 
 export default defineConfig({
   api: {
-    input: '../../server/openapi.json',
+    input: {
+      target: '../../server/openapi.json',
+      validation: false,
+    },
     output: {
       target: './src/api/hooks.ts',
       client: 'react-query',

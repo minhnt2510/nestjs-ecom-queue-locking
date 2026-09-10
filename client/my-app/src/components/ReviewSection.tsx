@@ -7,6 +7,7 @@ import clsx from 'clsx';
 import {
   getReviewControllerFindByProductQueryKey,
   reviewControllerCreate,
+  useBuyerOrderControllerFindAll,
   useReviewControllerFindByProduct,
 } from '../api/hooks';
 import type { ReviewControllerFindByProduct200DataItem } from '../api/hooks';
@@ -17,7 +18,15 @@ import { Button } from './ui/Button';
 
 const PAGE_SIZE = 5;
 
-export function ReviewSection({ productId }: { productId: number }) {
+export function ReviewSection({
+  productId,
+  productSkuIds,
+  productName,
+}: {
+  productId: number;
+  productSkuIds?: number[];
+  productName?: string;
+}) {
   const { user, status } = useAuth();
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
@@ -28,6 +37,31 @@ export function ReviewSection({ productId }: { productId: number }) {
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
   const [content, setContent] = useState('');
+
+  const authenticated = status === 'authenticated';
+
+  const ordersQuery = useBuyerOrderControllerFindAll(
+    {},
+    {
+      query: { select: (res) => res.data, enabled: authenticated },
+    },
+  );
+
+  const ordersList = Array.isArray(ordersQuery.data)
+    ? ordersQuery.data
+    : Array.isArray((ordersQuery.data as any)?.data)
+      ? ((ordersQuery.data as any).data as BuyerOrderControllerFindAll200Item[])
+      : [];
+
+  const hasPurchasedAndDelivered = Boolean(
+    ordersList.some((order) => {
+      if (order.status !== 'DELIVERED') return false;
+      return order.snapshots?.some((snap) =>
+        (productSkuIds?.length ? productSkuIds.includes(snap.skuId) : false) ||
+        (productName ? snap.productName?.toLowerCase().includes(productName.toLowerCase()) : false),
+      );
+    }),
+  );
 
   const reviewsQuery = useReviewControllerFindByProduct(
     productId,
@@ -44,8 +78,7 @@ export function ReviewSection({ productId }: { productId: number }) {
   }, [result, page]);
 
   const myReview = items.find((item) => item.user.id === user?.id);
-  const authenticated = status === 'authenticated';
-  const canReview = authenticated && !myReview && !showForm;
+  const canReview = authenticated && hasPurchasedAndDelivered && !myReview && !showForm;
 
   const invalidate = () => {
     queryClient.invalidateQueries({
@@ -153,6 +186,11 @@ export function ReviewSection({ productId }: { productId: number }) {
             >
               Viết đánh giá
             </button>
+          )}
+          {authenticated && !hasPurchasedAndDelivered && !myReview && (
+            <div className="mt-4 rounded-md border border-line bg-white/70 p-2.5 text-center text-xs text-ink-soft">
+              Chỉ khách hàng đã mua và nhận hàng thành công mới có thể đánh giá sản phẩm này.
+            </div>
           )}
           {!authenticated && (
             <Link
