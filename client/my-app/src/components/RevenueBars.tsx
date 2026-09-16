@@ -9,14 +9,14 @@ export interface RevenuePoint {
 }
 
 /** Biểu đồ cột doanh thu theo ngày — CSS thuần, không dependency. */
-export function RevenueBars({ data }: { data: RevenuePoint[] }) {
+export function RevenueBars({ data, title = 'Doanh thu theo thời gian' }: { data: RevenuePoint[]; title?: string }) {
   const max = Math.max(...data.map((d) => d.revenue), 1);
   const total = data.reduce((s, d) => s + d.revenue, 0);
 
   return (
     <div className="rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-sm font-bold text-ink">Doanh thu 14 ngày gần đây</h2>
+        <h2 className="text-sm font-bold text-ink">{title}</h2>
         <span className="tnum text-xs text-ink-soft">
           Tổng: <span className="font-bold text-accent">{formatVND(total)}</span>
         </span>
@@ -25,17 +25,12 @@ export function RevenueBars({ data }: { data: RevenuePoint[] }) {
       <div
         className="mt-4 flex h-32 items-end gap-1.5"
         role="img"
-        aria-label="Biểu đồ doanh thu 14 ngày gần đây"
+        aria-label={title}
       >
         {data.map((point, i) => {
           const height = point.revenue > 0 ? Math.max((point.revenue / max) * 100, 4) : 2;
-          const day = new Date();
-          day.setDate(day.getDate() - (13 - i));
-          const fullLabel = day.toLocaleDateString('vi-VN', {
-            weekday: 'short',
-            day: '2-digit',
-            month: '2-digit',
-          });
+          const day = point.label.includes('-') ? new Date(`${point.label}T00:00:00`) : null;
+          const fullLabel = day ? day.toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit' }) : point.label;
           return (
             <div
               key={point.label}
@@ -59,7 +54,7 @@ export function RevenueBars({ data }: { data: RevenuePoint[] }) {
                   i % 2 === 0 ? 'text-ink-soft' : 'text-transparent',
                 )}
               >
-                {point.label}
+                {day ? day.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }) : point.label}
               </span>
             </div>
           );

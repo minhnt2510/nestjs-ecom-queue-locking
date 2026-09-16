@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
 export const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PAYMENT_MODE: z.literal('vnpay_sandbox').default('vnpay_sandbox'),
+  PAYMENT_EXPIRY_WORKER: z.coerce.boolean().default(false),
   PORT: z.coerce.number().default(3000),
   DATABASE_URL: z.string().url(),
   JWT_SECRET: z
@@ -29,6 +32,10 @@ export const envSchema = z.object({
   AWS_ACCESS_KEY_ID: z.string().optional(),
   AWS_SECRET_ACCESS_KEY: z.string().optional(),
   AWS_BUCKET: z.string().optional(),
+  VNPAY_TMN_CODE: z.string().length(8).optional(),
+  VNPAY_HASH_SECRET: z.string().min(32).optional(),
+  VNPAY_PAYMENT_URL: z.string().url().default('https://sandbox.vnpayment.vn/paymentv2/vpcpay.html'),
+  VNPAY_RETURN_URL: z.string().url().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

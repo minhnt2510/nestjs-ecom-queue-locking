@@ -337,6 +337,7 @@ export class OrderRepository extends BaseRepository {
           data: {
             user: { connect: { id: userId } },
             status: 'PENDING_CONFIRMATION',
+            paymentMethod: 'COD',
             voucherCode: voucherCode ?? null,
             shippingName: shipping?.shippingName ?? null,
             shippingPhone: shipping?.shippingPhone ?? null,

@@ -63,6 +63,9 @@ export class CartService {
     }
 
     const existing = await this.cartRepository.findBySku(userId, dto.skuId);
+    if (existing) {
+      await this.assertNotPaymentLocked(existing.id, userId);
+    }
     const newQuantity = (existing?.quantity ?? 0) + dto.quantity;
     if (newQuantity > sku.stock) {
       throw new BadRequestException(this.messageService.t('insufficientStock'));
@@ -72,6 +75,7 @@ export class CartService {
   }
 
   async updateItem(id: number, userId: number, dto: UpdateCartItemDto) {
+    await this.assertNotPaymentLocked(id, userId);
     const item = await this.cartRepository.findByIdForUser(id, userId);
     if (!item) {
       throw new NotFoundException(this.messageService.t('cartItemNotFound'));
@@ -85,6 +89,7 @@ export class CartService {
   }
 
   async removeItem(id: number, userId: number) {
+    await this.assertNotPaymentLocked(id, userId);
     const item = await this.cartRepository.findByIdForUser(id, userId);
     if (!item) {
       throw new NotFoundException(this.messageService.t('cartItemNotFound'));
@@ -92,5 +97,14 @@ export class CartService {
 
     await this.cartRepository.remove(id, userId);
     return { message: this.messageService.t('deleteSuccess') };
+  }
+
+  private async assertNotPaymentLocked(id: number, userId: number) {
+    const lock = await this.prisma.paymentCartLock.findFirst({
+      where: { cartItemId: id, paymentIntent: { userId, status: 'PENDING' } },
+    });
+    if (lock) {
+      throw new BadRequestException('Sản phẩm đang được giữ cho một giao dịch thanh toán VNPAY.');
+    }
   }
 }

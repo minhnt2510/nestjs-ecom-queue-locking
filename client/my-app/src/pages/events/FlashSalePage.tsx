@@ -1,18 +1,21 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Zap, Clock, TrendingUp } from "lucide-react";
 import { useProductControllerFindAll } from "../../api/hooks";
 import { formatVND, imageUrl } from "../../lib/format";
 
+const firstSkuImage = (skus: unknown) =>
+  Array.isArray(skus)
+    ? ((skus[0] as { images?: string[] } | undefined)?.images?.[0] ?? '')
+    : '';
+
 export function FlashSalePage() {
-  const [page, setPage] = useState(1);
   const { data, isLoading } = useProductControllerFindAll({
     isFlashSale: true,
-    page,
+    page: 1,
     limit: 24,
   });
 
-  const products = data?.data || [];
+  const products = data?.data.data ?? [];
 
   return (
     <div className="min-h-screen bg-gray-50 pb-12">
@@ -62,7 +65,7 @@ export function FlashSalePage() {
               >
                 <div className="relative aspect-square">
                   <img
-                    src={imageUrl(product.skus?.[0]?.images?.[0] || "")}
+                    src={imageUrl(firstSkuImage(product.skus))}
                     alt={product.translations?.[0]?.name || product.id.toString()}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />

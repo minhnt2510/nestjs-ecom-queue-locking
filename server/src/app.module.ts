@@ -27,6 +27,7 @@ import { ShopSettingsModule } from './routes/shop-settings/shop-settings.module.
 import { SubAccountModule } from './routes/sub-account/sub-account.module.js';
 import { NotificationModule } from './routes/notification/notification.module.js';
 import { AddressModule } from './routes/address/address.module.js';
+import { PaymentModule } from './routes/payment/payment.module.js';
 
 @Module({
   imports: [
@@ -53,6 +54,7 @@ import { AddressModule } from './routes/address/address.module.js';
     SubAccountModule,
     NotificationModule,
     AddressModule,
+    PaymentModule,
   ],
   controllers: [AppController],
   providers: [

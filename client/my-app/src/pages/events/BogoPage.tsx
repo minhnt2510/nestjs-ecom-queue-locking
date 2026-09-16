@@ -3,12 +3,17 @@ import { Gift, Sparkles, ArrowRight } from "lucide-react";
 import { useProductControllerFindAll } from "../../api/hooks";
 import { formatVND, imageUrl } from "../../lib/format";
 
+const firstSkuImage = (skus: unknown) =>
+  Array.isArray(skus)
+    ? ((skus[0] as { images?: string[] } | undefined)?.images?.[0] ?? '')
+    : '';
+
 export function BogoPage() {
   const { data, isLoading } = useProductControllerFindAll({
     limit: 8,
   });
 
-  const products = data?.data || [];
+  const products = data?.data.data ?? [];
 
   return (
     <div className="min-h-screen bg-gray-50 pb-12">
@@ -66,7 +71,7 @@ export function BogoPage() {
                   </div>
                   <Link to={`/products/${product.id}`} className="block aspect-square overflow-hidden bg-gray-100">
                     <img
-                      src={imageUrl(product.skus?.[0]?.images?.[0] || "")}
+                      src={imageUrl(firstSkuImage(product.skus))}
                       alt={product.translations?.[0]?.name}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     />

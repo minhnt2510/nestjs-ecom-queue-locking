@@ -5,6 +5,7 @@ import { UserRepository } from '../../shared/repositories/user.repository.js';
 import { MailService } from '../../shared/services/mail.service.js';
 import { FinanceService } from '../finance/finance.service.js';
 import { NotificationService } from '../notification/notification.service.js';
+import { PaymentService } from '../payment/payment.service.js';
 import { CreateOrderDto, UpdateOrderStatusDto } from './dto/order.dto.js';
 
 interface OrderWithSnapshots {
@@ -48,6 +49,7 @@ export class OrderService {
     private readonly messageService: MessageService,
     private readonly financeService: FinanceService,
     private readonly notificationService: NotificationService,
+    private readonly paymentService: PaymentService,
   ) {}
 
   async findAll(userId: number, status?: string) {
@@ -96,6 +98,9 @@ export class OrderService {
         await this.financeService.creditOrderRevenue(updated.id);
       } else if (dto.status === 'RETURNED' && prev?.status === 'DELIVERED') {
         await this.financeService.refundOrderRevenue(updated.id);
+        await this.paymentService.requireRefundForOrder(updated.id, 'Đơn hàng đã trả hàng.');
+      } else if (dto.status === 'CANCELLED') {
+        await this.paymentService.requireRefundForOrder(updated.id, 'Đơn hàng đã bị hủy.');
       }
       // Thông báo realtime cho người mua về trạng thái đơn hàng
       const meta = STATUS_LABELS[dto.status];
@@ -135,8 +140,12 @@ export class OrderService {
     return order;
   }
 
-  cancel(id: number, userId: number) {
-    return this.orderRepository.cancelOrder(id, userId);
+  async cancel(id: number, userId: number) {
+    const cancelled = await this.orderRepository.cancelOrder(id, userId);
+    if (cancelled) {
+      await this.paymentService.requireRefundForOrder(id, 'Người mua đã hủy đơn hàng.');
+    }
+    return cancelled;
   }
 
   async confirmReceived(id: number, userId: number) {

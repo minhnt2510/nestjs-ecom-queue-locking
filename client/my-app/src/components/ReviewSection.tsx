@@ -10,7 +10,10 @@ import {
   useBuyerOrderControllerFindAll,
   useReviewControllerFindByProduct,
 } from '../api/hooks';
-import type { ReviewControllerFindByProduct200DataItem } from '../api/hooks';
+import type {
+  BuyerOrderControllerFindAll200Item,
+  ReviewControllerFindByProduct200DataItem,
+} from '../api/hooks';
 import { errorMessage, useAuth } from '../auth/AuthContext';
 import { imageUrl } from "../lib/format";
 import { formatDate } from '../lib/format';
@@ -41,7 +44,7 @@ export function ReviewSection({
   const authenticated = status === 'authenticated';
 
   const ordersQuery = useBuyerOrderControllerFindAll(
-    {},
+    { status: '' },
     {
       query: { select: (res) => res.data, enabled: authenticated },
     },

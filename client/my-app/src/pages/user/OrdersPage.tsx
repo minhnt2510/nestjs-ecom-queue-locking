@@ -25,7 +25,7 @@ export function OrdersPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const ordersQuery = useBuyerOrderControllerFindAll(
-    {},
+    { status: '' },
     {
       query: { select: (res) => res.data },
     },

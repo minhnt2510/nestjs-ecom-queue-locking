@@ -26,6 +26,8 @@ import { NotificationsPage } from './pages/NotificationsPage';
 import { AddressesPage } from './pages/user/AddressesPage';
 import { UsersPage } from './pages/admin/UsersPage';
 import { CartPage } from './pages/shop/CartPage';
+import { VnpayPaymentPage } from './pages/shop/VietQrPaymentPage';
+import { VnpayReturnPage } from './pages/shop/VnpayReturnPage';
 import { OrdersPage } from './pages/user/OrdersPage';
 import { OrderDetailPage } from './pages/user/OrderDetailPage';
 import { ProductsPage } from './pages/shop/ProductsPage';
@@ -46,8 +48,10 @@ import { SellerFinancePage } from './pages/seller/SellerFinancePage';
 import { SellerAnalyticsPage } from './pages/seller/SellerAnalyticsPage';
 import { ProductFormPage } from './pages/seller/ProductFormPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { AdminOrdersPage } from './pages/admin/AdminOrdersPage';
 import { AdminCatalogPage } from './pages/admin/AdminCatalogPage';
 import { AdminWithdrawalsPage } from './pages/admin/AdminWithdrawalsPage';
+import { AdminPaymentsPage } from './pages/admin/AdminPaymentsPage';
 import { AdminModerationPage } from './pages/admin/AdminModerationPage';
 import { AdminShopsPage } from './pages/admin/AdminShopsPage';
 import { AdminRolesPage } from './pages/admin/AdminRolesPage';
@@ -113,12 +117,14 @@ const router = createBrowserRouter([
           { path: 'events/zero-fee', element: <ZeroFeePage /> },
           { path: 'events/bogo', element: <BogoPage /> },
           // giỏ hàng mở cho cả khách vãng lai (lưu localStorage, gộp khi đăng nhập)
-          { path: 'cart', element: <CartPage /> },
+              { path: 'cart', element: <CartPage /> },
           {
             // authenticated areas — orders, profile, admin
             element: <RequireAuth />,
             children: [
               { path: 'wishlist', element: <WishlistPage /> },
+              { path: 'payments/:id', element: <VnpayPaymentPage /> },
+              { path: 'payments/vnpay/return', element: <VnpayReturnPage /> },
               { path: 'orders', element: <OrdersPage /> },
               { path: 'notifications', element: <NotificationsPage /> },
               { path: 'addresses', element: <AddressesPage /> },
@@ -135,8 +141,10 @@ const router = createBrowserRouter([
                     element: <AdminLayout />,
                     children: [
                       { index: true, element: <AdminDashboardPage /> },
+                      { path: 'orders', element: <AdminOrdersPage /> },
                       { path: 'catalog', element: <AdminCatalogPage /> },
                       { path: 'withdrawals', element: <AdminWithdrawalsPage /> },
+                      { path: 'payments', element: <AdminPaymentsPage /> },
                       { path: 'moderation', element: <AdminModerationPage /> },
                       { path: 'shops', element: <AdminShopsPage /> },
                       { path: 'users', element: <UsersPage /> },

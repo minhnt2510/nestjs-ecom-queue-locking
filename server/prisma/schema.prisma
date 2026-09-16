@@ -38,6 +38,21 @@ enum WalletTransactionType {
   REFUND
 }
 
+enum PaymentIntentStatus {
+  PENDING
+  PAID
+  EXPIRED
+  REFUND_REQUIRED
+  REFUNDED
+  FAILED
+}
+
+enum PaymentMethod {
+  COD
+  VIETQR
+  VNPAY
+}
+
 enum WithdrawalStatus {
   PENDING
   APPROVED
@@ -157,6 +172,7 @@ model User {
   devices          Device[]
   cartItems        CartItem[]
   orders           Order[]        @relation("UserOrders")
+  paymentIntents   PaymentIntent[]
   reviews          Review[]
   wishlistItems    WishlistItem[]
   sentMessages        Message[]        @relation("SentMessages")
@@ -404,6 +420,7 @@ model SKU {
   variantOptions SkusVariantOption[]
   cartItems      CartItem[]
   snapshots      ProductSKUSnapshot[]
+  paymentItems   PaymentIntentItem[]
 }
 
 model Brand {
@@ -450,6 +467,7 @@ model CartItem {
 
   sku  SKU  @relation(fields: [skuId], references: [id])
   user User @relation(fields: [userId], references: [id])
+  paymentCartLock PaymentCartLock?
 
   @@unique([userId, skuId])
 }
@@ -484,12 +502,94 @@ model Order {
   deletedAt       DateTime?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
+  paymentIntentId Int?       @unique
+  paymentMethod   PaymentMethod @default(COD)
 
   user      User                @relation("UserOrders", fields: [userId], references: [id])
   createdBy User?               @relation("OrderCreatedBy", fields: [createdById], references: [id])
   updatedBy User?               @relation("OrderUpdatedBy", fields: [updatedById], references: [id])
   snapshots ProductSKUSnapshot[]
   history   OrderHistory[]
+  paymentIntent PaymentIntent? @relation(fields: [paymentIntentId], references: [id])
+}
+
+model PaymentIntent {
+  id                    Int                 @id @default(autoincrement())
+  userId                Int
+  status                PaymentIntentStatus @default(PENDING)
+  amount                Int
+  idempotencyKey        String              @unique @default(uuid())
+  provider              String              @default("mock")
+  voucherCode           String?
+  voucherPromotionId    Int?
+  shippingName          String?
+  shippingPhone         String?
+  shippingAddress       String?
+  expiresAt             DateTime
+  providerPaymentId     String?             @unique
+  checkoutUrl           String?
+  qrDataUrl             String?
+  transferContent       String?
+  receivingAccountNo    String?
+  receivingAccountName  String?
+  receivingBankBin      String?
+  bankReference         String?             @unique
+  receivedAmount        Int?
+  failureReason         String?
+  refundedAt            DateTime?
+  refundReviewedById    Int?
+  refundNote            String?
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  user       User                  @relation(fields: [userId], references: [id])
+  order      Order?
+  items      PaymentIntentItem[]
+  cartLocks  PaymentCartLock[]
+  events     PaymentEvent[]
+
+  @@index([userId, status])
+  @@index([status, expiresAt])
+}
+
+model PaymentEvent {
+  id              Int      @id @default(autoincrement())
+  paymentIntentId Int?
+  provider        String
+  reference        String?
+  eventType       String
+  accepted        Boolean  @default(false)
+  payload         Json
+  processedAt     DateTime @default(now())
+
+  paymentIntent PaymentIntent? @relation(fields: [paymentIntentId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, reference])
+  @@index([paymentIntentId, processedAt])
+}
+
+model PaymentIntentItem {
+  id              Int           @id @default(autoincrement())
+  paymentIntentId Int
+  productName     String
+  price           Float
+  discountAmount  Float         @default(0)
+  images          Json
+  skuValue        String
+  quantity        Int
+  skuId           Int
+
+  paymentIntent PaymentIntent @relation(fields: [paymentIntentId], references: [id], onDelete: Cascade)
+  sku           SKU           @relation(fields: [skuId], references: [id])
+}
+
+model PaymentCartLock {
+  id              Int           @id @default(autoincrement())
+  paymentIntentId Int
+  cartItemId      Int           @unique
+
+  paymentIntent PaymentIntent @relation(fields: [paymentIntentId], references: [id], onDelete: Cascade)
+  cartItem      CartItem      @relation(fields: [cartItemId], references: [id], onDelete: Cascade)
 }
 
 model Promotion {

@@ -2749,6 +2749,15 @@ export type BuyerOrderControllerFindAllParams = {
 status: string;
 };
 
+export type BuyerOrderControllerFindAll200ItemPaymentMethod = typeof BuyerOrderControllerFindAll200ItemPaymentMethod[keyof typeof BuyerOrderControllerFindAll200ItemPaymentMethod];
+
+
+export const BuyerOrderControllerFindAll200ItemPaymentMethod = {
+  COD: 'COD',
+  VIETQR: 'VIETQR',
+  VNPAY: 'VNPAY',
+} as const;
+
 export type BuyerOrderControllerFindAll200ItemSnapshotsItem = {
   id: number;
   productName: string;
@@ -2787,6 +2796,7 @@ export type BuyerOrderControllerFindAll200Item = {
   id: number;
   userId: number;
   status: string;
+  paymentMethod?: BuyerOrderControllerFindAll200ItemPaymentMethod;
   /** @nullable */
   voucherCode?: string | null;
   /** @nullable */
@@ -2836,6 +2846,15 @@ export type BuyerOrderControllerCreateBody = {
   shippingAddress?: string;
 };
 
+export type BuyerOrderControllerCreate200PaymentMethod = typeof BuyerOrderControllerCreate200PaymentMethod[keyof typeof BuyerOrderControllerCreate200PaymentMethod];
+
+
+export const BuyerOrderControllerCreate200PaymentMethod = {
+  COD: 'COD',
+  VIETQR: 'VIETQR',
+  VNPAY: 'VNPAY',
+} as const;
+
 export type BuyerOrderControllerCreate200SnapshotsItem = {
   id: number;
   productName: string;
@@ -2874,6 +2893,7 @@ export type BuyerOrderControllerCreate200 = {
   id: number;
   userId: number;
   status: string;
+  paymentMethod?: BuyerOrderControllerCreate200PaymentMethod;
   /** @nullable */
   voucherCode?: string | null;
   /** @nullable */
@@ -2896,6 +2916,15 @@ export type BuyerOrderControllerCreate200 = {
   history?: BuyerOrderControllerCreate200HistoryItem[];
   user?: BuyerOrderControllerCreate200User;
 };
+
+export type BuyerOrderControllerFindOne200PaymentMethod = typeof BuyerOrderControllerFindOne200PaymentMethod[keyof typeof BuyerOrderControllerFindOne200PaymentMethod];
+
+
+export const BuyerOrderControllerFindOne200PaymentMethod = {
+  COD: 'COD',
+  VIETQR: 'VIETQR',
+  VNPAY: 'VNPAY',
+} as const;
 
 export type BuyerOrderControllerFindOne200SnapshotsItem = {
   id: number;
@@ -2935,6 +2964,7 @@ export type BuyerOrderControllerFindOne200 = {
   id: number;
   userId: number;
   status: string;
+  paymentMethod?: BuyerOrderControllerFindOne200PaymentMethod;
   /** @nullable */
   voucherCode?: string | null;
   /** @nullable */
@@ -2957,6 +2987,15 @@ export type BuyerOrderControllerFindOne200 = {
   history?: BuyerOrderControllerFindOne200HistoryItem[];
   user?: BuyerOrderControllerFindOne200User;
 };
+
+export type BuyerOrderControllerCancel200PaymentMethod = typeof BuyerOrderControllerCancel200PaymentMethod[keyof typeof BuyerOrderControllerCancel200PaymentMethod];
+
+
+export const BuyerOrderControllerCancel200PaymentMethod = {
+  COD: 'COD',
+  VIETQR: 'VIETQR',
+  VNPAY: 'VNPAY',
+} as const;
 
 export type BuyerOrderControllerCancel200SnapshotsItem = {
   id: number;
@@ -2996,6 +3035,7 @@ export type BuyerOrderControllerCancel200 = {
   id: number;
   userId: number;
   status: string;
+  paymentMethod?: BuyerOrderControllerCancel200PaymentMethod;
   /** @nullable */
   voucherCode?: string | null;
   /** @nullable */
@@ -3018,6 +3058,15 @@ export type BuyerOrderControllerCancel200 = {
   history?: BuyerOrderControllerCancel200HistoryItem[];
   user?: BuyerOrderControllerCancel200User;
 };
+
+export type BuyerOrderControllerConfirmReceived200PaymentMethod = typeof BuyerOrderControllerConfirmReceived200PaymentMethod[keyof typeof BuyerOrderControllerConfirmReceived200PaymentMethod];
+
+
+export const BuyerOrderControllerConfirmReceived200PaymentMethod = {
+  COD: 'COD',
+  VIETQR: 'VIETQR',
+  VNPAY: 'VNPAY',
+} as const;
 
 export type BuyerOrderControllerConfirmReceived200SnapshotsItem = {
   id: number;
@@ -3057,6 +3106,7 @@ export type BuyerOrderControllerConfirmReceived200 = {
   id: number;
   userId: number;
   status: string;
+  paymentMethod?: BuyerOrderControllerConfirmReceived200PaymentMethod;
   /** @nullable */
   voucherCode?: string | null;
   /** @nullable */
@@ -3079,6 +3129,15 @@ export type BuyerOrderControllerConfirmReceived200 = {
   history?: BuyerOrderControllerConfirmReceived200HistoryItem[];
   user?: BuyerOrderControllerConfirmReceived200User;
 };
+
+export type SellerOrderControllerFindAllManage200ItemPaymentMethod = typeof SellerOrderControllerFindAllManage200ItemPaymentMethod[keyof typeof SellerOrderControllerFindAllManage200ItemPaymentMethod];
+
+
+export const SellerOrderControllerFindAllManage200ItemPaymentMethod = {
+  COD: 'COD',
+  VIETQR: 'VIETQR',
+  VNPAY: 'VNPAY',
+} as const;
 
 export type SellerOrderControllerFindAllManage200ItemSnapshotsItem = {
   id: number;
@@ -3118,6 +3177,7 @@ export type SellerOrderControllerFindAllManage200Item = {
   id: number;
   userId: number;
   status: string;
+  paymentMethod?: SellerOrderControllerFindAllManage200ItemPaymentMethod;
   /** @nullable */
   voucherCode?: string | null;
   /** @nullable */
@@ -3140,6 +3200,15 @@ export type SellerOrderControllerFindAllManage200Item = {
   history?: SellerOrderControllerFindAllManage200ItemHistoryItem[];
   user?: SellerOrderControllerFindAllManage200ItemUser;
 };
+
+export type SellerOrderControllerFindOneManage200PaymentMethod = typeof SellerOrderControllerFindOneManage200PaymentMethod[keyof typeof SellerOrderControllerFindOneManage200PaymentMethod];
+
+
+export const SellerOrderControllerFindOneManage200PaymentMethod = {
+  COD: 'COD',
+  VIETQR: 'VIETQR',
+  VNPAY: 'VNPAY',
+} as const;
 
 export type SellerOrderControllerFindOneManage200SnapshotsItem = {
   id: number;
@@ -3179,6 +3248,7 @@ export type SellerOrderControllerFindOneManage200 = {
   id: number;
   userId: number;
   status: string;
+  paymentMethod?: SellerOrderControllerFindOneManage200PaymentMethod;
   /** @nullable */
   voucherCode?: string | null;
   /** @nullable */
@@ -3209,6 +3279,15 @@ export type SellerOrderControllerUpdateOrderBody = {
      */
   sellerNote: string | null;
 };
+
+export type SellerOrderControllerUpdateOrder200PaymentMethod = typeof SellerOrderControllerUpdateOrder200PaymentMethod[keyof typeof SellerOrderControllerUpdateOrder200PaymentMethod];
+
+
+export const SellerOrderControllerUpdateOrder200PaymentMethod = {
+  COD: 'COD',
+  VIETQR: 'VIETQR',
+  VNPAY: 'VNPAY',
+} as const;
 
 export type SellerOrderControllerUpdateOrder200SnapshotsItem = {
   id: number;
@@ -3248,6 +3327,7 @@ export type SellerOrderControllerUpdateOrder200 = {
   id: number;
   userId: number;
   status: string;
+  paymentMethod?: SellerOrderControllerUpdateOrder200PaymentMethod;
   /** @nullable */
   voucherCode?: string | null;
   /** @nullable */
@@ -3291,6 +3371,15 @@ export type SellerOrderControllerUpdateStatusBody = {
   note?: string;
 };
 
+export type SellerOrderControllerUpdateStatus200PaymentMethod = typeof SellerOrderControllerUpdateStatus200PaymentMethod[keyof typeof SellerOrderControllerUpdateStatus200PaymentMethod];
+
+
+export const SellerOrderControllerUpdateStatus200PaymentMethod = {
+  COD: 'COD',
+  VIETQR: 'VIETQR',
+  VNPAY: 'VNPAY',
+} as const;
+
 export type SellerOrderControllerUpdateStatus200SnapshotsItem = {
   id: number;
   productName: string;
@@ -3329,6 +3418,7 @@ export type SellerOrderControllerUpdateStatus200 = {
   id: number;
   userId: number;
   status: string;
+  paymentMethod?: SellerOrderControllerUpdateStatus200PaymentMethod;
   /** @nullable */
   voucherCode?: string | null;
   /** @nullable */
@@ -3508,6 +3598,112 @@ export type ManageWithdrawalControllerReview200 = {
   /** @nullable */
   note?: string | null;
   createdAt: string;
+};
+
+export type BuyerPaymentControllerCreateBody = {
+  /**
+     * @minItems 1
+     * @items.maximum 9007199254740991
+     * @items.exclusiveMinimum 0
+     */
+  cartItemIds: number[];
+  /** @pattern ^[A-Z0-9]{4,20}$ */
+  voucherCode?: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  shippingName: string;
+  /**
+     * @minLength 8
+     * @maxLength 20
+     */
+  shippingPhone: string;
+  /**
+     * @minLength 5
+     * @maxLength 500
+     */
+  shippingAddress: string;
+};
+
+export type BuyerPaymentControllerCreate200ItemsItem = {
+  id: number;
+  productName: string;
+  price: number;
+  discountAmount: number;
+  images: unknown;
+  skuValue: string;
+  quantity: number;
+};
+
+export type BuyerPaymentControllerCreate200 = {
+  id: number;
+  status: string;
+  amount: number;
+  expiresAt: string;
+  /** @nullable */
+  checkoutUrl: string | null;
+  /** @nullable */
+  qrDataUrl: string | null;
+  /** @nullable */
+  transferContent: string | null;
+  /** @nullable */
+  receivingAccountNo: string | null;
+  /** @nullable */
+  receivingAccountName: string | null;
+  /** @nullable */
+  receivingBankBin: string | null;
+  /** @nullable */
+  orderId: number | null;
+  /** @nullable */
+  failureReason: string | null;
+  items: BuyerPaymentControllerCreate200ItemsItem[];
+};
+
+export type BuyerPaymentControllerFindOne200ItemsItem = {
+  id: number;
+  productName: string;
+  price: number;
+  discountAmount: number;
+  images: unknown;
+  skuValue: string;
+  quantity: number;
+};
+
+export type BuyerPaymentControllerFindOne200 = {
+  id: number;
+  status: string;
+  amount: number;
+  expiresAt: string;
+  /** @nullable */
+  checkoutUrl: string | null;
+  /** @nullable */
+  qrDataUrl: string | null;
+  /** @nullable */
+  transferContent: string | null;
+  /** @nullable */
+  receivingAccountNo: string | null;
+  /** @nullable */
+  receivingAccountName: string | null;
+  /** @nullable */
+  receivingBankBin: string | null;
+  /** @nullable */
+  orderId: number | null;
+  /** @nullable */
+  failureReason: string | null;
+  items: BuyerPaymentControllerFindOne200ItemsItem[];
+};
+
+export type ManagePaymentControllerFindAllParams = {
+status: string;
+};
+
+export type ManagePaymentControllerReviewRefundBody = {
+  /**
+     * @minLength 1
+     * @maxLength 500
+     */
+  note: string;
 };
 
 export type ReviewControllerFindByProductParams = {
@@ -13288,6 +13484,443 @@ export function useManageWithdrawalControllerReview<TData = Awaited<ReturnType<t
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getManageWithdrawalControllerReviewQueryOptions(id,manageWithdrawalControllerReviewBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const buyerPaymentControllerCreate = (
+    buyerPaymentControllerCreateBody: BuyerPaymentControllerCreateBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<BuyerPaymentControllerCreate200>> => {
+
+
+    return axios.default.post(
+      `/buyer/payments/vietqr`,
+      buyerPaymentControllerCreateBody,options
+    );
+  }
+
+
+
+
+export const getBuyerPaymentControllerCreateQueryKey = (buyerPaymentControllerCreateBody?: BuyerPaymentControllerCreateBody,) => {
+    return [
+    'POST', `/buyer/payments/vietqr`, buyerPaymentControllerCreateBody
+    ] as const;
+    }
+
+
+export const getBuyerPaymentControllerCreateQueryOptions = <TData = Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError = AxiosError<unknown>>(buyerPaymentControllerCreateBody: BuyerPaymentControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getBuyerPaymentControllerCreateQueryKey(buyerPaymentControllerCreateBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof buyerPaymentControllerCreate>>> = ({ signal }) => buyerPaymentControllerCreate(buyerPaymentControllerCreateBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BuyerPaymentControllerCreateQueryResult = NonNullable<Awaited<ReturnType<typeof buyerPaymentControllerCreate>>>
+export type BuyerPaymentControllerCreateQueryError = AxiosError<unknown>
+
+
+export function useBuyerPaymentControllerCreate<TData = Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError = AxiosError<unknown>>(
+ buyerPaymentControllerCreateBody: BuyerPaymentControllerCreateBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerPaymentControllerCreate>>,
+          TError,
+          Awaited<ReturnType<typeof buyerPaymentControllerCreate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useBuyerPaymentControllerCreate<TData = Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError = AxiosError<unknown>>(
+ buyerPaymentControllerCreateBody: BuyerPaymentControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerPaymentControllerCreate>>,
+          TError,
+          Awaited<ReturnType<typeof buyerPaymentControllerCreate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useBuyerPaymentControllerCreate<TData = Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError = AxiosError<unknown>>(
+ buyerPaymentControllerCreateBody: BuyerPaymentControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useBuyerPaymentControllerCreate<TData = Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError = AxiosError<unknown>>(
+ buyerPaymentControllerCreateBody: BuyerPaymentControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getBuyerPaymentControllerCreateQueryOptions(buyerPaymentControllerCreateBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const buyerPaymentControllerFindOne = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<BuyerPaymentControllerFindOne200>> => {
+
+
+    return axios.default.get(
+      `/buyer/payments/${id}`,options
+    );
+  }
+
+
+
+
+export const getBuyerPaymentControllerFindOneQueryKey = (id: number,) => {
+    return [
+    `/buyer/payments/${id}`
+    ] as const;
+    }
+
+
+export const getBuyerPaymentControllerFindOneQueryOptions = <TData = Awaited<ReturnType<typeof buyerPaymentControllerFindOne>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerFindOne>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getBuyerPaymentControllerFindOneQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof buyerPaymentControllerFindOne>>> = ({ signal }) => buyerPaymentControllerFindOne(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerFindOne>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BuyerPaymentControllerFindOneQueryResult = NonNullable<Awaited<ReturnType<typeof buyerPaymentControllerFindOne>>>
+export type BuyerPaymentControllerFindOneQueryError = AxiosError<unknown>
+
+
+export function useBuyerPaymentControllerFindOne<TData = Awaited<ReturnType<typeof buyerPaymentControllerFindOne>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerFindOne>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerPaymentControllerFindOne>>,
+          TError,
+          Awaited<ReturnType<typeof buyerPaymentControllerFindOne>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useBuyerPaymentControllerFindOne<TData = Awaited<ReturnType<typeof buyerPaymentControllerFindOne>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerFindOne>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerPaymentControllerFindOne>>,
+          TError,
+          Awaited<ReturnType<typeof buyerPaymentControllerFindOne>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useBuyerPaymentControllerFindOne<TData = Awaited<ReturnType<typeof buyerPaymentControllerFindOne>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerFindOne>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useBuyerPaymentControllerFindOne<TData = Awaited<ReturnType<typeof buyerPaymentControllerFindOne>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerFindOne>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getBuyerPaymentControllerFindOneQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const vietQrWebhookControllerReceive = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/webhooks/vietqr`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getVietQrWebhookControllerReceiveQueryKey = () => {
+    return [
+    'POST', `/webhooks/vietqr`
+    ] as const;
+    }
+
+
+export const getVietQrWebhookControllerReceiveQueryOptions = <TData = Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getVietQrWebhookControllerReceiveQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>> = ({ signal }) => vietQrWebhookControllerReceive({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type VietQrWebhookControllerReceiveQueryResult = NonNullable<Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>>
+export type VietQrWebhookControllerReceiveQueryError = AxiosError<unknown>
+
+
+export function useVietQrWebhookControllerReceive<TData = Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>,
+          TError,
+          Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useVietQrWebhookControllerReceive<TData = Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>,
+          TError,
+          Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useVietQrWebhookControllerReceive<TData = Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useVietQrWebhookControllerReceive<TData = Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getVietQrWebhookControllerReceiveQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const managePaymentControllerFindAll = (
+    params: ManagePaymentControllerFindAllParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/manage/payments`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getManagePaymentControllerFindAllQueryKey = (params?: ManagePaymentControllerFindAllParams,) => {
+    return [
+    `/manage/payments`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getManagePaymentControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof managePaymentControllerFindAll>>, TError = AxiosError<unknown>>(params: ManagePaymentControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof managePaymentControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManagePaymentControllerFindAllQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof managePaymentControllerFindAll>>> = ({ signal }) => managePaymentControllerFindAll(params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof managePaymentControllerFindAll>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManagePaymentControllerFindAllQueryResult = NonNullable<Awaited<ReturnType<typeof managePaymentControllerFindAll>>>
+export type ManagePaymentControllerFindAllQueryError = AxiosError<unknown>
+
+
+export function useManagePaymentControllerFindAll<TData = Awaited<ReturnType<typeof managePaymentControllerFindAll>>, TError = AxiosError<unknown>>(
+ params: ManagePaymentControllerFindAllParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof managePaymentControllerFindAll>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof managePaymentControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof managePaymentControllerFindAll>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManagePaymentControllerFindAll<TData = Awaited<ReturnType<typeof managePaymentControllerFindAll>>, TError = AxiosError<unknown>>(
+ params: ManagePaymentControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof managePaymentControllerFindAll>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof managePaymentControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof managePaymentControllerFindAll>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManagePaymentControllerFindAll<TData = Awaited<ReturnType<typeof managePaymentControllerFindAll>>, TError = AxiosError<unknown>>(
+ params: ManagePaymentControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof managePaymentControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManagePaymentControllerFindAll<TData = Awaited<ReturnType<typeof managePaymentControllerFindAll>>, TError = AxiosError<unknown>>(
+ params: ManagePaymentControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof managePaymentControllerFindAll>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManagePaymentControllerFindAllQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const managePaymentControllerReviewRefund = (
+    id: number,
+    managePaymentControllerReviewRefundBody: ManagePaymentControllerReviewRefundBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.patch(
+      `/manage/payments/${id}/refund`,
+      managePaymentControllerReviewRefundBody,options
+    );
+  }
+
+
+
+
+export const getManagePaymentControllerReviewRefundQueryKey = (id: number,
+    managePaymentControllerReviewRefundBody?: ManagePaymentControllerReviewRefundBody,) => {
+    return [
+    'PATCH', `/manage/payments/${id}/refund`, managePaymentControllerReviewRefundBody
+    ] as const;
+    }
+
+
+export const getManagePaymentControllerReviewRefundQueryOptions = <TData = Awaited<ReturnType<typeof managePaymentControllerReviewRefund>>, TError = AxiosError<unknown>>(id: number,
+    managePaymentControllerReviewRefundBody: ManagePaymentControllerReviewRefundBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof managePaymentControllerReviewRefund>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManagePaymentControllerReviewRefundQueryKey(id,managePaymentControllerReviewRefundBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof managePaymentControllerReviewRefund>>> = ({ signal }) => managePaymentControllerReviewRefund(id,managePaymentControllerReviewRefundBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof managePaymentControllerReviewRefund>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManagePaymentControllerReviewRefundQueryResult = NonNullable<Awaited<ReturnType<typeof managePaymentControllerReviewRefund>>>
+export type ManagePaymentControllerReviewRefundQueryError = AxiosError<unknown>
+
+
+export function useManagePaymentControllerReviewRefund<TData = Awaited<ReturnType<typeof managePaymentControllerReviewRefund>>, TError = AxiosError<unknown>>(
+ id: number,
+    managePaymentControllerReviewRefundBody: ManagePaymentControllerReviewRefundBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof managePaymentControllerReviewRefund>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof managePaymentControllerReviewRefund>>,
+          TError,
+          Awaited<ReturnType<typeof managePaymentControllerReviewRefund>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManagePaymentControllerReviewRefund<TData = Awaited<ReturnType<typeof managePaymentControllerReviewRefund>>, TError = AxiosError<unknown>>(
+ id: number,
+    managePaymentControllerReviewRefundBody: ManagePaymentControllerReviewRefundBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof managePaymentControllerReviewRefund>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof managePaymentControllerReviewRefund>>,
+          TError,
+          Awaited<ReturnType<typeof managePaymentControllerReviewRefund>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManagePaymentControllerReviewRefund<TData = Awaited<ReturnType<typeof managePaymentControllerReviewRefund>>, TError = AxiosError<unknown>>(
+ id: number,
+    managePaymentControllerReviewRefundBody: ManagePaymentControllerReviewRefundBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof managePaymentControllerReviewRefund>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManagePaymentControllerReviewRefund<TData = Awaited<ReturnType<typeof managePaymentControllerReviewRefund>>, TError = AxiosError<unknown>>(
+ id: number,
+    managePaymentControllerReviewRefundBody: ManagePaymentControllerReviewRefundBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof managePaymentControllerReviewRefund>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManagePaymentControllerReviewRefundQueryOptions(id,managePaymentControllerReviewRefundBody,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

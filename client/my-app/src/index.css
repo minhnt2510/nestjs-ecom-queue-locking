@@ -2,6 +2,12 @@
 @import 'tailwindcss';
 @import '../tokens.css';
 
+@layer components {
+  .admin-card {
+    @apply rounded-xl border border-stone-200/80 bg-white shadow-[0_1px_3px_rgba(28,25,23,0.04),0_1px_2px_rgba(28,25,23,0.02)];
+  }
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-paper-emit: var(--paper-emit);

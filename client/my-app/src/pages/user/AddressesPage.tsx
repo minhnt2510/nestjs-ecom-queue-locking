@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { MapPin, Plus, Trash, Edit2, User } from 'lucide-react';
+import { MapPin, Plus, User } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
-  useAddressControllerCreate,
-  useAddressControllerFindAll,
-  useAddressControllerRemove,
-  useAddressControllerUpdate,
+  addressControllerCreate,
+  addressControllerFindAll,
+  addressControllerRemove,
+  addressControllerUpdate,
 } from '../../api/hooks';
 import { Button } from '../../components/ui/Button';
 
@@ -29,13 +29,16 @@ export function AddressesPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isAdding, setIsAdding] = useState(false);
 
-  const { data: addresses = [] } = useAddressControllerFindAll({
-    query: { select: (d) => d.data },
+  const addressesQuery = useQuery({
+    queryKey: ['/addresses'],
+    queryFn: async () => (await addressControllerFindAll()).data,
   });
+  const addresses = addressesQuery.data ?? [];
 
-  const createMut = useAddressControllerCreate();
-  const updateMut = useAddressControllerUpdate();
-  const removeMut = useAddressControllerRemove();
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['/addresses'] });
+  const createMut = useMutation({ mutationFn: (data: AddressForm) => addressControllerCreate(data), onSuccess: invalidate });
+  const updateMut = useMutation({ mutationFn: ({ id, data }: { id: number; data: AddressForm }) => addressControllerUpdate(id, data), onSuccess: invalidate });
+  const removeMut = useMutation({ mutationFn: (id: number) => addressControllerRemove(id), onSuccess: invalidate });
 
   const {
     register,
@@ -77,11 +80,10 @@ export function AddressesPage() {
   const handleDelete = (id: number) => {
     if (!confirm('Bạn có chắc muốn xóa địa chỉ này?')) return;
     removeMut.mutate(
-      { id },
+      id,
       {
         onSuccess: () => {
           toast.success('Xóa địa chỉ thành công');
-          queryClient.invalidateQueries({ queryKey: ['/addresses'] });
         },
       },
     );
@@ -96,18 +98,16 @@ export function AddressesPage() {
             toast.success('Cập nhật địa chỉ thành công');
             setIsAdding(false);
             setEditingId(null);
-            queryClient.invalidateQueries({ queryKey: ['/addresses'] });
           },
         },
       );
     } else {
       createMut.mutate(
-        { data },
+        data,
         {
           onSuccess: () => {
             toast.success('Thêm địa chỉ thành công');
             setIsAdding(false);
-            queryClient.invalidateQueries({ queryKey: ['/addresses'] });
           },
         },
       );
@@ -183,7 +183,7 @@ export function AddressesPage() {
                 </div>
 
                 <div className="flex justify-end gap-2 pt-4">
-                  <Button type="button" variant="outline" onClick={() => setIsAdding(false)}>Hủy</Button>
+                  <Button type="button" variant="ghost" onClick={() => setIsAdding(false)}>Hủy</Button>
                   <Button type="submit" disabled={isSubmitting}>Lưu địa chỉ</Button>
                 </div>
               </form>

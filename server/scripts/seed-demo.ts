@@ -23,6 +23,11 @@ const IMG = (seed: string) => `https://picsum.photos/seed/${seed}/640/640`;
 // ── Dữ liệu catalog mới ────────────────────────────────────────────────
 
 const NEW_BRANDS = [
+  { code: 'APPLE', name: 'Apple', country: 'Mỹ' },
+  { code: 'SAMSUNG', name: 'Samsung', country: 'Hàn Quốc' },
+  { code: 'XIAOMI', name: 'Xiaomi', country: 'Trung Quốc' },
+  { code: 'SONY', name: 'Sony', country: 'Nhật Bản' },
+  { code: 'LG', name: 'LG', country: 'Hàn Quốc' },
   { code: 'DELL', name: 'Dell', country: 'Mỹ' },
   { code: 'ASUS', name: 'ASUS', country: 'Đài Loan' },
   { code: 'HP', name: 'HP', country: 'Mỹ' },
@@ -36,6 +41,11 @@ const NEW_BRANDS = [
 ] as const;
 
 const NEW_CATEGORIES = [
+  { code: 'PHONE', name: 'Điện thoại' },
+  { code: 'LAPTOP', name: 'Laptop' },
+  { code: 'HEADPHONE', name: 'Tai nghe' },
+  { code: 'SMARTWATCH', name: 'Đồng hồ thông minh' },
+  { code: 'ACCESSORY', name: 'Phụ kiện' },
   { code: 'TABLET', name: 'Máy tính bảng' },
   { code: 'MONITOR', name: 'Màn hình' },
   { code: 'KEYBOARD', name: 'Bàn phím' },
@@ -244,6 +254,7 @@ async function main() {
           virtualPrice,
           sku: skuCode,
           isPublic: true,
+          moderationStatus: 'APPROVED',
           brand: { connect: { id: brandId } },
           translations: {
             create: [
@@ -323,14 +334,18 @@ async function main() {
     console.log('✓ Tạo seller@test.com / 123456');
   }
 
-  // Gán sản phẩm mới cho seller (tạo thêm 6 sản phẩm thuộc seller để có dữ liệu dashboard)
-  if (seller && createdProductIds.length >= 6) {
-    const sellerProducts = createdProductIds.slice(0, 6);
+  // Gán catalog demo cho seller để luồng cửa hàng, đơn và dashboard có chủ sở hữu.
+  if (seller) {
+    const sellerProducts = createdProductIds;
     await prisma.product.updateMany({
       where: { id: { in: sellerProducts } },
       data: { createdById: seller.id },
     });
-    console.log(`✓ Gán ${sellerProducts.length} sản phẩm cho seller`);
+    const adopted = await prisma.product.updateMany({
+      where: { createdById: null, deletedAt: null },
+      data: { createdById: seller.id },
+    });
+    console.log(`✓ Gán ${sellerProducts.length + adopted.count} sản phẩm cho seller`);
   }
 
   // 6) Đánh giá demo — xóa sạch review của sản phẩm live rồi tạo lại

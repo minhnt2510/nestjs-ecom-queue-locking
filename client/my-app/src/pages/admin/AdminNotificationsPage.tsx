@@ -1,6 +1,6 @@
 ﻿import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
 import { Megaphone, Users, Store, Globe } from "lucide-react";
 import { notificationControllerBroadcast } from "../../api/hooks";
 import type { NotificationControllerBroadcastBody } from "../../api/hooks";
@@ -106,7 +106,6 @@ export function AdminNotificationsPage() {
         <div className="pt-4 border-t border-line flex justify-end">
           <Button 
             type="submit" 
-            size="lg" 
             className="w-full sm:w-auto"
             loading={mutation.isPending}
           >

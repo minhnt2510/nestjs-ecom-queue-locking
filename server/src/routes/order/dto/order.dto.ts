@@ -61,6 +61,7 @@ const orderResponseSchema = z.object({
   id: z.number(),
   userId: z.number(),
   status: z.string(),
+  paymentMethod: z.enum(['COD', 'VIETQR', 'VNPAY']).optional(),
   voucherCode: z.string().nullable().optional(),
   shippingName: z.string().nullable().optional(),
   shippingPhone: z.string().nullable().optional(),

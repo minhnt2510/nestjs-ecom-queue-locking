@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ArrowLeft, BadgePercent, Lock, MapPin, Minus, Plus, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
+import axios from 'axios';
 import { errorMessage, useAuth } from '../../auth/AuthContext';
 import { buyerOrderControllerCreate, useAddressControllerFindAll } from '../../api/hooks';
 import { useCart, type CartItemView } from '../../lib/useCart';
@@ -36,6 +37,7 @@ export function CartPage() {
   );
   const [shippingError, setShippingError] = useState<string | null>(null);
   const [voucherCode, setVoucherCode] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<'COD' | 'VNPAY'>('COD');
 
   const { data: addressesRes } = useAddressControllerFindAll({
     query: { enabled: authenticated },
@@ -144,6 +146,20 @@ export function CartPage() {
     onError: (err) => toast.error(errorMessage(err)),
   });
 
+  const vnpayMutation = useMutation({
+    mutationFn: (cartItemIds: number[]) => axios.post<{ id: number }>('/buyer/payments/vnpay', {
+      cartItemIds,
+      voucherCode: voucherCode.trim() || undefined,
+      shippingName: shippingName.trim(),
+      shippingPhone: shippingPhone.trim(),
+      shippingAddress: shippingAddress.trim(),
+    }),
+    onSuccess: ({ data }) => {
+      navigate(`/payments/${data.id}`);
+    },
+    onError: (err) => toast.error(errorMessage(err)),
+  });
+
   const step = (item: CartItemView, delta: number) => {
     const next = Math.min(Math.max(item.quantity + delta, 1), item.sku.stock);
     if (next !== item.quantity) {
@@ -180,7 +196,12 @@ export function CartPage() {
       return;
     }
     setShippingError(null);
-    orderMutation.mutate(selectedItems.map((item) => item.id));
+    const cartItemIds = selectedItems.map((item) => item.id);
+    if (paymentMethod === 'VNPAY') {
+      vnpayMutation.mutate(cartItemIds);
+      return;
+    }
+    orderMutation.mutate(cartItemIds);
   };
 
   return (
@@ -493,14 +514,27 @@ export function CartPage() {
                 </dd>
               </div>
             </dl>
+            {authenticated && (
+              <fieldset className="mt-4 border-t border-line pt-4">
+                <legend className="text-sm font-semibold text-ink">Phương thức thanh toán</legend>
+                <label className={clsx('mt-2.5 flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors', paymentMethod === 'COD' ? 'border-accent bg-accent/5' : 'border-line hover:border-line-strong')}>
+                  <input type="radio" name="payment-method" value="COD" checked={paymentMethod === 'COD'} onChange={() => setPaymentMethod('COD')} className="mt-0.5 accent-accent" />
+                  <span><span className="block text-sm font-semibold text-ink">Thanh toán khi nhận hàng (COD)</span><span className="mt-0.5 block text-xs text-ink-soft">Thanh toán tiền mặt khi nhận được hàng.</span></span>
+                </label>
+                <label className={clsx('mt-2 flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors', paymentMethod === 'VNPAY' ? 'border-accent bg-accent/5' : 'border-line hover:border-line-strong')}>
+                  <input type="radio" name="payment-method" value="VNPAY" checked={paymentMethod === 'VNPAY'} onChange={() => setPaymentMethod('VNPAY')} className="mt-0.5 accent-accent" />
+                  <span><span className="block text-sm font-semibold text-ink">VNPAY</span><span className="mt-0.5 block text-xs text-ink-soft">Chọn quét QR hoặc phương thức được VNPAY hỗ trợ.</span></span>
+                </label>
+              </fieldset>
+            )}
             <Button
               wide
               className="mt-5"
-              loading={orderMutation.isPending}
+              loading={orderMutation.isPending || vnpayMutation.isPending}
               onClick={checkout}
               disabled={selectedItems.length === 0}
             >
-              {authenticated ? 'Đặt hàng' : 'Đăng nhập để đặt hàng'}
+              {authenticated ? (paymentMethod === 'VNPAY' ? 'Tiếp tục thanh toán VNPAY' : 'Đặt hàng COD') : 'Đăng nhập để đặt hàng'}
             </Button>
             {!authenticated && (
               <p className="mt-3 text-center text-xs leading-relaxed text-ink-soft">
