@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query, Req } from '@nestjs/common';
-import type { Request } from 'express';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, Query, Req, Res } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { ApiTags } from '@nestjs/swagger';
 import { ApiZodBody, ApiZodOkResponse } from '../../shared/swagger/api-zod.decorators.js';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator.js';
@@ -51,10 +51,37 @@ export class BuyerPaymentController {
 export class VnpayWebhookController {
   constructor(private readonly payments: PaymentService) {}
 
+  @Post('return')
+  @IsPublic()
+  @HttpCode(HttpStatus.OK)
+  receiveReturn(
+    @Body() body: Record<string, string | undefined>,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    res.setHeader('cache-control', 'no-store');
+    return this.payments.receiveVnpayReturn(body ?? {});
+  }
+
   @Get()
   @IsPublic()
-  receive(@Query() query: Record<string, string | undefined>) {
+  receiveGet(@Query() query: Record<string, string | undefined>, @Res({ passthrough: true }) res: Response) {
+    res.setHeader('cache-control', 'no-store');
     return this.payments.receiveVnpayIpn(query);
+  }
+
+  @Post()
+  @IsPublic()
+  @HttpCode(HttpStatus.OK)
+  receivePost(
+    @Query() query: Record<string, string | undefined>,
+    @Body() body: Record<string, string | undefined> | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    res.setHeader('cache-control', 'no-store');
+    // VNPay may post IPN as either GET (query) or POST (form body).
+    // Merge body first so explicit form fields override query duplicates.
+    const merged: Record<string, string | undefined> = { ...(query ?? {}), ...((body as Record<string, string | undefined>) ?? {}) };
+    return this.payments.receiveVnpayIpn(merged);
   }
 }
 

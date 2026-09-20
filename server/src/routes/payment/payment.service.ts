@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ActorType, Prisma, PaymentIntentStatus } from '../../../generated/prisma/client.js';
 import { ConfigService } from '../../shared/config/config.service.js';
 import { MailService } from '../../shared/services/mail.service.js';
@@ -103,18 +103,55 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
   }
 
   async receiveVnpayIpn(query: Record<string, string | undefined>) {
-    if (!this.vnpayProvider.verify(query)) return { RspCode: '97', Message: 'Invalid signature' };
+    this.logger.log(`[VNPay IPN] received keys=${JSON.stringify(Object.keys(query ?? {}))}`);
+    if (!this.vnpayProvider.verify(query)) {
+      this.logger.warn('[VNPay IPN] invalid signature');
+      return { RspCode: '97', Message: 'Invalid signature' };
+    }
     const orderCode = Number(query.vnp_TxnRef);
     const amount = Number(query.vnp_Amount) / 100;
-    if (!Number.isInteger(orderCode) || !Number.isInteger(amount) || !query.vnp_TransactionNo) return { RspCode: '01', Message: 'Invalid request' };
+    if (!Number.isInteger(orderCode) || !Number.isInteger(amount) || !query.vnp_TransactionNo) {
+      this.logger.warn(`[VNPay IPN] invalid request orderCode=${orderCode} amount=${amount}`);
+      return { RspCode: '01', Message: 'Invalid request' };
+    }
+    try {
+      const result = await this.processWebhook({
+        orderCode,
+        amount,
+        reference: query.vnp_TransactionNo,
+        code: query.vnp_ResponseCode === '00' && query.vnp_TransactionStatus === '00' ? '00' : (query.vnp_ResponseCode ?? '99'),
+        accountNumber: '',
+      }, 'vnpay_sandbox');
+      this.logger.log(`[VNPay IPN] intent=${orderCode} rspCode=${result.RspCode} msg=${result.Message}`);
+      return result;
+    } catch (error) {
+      this.logger.error(`[VNPay IPN] intent=${orderCode} crashed`, error instanceof Error ? error.stack : String(error));
+      throw error;
+    }
+  }
+
+  async receiveVnpayReturn(query: Record<string, string | undefined>) {
+    if (this.config.get('NODE_ENV') === 'production') {
+      return { confirmed: false, reason: 'IPN_REQUIRED' };
+    }
+    if (!this.vnpayProvider.verify(query)) {
+      throw new BadRequestException('Chữ ký phản hồi VNPAY không hợp lệ.');
+    }
+    const orderCode = Number(query.vnp_TxnRef);
+    const amount = Number(query.vnp_Amount) / 100;
+    if (!Number.isInteger(orderCode) || !Number.isInteger(amount) || !query.vnp_TransactionNo) {
+      throw new BadRequestException('Phản hồi VNPAY không hợp lệ.');
+    }
     const result = await this.processWebhook({
       orderCode,
       amount,
       reference: query.vnp_TransactionNo,
-      code: query.vnp_ResponseCode === '00' && query.vnp_TransactionStatus === '00' ? '00' : (query.vnp_ResponseCode ?? '99'),
+      code: query.vnp_ResponseCode === '00' && query.vnp_TransactionStatus === '00'
+        ? '00'
+        : (query.vnp_ResponseCode ?? '99'),
       accountNumber: '',
     }, 'vnpay_sandbox');
-    return result;
+    return { confirmed: result.RspCode === '00' || result.RspCode === '02' };
   }
 
   async requireRefundForOrder(orderId: number, reason: string) {
@@ -203,7 +240,21 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
       await tx.paymentEvent.create({ data: { paymentIntentId: intent?.id, provider, reference, eventType: 'PAYMENT_CALLBACK', accepted, payload: { orderCode: row.orderCode, amount: row.amount, code: row.code, accountNumber: row.accountNumber } } });
       if (!intent) return { RspCode: '01', Message: 'Order not found' };
       if (Number(row.amount) !== intent.amount) return { RspCode: '04', Message: 'Invalid amount' };
-      if (!accepted) return { RspCode: '00', Message: 'Confirm Success' };
+      if (!accepted) {
+        // Persist the bank's reason so the FE can show it instead of polling forever.
+        if (intent.status === 'PENDING') {
+          await tx.paymentIntent.update({
+            where: { id },
+            data: {
+              status: 'FAILED',
+              bankReference: reference,
+              receivedAmount: Number(row.amount),
+              failureReason: this.describeVnpayFailure(row.code, row.reference ?? ''),
+            },
+          });
+        }
+        return { RspCode: '00', Message: 'Confirm Success' };
+      }
       if (intent.status === 'EXPIRED') {
         await tx.paymentIntent.update({ where: { id }, data: { status: 'REFUND_REQUIRED', bankReference: reference, receivedAmount: Number(row.amount), failureReason: 'Thanh toán nhận sau khi QR hết hạn.' } });
         return { RspCode: '00', Message: 'Confirm Success' };
@@ -233,6 +284,25 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
   private async expirePending() {
     const expired = await this.prisma.paymentIntent.findMany({ where: { status: 'PENDING', expiresAt: { lte: new Date() } }, select: { id: true } });
     for (const item of expired) await this.releaseIntent(item.id, 'QR đã hết hạn thanh toán.');
+  }
+
+  private describeVnpayFailure(code: string | undefined, reference: string): string {
+    const map: Record<string, string> = {
+      '07': 'Trừ tiền thành công nhưng giao dịch bị nghi ngờ (liên quan tới gian lận, vi phạm pháp luật).',
+      '09': 'Thẻ/Tài khoản chưa đăng ký dịch vụ InternetBanking.',
+      '10': 'Xác thực thông tin thẻ/tài khoản không đúng quá 3 lần.',
+      '11': 'Đã hết hạn chờ thanh toán. Vui lòng thực hiện lại giao dịch.',
+      '12': 'Thẻ/Tài khoản bị khóa.',
+      '13': 'Sai mật khẩu xác thực giao dịch (OTP).',
+      '24': 'Khách hàng hủy giao dịch.',
+      '51': 'Tài khoản không đủ số dư.',
+      '65': 'Tài khoản đã vượt quá hạn mức giao dịch trong ngày.',
+      '75': 'Ngân hàng đang bảo trì.',
+      '79': 'Nhập sai mật khẩu thanh toán quá số lần quy định.',
+      '99': 'Lỗi không xác định từ cổng thanh toán.',
+    };
+    const reason = code && map[code] ? map[code] : `VNPay từ chối giao dịch (mã ${code ?? 'không rõ'}).`;
+    return `${reason} Mã tham chiếu: ${reference}.`;
   }
 
   private async releaseIntent(id: number, reason: string) {
