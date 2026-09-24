@@ -6,27 +6,14 @@ const NAV_LINKS: Array<{
   to: string;
   label: string;
   end?: boolean;
-  badge?: { text: string; color: string };
 }> = [
   { to: '/', label: 'Trang chủ', end: true },
-  { to: '/products', label: 'Sản phẩm' },
-  {
-    to: '/feed',
-    label: 'Bảng tin Shop',
-    badge: { text: 'MỚI', color: 'bg-accent text-white' },
-  },
-  { to: '/shops', label: 'Gian hàng' },
-  { to: '/explore', label: 'Khám phá' },
-  {
-    to: '/events/flash-sale',
-    label: 'Flash Sale',
-    badge: { text: 'HOT', color: 'bg-accent text-white' },
-  },
-  {
-    to: '/events/voucher',
-    label: 'Ưu đãi',
-    badge: { text: 'NEW', color: 'bg-success text-white' },
-  },
+  { to: '/products', label: 'Bộ Sưu Tập' },
+  { to: '/feed', label: 'Bảng Tin Thương Hiệu' },
+  { to: '/shops', label: 'Thương Hiệu' },
+  { to: '/explore', label: 'Khám Phá' },
+  { to: '/events/flash-sale', label: 'Flash Sale' },
+  { to: '/events/voucher', label: 'Đặc Quyền' },
 ];
 
 export function NavigationMenu() {
@@ -58,21 +45,7 @@ export function NavigationMenu() {
                 )
               }
             >
-              {link.badge ? (
-                <span className="relative pr-2">
-                  {link.label}
-                  <span
-                    className={clsx(
-                      'absolute -top-2.5 -right-4 text-[8px] font-bold px-1 py-[1px] rounded-full leading-none',
-                      link.badge.color,
-                    )}
-                  >
-                    {link.badge.text}
-                  </span>
-                </span>
-              ) : (
-                link.label
-              )}
+              {link.label}
             </NavLink>
           ))}
         </nav>

@@ -41,17 +41,13 @@ export function FeedPage() {
     <div className="min-h-screen bg-body-bg py-6">
       <div className="mx-auto max-w-7xl px-4">
         {/* ── Top Header Banner ── */}
-        <div className="mb-6 rounded-2xl bg-gradient-to-r from-ink via-ink/95 to-ink-soft p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="mb-6 rounded-2xl bg-ink p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-line/20">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur-xs mb-2">
-              <Rss size={13} className="text-accent" />
-              <span>Sàn Đa Người Bán · Social Commerce</span>
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
-              Bảng Tin Gian Hàng (Seller Feed)
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+              Bảng Tin Thương Hiệu
             </h1>
-            <p className="text-xs sm:text-sm text-white/80 mt-1 max-w-xl">
-              Cập nhật bài đăng, hàng mới về và câu chuyện kinh doanh thời gian thực từ các chủ shop bạn quan tâm.
+            <p className="text-xs sm:text-sm text-white/70 mt-1 max-w-xl">
+              Nhật ký thiết kế, sản phẩm mới và câu chuyện chế tác thời gian thực từ các thương hiệu bạn theo dõi.
             </p>
           </div>
 

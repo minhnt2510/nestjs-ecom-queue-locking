@@ -1,15 +1,15 @@
 /**
- * Seed script — Seller Social Feed Marketplace
- * Chạy: npx ts-node prisma/seed.ts  (hoặc qua prisma db seed)
+ * Seed script — Luxury Curated Multi-Vendor Marketplace
+ * Chạy: npx tsx prisma/seed.ts
  *
- * Tài khoản quan trọng sau seed:
+ * Tài khoản:
  *   Admin  : admin@gmail.com        / Admin123!
  *   Bạn    : minhnt2510@gmail.com   / Minh123!
- *   Seller1: shopthoisang@gmail.com / Seller123!
- *   Seller2: shopgiay@gmail.com     / Seller123!
- *   Seller3: shopbanh@gmail.com     / Seller123!
- *   Seller4: shopdecor@gmail.com    / Seller123!
- *   Seller5: shoptech@gmail.com     / Seller123!
+ *   Seller1: maison@atelier.com     / Seller123! (Atelier Maison de Soie)
+ *   Seller2: heritage@oxford.com    / Seller123! (Oxford & Heritage Craft)
+ *   Seller3: chrono@heritage.com    / Seller123! (Chrono & Co. Horlogerie)
+ *   Seller4: larome@perfume.com     / Seller123! (Maison de L'Arôme)
+ *   Seller5: nordic@living.com      / Seller123! (Nordic Art & Living)
  *   User1  : buyer1@gmail.com       / User123!
  *   User2  : buyer2@gmail.com       / User123!
  */
@@ -24,86 +24,66 @@ const prisma = new PrismaClient({ adapter });
 
 const hash = (pwd: string) => bcrypt.hash(pwd, 10);
 
-// ---------------------------------------------------------------------------
-// 1. PERMISSIONS & ROLES
-// ---------------------------------------------------------------------------
 const ALL_PERMISSIONS = [
-  // role
   { name: 'role:read', description: 'Xem role', path: '/roles', method: 'GET' },
   { name: 'role:create', description: 'Tạo role', path: '/roles', method: 'POST' },
   { name: 'role:update', description: 'Sửa role', path: '/roles/:id', method: 'PUT' },
   { name: 'role:delete', description: 'Xóa role', path: '/roles/:id', method: 'DELETE' },
   { name: 'role:assign', description: 'Gán role', path: '/roles/assign', method: 'POST' },
-  // permission
   { name: 'permission:read', description: 'Xem permission', path: '/permissions', method: 'GET' },
   { name: 'permission:create', description: 'Tạo permission', path: '/permissions', method: 'POST' },
   { name: 'permission:update', description: 'Sửa permission', path: '/permissions/:id', method: 'PUT' },
   { name: 'permission:delete', description: 'Xóa permission', path: '/permissions/:id', method: 'DELETE' },
-  // language
   { name: 'language:create', description: 'Tạo ngôn ngữ', path: '/languages', method: 'POST' },
   { name: 'language:update', description: 'Sửa ngôn ngữ', path: '/languages/:id', method: 'PUT' },
   { name: 'language:delete', description: 'Xóa ngôn ngữ', path: '/languages/:id', method: 'DELETE' },
-  // user
   { name: 'user:read', description: 'Xem user', path: '/users', method: 'GET' },
   { name: 'user:create', description: 'Tạo user', path: '/users', method: 'POST' },
   { name: 'user:update', description: 'Sửa user', path: '/users/:id', method: 'PUT' },
   { name: 'user:delete', description: 'Xóa user', path: '/users/:id', method: 'DELETE' },
-  // brand
   { name: 'brand:read', description: 'Xem brand', path: '/brands', method: 'GET' },
   { name: 'brand:create', description: 'Tạo brand', path: '/brands', method: 'POST' },
   { name: 'brand:update', description: 'Sửa brand', path: '/brands/:id', method: 'PUT' },
   { name: 'brand:delete', description: 'Xóa brand', path: '/brands/:id', method: 'DELETE' },
-  // category
   { name: 'category:read', description: 'Xem danh mục', path: '/categories', method: 'GET' },
   { name: 'category:create', description: 'Tạo danh mục', path: '/categories', method: 'POST' },
   { name: 'category:update', description: 'Sửa danh mục', path: '/categories/:id', method: 'PUT' },
   { name: 'category:delete', description: 'Xóa danh mục', path: '/categories/:id', method: 'DELETE' },
-  // product
   { name: 'product:read', description: 'Xem sản phẩm', path: '/products', method: 'GET' },
   { name: 'product:create', description: 'Tạo sản phẩm', path: '/products', method: 'POST' },
   { name: 'product:update', description: 'Sửa sản phẩm', path: '/products/:id', method: 'PUT' },
   { name: 'product:delete', description: 'Xóa sản phẩm', path: '/products/:id', method: 'DELETE' },
   { name: 'product:moderate', description: 'Duyệt sản phẩm', path: '/products/:id/moderate', method: 'POST' },
-  // cart
   { name: 'cart:read', description: 'Xem giỏ hàng', path: '/cart', method: 'GET' },
   { name: 'cart:create', description: 'Thêm giỏ hàng', path: '/cart', method: 'POST' },
   { name: 'cart:update', description: 'Sửa giỏ hàng', path: '/cart/:id', method: 'PUT' },
   { name: 'cart:delete', description: 'Xóa giỏ hàng', path: '/cart/:id', method: 'DELETE' },
-  // order
   { name: 'order:read', description: 'Xem đơn hàng', path: '/orders', method: 'GET' },
   { name: 'order:create', description: 'Tạo đơn hàng', path: '/orders', method: 'POST' },
   { name: 'order:cancel', description: 'Hủy đơn hàng', path: '/orders/:id/cancel', method: 'POST' },
   { name: 'order:updateStatus', description: 'Cập nhật trạng thái đơn', path: '/orders/:id/status', method: 'PUT' },
   { name: 'order:manage', description: 'Quản lý đơn (seller)', path: '/orders/manage', method: 'GET' },
-  // review
   { name: 'review:read', description: 'Xem đánh giá', path: '/reviews', method: 'GET' },
   { name: 'review:create', description: 'Tạo đánh giá', path: '/reviews', method: 'POST' },
   { name: 'review:delete', description: 'Xóa đánh giá', path: '/reviews/:id', method: 'DELETE' },
   { name: 'review:reply', description: 'Trả lời đánh giá', path: '/reviews/:id/reply', method: 'POST' },
-  // wishlist
   { name: 'wishlist:read', description: 'Xem wishlist', path: '/wishlists', method: 'GET' },
   { name: 'wishlist:create', description: 'Thêm wishlist', path: '/wishlists', method: 'POST' },
   { name: 'wishlist:delete', description: 'Xóa wishlist', path: '/wishlists/:id', method: 'DELETE' },
-  // promotion
   { name: 'promotion:read', description: 'Xem khuyến mãi', path: '/promotions', method: 'GET' },
   { name: 'promotion:create', description: 'Tạo khuyến mãi', path: '/promotions', method: 'POST' },
   { name: 'promotion:update', description: 'Sửa khuyến mãi', path: '/promotions/:id', method: 'PUT' },
   { name: 'promotion:delete', description: 'Xóa khuyến mãi', path: '/promotions/:id', method: 'DELETE' },
-  // finance
   { name: 'finance:read', description: 'Xem tài chính', path: '/finance', method: 'GET' },
   { name: 'finance:withdraw', description: 'Rút tiền', path: '/finance/withdraw', method: 'POST' },
   { name: 'finance:manage', description: 'Quản lý tài chính (admin)', path: '/finance/manage', method: 'GET' },
-  // analytics
   { name: 'analytics:read', description: 'Xem thống kê', path: '/analytics', method: 'GET' },
-  // subAccount
   { name: 'subAccount:read', description: 'Xem tài khoản phụ', path: '/sub-accounts', method: 'GET' },
   { name: 'subAccount:create', description: 'Tạo tài khoản phụ', path: '/sub-accounts', method: 'POST' },
   { name: 'subAccount:update', description: 'Sửa tài khoản phụ', path: '/sub-accounts/:id', method: 'PUT' },
   { name: 'subAccount:delete', description: 'Xóa tài khoản phụ', path: '/sub-accounts/:id', method: 'DELETE' },
-  // notification
   { name: 'notification:read', description: 'Xem thông báo', path: '/notifications', method: 'GET' },
   { name: 'notification:manage', description: 'Quản lý thông báo', path: '/notifications/manage', method: 'POST' },
-  // address
   { name: 'address:read', description: 'Xem địa chỉ', path: '/addresses', method: 'GET' },
   { name: 'address:create', description: 'Tạo địa chỉ', path: '/addresses', method: 'POST' },
   { name: 'address:update', description: 'Sửa địa chỉ', path: '/addresses/:id', method: 'PUT' },
@@ -132,30 +112,58 @@ const USER_PERMS = [
 ];
 
 async function main() {
-  console.log('🌱 Bắt đầu seed...');
+  console.log('🏛️ Bắt đầu khởi tạo dữ liệu Luxury Marketplace...');
 
-  // ── Permissions ──────────────────────────────────────────────────────────
-  console.log('  → Tạo permissions...');
+  // Xóa sạch dữ liệu cũ theo đúng thứ tự ràng buộc
+  await prisma.sellerPost.deleteMany();
+  await prisma.sellerFollow.deleteMany();
+  await prisma.cartItem.deleteMany();
+  await prisma.orderHistory.deleteMany();
+  await prisma.productSKUSnapshot.deleteMany();
+  await prisma.order.deleteMany();
+  await prisma.paymentIntentItem.deleteMany();
+  await prisma.paymentIntent.deleteMany();
+  await prisma.productView.deleteMany();
+  await prisma.review.deleteMany();
+  await prisma.wishlistItem.deleteMany();
+  await prisma.sKU.deleteMany();
+  await prisma.variantOption.deleteMany();
+  await prisma.variant.deleteMany();
+  await prisma.productsCategory.deleteMany();
+  await prisma.productTranslation.deleteMany();
+  await prisma.product.deleteMany();
+  await prisma.categoryTranslation.deleteMany();
+  await prisma.category.deleteMany();
+  await prisma.brandTranslation.deleteMany();
+  await prisma.brand.deleteMany();
+  await prisma.userAddress.deleteMany();
+  await prisma.wallet.deleteMany();
+  await prisma.refreshToken.deleteMany();
+  await prisma.device.deleteMany();
+  await prisma.notification.deleteMany();
+  await prisma.shopSetting.deleteMany();
+  await prisma.user.deleteMany();
+  await prisma.permissionsRole.deleteMany();
+  await prisma.role.deleteMany();
   await prisma.permission.deleteMany();
+  await prisma.language.deleteMany();
+
+  // ── Permissions & Roles ──────────────────────────────────────────────────
+  console.log('  → Thiết lập quyền & vai trò...');
   await prisma.permission.createMany({ data: ALL_PERMISSIONS, skipDuplicates: true });
   const allPerms = await prisma.permission.findMany();
   const permMap = new Map(allPerms.map((p) => [p.name, p.id]));
 
-  // ── Roles ─────────────────────────────────────────────────────────────────
-  console.log('  → Tạo roles...');
-  await prisma.permissionsRole.deleteMany();
-  await prisma.role.deleteMany();
-
   const adminRole = await prisma.role.create({
     data: {
-      id: 1, name: 'ADMIN', description: 'Quản trị viên hệ thống',
+      id: 1, name: 'ADMIN', description: 'Quản trị viên nền tảng',
       permissions: { create: allPerms.map((p) => ({ permissionId: p.id })) },
     },
   });
 
   const sellerRole = await prisma.role.create({
     data: {
-      id: 2, name: 'SELLER', description: 'Người bán hàng',
+      id: 2, name: 'SELLER', description: 'Thương hiệu / Nghệ nhân bán hàng',
       permissions: {
         create: SELLER_PERMS.filter((n) => permMap.has(n)).map((n) => ({ permissionId: permMap.get(n)! })),
       },
@@ -164,24 +172,23 @@ async function main() {
 
   const userRole = await prisma.role.create({
     data: {
-      id: 3, name: 'USER', description: 'Người mua hàng',
+      id: 3, name: 'USER', description: 'Khách hàng thành viên',
       permissions: {
         create: USER_PERMS.filter((n) => permMap.has(n)).map((n) => ({ permissionId: permMap.get(n)! })),
       },
     },
   });
 
-  // ── Language ──────────────────────────────────────────────────────────────
   const lang = await prisma.language.create({
     data: { name: 'Tiếng Việt', code: 'vi' },
   });
 
-  // ── Admin account ─────────────────────────────────────────────────────────
-  console.log('  → Tạo tài khoản admin...');
-  const admin = await prisma.user.create({
+  // ── Admin & User của bạn ────────────────────────────────────────────────
+  console.log('  → Tạo tài khoản Admin và tài khoản thành viên của bạn...');
+  await prisma.user.create({
     data: {
       email: 'admin@gmail.com',
-      name: 'Admin',
+      name: 'Curator Admin',
       password: await hash('Admin123!'),
       phoneNumber: '0900000000',
       roleId: adminRole.id,
@@ -189,8 +196,6 @@ async function main() {
     },
   });
 
-  // ── Bạn (user chính) ─────────────────────────────────────────────────────
-  console.log('  → Tạo tài khoản của bạn (minhnt2510)...');
   const mainUser = await prisma.user.create({
     data: {
       email: 'minhnt2510@gmail.com',
@@ -199,57 +204,67 @@ async function main() {
       phoneNumber: '0901234567',
       roleId: userRole.id,
       status: 'ACTIVE',
-      avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=minhnt',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&q=80',
     },
   });
 
-  // ── Sellers ───────────────────────────────────────────────────────────────
-  console.log('  → Tạo 5 seller...');
-  const sellersData = [
+  // ── 5 Luxury Sellers ─────────────────────────────────────────────────────
+  console.log('  → Khởi tạo 5 thương hiệu cao cấp...');
+  const luxurySellers = [
     {
-      email: 'shopthoisang@gmail.com', name: 'Nguyễn Thị Lan',
-      shopName: 'Shop Thời Trang Lan', phoneNumber: '0911111111',
-      avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=lan',
-      banner: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&q=80',
-      description: 'Chuyên váy đầm, áo kiểu thời trang nữ. Hàng cập nhật mỗi tuần từ các xưởng may uy tín.',
-      logo: 'https://api.dicebear.com/9.x/shapes/svg?seed=lan-shop',
+      email: 'maison@atelier.com',
+      name: 'Atelier Maison de Soie',
+      shopName: 'Atelier Maison de Soie',
+      phoneNumber: '0911001122',
+      avatar: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=400&q=80',
+      banner: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1200&q=85',
+      logo: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=400&q=80',
+      description: 'Nhà may Haute Couture chuyên dòng trang phục dạ hội lụa tơ tằm thượng hạng và suit may đo thủ công tinh xảo.',
     },
     {
-      email: 'shopgiay@gmail.com', name: 'Trần Văn Hùng',
-      shopName: 'Shop Giày Da Hùng', phoneNumber: '0922222222',
-      avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=hung',
-      banner: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80',
-      description: 'Giày da thủ công, giày sneaker chính hãng. Bảo hành 6 tháng, đổi trả 7 ngày.',
-      logo: 'https://api.dicebear.com/9.x/shapes/svg?seed=hung-shop',
+      email: 'heritage@oxford.com',
+      name: 'Oxford & Heritage Craft',
+      shopName: 'Oxford & Heritage Leather',
+      phoneNumber: '0922002233',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&q=80',
+      banner: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=1200&q=85',
+      logo: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=400&q=80',
+      description: 'Chế tác đồ da bespoke thủ công từ da thuộc thảo mộc vùng Tuscany, Ý. Từng đường chỉ khâu tay tinh tế trường tồn theo thời gian.',
     },
     {
-      email: 'shopbanh@gmail.com', name: 'Phạm Thị Mai',
-      shopName: 'Tiệm Bánh Mai Hương', phoneNumber: '0933333333',
-      avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=mai',
-      banner: 'https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=800&q=80',
-      description: 'Bánh ngọt handmade, cake thiết kế theo yêu cầu. Giao hàng nội thành trong 2h.',
-      logo: 'https://api.dicebear.com/9.x/shapes/svg?seed=mai-shop',
+      email: 'chrono@heritage.com',
+      name: 'Chrono & Co. Horlogerie',
+      shopName: 'Chrono & Co. Timepieces',
+      phoneNumber: '0933003344',
+      avatar: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=400&q=80',
+      banner: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1200&q=85',
+      logo: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=400&q=80',
+      description: 'Đồng hồ cơ khí Thụy Sĩ cổ điển, kính mắt titanium mạ vàng và phụ kiện kim hoàn cao cấp dành cho nhà sưu tầm.',
     },
     {
-      email: 'shopdecor@gmail.com', name: 'Lê Minh Tuấn',
-      shopName: 'Decor Nhà Đẹp Tuấn', phoneNumber: '0944444444',
-      avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=tuan',
-      banner: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=800&q=80',
-      description: 'Đồ trang trí nội thất, cây cảnh văn phòng, đèn trang trí. Thiết kế theo phong cách Scandinavian.',
-      logo: 'https://api.dicebear.com/9.x/shapes/svg?seed=tuan-shop',
+      email: 'larome@perfume.com',
+      name: 'Maison de L’Arôme',
+      shopName: 'Maison de L’Arôme Niche',
+      phoneNumber: '0944004455',
+      avatar: 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=400&q=80',
+      banner: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=1200&q=85',
+      logo: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=400&q=80',
+      description: 'Nước hoa Niche tuyển chọn và mỹ phẩm tế bào gốc cao cấp từ kinh đô hương thơm Grasse, Pháp.',
     },
     {
-      email: 'shoptech@gmail.com', name: 'Võ Thanh Bình',
-      shopName: 'TechZone Bình', phoneNumber: '0955555555',
-      avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=binh',
-      banner: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80',
-      description: 'Phụ kiện điện tử, thiết bị gaming, linh kiện máy tính. Bảo hành chính hãng 12 tháng.',
-      logo: 'https://api.dicebear.com/9.x/shapes/svg?seed=binh-shop',
+      email: 'nordic@living.com',
+      name: 'Nordic Minimal Living',
+      shopName: 'Nordic Art & Living',
+      phoneNumber: '0955005566',
+      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80',
+      banner: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&q=85',
+      logo: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=400&q=80',
+      description: 'Nội thất thiết kế Wabi-Sabi & Scandinavian tối giản: Đèn đá travertine tự nhiên, đồ gốm điêu khắc và thảm dệt tay sang trọng.',
     },
   ];
 
-  const sellers: any[] = [];
-  for (const s of sellersData) {
+  const createdSellers: any[] = [];
+  for (const s of luxurySellers) {
     const { banner, description, logo, ...userData } = s;
     const seller = await prisma.user.create({
       data: {
@@ -257,177 +272,361 @@ async function main() {
         password: await hash('Seller123!'),
         roleId: sellerRole.id,
         status: 'ACTIVE',
+        avatar: userData.avatar,
         shopSetting: {
           create: { banner, description, logo, vacationMode: false },
         },
       },
     });
-    sellers.push(seller);
+    createdSellers.push(seller);
   }
 
-  // ── Buyer users ───────────────────────────────────────────────────────────
-  console.log('  → Tạo buyer users...');
-  const buyers: any[] = [mainUser];
-  const buyersExtra = [
-    { email: 'buyer1@gmail.com', name: 'Trần Thị Hoa', phone: '0966666666', seed: 'hoa' },
-    { email: 'buyer2@gmail.com', name: 'Nguyễn Văn Nam', phone: '0977777777', seed: 'nam' },
-  ];
-  for (const b of buyersExtra) {
-    const buyer = await prisma.user.create({
-      data: {
-        email: b.email,
-        name: b.name,
-        password: await hash('User123!'),
-        phoneNumber: b.phone,
-        roleId: userRole.id,
-        status: 'ACTIVE',
-        avatar: `https://api.dicebear.com/9.x/avataaars/svg?seed=${b.seed}`,
-      },
-    });
-    buyers.push(buyer);
-  }
-
-  // ── Brand & Categories ────────────────────────────────────────────────────
-  console.log('  → Tạo brand & categories...');
+  // ── Categories & Brands ──────────────────────────────────────────────────
+  console.log('  → Tạo danh mục thương mại điện tử cao cấp...');
   const brand = await prisma.brand.create({
-    data: { logo: 'https://api.dicebear.com/9.x/shapes/svg?seed=default-brand' },
+    data: { logo: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200&q=80' },
   });
 
-  const catNames = ['Thời Trang', 'Giày Dép', 'Đồ Ăn & Bánh', 'Nội Thất & Decor', 'Điện Tử & Phụ Kiện'];
-  const categories: any[] = [];
-  for (const name of catNames) {
-    const cat = await prisma.category.create({
-      data: { translations: { create: { languageId: lang.id, name, description: name } } },
-    });
-    categories.push(cat);
-  }
-
-  // ── Products ──────────────────────────────────────────────────────────────
-  console.log('  → Tạo sản phẩm...');
-  const productsData = [
-    // Thời trang (seller 0)
-    { name: 'Váy Hoa Nhí Mùa Hè', desc: 'Váy hoa nhí dáng xòe, chất liệu voan mỏng nhẹ, thoáng mát', price: 250000, img: 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&q=80', sellerId: 0, catId: 0 },
-    { name: 'Áo Sơ Mi Linen Nhẹ', desc: 'Áo sơ mi linen tự nhiên, form rộng thoải mái, phù hợp đi làm và đi chơi', price: 320000, img: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&q=80', sellerId: 0, catId: 0 },
-    { name: 'Quần Culottes Kẻ Sọc', desc: 'Quần ống rộng kẻ sọc trendy, cạp cao tôn dáng', price: 280000, img: 'https://images.unsplash.com/photo-1624378441864-6eda7eac51cb?w=600&q=80', sellerId: 0, catId: 0 },
-    // Giày (seller 1)
-    { name: 'Giày Sneaker Trắng Basic', desc: 'Giày sneaker trắng cổ thấp, đế cao su chống trượt, phù hợp mọi outfit', price: 650000, img: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80', sellerId: 1, catId: 1 },
-    { name: 'Giày Da Oxford Nam', desc: 'Giày da bò thật, đế da, form cổ điển lịch sự cho công sở', price: 1200000, img: 'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?w=600&q=80', sellerId: 1, catId: 1 },
-    { name: 'Dép Sandal Nữ Quai Chéo', desc: 'Sandal da mềm quai chéo tinh tế, đế êm, phù hợp đi biển và dạo phố', price: 380000, img: 'https://images.unsplash.com/photo-1603808033192-082d6919d3e1?w=600&q=80', sellerId: 1, catId: 1 },
-    // Bánh (seller 2)
-    { name: 'Bánh Croissant Bơ Pháp', desc: 'Croissant làm từ bơ Pháp nhập khẩu, vỏ giòn lớp trong mềm xốp', price: 45000, img: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=600&q=80', sellerId: 2, catId: 2 },
-    { name: 'Cake Sinh Nhật Thiết Kế', desc: 'Bánh sinh nhật trang trí theo yêu cầu, đặt trước 2 ngày', price: 350000, img: 'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=600&q=80', sellerId: 2, catId: 2 },
-    { name: 'Set Macaron 12 Vị', desc: 'Set 12 bánh macaron đủ vị: dâu, matcha, vani, socola, chanh leo...', price: 180000, img: 'https://images.unsplash.com/photo-1569864358642-9d1684040f43?w=600&q=80', sellerId: 2, catId: 2 },
-    // Decor (seller 3)
-    { name: 'Đèn Ngủ Led Gỗ', desc: 'Đèn ngủ khung gỗ tự nhiên, ánh sáng vàng ấm, điều chỉnh độ sáng', price: 420000, img: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&q=80', sellerId: 3, catId: 3 },
-    { name: 'Chậu Cây Sen Đá Mini', desc: 'Set 5 chậu sen đá mini, tự tưới 2 tuần/lần, phù hợp bàn làm việc', price: 150000, img: 'https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?w=600&q=80', sellerId: 3, catId: 3 },
-    { name: 'Tranh Canvas Phong Cảnh', desc: 'Tranh canvas in hình phong cảnh thiên nhiên, khung gỗ sẵn treo tường', price: 290000, img: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=600&q=80', sellerId: 3, catId: 3 },
-    // Tech (seller 4)
-    { name: 'Chuột Gaming RGB', desc: 'Chuột gaming 7 nút lập trình, DPI 200-12000, đèn LED RGB 16.8M màu', price: 580000, img: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=600&q=80', sellerId: 4, catId: 4 },
-    { name: 'Tai Nghe Bluetooth ANC', desc: 'Tai nghe chống ồn chủ động, pin 30h, kết nối đa thiết bị, âm bass mạnh', price: 1500000, img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80', sellerId: 4, catId: 4 },
-    { name: 'Bàn Phím Cơ TKL', desc: 'Bàn phím cơ 87 phím, switch Blue, backlight RGB, kết nối có dây', price: 890000, img: 'https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?w=600&q=80', sellerId: 4, catId: 4 },
+  const luxuryCategories = [
+    'Thời Trang Thiết Kế',
+    'Đồ Da & Giày Thủ Công',
+    'Đồng Hồ & Trang Sức',
+    'Nước Hoa & Mỹ Phẩm Niche',
+    'Nội Thất & Không Gian Sống',
   ];
 
-  const products: any[] = [];
-  for (const [i, p] of productsData.entries()) {
-    const seller = sellers[p.sellerId];
-    const cat = categories[p.catId];
+  const createdCategories: any[] = [];
+  for (const name of luxuryCategories) {
+    const cat = await prisma.category.create({
+      data: {
+        translations: {
+          create: { languageId: lang.id, name, description: `Bộ sưu tập ${name} cao cấp` },
+        },
+      },
+    });
+    createdCategories.push(cat);
+  }
+
+  // ── Products (Luxury E-commerce) ─────────────────────────────────────────
+  console.log('  → Tạo danh mục sản phẩm thời trang, công nghệ, đồng hồ, nội thất cao cấp...');
+  const luxuryProducts = [
+    // Shop 1: Thời trang cao cấp
+    {
+      name: 'Đầm Lụa Dạ Hội Satin Silk Sang Trọng',
+      desc: 'Được dệt từ 100% tơ tằm Mulberry thượng hạng, đường may ẩn giấu thủ công, tôn vinh nét đẹp thanh tao quý phái.',
+      price: 4850000,
+      sellerIdx: 0,
+      catIdx: 0,
+      images: [
+        'https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=800&q=80',
+        'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=800&q=80',
+      ],
+    },
+    {
+      name: 'Áo Măng Tô Cashmere Dáng Dài Thu Đông',
+      desc: 'Chất liệu len Cashmere nhập khẩu mềm mịn tuyệt đối, ve áo cổ điển thanh lịch, khả năng giữ ấm hoàn hảo.',
+      price: 8900000,
+      sellerIdx: 0,
+      catIdx: 0,
+      images: [
+        'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=800&q=80',
+        'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&q=80',
+      ],
+    },
+    {
+      name: 'Bộ Blazer Tweed Dệt Thủ Công Haute Couture',
+      desc: 'Dệt sợi tweed kim tuyến tinh xảo, cúc mạ vàng chạm khắc thủ công, tạo nên phom dáng chuẩn mực sang trọng.',
+      price: 6200000,
+      sellerIdx: 0,
+      catIdx: 0,
+      images: [
+        'https://images.unsplash.com/photo-1550614000-4895a10e1bfd?w=800&q=80',
+      ],
+    },
+
+    // Shop 2: Đồ da thủ công
+    {
+      name: 'Giày Da Oxford Bespoke Da Bò Pháp Khâu Tay',
+      desc: 'Chế tác thủ công hơn 40 giờ từ da bê Box Calf tuyển chọn, cấu trúc Goodyear Welted bền bỉ trường tồn cùng thời gian.',
+      price: 5600000,
+      sellerIdx: 1,
+      catIdx: 1,
+      images: [
+        'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?w=800&q=80',
+        'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=800&q=80',
+      ],
+    },
+    {
+      name: 'Túi Xách Duffle Da Bò Pull-up Cao Cấp',
+      desc: 'Da bò thuộc sáp nguyên tấm dày dặn, khóa đồng nguyên khối phủ patina cổ điển, lý tưởng cho những chuyến công tác.',
+      price: 7200000,
+      sellerIdx: 1,
+      catIdx: 1,
+      images: [
+        'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80',
+      ],
+    },
+    {
+      name: 'Ví Dài Cầm Tay Da Epsom Khâu Tay Tinh Tế',
+      desc: 'Bề mặt dập vân Epsom chống trầy xước, lót da dê Chèvre mềm mại, đựng vừa vặn điện thoại và thẻ ngân hàng.',
+      price: 2400000,
+      sellerIdx: 1,
+      catIdx: 1,
+      images: [
+        'https://images.unsplash.com/photo-1627123424574-724758594e93?w=800&q=80',
+      ],
+    },
+
+    // Shop 3: Đồng hồ & Trang sức
+    {
+      name: 'Đồng Hồ Cơ Automatic Heritage Sapphire 41mm',
+      desc: 'Mặt kính Sapphire nguyên khối chống trầy, bộ máy Automatic 28.800 vph dự trữ cót 48h, vỏ thép 316L đánh bóng satin.',
+      price: 18500000,
+      sellerIdx: 2,
+      catIdx: 2,
+      images: [
+        'https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=800&q=80',
+        'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=800&q=80',
+      ],
+    },
+    {
+      name: 'Kính Mát Aviator Gọng Titanium Mạ Vàng 18K',
+      desc: 'Gọng titanium siêu nhẹ mạ vàng 18K bền màu, tròng kính phân cực chống tia UV400 bảo vệ mắt tuyệt đối.',
+      price: 4200000,
+      sellerIdx: 2,
+      catIdx: 2,
+      images: [
+        'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=800&q=80',
+      ],
+    },
+    {
+      name: 'Bút Ký Kim Loại Mạ Vàng Chạm Khắc Guilloché',
+      desc: 'Thân bút chế tác bằng kim loại quý mạ vàng, ngòi bút êm ái thích hợp cho ký kết hợp đồng và quà tặng doanh nhân.',
+      price: 3100000,
+      sellerIdx: 2,
+      catIdx: 2,
+      images: [
+        'https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?w=800&q=80',
+      ],
+    },
+
+    // Shop 4: Nước hoa & Mỹ phẩm Niche
+    {
+      name: 'Nước Hoa Niche Santal & Amberwood Extrait 100ml',
+      desc: 'Tầng hương trầm ấm từ gỗ tuyết tùng Virginia, hổ phách phương Đông và hoa nhài Sambac. Độ lưu hương trên 12 giờ.',
+      price: 3800000,
+      sellerIdx: 3,
+      catIdx: 3,
+      images: [
+        'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=800&q=80',
+        'https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=800&q=80',
+      ],
+    },
+    {
+      name: 'Serum Tinh Chất Vàng 24K Pure Gold Cell Rebirth',
+      desc: 'Vụn vàng 24K nguyên chất kết hợp Hyaluronic Acid đa phân tử giúp phục hồi làn da căng bóng và làm chậm lão hóa.',
+      price: 2650000,
+      sellerIdx: 3,
+      catIdx: 3,
+      images: [
+        'https://images.unsplash.com/photo-1608248597359-2ff9ec1d0f50?w=800&q=80',
+      ],
+    },
+    {
+      name: 'Nến Thơm Cao Cấp Tinh Dầu Oải Hương & Vanilla Grasse',
+      desc: 'Sáp đậu nành tự nhiên 100%, bấc gỗ không khói tạo tiếng nổ êm dịu, mang lại không gian thư giãn như spa 5 sao.',
+      price: 1200000,
+      sellerIdx: 3,
+      catIdx: 3,
+      images: [
+        'https://images.unsplash.com/photo-1603006905003-be475563bc59?w=800&q=80',
+      ],
+    },
+
+    // Shop 5: Nội thất & Decor
+    {
+      name: 'Đèn Sàn Điêu Khắc Đá Travertine Nguyên Khối',
+      desc: 'Chân đế đá vôi Travertine tự nhiên cắt gọt thủ công, chao đèn vải lanh dệt mộc phát ra ánh sáng vàng ấm cúng.',
+      price: 6800000,
+      sellerIdx: 4,
+      catIdx: 4,
+      images: [
+        'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=800&q=80',
+      ],
+    },
+    {
+      name: 'Bình Gốm Nghệ Thuật Wabi-Sabi Men Hỏa Biến',
+      desc: 'Nung củi nhiệt độ cao tạo nên bề mặt thô mộc độc bản, nét đẹp tôn vinh sự bất toàn đầy chất thơ phương Đông.',
+      price: 1850000,
+      sellerIdx: 4,
+      catIdx: 4,
+      images: [
+        'https://images.unsplash.com/photo-1612196808214-b8e1d6145a8c?w=800&q=80',
+      ],
+    },
+    {
+      name: 'Thảm Dệt Tay Sợi Len Cừu Tự Nhiên Scandinavia',
+      desc: 'Dệt tay từ sợi len cừu không nhuộm hóa chất, độ đàn hồi êm ái, nâng tầm không gian phòng khách hiện đại.',
+      price: 5400000,
+      sellerIdx: 4,
+      catIdx: 4,
+      images: [
+        'https://images.unsplash.com/photo-1600121848594-d8644e57abab?w=800&q=80',
+      ],
+    },
+  ];
+
+  const createdProducts: any[] = [];
+  for (const [i, p] of luxuryProducts.entries()) {
+    const seller = createdSellers[p.sellerIdx];
+    const cat = createdCategories[p.catIdx];
     const prod = await prisma.product.create({
       data: {
         basePrice: p.price,
-        virtualPrice: Math.round(p.price * 1.2),
-        sku: `SKU-${Date.now()}-${i}`,
+        virtualPrice: Math.round(p.price * 1.15),
+        sku: `LUX-${Date.now()}-${i + 1}`,
         isPublic: true,
         moderationStatus: 'APPROVED',
         brandId: brand.id,
         createdById: seller.id,
-        translations: { create: { languageId: lang.id, name: p.name, description: p.desc } },
+        translations: {
+          create: { languageId: lang.id, name: p.name, description: p.desc },
+        },
         categories: { create: { categoryId: cat.id } },
         skus: {
           create: {
-            value: 'Mặc định',
+            value: 'Phiên bản tiêu chuẩn',
             price: p.price,
-            stock: Math.floor(Math.random() * 50) + 10,
-            images: JSON.stringify([p.img]),
+            stock: 25,
+            images: p.images, // JSON array
             createdById: seller.id,
           },
         },
       },
     });
-    products.push(prod);
+    createdProducts.push(prod);
   }
 
-  // ── Seller Posts (Feed) ────────────────────────────────────────────────────
-  console.log('  → Tạo bài đăng của sellers...');
-  const postsData = [
-    // Shop Thời Trang Lan
-    { sellerId: 0, type: SellerPostType.NEW_PRODUCT, content: '🌸 Hàng mới về rồi nè! Váy hoa nhí mùa hè cực xinh, chất voan mỏng mát, mặc là yêu ngay! Còn 15 cái thôi nhé mọi người ơi 😍', images: ['https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&q=80'], productIdx: 0 },
-    { sellerId: 0, type: SellerPostType.ANNOUNCEMENT, content: '🎉 Flash Sale cuối tuần! Tất cả váy đầm giảm 20% từ thứ 6 đến chủ nhật. Mua 2 tặng thêm 1 phụ kiện. Đừng bỏ lỡ nhé!', images: ['https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&q=80'], productIdx: null },
-    { sellerId: 0, type: SellerPostType.STORY, content: '📦 Hậu trường đóng gói đơn hàng cuối tuần! Cảm ơn 50 khách đã tin tưởng ủng hộ shop tuần này. Mỗi đơn đều được gói cẩn thận, thêm thiệp nhỏ xinh ❤️', images: ['https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=600&q=80'], productIdx: null },
-    // Shop Giày Da Hùng
-    { sellerId: 1, type: SellerPostType.NEW_PRODUCT, content: '👟 Sneaker trắng basic vừa nhập về 100 đôi! Đây là mẫu bán chạy nhất shop, đi với outfit nào cũng đẹp. Còn size 36-42, mua ngay trước khi hết!', images: ['https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80'], productIdx: 3 },
-    { sellerId: 1, type: SellerPostType.STORY, content: '✨ Hôm nay shop hoàn thành 30 đôi giày da đặt theo yêu cầu! Mỗi đôi là một câu chuyện, được làm thủ công từ da bò thật, khâu tay từng đường chỉ. Cảm ơn khách đã tin tưởng 🙏', images: ['https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?w=600&q=80'], productIdx: null },
-    // Tiệm Bánh Mai Hương
-    { sellerId: 2, type: SellerPostType.NEW_PRODUCT, content: '🥐 Sáng nay lò bánh ra 50 chiếc croissant bơ Pháp thơm ngào ngạt! Vỏ giòn rụm, trong mềm xốp. Đặt ngay còn kịp nhé, thường hết trước 9h sáng 😋', images: ['https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=600&q=80'], productIdx: 6 },
-    { sellerId: 2, type: SellerPostType.ANNOUNCEMENT, content: '🎂 Nhận đặt bánh sinh nhật thiết kế cho tháng 10! Có thể làm theo chủ đề: Hoa lá, Minion, Galaxy, Vintage... Inbox shop để được tư vấn miễn phí nhé!', images: ['https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=600&q=80'], productIdx: 7 },
-    // Decor Nhà Đẹp
-    { sellerId: 3, type: SellerPostType.NEW_PRODUCT, content: '🌿 Góc làm việc xanh mướt với set chậu sen đá mini! 5 chậu đủ màu, siêu dễ chăm, 2 tuần tưới 1 lần. Đặt bàn làm việc vừa đẹp vừa thanh lọc không khí ✨', images: ['https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?w=600&q=80'], productIdx: 10 },
-    { sellerId: 3, type: SellerPostType.STORY, content: '🏠 Vừa hoàn thiện thiết kế decor cho 1 phòng khách theo phong cách Scandinavian. Toàn bộ sản phẩm đều có trong shop, liên hệ để được tư vấn combo tiết kiệm 20%!', images: ['https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&q=80', 'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=600&q=80'], productIdx: null },
-    // TechZone Bình
-    { sellerId: 4, type: SellerPostType.NEW_PRODUCT, content: '🎮 Chuột gaming RGB mới về! DPI lên đến 12000, 7 nút lập trình, đèn LED 16.8 triệu màu. Anh em game thủ ghé shop xem ngay nha! Giá chỉ 580k 🔥', images: ['https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=600&q=80'], productIdx: 12 },
-    { sellerId: 4, type: SellerPostType.ANNOUNCEMENT, content: '💻 SALE 11.11 sắp đến rồi! Shop đang chuẩn bị voucher giảm đến 30% cho tất cả phụ kiện gaming. Follow shop để nhận thông báo sớm nhất nhé!', images: ['https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80'], productIdx: null },
+  // ── Seller Posts (Luxury Editorial Style) ─────────────────────────────────
+  console.log('  → Tạo bài đăng nhật ký thương hiệu phong cách Editorial cao cấp...');
+  const luxuryPosts = [
+    // Atelier Maison de Soie
+    {
+      sellerIdx: 0,
+      type: SellerPostType.NEW_PRODUCT,
+      content: '✨ Kiệt tác mới nhất từ xưởng may: Đầm lụa dạ hội Satin Silk màu Champagne quý phái.\n\nTừng mét vải tơ tằm Mulberry được tuyển chọn kỹ lưỡng, đường may giấu chỉ tinh xảo giúp ôm trọn vóc dáng kiêu kỳ của quý cô. Số lượng giới hạn 15 thiết kế trong mùa lễ hội năm nay.',
+      images: [
+        'https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=800&q=80',
+        'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=800&q=80',
+      ],
+      productIdx: 0,
+    },
+    {
+      sellerIdx: 0,
+      type: SellerPostType.STORY,
+      content: '🧵 Hậu trường xưởng may: Hơn 50 giờ làm việc tỉ mỉ của các nghệ nhân đính kết.\n\nĐối với Atelier Maison de Soie, mỗi chiếc đầm không đơn thuần là trang phục, mà là tác phẩm nghệ thuật tôn vinh tay nghề thủ công Việt Nam đương đại.',
+      images: [
+        'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=800&q=80',
+        'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800&q=80',
+      ],
+      productIdx: null,
+    },
+
+    // Oxford & Heritage Craft
+    {
+      sellerIdx: 1,
+      type: SellerPostType.NEW_PRODUCT,
+      content: '👞 Đẳng cấp quý ông cổ điển: Dòng giày Oxford Bespoke da bê Box Calf Pháp vừa hoàn thiện.\n\nCấu trúc Goodyear Welted trứ danh cho phép thay đế linh hoạt, cùng công nghệ thuộc da thảo mộc tạo nên ánh màu Patina biến chuyển độc nhất theo từng bước chân của chủ nhân.',
+      images: [
+        'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?w=800&q=80',
+        'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=800&q=80',
+      ],
+      productIdx: 3,
+    },
+    {
+      sellerIdx: 1,
+      type: SellerPostType.STORY,
+      content: '🪵 Nghệ thuật thuộc da tự nhiên: Chúng tôi chỉ chọn những tấm da bò đực tốt nhất từ các xưởng thuộc da gia đình lâu đời ở Florence, Ý.\n\nChính hương thơm tự nhiên và độ dẻo dai nguyên bản là minh chứng cho sự sang trọng không cần phô trương.',
+      images: [
+        'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80',
+      ],
+      productIdx: null,
+    },
+
+    // Chrono & Co.
+    {
+      sellerIdx: 2,
+      type: SellerPostType.NEW_PRODUCT,
+      content: '⌚ Trái tim cơ khí chính xác: Giới thiệu cỗ máy Automatic Heritage Sapphire 41mm.\n\nVỏ thép 316L hoàn thiện phay xước tinh xảo kết hợp mặt kính Sapphire chống lóa hai mặt. Một biểu tượng vượt thời gian trên cổ tay quý ông lịch lãm.',
+      images: [
+        'https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=800&q=80',
+        'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=800&q=80',
+      ],
+      productIdx: 6,
+    },
+    {
+      sellerIdx: 2,
+      type: SellerPostType.ANNOUNCEMENT,
+      content: '👑 ĐẶC QUYỀN THÀNH VIÊN: Dành tặng dịch vụ bảo dưỡng và đánh bóng miễn phí trọn đời cho 20 khách hàng đầu tiên sở hữu đồng hồ trong tháng này.\n\nĐồng thời tặng kèm hộp xoay đồng hồ bọc da cao cấp khi thanh toán trực tiếp.',
+      images: [
+        'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=800&q=80',
+      ],
+      productIdx: null,
+    },
+
+    // Maison de L'Arôme
+    {
+      sellerIdx: 3,
+      type: SellerPostType.NEW_PRODUCT,
+      content: '🌿 Tuyệt tác hương thơm mùa thu: Santal & Amberwood Extrait de Parfum 100ml.\n\nSự hòa quyện hoàn hảo giữa hương gỗ tuyết tùng hun khói, nhựa hổ phách ấm áp và hoa nhài đêm Grasse. Mùi hương của sự sang trọng bí ẩn và cuốn hút đầy tinh tế.',
+      images: [
+        'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=800&q=80',
+        'https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=800&q=80',
+      ],
+      productIdx: 9,
+    },
+
+    // Nordic Minimal Living
+    {
+      sellerIdx: 4,
+      type: SellerPostType.NEW_PRODUCT,
+      content: '🏛️ Tinh thần tối giản trong kiến trúc nội thất: Đèn sàn điêu khắc đá Travertine tự nhiên.\n\nĐá vôi Travertine nguyên khối với những lỗ khí tự nhiên độc bản kết hợp ánh sáng 3000K dịu nhẹ, biến không gian sống thành phòng trưng bày nghệ thuật đương đại.',
+      images: [
+        'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=800&q=80',
+      ],
+      productIdx: 12,
+    },
   ];
 
-  for (const post of postsData) {
+  for (const post of luxuryPosts) {
     await prisma.sellerPost.create({
       data: {
-        sellerId: sellers[post.sellerId].id,
+        sellerId: createdSellers[post.sellerIdx].id,
         type: post.type,
         content: post.content,
         images: post.images,
-        productId: post.productIdx !== null ? products[post.productIdx].id : null,
+        productId: post.productIdx !== null ? createdProducts[post.productIdx].id : null,
       },
     });
   }
 
-  // ── Follow relationships ───────────────────────────────────────────────────
-  console.log('  → Tạo quan hệ follow...');
-  // mainUser (bạn) follow 3 shop đầu
+  // ── Follow relationships ─────────────────────────────────────────────────
+  console.log('  → Tạo liên kết theo dõi cho tài khoản của bạn...');
   for (let i = 0; i < 3; i++) {
-    await prisma.sellerFollow.upsert({
-      where: { followerId_sellerId: { followerId: mainUser.id, sellerId: sellers[i].id } },
-      update: {},
-      create: { followerId: mainUser.id, sellerId: sellers[i].id },
-    });
-  }
-  // buyer1 follow shop 1, 3, 4
-  const buyer1 = buyers[1];
-  const buyer2 = buyers[2];
-  for (const idx of [0, 2, 3]) {
-    await prisma.sellerFollow.upsert({
-      where: { followerId_sellerId: { followerId: buyer1.id, sellerId: sellers[idx].id } },
-      update: {},
-      create: { followerId: buyer1.id, sellerId: sellers[idx].id },
-    });
-  }
-  // buyer2 follow tất cả
-  for (const seller of sellers) {
-    await prisma.sellerFollow.upsert({
-      where: { followerId_sellerId: { followerId: buyer2.id, sellerId: seller.id } },
-      update: {},
-      create: { followerId: buyer2.id, sellerId: seller.id },
+    await prisma.sellerFollow.create({
+      data: { followerId: mainUser.id, sellerId: createdSellers[i].id },
     });
   }
 
-  // ── Wallets cho sellers ───────────────────────────────────────────────────
-  console.log('  → Tạo ví cho sellers...');
-  for (const seller of sellers) {
+  // ── Wallets ──────────────────────────────────────────────────────────────
+  console.log('  → Cấp số dư ví cho các thương hiệu...');
+  for (const s of createdSellers) {
     await prisma.wallet.create({
-      data: { userId: seller.id, balance: Math.floor(Math.random() * 5000000) + 500000 },
+      data: { userId: s.id, balance: 15000000 },
     });
   }
 
-  // ── Addresses ─────────────────────────────────────────────────────────────
-  console.log('  → Tạo địa chỉ giao hàng...');
+  // ── User Address ─────────────────────────────────────────────────────────
   await prisma.userAddress.create({
     data: {
       userId: mainUser.id,
@@ -436,26 +635,25 @@ async function main() {
       province: 'Hồ Chí Minh',
       district: 'Quận 1',
       ward: 'Phường Bến Nghé',
-      detail: '123 Đường Lê Lợi',
+      detail: 'Penthouse 18, Tòa nhà Saigon Landmark, Đường Lê Lợi',
       isDefault: true,
     },
   });
 
-  console.log('\n✅ Seed hoàn tất!');
-  console.log('───────────────────────────────────────────────');
+  console.log('\n✨ Dữ liệu Luxury Marketplace đã được khởi tạo hoàn hảo!');
   console.log('📋 Tài khoản đăng nhập:');
   console.log('  🔑 Admin  : admin@gmail.com        / Admin123!');
   console.log('  👤 Bạn    : minhnt2510@gmail.com   / Minh123!');
-  console.log('  🏪 Seller1: shopthoisang@gmail.com / Seller123!');
-  console.log('  🏪 Seller2: shopgiay@gmail.com     / Seller123!');
-  console.log('  🏪 Seller3: shopbanh@gmail.com     / Seller123!');
-  console.log('  🏪 Seller4: shopdecor@gmail.com    / Seller123!');
-  console.log('  🏪 Seller5: shoptech@gmail.com     / Seller123!');
-  console.log('  🛒 User1  : buyer1@gmail.com       / User123!');
-  console.log('  🛒 User2  : buyer2@gmail.com       / User123!');
-  console.log('───────────────────────────────────────────────');
+  console.log('  🏪 Seller1: maison@atelier.com     / Seller123! (Atelier Maison de Soie)');
+  console.log('  🏪 Seller2: heritage@oxford.com    / Seller123! (Oxford & Heritage Leather)');
+  console.log('  🏪 Seller3: chrono@heritage.com    / Seller123! (Chrono & Co. Horlogerie)');
+  console.log('  🏪 Seller4: larome@perfume.com     / Seller123! (Maison de L’Arôme)');
+  console.log('  🏪 Seller5: nordic@living.com      / Seller123! (Nordic Art & Living)');
 }
 
 main()
-  .catch((e) => { console.error(e); process.exit(1); })
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
   .finally(() => prisma.$disconnect());

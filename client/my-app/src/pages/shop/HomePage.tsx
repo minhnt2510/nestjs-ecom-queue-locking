@@ -88,63 +88,6 @@ export function HomePage() {
   /* ── render ── */
   return (
     <div className="min-h-screen bg-body-bg">
-      {/* ┌─────────────────────────────────────────────────┐
-          │  0. Top 3-Mode Tab Switcher (Sàn Đa Người Bán)   │
-          └─────────────────────────────────────────────────┘ */}
-      <div className="bg-white border-b border-line/60 sticky top-0 z-30 shadow-xs">
-        <div className="mx-auto max-w-7xl px-4 py-2.5 flex items-center justify-between gap-4 overflow-x-auto">
-          <div className="flex items-center gap-1.5 p-1 bg-paper/80 rounded-xl border border-line/50">
-            <button
-              type="button"
-              onClick={() => handleModeChange('STORE')}
-              className={clsx(
-                "flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer",
-                mode === 'STORE'
-                  ? "bg-accent text-white shadow-xs"
-                  : "text-ink-soft hover:text-ink hover:bg-white"
-              )}
-            >
-              <Store size={15} />
-              <span>Sản Phẩm & Khuyến Mãi</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleModeChange('FEED')}
-              className={clsx(
-                "flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer",
-                mode === 'FEED'
-                  ? "bg-accent text-white shadow-xs"
-                  : "text-ink-soft hover:text-ink hover:bg-white"
-              )}
-            >
-              <Rss size={15} />
-              <span>Bảng Tin Gian Hàng (Feed)</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleModeChange('EXPLORE')}
-              className={clsx(
-                "flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer",
-                mode === 'EXPLORE'
-                  ? "bg-accent text-white shadow-xs"
-                  : "text-ink-soft hover:text-ink hover:bg-white"
-              )}
-            >
-              <Compass size={15} />
-              <span>Khám Phá Người Bán</span>
-            </button>
-          </div>
-
-          <div className="hidden md:flex items-center gap-2 text-xs text-ink-soft font-medium">
-            <span>Sàn TMĐT Đa Gian Hàng</span>
-            <span>•</span>
-            <span className="text-accent font-semibold">Theo dõi & mua trực tiếp từ Shop</span>
-          </div>
-        </div>
-      </div>
-
       {mode === 'FEED' ? (
         <FeedPage />
       ) : mode === 'EXPLORE' ? (

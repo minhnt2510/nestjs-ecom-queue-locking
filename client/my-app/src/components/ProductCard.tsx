@@ -20,12 +20,29 @@ export function ProductCard({
   const shopName = (product as any).createdBy?.shopName;
   const shopId = (product as any).createdBy?.id;
 
+  let productImage: string | undefined;
+  if (product.skus?.[0]?.images) {
+    const raw = product.skus[0].images;
+    if (Array.isArray(raw) && raw.length > 0 && typeof raw[0] === 'string') {
+      productImage = raw[0];
+    } else if (typeof raw === 'string') {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) productImage = parsed[0];
+        else productImage = raw;
+      } catch {
+        productImage = raw;
+      }
+    }
+  }
+
   return (
     <div className="card card-lift card--sharp group relative block overflow-hidden bg-white border border-line/50 hover:border-accent/30 transition-colors">
       <Link to={`/products/${product.id}`} className="block">
         {/* Image */}
         <div className="relative aspect-square overflow-hidden bg-paper-emit">
           <ProductImage
+            src={productImage}
             alt={name}
             className="h-full w-full transition-transform duration-300 group-hover:scale-[1.05]"
           />

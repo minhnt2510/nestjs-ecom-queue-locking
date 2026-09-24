@@ -163,11 +163,22 @@ export function ProductDetailPage() {
   const description =
     product.translations.find((t) => t.language.code === 'vi')?.description ??
     product.translations[0]?.description;
-  const images = (
-    currentSku?.images ??
-    product.skus[0]?.images ??
-    []
-  ) as string[];
+  const images = useMemo<string[]>(() => {
+    const raw = currentSku?.images ?? product.skus[0]?.images;
+    if (!raw) return [];
+    if (Array.isArray(raw)) return raw.filter((x): x is string => typeof x === 'string');
+    if (typeof raw === 'string') {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed.filter((x): x is string => typeof x === 'string');
+        return [raw];
+      } catch {
+        return [raw];
+      }
+    }
+    return [];
+  }, [currentSku, product.skus]);
+
   const discount = discountPercent(product.basePrice, product.virtualPrice);
   const outOfStock = currentSku ? currentSku.stock <= 0 : false;
   const price = currentSku?.price ?? product.virtualPrice;
@@ -190,33 +201,34 @@ export function ProductDetailPage() {
         <span className="truncate font-semibold text-ink">{name}</span>
       </nav>
 
-      <div className="mt-3 grid grid-cols-1 gap-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] sm:p-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="mt-3 grid grid-cols-1 gap-6 rounded-xl bg-white p-4 shadow-xs sm:p-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] border border-line/60">
         {/* image */}
         <div>
-          <div className="aspect-square overflow-hidden rounded-lg border border-line bg-white">
+          <div className="aspect-square overflow-hidden rounded-xl border border-line bg-paper">
             <ProductImage
+              src={images[activeImage] || images[0]}
               alt={name}
-              className="h-full w-full"
+              className="h-full w-full object-cover"
               iconSize="6rem"
             />
           </div>
           {images.length > 1 && (
-            <div className="mt-2 grid grid-cols-4 gap-2">
-              {images.map((_, i) => (
+            <div className="mt-3 grid grid-cols-4 gap-2">
+              {images.map((img, i) => (
                 <button
                   key={i}
                   type="button"
                   className={clsx(
-                    'aspect-square overflow-hidden rounded-md border-2 bg-white transition-colors',
+                    'aspect-square overflow-hidden rounded-lg border-2 bg-paper transition-all cursor-pointer',
                     activeImage === i
-                      ? 'border-accent'
-                      : 'border-transparent hover:border-line-strong',
+                      ? 'border-accent shadow-xs'
+                      : 'border-transparent hover:border-line-strong opacity-75 hover:opacity-100',
                   )}
                   onClick={() => setActiveImage(i)}
                   aria-label={`Xem ảnh ${i + 1}`}
                   aria-current={activeImage === i}
                 >
-                  <ProductImage alt="" className="h-full w-full" />
+                  <ProductImage src={img} alt="" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
