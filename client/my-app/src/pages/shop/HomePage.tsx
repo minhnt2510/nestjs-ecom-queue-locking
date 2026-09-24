@@ -40,15 +40,14 @@ const TAB_PARAMS: Record<
    HomePage — redesigned e-commerce homepage with 3 tabs
 ══════════════════════════════════════════════════════════ */
 export function HomePage() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const currentTabParam = searchParams.get('tab');
-  const [mode, setMode] = useState<'STORE' | 'FEED' | 'EXPLORE'>(
-    currentTabParam === 'feed'
-      ? 'FEED'
-      : currentTabParam === 'explore'
-      ? 'EXPLORE'
-      : 'STORE'
-  );
+  // Mặc định vào Bảng Tin (Social Feed) của các thương hiệu theo yêu cầu
+  const mode = useMemo<'STORE' | 'FEED' | 'EXPLORE'>(() => {
+    if (currentTabParam === 'store') return 'STORE';
+    if (currentTabParam === 'explore') return 'EXPLORE';
+    return 'FEED';
+  }, [currentTabParam]);
 
   const [tab, setTab] = useState<SuggestionTabKey>('new');
 
@@ -74,16 +73,6 @@ export function HomePage() {
     [categoryQuery.data],
   );
 
-  const handleModeChange = (newMode: 'STORE' | 'FEED' | 'EXPLORE') => {
-    setMode(newMode);
-    if (newMode === 'FEED') {
-      setSearchParams({ tab: 'feed' });
-    } else if (newMode === 'EXPLORE') {
-      setSearchParams({ tab: 'explore' });
-    } else {
-      setSearchParams({});
-    }
-  };
 
   /* ── render ── */
   return (

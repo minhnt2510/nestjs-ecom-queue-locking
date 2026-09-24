@@ -1,22 +1,39 @@
-import { NavLink, Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Menu } from 'lucide-react';
 import clsx from 'clsx';
 
 const NAV_LINKS: Array<{
   to: string;
   label: string;
-  end?: boolean;
 }> = [
-  { to: '/', label: 'Trang chủ', end: true },
+  { to: '/', label: 'Bảng Tin' },
+  { to: '/?tab=store', label: 'Sàn Mua Sắm' },
   { to: '/products', label: 'Bộ Sưu Tập' },
-  { to: '/feed', label: 'Bảng Tin Thương Hiệu' },
   { to: '/shops', label: 'Thương Hiệu' },
   { to: '/explore', label: 'Khám Phá' },
-  { to: '/events/flash-sale', label: 'Flash Sale' },
   { to: '/events/voucher', label: 'Đặc Quyền' },
 ];
 
 export function NavigationMenu() {
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const currentTab = searchParams.get('tab');
+  const pathname = location.pathname;
+
+  const isLinkActive = (to: string) => {
+    if (to === '/') {
+      return (pathname === '/' || pathname === '/feed') && (!currentTab || currentTab === 'feed');
+    }
+    if (to === '/?tab=store') {
+      return pathname === '/' && currentTab === 'store';
+    }
+    if (to.includes('?')) {
+      const [path, search] = to.split('?');
+      return pathname === path && location.search.includes(search);
+    }
+    return pathname.startsWith(to);
+  };
+
   return (
     <div className="hidden md:block border-t border-line/20 bg-paper">
       <div className="mx-auto flex max-w-7xl items-center px-4">
@@ -31,23 +48,23 @@ export function NavigationMenu() {
 
         {/* Right: Nav items on the same horizontal row */}
         <nav className="flex items-center ml-2" aria-label="Điều hướng chính">
-          {NAV_LINKS.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.end}
-              className={({ isActive }) =>
-                clsx(
+          {NAV_LINKS.map((link) => {
+            const active = isLinkActive(link.to);
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                className={clsx(
                   'relative px-4 py-2.5 text-sm font-semibold transition-colors',
-                  isActive
+                  active
                     ? 'text-accent after:absolute after:bottom-0 after:left-3 after:right-3 after:h-[2px] after:bg-accent after:rounded-full'
                     : 'text-ink-soft hover:text-ink',
-                )
-              }
-            >
-              {link.label}
-            </NavLink>
-          ))}
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
       </div>
     </div>

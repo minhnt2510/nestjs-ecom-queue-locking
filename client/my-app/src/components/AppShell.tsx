@@ -86,9 +86,11 @@ export function AppShell() {
     user?.roleId === 1 ? "/admin" : user?.roleId === 2 ? "/seller" : "/";
 
   const navItems = [
-    { to: homePath, label: t("nav.home"), end: true },
-    { to: "/products", label: t("nav.products"), end: false },
-    { to: "/shops", label: "Cửa hàng", end: false },
+    { to: homePath, label: "Bảng Tin", end: true },
+    { to: "/?tab=store", label: "Sàn Mua Sắm", end: false },
+    { to: "/products", label: "Bộ Sưu Tập", end: false },
+    { to: "/shops", label: "Thương Hiệu", end: false },
+    { to: "/explore", label: "Khám Phá", end: false },
     { to: "/orders", label: t("nav.orders"), end: false },
     ...(user?.roleId === 1 || user?.roleId === 2
       ? [{ to: "/seller", label: t("nav.seller"), end: false }]
@@ -228,9 +230,17 @@ export function AppShell() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
           {/* Logo — width matching sidebar to align vertically with Danh Mục */}
           <div className="w-[240px] shrink-0 flex items-center">
-            <Link to={homePath} className="logo shrink-0" aria-label="sàn — trang chủ">
-              sàn
-              <span className="period" aria-hidden />
+            <Link
+              to={homePath}
+              className="group flex flex-col justify-center shrink-0 tracking-[0.2em]"
+              aria-label="L'ATELIER — trang chủ"
+            >
+              <span className="font-display text-2xl font-bold text-ink leading-tight tracking-[0.22em] group-hover:text-accent transition-colors">
+                L'ATELIER
+              </span>
+              <span className="text-[9px] tracking-[0.35em] text-ink-soft/75 font-semibold -mt-0.5">
+                MAISON & ATELIER
+              </span>
             </Link>
           </div>
 
@@ -334,7 +344,7 @@ export function AppShell() {
                 trigger={({ open, toggle }) => (
                   <button
                     className={clsx(
-                      "flex items-center gap-2 rounded-sm p-1.5 transition-colors hover:bg-paper-emit",
+                      "flex items-center gap-1.5 rounded-full p-1 transition-colors hover:bg-paper-emit",
                       open && "bg-paper-emit",
                     )}
                     onClick={toggle}
@@ -345,16 +355,13 @@ export function AppShell() {
                       <img
                         src={imageUrl(user.avatar)}
                         alt={user.name}
-                        className="h-8 w-8 rounded-full object-cover"
+                        className="h-8 w-8 rounded-full object-cover border border-line"
                       />
                     ) : (
-                      <span className="grid h-8 w-8 place-items-center rounded-full bg-accent-soft text-sm font-bold text-accent">
+                      <span className="grid h-8 w-8 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent border border-accent/20">
                         {(user?.name ?? "U").charAt(0).toUpperCase()}
                       </span>
                     )}
-                    <span className="hidden max-w-28 truncate text-sm font-medium text-ink lg:block">
-                      {user?.name}
-                    </span>
                   </button>
                 )}
               >
@@ -497,8 +504,8 @@ export function AppShell() {
         >
           <input
             className="h-9 w-full rounded-l-sm border border-line-strong bg-white px-3 text-sm text-ink outline-none placeholder:text-ink-soft/60 focus:border-accent"
-            placeholder="Tìm kiếm sản phẩm..."
-            aria-label="Tìm kiếm sản phẩm"
+            placeholder={t('nav.search_placeholder')}
+            aria-label={t('nav.search_placeholder')}
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
           />

@@ -111,6 +111,22 @@ export function ProductDetailPage() {
     setActiveImage(0);
   }, [currentSku?.id]);
 
+  const images = useMemo<string[]>(() => {
+    const raw = currentSku?.images ?? product?.skus?.[0]?.images;
+    if (!raw) return [];
+    if (Array.isArray(raw)) return raw.filter((x): x is string => typeof x === 'string');
+    if (typeof raw === 'string') {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed.filter((x): x is string => typeof x === 'string');
+        return [raw];
+      } catch {
+        return [raw];
+      }
+    }
+    return [];
+  }, [currentSku, product?.skus]);
+
   const addToCart = (skuId: number) => {
     addItem({
       skuId,
@@ -163,21 +179,6 @@ export function ProductDetailPage() {
   const description =
     product.translations.find((t) => t.language.code === 'vi')?.description ??
     product.translations[0]?.description;
-  const images = useMemo<string[]>(() => {
-    const raw = currentSku?.images ?? product.skus[0]?.images;
-    if (!raw) return [];
-    if (Array.isArray(raw)) return raw.filter((x): x is string => typeof x === 'string');
-    if (typeof raw === 'string') {
-      try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed.filter((x): x is string => typeof x === 'string');
-        return [raw];
-      } catch {
-        return [raw];
-      }
-    }
-    return [];
-  }, [currentSku, product.skus]);
 
   const discount = discountPercent(product.basePrice, product.virtualPrice);
   const outOfStock = currentSku ? currentSku.stock <= 0 : false;
