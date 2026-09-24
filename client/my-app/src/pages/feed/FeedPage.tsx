@@ -345,7 +345,7 @@ export function FeedPage() {
                       {/* Editorial Artisan Feature Spotlight inserted after post #2 */}
                       {index === 1 && (
                         <ArtisanSpotlightCard
-                          sellerId={1}
+                          sellerId={12}
                           shopName="Tiệm May Lụa An Nhiên"
                           avatarUrl="https://images.unsplash.com/photo-1544441893-675973e31985?w=400&q=80"
                           craftSpecialty="Lụa tơ tằm Bảo Lộc & Áo dài thủ công"
