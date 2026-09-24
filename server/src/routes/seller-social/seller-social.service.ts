@@ -250,48 +250,74 @@ export class SellerSocialService {
     return { success: true };
   }
 
-  // ── FEED ──────────────────────────────────────────────────────────────────
+  // ── FEED (TIER 3 TAB SEGMENTATION & DIVERSITY ALGORITHM) ─────────────────
 
-  async getFeed(userId: number, cursor?: number, limit = 20) {
-    // Lấy các seller đang follow
-    const following = await this.prisma.sellerFollow.findMany({
-      where: { followerId: userId },
-      select: { sellerId: true },
-    });
-
-    let sellerIds = following.map((f) => f.sellerId);
-
-    // Nếu chưa follow ai → lấy top sellers (fallback discovery)
-    if (sellerIds.length === 0) {
-      const topSellers = await this.prisma.user.findMany({
-        where: { role: { name: 'SELLER' }, status: 'ACTIVE' },
-        select: { id: true },
-        orderBy: { sellerPosts: { _count: 'desc' } },
-        take: 10,
+  async getFeed(
+    userId?: number,
+    tab: 'FOR_YOU' | 'FOLLOWING' = 'FOR_YOU',
+    cursor?: number,
+    limit = 20,
+  ) {
+    let followingIds: number[] = [];
+    if (userId) {
+      const following = await this.prisma.sellerFollow.findMany({
+        where: { followerId: userId },
+        select: { sellerId: true },
       });
-      sellerIds = topSellers.map((s) => s.id);
+      followingIds = following.map((f) => f.sellerId);
     }
 
-    const posts = await this.prisma.sellerPost.findMany({
-      where: {
-        sellerId: { in: sellerIds },
-        deletedAt: null,
-        ...(cursor ? { id: { lt: cursor } } : {}),
-      },
+    const followSet = new Set(followingIds);
+
+    // Nếu chọn tab FOLLOWING mà chưa follow ai hoặc chưa đăng nhập
+    if (tab === 'FOLLOWING') {
+      if (!userId || followingIds.length === 0) {
+        return { data: [], nextCursor: null, hasMore: false, isFollowingEmpty: true };
+      }
+    }
+
+    // Xác định tập bài cần lấy
+    const whereCondition: any = { deletedAt: null };
+    if (tab === 'FOLLOWING') {
+      whereCondition.sellerId = { in: followingIds };
+    }
+    if (cursor) {
+      whereCondition.id = { lt: cursor };
+    }
+
+    // Lấy bài đăng sắp xếp theo Ghim trước, sau đó là thời gian
+    const rawPosts = await this.prisma.sellerPost.findMany({
+      where: whereCondition,
       include: POST_INCLUDE,
-      orderBy: { createdAt: 'desc' },
-      take: limit + 1,
+      orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
+      take: (limit + 1) * 2, // Lấy dư để chạy thuật toán Diversity interleaving
     });
 
-    const hasMore = posts.length > limit;
-    const data = hasMore ? posts.slice(0, limit) : posts;
-    const nextCursor = hasMore ? data[data.length - 1].id : null;
+    // Thuật toán Diversity: Tránh để 2 bài của cùng 1 shop đứng cạnh nhau liên tiếp
+    const diversified: typeof rawPosts = [];
+    const pool = [...rawPosts];
 
-    // Gắn isFollowing
-    const followSet = new Set(following.map((f) => f.sellerId));
-    const enriched = data.map((p) => ({ ...p, isFollowing: followSet.has(p.sellerId) }));
+    while (pool.length > 0 && diversified.length < limit + 1) {
+      const lastSellerId =
+        diversified.length > 0 ? diversified[diversified.length - 1].sellerId : null;
+      const nextIdx = pool.findIndex((p) => p.sellerId !== lastSellerId);
+      if (nextIdx !== -1) {
+        diversified.push(pool.splice(nextIdx, 1)[0]);
+      } else {
+        diversified.push(pool.shift()!);
+      }
+    }
 
-    return { data: enriched, nextCursor, hasMore };
+    const hasMore = diversified.length > limit;
+    const data = hasMore ? diversified.slice(0, limit) : diversified;
+    const nextCursor = hasMore && data.length > 0 ? data[data.length - 1].id : null;
+
+    const enriched = data.map((p) => ({
+      ...p,
+      isFollowing: followSet.has(p.sellerId),
+    }));
+
+    return { data: enriched, nextCursor, hasMore, isFollowingEmpty: false };
   }
 
   // ── EXPLORE ───────────────────────────────────────────────────────────────

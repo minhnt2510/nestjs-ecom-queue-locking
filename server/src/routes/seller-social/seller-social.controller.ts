@@ -131,16 +131,23 @@ export class SellerSocialController {
     );
   }
 
-  // ── FEED ──────────────────────────────────────────────────────────────────
+  // ── FEED (TIER 3 TAB SEGMENTATION & DIVERSITY) ───────────────────────────
 
-  /** Feed cá nhân hóa của buyer */
+  /** Bảng tin thương hiệu: Dành cho bạn / Đang theo dõi */
+  @IsPublic()
   @Get('feed')
   getFeed(
-    @CurrentUser() user: AuthUser,
+    @CurrentUser() user?: AuthUser,
+    @Query('tab') tab?: 'FOR_YOU' | 'FOLLOWING',
     @Query('cursor') cursor?: string,
     @Query('limit') limit?: string,
   ) {
-    return this.service.getFeed(user.sub, cursor ? Number(cursor) : undefined, Number(limit ?? 20));
+    return this.service.getFeed(
+      user?.sub,
+      tab ?? 'FOR_YOU',
+      cursor ? Number(cursor) : undefined,
+      Number(limit ?? 20),
+    );
   }
 
   // ── EXPLORE ───────────────────────────────────────────────────────────────

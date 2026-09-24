@@ -40,6 +40,7 @@ export interface FeedResponse {
   data: SellerPostItem[];
   nextCursor: number | null;
   hasMore: boolean;
+  isFollowingEmpty?: boolean;
 }
 
 export interface FollowResponse {
@@ -82,8 +83,12 @@ export interface UpdateSellerPostBody {
 // ── API Functions ────────────────────────────────────────────────────────────
 
 export const socialFeedApi = {
-  getFeed: async (cursor?: number, limit = 20): Promise<FeedResponse> => {
-    const params: Record<string, any> = { limit };
+  getFeed: async (
+    tab: 'FOR_YOU' | 'FOLLOWING' = 'FOR_YOU',
+    cursor?: number,
+    limit = 20,
+  ): Promise<FeedResponse> => {
+    const params: Record<string, any> = { tab, limit };
     if (cursor) params.cursor = cursor;
     const { data } = await axios.get<FeedResponse>('/feed', { params });
     return data;
@@ -171,10 +176,15 @@ export const socialFeedApi = {
 
 // ── React Query Hooks ────────────────────────────────────────────────────────
 
-export function useSocialFeed(cursor?: number, limit = 20, enabled = true) {
+export function useSocialFeed(
+  tab: 'FOR_YOU' | 'FOLLOWING' = 'FOR_YOU',
+  cursor?: number,
+  limit = 20,
+  enabled = true,
+) {
   return useQuery({
-    queryKey: ['social-feed', cursor, limit],
-    queryFn: () => socialFeedApi.getFeed(cursor, limit),
+    queryKey: ['social-feed', tab, cursor, limit],
+    queryFn: () => socialFeedApi.getFeed(tab, cursor, limit),
     enabled,
     staleTime: 1000 * 30, // 30s
   });
