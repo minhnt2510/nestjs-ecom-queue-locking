@@ -16,6 +16,7 @@ import './api/http';
 import { AuthProvider } from './auth/AuthContext';
 import { RequireAuth } from './auth/RequireAuth';
 import { RequireRole } from './auth/RequireRole';
+import { I18nProvider } from './lib/i18n';
 import { AppShell } from './components/AppShell';
 import { AuthCallbackPage } from './pages/auth/AuthCallbackPage';
 import { LoginPage } from './pages/auth/LoginPage';
@@ -201,8 +202,6 @@ const router = createBrowserRouter([
     ],
   },
 ]);
-
-import { I18nProvider } from './lib/i18n';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

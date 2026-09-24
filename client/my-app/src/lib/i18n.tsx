@@ -73,10 +73,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   );
 }
 
+const defaultContext: I18nContextType = {
+  language: 'vi',
+  setLanguage: () => {},
+  t: (key: string) => translations['vi'][key] || key,
+};
+
 export function useTranslation() {
   const context = useContext(I18nContext);
-  if (!context) {
-    throw new Error('useTranslation must be used within an I18nProvider');
-  }
-  return context;
+  return context ?? defaultContext;
 }
