@@ -28,6 +28,7 @@ import { SubAccountModule } from './routes/sub-account/sub-account.module.js';
 import { NotificationModule } from './routes/notification/notification.module.js';
 import { AddressModule } from './routes/address/address.module.js';
 import { PaymentModule } from './routes/payment/payment.module.js';
+import { AiModule } from './routes/ai/ai.module.js';
 
 @Module({
   imports: [
@@ -55,6 +56,7 @@ import { PaymentModule } from './routes/payment/payment.module.js';
     NotificationModule,
     AddressModule,
     PaymentModule,
+    AiModule,
   ],
   controllers: [AppController],
   providers: [

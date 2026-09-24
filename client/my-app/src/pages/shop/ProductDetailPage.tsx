@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowRight, MessageCircle, Minus, Plus, ShoppingCart, Store } from 'lucide-react';
+import { ArrowRight, MessageCircle, Minus, Plus, ShoppingCart, Sparkles, Store } from 'lucide-react';
 import {
   useProductControllerFindAll,
   useProductControllerFindById,
@@ -13,6 +13,7 @@ import { ProductCard } from '../../components/ProductCard';
 import { ProductImage } from '../../components/ProductImage';
 import { ReviewSection } from '../../components/ReviewSection';
 import { WishlistButton } from '../../components/WishlistButton';
+import { SmartNegotiationModal } from '../../components/SmartNegotiationModal';
 import {
   discountPercent,
   formatDateTime,
@@ -24,8 +25,10 @@ import clsx from 'clsx';
 export function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { status } = useAuth();
+  const { status, user } = useAuth();
+  const isSeller = user?.roleId === 2;
   const { addItem, isPending: cartPending } = useCart();
+  const [showNegotiateModal, setShowNegotiateModal] = useState(false);
   const productQuery = useProductControllerFindById(Number(id), {
     query: { select: (res) => res.data },
   });
@@ -328,29 +331,58 @@ export function ProductDetailPage() {
           </div>
 
           {/* actions */}
-          {!currentSku ? (
+          {isSeller ? (
+            <div className="mt-5 space-y-3">
+              {product?.createdById === user?.id ? (
+                <Link
+                  to={`/seller/products/${product.id}/edit`}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-bold text-white shadow-sm hover:bg-accent-strong transition-all"
+                >
+                  ✏️ Quản lý & Chỉnh sửa sản phẩm này (Kênh Bán)
+                </Link>
+              ) : (
+                <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-center text-xs font-medium text-amber-900 leading-relaxed">
+                  ⚠️ <strong>Tài khoản Người bán (Seller):</strong> Bạn không thể đặt mua hàng trên sàn. Vui lòng sử dụng tài khoản Người mua nếu muốn mua sắm.
+                </div>
+              )}
+            </div>
+          ) : !currentSku ? (
             <p className="mt-5 text-sm text-error">
               Vui lòng chọn đầy đủ phân loại sản phẩm
             </p>
           ) : outOfStock ? (
             <p className="mt-5 text-sm text-error">Sản phẩm đã hết hàng</p>
           ) : (
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Button
-                variant="soft"
-                loading={cartPending}
-                onClick={() => addToCart(currentSku.id)}
+            <>
+              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Button
+                  variant="soft"
+                  loading={cartPending}
+                  onClick={() => addToCart(currentSku.id)}
+                >
+                  <ShoppingCart size={16} aria-hidden />
+                  Thêm vào giỏ hàng
+                </Button>
+                <Button
+                  loading={cartPending}
+                  onClick={() => buyNow(currentSku.id)}
+                >
+                  Mua ngay
+                </Button>
+              </div>
+              
+              <button
+                type="button"
+                onClick={() => setShowNegotiateModal(true)}
+                className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-100/70 px-4 py-3 text-sm font-bold text-amber-900 shadow-sm transition-all hover:border-amber-400 hover:from-amber-100 hover:to-orange-100 hover:shadow active:scale-[0.99]"
               >
-                <ShoppingCart size={16} aria-hidden />
-                Thêm vào giỏ hàng
-              </Button>
-              <Button
-                loading={cartPending}
-                onClick={() => buyNow(currentSku.id)}
-              >
-                Mua ngay
-              </Button>
-            </div>
+                <Sparkles size={17} className="text-amber-600 animate-pulse" />
+                <span>🤝 AI Mặc cả thông minh</span>
+                <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-amber-800">
+                  1-Chạm không cần chat tay
+                </span>
+              </button>
+            </>
           )}
 
           </div>
@@ -377,9 +409,9 @@ export function ProductDetailPage() {
               </div>
             </div>
             <div className="flex items-center gap-3 w-full sm:w-auto">
-              {status === 'authenticated' && (
+              {status === 'authenticated' && !isSeller && (
                 <Link
-                  to={`/chat?sellerId=${shop.id}&productId=${product.id}`}
+                  to={`/chat?sellerId=${shop.id}&productId=${product?.id}`}
                   className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-md border border-accent px-6 py-2.5 text-sm font-semibold text-accent transition-colors hover:bg-accent-soft/50"
                 >
                   <MessageCircle size={16} aria-hidden />
@@ -457,6 +489,20 @@ export function ProductDetailPage() {
             ))}
           </div>
         </section>
+      )}
+
+      {/* AI Smart Negotiation Modal */}
+      {product && (
+        <SmartNegotiationModal
+          isOpen={showNegotiateModal}
+          onClose={() => setShowNegotiateModal(false)}
+          productId={product.id}
+          productName={name}
+          originalPrice={price}
+          skuId={currentSku?.id}
+          shopId={sellerId ? Number(sellerId) : undefined}
+          stock={currentSku?.stock ?? 10}
+        />
       )}
     </div>
   );

@@ -27,6 +27,13 @@ export class BuyerPaymentController {
     return this.payments.createVnpay(dto, user.sub, ipAddress);
   }
 
+  @Get('vnpay/return')
+  @IsPublic()
+  @ApiZodOkResponse(PaymentResponseDto)
+  handleVnpayReturn(@Query() query: Record<string, string | undefined>) {
+    return this.payments.handleVnpayReturn(query);
+  }
+
   @Get(':id')
   @RequirePermissions(PERMISSIONS.order.read)
   @ApiZodOkResponse(PaymentResponseDto)

@@ -95,14 +95,16 @@ function buildGuestGroups(items: GuestCartItem[]): CartGroupView[] {
  */
 const EMPTY_GROUPS: CartGroupView[] = [];
 export function useCart() {
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const authenticated = status === 'authenticated';
+  // Chỉ gọi giỏ hàng server nếu không phải seller (seller không có quyền cart:read)
+  const isCustomer = authenticated && user?.roleId !== 2;
   
   const queryClient = useQueryClient();
   const [guestItems, setGuestItems] = useState<GuestCartItem[]>(loadGuestCart);
 
   const serverQuery = useCartControllerGetCart({
-    query: { select: (res) => res.data, enabled: authenticated },
+    query: { select: (res) => res.data, enabled: isCustomer },
   });
 
   const invalidateServer = useCallback(() => {

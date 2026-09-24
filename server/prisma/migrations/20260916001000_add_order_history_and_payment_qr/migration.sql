@@ -13,11 +13,16 @@ CREATE TABLE "OrderHistory" (
   CONSTRAINT "OrderHistory_pkey" PRIMARY KEY ("id")
 );
 
-CREATE INDEX "OrderHistory_orderId_createdAt_idx" ON "OrderHistory"("orderId", "createdAt");
-ALTER TABLE "OrderHistory" ADD CONSTRAINT "OrderHistory_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "Order"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+CREATE INDEX IF NOT EXISTS "OrderHistory_orderId_createdAt_idx" ON "OrderHistory"("orderId", "createdAt");
 
-ALTER TABLE "PaymentIntent" ADD COLUMN "qrDataUrl" TEXT;
-ALTER TABLE "PaymentIntent" ADD COLUMN "transferContent" TEXT;
-ALTER TABLE "PaymentIntent" ADD COLUMN "receivingAccountNo" TEXT;
-ALTER TABLE "PaymentIntent" ADD COLUMN "receivingAccountName" TEXT;
-ALTER TABLE "PaymentIntent" ADD COLUMN "receivingBankBin" TEXT;
+DO $$ BEGIN
+  ALTER TABLE "OrderHistory" ADD CONSTRAINT "OrderHistory_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "Order"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+EXCEPTION
+  WHEN duplicate_object THEN null;
+END $$;
+
+ALTER TABLE "PaymentIntent" ADD COLUMN IF NOT EXISTS "qrDataUrl" TEXT;
+ALTER TABLE "PaymentIntent" ADD COLUMN IF NOT EXISTS "transferContent" TEXT;
+ALTER TABLE "PaymentIntent" ADD COLUMN IF NOT EXISTS "receivingAccountNo" TEXT;
+ALTER TABLE "PaymentIntent" ADD COLUMN IF NOT EXISTS "receivingAccountName" TEXT;
+ALTER TABLE "PaymentIntent" ADD COLUMN IF NOT EXISTS "receivingBankBin" TEXT;

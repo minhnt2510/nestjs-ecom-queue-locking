@@ -186,6 +186,7 @@ model User {
 
   notifications      Notification[]
   addresses          UserAddress[]
+  aiGenerationLogs   AiGenerationLog[]
 }
 
 model UserTranslation {
@@ -873,4 +874,22 @@ model UserAddress {
   user User @relation(fields: [userId], references: [id])
 
   @@index([userId])
+}
+
+// -----------------------------------------------------------------------------
+// AI GENERATION LOG
+// -----------------------------------------------------------------------------
+model AiGenerationLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  type       String
+  input      Json
+  output     Json
+  model      String
+  tokensUsed Int?
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, type])
 }

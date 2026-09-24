@@ -58,6 +58,7 @@ import { AdminRolesPage } from './pages/admin/AdminRolesPage';
 import { AdminNotificationsPage } from './pages/admin/AdminNotificationsPage';
 import { AdminLayout } from './pages/admin/AdminLayout';
 import { SellerShopSettingsPage } from './pages/seller/SellerShopSettingsPage';
+import { SellerAiPage } from './pages/seller/SellerAiPage';
 
 import { ShopsPage } from './pages/shop/ShopsPage';
 import { ShopFrontPage } from './pages/shop/ShopFrontPage';
@@ -183,6 +184,7 @@ const router = createBrowserRouter([
                   { path: 'analytics', element: <SellerAnalyticsPage /> },
                   { path: 'reviews', element: <SellerReviewsPage /> },
                   { path: 'chat', element: <ChatPage /> },
+                  { path: 'ai', element: <SellerAiPage /> },
                   { path: 'settings', element: <SellerShopSettingsPage /> },
                 ],
               },

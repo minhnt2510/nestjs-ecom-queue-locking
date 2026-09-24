@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 
 /**
@@ -10,6 +11,8 @@ import axios from 'axios';
 export function VnpayReturnPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const client = useQueryClient();
+  const [message] = useState('Đang kiểm tra và xác nhận trạng thái thanh toán…');
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -25,6 +28,9 @@ export function VnpayReturnPage() {
       let returnCheck = 'ok';
       try {
         await axios.post('/webhooks/vnpay/return', Object.fromEntries(params.entries()));
+        client.invalidateQueries({ queryKey: ['/cart'] });
+        client.invalidateQueries({ queryKey: ['/buyer/orders'] });
+        client.invalidateQueries({ queryKey: ['/buyer/payments', paymentId] });
       } catch {
         returnCheck = 'failed';
       }
@@ -32,9 +38,12 @@ export function VnpayReturnPage() {
         navigate(`/payments/${paymentId}?returned=1&returnCheck=${returnCheck}`, { replace: true });
       }
     };
-    void verifyReturn();
-    return () => { active = false; };
-  }, [location.search, navigate]);
 
-  return <p className="mx-auto max-w-xl px-4 py-12 text-sm text-ink-soft">Đang kiểm tra trạng thái thanh toán…</p>;
+    void verifyReturn();
+    return () => {
+      active = false;
+    };
+  }, [location.search, navigate, client]);
+
+  return <p className="mx-auto max-w-xl px-4 py-12 text-sm text-ink-soft">{message}</p>;
 }

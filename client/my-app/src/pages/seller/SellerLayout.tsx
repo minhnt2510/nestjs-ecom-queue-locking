@@ -8,6 +8,7 @@ import {
   Package,
   Settings,
   ShoppingBag,
+  Sparkles,
   Star,
   Wallet,
 } from 'lucide-react';
@@ -16,6 +17,7 @@ import { SellerHeader } from './SellerHeader';
 const LINKS = [
   { to: '/seller', label: 'Tổng quan', icon: LayoutDashboard, end: true },
   { to: '/seller/analytics', label: 'Phân tích', icon: BarChart3, end: false },
+  { to: '/seller/ai', label: 'Trợ lý AI', icon: Sparkles, end: false },
   { to: '/seller/products', label: 'Sản phẩm', icon: Package, end: false },
   { to: '/seller/orders', label: 'Đơn hàng', icon: ShoppingBag, end: false },
   { to: '/seller/promotions', label: 'Khuyến mãi', icon: BadgePercent, end: false },

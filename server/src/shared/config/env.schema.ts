@@ -36,6 +36,12 @@ export const envSchema = z.object({
   VNPAY_HASH_SECRET: z.string().min(32).optional(),
   VNPAY_PAYMENT_URL: z.string().url().default('https://sandbox.vnpayment.vn/paymentv2/vpcpay.html'),
   VNPAY_RETURN_URL: z.string().url().optional(),
+  AI_PROVIDER: z.string().default('openai'),
+  OPENAI_API_KEY: z.string().optional(),
+  GEMINI_API_KEY: z.string().optional(),
+  GROQ_API_KEY: z.string().optional(),
+  GROQ_BASE_URL: z.string().default('https://api.groq.com/openai/v1'),
+  GROQ_MODEL: z.string().default('llama-3.3-70b-versatile'),
 });
 
 export type Env = z.infer<typeof envSchema>;

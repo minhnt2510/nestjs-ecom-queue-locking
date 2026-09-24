@@ -154,6 +154,43 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
     return { confirmed: result.RspCode === '00' || result.RspCode === '02' };
   }
 
+  async handleVnpayReturn(query: Record<string, string | undefined>) {
+    if (!this.vnpayProvider.verify(query)) {
+      throw new BadRequestException('Chữ ký VNPAY không hợp lệ.');
+    }
+    const orderCode = Number(query.vnp_TxnRef);
+    const amount = Number(query.vnp_Amount) / 100;
+    if (!Number.isInteger(orderCode) || !Number.isInteger(amount) || !query.vnp_TransactionNo) {
+      throw new BadRequestException('Dữ liệu phản hồi từ VNPAY không hợp lệ.');
+    }
+
+    const isSuccess = query.vnp_ResponseCode === '00' && query.vnp_TransactionStatus === '00';
+    if (isSuccess) {
+      await this.processWebhook({
+        orderCode,
+        amount,
+        reference: query.vnp_TransactionNo,
+        code: '00',
+        accountNumber: '',
+      }, 'vnpay_sandbox');
+    } else {
+      const reason = query.vnp_ResponseCode === '24'
+        ? 'Giao dịch đã bị hủy bởi người dùng.'
+        : `Thanh toán không thành công (mã phản hồi VNPAY: ${query.vnp_ResponseCode}).`;
+      await this.prisma.paymentIntent.updateMany({
+        where: { id: orderCode, status: 'PENDING' },
+        data: { failureReason: reason },
+      });
+    }
+
+    const payment = await this.prisma.paymentIntent.findUnique({
+      where: { id: orderCode },
+      include: PAYMENT_INCLUDE,
+    });
+    if (!payment) throw new NotFoundException('Không tìm thấy giao dịch thanh toán.');
+    return this.toResponse(payment);
+  }
+
   async requireRefundForOrder(orderId: number, reason: string) {
     await this.prisma.paymentIntent.updateMany({
       where: { order: { id: orderId }, status: 'PAID' },

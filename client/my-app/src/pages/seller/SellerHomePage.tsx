@@ -1,4 +1,4 @@
-﻿import { Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import clsx from "clsx";
 import {
   CircleDollarSign,
@@ -59,7 +59,7 @@ export function SellerHomePage() {
     { label: "Đơn hủy", value: cancelled, to: "/seller/orders", icon: Ban, color: "text-red-500", bg: "bg-red-50" },
     { label: "Trả hàng/Hoàn tiền", value: returned, to: "/seller/orders", alert: returned > 0, icon: RotateCcw, color: "text-purple-500", bg: "bg-purple-50" },
     { label: "Hết hàng", value: outOfStockCount, to: "/seller/products", alert: outOfStockCount > 0, icon: Package, color: "text-gray-500", bg: "bg-gray-100" },
-    { label: "Tin nhắn mới", value: chatUnread, to: "/chat", alert: chatUnread > 0, icon: MessageSquare, color: "text-green-500", bg: "bg-green-50" },
+    { label: "Tin nhắn mới", value: chatUnread, to: "/seller/chat", alert: chatUnread > 0, icon: MessageSquare, color: "text-green-500", bg: "bg-green-50" },
   ];
 
   const quickActions = [

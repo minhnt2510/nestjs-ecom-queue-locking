@@ -27,6 +27,7 @@ import { imageUrl } from "../lib/format";
 import { NotificationDropdown } from "./layout/NotificationDropdown";
 import { useTranslation } from "../lib/i18n";
 import { NavigationMenu } from "./home/NavigationMenu";
+import { AiShoppingAssistant } from "./AiShoppingAssistant";
 
 export function AppShell() {
   const { user, status, logout } = useAuth();
@@ -163,9 +164,15 @@ export function AppShell() {
                   <span className="text-white/30">|</span>
                 </>
               ) : null}
-              <Link to="/orders" className="hover:text-white transition-colors">
-                Đơn hàng của tôi
-              </Link>
+              {user?.roleId === 2 ? (
+                <Link to="/seller/orders" className="hover:text-white transition-colors font-medium">
+                  Đơn hàng của Shop
+                </Link>
+              ) : (
+                <Link to="/orders" className="hover:text-white transition-colors">
+                  Đơn hàng của tôi
+                </Link>
+              )}
             </div>
 
             {/* Right: Hotline, Notification, Help, Language */}
@@ -266,7 +273,7 @@ export function AppShell() {
 
           {/* Right actions — right aligned, balanced width */}
           <div className="flex items-center justify-end min-w-[240px] gap-1 md:gap-2 shrink-0">
-            {isBuyerMode && authenticated && (
+            {isBuyerMode && authenticated && user?.roleId !== 2 && (
               <Link
                 to="/wishlist"
                 className="relative inline-flex items-center p-2 text-ink transition-colors hover:text-accent"
@@ -282,7 +289,7 @@ export function AppShell() {
             )}
             {isBuyerMode && authenticated && (
               <Link
-                to="/chat"
+                to={user?.roleId === 2 ? "/seller/chat" : "/chat"}
                 className="relative inline-flex items-center p-2 text-ink transition-colors hover:text-accent"
                 aria-label={`Tin nhắn${chatUnread ? `, ${chatUnread} tin chưa đọc` : ""}`}
               >
@@ -294,7 +301,7 @@ export function AppShell() {
                 )}
               </Link>
             )}
-            {isBuyerMode && (
+            {isBuyerMode && user?.roleId !== 2 && (
               <Link
                 to="/cart"
                 className="relative inline-flex items-center gap-1.5 p-2 text-ink transition-colors hover:text-accent"
@@ -544,6 +551,7 @@ export function AppShell() {
       </main>
 
       <AppFooter />
+      <AiShoppingAssistant />
     </div>
   );
 }

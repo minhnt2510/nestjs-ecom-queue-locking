@@ -23,6 +23,7 @@ import { ConversationRepository } from './repositories/conversation.repository.j
 import { WalletRepository } from './repositories/wallet.repository.js';
 import { NotificationRepository } from './repositories/notification.repository.js';
 import { UserAddressRepository } from './repositories/user-address.repository.js';
+import { AiGenerationLogRepository } from './repositories/ai-generation-log.repository.js';
 import { ConfigModule } from './config/config.module.js';
 import { MessageService } from './messages/index.js';
 import { PermissionCacheService } from './services/permission-cache.service.js';
@@ -51,6 +52,7 @@ const sharedServices = [
   WalletRepository,
   NotificationRepository,
   UserAddressRepository,
+  AiGenerationLogRepository,
   MailService,
   MessageService,
   PermissionCacheService,
