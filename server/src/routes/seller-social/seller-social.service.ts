@@ -7,7 +7,7 @@ import {
 import { PrismaService } from '../../shared/services/prisma.service.js';
 import { NotificationService } from '../notification/notification.service.js';
 import type { AuthUser } from '../../shared/guards/auth.guard.js';
-import type { CreateSellerPostDto } from './dto/seller-social.dto.js';
+import type { CreateSellerPostDto, UpdateSellerPostDto } from './dto/seller-social.dto.js';
 
 const POST_INCLUDE = {
   seller: {
@@ -155,7 +155,7 @@ export class SellerSocialService {
       this.prisma.sellerPost.findMany({
         where: { sellerId, deletedAt: null },
         include: POST_INCLUDE,
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
         skip: (page - 1) * limit,
         take: limit,
       }),
@@ -169,7 +169,7 @@ export class SellerSocialService {
       this.prisma.sellerPost.findMany({
         where: { sellerId, deletedAt: null },
         include: POST_INCLUDE,
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
         skip: (page - 1) * limit,
         take: limit,
       }),
@@ -185,6 +185,57 @@ export class SellerSocialService {
     }
 
     return { data: data.map((p) => ({ ...p, isFollowing })), total, page, limit };
+  }
+
+  async updatePost(postId: number, dto: UpdateSellerPostDto, user: AuthUser) {
+    const post = await this.prisma.sellerPost.findUnique({ where: { id: postId } });
+    if (!post || post.deletedAt) throw new NotFoundException('Bài đăng không tồn tại');
+    if (post.sellerId !== user.sub) throw new ForbiddenException('Không có quyền sửa bài đăng này');
+
+    if (dto.productId) {
+      const product = await this.prisma.product.findFirst({
+        where: { id: dto.productId, createdById: user.sub, deletedAt: null },
+      });
+      if (!product) throw new NotFoundException('Sản phẩm không hợp lệ hoặc không thuộc shop của bạn');
+    }
+
+    const updated = await this.prisma.sellerPost.update({
+      where: { id: postId },
+      data: {
+        ...(dto.content !== undefined ? { content: dto.content } : {}),
+        ...(dto.type !== undefined ? { type: dto.type } : {}),
+        ...(dto.images !== undefined ? { images: dto.images } : {}),
+        ...(dto.productId !== undefined ? { productId: dto.productId } : {}),
+        ...(dto.isPinned !== undefined ? { isPinned: dto.isPinned } : {}),
+      },
+      include: POST_INCLUDE,
+    });
+    return updated;
+  }
+
+  async togglePin(postId: number, user: AuthUser) {
+    const post = await this.prisma.sellerPost.findUnique({ where: { id: postId } });
+    if (!post || post.deletedAt) throw new NotFoundException('Bài đăng không tồn tại');
+    if (post.sellerId !== user.sub) throw new ForbiddenException('Không có quyền ghim bài đăng này');
+
+    const updated = await this.prisma.sellerPost.update({
+      where: { id: postId },
+      data: { isPinned: !post.isPinned },
+      include: POST_INCLUDE,
+    });
+    return updated;
+  }
+
+  async likePost(postId: number) {
+    const post = await this.prisma.sellerPost.findUnique({ where: { id: postId } });
+    if (!post || post.deletedAt) throw new NotFoundException('Bài đăng không tồn tại');
+
+    const updated = await this.prisma.sellerPost.update({
+      where: { id: postId },
+      data: { likesCount: { increment: 1 } },
+      select: { id: true, likesCount: true },
+    });
+    return updated;
   }
 
   async deletePost(postId: number, user: AuthUser) {

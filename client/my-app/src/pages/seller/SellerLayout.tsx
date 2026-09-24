@@ -34,10 +34,9 @@ export function SellerLayout() {
     <div className="flex min-h-svh flex-col bg-paper">
       <SellerHeader />
       <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[220px_1fr]">
-          <aside className="rounded-lg bg-white p-3 shadow-[var(--shadow-card)] lg:sticky lg:top-20">
-            <p className="label-caps px-3 pb-2 pt-1">Kênh người bán</p>
-            <nav className="flex flex-col gap-1" aria-label="Kênh người bán">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[220px_1fr]">
+          <aside className="rounded-sm border border-line/70 bg-white p-2.5 shadow-xs lg:sticky lg:top-20">
+            <nav className="flex flex-col gap-0.5" aria-label="Điều hướng người bán">
               {LINKS.map(({ to, label, icon: Icon, end }) => (
                 <NavLink
                   key={to}
@@ -45,21 +44,21 @@ export function SellerLayout() {
                   end={end}
                   className={({ isActive }) =>
                     clsx(
-                      'flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-medium transition-colors',
+                      'flex items-center gap-2.5 rounded-xs px-3 py-2 text-xs font-semibold uppercase tracking-wider transition-colors',
                       isActive
-                        ? 'bg-accent-soft font-semibold text-accent'
+                        ? 'bg-accent text-white'
                         : 'text-ink-soft hover:bg-paper-emit hover:text-ink',
                     )
                   }
                 >
-                  <Icon size={16} aria-hidden />
+                  <Icon size={15} aria-hidden />
                   {label}
                 </NavLink>
               ))}
             </nav>
           </aside>
 
-          <main className="min-w-0 rounded-lg bg-white shadow-[var(--shadow-card)] p-4 md:p-6 min-h-[500px]">
+          <main className="min-w-0 rounded-sm border border-line/70 bg-white shadow-xs p-5 md:p-7 min-h-[600px]">
             <Outlet />
           </main>
         </div>

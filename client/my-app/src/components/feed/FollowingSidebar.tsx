@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Store, Compass, Users, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Store, Compass, Users, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { useMyFollowing } from '../../api/social-feed';
 import { FollowButton } from '../FollowButton';
@@ -10,41 +10,39 @@ export function FollowingSidebar() {
   const { data: following = [], isLoading } = useMyFollowing(status === 'authenticated');
 
   return (
-    <div className="rounded-xl border border-line/60 bg-white p-4 shadow-xs sticky top-20">
+    <div className="rounded-xs border border-line/70 bg-white p-4 shadow-xs sticky top-20">
       <div className="flex items-center justify-between pb-3 border-b border-line/40">
-        <div className="flex items-center gap-2">
-          <div className="grid h-8 w-8 place-items-center rounded-lg bg-accent/10 text-accent">
-            <Users size={16} />
-          </div>
-          <div>
-            <h3 className="font-bold text-sm text-ink">Đang theo dõi</h3>
-            <p className="text-[11px] text-ink-soft">
-              {status === 'authenticated'
-                ? `${following.length} gian hàng`
-                : 'Chưa đăng nhập'}
-            </p>
-          </div>
+        <div>
+          <span className="text-[9px] font-bold uppercase tracking-widest text-accent">
+            DANH SÁCH RIÊNG
+          </span>
+          <h3 className="font-bold text-sm text-ink">Đang theo dõi</h3>
+          <p className="text-[11px] text-ink-soft">
+            {status === 'authenticated'
+              ? `${following.length} gian hàng đã chọn`
+              : 'Chưa đăng nhập'}
+          </p>
         </div>
 
         <Link
           to="/explore"
-          className="text-xs font-semibold text-accent hover:underline flex items-center gap-1"
+          className="text-xs font-semibold uppercase tracking-wider text-accent hover:underline flex items-center gap-1"
         >
           <span>Khám phá</span>
-          <ArrowRight size={13} />
+          <ArrowRight size={12} />
         </Link>
       </div>
 
-      <div className="mt-3 space-y-2.5 max-h-[calc(100vh-280px)] overflow-y-auto pr-1">
+      <div className="mt-3 space-y-2 max-h-[calc(100vh-280px)] overflow-y-auto pr-1">
         {status !== 'authenticated' ? (
           <div className="text-center py-6 px-2">
-            <Store size={32} className="mx-auto text-ink-soft/40 mb-2" />
-            <p className="text-xs text-ink-soft mb-3">
-              Đăng nhập để theo dõi các gian hàng yêu thích và nhận thông báo bài đăng mới nhất!
+            <Store size={28} className="mx-auto text-ink-soft/40 mb-2" />
+            <p className="text-xs text-ink-soft mb-3 leading-relaxed">
+              Đăng nhập để theo dõi các thương hiệu thủ công và nhận thông báo mở bán sớm nhất.
             </p>
             <Link
               to="/login"
-              className="inline-block rounded-md bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 transition-colors"
+              className="inline-block rounded-xs bg-accent px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-accent-strong transition-colors"
             >
               Đăng nhập ngay
             </Link>
@@ -63,18 +61,18 @@ export function FollowingSidebar() {
           </div>
         ) : following.length === 0 ? (
           <div className="text-center py-6 px-2">
-            <Compass size={32} className="mx-auto text-ink-soft/40 mb-2" />
-            <p className="text-xs font-medium text-ink mb-1">
+            <Compass size={28} className="mx-auto text-ink-soft/40 mb-2" />
+            <p className="text-xs font-semibold text-ink mb-1">
               Bạn chưa theo dõi gian hàng nào
             </p>
-            <p className="text-[11px] text-ink-soft mb-3">
-              Khám phá các gian hàng uy tín trên sàn để nhận cập nhật hàng mới & ưu đãi độc quyền.
+            <p className="text-[11px] text-ink-soft mb-3 leading-relaxed">
+              Khám phá các nhà mốt và nghệ nhân chế tác tinh xảo trên sàn để cập nhật bảng tin.
             </p>
             <Link
               to="/explore"
-              className="inline-flex items-center gap-1 rounded-md border border-accent bg-accent/5 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent hover:text-white transition-colors"
+              className="inline-flex items-center gap-1 rounded-xs border border-accent bg-accent/5 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-accent hover:bg-accent hover:text-white transition-colors"
             >
-              <span>Tìm gian hàng</span>
+              <span>Xem gian hàng nổi bật</span>
               <ArrowRight size={12} />
             </Link>
           </div>
@@ -85,13 +83,13 @@ export function FollowingSidebar() {
             return (
               <div
                 key={seller.id}
-                className="flex items-center justify-between gap-2 p-1.5 rounded-lg hover:bg-paper/70 transition-colors group"
+                className="flex items-center justify-between gap-2 p-1.5 rounded-xs hover:bg-paper-emit/60 transition-colors group"
               >
                 <Link
                   to={`/shop/${seller.id}`}
                   className="flex items-center gap-2.5 min-w-0 flex-1"
                 >
-                  <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-line bg-paper">
+                  <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-line bg-paper-emit">
                     {avatar ? (
                       <img
                         src={avatar}
@@ -99,7 +97,7 @@ export function FollowingSidebar() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="grid h-full w-full place-items-center bg-accent/10 text-accent font-bold text-xs">
+                      <div className="grid h-full w-full place-items-center bg-accent-soft text-accent font-bold text-xs">
                         <Store size={14} />
                       </div>
                     )}
@@ -130,10 +128,10 @@ export function FollowingSidebar() {
       <div className="mt-4 pt-3 border-t border-line/40">
         <Link
           to="/explore"
-          className="w-full flex items-center justify-center gap-1.5 rounded-lg border border-line/80 py-2 text-xs font-semibold text-ink hover:bg-paper hover:border-line transition-all"
+          className="w-full flex items-center justify-center gap-1.5 rounded-xs border border-line-strong py-2 text-xs font-bold uppercase tracking-wider text-ink hover:bg-paper-emit transition-colors"
         >
           <Compass size={14} className="text-accent" />
-          <span>Khám phá thêm người bán</span>
+          <span>Khám phá thêm nhà mốt</span>
         </Link>
       </div>
     </div>

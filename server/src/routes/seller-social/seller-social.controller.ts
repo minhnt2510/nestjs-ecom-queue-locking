@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Post,
+  Put,
   Delete,
   Param,
   ParseIntPipe,
@@ -13,7 +14,7 @@ import { IsPublic } from '../../shared/decorators/is-public.decorator.js';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator.js';
 import type { AuthUser } from '../../shared/guards/auth.guard.js';
 import { SellerSocialService } from './seller-social.service.js';
-import { CreateSellerPostDto } from './dto/seller-social.dto.js';
+import { CreateSellerPostDto, UpdateSellerPostDto } from './dto/seller-social.dto.js';
 
 @ApiTags('seller-social')
 @Controller()
@@ -74,6 +75,32 @@ export class SellerSocialController {
     @Query('limit') limit?: string,
   ) {
     return this.service.getMyPosts(user.sub, Number(page ?? 1), Number(limit ?? 10));
+  }
+
+  /** Seller cập nhật bài đăng */
+  @Put('seller/posts/:id')
+  updatePost(
+    @Param('id', ParseIntPipe) postId: number,
+    @Body() dto: UpdateSellerPostDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.service.updatePost(postId, dto, user);
+  }
+
+  /** Seller ghim / bỏ ghim bài đăng */
+  @Post('seller/posts/:id/pin')
+  togglePin(
+    @Param('id', ParseIntPipe) postId: number,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.service.togglePin(postId, user);
+  }
+
+  /** Thả tim bài đăng (public) */
+  @IsPublic()
+  @Post('posts/:id/like')
+  likePost(@Param('id', ParseIntPipe) postId: number) {
+    return this.service.likePost(postId);
   }
 
   /** Xóa bài đăng (soft-delete) */

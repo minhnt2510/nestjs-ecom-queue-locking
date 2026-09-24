@@ -10,6 +10,16 @@ export const createSellerPostSchema = z.object({
 });
 export class CreateSellerPostDto extends createZodDto(createSellerPostSchema) {}
 
+// ── Update Post ────────────────────────────────────────────────────────────
+export const updateSellerPostSchema = z.object({
+  type: z.enum(['NEW_PRODUCT', 'ANNOUNCEMENT', 'STORY']).optional(),
+  content: z.string().min(1).max(2000).optional(),
+  images: z.array(z.string().url()).max(5).optional(),
+  productId: z.number().int().positive().nullable().optional(),
+  isPinned: z.boolean().optional(),
+});
+export class UpdateSellerPostDto extends createZodDto(updateSellerPostSchema) {}
+
 // ── Post Response ──────────────────────────────────────────────────────────
 export const sellerPostResponseSchema = z.object({
   id: z.number(),
@@ -18,6 +28,8 @@ export const sellerPostResponseSchema = z.object({
   content: z.string(),
   images: z.array(z.string()),
   productId: z.number().nullable(),
+  isPinned: z.boolean().optional(),
+  likesCount: z.number().optional(),
   createdAt: z.date(),
   updatedAt: z.date(),
   seller: z.object({

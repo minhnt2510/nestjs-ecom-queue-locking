@@ -10,6 +10,8 @@ export interface SellerPostItem {
   content: string;
   images: string[];
   productId: number | null;
+  isPinned?: boolean;
+  likesCount?: number;
   createdAt: string;
   updatedAt: string;
   seller: {
@@ -67,6 +69,14 @@ export interface CreateSellerPostBody {
   content: string;
   images?: string[];
   productId?: number;
+}
+
+export interface UpdateSellerPostBody {
+  type?: SellerPostType;
+  content?: string;
+  images?: string[];
+  productId?: number | null;
+  isPinned?: boolean;
 }
 
 // ── API Functions ────────────────────────────────────────────────────────────
@@ -135,6 +145,21 @@ export const socialFeedApi = {
 
   createPost: async (body: CreateSellerPostBody) => {
     const { data } = await axios.post<SellerPostItem>('/seller/posts', body);
+    return data;
+  },
+
+  updatePost: async (postId: number, body: UpdateSellerPostBody) => {
+    const { data } = await axios.put<SellerPostItem>(`/seller/posts/${postId}`, body);
+    return data;
+  },
+
+  togglePinPost: async (postId: number) => {
+    const { data } = await axios.post<SellerPostItem>(`/seller/posts/${postId}/pin`);
+    return data;
+  },
+
+  likePost: async (postId: number) => {
+    const { data } = await axios.post<{ id: number; likesCount: number }>(`/posts/${postId}/like`);
     return data;
   },
 
@@ -247,6 +272,40 @@ export function useDeletePostMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-seller-posts'] });
       queryClient.invalidateQueries({ queryKey: ['social-feed'] });
+    },
+  });
+}
+
+export function useUpdatePostMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ postId, body }: { postId: number; body: UpdateSellerPostBody }) =>
+      socialFeedApi.updatePost(postId, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['my-seller-posts'] });
+      queryClient.invalidateQueries({ queryKey: ['social-feed'] });
+    },
+  });
+}
+
+export function useTogglePinPostMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (postId: number) => socialFeedApi.togglePinPost(postId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['my-seller-posts'] });
+      queryClient.invalidateQueries({ queryKey: ['social-feed'] });
+    },
+  });
+}
+
+export function useLikePostMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (postId: number) => socialFeedApi.likePost(postId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['social-feed'] });
+      queryClient.invalidateQueries({ queryKey: ['seller-posts'] });
     },
   });
 }

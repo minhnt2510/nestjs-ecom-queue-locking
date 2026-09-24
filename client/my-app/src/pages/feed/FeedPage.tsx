@@ -3,13 +3,10 @@ import { Link } from 'react-router-dom';
 import {
   Rss,
   Compass,
-  ShoppingBag,
-  Bell,
-  Camera,
   Layers,
   Sparkles,
   RefreshCw,
-  PlusCircle,
+  Plus,
 } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { useSocialFeed, type SellerPostType } from '../../api/social-feed';
@@ -18,7 +15,7 @@ import { FollowingSidebar } from '../../components/feed/FollowingSidebar';
 import { EmptyFeed } from '../../components/feed/EmptyFeed';
 
 export function FeedPage() {
-  const { user, status } = useAuth();
+  const { user } = useAuth();
   const isSeller = user?.roleId === 2;
 
   const [activeFilter, setActiveFilter] = useState<'ALL' | SellerPostType>('ALL');
@@ -31,44 +28,47 @@ export function FeedPage() {
   });
 
   const filterTabs = [
-    { key: 'ALL', label: 'Tất cả tin', icon: Layers },
-    { key: 'NEW_PRODUCT', label: '🛍️ Hàng mới về', icon: ShoppingBag },
-    { key: 'ANNOUNCEMENT', label: '📢 Ưu đãi & Thông báo', icon: Bell },
-    { key: 'STORY', label: '📸 Hậu trường & Câu chuyện', icon: Camera },
+    { key: 'ALL', label: 'TẤT CẢ' },
+    { key: 'NEW_PRODUCT', label: 'HÀNG MỚI VỀ' },
+    { key: 'ANNOUNCEMENT', label: 'THÔNG BÁO & ƯU ĐÃI' },
+    { key: 'STORY', label: 'HẬU TRƯỜNG & CHẾ TÁC' },
   ] as const;
 
   return (
     <div className="min-h-screen bg-body-bg py-6">
       <div className="mx-auto max-w-7xl px-4">
-        {/* ── Top Header Banner ── */}
-        <div className="mb-6 rounded-2xl bg-ink p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-line/20">
+        {/* ── Top Header Banner — Hallmark Architectural Layout ── */}
+        <div className="mb-6 rounded-xs bg-ink p-6 sm:p-8 text-white shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-5 border border-line-strong">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-              Bảng Tin Thương Hiệu
+            <span className="text-[10px] font-bold uppercase tracking-widest text-accent">
+              NHẬT KÝ THƯƠNG HIỆU & NGHỆ NHÂN
+            </span>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[0.05em] text-white mt-1">
+              Bảng Tin Thiết Kế & Chế Tác
             </h1>
-            <p className="text-xs sm:text-sm text-white/70 mt-1 max-w-xl">
-              Nhật ký thiết kế, sản phẩm mới và câu chuyện chế tác thời gian thực từ các thương hiệu bạn theo dõi.
+            <p className="text-xs sm:text-sm text-white/70 mt-1 max-w-xl leading-relaxed">
+              Theo dõi nhịp điệu xưởng may, kiệt tác mới và thông báo mở bán trực tiếp từ các nhà mốt thủ công.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             {isSeller && (
               <Link
                 to="/seller/posts"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-accent/90 transition-all"
+                className="inline-flex items-center gap-1.5 rounded-xs bg-accent px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-xs hover:bg-accent-strong transition-colors"
               >
-                <PlusCircle size={15} />
-                <span>Đăng bài của Shop</span>
+                <Plus size={14} />
+                <span>Đăng bài gian hàng</span>
               </Link>
             )}
 
             <button
               onClick={() => refetch()}
               disabled={isRefetching}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-2 text-xs sm:text-sm font-medium text-white hover:bg-white/20 transition-colors"
-              title="Làm mới bảng tin"
+              className="inline-flex items-center gap-1.5 rounded-xs bg-white/10 px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-white/20 transition-colors cursor-pointer"
+              title="Cập nhật bài đăng mới"
             >
-              <RefreshCw size={14} className={isRefetching ? 'animate-spin' : ''} />
+              <RefreshCw size={13} className={isRefetching ? 'animate-spin' : ''} />
               <span className="hidden sm:inline">Làm mới</span>
             </button>
           </div>
@@ -78,7 +78,7 @@ export function FeedPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Main Feed Column (8 cols on lg) */}
           <main className="lg:col-span-8 space-y-4">
-            {/* Filter Chips */}
+            {/* Filter Chips — Clean Typographic Uppercase Pills */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
               {filterTabs.map((tab) => {
                 const isActive = activeFilter === tab.key;
@@ -87,9 +87,9 @@ export function FeedPage() {
                     key={tab.key}
                     type="button"
                     onClick={() => setActiveFilter(tab.key)}
-                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                    className={`inline-flex items-center whitespace-nowrap rounded-xs px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-accent text-white shadow-xs'
+                        ? 'bg-accent text-white shadow-xs border border-accent'
                         : 'bg-white text-ink-soft border border-line hover:border-ink-soft/40 hover:text-ink'
                     }`}
                   >
@@ -105,7 +105,7 @@ export function FeedPage() {
                 {Array.from({ length: 3 }).map((_, i) => (
                   <div
                     key={i}
-                    className="rounded-xl border border-line/60 bg-white p-5 space-y-3 animate-pulse"
+                    className="rounded-xs border border-line/60 bg-white p-5 space-y-3 animate-pulse"
                   >
                     <div className="flex items-center gap-3">
                       <div className="h-10 w-10 rounded-full bg-paper" />
@@ -116,7 +116,7 @@ export function FeedPage() {
                     </div>
                     <div className="h-4 w-5/6 rounded bg-paper" />
                     <div className="h-4 w-4/6 rounded bg-paper" />
-                    <div className="aspect-video w-full rounded-lg bg-paper" />
+                    <div className="aspect-[16/9] w-full rounded-xs bg-paper" />
                   </div>
                 ))}
               </div>

@@ -18,8 +18,21 @@ export function SellerHeader() {
     <header className="sticky top-0 z-40 border-b border-line bg-white shadow-[0_2px_8px_rgba(33,29,25,0.08)]">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
         <div className="flex items-center gap-6">
-          <Link to="/seller" className="logo shrink-0" aria-label="sàn — kênh người bán">
-            sàn <span className="text-xs font-medium text-ink-soft">Kênh Người Bán</span>
+          <Link to="/seller" className="group flex items-center gap-2.5" aria-label="L'ATELIER Studio Quản Trị">
+            <span className="font-display text-xl font-bold tracking-[0.2em] text-ink uppercase group-hover:text-accent transition-colors">
+              L'ATELIER
+            </span>
+            <span className="text-line-strong text-xs font-light">/</span>
+            <span className="text-[11px] font-bold tracking-widest uppercase text-ink-soft/80">
+              Studio Quản Trị
+            </span>
+          </Link>
+          <Link
+            to="/"
+            className="hidden sm:inline-flex items-center gap-1 text-xs text-ink-soft hover:text-accent transition-colors"
+          >
+            <span>Trang mua sắm</span>
+            <span aria-hidden>↗</span>
           </Link>
         </div>
 
