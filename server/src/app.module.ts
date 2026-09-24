@@ -29,6 +29,7 @@ import { NotificationModule } from './routes/notification/notification.module.js
 import { AddressModule } from './routes/address/address.module.js';
 import { PaymentModule } from './routes/payment/payment.module.js';
 import { AiModule } from './routes/ai/ai.module.js';
+import { SellerSocialModule } from './routes/seller-social/seller-social.module.js';
 
 @Module({
   imports: [
@@ -57,6 +58,7 @@ import { AiModule } from './routes/ai/ai.module.js';
     AddressModule,
     PaymentModule,
     AiModule,
+    SellerSocialModule,
   ],
   controllers: [AppController],
   providers: [

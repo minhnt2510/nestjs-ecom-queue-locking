@@ -12,6 +12,7 @@ import {
   Lock,
   Shield,
   ChevronRight,
+  Store,
 } from "lucide-react";
 import { useAuth, errorMessage } from "../../auth/AuthContext";
 import {
@@ -20,6 +21,7 @@ import {
   authControllerDisable2fa,
   authControllerEnable2fa,
 } from "../../api/hooks";
+import { tokenStore } from "../../api/token";
 import { imageUrl } from "../../lib/format";
 import { PasswordSection } from "./components/PasswordSection";
 import { TwoFactorSection } from "./components/TwoFactorSection";
@@ -85,6 +87,27 @@ export function ProfilePage() {
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
+
+  const [isUpgrading, setIsUpgrading] = useState(false);
+
+  const handleUpgradeToSeller = async () => {
+    try {
+      setIsUpgrading(true);
+      const res = await axios.post('/auth/upgrade-seller');
+      if (res.data?.accessToken) {
+        tokenStore.setTokens(res.data.accessToken, res.data.refreshToken);
+      }
+      toast.success('Chúc mừng! Bạn đã nâng cấp tài khoản thành Người Bán thành công.');
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
+      setTimeout(() => {
+        window.location.href = '/seller';
+      }, 800);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setIsUpgrading(false);
+    }
+  };
 
   const {
     register,
@@ -480,7 +503,50 @@ export function ProfilePage() {
           />
 
           {/* kênh người bán */}
-          
+          {user?.roleId === 2 ? (
+            <div className="mt-4 rounded-xl border border-accent/20 bg-white p-5 shadow-[var(--shadow-card)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div className="grid h-11 w-11 place-items-center rounded-xl bg-accent text-white shadow-xs shrink-0">
+                  <Store size={22} />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-ink">
+                    Kênh Người Bán {user.shopName ? `(${user.shopName})` : ''}
+                  </h3>
+                  <p className="text-xs text-ink-soft">Quản lý sản phẩm, đơn hàng và phân tích doanh thu</p>
+                </div>
+              </div>
+              <Link
+                to="/seller"
+                className="rounded-lg bg-accent px-4 py-2 text-xs font-bold text-white hover:bg-accent-strong transition-colors text-center shrink-0"
+              >
+                Vào Kênh Bán
+              </Link>
+            </div>
+          ) : user?.roleId !== 1 ? (
+            <div className="mt-4 rounded-xl border border-accent/30 bg-gradient-to-r from-accent/10 via-accent/5 to-transparent p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div className="grid h-11 w-11 place-items-center rounded-xl bg-accent text-white shadow-xs shrink-0">
+                  <Store size={22} />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-ink">Bán Hàng Cùng Sàn</h3>
+                  <p className="text-xs text-ink-soft mt-0.5 max-w-md">
+                    Nâng cấp tài khoản thành Người Bán để bắt đầu mở gian hàng, đăng sản phẩm và kinh doanh ngay hôm nay.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={isUpgrading}
+                onClick={handleUpgradeToSeller}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-accent-strong transition-colors cursor-pointer disabled:opacity-60 shrink-0"
+              >
+                <Store size={14} />
+                <span>{isUpgrading ? 'Đang kích hoạt...' : 'Trở thành Người Bán'}</span>
+              </button>
+            </div>
+          ) : null}
 
           {/* mobile sidebar nav */}
           <div className="mt-4 rounded-sm bg-white shadow-[var(--shadow-card)] lg:hidden">

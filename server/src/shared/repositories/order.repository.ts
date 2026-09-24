@@ -16,6 +16,19 @@ const orderInclude = {
   history: {
     orderBy: { createdAt: 'desc' },
   },
+  createdBy: {
+    select: {
+      id: true,
+      shopName: true,
+      avatar: true,
+      shopSetting: {
+        select: {
+          logo: true,
+          vacationMode: true,
+        },
+      },
+    },
+  },
 } satisfies Prisma.OrderInclude;
 
 /** Luồng trạng thái hợp lệ — chuyển tiếp chỉ được đi theo mũi tên. */
@@ -71,9 +84,14 @@ export class OrderRepository extends BaseRepository {
       ...(roleName === ROLES.ADMIN
         ? {}
         : {
-            snapshots: {
-              every: { sku: { product: { createdById: userId } } },
-            },
+            OR: [
+              { createdById: userId },
+              {
+                snapshots: {
+                  every: { sku: { product: { createdById: userId } } },
+                },
+              },
+            ],
           }),
     };
     return this.prisma.order.findMany({
@@ -90,9 +108,14 @@ export class OrderRepository extends BaseRepository {
       ...(roleName === ROLES.ADMIN
         ? {}
         : {
-            snapshots: {
-              every: { sku: { product: { createdById: userId } } },
-            },
+            OR: [
+              { createdById: userId },
+              {
+                snapshots: {
+                  every: { sku: { product: { createdById: userId } } },
+                },
+              },
+            ],
           }),
     };
     return this.prisma.order.findFirst({
@@ -124,9 +147,11 @@ export class OrderRepository extends BaseRepository {
       throw new NotFoundException(this.messageService.t('orderNotFound'));
     }
     if (roleName !== ROLES.ADMIN) {
-      const ownsAll = order.snapshots.every(
-        (s) => s.sku.product.createdById === userId,
-      );
+      const ownsAll =
+        order.createdById === userId ||
+        order.snapshots.every(
+          (s) => s.sku.product.createdById === userId,
+        );
       if (!ownsAll) {
         throw new ForbiddenException(this.messageService.t('permissionDenied'));
       }
@@ -316,45 +341,62 @@ export class OrderRepository extends BaseRepository {
       }
 
       const round2 = (n: number) => Math.round(n * 100) / 100;
-      const snapshotRows = items.map((item) => {
-        const percent = productDiscount.get(item.sku.productId) ?? 0;
-        let unit = round2(item.sku.price * (1 - percent / 100));
-        if (voucher && voucher.createdById === item.sku.product.createdById) {
-          unit = round2(unit * (1 - voucher.discountPercent / 100));
+
+      // Nhóm sản phẩm theo từng shop để tạo sub-order độc lập
+      const itemsByShop = new Map<number | null, typeof items>();
+      for (const item of items) {
+        const shopId = item.sku.product.createdById ?? null;
+        if (!itemsByShop.has(shopId)) {
+          itemsByShop.set(shopId, []);
         }
-        return {
-          productName: item.sku.product.translations[0]?.name ?? '',
-          price: unit,
-          discountAmount: round2((item.sku.price - unit) * item.quantity),
-          images: item.sku.images as Prisma.InputJsonValue,
-          skuValue: item.sku.value,
-          quantity: item.quantity,
-          skuId: item.skuId,
-        };
-      });
+        itemsByShop.get(shopId)!.push(item);
+      }
+
+      const createdOrders: Array<Awaited<ReturnType<typeof tx.order.create>>> = [];
+
+      for (const [shopId, shopItems] of itemsByShop.entries()) {
+        const shopSnapshotRows = shopItems.map((item) => {
+          const percent = productDiscount.get(item.sku.productId) ?? 0;
+          let unit = round2(item.sku.price * (1 - percent / 100));
+          if (voucher && voucher.createdById === item.sku.product.createdById) {
+            unit = round2(unit * (1 - voucher.discountPercent / 100));
+          }
+          return {
+            productName: item.sku.product.translations[0]?.name ?? '',
+            price: unit,
+            discountAmount: round2((item.sku.price - unit) * item.quantity),
+            images: item.sku.images as Prisma.InputJsonValue,
+            skuValue: item.sku.value,
+            quantity: item.quantity,
+            skuId: item.skuId,
+          };
+        });
 
         const order = await tx.order.create({
           data: {
-            user: { connect: { id: userId } },
+            userId,
+            createdById: shopId ?? undefined,
             status: 'PENDING_CONFIRMATION',
             paymentMethod: 'COD',
-            voucherCode: voucherCode ?? null,
+            voucherCode: voucher?.createdById === shopId ? voucherCode : null,
             shippingName: shipping?.shippingName ?? null,
             shippingPhone: shipping?.shippingPhone ?? null,
             shippingAddress: shipping?.shippingAddress ?? null,
             snapshots: {
-              create: snapshotRows,
+              create: shopSnapshotRows,
             },
             history: {
               create: {
                 newStatus: 'PENDING_CONFIRMATION',
                 actorType: ActorType.BUYER,
                 actorId: userId,
-                note: 'Khách hàng đặt đơn'
-              }
-            }
+                note: 'Khách hàng đặt đơn',
+              },
+            },
           },
         });
+        createdOrders.push(order);
+      }
 
       if (voucher) {
         await tx.promotion.update({
@@ -374,9 +416,10 @@ export class OrderRepository extends BaseRepository {
         where: { id: { in: items.map((i) => i.id) } },
       });
 
-      return tx.order.findFirst({
-        where: { id: order.id },
+      return tx.order.findMany({
+        where: { id: { in: createdOrders.map((o) => o.id) } },
         include: orderInclude,
+        orderBy: { id: 'asc' },
       });
     });
   }

@@ -15,6 +15,19 @@ export const getProductIncludes = () => ({
   },
   categories: { include: { category: { include: { translations: { where: { deletedAt: null, language: { code: getCurrentLang() } } } } } } },
   brand: { include: { translations: { where: { deletedAt: null, language: { code: getCurrentLang() } } } } },
+  createdBy: {
+    select: {
+      id: true,
+      shopName: true,
+      avatar: true,
+      shopSetting: {
+        select: {
+          logo: true,
+          vacationMode: true,
+        },
+      },
+    },
+  },
 } satisfies Prisma.ProductInclude);
 
 export type ProductWithRelations = Prisma.ProductGetPayload<{

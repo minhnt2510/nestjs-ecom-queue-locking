@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, Store, Rss, Compass } from 'lucide-react';
 import {
   useBrandControllerFindAll,
   useCategoryControllerFindAll,
@@ -16,10 +16,14 @@ import { PolicyStrip } from '../../components/home/PolicyStrip';
 import { CategoryQuickAccess } from '../../components/home/CategoryQuickAccess';
 import { FlashSaleSection } from '../../components/home/FlashSaleSection';
 import { PromoBannerGrid } from '../../components/home/PromoBannerGrid';
+import { FeaturedShopsSection } from '../../components/home/FeaturedShopsSection';
 import {
   HomeSuggestionTabs,
   type SuggestionTabKey,
 } from '../../components/home/HomeSuggestionTabs';
+import { FeedPage } from '../feed/FeedPage';
+import { ExploreSellerPage } from '../feed/ExploreSellerPage';
+import clsx from 'clsx';
 
 /* ── suggestion tab params ── */
 const TAB_PARAMS: Record<
@@ -33,22 +37,32 @@ const TAB_PARAMS: Record<
 };
 
 /* ══════════════════════════════════════════════════════════
-   HomePage — redesigned e-commerce homepage
+   HomePage — redesigned e-commerce homepage with 3 tabs
 ══════════════════════════════════════════════════════════ */
 export function HomePage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const currentTabParam = searchParams.get('tab');
+  const [mode, setMode] = useState<'STORE' | 'FEED' | 'EXPLORE'>(
+    currentTabParam === 'feed'
+      ? 'FEED'
+      : currentTabParam === 'explore'
+      ? 'EXPLORE'
+      : 'STORE'
+  );
+
   const [tab, setTab] = useState<SuggestionTabKey>('new');
 
   /* ── data queries ── */
   const discoverQuery = useProductControllerFindAll(
     { page: 1, limit: 20, ...TAB_PARAMS[tab] },
-    { query: { select: (res) => res.data } },
+    { query: { enabled: mode === 'STORE', select: (res) => res.data } },
   );
   const flashQuery = useProductControllerFindAll(
     { page: 1, limit: 10, sortBy: 'price', order: 'asc' },
-    { query: { select: (res) => res.data } },
+    { query: { enabled: mode === 'STORE', select: (res) => res.data } },
   );
   const categoryQuery = useCategoryControllerFindAll({
-    query: { select: (res) => res.data },
+    query: { enabled: mode === 'STORE', select: (res) => res.data },
   });
 
   const flashProducts = flashQuery.data?.data ?? [];
@@ -60,24 +74,98 @@ export function HomePage() {
     [categoryQuery.data],
   );
 
+  const handleModeChange = (newMode: 'STORE' | 'FEED' | 'EXPLORE') => {
+    setMode(newMode);
+    if (newMode === 'FEED') {
+      setSearchParams({ tab: 'feed' });
+    } else if (newMode === 'EXPLORE') {
+      setSearchParams({ tab: 'explore' });
+    } else {
+      setSearchParams({});
+    }
+  };
+
   /* ── render ── */
   return (
     <div className="min-h-screen bg-body-bg">
       {/* ┌─────────────────────────────────────────────────┐
-          │  1. Sidebar Danh Mục + Hero Banner Slider       │
+          │  0. Top 3-Mode Tab Switcher (Sàn Đa Người Bán)   │
           └─────────────────────────────────────────────────┘ */}
-      <section className="mx-auto max-w-7xl px-4">
-        <div className="flex gap-0 items-stretch">
-          {/* sidebar — hidden on mobile, matches w-[240px] of navbar category header */}
-          <div className="hidden md:block w-[240px] shrink-0 h-[400px]">
-            <CategorySidebar categories={parentCategories} />
+      <div className="bg-white border-b border-line/60 sticky top-0 z-30 shadow-xs">
+        <div className="mx-auto max-w-7xl px-4 py-2.5 flex items-center justify-between gap-4 overflow-x-auto">
+          <div className="flex items-center gap-1.5 p-1 bg-paper/80 rounded-xl border border-line/50">
+            <button
+              type="button"
+              onClick={() => handleModeChange('STORE')}
+              className={clsx(
+                "flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer",
+                mode === 'STORE'
+                  ? "bg-accent text-white shadow-xs"
+                  : "text-ink-soft hover:text-ink hover:bg-white"
+              )}
+            >
+              <Store size={15} />
+              <span>Sản Phẩm & Khuyến Mãi</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleModeChange('FEED')}
+              className={clsx(
+                "flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer",
+                mode === 'FEED'
+                  ? "bg-accent text-white shadow-xs"
+                  : "text-ink-soft hover:text-ink hover:bg-white"
+              )}
+            >
+              <Rss size={15} />
+              <span>Bảng Tin Gian Hàng (Feed)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleModeChange('EXPLORE')}
+              className={clsx(
+                "flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer",
+                mode === 'EXPLORE'
+                  ? "bg-accent text-white shadow-xs"
+                  : "text-ink-soft hover:text-ink hover:bg-white"
+              )}
+            >
+              <Compass size={15} />
+              <span>Khám Phá Người Bán</span>
+            </button>
           </div>
-          {/* hero banner */}
-          <div className="flex-1 h-[400px] overflow-hidden">
-            <HeroBannerSlider />
+
+          <div className="hidden md:flex items-center gap-2 text-xs text-ink-soft font-medium">
+            <span>Sàn TMĐT Đa Gian Hàng</span>
+            <span>•</span>
+            <span className="text-accent font-semibold">Theo dõi & mua trực tiếp từ Shop</span>
           </div>
         </div>
-      </section>
+      </div>
+
+      {mode === 'FEED' ? (
+        <FeedPage />
+      ) : mode === 'EXPLORE' ? (
+        <ExploreSellerPage />
+      ) : (
+        <>
+          {/* ┌─────────────────────────────────────────────────┐
+              │  1. Sidebar Danh Mục + Hero Banner Slider       │
+              └─────────────────────────────────────────────────┘ */}
+          <section className="mx-auto max-w-7xl px-4 mt-4">
+            <div className="flex gap-0 items-stretch">
+              {/* sidebar — hidden on mobile, matches w-[240px] of navbar category header */}
+              <div className="hidden md:block w-[240px] shrink-0 h-[400px]">
+                <CategorySidebar categories={parentCategories} />
+              </div>
+              {/* hero banner */}
+              <div className="flex-1 h-[400px] overflow-hidden">
+                <HeroBannerSlider />
+              </div>
+            </div>
+          </section>
 
       {/* ── main content ── */}
       <div className="mx-auto max-w-7xl px-4 space-y-5 mt-5 pb-8">
@@ -103,6 +191,11 @@ export function HomePage() {
             │  5. Promotional Banner Grid                     │
             └─────────────────────────────────────────────────┘ */}
         <PromoBannerGrid />
+
+        {/* ┌─────────────────────────────────────────────────┐
+            │  5.5. Gian Hàng Nổi Bật (Featured Stores)      │
+            └─────────────────────────────────────────────────┘ */}
+        <FeaturedShopsSection />
 
         {/* ┌─────────────────────────────────────────────────┐
             │  6. Gợi ý sản phẩm (suggestion tabs + grid)    │
@@ -157,6 +250,8 @@ export function HomePage() {
           </p>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

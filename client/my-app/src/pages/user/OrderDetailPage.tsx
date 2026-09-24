@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowLeft, X } from 'lucide-react';
+import { ArrowLeft, MessageCircle, Store, X } from 'lucide-react';
 import clsx from 'clsx';
 import { errorMessage } from '../../auth/AuthContext';
 import {
@@ -96,6 +96,48 @@ export function OrderDetailPage() {
           <div className="mt-4 rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
             <OrderStatusTimeline status={order.status} />
           </div>
+
+          {/* Shop Header */}
+          {((order as any).createdBy?.shopName || (order as any).createdById) && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)]">
+              <div className="flex items-center gap-3">
+                <div className="grid h-10 w-10 place-items-center rounded-full bg-accent/10 text-accent">
+                  <Store size={20} />
+                </div>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="text-sm font-bold text-ink">
+                      {(order as any).createdBy?.shopName || 'Gian Hàng'}
+                    </h3>
+                    <span className="rounded bg-accent/10 px-1.5 py-0.2 text-[10px] font-bold text-accent">
+                      Shop
+                    </span>
+                  </div>
+                  <p className="text-xs text-ink-soft">Người bán chịu trách nhiệm đơn hàng này</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                {((order as any).createdBy?.id || (order as any).createdById) && (
+                  <>
+                    <Link
+                      to={`/chat?sellerId=${(order as any).createdBy?.id || (order as any).createdById}`}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink-soft hover:border-accent hover:text-accent transition-colors shadow-xs"
+                    >
+                      <MessageCircle size={14} />
+                      Chat Shop
+                    </Link>
+                    <Link
+                      to={`/shop/${(order as any).createdBy?.id || (order as any).createdById}`}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-accent/10 px-3 py-1.5 text-xs font-bold text-accent hover:bg-accent hover:text-white transition-colors"
+                    >
+                      <Store size={14} />
+                      Vào Shop
+                    </Link>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* ledger */}
           <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-[var(--shadow-card)]">

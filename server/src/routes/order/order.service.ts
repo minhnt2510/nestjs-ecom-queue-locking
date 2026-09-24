@@ -121,7 +121,7 @@ export class OrderService {
   }
 
   async create(dto: CreateOrderDto, userId: number) {
-    const order = await this.orderRepository.createOrder(
+    const orders = await this.orderRepository.createOrder(
       userId,
       dto.cartItemIds,
       {
@@ -131,13 +131,14 @@ export class OrderService {
       },
       dto.voucherCode?.toUpperCase(),
     );
-    // Gửi email xác nhận — chạy nền, không làm chậm response
-    if (order) {
-      void this.sendConfirmationEmail(order, userId);
-      // Thông báo cho seller(s) về đơn hàng mới
-      void this.notifyNewOrder(order);
+    // Gửi email xác nhận và thông báo cho từng seller tương ứng
+    for (const order of orders) {
+      if (order) {
+        void this.sendConfirmationEmail(order, userId);
+        void this.notifyNewOrder(order);
+      }
     }
-    return order;
+    return orders[0];
   }
 
   async cancel(id: number, userId: number) {

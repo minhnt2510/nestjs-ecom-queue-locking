@@ -168,6 +168,21 @@ const productResponseSchema = z.object({
       }),
     ),
   }),
+  createdBy: z
+    .object({
+      id: z.number(),
+      shopName: z.string().nullable(),
+      avatar: z.string().nullable(),
+      shopSetting: z
+        .object({
+          logo: z.string().nullable().optional(),
+          vacationMode: z.boolean().optional(),
+        })
+        .nullable()
+        .optional(),
+    })
+    .nullable()
+    .optional(),
   reviewSummary: z
     .object({
       average: z.number(),

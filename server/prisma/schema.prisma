@@ -187,6 +187,11 @@ model User {
   notifications      Notification[]
   addresses          UserAddress[]
   aiGenerationLogs   AiGenerationLog[]
+
+  // Seller Social Feed
+  sellerFollowers    SellerFollow[]  @relation("SellerFollowers")   // người follow mình (mình là seller)
+  sellerFollowing    SellerFollow[]  @relation("SellerFollowing")   // mình đang follow ai (mình là buyer)
+  sellerPosts        SellerPost[]    @relation("SellerPosts")
 }
 
 model UserTranslation {
@@ -302,6 +307,7 @@ model Product {
   promotions   PromotionProduct[]
   conversations Conversation[]
   views        ProductView[]
+  sellerPosts  SellerPost[]       @relation("SellerPostProduct")
 }
 
 model ProductView {
@@ -503,7 +509,7 @@ model Order {
   deletedAt       DateTime?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
-  paymentIntentId Int?       @unique
+  paymentIntentId Int?
   paymentMethod   PaymentMethod @default(COD)
 
   user      User                @relation("UserOrders", fields: [userId], references: [id])
@@ -544,7 +550,7 @@ model PaymentIntent {
   updatedAt             DateTime            @updatedAt
 
   user       User                  @relation(fields: [userId], references: [id])
-  order      Order?
+  orders     Order[]
   items      PaymentIntentItem[]
   cartLocks  PaymentCartLock[]
   events     PaymentEvent[]
@@ -833,6 +839,7 @@ enum NotificationType {
   PROMOTION
   PRODUCT
   SYSTEM
+  FOLLOW
 }
 
 // -----------------------------------------------------------------------------
@@ -892,4 +899,47 @@ model AiGenerationLog {
   user User @relation(fields: [userId], references: [id])
 
   @@index([userId, type])
+}
+
+// -----------------------------------------------------------------------------
+// SELLER SOCIAL FEED
+// -----------------------------------------------------------------------------
+
+enum SellerPostType {
+  NEW_PRODUCT   // Ra sản phẩm mới
+  ANNOUNCEMENT  // Thông báo / sale / cập nhật
+  STORY         // Hậu trường / story
+}
+
+/// Quan hệ Follow giữa Buyer và Seller
+model SellerFollow {
+  id         Int      @id @default(autoincrement())
+  followerId Int      // User (buyer) đang follow
+  sellerId   Int      // User (seller) được follow
+  createdAt  DateTime @default(now())
+
+  follower User @relation("SellerFollowing", fields: [followerId], references: [id])
+  seller   User @relation("SellerFollowers", fields: [sellerId],   references: [id])
+
+  @@unique([followerId, sellerId])
+  @@index([sellerId])
+  @@index([followerId])
+}
+
+/// Bài đăng của Seller (news feed)
+model SellerPost {
+  id        Int            @id @default(autoincrement())
+  sellerId  Int
+  type      SellerPostType @default(ANNOUNCEMENT)
+  content   String
+  images    String[]       @default([])
+  productId Int?           // optional — sản phẩm đính kèm
+  deletedAt DateTime?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  seller  User     @relation("SellerPosts", fields: [sellerId], references: [id])
+  product Product? @relation("SellerPostProduct", fields: [productId], references: [id])
+
+  @@index([sellerId, createdAt])
 }

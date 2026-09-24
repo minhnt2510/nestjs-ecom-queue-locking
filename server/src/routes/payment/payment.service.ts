@@ -11,7 +11,7 @@ import { VnpayPaymentProvider } from './vnpay-payment.provider.js';
 
 const PAYMENT_INCLUDE = {
   items: true,
-  order: { select: { id: true } },
+  orders: { select: { id: true } },
 } satisfies Prisma.PaymentIntentInclude;
 
 type WebhookRow = {
@@ -193,7 +193,7 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
 
   async requireRefundForOrder(orderId: number, reason: string) {
     await this.prisma.paymentIntent.updateMany({
-      where: { order: { id: orderId }, status: 'PAID' },
+      where: { orders: { some: { id: orderId } }, status: 'PAID' },
       data: { status: 'REFUND_REQUIRED', failureReason: reason },
     });
   }
@@ -270,7 +270,7 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
     if (!Number.isInteger(id) || !row.reference) return { RspCode: '01', Message: 'Invalid request' };
     const reference = row.reference;
     return this.prisma.$transaction(async (tx) => {
-      const intent = await tx.paymentIntent.findUnique({ where: { id }, include: { items: true, order: true } });
+      const intent = await tx.paymentIntent.findUnique({ where: { id }, include: { items: true, orders: true } });
       const eventExists = await tx.paymentEvent.findUnique({ where: { provider_reference: { provider, reference } } });
       if (eventExists) return { RspCode: '02', Message: 'Order already confirmed' };
       const accepted = Boolean(intent && !intent.bankReference && row.code === '00' && Number(row.amount) === intent.amount);
@@ -297,24 +297,108 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
         return { RspCode: '00', Message: 'Confirm Success' };
       }
       if (intent.status !== 'PENDING') return { RspCode: '02', Message: 'Order already confirmed' };
-      const order = await tx.order.create({
-        data: { userId: intent.userId, status: 'PENDING_CONFIRMATION', paymentMethod: 'VNPAY', voucherCode: intent.voucherCode, shippingName: intent.shippingName, shippingPhone: intent.shippingPhone, shippingAddress: intent.shippingAddress, paymentIntentId: intent.id, snapshots: { create: intent.items.map((item) => ({ productName: item.productName, price: item.price, discountAmount: item.discountAmount, images: item.images as Prisma.InputJsonValue, skuValue: item.skuValue, quantity: item.quantity, skuId: item.skuId })) }, history: { create: { newStatus: 'PENDING_CONFIRMATION', actorType: ActorType.SYSTEM, note: 'VNPAY IPN xác nhận thanh toán thành công.' } } },
+
+      // Tách sub-orders theo từng shop/seller
+      const skuIds = intent.items.map((item) => item.skuId);
+      const skus = await tx.sKU.findMany({
+        where: { id: { in: skuIds } },
+        select: { id: true, product: { select: { createdById: true } } },
       });
-      await tx.cartItem.deleteMany({ where: { id: { in: (await tx.paymentCartLock.findMany({ where: { paymentIntentId: intent.id }, select: { cartItemId: true } })).map((lock) => lock.cartItemId) } } });
-      await tx.paymentIntent.update({ where: { id }, data: { status: 'PAID', bankReference: reference, receivedAmount: Number(row.amount) } });
-      void this.afterPayment(order.id, intent.userId, intent.items);
+      const shopBySkuId = new Map(skus.map((s) => [s.id, s.product.createdById ?? null]));
+
+      const itemsByShop = new Map<number | null, typeof intent.items>();
+      for (const item of intent.items) {
+        const shopId = shopBySkuId.get(item.skuId) ?? null;
+        if (!itemsByShop.has(shopId)) {
+          itemsByShop.set(shopId, []);
+        }
+        itemsByShop.get(shopId)!.push(item);
+      }
+
+      const createdOrders: Array<{ id: number; sellerId: number | null }> = [];
+      for (const [shopId, shopItems] of itemsByShop.entries()) {
+        const order = await tx.order.create({
+          data: {
+            userId: intent.userId,
+            createdById: shopId,
+            status: 'PENDING_CONFIRMATION',
+            paymentMethod: 'VNPAY',
+            voucherCode: intent.voucherCode,
+            shippingName: intent.shippingName,
+            shippingPhone: intent.shippingPhone,
+            shippingAddress: intent.shippingAddress,
+            paymentIntentId: intent.id,
+            snapshots: {
+              create: shopItems.map((item) => ({
+                productName: item.productName,
+                price: item.price,
+                discountAmount: item.discountAmount,
+                images: item.images as Prisma.InputJsonValue,
+                skuValue: item.skuValue,
+                quantity: item.quantity,
+                skuId: item.skuId,
+              })),
+            },
+            history: {
+              create: {
+                newStatus: 'PENDING_CONFIRMATION',
+                actorType: ActorType.SYSTEM,
+                note: 'VNPAY IPN xác nhận thanh toán thành công.',
+              },
+            },
+          },
+        });
+        createdOrders.push({ id: order.id, sellerId: shopId });
+      }
+
+      await tx.cartItem.deleteMany({
+        where: {
+          id: {
+            in: (
+              await tx.paymentCartLock.findMany({
+                where: { paymentIntentId: intent.id },
+                select: { cartItemId: true },
+              })
+            ).map((lock) => lock.cartItemId),
+          },
+        },
+      });
+      await tx.paymentIntent.update({
+        where: { id },
+        data: { status: 'PAID', bankReference: reference, receivedAmount: Number(row.amount) },
+      });
+      void this.afterPayment(createdOrders, intent.userId, intent.items);
       return { RspCode: '00', Message: 'Confirm Success' };
     });
   }
 
-  private async afterPayment(orderId: number, userId: number, items: Array<{ productName: string; price: number; quantity: number; skuId: number; skuValue: string }>) {
-    const [user, rows] = await Promise.all([
-      this.prisma.user.findUnique({ where: { id: userId }, select: { name: true, email: true } }),
-      this.prisma.sKU.findMany({ where: { id: { in: items.map((item) => item.skuId) } }, select: { product: { select: { createdById: true } } } }),
-    ]);
-    if (user) void this.mail.sendOrderConfirmationEmail(user.email, { name: user.name, orderId, items, total: items.reduce((sum, item) => sum + item.price * item.quantity, 0) });
-    for (const sellerId of new Set(rows.map((row) => row.product.createdById).filter((id): id is number => id != null))) {
-      void this.notification.notifyShop(sellerId, { type: 'ORDER', title: 'Đơn hàng mới đã thanh toán', message: `Đơn hàng #${orderId} đã thanh toán qua VNPAY.`, referenceId: orderId, referenceType: 'ORDER' });
+  private async afterPayment(
+    orders: Array<{ id: number; sellerId: number | null }>,
+    userId: number,
+    items: Array<{ productName: string; price: number; quantity: number; skuId: number; skuValue: string }>,
+  ) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { name: true, email: true },
+    });
+    if (user && orders.length > 0) {
+      void this.mail.sendOrderConfirmationEmail(user.email, {
+        name: user.name,
+        orderId: orders[0].id,
+        items,
+        total: items.reduce((sum, item) => sum + item.price * item.quantity, 0),
+      });
+    }
+    for (const order of orders) {
+      if (order.sellerId != null) {
+        void this.notification.notifyShop(order.sellerId, {
+          type: 'ORDER',
+          title: 'Đơn hàng mới đã thanh toán',
+          message: `Đơn hàng #${order.id} đã thanh toán qua VNPAY.`,
+          referenceId: order.id,
+          referenceType: 'ORDER',
+        });
+      }
     }
   }
 
@@ -359,8 +443,37 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  private toResponse(payment: { id: number; status: PaymentIntentStatus; amount: number; expiresAt: Date; checkoutUrl: string | null; qrDataUrl?: string | null; transferContent?: string | null; receivingAccountNo?: string | null; receivingAccountName?: string | null; receivingBankBin?: string | null; failureReason: string | null; items: unknown[]; order?: { id: number } | null }) {
-    return { id: payment.id, status: payment.status, amount: payment.amount, expiresAt: payment.expiresAt, checkoutUrl: payment.checkoutUrl, qrDataUrl: payment.qrDataUrl ?? null, transferContent: payment.transferContent ?? null, receivingAccountNo: payment.receivingAccountNo ?? null, receivingAccountName: payment.receivingAccountName ?? null, receivingBankBin: payment.receivingBankBin ?? null, orderId: payment.order?.id ?? null, failureReason: payment.failureReason, items: payment.items };
+  private toResponse(payment: {
+    id: number;
+    status: PaymentIntentStatus;
+    amount: number;
+    expiresAt: Date;
+    checkoutUrl: string | null;
+    qrDataUrl?: string | null;
+    transferContent?: string | null;
+    receivingAccountNo?: string | null;
+    receivingAccountName?: string | null;
+    receivingBankBin?: string | null;
+    failureReason: string | null;
+    items: unknown[];
+    orders?: Array<{ id: number }> | null;
+  }) {
+    return {
+      id: payment.id,
+      status: payment.status,
+      amount: payment.amount,
+      expiresAt: payment.expiresAt,
+      checkoutUrl: payment.checkoutUrl,
+      qrDataUrl: payment.qrDataUrl ?? null,
+      transferContent: payment.transferContent ?? null,
+      receivingAccountNo: payment.receivingAccountNo ?? null,
+      receivingAccountName: payment.receivingAccountName ?? null,
+      receivingBankBin: payment.receivingBankBin ?? null,
+      orderId: payment.orders?.[0]?.id ?? null,
+      orderIds: payment.orders?.map((o) => o.id) ?? [],
+      failureReason: payment.failureReason,
+      items: payment.items,
+    };
   }
 
 }

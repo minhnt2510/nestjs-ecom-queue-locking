@@ -11,6 +11,7 @@ import {
   Sparkles,
   Star,
   Wallet,
+  Rss,
 } from 'lucide-react';
 import { SellerHeader } from './SellerHeader';
 
@@ -19,6 +20,7 @@ const LINKS = [
   { to: '/seller/analytics', label: 'Phân tích', icon: BarChart3, end: false },
   { to: '/seller/ai', label: 'Trợ lý AI', icon: Sparkles, end: false },
   { to: '/seller/products', label: 'Sản phẩm', icon: Package, end: false },
+  { to: '/seller/posts', label: 'Bảng tin shop', icon: Rss, end: false },
   { to: '/seller/orders', label: 'Đơn hàng', icon: ShoppingBag, end: false },
   { to: '/seller/promotions', label: 'Khuyến mãi', icon: BadgePercent, end: false },
   { to: '/seller/finance', label: 'Tài chính', icon: Wallet, end: false },

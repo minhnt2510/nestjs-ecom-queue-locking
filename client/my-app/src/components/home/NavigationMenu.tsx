@@ -11,6 +11,13 @@ const NAV_LINKS: Array<{
   { to: '/', label: 'Trang chủ', end: true },
   { to: '/products', label: 'Sản phẩm' },
   {
+    to: '/feed',
+    label: 'Bảng tin Shop',
+    badge: { text: 'MỚI', color: 'bg-accent text-white' },
+  },
+  { to: '/shops', label: 'Gian hàng' },
+  { to: '/explore', label: 'Khám phá' },
+  {
     to: '/events/flash-sale',
     label: 'Flash Sale',
     badge: { text: 'HOT', color: 'bg-accent text-white' },
@@ -20,7 +27,6 @@ const NAV_LINKS: Array<{
     label: 'Ưu đãi',
     badge: { text: 'NEW', color: 'bg-success text-white' },
   },
-  { to: '/shops', label: 'Cửa hàng' },
 ];
 
 export function NavigationMenu() {

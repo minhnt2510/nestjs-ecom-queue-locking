@@ -17,6 +17,8 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Store,
+  MessageCircle,
 } from 'lucide-react';
 import clsx from 'clsx';
 import axios from 'axios';
@@ -483,20 +485,48 @@ export function CartPage() {
                   key={group.shopId}
                   className="overflow-hidden rounded-lg bg-white shadow-[var(--shadow-card)]"
                 >
-                  <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-                    <input
-                      type="checkbox"
-                      className="h-4 w-4 accent-accent"
-                      checked={groupAll}
-                      onChange={() => toggleGroup(group.items)}
-                      aria-label={`Chọn toàn bộ ${group.shopName || 'cửa hàng'}`}
-                    />
-                    <h2 className="text-sm font-bold text-ink">
-                      {group.shopName || 'Sàn'}
-                    </h2>
-                    <span className="text-xs text-ink-soft">
-                      {group.items.length} mục
-                    </span>
+                  <header className="flex items-center justify-between border-b border-line px-4 py-3 bg-paper-emit/50">
+                    <div className="flex items-center gap-2.5">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 accent-accent rounded cursor-pointer"
+                        checked={groupAll}
+                        onChange={() => toggleGroup(group.items)}
+                        aria-label={`Chọn toàn bộ ${group.shopName || 'cửa hàng'}`}
+                      />
+                      <div className="flex items-center gap-1.5">
+                        <Store size={15} className="text-accent shrink-0" />
+                        {group.shopId > 0 ? (
+                          <Link
+                            to={`/shop/${group.shopId}`}
+                            className="text-sm font-bold text-ink hover:text-accent hover:underline transition-colors"
+                          >
+                            {group.shopName || 'Gian Hàng'}
+                          </Link>
+                        ) : (
+                          <h2 className="text-sm font-bold text-ink">
+                            {group.shopName || 'Gian Hàng'}
+                          </h2>
+                        )}
+                        <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-bold text-accent">
+                          Shop
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 text-xs">
+                      <span className="text-ink-soft hidden sm:inline">
+                        {group.items.length} mục
+                      </span>
+                      {group.shopId > 0 && (
+                        <Link
+                          to={`/chat?sellerId=${group.shopId}`}
+                          className="flex items-center gap-1 font-semibold text-accent hover:underline text-xs bg-white px-2.5 py-1 rounded border border-accent/20 shadow-xs"
+                        >
+                          <MessageCircle size={13} />
+                          <span>Chat shop</span>
+                        </Link>
+                      )}
+                    </div>
                   </header>
 
                   {/* ledger header */}

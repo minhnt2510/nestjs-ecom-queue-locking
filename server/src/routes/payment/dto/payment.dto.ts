@@ -35,6 +35,7 @@ const paymentResponseSchema = z.object({
   receivingAccountName: z.string().nullable(),
   receivingBankBin: z.string().nullable(),
   orderId: z.number().nullable(),
+  orderIds: z.array(z.number()).optional(),
   failureReason: z.string().nullable(),
   items: z.array(paymentItemSchema),
 });

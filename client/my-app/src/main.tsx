@@ -62,6 +62,9 @@ import { SellerAiPage } from './pages/seller/SellerAiPage';
 
 import { ShopsPage } from './pages/shop/ShopsPage';
 import { ShopFrontPage } from './pages/shop/ShopFrontPage';
+import { FeedPage } from './pages/feed/FeedPage';
+import { ExploreSellerPage } from './pages/feed/ExploreSellerPage';
+import { SellerPostsPage } from './pages/seller/SellerPostsPage';
 
 import { VoucherPage } from './pages/events/VoucherPage';
 import { CouponPage } from './pages/events/CouponPage';
@@ -104,6 +107,8 @@ const router = createBrowserRouter([
           { path: 'products/:id', element: <ProductDetailPage /> },
           { path: 'shops', element: <ShopsPage /> },
           { path: 'shop/:id', element: <ShopFrontPage /> },
+          { path: 'feed', element: <FeedPage /> },
+          { path: 'explore', element: <ExploreSellerPage /> },
           { path: 'events/voucher', element: <VoucherPage /> },
           { path: 'events/coupon', element: <CouponPage /> },
           { path: 'events/freeship', element: <FreeshipPage /> },
@@ -177,6 +182,7 @@ const router = createBrowserRouter([
                   { path: 'products', element: <SellerProductsPage /> },
                   { path: 'products/new', element: <ProductFormPage /> },
                   { path: 'products/:id/edit', element: <ProductFormPage /> },
+                  { path: 'posts', element: <SellerPostsPage /> },
                   { path: 'orders', element: <SellerOrdersPage /> },
                   { path: 'orders/:id', element: <SellerOrderDetailPage /> },
                   { path: 'promotions', element: <SellerMarketingPage /> },

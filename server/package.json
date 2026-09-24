@@ -15,6 +15,7 @@
     "start:prod": "node dist/main",
     "postinstall": "prisma generate",
     "prisma:studio": "prisma studio",
+    "db:seed": "npx tsx prisma/seed.ts",
     "swagger:export": "node scripts/export-openapi.mjs",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test": "jest",

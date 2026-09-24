@@ -9,9 +9,9 @@ const FOOTER_COLUMNS: Array<{
     title: 'Chăm sóc khách hàng',
     links: [
       { label: 'Trung tâm trợ giúp', to: '/products' },
-      { label: 'Hướng dẫn mua hàng', to: '/products' },
-      { label: 'Hướng dẫn bán hàng', to: '/seller' },
-      { label: 'Gửi yêu cầu', to: '/products' },
+      { label: 'Khám phá các gian hàng', to: '/shops' },
+      { label: 'Đăng ký mở gian hàng', to: '/register-seller' },
+      { label: 'Kênh người bán', to: '/seller' },
     ],
   },
   {

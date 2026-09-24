@@ -6,6 +6,7 @@ import type {
   BrandControllerFindAll200Item,
   CategoryControllerFindAll200Item,
 } from '../api/hooks';
+import { useShopsControllerSearchShops } from '../api/hooks';
 import { pickName } from '../lib/format';
 
 const BRAND_SHOW = 6;
@@ -36,13 +37,22 @@ export function ProductFilter({
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     category: true,
     brand: true,
+    shop: true,
     price: true,
   });
   const [showAllBrands, setShowAllBrands] = useState(false);
+  const [showAllShops, setShowAllShops] = useState(false);
   const [showAllParents, setShowAllParents] = useState(false);
   const [expandedChildLists, setExpandedChildLists] = useState<Set<number>>(
     new Set(),
   );
+
+  const { data: shops = [] } = useShopsControllerSearchShops(
+    { keyword: '' },
+    { query: { select: (res: any) => res.data } }
+  );
+  const sellerId = searchParams.get('sellerId');
+
   const [minPrice, setMinPrice] = useState(searchParams.get('minPrice') ?? '');
   const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') ?? '');
 
@@ -54,6 +64,7 @@ export function ProductFilter({
   const filterCount = [
     brandId,
     categoryId,
+    sellerId,
     searchParams.get('minPrice'),
     searchParams.get('maxPrice'),
     searchParams.get('keyword'),
@@ -285,6 +296,41 @@ export function ProductFilter({
             </button>
           )}
         </FilterSection>
+
+        {shops.length > 0 && (
+          <FilterSection
+            title="Gian hàng"
+            open={openSections.shop}
+            onToggle={() =>
+              setOpenSections((s) => ({ ...s, shop: !s.shop }))
+            }
+          >
+            {shops
+              .slice(0, showAllShops ? undefined : 6)
+              .map((shop: any) => {
+                const active = String(shop.id) === sellerId;
+                return (
+                  <FilterOption
+                    key={shop.id}
+                    label={shop.shopName || `Shop #${shop.id}`}
+                    active={active}
+                    onClick={() =>
+                      onFilter('sellerId', active ? null : String(shop.id))
+                    }
+                  />
+                );
+              })}
+            {shops.length > 6 && (
+              <button
+                type="button"
+                className="mt-1 self-start rounded-md px-2 py-1 text-xs font-semibold text-accent transition-opacity hover:opacity-80"
+                onClick={() => setShowAllShops((v) => !v)}
+              >
+                {showAllShops ? 'Thu gọn' : `Thêm ${shops.length - 6}`}
+              </button>
+            )}
+          </FilterSection>
+        )}
 
         <FilterSection
           title="Khoảng giá"

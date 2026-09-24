@@ -74,6 +74,21 @@ const orderResponseSchema = z.object({
   updatedAt: z.coerce.string(),
   snapshots: z.array(orderSnapshotSchema),
   history: z.array(orderHistorySchema).optional(),
+  createdBy: z
+    .object({
+      id: z.number(),
+      shopName: z.string().nullable(),
+      avatar: z.string().nullable(),
+      shopSetting: z
+        .object({
+          logo: z.string().nullable().optional(),
+          vacationMode: z.boolean().optional(),
+        })
+        .nullable()
+        .optional(),
+    })
+    .nullable()
+    .optional(),
   user: z
     .object({
       id: z.number(),

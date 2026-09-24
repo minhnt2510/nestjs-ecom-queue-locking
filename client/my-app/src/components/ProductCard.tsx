@@ -1,20 +1,24 @@
-import { Link } from 'react-router-dom';
-import { Star } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Star, Store } from 'lucide-react';
 import type { ProductControllerFindAll200DataItem } from '../api/hooks';
 import { discountPercent, formatVND, pickName } from '../lib/format';
 import { ProductImage } from './ProductImage';
 import { WishlistButton } from './WishlistButton';
+import { FollowButton } from './FollowButton';
 
 export function ProductCard({
   product,
 }: {
   product: ProductControllerFindAll200DataItem;
 }) {
+  const navigate = useNavigate();
   const name = pickName(product.translations) ?? product.sku;
   const discount = discountPercent(product.basePrice, product.virtualPrice);
   const outOfStock = product.skus.every((sku) => sku.stock <= 0);
   const rating = product.reviewSummary?.average ?? 0;
   const reviewCount = product.reviewSummary?.count ?? 0;
+  const shopName = (product as any).createdBy?.shopName;
+  const shopId = (product as any).createdBy?.id;
 
   return (
     <div className="card card-lift card--sharp group relative block overflow-hidden bg-white border border-line/50 hover:border-accent/30 transition-colors">
@@ -54,6 +58,40 @@ export function ProductCard({
           <p className="line-clamp-2 min-h-9 text-xs leading-4.5 text-ink">
             {name}
           </p>
+
+          {/* Shop badge & name */}
+          {shopName && (
+            <div className="mt-1 flex items-center justify-between gap-1 text-[11px] font-medium text-ink-soft">
+              <div className="flex items-center gap-1 min-w-0 flex-1">
+                <span className="inline-flex items-center gap-0.5 rounded bg-accent/10 px-1 py-0.2 text-[9px] font-bold text-accent shrink-0">
+                  <Store size={10} />
+                  Shop
+                </span>
+                <span
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    navigate(`/shop/${shopId}`);
+                  }}
+                  className="truncate hover:text-accent hover:underline cursor-pointer transition-colors text-[11px]"
+                  title={shopName}
+                >
+                  {shopName}
+                </span>
+              </div>
+              {shopId && (
+                <div
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }}
+                  className="shrink-0 scale-90 origin-right"
+                >
+                  <FollowButton sellerId={shopId} size="xs" />
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Price row */}
           <div className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">

@@ -88,10 +88,11 @@ export function AppShell() {
   const navItems = [
     { to: homePath, label: t("nav.home"), end: true },
     { to: "/products", label: t("nav.products"), end: false },
+    { to: "/shops", label: "Cửa hàng", end: false },
     { to: "/orders", label: t("nav.orders"), end: false },
     ...(user?.roleId === 1 || user?.roleId === 2
       ? [{ to: "/seller", label: t("nav.seller"), end: false }]
-      : []),
+      : [{ to: "/register-seller", label: "Bán hàng cùng sàn", end: false }]),
     ...(user?.roleId === 1
       ? [{ to: "/admin", label: t("nav.admin"), end: false }]
       : []),
@@ -163,7 +164,18 @@ export function AppShell() {
                   </Link>
                   <span className="text-white/30">|</span>
                 </>
-              ) : null}
+              ) : (
+                <>
+                  <Link
+                    to="/register-seller"
+                    className="flex items-center gap-1 font-semibold text-white transition-colors hover:text-white/80"
+                  >
+                    <Store size={12} className="text-white" />
+                    <span>Trở thành Người bán</span>
+                  </Link>
+                  <span className="text-white/30">|</span>
+                </>
+              )}
               {user?.roleId === 2 ? (
                 <Link to="/seller/orders" className="hover:text-white transition-colors font-medium">
                   Đơn hàng của Shop
