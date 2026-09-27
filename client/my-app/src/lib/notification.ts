@@ -18,6 +18,15 @@ type NotificationPayload = {
 
 type UnreadCountPayload = { count: number };
 
+export function notificationLink(type: string, referenceId: number | null, referenceType: string | null) {
+  if (referenceType === 'RISK_CASE' && referenceId) return `/admin/risk?case=${referenceId}`;
+  if (!referenceId) return '#';
+  if (type === 'ORDER') return `/orders/${referenceId}`;
+  if (type === 'WALLET') return '/seller/finance';
+  if (type === 'REVIEW') return '/seller/reviews';
+  return '#';
+}
+
 type NotificationListener = (payload: NotificationPayload) => void;
 type UnreadCountListener = (payload: UnreadCountPayload) => void;
 
@@ -105,6 +114,9 @@ export function useNotificationRealtime() {
         queryClient.invalidateQueries({ queryKey: ['/manage/reviews'] });
       } else if (payload.type === 'PRODUCT') {
         queryClient.invalidateQueries({ queryKey: ['/manage/products'] });
+      } else if (payload.referenceType === 'RISK_CASE') {
+        queryClient.invalidateQueries({ queryKey: ['admin-risk-list'] });
+        queryClient.invalidateQueries({ queryKey: ['admin-risk-summary'] });
       }
     };
 

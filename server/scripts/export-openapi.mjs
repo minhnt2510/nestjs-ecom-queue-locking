@@ -17,6 +17,8 @@ async function exportOpenApi() {
 
   const app = await NestFactory.create(AppModule, { logger: false });
   const document = SwaggerModule.createDocument(app, buildSwaggerConfig());
+  // Zod 4 emits JSON Schema null unions, which require OpenAPI 3.1.
+  document.openapi = '3.1.0';
   const outPath = join(__dirname, '..', 'openapi.json');
   writeFileSync(outPath, JSON.stringify(document, null, 2), 'utf-8');
   console.log(`✅ openapi.json exported to: ${outPath}`);

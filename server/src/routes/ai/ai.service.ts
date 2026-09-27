@@ -34,144 +34,111 @@ export class AiService {
     private readonly prisma: PrismaService,
   ) {}
 
-  /**
-   * Dual-Engine LLM caller: Groq LPUs & OpenAI.
-   * Auto-selects active models and falls back seamlessly across providers.
-   */
+  /** CKey only: one outbound attempt, no paid provider fallback or retry. */
   private async queryLlm(
     systemPrompt: string,
     userPrompt: string,
-    enginePreference?: 'groq' | 'openai' | 'gemini',
+    _legacyEngine?: 'ckey' | 'groq' | 'openai' | 'gemini',
+    imageBase64?: string,
   ): Promise<{ text: string; model: string }> {
-    const groqKey = this.configService.get('GROQ_API_KEY');
-    const openAiKey = this.configService.get('OPENAI_API_KEY');
-    const geminiKey = this.configService.get('GEMINI_API_KEY');
-    const groqBaseUrl = this.configService.get('GROQ_BASE_URL') || 'https://api.groq.com/openai/v1';
-
-    const configuredGroqModel = this.configService.get('GROQ_MODEL') || 'qwen/qwen3.8-27b';
-    const groqModelsToTry = Array.from(
-      new Set([configuredGroqModel, 'qwen/qwen3.8-27b', 'openai/gpt-oss-120b', 'groq/compound-mini']),
+    const vision = !!imageBase64;
+    const key = this.configService.get(
+      vision ? 'CKEY_VISION_API_KEY' : 'CKEY_TEXT_API_KEY',
     );
-
-    const preferred = enginePreference || (groqKey ? 'groq' : 'openai');
-
-    // Helper call Groq
-    const callGroq = async (): Promise<{ text: string; model: string } | null> => {
-      if (!groqKey) return null;
-      for (const model of groqModelsToTry) {
-        try {
-          const response = await fetch(`${groqBaseUrl}/chat/completions`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${groqKey}`,
-            },
-            body: JSON.stringify({
-              model,
-              messages: [
-                { role: 'system', content: systemPrompt },
-                { role: 'user', content: userPrompt },
-              ],
-              temperature: 0.6,
-            }),
-          });
-
-          if (response.ok) {
-            const data = (await response.json()) as any;
-            const content = data.choices?.[0]?.message?.content;
-            if (content) {
-              return { text: content, model: `groq/${model}` };
-            }
-          } else {
-            const errText = await response.text();
-            this.logger.warn(`Groq model ${model} error: ${response.status} - ${errText}`);
-          }
-        } catch (err) {
-          this.logger.error(`Groq ${model} request failed: ${(err as Error).message}`);
-        }
+    const base = this.configService.get(
+      vision ? 'CKEY_VISION_BASE_URL' : 'CKEY_TEXT_BASE_URL',
+    );
+    const model = this.configService.get(
+      vision ? 'CKEY_VISION_MODEL' : 'CKEY_TEXT_MODEL',
+    );
+    const timeout = this.configService.get(
+      vision ? 'CKEY_VISION_TIMEOUT_MS' : 'CKEY_TEXT_TIMEOUT_MS',
+    );
+    const unavailable = { text: '', model: 'heuristic-engine-v1' };
+    if (
+      !key?.trim() ||
+      (vision && !this.configService.get('CKEY_VISION_VERIFIED'))
+    )
+      return unavailable;
+    try {
+      const endpoint = new URL(base);
+      if (
+        endpoint.protocol !== 'https:' &&
+        this.configService.get('NODE_ENV') !== 'test'
+      )
+        return unavailable;
+      let content: string | Array<Record<string, unknown>> = userPrompt;
+      if (imageBase64) {
+        const imageUrl = imageBase64.startsWith('data:')
+          ? imageBase64
+          : 'data:image/jpeg;base64,' + imageBase64;
+        const match =
+          /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(
+            imageUrl,
+          );
+        if (!match || Buffer.from(match[2], 'base64').length > 5 * 1024 * 1024)
+          return unavailable;
+        content = [
+          { type: 'text', text: userPrompt },
+          { type: 'image_url', image_url: { url: imageUrl } },
+        ];
       }
-      return null;
-    };
-
-    // Helper call OpenAI (GPT-4o-mini)
-    const callOpenAi = async (): Promise<{ text: string; model: string } | null> => {
-      if (!openAiKey) return null;
-      try {
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      const response = await fetch(
+        endpoint.toString().replace(/\/$/, '') + '/chat/completions',
+        {
           method: 'POST',
+          redirect: 'error',
+          signal: AbortSignal.timeout(timeout),
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${openAiKey}`,
+            Authorization: 'Bearer ' + key,
           },
           body: JSON.stringify({
-            model: 'gpt-4o-mini',
+            model,
             messages: [
               { role: 'system', content: systemPrompt },
-              { role: 'user', content: userPrompt },
+              { role: 'user', content },
             ],
-            temperature: 0.7,
           }),
-        });
-
-        if (response.ok) {
-          const data = (await response.json()) as any;
-          const content = data.choices?.[0]?.message?.content;
-          if (content) {
-            return { text: content, model: 'openai/gpt-4o-mini' };
-          }
-        } else {
-          const errText = await response.text();
-          this.logger.warn(`OpenAI API error: ${response.status} - ${errText}`);
-        }
-      } catch (err) {
-        this.logger.error(`OpenAI request failed: ${(err as Error).message}`);
+        },
+      );
+      if (!response.ok) {
+        await response.body?.cancel();
+        this.logger.warn(
+          'CKey request failed: HTTP ' + response.status + '; no retry',
+        );
+        return unavailable;
       }
-      return null;
-    };
-
-    // Helper call Gemini
-    const callGemini = async (): Promise<{ text: string; model: string } | null> => {
-      if (!geminiKey) return null;
-      try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`;
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ parts: [{ text: userPrompt }] }],
-            generationConfig: {
-              temperature: 0.7,
-            },
-          }),
-        });
-
-        if (response.ok) {
-          const data = (await response.json()) as any;
-          const candidate = data.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (candidate) {
-            return { text: candidate, model: 'gemini-1.5-flash' };
-          }
-        }
-      } catch (err) {
-        this.logger.error(`Gemini request failed: ${(err as Error).message}`);
-      }
-      return null;
-    };
-
-    // Execute based on preferred provider with fallback chain
-    if (preferred === 'groq') {
-      const res = (await callGroq()) || (await callOpenAi()) || (await callGemini());
-      if (res) return res;
-    } else if (preferred === 'openai') {
-      const res = (await callOpenAi()) || (await callGroq()) || (await callGemini());
-      if (res) return res;
-    } else {
-      const res = (await callGemini()) || (await callGroq()) || (await callOpenAi());
-      if (res) return res;
+      const data = (await response.json()) as {
+        choices?: { message?: { content?: unknown } }[];
+      };
+      const text = data.choices?.[0]?.message?.content;
+      if (typeof text !== 'string' || !text.trim()) return unavailable;
+      return { text, model: 'ckey/' + model };
+    } catch {
+      this.logger.warn('CKey unavailable or timed out; no retry');
+      return unavailable;
     }
+  }
 
-    return { text: '', model: 'heuristic-engine-v1' };
+  /** On-demand admin summary. Input contains aggregate counts and order IDs only, never PII. */
+  async summarizeCodRisk(evidence: {
+    rule: string;
+    eventCount: number;
+    denominator: number;
+    ratio: number;
+    snapshotValue: number;
+    orderIds: number[];
+  }): Promise<{ text: string; model: string }> {
+    const result = await this.queryLlm(
+      'Bạn hỗ trợ quản trị viên rà soát cảnh báo COD. Chỉ dùng dữ liệu được cung cấp. Trả lời ngắn gọn bằng tiếng Việt với ba mục: Bằng chứng, Cần kiểm tra, Giới hạn kết luận. Không kết luận gian lận, không chấm xác suất, không đề xuất tự khóa hay hủy đơn. Mã đơn là mã nội bộ, không phải thông tin nhận dạng khách hàng.',
+      JSON.stringify(evidence),
+    );
+    if (!result.text.trim())
+      throw new Error(
+        'Dịch vụ AI chưa khả dụng; bằng chứng theo quy tắc vẫn có thể xem.',
+      );
+    return result;
   }
 
   /**
@@ -201,7 +168,10 @@ export class AiService {
   /**
    * 1. Sinh nội dung sản phẩm SEO từ từ khóa & ngành hàng
    */
-  async generateProductContent(userId: number, dto: GenerateProductContentDto): Promise<ProductContentResponseDto> {
+  async generateProductContent(
+    userId: number,
+    dto: GenerateProductContentDto,
+  ): Promise<ProductContentResponseDto> {
     const systemPrompt = `Bạn là trợ lý AI chuyên gia e-commerce tiếng Việt. Nhiệm vụ của bạn là tạo tiêu đề sản phẩm SEO, mô tả ngắn, mô tả chi tiết chuẩn bán hàng, highlights và các hashtags liên quan. Hãy trả về JSON đúng định dạng:
 {
   "title": "string (tiêu đề chuẩn SEO, hấp dẫn, 60-120 ký tự)",
@@ -213,7 +183,11 @@ export class AiService {
 
     const userPrompt = `Từ khóa sản phẩm: "${dto.keywords}". Ngành hàng: "${dto.category || 'Tổng hợp'}". Phong cách: "${dto.tone}". Mức giá dự kiến: ${dto.targetPrice ? dto.targetPrice + 'đ' : 'Chưa định'}.`;
 
-    const { text, model } = await this.queryLlm(systemPrompt, userPrompt, dto.engine);
+    const { text, model } = await this.queryLlm(
+      systemPrompt,
+      userPrompt,
+      dto.engine,
+    );
     let result = this.extractJson(text);
 
     if (!result) {
@@ -228,7 +202,12 @@ export class AiService {
           'Đổi mới trong 7 ngày nếu có lỗi sản xuất',
           'Giao hàng nhanh toàn quốc',
         ],
-        suggestedTags: [`#${kw.replace(/\s+/g, '')}`, '#hangchinhhang', '#giare', '#chatluong'],
+        suggestedTags: [
+          `#${kw.replace(/\s+/g, '')}`,
+          '#hangchinhhang',
+          '#giare',
+          '#chatluong',
+        ],
       };
     }
 
@@ -255,13 +234,24 @@ export class AiService {
   /**
    * 2. Gợi ý giá bán tối ưu dựa trên phân tích thị trường
    */
-  async suggestPrice(userId: number, dto: SuggestPriceDto): Promise<PriceSuggestionResponseDto> {
+  async suggestPrice(
+    userId: number,
+    dto: SuggestPriceDto,
+  ): Promise<PriceSuggestionResponseDto> {
     const existingSkus = await this.prisma.sKU.findMany({
       where: {
         product: {
           OR: [
-            { translations: { some: { name: { contains: dto.productName, mode: 'insensitive' } } } },
-            ...(dto.categoryId ? [{ categories: { some: { categoryId: dto.categoryId } } }] : []),
+            {
+              translations: {
+                some: {
+                  name: { contains: dto.productName, mode: 'insensitive' },
+                },
+              },
+            },
+            ...(dto.categoryId
+              ? [{ categories: { some: { categoryId: dto.categoryId } } }]
+              : []),
           ],
           deletedAt: null,
         },
@@ -273,7 +263,10 @@ export class AiService {
     const prices = existingSkus.map((s) => s.price).filter((p) => p > 0);
     const minMarket = prices.length > 0 ? Math.min(...prices) : null;
     const maxMarket = prices.length > 0 ? Math.max(...prices) : null;
-    const avgMarket = prices.length > 0 ? Math.round(prices.reduce((a, b) => a + b, 0) / prices.length) : null;
+    const avgMarket =
+      prices.length > 0
+        ? Math.round(prices.reduce((a, b) => a + b, 0) / prices.length)
+        : null;
 
     const systemPrompt = `Bạn là chuyên gia phân tích định giá e-commerce (Pricing Strategist). Hãy đưa ra gợi ý giá bán tối ưu cho sản phẩm dựa trên dữ liệu thị trường và chi phí. Trả về JSON:
 {
@@ -285,13 +278,19 @@ export class AiService {
 
     const userPrompt = `Tên sản phẩm: "${dto.productName}". Giá vốn: ${dto.costPrice ? dto.costPrice + 'đ' : 'Chưa rõ'}. Biên lợi nhuận mong muốn: ${dto.targetMargin ? dto.targetMargin + '%' : '25%'}. Dữ liệu giá thị trường hiện tại từ sàn: Min: ${minMarket || 'N/A'}đ, Max: ${maxMarket || 'N/A'}đ, Trung bình: ${avgMarket || 'N/A'}đ.`;
 
-    const { text, model } = await this.queryLlm(systemPrompt, userPrompt, dto.engine);
+    const { text, model } = await this.queryLlm(
+      systemPrompt,
+      userPrompt,
+      dto.engine,
+    );
     let result = this.extractJson(text);
 
     if (!result) {
       let recPrice = avgMarket || 199000;
       if (dto.costPrice && dto.targetMargin) {
-        recPrice = Math.round((dto.costPrice * (1 + dto.targetMargin / 100)) / 1000) * 1000;
+        recPrice =
+          Math.round((dto.costPrice * (1 + dto.targetMargin / 100)) / 1000) *
+          1000;
       }
       const virtPrice = Math.round((recPrice * 1.25) / 1000) * 1000;
       result = {
@@ -304,7 +303,11 @@ export class AiService {
 
     const margin =
       dto.costPrice && result.recommendedPrice
-        ? Math.round(((result.recommendedPrice - dto.costPrice) / result.recommendedPrice) * 100)
+        ? Math.round(
+            ((result.recommendedPrice - dto.costPrice) /
+              result.recommendedPrice) *
+              100,
+          )
         : null;
 
     const response: PriceSuggestionResponseDto = {
@@ -333,7 +336,11 @@ export class AiService {
   /**
    * 3. AI tự động soạn câu trả lời khách hàng
    */
-  async generateChatReply(userId: number, shopId: number, dto: GenerateChatReplyDto): Promise<ChatReplyResponseDto> {
+  async generateChatReply(
+    userId: number,
+    shopId: number,
+    dto: GenerateChatReplyDto,
+  ): Promise<ChatReplyResponseDto> {
     let stockSummary = '';
     let hasStock = true;
 
@@ -361,7 +368,11 @@ export class AiService {
 
     const userPrompt = `Khách hỏi: "${dto.customerMessage}". Ngữ cảnh hội thoại trước đó: "${dto.conversationContext || 'Khách mới nhắn'}". Tình trạng tồn kho thực tế: "${stockSummary || 'Chưa rõ sản phẩm cụ thể'}". Phong cách trả lời: "${dto.tone}".`;
 
-    const { text, model } = await this.queryLlm(systemPrompt, userPrompt, dto.engine);
+    const { text, model } = await this.queryLlm(
+      systemPrompt,
+      userPrompt,
+      dto.engine,
+    );
     let result = this.extractJson(text);
 
     if (!result) {
@@ -392,7 +403,10 @@ export class AiService {
   /**
    * 4. AI Business Health Monitor: Phân tích sức khỏe kinh doanh của gian hàng
    */
-  async getBusinessInsights(userId: number, shopId: number): Promise<BusinessInsightsResponseDto> {
+  async getBusinessInsights(
+    userId: number,
+    shopId: number,
+  ): Promise<BusinessInsightsResponseDto> {
     const since = new Date();
     since.setDate(since.getDate() - 30);
 
@@ -418,11 +432,17 @@ export class AiService {
     ]);
 
     const totalOrders = orders.length;
-    const deliveredOrders = orders.filter((o) => o.status === 'DELIVERED').length;
-    const cancelledOrders = orders.filter((o) => o.status === 'CANCELLED').length;
+    const deliveredOrders = orders.filter(
+      (o) => o.status === 'DELIVERED',
+    ).length;
+    const cancelledOrders = orders.filter(
+      (o) => o.status === 'CANCELLED',
+    ).length;
     const totalViews = viewsCount._sum.views || 0;
-    const conversionRate = totalViews > 0 ? (totalOrders / totalViews) * 100 : 0;
-    const cancelRate = totalOrders > 0 ? (cancelledOrders / totalOrders) * 100 : 0;
+    const conversionRate =
+      totalViews > 0 ? (totalOrders / totalViews) * 100 : 0;
+    const cancelRate =
+      totalOrders > 0 ? (cancelledOrders / totalOrders) * 100 : 0;
 
     const systemPrompt = `Bạn là chuyên gia cố vấn kinh doanh e-commerce (AI Business Advisor). Hãy phân tích các chỉ số vận hành của shop và trả về JSON:
 {
@@ -450,7 +470,8 @@ export class AiService {
     let result = this.extractJson(text);
 
     if (!result) {
-      let health: 'EXCELLENT' | 'GOOD' | 'NEEDS_ATTENTION' | 'CRITICAL' = 'GOOD';
+      let health: 'EXCELLENT' | 'GOOD' | 'NEEDS_ATTENTION' | 'CRITICAL' =
+        'GOOD';
       let score = 75;
 
       if (totalOrders === 0 && productsCount > 0) {
@@ -475,17 +496,21 @@ export class AiService {
         actionableRecommendations: [
           {
             priority: 'HIGH',
-            action: 'Tạo mã voucher giảm giá 5-10% cho khách mua lần đầu để kích thích quyết định mua.',
+            action:
+              'Tạo mã voucher giảm giá 5-10% cho khách mua lần đầu để kích thích quyết định mua.',
             expectedImpact: 'Tăng tỷ lệ chuyển đổi thêm 20-30%.',
           },
           {
             priority: 'MEDIUM',
-            action: 'Cập nhật lại hình ảnh bìa và mô tả chuẩn SEO cho các sản phẩm có lượt xem cao.',
-            expectedImpact: 'Giảm tỷ lệ thoát trang và tăng thời gian xem hàng.',
+            action:
+              'Cập nhật lại hình ảnh bìa và mô tả chuẩn SEO cho các sản phẩm có lượt xem cao.',
+            expectedImpact:
+              'Giảm tỷ lệ thoát trang và tăng thời gian xem hàng.',
           },
           {
             priority: 'LOW',
-            action: 'Bật tính năng trả lời tự động trong chat để duy trì tỷ lệ phản hồi 100%.',
+            action:
+              'Bật tính năng trả lời tự động trong chat để duy trì tỷ lệ phản hồi 100%.',
             expectedImpact: 'Nâng cao độ uy tín của gian hàng trên sàn.',
           },
         ],
@@ -527,7 +552,11 @@ export class AiService {
 
     const userPrompt = `Tên gian hàng: "${dto.shopName}". Ngành hàng kinh doanh: "${dto.categories.join(', ')}". Phong cách: "${dto.style || 'Chuyên nghiệp, thân thiện'}". Điểm khác biệt (USP): "${dto.usp || 'Chất lượng hàng đầu, giá cả hợp lý'}".`;
 
-    const { text, model } = await this.queryLlm(systemPrompt, userPrompt, dto.engine);
+    const { text, model } = await this.queryLlm(
+      systemPrompt,
+      userPrompt,
+      dto.engine,
+    );
     let result = this.extractJson(text);
 
     if (!result) {
@@ -576,7 +605,9 @@ export class AiService {
     let minPrice: number | undefined = undefined;
 
     // 1. Phân tích giá: "dưới 10tr", "< 10tr", "dưới 10 triệu", "dưới 500k", v.v.
-    const maxMatch = text.match(/(?:dưới|nhỏ hơn|<|tầm|khoảng|đổ lại)\s*(\d+(?:[.,]\d+)?)\s*(tr|triệu|k|nghìn|đ|vnd)?/i);
+    const maxMatch = text.match(
+      /(?:dưới|nhỏ hơn|<|tầm|khoảng|đổ lại)\s*(\d+(?:[.,]\d+)?)\s*(tr|triệu|k|nghìn|đ|vnd)?/i,
+    );
     if (maxMatch) {
       const num = parseFloat(maxMatch[1].replace(',', '.'));
       const unit = maxMatch[2]?.toLowerCase() || '';
@@ -592,7 +623,9 @@ export class AiService {
       }
     }
 
-    const minMatch = text.match(/(?:trên|lớn hơn|>|từ)\s*(\d+(?:[.,]\d+)?)\s*(tr|triệu|k|nghìn|đ|vnd)?/i);
+    const minMatch = text.match(
+      /(?:trên|lớn hơn|>|từ)\s*(\d+(?:[.,]\d+)?)\s*(tr|triệu|k|nghìn|đ|vnd)?/i,
+    );
     if (minMatch) {
       const num = parseFloat(minMatch[1].replace(',', '.'));
       const unit = minMatch[2]?.toLowerCase() || '';
@@ -610,15 +643,75 @@ export class AiService {
     // 2. Trích xuất từ khóa ngành hàng phổ biến
     const keywords: string[] = [];
     const knownTerms = [
-      'điện thoại', 'smartphone', 'dien thoai', 'iphone', 'samsung', 'xiaomi', 'oppo', 'realme', 'huawei',
-      'laptop', 'máy tính', 'may tinh', 'macbook', 'dell', 'asus', 'hp',
-      'tai nghe', 'headphone', 'earphone', 'airpods', 'bose', 'sony', 'jbl',
-      'đồng hồ', 'dong ho', 'smartwatch', 'apple watch', 'garmin',
-      'máy tính bảng', 'ipad', 'tablet',
-      'bàn phím', 'ban phim', 'chuột', 'chuot', 'màn hình', 'man hinh', 'loa', 'sạc', 'sac', 'phụ kiện', 'phu kien',
-      'áo thun', 'ao thun', 'áo khoác', 'ao khoac', 'áo sơ mi', 'ao so mi', 'áo polo', 'ao polo', 'áo', 'ao',
-      'quần jeans', 'quan jeans', 'quần', 'quan', 'giày', 'giay', 'sneaker', 'hoodie', 't-shirt', 'polo',
-      'túi', 'tui', 'balo', 'ví', 'vi', 'thời trang', 'thoi trang'
+      'điện thoại',
+      'smartphone',
+      'dien thoai',
+      'iphone',
+      'samsung',
+      'xiaomi',
+      'oppo',
+      'realme',
+      'huawei',
+      'laptop',
+      'máy tính',
+      'may tinh',
+      'macbook',
+      'dell',
+      'asus',
+      'hp',
+      'tai nghe',
+      'headphone',
+      'earphone',
+      'airpods',
+      'bose',
+      'sony',
+      'jbl',
+      'đồng hồ',
+      'dong ho',
+      'smartwatch',
+      'apple watch',
+      'garmin',
+      'máy tính bảng',
+      'ipad',
+      'tablet',
+      'bàn phím',
+      'ban phim',
+      'chuột',
+      'chuot',
+      'màn hình',
+      'man hinh',
+      'loa',
+      'sạc',
+      'sac',
+      'phụ kiện',
+      'phu kien',
+      'áo thun',
+      'ao thun',
+      'áo khoác',
+      'ao khoac',
+      'áo sơ mi',
+      'ao so mi',
+      'áo polo',
+      'ao polo',
+      'áo',
+      'ao',
+      'quần jeans',
+      'quan jeans',
+      'quần',
+      'quan',
+      'giày',
+      'giay',
+      'sneaker',
+      'hoodie',
+      't-shirt',
+      'polo',
+      'túi',
+      'tui',
+      'balo',
+      'ví',
+      'vi',
+      'thời trang',
+      'thoi trang',
     ];
 
     for (const term of knownTerms) {
@@ -631,7 +724,10 @@ export class AiService {
     if (keywords.length === 0) {
       const clean = text
         .replace(/[?.,!]/g, '')
-        .replace(/(?:tôi|toi|muốn|muon|tìm|tim|có|co|không|khong|ạ|a|giúp|giup|với|voi|bạn|ban|nào|nao|mình|minh|shop|xem|mua|cần|can|dưới|duoi|trên|tren|khoảng|khoang|dạng|dang|như|nhu|này|nay|\d+tr|\d+k)/gi, ' ')
+        .replace(
+          /(?:tôi|toi|muốn|muon|tìm|tim|có|co|không|khong|ạ|a|giúp|giup|với|voi|bạn|ban|nào|nao|mình|minh|shop|xem|mua|cần|can|dưới|duoi|trên|tren|khoảng|khoang|dạng|dang|như|nhu|này|nay|\d+tr|\d+k)/gi,
+          ' ',
+        )
         .trim();
       const words = clean.split(/\s+/).filter((w) => w.length >= 2);
       if (words.length > 0) {
@@ -657,14 +753,20 @@ export class AiService {
       if (!name) return [];
       const lower = name.toLowerCase();
       const matched: string[] = [];
-      if (/ao|shirt|tee|polo|hoodie|khoac|jacket|top/i.test(lower)) matched.push('áo thun', 'áo');
-      if (/quan|pant|jean|short|trouser/i.test(lower)) matched.push('quần', 'quần jeans');
-      if (/giay|shoe|sneaker|boot/i.test(lower)) matched.push('giày', 'sneaker');
+      if (/ao|shirt|tee|polo|hoodie|khoac|jacket|top/i.test(lower))
+        matched.push('áo thun', 'áo');
+      if (/quan|pant|jean|short|trouser/i.test(lower))
+        matched.push('quần', 'quần jeans');
+      if (/giay|shoe|sneaker|boot/i.test(lower))
+        matched.push('giày', 'sneaker');
       if (/balo|bag|tui|vi|wallet/i.test(lower)) matched.push('balo', 'túi');
-      if (/dien_thoai|dienthoai|phone|iphone|samsung|galaxy/i.test(lower)) matched.push('điện thoại');
+      if (/dien_thoai|dienthoai|phone|iphone|samsung|galaxy/i.test(lower))
+        matched.push('điện thoại');
       if (/laptop|macbook|dell|thinkpad/i.test(lower)) matched.push('laptop');
-      if (/tai_nghe|tainghe|earphone|headphone|airpods/i.test(lower)) matched.push('tai nghe');
-      if (/dong_ho|dongho|watch|smartwatch/i.test(lower)) matched.push('đồng hồ');
+      if (/tai_nghe|tainghe|earphone|headphone|airpods/i.test(lower))
+        matched.push('tai nghe');
+      if (/dong_ho|dongho|watch|smartwatch/i.test(lower))
+        matched.push('đồng hồ');
       return matched;
     };
 
@@ -675,8 +777,10 @@ export class AiService {
     }
 
     if (dto.imageBase64 || dto.imageName) {
-      this.logger.log(`Received Image in chat: name="${dto.imageName}", base64Len=${dto.imageBase64?.length || 0}`);
-      
+      this.logger.log(
+        `Received Image in chat: name="${dto.imageName}", base64Len=${dto.imageBase64?.length || 0}`,
+      );
+
       const visionPrompt = `Người dùng vừa tải lên một hình ảnh trong chat để tìm kiếm sản phẩm tương tự trên sàn thương mại điện tử.
 Tên tệp ảnh: "${dto.imageName || 'image.png'}".
 Lời nhắn kèm theo của người dùng: "${dto.message || 'Nhận diện sản phẩm trong ảnh này và gợi ý cho tôi'}".
@@ -698,97 +802,65 @@ Trả về JSON DUY NHẤT:
 }`;
 
       try {
-        // Thử gọi Vision qua OpenAI nếu có base64
-        let visionText: string | null = null;
-        const openAiKey = this.configService.get('OPENAI_API_KEY');
-        const geminiKey = this.configService.get('GEMINI_API_KEY');
-
-        if (dto.imageBase64 && openAiKey) {
-          try {
-            const formattedImageUrl = dto.imageBase64.startsWith('data:')
-              ? dto.imageBase64
-              : `data:image/jpeg;base64,${dto.imageBase64}`;
-
-            const res = await fetch('https://api.openai.com/v1/chat/completions', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${openAiKey}`,
-              },
-              body: JSON.stringify({
-                model: 'gpt-4o-mini',
-                messages: [
-                  {
-                    role: 'system',
-                    content: 'Bạn là Chuyên gia Nhận diện Hình ảnh sản phẩm e-commerce. Trả về JSON theo đúng yêu cầu.',
-                  },
-                  {
-                    role: 'user',
-                    content: [
-                      { type: 'text', text: visionPrompt },
-                      { type: 'image_url', image_url: { url: formattedImageUrl } },
-                    ],
-                  },
-                ],
-                temperature: 0.2,
-              }),
-            });
-            if (res.ok) {
-              const data = (await res.json()) as any;
-              visionText = data.choices?.[0]?.message?.content;
-            }
-          } catch (err) {
-            this.logger.warn(`OpenAI Vision attempt failed: ${(err as Error).message}`);
-          }
-        }
-
-        // Nếu OpenAI Vision không thành công, thử Gemini Vision
-        if (!visionText && dto.imageBase64 && geminiKey) {
-          try {
-            const base64Data = dto.imageBase64.replace(/^data:image\/\w+;base64,/, '');
-            const res = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`,
-              {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  contents: [
-                    {
-                      parts: [
-                        { text: visionPrompt },
-                        { inlineData: { mimeType: 'image/jpeg', data: base64Data } },
-                      ],
-                    },
-                  ],
-                }),
-              },
-            );
-            if (res.ok) {
-              const data = (await res.json()) as any;
-              visionText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-            }
-          } catch (err) {
-            this.logger.warn(`Gemini Vision attempt failed: ${(err as Error).message}`);
-          }
-        }
-
-        // Nếu không có Vision API hoạt động, fallback qua text LLM
-        if (!visionText) {
-          const res = await this.queryLlm(
-            'Bạn là Chuyên gia Nhận diện Hình ảnh & Tìm kiếm Trực quan (AI Visual Shopping Assistant) trên sàn e-commerce.',
-            visionPrompt,
-            dto.engine,
-          );
-          visionText = res.text;
-        }
+        const vision = await this.queryLlm(
+          'Bạn hỗ trợ tìm kiếm sản phẩm. Nếu có ảnh, chỉ mô tả chi tiết nhìn thấy. Nếu chỉ có tên file, không tuyên bố đã nhìn ảnh. Trả về JSON theo yêu cầu.',
+          visionPrompt,
+          dto.engine,
+          dto.imageBase64,
+        );
+        const visionText = vision.text;
 
         const visionParsed = this.extractJson(visionText);
         const STOPWORDS = new Set([
-          'không', 'khong', 'chống', 'chong', 'dây', 'day', 'có', 'co', 'và', 'va',
-          'của', 'cua', 'cho', 'với', 'voi', 'loại', 'loai', 'các', 'cac', 'những', 'nhung',
-          'một', 'mot', 'trong', 'được', 'duoc', 'đang', 'dang', 'trên', 'dưới', 'gì', 'nào',
-          'như', 'bạn', 'mình', 'shop', 'hàng', 'thiết', 'bị', 'the', 'and', 'with', 'for',
-          'noise', 'cancelling', 'wireless', 'true', 'null', 'undefined',
+          'không',
+          'khong',
+          'chống',
+          'chong',
+          'dây',
+          'day',
+          'có',
+          'co',
+          'và',
+          'va',
+          'của',
+          'cua',
+          'cho',
+          'với',
+          'voi',
+          'loại',
+          'loai',
+          'các',
+          'cac',
+          'những',
+          'nhung',
+          'một',
+          'mot',
+          'trong',
+          'được',
+          'duoc',
+          'đang',
+          'dang',
+          'trên',
+          'dưới',
+          'gì',
+          'nào',
+          'như',
+          'bạn',
+          'mình',
+          'shop',
+          'hàng',
+          'thiết',
+          'bị',
+          'the',
+          'and',
+          'with',
+          'for',
+          'noise',
+          'cancelling',
+          'wireless',
+          'true',
+          'null',
+          'undefined',
         ]);
 
         if (visionParsed?.keywords && Array.isArray(visionParsed.keywords)) {
@@ -798,7 +870,9 @@ Trả về JSON DUY NHẤT:
               if (!STOPWORDS.has(cleanKw.toLowerCase())) {
                 intent.keywords.push(cleanKw);
               }
-              const parts = cleanKw.split(/[\s\-_,]+/).filter((t) => t.length >= 3);
+              const parts = cleanKw
+                .split(/[\s\-_,]+/)
+                .filter((t) => t.length >= 3);
               for (const part of parts) {
                 const lower = part.toLowerCase();
                 if (!STOPWORDS.has(lower)) {
@@ -808,7 +882,10 @@ Trả về JSON DUY NHẤT:
             }
           }
         }
-        if (visionParsed?.detectedProduct && visionParsed.detectedProduct !== 'null') {
+        if (
+          visionParsed?.detectedProduct &&
+          visionParsed.detectedProduct !== 'null'
+        ) {
           detectedProductInfo = `Sản phẩm nhận diện từ ảnh: "${visionParsed.detectedProduct}". ${visionParsed.visualComment || ''}`;
         }
       } catch (err) {
@@ -817,23 +894,69 @@ Trả về JSON DUY NHẤT:
     }
 
     const STOPWORDS = new Set([
-      'không', 'khong', 'chống', 'chong', 'dây', 'day', 'có', 'co', 'và', 'va',
-      'của', 'cua', 'cho', 'với', 'voi', 'loại', 'loai', 'các', 'cac', 'những', 'nhung',
-      'một', 'mot', 'trong', 'được', 'duoc', 'đang', 'dang', 'trên', 'dưới', 'gì', 'nào',
-      'như', 'bạn', 'mình', 'shop', 'hàng', 'thiết', 'bị', 'the', 'and', 'with', 'for',
-      'noise', 'cancelling', 'wireless', 'true',
+      'không',
+      'khong',
+      'chống',
+      'chong',
+      'dây',
+      'day',
+      'có',
+      'co',
+      'và',
+      'va',
+      'của',
+      'cua',
+      'cho',
+      'với',
+      'voi',
+      'loại',
+      'loai',
+      'các',
+      'cac',
+      'những',
+      'nhung',
+      'một',
+      'mot',
+      'trong',
+      'được',
+      'duoc',
+      'đang',
+      'dang',
+      'trên',
+      'dưới',
+      'gì',
+      'nào',
+      'như',
+      'bạn',
+      'mình',
+      'shop',
+      'hàng',
+      'thiết',
+      'bị',
+      'the',
+      'and',
+      'with',
+      'for',
+      'noise',
+      'cancelling',
+      'wireless',
+      'true',
     ]);
 
-    const uniqueKeywords = Array.from(new Set(intent.keywords.map((k) => k.trim()))).filter(
-      (k) => k.length >= 2 && !STOPWORDS.has(k.toLowerCase()),
-    );
+    const uniqueKeywords = Array.from(
+      new Set(intent.keywords.map((k) => k.trim())),
+    ).filter((k) => k.length >= 2 && !STOPWORDS.has(k.toLowerCase()));
 
     // Lọc bỏ từ khóa con ngắn nếu đã có từ khóa chi tiết hơn (ví dụ: có 'áo thun' thì bỏ 'áo')
     const refinedKeywords = uniqueKeywords.filter((kw) => {
-      return !uniqueKeywords.some((other) => other !== kw && other.includes(kw));
+      return !uniqueKeywords.some(
+        (other) => other !== kw && other.includes(kw),
+      );
     });
 
-    this.logger.log(`RAG Query Intent: keywords=[${refinedKeywords.join(', ')}], minPrice=${intent.minPrice}, maxPrice=${intent.maxPrice}`);
+    this.logger.log(
+      `RAG Query Intent: keywords=[${refinedKeywords.join(', ')}], minPrice=${intent.minPrice}, maxPrice=${intent.maxPrice}`,
+    );
 
     // ─── BƯỚC 2: RAG Database Retrieval (2-Tier Precise Matching) ───
     const priceCondition: any = {};
@@ -844,8 +967,22 @@ Trả về JSON DUY NHẤT:
     const primaryConditions: any[] = [];
     for (const kw of refinedKeywords) {
       primaryConditions.push(
-        { translations: { some: { name: { contains: kw, mode: 'insensitive' } } } },
-        { categories: { some: { category: { translations: { some: { name: { contains: kw, mode: 'insensitive' } } } } } } },
+        {
+          translations: {
+            some: { name: { contains: kw, mode: 'insensitive' } },
+          },
+        },
+        {
+          categories: {
+            some: {
+              category: {
+                translations: {
+                  some: { name: { contains: kw, mode: 'insensitive' } },
+                },
+              },
+            },
+          },
+        },
       );
     }
 
@@ -875,7 +1012,11 @@ Trả về JSON DUY NHẤT:
       const descConditions: any[] = [];
       for (const kw of refinedKeywords) {
         if (kw.length >= 4) {
-          descConditions.push({ translations: { some: { description: { contains: kw, mode: 'insensitive' } } } });
+          descConditions.push({
+            translations: {
+              some: { description: { contains: kw, mode: 'insensitive' } },
+            },
+          });
         }
       }
       if (descConditions.length > 0) {
@@ -977,7 +1118,10 @@ YÊU CẦU ĐẶC BIỆT CHO BẠN: Bạn PHẢI nói thật và lịch sự r�
     }
 
     const voucherBrief = promotions
-      .map((pr) => `- Mã [${pr.code || 'VOUCHER'}]: Giảm ${pr.discountPercent}% (${pr.name})`)
+      .map(
+        (pr) =>
+          `- Mã [${pr.code || 'VOUCHER'}]: Giảm ${pr.discountPercent}% (${pr.name})`,
+      )
       .join('\n');
 
     const systemPrompt = `Bạn là Trợ lý Mua sắm AI (Shopping Concierge) cao cấp của sàn thương mại điện tử.
@@ -1001,13 +1145,19 @@ Hãy trả về JSON đúng định dạng:
 }`;
 
     const conversationContext = dto.history
-      ? dto.history.map((h) => `${h.role === 'user' ? 'Khách' : 'AI'}: ${h.content}`).join('\n')
+      ? dto.history
+          .map((h) => `${h.role === 'user' ? 'Khách' : 'AI'}: ${h.content}`)
+          .join('\n')
       : '';
 
     const userPrompt = `${conversationContext ? `Lịch sử chat:\n${conversationContext}\n---\n` : ''}${detectedProductInfo ? `[HÌNH ẢNH ĐƯỢC GỬI]: ${detectedProductInfo}\n` : ''}Khách hỏi: "${dto.message || 'Gợi ý sản phẩm phù hợp với hình ảnh tôi vừa gửi'}"`;
 
     // ─── BƯỚC 4: Query LLM (Groq / OpenAI) ───────────────────────────
-    const { text, model } = await this.queryLlm(systemPrompt, userPrompt, dto.engine);
+    const { text, model } = await this.queryLlm(
+      systemPrompt,
+      userPrompt,
+      dto.engine,
+    );
     let parsed = this.extractJson(text);
 
     if (!parsed) {
@@ -1015,25 +1165,37 @@ Hãy trả về JSON đúng định dạng:
         parsed = {
           reply: `Dạ chào bạn! Shop đã tìm thấy các sản phẩm phù hợp với nhu cầu của bạn dưới đây ạ:`,
           suggestedProductIds: matchedProducts.slice(0, 3).map((p) => p.id),
-          suggestedVoucherCodes: promotions.slice(0, 2).map((v) => v.code).filter(Boolean),
+          suggestedVoucherCodes: promotions
+            .slice(0, 2)
+            .map((v) => v.code)
+            .filter(Boolean),
         };
       } else if (relatedProducts.length > 0) {
         parsed = {
           reply: `Dạ chào bạn, rất tiếc hiện tại sàn chưa có dòng sản phẩm này ở mức giá dưới ${intent.maxPrice ? intent.maxPrice.toLocaleString('vi-VN') + 'đ' : 'yêu cầu'} ạ. Bạn có thể tham khảo một số mẫu ở phân khúc khác hoặc áp dụng thêm voucher để giảm giá nhé!`,
           suggestedProductIds: relatedProducts.slice(0, 3).map((p) => p.id),
-          suggestedVoucherCodes: promotions.slice(0, 2).map((v) => v.code).filter(Boolean),
+          suggestedVoucherCodes: promotions
+            .slice(0, 2)
+            .map((v) => v.code)
+            .filter(Boolean),
         };
       } else if (dto.imageBase64 || dto.imageName) {
         parsed = {
           reply: `Dạ mình đã nhận được hình ảnh bạn gửi! Để mình tìm kiếm chính xác nhất sản phẩm tương tự trong kho (như áo thun, quần, giày dép hay phụ kiện), bạn có thể nhắn thêm 1-2 từ miêu tả (ví dụ: "tìm áo thun như ảnh" hoặc "tìm giày tương tự") được không ạ? Mình sẽ lọc ngay các sản phẩm phù hợp và mã ưu đãi cho bạn nhé!`,
           suggestedProductIds: [],
-          suggestedVoucherCodes: promotions.slice(0, 1).map((v) => v.code).filter(Boolean),
+          suggestedVoucherCodes: promotions
+            .slice(0, 1)
+            .map((v) => v.code)
+            .filter(Boolean),
         };
       } else {
         parsed = {
           reply: `Dạ chào bạn, rất tiếc hiện tại sàn chưa có sản phẩm bạn đang tìm kiếm ạ. Bạn thử tham khảo các ngành hàng khác hoặc quay lại vào dịp tới nhé!`,
           suggestedProductIds: [],
-          suggestedVoucherCodes: promotions.slice(0, 1).map((v) => v.code).filter(Boolean),
+          suggestedVoucherCodes: promotions
+            .slice(0, 1)
+            .map((v) => v.code)
+            .filter(Boolean),
         };
       }
     }
@@ -1087,7 +1249,10 @@ Hãy trả về JSON đúng định dạng:
     }
 
     const suggestedVouchers = promotions
-      .filter((pr) => pr.code && (parsed.suggestedVoucherCodes || []).includes(pr.code))
+      .filter(
+        (pr) =>
+          pr.code && (parsed.suggestedVoucherCodes || []).includes(pr.code),
+      )
       .map((pr) => ({
         code: pr.code || '',
         discount: `${pr.discountPercent}%`,
@@ -1124,7 +1289,9 @@ Hãy trả về JSON đúng định dạng:
     const cartItems = await this.prisma.cartItem.findMany({
       where: {
         userId,
-        ...(dto.cartItemIds && dto.cartItemIds.length > 0 ? { id: { in: dto.cartItemIds } } : {}),
+        ...(dto.cartItemIds && dto.cartItemIds.length > 0
+          ? { id: { in: dto.cartItemIds } }
+          : {}),
       },
       include: {
         sku: {
@@ -1144,11 +1311,15 @@ Hãy trả về JSON đúng định dạng:
       take: 6,
     });
 
-    const totalAmount = cartItems.reduce((sum, item) => sum + item.sku.price * item.quantity, 0);
+    const totalAmount = cartItems.reduce(
+      (sum, item) => sum + item.sku.price * item.quantity,
+      0,
+    );
 
     const cartSummary = cartItems
       .map((c) => {
-        const pName = c.sku.product.translations[0]?.name || `Sản phẩm #${c.sku.productId}`;
+        const pName =
+          c.sku.product.translations[0]?.name || `Sản phẩm #${c.sku.productId}`;
         return `- "${pName}" x ${c.quantity} (Đơn giá: ${c.sku.price.toLocaleString('vi-VN')}đ, Shop ID: ${c.sku.product.createdById})`;
       })
       .join('\n');
@@ -1180,7 +1351,11 @@ ${cartSummary || 'Giỏ hàng trống'}
 Danh sách Voucher khả dụng:
 ${voucherSummary || 'Không có voucher'}`;
 
-    const { text, model } = await this.queryLlm(systemPrompt, userPrompt, dto.engine);
+    const { text, model } = await this.queryLlm(
+      systemPrompt,
+      userPrompt,
+      dto.engine,
+    );
     let parsed = this.extractJson(text);
 
     if (!parsed) {
@@ -1191,7 +1366,10 @@ ${voucherSummary || 'Không có voucher'}`;
           'Nên gom các sản phẩm cùng một Shop để tiết kiệm chi phí vận chuyển.',
           'Kiểm tra các chương trình khuyến mãi đang diễn ra để áp dụng mã giảm giá tốt nhất.',
         ],
-        recommendedVoucherCodes: promotions.slice(0, 2).map((p) => p.code).filter(Boolean),
+        recommendedVoucherCodes: promotions
+          .slice(0, 2)
+          .map((p) => p.code)
+          .filter(Boolean),
         roastComment: isRoast
           ? 'Giỏ hàng này nhìn như bạn vừa lướt mạng lúc 2 giờ sáng vậy, có chắc là bạn thực sự cần hết đống này không đấy? 😉'
           : undefined,
@@ -1199,7 +1377,10 @@ ${voucherSummary || 'Không có voucher'}`;
     }
 
     const recommendedVouchers = promotions
-      .filter((p) => p.code && (parsed.recommendedVoucherCodes || []).includes(p.code))
+      .filter(
+        (p) =>
+          p.code && (parsed.recommendedVoucherCodes || []).includes(p.code),
+      )
       .map((p) => ({
         code: p.code || '',
         title: p.name,
@@ -1252,16 +1433,32 @@ ${voucherSummary || 'Không có voucher'}`;
 
     const currentPrice = sku?.price || 100000;
     const stock = sku?.stock ?? 0;
-    const productName = product.translations[0]?.name || `Sản phẩm #${product.id}`;
+    const productName =
+      product.translations[0]?.name || `Sản phẩm #${product.id}`;
 
     // Tính toán mức giá cơ bản (safe: -4%, balanced: -9%, aggressive: -16%)
-    const safeTarget = Math.max(1000, Math.round((currentPrice * 0.96) / 1000) * 1000);
-    const balancedTarget = Math.max(1000, Math.round((currentPrice * 0.91) / 1000) * 1000);
-    const aggressiveTarget = Math.max(1000, Math.round((currentPrice * 0.84) / 1000) * 1000);
+    const safeTarget = Math.max(
+      1000,
+      Math.round((currentPrice * 0.96) / 1000) * 1000,
+    );
+    const balancedTarget = Math.max(
+      1000,
+      Math.round((currentPrice * 0.91) / 1000) * 1000,
+    );
+    const aggressiveTarget = Math.max(
+      1000,
+      Math.round((currentPrice * 0.84) / 1000) * 1000,
+    );
 
-    const safeDiscount = Math.round(((currentPrice - safeTarget) / currentPrice) * 100);
-    const balancedDiscount = Math.round(((currentPrice - balancedTarget) / currentPrice) * 100);
-    const aggressiveDiscount = Math.round(((currentPrice - aggressiveTarget) / currentPrice) * 100);
+    const safeDiscount = Math.round(
+      ((currentPrice - safeTarget) / currentPrice) * 100,
+    );
+    const balancedDiscount = Math.round(
+      ((currentPrice - balancedTarget) / currentPrice) * 100,
+    );
+    const aggressiveDiscount = Math.round(
+      ((currentPrice - aggressiveTarget) / currentPrice) * 100,
+    );
 
     const systemPrompt = `Bạn là Trợ lý Mặc cả Mua sắm Thông minh (AI Smart Negotiation Assistant) trên sàn thương mại điện tử.
 Nhiệm vụ của bạn:
@@ -1287,7 +1484,11 @@ Trả về định dạng JSON DUY NHẤT:
 Mức giá đề xuất: Safe: ${safeTarget.toLocaleString('vi-VN')}đ (-${safeDiscount}%), Balanced: ${balancedTarget.toLocaleString('vi-VN')}đ (-${balancedDiscount}%), Aggressive: ${aggressiveTarget.toLocaleString('vi-VN')}đ (-${aggressiveDiscount}%).
 ${dto.desiredPrice ? `Người mua mong muốn mức giá khoảng: ${dto.desiredPrice.toLocaleString('vi-VN')}đ.` : ''}`;
 
-    const { text, model } = await this.queryLlm(systemPrompt, userPrompt, dto.engine);
+    const { text, model } = await this.queryLlm(
+      systemPrompt,
+      userPrompt,
+      dto.engine,
+    );
     const parsed = this.extractJson(text);
 
     const offers = [
@@ -1379,15 +1580,20 @@ ${dto.desiredPrice ? `Người mua mong muốn mức giá khoảng: ${dto.desire
     const sku = product.skus[0];
     const currentPrice = sku?.price || 100000;
     const stock = sku?.stock ?? 0;
-    const productName = product.translations[0]?.name || `Sản phẩm #${product.id}`;
+    const productName =
+      product.translations[0]?.name || `Sản phẩm #${product.id}`;
 
     const offeredPrice = dto.buyerOfferedPrice;
-    const discountPercent = Math.round(((currentPrice - offeredPrice) / currentPrice) * 100);
+    const discountPercent = Math.round(
+      ((currentPrice - offeredPrice) / currentPrice) * 100,
+    );
 
     // Tính toán sơ bộ
-    let defaultVerdict: 'ACCEPT' | 'COUNTER_OFFER' | 'DECLINE' = 'COUNTER_OFFER';
+    let defaultVerdict: 'ACCEPT' | 'COUNTER_OFFER' | 'DECLINE' =
+      'COUNTER_OFFER';
     let defaultScore = 70;
-    let defaultCounterPrice = Math.round((currentPrice + offeredPrice) / 2 / 1000) * 1000;
+    let defaultCounterPrice =
+      Math.round((currentPrice + offeredPrice) / 2 / 1000) * 1000;
 
     if (discountPercent <= 5) {
       defaultVerdict = 'ACCEPT';
@@ -1427,13 +1633,20 @@ Trả về định dạng JSON DUY NHẤT:
 Khách hàng đề xuất mua giá: ${offeredPrice.toLocaleString('vi-VN')}đ (Giảm ${discountPercent}%).
 ${dto.buyerMessage ? `Lời nhắn của khách: "${dto.buyerMessage}"` : ''}`;
 
-    const { text, model } = await this.queryLlm(systemPrompt, userPrompt, dto.engine);
+    const { text, model } = await this.queryLlm(
+      systemPrompt,
+      userPrompt,
+      dto.engine,
+    );
     const parsed = this.extractJson(text);
 
-    const verdict: 'ACCEPT' | 'COUNTER_OFFER' | 'DECLINE' =
-      ['ACCEPT', 'COUNTER_OFFER', 'DECLINE'].includes(parsed?.verdict)
-        ? parsed.verdict
-        : defaultVerdict;
+    const verdict: 'ACCEPT' | 'COUNTER_OFFER' | 'DECLINE' = [
+      'ACCEPT',
+      'COUNTER_OFFER',
+      'DECLINE',
+    ].includes(parsed?.verdict)
+      ? parsed.verdict
+      : defaultVerdict;
 
     const dealScore =
       typeof parsed?.dealScore === 'number'

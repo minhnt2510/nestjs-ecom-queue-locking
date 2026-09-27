@@ -187,6 +187,13 @@ model User {
   notifications      Notification[]
   addresses          UserAddress[]
   aiGenerationLogs   AiGenerationLog[]
+  studioAssetsOwned StudioAsset[] @relation("StudioAssetOwner")
+  studioAssetsCreated StudioAsset[] @relation("StudioAssetCreator")
+  studioJobsOwned StudioJob[] @relation("StudioJobOwner")
+  studioJobsCreated StudioJob[] @relation("StudioJobCreator")
+  studioDesigns StudioDesign[]
+  studioTemplates StudioTemplate[]
+  studioBrandKit StudioBrandKit?
 
   // Seller Social Feed
   sellerFollowers    SellerFollow[]  @relation("SellerFollowers")   // người follow mình (mình là seller)
@@ -308,6 +315,8 @@ model Product {
   conversations Conversation[]
   views        ProductView[]
   sellerPosts  SellerPost[]       @relation("SellerPostProduct")
+  studioJobs StudioJob[]
+  studioDesigns StudioDesign[]
 }
 
 model ProductView {
@@ -518,6 +527,10 @@ model Order {
   snapshots ProductSKUSnapshot[]
   history   OrderHistory[]
   paymentIntent PaymentIntent? @relation(fields: [paymentIntentId], references: [id])
+
+  @@index([paymentMethod, deletedAt, createdAt])
+  @@index([userId, paymentMethod, createdAt])
+  @@index([createdById, paymentMethod, createdAt])
 }
 
 model PaymentIntent {
@@ -823,6 +836,67 @@ model OrderHistory {
   reason      String?
   note        String?
   createdAt   DateTime     @default(now())
+
+  @@index([orderId, newStatus, actorType])
+}
+
+enum RiskSubjectType {
+  BUYER
+  SELLER
+}
+
+enum RiskRule {
+  BUYER_CANCEL
+  SELLER_CANCEL
+  SELLER_RETURN
+}
+
+enum RiskPriority {
+  MEDIUM
+  HIGH
+}
+
+enum RiskCaseStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  DISMISSED
+  EXPIRED
+}
+
+model RiskCase {
+  id                 Int             @id @default(autoincrement())
+  subjectType        RiskSubjectType
+  subjectId          Int
+  rule               RiskRule
+  priority           RiskPriority
+  status             RiskCaseStatus  @default(OPEN)
+  eventCount         Int
+  denominator        Int
+  ratio              Float
+  snapshotValue      Float
+  evidence           Json
+  evidenceVersion    String
+  lastAdverseEventId Int
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  events             RiskCaseEvent[]
+
+  @@unique([subjectType, subjectId, rule])
+  @@index([status, priority, updatedAt])
+}
+
+model RiskCaseEvent {
+  id        Int      @id @default(autoincrement())
+  caseId    Int
+  actorId   Int?
+  action    String
+  reason    String?
+  evidence  Json?
+  createdAt DateTime @default(now())
+  riskCase  RiskCase @relation(fields: [caseId], references: [id])
+
+  @@index([caseId, createdAt])
 }
 
 enum ActorType {
@@ -944,4 +1018,159 @@ model SellerPost {
   product Product? @relation("SellerPostProduct", fields: [productId], references: [id])
 
   @@index([sellerId, createdAt])
+}
+enum StudioJobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  UNKNOWN
+}
+
+model StudioAsset {
+  id String @id @default(uuid())
+  shopId Int
+  createdById Int
+  kind String
+  storageKey String @unique
+  storage String
+  mime String
+  width Int
+  height Int
+  bytes Int
+  deletedAt DateTime?
+  createdAt DateTime @default(now())
+  owner User @relation("StudioAssetOwner", fields:[shopId], references:[id])
+  creator User @relation("StudioAssetCreator", fields:[createdById], references:[id])
+  sourceJobs StudioJob[] @relation("StudioSource")
+  resultJobs StudioJob[] @relation("StudioResult")
+  designSources StudioDesign[]
+  revisionLinks StudioRevisionAsset[]
+  templateLinks StudioTemplateAsset[]
+  brandKits StudioBrandKit[]
+  designId String?
+  designVersion Int?
+  @@index([shopId, deletedAt, createdAt])
+}
+
+model StudioJob {
+  id String @id @default(uuid())
+  shopId Int
+  createdById Int
+  requestKey String
+  payloadHash String
+  type String
+  style String
+  prompt String
+  sourceAssetId String?
+  productId Int?
+  resultAssetId String?
+  model String
+  status StudioJobStatus @default(QUEUED)
+  providerRequestId String?
+  errorCode String?
+  startedAt DateTime?
+  finishedAt DateTime?
+  createdAt DateTime @default(now())
+  ledger StudioBudgetEntry?
+  action String @default("GENERATE_BACKGROUND")
+  designId String?
+  designVersion Int?
+  inputJson Json?
+  resultJson Json?
+  usageJson Json?
+  actualCostVnd Int?
+  design StudioDesign? @relation(fields:[designId],references:[id])
+  owner User @relation("StudioJobOwner",fields:[shopId],references:[id])
+  creator User @relation("StudioJobCreator",fields:[createdById],references:[id])
+  sourceAsset StudioAsset? @relation("StudioSource",fields:[sourceAssetId],references:[id])
+  resultAsset StudioAsset? @relation("StudioResult",fields:[resultAssetId],references:[id])
+  product Product? @relation(fields:[productId],references:[id])
+  @@unique([shopId, requestKey])
+  @@index([status, createdAt])
+  @@index([shopId, createdAt])
+}
+
+model StudioBudgetEntry {
+  id String @id @default(uuid())
+  jobId String @unique
+  job StudioJob @relation(fields: [jobId], references: [id])
+  estimatedVnd Int
+  actualCostVnd Int?
+  releasedAt DateTime?
+  createdAt DateTime @default(now())
+}
+
+model StudioDesign {
+  id String @id @default(uuid())
+  shopId Int
+  name String
+  productId Int?
+  sourceAssetId String?
+  version Int @default(1)
+  document Json
+  deletedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  owner User @relation(fields:[shopId],references:[id])
+  product Product? @relation(fields:[productId],references:[id])
+  sourceAsset StudioAsset? @relation(fields:[sourceAssetId],references:[id])
+  revisions StudioDesignRevision[]
+  jobs StudioJob[]
+  @@index([shopId,deletedAt,updatedAt])
+}
+
+model StudioDesignRevision {
+  id String @id @default(uuid())
+  designId String
+  version Int
+  name String
+  productId Int?
+  sourceAssetId String?
+  document Json
+  source String
+  createdAt DateTime @default(now())
+  design StudioDesign @relation(fields:[designId],references:[id])
+  assets StudioRevisionAsset[]
+  @@unique([designId,version])
+}
+
+model StudioRevisionAsset {
+  revisionId String
+  assetId String
+  revision StudioDesignRevision @relation(fields:[revisionId],references:[id])
+  asset StudioAsset @relation(fields:[assetId],references:[id])
+  @@id([revisionId,assetId])
+  @@index([assetId])
+}
+
+model StudioTemplate {
+  id String @id @default(uuid())
+  shopId Int
+  name String
+  document Json
+  deletedAt DateTime?
+  createdAt DateTime @default(now())
+  owner User @relation(fields:[shopId],references:[id])
+  assets StudioTemplateAsset[]
+  @@index([shopId,deletedAt,createdAt])
+}
+
+model StudioTemplateAsset {
+  templateId String
+  assetId String
+  template StudioTemplate @relation(fields:[templateId],references:[id])
+  asset StudioAsset @relation(fields:[assetId],references:[id])
+  @@id([templateId,assetId])
+  @@index([assetId])
+}
+
+model StudioBrandKit {
+  shopId Int @id
+  logoAssetId String?
+  colors Json
+  font String
+  updatedAt DateTime @updatedAt
+  owner User @relation(fields:[shopId],references:[id])
+  logo StudioAsset? @relation(fields:[logoAssetId],references:[id])
 }

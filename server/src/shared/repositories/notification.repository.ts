@@ -4,7 +4,6 @@ import { BaseRepository } from './base.repository.js';
 
 @Injectable()
 export class NotificationRepository extends BaseRepository {
-
   create(data: {
     userId: number;
     type: NotificationType;
@@ -16,18 +15,25 @@ export class NotificationRepository extends BaseRepository {
     return this.prisma.notification.create({ data });
   }
 
-  createMany(notifications: Array<{
-    userId: number;
-    type: NotificationType;
-    title: string;
-    message: string;
-    referenceId?: number;
-    referenceType?: string;
-  }>) {
+  createMany(
+    notifications: Array<{
+      userId: number;
+      type: NotificationType;
+      title: string;
+      message: string;
+      referenceId?: number;
+      referenceType?: string;
+    }>,
+  ) {
     return this.prisma.notification.createMany({ data: notifications });
   }
 
-  async findByUserId(userId: number, page: number, limit: number, type?: NotificationType) {
+  async findByUserId(
+    userId: number,
+    page: number,
+    limit: number,
+    type?: NotificationType,
+  ) {
     const where = { userId, ...(type ? { type } : {}) };
     const [rows, total] = await Promise.all([
       this.prisma.notification.findMany({
@@ -63,12 +69,16 @@ export class NotificationRepository extends BaseRepository {
 
   async findUserIdsByRole(role: string): Promise<number[]> {
     if (role === 'ALL') {
-      const users = await this.prisma.user.findMany({ select: { id: true }, where: { deletedAt: null } });
-      return users.map(u => u.id);
+      const users = await this.prisma.user.findMany({
+        select: { id: true },
+        where: { deletedAt: null },
+      });
+      return users.map((u) => u.id);
     }
-    const roleId = role === 'SELLER' ? 2 : role === 'USER' ? 3 : null;
-    if (!roleId) return [];
-    const users = await this.prisma.user.findMany({ select: { id: true }, where: { roleId, deletedAt: null } });
-    return users.map(u => u.id);
+    const users = await this.prisma.user.findMany({
+      select: { id: true },
+      where: { role: { name: role }, status: 'ACTIVE', deletedAt: null },
+    });
+    return users.map((u) => u.id);
   }
 }

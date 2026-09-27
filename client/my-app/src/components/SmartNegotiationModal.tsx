@@ -73,7 +73,7 @@ export function SmartNegotiationModal({
       skuId,
       desiredPrice: customPrice ?? undefined,
       tone: selectedTone,
-      engine: 'groq',
+      engine: 'ckey',
     })
       .then((res) => {
         if (!isMounted) return;
@@ -126,7 +126,7 @@ export function SmartNegotiationModal({
             friendly: `Chào Shop iu! Mình thích sản phẩm "${productName}" quá nè, Shop bớt cho mình chút lộc còn ${balP.toLocaleString('vi-VN')}đ được không ạ? Mình gửi feedback 5 sao liền tay nha!`,
             fast_buyer: `Shop ơi chốt nhanh "${productName}" giá ${balP.toLocaleString('vi-VN')}đ nhé, đồng ý mình thanh toán ngay trong 1 nốt nhạc!`,
           },
-          modelUsed: 'groq/qwen3.8-27b',
+          modelUsed: 'heuristic-engine-v1',
         });
         setCustomPrice(balP);
         setEditableMessage(defaultMsg);

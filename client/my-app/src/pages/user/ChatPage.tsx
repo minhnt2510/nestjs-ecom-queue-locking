@@ -160,7 +160,7 @@ function MessageBubble({
         productId: prodId,
         buyerOfferedPrice: offeredPrice,
         buyerMessage: message.content,
-        engine: 'groq',
+        engine: 'ckey',
       });
       setDealResult(res.data);
       if (res.data.counterPrice) {

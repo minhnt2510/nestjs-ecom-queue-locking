@@ -1,4 +1,5 @@
 import { useMemo, useState, type CSSProperties } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -49,6 +50,7 @@ const editSchema = z.object({
 type EditForm = z.infer<typeof editSchema>;
 
 export function UsersPage() {
+  const [params] = useSearchParams();
   const queryClient = useQueryClient();
   const usersQuery = useUserControllerFindAll({
     query: { select: (res) => res.data },
@@ -60,7 +62,7 @@ export function UsersPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState<User | null>(null);
   const [deleting, setDeleting] = useState<User | null>(null);
-  const [keyword, setKeyword] = useState('');
+  const [keyword, setKeyword] = useState(params.get('q') ?? '');
   const [roleFilter, setRoleFilter] = useState('');
 
   const filteredUsers = useMemo(() => {
@@ -69,6 +71,7 @@ export function UsersPage() {
       if (roleFilter && user.roleId !== Number(roleFilter)) return false;
       if (!kw) return true;
       return (
+        String(user.id).includes(kw) ||
         user.name.toLowerCase().includes(kw) ||
         user.email.toLowerCase().includes(kw) ||
         user.phoneNumber.includes(kw)

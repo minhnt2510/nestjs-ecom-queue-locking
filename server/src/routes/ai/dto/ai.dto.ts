@@ -1,18 +1,25 @@
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
-export const AiEngineEnum = z.enum(['groq', 'openai', 'gemini']).default('groq');
+// Legacy engine names are accepted for old clients, but all requests use CKey.
+export const AiEngineEnum = z
+  .enum(['ckey', 'groq', 'openai', 'gemini'])
+  .default('ckey');
 
 export const GenerateProductContentSchema = z
   .object({
     keywords: z.string().min(2, 'Keywords must be at least 2 characters'),
     category: z.string().optional(),
     targetPrice: z.number().positive().optional(),
-    tone: z.enum(['professional', 'casual', 'luxury', 'trendy']).default('professional'),
+    tone: z
+      .enum(['professional', 'casual', 'luxury', 'trendy'])
+      .default('professional'),
     engine: AiEngineEnum.optional(),
   })
   .strict();
-export class GenerateProductContentDto extends createZodDto(GenerateProductContentSchema) {}
+export class GenerateProductContentDto extends createZodDto(
+  GenerateProductContentSchema,
+) {}
 
 export const SuggestPriceSchema = z
   .object({
@@ -34,7 +41,9 @@ export const GenerateChatReplySchema = z
     engine: AiEngineEnum.optional(),
   })
   .strict();
-export class GenerateChatReplyDto extends createZodDto(GenerateChatReplySchema) {}
+export class GenerateChatReplyDto extends createZodDto(
+  GenerateChatReplySchema,
+) {}
 
 export const GenerateShopDescriptionSchema = z
   .object({
@@ -45,7 +54,9 @@ export const GenerateShopDescriptionSchema = z
     engine: AiEngineEnum.optional(),
   })
   .strict();
-export class GenerateShopDescriptionDto extends createZodDto(GenerateShopDescriptionSchema) {}
+export class GenerateShopDescriptionDto extends createZodDto(
+  GenerateShopDescriptionSchema,
+) {}
 
 export const ProductContentResponseSchema = z.object({
   title: z.string(),
@@ -55,7 +66,9 @@ export const ProductContentResponseSchema = z.object({
   highlights: z.array(z.string()),
   modelUsed: z.string(),
 });
-export class ProductContentResponseDto extends createZodDto(ProductContentResponseSchema) {}
+export class ProductContentResponseDto extends createZodDto(
+  ProductContentResponseSchema,
+) {}
 
 export const PriceSuggestionResponseSchema = z.object({
   recommendedPrice: z.number(),
@@ -68,7 +81,9 @@ export const PriceSuggestionResponseSchema = z.object({
   pricingStrategy: z.string(),
   modelUsed: z.string(),
 });
-export class PriceSuggestionResponseDto extends createZodDto(PriceSuggestionResponseSchema) {}
+export class PriceSuggestionResponseDto extends createZodDto(
+  PriceSuggestionResponseSchema,
+) {}
 
 export const ChatReplyResponseSchema = z.object({
   suggestedReply: z.string(),
@@ -76,7 +91,9 @@ export const ChatReplyResponseSchema = z.object({
   suggestVoucher: z.boolean(),
   modelUsed: z.string(),
 });
-export class ChatReplyResponseDto extends createZodDto(ChatReplyResponseSchema) {}
+export class ChatReplyResponseDto extends createZodDto(
+  ChatReplyResponseSchema,
+) {}
 
 export const BusinessInsightsResponseSchema = z.object({
   overallHealth: z.enum(['EXCELLENT', 'GOOD', 'NEEDS_ATTENTION', 'CRITICAL']),
@@ -91,7 +108,9 @@ export const BusinessInsightsResponseSchema = z.object({
   ),
   modelUsed: z.string(),
 });
-export class BusinessInsightsResponseDto extends createZodDto(BusinessInsightsResponseSchema) {}
+export class BusinessInsightsResponseDto extends createZodDto(
+  BusinessInsightsResponseSchema,
+) {}
 
 export const ShopDescriptionResponseSchema = z.object({
   shopDescription: z.string(),
@@ -99,7 +118,9 @@ export const ShopDescriptionResponseSchema = z.object({
   suggestedPolicies: z.array(z.string()),
   modelUsed: z.string(),
 });
-export class ShopDescriptionResponseDto extends createZodDto(ShopDescriptionResponseSchema) {}
+export class ShopDescriptionResponseDto extends createZodDto(
+  ShopDescriptionResponseSchema,
+) {}
 
 // ─── BUYER CONCIERGE & CART OPTIMIZER DTOs ──────────────────────────
 
@@ -121,7 +142,9 @@ export const ShoppingAssistantSchema = z
     style: z.enum(['helpful', 'humorous', 'concise']).default('helpful'),
   })
   .strict();
-export class ShoppingAssistantDto extends createZodDto(ShoppingAssistantSchema) {}
+export class ShoppingAssistantDto extends createZodDto(
+  ShoppingAssistantSchema,
+) {}
 
 export const ShoppingAssistantResponseSchema = z.object({
   reply: z.string(),
@@ -143,7 +166,9 @@ export const ShoppingAssistantResponseSchema = z.object({
   ),
   modelUsed: z.string(),
 });
-export class ShoppingAssistantResponseDto extends createZodDto(ShoppingAssistantResponseSchema) {}
+export class ShoppingAssistantResponseDto extends createZodDto(
+  ShoppingAssistantResponseSchema,
+) {}
 
 export const OptimizeCartSchema = z
   .object({
@@ -169,7 +194,9 @@ export const OptimizeCartResponseSchema = z.object({
   roastComment: z.string().optional(),
   modelUsed: z.string(),
 });
-export class OptimizeCartResponseDto extends createZodDto(OptimizeCartResponseSchema) {}
+export class OptimizeCartResponseDto extends createZodDto(
+  OptimizeCartResponseSchema,
+) {}
 
 // ─── SMART NEGOTIATION DTOs ──────────────────────────────────────────
 
@@ -182,7 +209,9 @@ export const BuyerNegotiateSuggestSchema = z
     engine: AiEngineEnum.optional(),
   })
   .strict();
-export class BuyerNegotiateSuggestDto extends createZodDto(BuyerNegotiateSuggestSchema) {}
+export class BuyerNegotiateSuggestDto extends createZodDto(
+  BuyerNegotiateSuggestSchema,
+) {}
 
 export const BuyerNegotiateOfferSchema = z.object({
   tier: z.enum(['safe', 'balanced', 'aggressive']),
@@ -205,7 +234,9 @@ export const BuyerNegotiateSuggestResponseSchema = z.object({
   }),
   modelUsed: z.string(),
 });
-export class BuyerNegotiateSuggestResponseDto extends createZodDto(BuyerNegotiateSuggestResponseSchema) {}
+export class BuyerNegotiateSuggestResponseDto extends createZodDto(
+  BuyerNegotiateSuggestResponseSchema,
+) {}
 
 export const SellerNegotiateAnalyzeSchema = z
   .object({
@@ -215,7 +246,9 @@ export const SellerNegotiateAnalyzeSchema = z
     engine: AiEngineEnum.optional(),
   })
   .strict();
-export class SellerNegotiateAnalyzeDto extends createZodDto(SellerNegotiateAnalyzeSchema) {}
+export class SellerNegotiateAnalyzeDto extends createZodDto(
+  SellerNegotiateAnalyzeSchema,
+) {}
 
 export const SellerNegotiateAnalyzeResponseSchema = z.object({
   verdict: z.enum(['ACCEPT', 'COUNTER_OFFER', 'DECLINE']),
@@ -229,5 +262,6 @@ export const SellerNegotiateAnalyzeResponseSchema = z.object({
   }),
   modelUsed: z.string(),
 });
-export class SellerNegotiateAnalyzeResponseDto extends createZodDto(SellerNegotiateAnalyzeResponseSchema) {}
-
+export class SellerNegotiateAnalyzeResponseDto extends createZodDto(
+  SellerNegotiateAnalyzeResponseSchema,
+) {}

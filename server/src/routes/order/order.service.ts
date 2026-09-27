@@ -6,6 +6,7 @@ import { MailService } from '../../shared/services/mail.service.js';
 import { FinanceService } from '../finance/finance.service.js';
 import { NotificationService } from '../notification/notification.service.js';
 import { PaymentService } from '../payment/payment.service.js';
+import { RiskService } from '../risk/risk.service.js';
 import { CreateOrderDto, UpdateOrderStatusDto } from './dto/order.dto.js';
 
 interface OrderWithSnapshots {
@@ -50,6 +51,7 @@ export class OrderService {
     private readonly financeService: FinanceService,
     private readonly notificationService: NotificationService,
     private readonly paymentService: PaymentService,
+    private readonly riskService: RiskService,
   ) {}
 
   async findAll(userId: number, status?: string) {
@@ -93,6 +95,7 @@ export class OrderService {
       dto.note
     );
     if (updated) {
+      if (dto.status === 'CANCELLED' || dto.status === 'RETURNED') this.riskService.evaluateOrderSafely(updated.id);
       // Ghi nhận doanh thu khi giao hàng; hoàn lại nếu trả hàng từ DELIVERED
       if (dto.status === 'DELIVERED') {
         await this.financeService.creditOrderRevenue(updated.id);
@@ -136,6 +139,7 @@ export class OrderService {
       if (order) {
         void this.sendConfirmationEmail(order, userId);
         void this.notifyNewOrder(order);
+        this.riskService.evaluateOrderSafely(order.id);
       }
     }
     return orders[0];
@@ -144,6 +148,7 @@ export class OrderService {
   async cancel(id: number, userId: number) {
     const cancelled = await this.orderRepository.cancelOrder(id, userId);
     if (cancelled) {
+      this.riskService.evaluateOrderSafely(id);
       await this.paymentService.requireRefundForOrder(id, 'Người mua đã hủy đơn hàng.');
     }
     return cancelled;

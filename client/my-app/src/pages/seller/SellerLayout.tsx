@@ -1,5 +1,5 @@
-import { NavLink, Outlet } from 'react-router-dom';
-import clsx from 'clsx';
+import { NavLink, Outlet, useLocation } from "react-router-dom";
+import clsx from "clsx";
 import {
   BadgePercent,
   BarChart3,
@@ -12,42 +12,89 @@ import {
   Star,
   Wallet,
   Rss,
-} from 'lucide-react';
-import { SellerHeader } from './SellerHeader';
+  ImagePlus,
+} from "lucide-react";
+import { SellerHeader } from "./SellerHeader";
+import { useAuth } from "../../auth/AuthContext";
+import { tokenStore } from "../../api/token";
 
 const LINKS = [
-  { to: '/seller', label: 'Tổng quan', icon: LayoutDashboard, end: true },
-  { to: '/seller/analytics', label: 'Phân tích', icon: BarChart3, end: false },
-  { to: '/seller/ai', label: 'Trợ lý AI', icon: Sparkles, end: false },
-  { to: '/seller/products', label: 'Sản phẩm', icon: Package, end: false },
-  { to: '/seller/posts', label: 'Bảng tin shop', icon: Rss, end: false },
-  { to: '/seller/orders', label: 'Đơn hàng', icon: ShoppingBag, end: false },
-  { to: '/seller/promotions', label: 'Khuyến mãi', icon: BadgePercent, end: false },
-  { to: '/seller/finance', label: 'Tài chính', icon: Wallet, end: false },
-  { to: '/seller/reviews', label: 'Đánh giá', icon: Star, end: false },
-  { to: '/seller/chat', label: 'Chat', icon: MessageCircle, end: false },
-  { to: '/seller/settings', label: 'Cài đặt shop', icon: Settings, end: false },
+  { to: "/seller", label: "Tổng quan", icon: LayoutDashboard, end: true },
+  { to: "/seller/analytics", label: "Phân tích", icon: BarChart3, end: false },
+  { to: "/seller/ai", label: "Trợ lý AI", icon: Sparkles, end: false },
+  { to: "/seller/studio", label: "Studio ảnh", icon: ImagePlus, end: false },
+  { to: "/seller/products", label: "Sản phẩm", icon: Package, end: false },
+  { to: "/seller/posts", label: "Bảng tin shop", icon: Rss, end: false },
+  { to: "/seller/orders", label: "Đơn hàng", icon: ShoppingBag, end: false },
+  {
+    to: "/seller/promotions",
+    label: "Khuyến mãi",
+    icon: BadgePercent,
+    end: false,
+  },
+  { to: "/seller/finance", label: "Tài chính", icon: Wallet, end: false },
+  { to: "/seller/reviews", label: "Đánh giá", icon: Star, end: false },
+  { to: "/seller/chat", label: "Chat", icon: MessageCircle, end: false },
+  { to: "/seller/settings", label: "Cài đặt shop", icon: Settings, end: false },
 ];
 
 export function SellerLayout() {
+  const { user } = useAuth();
+  const studio = useLocation().pathname.startsWith("/seller/studio");
+  let studioOwner = false;
+  try {
+    const payload = JSON.parse(
+      atob(
+        (tokenStore.getAccessToken() ?? "")
+          .split(".")[1]
+          .replace(/-/g, "+")
+          .replace(/_/g, "/"),
+      ),
+    ) as { shopId?: number; roleName?: string };
+    // Navigation only; the Studio backend rechecks current role and ownership from the database.
+    studioOwner = payload.roleName === "SELLER" && payload.shopId === user?.id;
+  } catch {
+    /* An invalid session must not expose owner-only navigation. */
+  }
   return (
     <div className="flex min-h-svh flex-col bg-paper">
       <SellerHeader />
-      <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
-        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[220px_1fr]">
-          <aside className="rounded-sm border border-line/70 bg-white p-2.5 shadow-xs lg:sticky lg:top-20">
-            <nav className="flex flex-col gap-0.5" aria-label="Điều hướng người bán">
-              {LINKS.map(({ to, label, icon: Icon, end }) => (
+      <div
+        className={clsx(
+          "mx-auto w-full flex-1",
+          studio ? "max-w-[1800px] px-3 py-4 xl:px-6" : "max-w-7xl px-4 py-6",
+        )}
+      >
+        <div
+          className={clsx(
+            "grid grid-cols-1 items-start",
+            studio
+              ? "gap-3 lg:grid-cols-[190px_minmax(0,1fr)]"
+              : "gap-5 lg:grid-cols-[220px_1fr]",
+          )}
+        >
+          <aside className="min-w-0 rounded-sm border border-line/70 bg-white p-2.5 shadow-xs lg:sticky lg:top-20">
+            <nav
+              className={clsx(
+                "flex gap-0.5",
+                studio ? "flex-row overflow-x-auto lg:flex-col" : "flex-col",
+              )}
+              aria-label="Điều hướng người bán"
+            >
+              {LINKS.filter(
+                (link) => link.to !== "/seller/studio" || studioOwner,
+              ).map(({ to, label, icon: Icon, end }) => (
                 <NavLink
                   key={to}
                   to={to}
                   end={end}
                   className={({ isActive }) =>
                     clsx(
-                      'flex items-center gap-2.5 rounded-xs px-3 py-2 text-xs font-semibold uppercase tracking-wider transition-colors',
+                      "flex items-center gap-2.5 rounded-xs px-3 py-2 text-xs font-semibold uppercase tracking-wider transition-colors",
+                      studio && "shrink-0 whitespace-nowrap",
                       isActive
-                        ? 'bg-accent text-white'
-                        : 'text-ink-soft hover:bg-paper-emit hover:text-ink',
+                        ? "bg-accent text-white"
+                        : "text-ink-soft hover:bg-paper-emit hover:text-ink",
                     )
                   }
                 >
@@ -58,7 +105,12 @@ export function SellerLayout() {
             </nav>
           </aside>
 
-          <main className="min-w-0 rounded-sm border border-line/70 bg-white shadow-xs p-5 md:p-7 min-h-[600px]">
+          <main
+            className={clsx(
+              "min-w-0 border border-line/70 bg-white shadow-xs min-h-[600px]",
+              studio ? "rounded-2xl p-3 md:p-5" : "rounded-sm p-5 md:p-7",
+            )}
+          >
             <Outlet />
           </main>
         </div>
@@ -66,4 +118,3 @@ export function SellerLayout() {
     </div>
   );
 }
-

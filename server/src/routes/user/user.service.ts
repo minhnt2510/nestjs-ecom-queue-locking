@@ -65,10 +65,9 @@ export class UserService {
     });
 
     if (role.name === ROLES.SELLER) {
-      await this.roleRepository.assignPermissionsByName(
-        user.roleId,
-        [...SELLER_PERMISSIONS],
-      );
+      await this.roleRepository.assignPermissionsByName(user.roleId, [
+        ...SELLER_PERMISSIONS,
+      ]);
       this.permissionCache.invalidateRole(user.roleId);
     }
 
@@ -95,10 +94,9 @@ export class UserService {
       }
 
       if (role.name === ROLES.SELLER) {
-        await this.roleRepository.assignPermissionsByName(
-          dto.roleId,
-          [...SELLER_PERMISSIONS],
-        );
+        await this.roleRepository.assignPermissionsByName(dto.roleId, [
+          ...SELLER_PERMISSIONS,
+        ]);
         this.permissionCache.invalidateRole(dto.roleId);
       }
     }
@@ -150,6 +148,7 @@ export class UserService {
       email: user.email,
       name: user.name,
       phoneNumber: user.phoneNumber,
+      shopName: user.shopName,
       avatar: user.avatar,
       status: user.status,
       roleId: user.roleId,

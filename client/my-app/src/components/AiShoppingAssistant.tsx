@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import clsx from 'clsx';
-import { toast } from 'sonner';
+import { useState, useRef, useEffect } from "react";
+import { Link } from "react-router-dom";
+import clsx from "clsx";
+import { toast } from "sonner";
 import {
   Sparkles,
   X,
@@ -11,23 +11,22 @@ import {
   User,
   ShoppingBag,
   Tag,
-  Zap,
   RotateCcw,
   Copy,
   ExternalLink,
   Image as ImageIcon,
-} from 'lucide-react';
+} from "lucide-react";
 import {
   askShoppingAssistant,
   type ShoppingAssistantProduct,
   type ShoppingAssistantVoucher,
   type AiEngine,
-} from '../api/ai';
-import { formatVND } from '../lib/format';
+} from "../api/ai";
+import { formatVND } from "../lib/format";
 
 interface Message {
   id: string;
-  role: 'user' | 'assistant';
+  role: "user" | "assistant";
   content: string;
   image?: string;
   imageName?: string;
@@ -38,17 +37,19 @@ interface Message {
 }
 
 const QUICK_PROMPTS = [
-  '🎁 Gợi ý quà tặng dưới 500k',
-  '🔥 Sản phẩm nào đang bán chạy?',
-  '🎟️ Hôm nay có voucher giảm giá nào?',
-  '👟 Tìm giày thể thao nam êm chân',
+  "🎁 Gợi ý quà tặng dưới 500k",
+  "🔥 Sản phẩm nào đang bán chạy?",
+  "🎟️ Hôm nay có voucher giảm giá nào?",
+  "👟 Tìm giày thể thao nam êm chân",
 ];
 
 export function AiShoppingAssistant() {
   const [isOpen, setIsOpen] = useState(false);
-  const [engine, setEngine] = useState<AiEngine>('groq');
-  const [style, setStyle] = useState<'helpful' | 'humorous' | 'concise'>('helpful');
-  const [input, setInput] = useState('');
+  const engine: AiEngine = "ckey";
+  const [style, setStyle] = useState<"helpful" | "humorous" | "concise">(
+    "helpful",
+  );
+  const [input, setInput] = useState("");
   const [selectedImage, setSelectedImage] = useState<{
     file: File;
     base64: string;
@@ -57,11 +58,11 @@ export function AiShoppingAssistant() {
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
-      id: 'welcome',
-      role: 'assistant',
+      id: "welcome",
+      role: "assistant",
       content:
-        'Xin chào! Mình là **Trợ lý Mua sắm AI** của sàn. Mình có thể giúp bạn tìm kiếm sản phẩm ưng ý, so sánh giá, tìm kiếm bằng hình ảnh và săn mã giảm giá hời nhất! Bạn cần tìm gì hôm nay?',
-      time: 'Vừa xong',
+        "Xin chào! Mình là **Trợ lý Mua sắm AI** của sàn. Mình có thể giúp bạn tìm kiếm sản phẩm ưng ý, so sánh giá, tìm kiếm bằng hình ảnh và săn mã giảm giá hời nhất! Bạn cần tìm gì hôm nay?",
+      time: "Vừa xong",
     },
   ]);
 
@@ -70,7 +71,7 @@ export function AiShoppingAssistant() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   useEffect(() => {
@@ -84,13 +85,13 @@ export function AiShoppingAssistant() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      toast.error('Vui lòng chọn một tệp hình ảnh hợp lệ (PNG, JPG, WEBP)!');
+    if (!file.type.startsWith("image/")) {
+      toast.error("Vui lòng chọn một tệp hình ảnh hợp lệ (PNG, JPG, WEBP)!");
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('Kích thước ảnh tối đa là 5MB!');
+      toast.error("Kích thước ảnh tối đa là 5MB!");
       return;
     }
 
@@ -114,22 +115,29 @@ export function AiShoppingAssistant() {
 
     const userMsg: Message = {
       id: String(Date.now()),
-      role: 'user',
-      content: text || (currentImage ? `[Tìm kiếm sản phẩm qua ảnh: ${currentImage.name}]` : ''),
+      role: "user",
+      content:
+        text ||
+        (currentImage
+          ? `[Tìm kiếm sản phẩm qua ảnh: ${currentImage.name}]`
+          : ""),
       image: currentImage?.base64,
       imageName: currentImage?.name,
-      time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+      time: new Date().toLocaleTimeString("vi-VN", {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
     };
 
     setMessages((prev) => [...prev, userMsg]);
-    setInput('');
+    setInput("");
     setSelectedImage(null);
-    if (fileInputRef.current) fileInputRef.current.value = '';
+    if (fileInputRef.current) fileInputRef.current.value = "";
     setLoading(true);
 
     try {
       const history = messages
-        .filter((m) => m.id !== 'welcome')
+        .filter((m) => m.id !== "welcome")
         .slice(-6)
         .map((m) => ({ role: m.role, content: m.content }));
 
@@ -144,23 +152,33 @@ export function AiShoppingAssistant() {
 
       const assistantMsg: Message = {
         id: String(Date.now() + 1),
-        role: 'assistant',
+        role: "assistant",
         content: res.data.reply,
         products: res.data.suggestedProducts,
         vouchers: res.data.suggestedVouchers,
         modelUsed: res.data.modelUsed,
-        time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+        time: new Date().toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
       };
 
       setMessages((prev) => [...prev, assistantMsg]);
     } catch (err: any) {
-      console.error('Failed to query shopping assistant', err);
-      toast.error(err?.response?.data?.message || 'Trợ lý AI đang bận. Vui lòng thử lại sau!');
+      console.error("Failed to query shopping assistant", err);
+      toast.error(
+        err?.response?.data?.message ||
+          "Trợ lý AI đang bận. Vui lòng thử lại sau!",
+      );
       const errorMsg: Message = {
         id: String(Date.now() + 1),
-        role: 'assistant',
-        content: 'Rất tiếc, đã có lỗi kết nối tới máy chủ AI. Bạn hãy thử lại sau ít giây nhé!',
-        time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+        role: "assistant",
+        content:
+          "Rất tiếc, đã có lỗi kết nối tới máy chủ AI. Bạn hãy thử lại sau ít giây nhé!",
+        time: new Date().toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
       };
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
@@ -171,16 +189,16 @@ export function AiShoppingAssistant() {
   const handleReset = () => {
     setMessages([
       {
-        id: 'welcome',
-        role: 'assistant',
+        id: "welcome",
+        role: "assistant",
         content:
-          'Hội thoại đã được làm mới! Bạn muốn tìm kiếm sản phẩm nào hoặc cần tư vấn món đồ gì?',
-        time: 'Vừa xong',
+          "Hội thoại đã được làm mới! Bạn muốn tìm kiếm sản phẩm nào hoặc cần tư vấn món đồ gì?",
+        time: "Vừa xong",
       },
     ]);
     setSelectedImage(null);
-    if (fileInputRef.current) fileInputRef.current.value = '';
-    toast.success('Đã làm mới cuộc trò chuyện.');
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    toast.success("Đã làm mới cuộc trò chuyện.");
   };
 
   const copyCode = (code: string) => {
@@ -206,7 +224,9 @@ export function AiShoppingAssistant() {
               <span className="relative inline-flex rounded-full h-2 w-2 bg-gold"></span>
             </span>
           </div>
-          <span className="font-semibold text-xs tracking-wide text-paper">Trợ lý AI</span>
+          <span className="font-semibold text-xs tracking-wide text-paper">
+            Trợ lý AI
+          </span>
         </button>
       )}
 
@@ -229,7 +249,9 @@ export function AiShoppingAssistant() {
                       AI
                     </span>
                   </div>
-                  <p className="text-[11px] text-stone-300">Tư vấn tìm hàng &amp; săn deal độc quyền</p>
+                  <p className="text-[11px] text-stone-300">
+                    Tư vấn tìm hàng &amp; săn deal độc quyền
+                  </p>
                 </div>
               </div>
 
@@ -255,37 +277,9 @@ export function AiShoppingAssistant() {
 
             {/* Engine & Style Selector Bar */}
             <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-[11px]">
-              {/* Engine toggle */}
-              <div className="flex items-center gap-1 bg-black/40 rounded-lg p-0.5 border border-white/10">
-                <button
-                  type="button"
-                  onClick={() => setEngine('groq')}
-                  className={clsx(
-                    'flex items-center gap-1 rounded-md px-2 py-0.5 font-medium transition-all',
-                    engine === 'groq'
-                      ? 'bg-gold text-ink shadow-sm font-bold'
-                      : 'text-stone-300 hover:text-white',
-                  )}
-                  title="Groq Llama 3.3 - Tốc độ phản hồi cực nhanh"
-                >
-                  <Zap size={11} />
-                  Groq Siêu tốc
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEngine('openai')}
-                  className={clsx(
-                    'flex items-center gap-1 rounded-md px-2 py-0.5 font-medium transition-all',
-                    engine === 'openai'
-                      ? 'bg-accent text-white shadow-sm font-bold'
-                      : 'text-stone-300 hover:text-white',
-                  )}
-                  title="OpenAI GPT-4o-mini - Phân tích chuyên sâu"
-                >
-                  <Sparkles size={11} />
-                  GPT-4o
-                </button>
-              </div>
+              <span className="flex items-center gap-1 rounded-lg bg-black/40 px-2 py-1 text-stone-200">
+                <Sparkles size={11} /> CKey · Qwen
+              </span>
 
               {/* Style selector */}
               <select
@@ -293,9 +287,15 @@ export function AiShoppingAssistant() {
                 onChange={(e) => setStyle(e.target.value as any)}
                 className="rounded-lg bg-black/40 px-2 py-1 text-[11px] text-stone-200 outline-none border border-white/10"
               >
-                <option value="helpful" className="text-ink bg-white">Tư vấn chu đáo</option>
-                <option value="humorous" className="text-ink bg-white">Hài hước / Hóm hỉnh</option>
-                <option value="concise" className="text-ink bg-white">Ngắn gọn</option>
+                <option value="helpful" className="text-ink bg-white">
+                  Tư vấn chu đáo
+                </option>
+                <option value="humorous" className="text-ink bg-white">
+                  Hài hước / Hóm hỉnh
+                </option>
+                <option value="concise" className="text-ink bg-white">
+                  Ngắn gọn
+                </option>
               </select>
             </div>
           </div>
@@ -306,11 +306,11 @@ export function AiShoppingAssistant() {
               <div
                 key={msg.id}
                 className={clsx(
-                  'flex gap-2.5 text-xs',
-                  msg.role === 'user' ? 'justify-end' : 'justify-start',
+                  "flex gap-2.5 text-xs",
+                  msg.role === "user" ? "justify-end" : "justify-start",
                 )}
               >
-                {msg.role === 'assistant' && (
+                {msg.role === "assistant" && (
                   <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent border border-accent/20">
                     <Bot size={15} />
                   </div>
@@ -318,10 +318,10 @@ export function AiShoppingAssistant() {
 
                 <div
                   className={clsx(
-                    'max-w-[85%] space-y-2 rounded-2xl px-3.5 py-2.5 shadow-xs',
-                    msg.role === 'user'
-                      ? 'bg-accent text-white rounded-br-none'
-                      : 'bg-white text-ink border border-line rounded-bl-none',
+                    "max-w-[85%] space-y-2 rounded-2xl px-3.5 py-2.5 shadow-xs",
+                    msg.role === "user"
+                      ? "bg-accent text-white rounded-br-none"
+                      : "bg-white text-ink border border-line rounded-bl-none",
                   )}
                 >
                   {/* User Uploaded Image */}
@@ -329,7 +329,7 @@ export function AiShoppingAssistant() {
                     <div className="overflow-hidden rounded-xl border border-line bg-paper-emit shadow-xs">
                       <img
                         src={msg.image}
-                        alt={msg.imageName || 'Ảnh tải lên'}
+                        alt={msg.imageName || "Ảnh tải lên"}
                         className="max-h-48 w-full rounded-xl object-contain"
                       />
                       {msg.imageName && (
@@ -342,7 +342,11 @@ export function AiShoppingAssistant() {
                   )}
 
                   {/* Text message */}
-                  {msg.content && <div className="whitespace-pre-line leading-relaxed">{msg.content}</div>}
+                  {msg.content && (
+                    <div className="whitespace-pre-line leading-relaxed">
+                      {msg.content}
+                    </div>
+                  )}
 
                   {/* Suggested Products Cards */}
                   {msg.products && msg.products.length > 0 && (
@@ -377,7 +381,10 @@ export function AiShoppingAssistant() {
                                 {formatVND(p.price)}
                               </p>
                             </div>
-                            <ExternalLink size={13} className="text-ink-soft group-hover:text-accent" />
+                            <ExternalLink
+                              size={13}
+                              className="text-ink-soft group-hover:text-accent"
+                            />
                           </Link>
                         ))}
                       </div>
@@ -397,9 +404,13 @@ export function AiShoppingAssistant() {
                             className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-gold bg-gold-soft/50 px-2.5 py-1.5"
                           >
                             <div>
-                              <span className="font-mono font-bold text-ink">{v.code}</span>
+                              <span className="font-mono font-bold text-ink">
+                                {v.code}
+                              </span>
                               <span className="mx-1 text-gold">•</span>
-                              <span className="text-[11px] text-ink-soft font-medium">{v.discount}</span>
+                              <span className="text-[11px] text-ink-soft font-medium">
+                                {v.discount}
+                              </span>
                             </div>
                             <button
                               type="button"
@@ -418,15 +429,17 @@ export function AiShoppingAssistant() {
                   {/* Message footer metadata */}
                   <div
                     className={clsx(
-                      'flex items-center justify-between pt-1 text-[10px]',
-                      msg.role === 'user' ? 'text-white/70' : 'text-ink-soft/70',
+                      "flex items-center justify-between pt-1 text-[10px]",
+                      msg.role === "user"
+                        ? "text-white/70"
+                        : "text-ink-soft/70",
                     )}
                   >
                     <span>{msg.time}</span>
                   </div>
                 </div>
 
-                {msg.role === 'user' && (
+                {msg.role === "user" && (
                   <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-paper-emit text-ink border border-line">
                     <User size={15} />
                   </div>
@@ -442,7 +455,7 @@ export function AiShoppingAssistant() {
                 <div className="flex items-center gap-1.5 rounded-2xl bg-white border border-line px-3 py-2 shadow-xs">
                   <Loader2 size={13} className="animate-spin text-accent" />
                   <span className="text-ink-soft">
-                    {engine === 'groq' ? 'Groq LPU đang suy nghĩ siêu tốc...' : 'OpenAI đang soạn câu trả lời...'}
+                    CKey đang soạn câu trả lời...
                   </span>
                 </div>
               </div>
@@ -490,7 +503,7 @@ export function AiShoppingAssistant() {
                 type="button"
                 onClick={() => {
                   setSelectedImage(null);
-                  if (fileInputRef.current) fileInputRef.current.value = '';
+                  if (fileInputRef.current) fileInputRef.current.value = "";
                 }}
                 className="rounded-full p-1 text-ink-soft hover:bg-paper hover:text-ink transition-colors"
                 title="Xoá ảnh"
@@ -521,10 +534,10 @@ export function AiShoppingAssistant() {
               onClick={() => fileInputRef.current?.click()}
               disabled={loading}
               className={clsx(
-                'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all',
+                "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all",
                 selectedImage
-                  ? 'border-accent bg-accent-soft text-accent shadow-xs ring-2 ring-accent/20'
-                  : 'border-line bg-paper-emit text-ink-soft hover:bg-white hover:text-accent hover:border-accent',
+                  ? "border-accent bg-accent-soft text-accent shadow-xs ring-2 ring-accent/20"
+                  : "border-line bg-paper-emit text-ink-soft hover:bg-white hover:text-accent hover:border-accent",
               )}
               title="Tải ảnh lên để AI nhận diện & tìm sản phẩm"
             >
@@ -538,8 +551,8 @@ export function AiShoppingAssistant() {
               onChange={(e) => setInput(e.target.value)}
               placeholder={
                 selectedImage
-                  ? 'Hỏi thêm về ảnh này (hoặc bấm gửi ngay)...'
-                  : 'Hỏi AI hoặc tải ảnh lên để tìm kiếm...'
+                  ? "Hỏi thêm về ảnh này (hoặc bấm gửi ngay)..."
+                  : "Hỏi AI hoặc tải ảnh lên để tìm kiếm..."
               }
               disabled={loading}
               className="flex-1 rounded-xl border border-line-strong bg-paper-emit px-3.5 py-2 text-xs text-ink placeholder:text-ink-soft/60 outline-none transition-colors focus:border-accent focus:bg-white focus:ring-2 focus:ring-accent/20"
@@ -550,7 +563,11 @@ export function AiShoppingAssistant() {
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-white shadow-xs transition-all hover:bg-accent-strong active:scale-95 disabled:opacity-40"
               title="Gửi tin nhắn"
             >
-              {loading ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
+              {loading ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <Send size={15} />
+              )}
             </button>
           </form>
         </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import clsx from 'clsx';
@@ -16,6 +17,7 @@ const patchBlock = (id: number, block: boolean) =>
   axios.patch(`/users/${id}/block`, { block }).then((r) => r.data);
 
 export function AdminShopsPage() {
+  const [params] = useSearchParams();
   const queryClient = useQueryClient();
   const [confirm, setConfirm] = useState<{ user: User; block: boolean } | null>(null);
 
@@ -26,9 +28,7 @@ export function AdminShopsPage() {
   });
 
   // Chỉ seller
-  const sellers = (users as User[]).filter(
-    (u) => (u as any).role?.name === 'SELLER',
-  );
+  const sellers = (users as User[]).filter((u) => u.role?.name === 'SELLER');
 
   const mutation = useMutation({
     mutationFn: ({ id, block }: { id: number; block: boolean }) =>
@@ -41,13 +41,13 @@ export function AdminShopsPage() {
     onError: (err) => toast.error(errorMessage(err)),
   });
 
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(params.get('q') ?? '');
   const filteredSellers = sellers.filter((u) => {
     const term = searchTerm.toLowerCase();
-    const shopName = ((u as any).shopName || '').toLowerCase();
+    const shopName = (u.shopName || '').toLowerCase();
     const name = (u.name || '').toLowerCase();
     const email = (u.email || '').toLowerCase();
-    return shopName.includes(term) || name.includes(term) || email.includes(term);
+    return String(u.id).includes(term) || shopName.includes(term) || name.includes(term) || email.includes(term);
   });
 
   return (
@@ -93,7 +93,7 @@ export function AdminShopsPage() {
                   <tr key={u.id} className="hover:bg-paper-emit/50 transition-colors">
                     <td className="px-4 py-3 text-ink-soft">#{u.id}</td>
                     <td className="px-4 py-3 font-medium text-ink">
-                      {((u as any).shopName as string) ?? <span className="text-ink-soft italic">Chưa đặt tên</span>}
+                      {u.shopName || <span className="text-ink-soft italic">Chưa đặt tên</span>}
                     </td>
                     <td className="px-4 py-3 text-ink-soft">{u.email}</td>
                     <td className="px-4 py-3 text-ink">{u.name}</td>

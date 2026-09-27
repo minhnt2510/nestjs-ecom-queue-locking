@@ -49,6 +49,7 @@ import { SellerFinancePage } from './pages/seller/SellerFinancePage';
 import { SellerAnalyticsPage } from './pages/seller/SellerAnalyticsPage';
 import { ProductFormPage } from './pages/seller/ProductFormPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { AdminRiskPage } from './pages/admin/AdminRiskPage';
 import { AdminOrdersPage } from './pages/admin/AdminOrdersPage';
 import { AdminCatalogPage } from './pages/admin/AdminCatalogPage';
 import { AdminWithdrawalsPage } from './pages/admin/AdminWithdrawalsPage';
@@ -60,6 +61,7 @@ import { AdminNotificationsPage } from './pages/admin/AdminNotificationsPage';
 import { AdminLayout } from './pages/admin/AdminLayout';
 import { SellerShopSettingsPage } from './pages/seller/SellerShopSettingsPage';
 import { SellerAiPage } from './pages/seller/SellerAiPage';
+import { SellerStudioPage } from './pages/seller/SellerStudioPage';
 
 import { ShopsPage } from './pages/shop/ShopsPage';
 import { ShopFrontPage } from './pages/shop/ShopFrontPage';
@@ -149,6 +151,7 @@ const router = createBrowserRouter([
                     children: [
                       { index: true, element: <AdminDashboardPage /> },
                       { path: 'orders', element: <AdminOrdersPage /> },
+                      { path: 'risk', element: <AdminRiskPage /> },
                       { path: 'catalog', element: <AdminCatalogPage /> },
                       { path: 'withdrawals', element: <AdminWithdrawalsPage /> },
                       { path: 'payments', element: <AdminPaymentsPage /> },
@@ -192,6 +195,7 @@ const router = createBrowserRouter([
                   { path: 'reviews', element: <SellerReviewsPage /> },
                   { path: 'chat', element: <ChatPage /> },
                   { path: 'ai', element: <SellerAiPage /> },
+                  { path: 'studio', element: <SellerStudioPage /> },
                   { path: 'settings', element: <SellerShopSettingsPage /> },
                 ],
               },

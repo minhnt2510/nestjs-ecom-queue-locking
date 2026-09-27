@@ -27,6 +27,2569 @@ import type {
   AxiosResponse
 } from 'axios';
 
+export type ShoppingAssistantDtoHistoryItemRole = typeof ShoppingAssistantDtoHistoryItemRole[keyof typeof ShoppingAssistantDtoHistoryItemRole];
+
+
+export const ShoppingAssistantDtoHistoryItemRole = {
+  user: 'user',
+  assistant: 'assistant',
+} as const;
+
+export type ShoppingAssistantDtoHistoryItem = {
+  role: ShoppingAssistantDtoHistoryItemRole;
+  content: string;
+};
+
+export type ShoppingAssistantDtoEngine = typeof ShoppingAssistantDtoEngine[keyof typeof ShoppingAssistantDtoEngine];
+
+
+export const ShoppingAssistantDtoEngine = {
+  ckey: 'ckey',
+  groq: 'groq',
+  openai: 'openai',
+  gemini: 'gemini',
+} as const;
+
+export type ShoppingAssistantDtoStyle = typeof ShoppingAssistantDtoStyle[keyof typeof ShoppingAssistantDtoStyle];
+
+
+export const ShoppingAssistantDtoStyle = {
+  helpful: 'helpful',
+  humorous: 'humorous',
+  concise: 'concise',
+} as const;
+
+export interface ShoppingAssistantDto {
+  message?: string;
+  imageBase64?: string;
+  imageName?: string;
+  history?: ShoppingAssistantDtoHistoryItem[];
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  currentProductId?: number;
+  engine?: ShoppingAssistantDtoEngine;
+  style?: ShoppingAssistantDtoStyle;
+}
+
+export type OptimizeCartDtoEngine = typeof OptimizeCartDtoEngine[keyof typeof OptimizeCartDtoEngine];
+
+
+export const OptimizeCartDtoEngine = {
+  ckey: 'ckey',
+  groq: 'groq',
+  openai: 'openai',
+  gemini: 'gemini',
+} as const;
+
+export type OptimizeCartDtoPersona = typeof OptimizeCartDtoPersona[keyof typeof OptimizeCartDtoPersona];
+
+
+export const OptimizeCartDtoPersona = {
+  smart_saver: 'smart_saver',
+  roast_my_cart: 'roast_my_cart',
+} as const;
+
+export interface OptimizeCartDto {
+  /**
+     * @items.maximum 9007199254740991
+     * @items.exclusiveMinimum 0
+     */
+  cartItemIds?: number[];
+  engine?: OptimizeCartDtoEngine;
+  persona?: OptimizeCartDtoPersona;
+}
+
+export type GenerateProductContentDtoTone = typeof GenerateProductContentDtoTone[keyof typeof GenerateProductContentDtoTone];
+
+
+export const GenerateProductContentDtoTone = {
+  professional: 'professional',
+  casual: 'casual',
+  luxury: 'luxury',
+  trendy: 'trendy',
+} as const;
+
+export type GenerateProductContentDtoEngine = typeof GenerateProductContentDtoEngine[keyof typeof GenerateProductContentDtoEngine];
+
+
+export const GenerateProductContentDtoEngine = {
+  ckey: 'ckey',
+  groq: 'groq',
+  openai: 'openai',
+  gemini: 'gemini',
+} as const;
+
+export interface GenerateProductContentDto {
+  /** @minLength 2 */
+  keywords: string;
+  category?: string;
+  /** @exclusiveMinimum 0 */
+  targetPrice?: number;
+  tone?: GenerateProductContentDtoTone;
+  engine?: GenerateProductContentDtoEngine;
+}
+
+export type SuggestPriceDtoEngine = typeof SuggestPriceDtoEngine[keyof typeof SuggestPriceDtoEngine];
+
+
+export const SuggestPriceDtoEngine = {
+  ckey: 'ckey',
+  groq: 'groq',
+  openai: 'openai',
+  gemini: 'gemini',
+} as const;
+
+export interface SuggestPriceDto {
+  /** @minLength 2 */
+  productName: string;
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  categoryId?: number;
+  /** @exclusiveMinimum 0 */
+  costPrice?: number;
+  /**
+     * @minimum 5
+     * @maximum 80
+     */
+  targetMargin?: number;
+  engine?: SuggestPriceDtoEngine;
+}
+
+export type GenerateChatReplyDtoTone = typeof GenerateChatReplyDtoTone[keyof typeof GenerateChatReplyDtoTone];
+
+
+export const GenerateChatReplyDtoTone = {
+  friendly: 'friendly',
+  formal: 'formal',
+  enthusiastic: 'enthusiastic',
+} as const;
+
+export type GenerateChatReplyDtoEngine = typeof GenerateChatReplyDtoEngine[keyof typeof GenerateChatReplyDtoEngine];
+
+
+export const GenerateChatReplyDtoEngine = {
+  ckey: 'ckey',
+  groq: 'groq',
+  openai: 'openai',
+  gemini: 'gemini',
+} as const;
+
+export interface GenerateChatReplyDto {
+  /** @minLength 1 */
+  customerMessage: string;
+  conversationContext?: string;
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  productId?: number;
+  tone?: GenerateChatReplyDtoTone;
+  engine?: GenerateChatReplyDtoEngine;
+}
+
+export type GenerateShopDescriptionDtoEngine = typeof GenerateShopDescriptionDtoEngine[keyof typeof GenerateShopDescriptionDtoEngine];
+
+
+export const GenerateShopDescriptionDtoEngine = {
+  ckey: 'ckey',
+  groq: 'groq',
+  openai: 'openai',
+  gemini: 'gemini',
+} as const;
+
+export interface GenerateShopDescriptionDto {
+  /** @minLength 2 */
+  shopName: string;
+  /** @minItems 1 */
+  categories: string[];
+  style?: string;
+  usp?: string;
+  engine?: GenerateShopDescriptionDtoEngine;
+}
+
+export type BuyerNegotiateSuggestDtoTone = typeof BuyerNegotiateSuggestDtoTone[keyof typeof BuyerNegotiateSuggestDtoTone];
+
+
+export const BuyerNegotiateSuggestDtoTone = {
+  polite: 'polite',
+  friendly: 'friendly',
+  fast_buyer: 'fast_buyer',
+} as const;
+
+export type BuyerNegotiateSuggestDtoEngine = typeof BuyerNegotiateSuggestDtoEngine[keyof typeof BuyerNegotiateSuggestDtoEngine];
+
+
+export const BuyerNegotiateSuggestDtoEngine = {
+  ckey: 'ckey',
+  groq: 'groq',
+  openai: 'openai',
+  gemini: 'gemini',
+} as const;
+
+export interface BuyerNegotiateSuggestDto {
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  productId: number;
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  skuId?: number;
+  /** @exclusiveMinimum 0 */
+  desiredPrice?: number;
+  tone?: BuyerNegotiateSuggestDtoTone;
+  engine?: BuyerNegotiateSuggestDtoEngine;
+}
+
+export type SellerNegotiateAnalyzeDtoEngine = typeof SellerNegotiateAnalyzeDtoEngine[keyof typeof SellerNegotiateAnalyzeDtoEngine];
+
+
+export const SellerNegotiateAnalyzeDtoEngine = {
+  ckey: 'ckey',
+  groq: 'groq',
+  openai: 'openai',
+  gemini: 'gemini',
+} as const;
+
+export interface SellerNegotiateAnalyzeDto {
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  productId: number;
+  /** @exclusiveMinimum 0 */
+  buyerOfferedPrice: number;
+  buyerMessage?: string;
+  engine?: SellerNegotiateAnalyzeDtoEngine;
+}
+
+export type CreateSellerPostDtoType = typeof CreateSellerPostDtoType[keyof typeof CreateSellerPostDtoType];
+
+
+export const CreateSellerPostDtoType = {
+  NEW_PRODUCT: 'NEW_PRODUCT',
+  ANNOUNCEMENT: 'ANNOUNCEMENT',
+  STORY: 'STORY',
+} as const;
+
+export interface CreateSellerPostDto {
+  type?: CreateSellerPostDtoType;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  content: string;
+  /** @maxItems 5 */
+  images?: string[];
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  productId?: number;
+}
+
+export type UpdateSellerPostDtoType = typeof UpdateSellerPostDtoType[keyof typeof UpdateSellerPostDtoType];
+
+
+export const UpdateSellerPostDtoType = {
+  NEW_PRODUCT: 'NEW_PRODUCT',
+  ANNOUNCEMENT: 'ANNOUNCEMENT',
+  STORY: 'STORY',
+} as const;
+
+export interface UpdateSellerPostDto {
+  type?: UpdateSellerPostDtoType;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  content?: string;
+  /** @maxItems 5 */
+  images?: string[];
+  productId?: number | null;
+  isPinned?: boolean;
+}
+
+export type StudioCapabilitiesResponseText = {
+  available: boolean;
+  model: string;
+  estimatedVnd: number | null;
+};
+
+export type StudioCapabilitiesResponseVision = {
+  available: boolean;
+  verified: boolean;
+  model: string;
+  estimatedVnd: number | null;
+};
+
+export interface StudioCapabilitiesResponse {
+  configured: boolean;
+  generation: boolean;
+  editing: boolean;
+  editingReason: string;
+  editingModel: string;
+  editingEstimatedVnd: number | null;
+  model: string;
+  estimatedRequestVnd: number;
+  budgetVnd: number;
+  remainingEstimatedVnd: number;
+  shopId: number;
+  note: string;
+  text: StudioCapabilitiesResponseText;
+  vision: StudioCapabilitiesResponseVision;
+}
+
+export interface StudioAssetResponse {
+  id: string;
+  kind: string;
+  width: number;
+  height: number;
+  bytes: number;
+  mime: string;
+  designId: string | null;
+  designVersion: number | null;
+  createdAt: string;
+}
+
+export type StudioAssetsResponseItemsItem = {
+  id: string;
+  kind: string;
+  width: number;
+  height: number;
+  bytes: number;
+  mime: string;
+  designId: string | null;
+  designVersion: number | null;
+  createdAt: string;
+};
+
+export interface StudioAssetsResponse {
+  items: StudioAssetsResponseItemsItem[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export type StudioJobDtoType = typeof StudioJobDtoType[keyof typeof StudioJobDtoType];
+
+
+export const StudioJobDtoType = {
+  IMAGE: 'IMAGE',
+  BANNER: 'BANNER',
+} as const;
+
+export type StudioJobDtoStyle = typeof StudioJobDtoStyle[keyof typeof StudioJobDtoStyle];
+
+
+export const StudioJobDtoStyle = {
+  WHITE: 'WHITE',
+  MINIMAL: 'MINIMAL',
+  PROMO: 'PROMO',
+} as const;
+
+export type StudioJobDtoAction = typeof StudioJobDtoAction[keyof typeof StudioJobDtoAction];
+
+
+export const StudioJobDtoAction = {
+  IMAGE_EDIT: 'IMAGE_EDIT',
+  GENERATE_BACKGROUND: 'GENERATE_BACKGROUND',
+  ANALYZE: 'ANALYZE',
+  LAYOUT: 'LAYOUT',
+  EDIT: 'EDIT',
+  REVIEW: 'REVIEW',
+} as const;
+
+export interface StudioJobDto {
+  type?: StudioJobDtoType;
+  style?: StudioJobDtoStyle;
+  action?: StudioJobDtoAction;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  designId?: string;
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  designVersion?: number;
+  /**
+     * @minLength 5
+     * @maxLength 2000
+     */
+  prompt: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  requestKey: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  sourceAssetId?: string;
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  productId?: number;
+}
+
+export type StudioJobResponseStatus = typeof StudioJobResponseStatus[keyof typeof StudioJobResponseStatus];
+
+
+export const StudioJobResponseStatus = {
+  QUEUED: 'QUEUED',
+  RUNNING: 'RUNNING',
+  SUCCEEDED: 'SUCCEEDED',
+  FAILED: 'FAILED',
+  UNKNOWN: 'UNKNOWN',
+} as const;
+
+export type StudioJobResponseAction = typeof StudioJobResponseAction[keyof typeof StudioJobResponseAction];
+
+
+export const StudioJobResponseAction = {
+  IMAGE_EDIT: 'IMAGE_EDIT',
+  GENERATE_BACKGROUND: 'GENERATE_BACKGROUND',
+  ANALYZE: 'ANALYZE',
+  LAYOUT: 'LAYOUT',
+  EDIT: 'EDIT',
+  REVIEW: 'REVIEW',
+} as const;
+
+export interface StudioJobResponse {
+  id: string;
+  type: string;
+  style: string;
+  prompt: string;
+  sourceAssetId: string | null;
+  resultAssetId: string | null;
+  status: StudioJobResponseStatus;
+  errorCode: string | null;
+  model: string;
+  productId: number | null;
+  createdAt: string;
+  finishedAt: string | null;
+  action: StudioJobResponseAction;
+  designId: string | null;
+  designVersion: number | null;
+  resultJson: unknown | null;
+  usageJson: unknown | null;
+  actualCostVnd: number | null;
+  providerRequestId: string | null;
+}
+
+export type StudioJobsResponseItemsItemStatus = typeof StudioJobsResponseItemsItemStatus[keyof typeof StudioJobsResponseItemsItemStatus];
+
+
+export const StudioJobsResponseItemsItemStatus = {
+  QUEUED: 'QUEUED',
+  RUNNING: 'RUNNING',
+  SUCCEEDED: 'SUCCEEDED',
+  FAILED: 'FAILED',
+  UNKNOWN: 'UNKNOWN',
+} as const;
+
+export type StudioJobsResponseItemsItemAction = typeof StudioJobsResponseItemsItemAction[keyof typeof StudioJobsResponseItemsItemAction];
+
+
+export const StudioJobsResponseItemsItemAction = {
+  IMAGE_EDIT: 'IMAGE_EDIT',
+  GENERATE_BACKGROUND: 'GENERATE_BACKGROUND',
+  ANALYZE: 'ANALYZE',
+  LAYOUT: 'LAYOUT',
+  EDIT: 'EDIT',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type StudioJobsResponseItemsItem = {
+  id: string;
+  type: string;
+  style: string;
+  prompt: string;
+  sourceAssetId: string | null;
+  resultAssetId: string | null;
+  status: StudioJobsResponseItemsItemStatus;
+  errorCode: string | null;
+  model: string;
+  productId: number | null;
+  createdAt: string;
+  finishedAt: string | null;
+  action: StudioJobsResponseItemsItemAction;
+  designId: string | null;
+  designVersion: number | null;
+  resultJson: unknown | null;
+  usageJson: unknown | null;
+  actualCostVnd: number | null;
+  providerRequestId: string | null;
+};
+
+export interface StudioJobsResponse {
+  items: StudioJobsResponseItemsItem[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export type StudioProductsResponseItemsItem = {
+  id: number;
+  name: string;
+  sku: string;
+  basePrice: number;
+};
+
+export interface StudioProductsResponse {
+  items: StudioProductsResponseItemsItem[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export type StudioBrandDtoFont = typeof StudioBrandDtoFont[keyof typeof StudioBrandDtoFont];
+
+
+export const StudioBrandDtoFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export interface StudioBrandDto {
+  logoAssetId: string | null;
+  colors: [string, string, string];
+  font: StudioBrandDtoFont;
+}
+
+export type StudioDesignsResponseItemsItemDocumentFormat = typeof StudioDesignsResponseItemsItemDocumentFormat[keyof typeof StudioDesignsResponseItemsItemDocumentFormat];
+
+
+export const StudioDesignsResponseItemsItemDocumentFormat = {
+  square: 'square',
+  landscape: 'landscape',
+  portrait: 'portrait',
+} as const;
+
+export type StudioDesignsResponseItemsItemDocumentBackground = {
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  assetId: string | null;
+};
+
+export type StudioDesignsResponseItemsItemDocumentLayersProduct = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  assetId: string | null;
+};
+
+export type StudioDesignsResponseItemsItemDocumentLayersLogo = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  assetId: string | null;
+};
+
+export type StudioDesignsResponseItemsItemDocumentLayersTitleFont = typeof StudioDesignsResponseItemsItemDocumentLayersTitleFont[keyof typeof StudioDesignsResponseItemsItemDocumentLayersTitleFont];
+
+
+export const StudioDesignsResponseItemsItemDocumentLayersTitleFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioDesignsResponseItemsItemDocumentLayersTitleAlign = typeof StudioDesignsResponseItemsItemDocumentLayersTitleAlign[keyof typeof StudioDesignsResponseItemsItemDocumentLayersTitleAlign];
+
+
+export const StudioDesignsResponseItemsItemDocumentLayersTitleAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioDesignsResponseItemsItemDocumentLayersTitle = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioDesignsResponseItemsItemDocumentLayersTitleFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioDesignsResponseItemsItemDocumentLayersTitleAlign;
+  bold: boolean;
+};
+
+export type StudioDesignsResponseItemsItemDocumentLayersDescriptionFont = typeof StudioDesignsResponseItemsItemDocumentLayersDescriptionFont[keyof typeof StudioDesignsResponseItemsItemDocumentLayersDescriptionFont];
+
+
+export const StudioDesignsResponseItemsItemDocumentLayersDescriptionFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioDesignsResponseItemsItemDocumentLayersDescriptionAlign = typeof StudioDesignsResponseItemsItemDocumentLayersDescriptionAlign[keyof typeof StudioDesignsResponseItemsItemDocumentLayersDescriptionAlign];
+
+
+export const StudioDesignsResponseItemsItemDocumentLayersDescriptionAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioDesignsResponseItemsItemDocumentLayersDescription = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioDesignsResponseItemsItemDocumentLayersDescriptionFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioDesignsResponseItemsItemDocumentLayersDescriptionAlign;
+  bold: boolean;
+};
+
+export type StudioDesignsResponseItemsItemDocumentLayersOfferFont = typeof StudioDesignsResponseItemsItemDocumentLayersOfferFont[keyof typeof StudioDesignsResponseItemsItemDocumentLayersOfferFont];
+
+
+export const StudioDesignsResponseItemsItemDocumentLayersOfferFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioDesignsResponseItemsItemDocumentLayersOfferAlign = typeof StudioDesignsResponseItemsItemDocumentLayersOfferAlign[keyof typeof StudioDesignsResponseItemsItemDocumentLayersOfferAlign];
+
+
+export const StudioDesignsResponseItemsItemDocumentLayersOfferAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioDesignsResponseItemsItemDocumentLayersOffer = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioDesignsResponseItemsItemDocumentLayersOfferFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioDesignsResponseItemsItemDocumentLayersOfferAlign;
+  bold: boolean;
+};
+
+export type StudioDesignsResponseItemsItemDocumentLayers = {
+  product: StudioDesignsResponseItemsItemDocumentLayersProduct;
+  logo: StudioDesignsResponseItemsItemDocumentLayersLogo;
+  title: StudioDesignsResponseItemsItemDocumentLayersTitle;
+  description: StudioDesignsResponseItemsItemDocumentLayersDescription;
+  offer: StudioDesignsResponseItemsItemDocumentLayersOffer;
+};
+
+export type StudioDesignsResponseItemsItemDocument = {
+  schemaVersion: 1;
+  format: StudioDesignsResponseItemsItemDocumentFormat;
+  background: StudioDesignsResponseItemsItemDocumentBackground;
+  layers: StudioDesignsResponseItemsItemDocumentLayers;
+  offerConfirmed: boolean;
+  /** @maxLength 2000 */
+  backgroundPrompt: string;
+};
+
+export type StudioDesignsResponseItemsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  name: string;
+  productId: number | null;
+  sourceAssetId: string | null;
+  document: StudioDesignsResponseItemsItemDocument;
+  id: string;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export interface StudioDesignsResponse {
+  items: StudioDesignsResponseItemsItem[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export type StudioDesignCreateDtoDocumentFormat = typeof StudioDesignCreateDtoDocumentFormat[keyof typeof StudioDesignCreateDtoDocumentFormat];
+
+
+export const StudioDesignCreateDtoDocumentFormat = {
+  square: 'square',
+  landscape: 'landscape',
+  portrait: 'portrait',
+} as const;
+
+export type StudioDesignCreateDtoDocumentBackground = {
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  assetId: string | null;
+};
+
+export type StudioDesignCreateDtoDocumentLayersProduct = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  assetId: string | null;
+};
+
+export type StudioDesignCreateDtoDocumentLayersLogo = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  assetId: string | null;
+};
+
+export type StudioDesignCreateDtoDocumentLayersTitleFont = typeof StudioDesignCreateDtoDocumentLayersTitleFont[keyof typeof StudioDesignCreateDtoDocumentLayersTitleFont];
+
+
+export const StudioDesignCreateDtoDocumentLayersTitleFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioDesignCreateDtoDocumentLayersTitleAlign = typeof StudioDesignCreateDtoDocumentLayersTitleAlign[keyof typeof StudioDesignCreateDtoDocumentLayersTitleAlign];
+
+
+export const StudioDesignCreateDtoDocumentLayersTitleAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioDesignCreateDtoDocumentLayersTitle = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioDesignCreateDtoDocumentLayersTitleFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioDesignCreateDtoDocumentLayersTitleAlign;
+  bold: boolean;
+};
+
+export type StudioDesignCreateDtoDocumentLayersDescriptionFont = typeof StudioDesignCreateDtoDocumentLayersDescriptionFont[keyof typeof StudioDesignCreateDtoDocumentLayersDescriptionFont];
+
+
+export const StudioDesignCreateDtoDocumentLayersDescriptionFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioDesignCreateDtoDocumentLayersDescriptionAlign = typeof StudioDesignCreateDtoDocumentLayersDescriptionAlign[keyof typeof StudioDesignCreateDtoDocumentLayersDescriptionAlign];
+
+
+export const StudioDesignCreateDtoDocumentLayersDescriptionAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioDesignCreateDtoDocumentLayersDescription = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioDesignCreateDtoDocumentLayersDescriptionFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioDesignCreateDtoDocumentLayersDescriptionAlign;
+  bold: boolean;
+};
+
+export type StudioDesignCreateDtoDocumentLayersOfferFont = typeof StudioDesignCreateDtoDocumentLayersOfferFont[keyof typeof StudioDesignCreateDtoDocumentLayersOfferFont];
+
+
+export const StudioDesignCreateDtoDocumentLayersOfferFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioDesignCreateDtoDocumentLayersOfferAlign = typeof StudioDesignCreateDtoDocumentLayersOfferAlign[keyof typeof StudioDesignCreateDtoDocumentLayersOfferAlign];
+
+
+export const StudioDesignCreateDtoDocumentLayersOfferAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioDesignCreateDtoDocumentLayersOffer = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioDesignCreateDtoDocumentLayersOfferFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioDesignCreateDtoDocumentLayersOfferAlign;
+  bold: boolean;
+};
+
+export type StudioDesignCreateDtoDocumentLayers = {
+  product: StudioDesignCreateDtoDocumentLayersProduct;
+  logo: StudioDesignCreateDtoDocumentLayersLogo;
+  title: StudioDesignCreateDtoDocumentLayersTitle;
+  description: StudioDesignCreateDtoDocumentLayersDescription;
+  offer: StudioDesignCreateDtoDocumentLayersOffer;
+};
+
+export type StudioDesignCreateDtoDocument = {
+  schemaVersion: 1;
+  format: StudioDesignCreateDtoDocumentFormat;
+  background: StudioDesignCreateDtoDocumentBackground;
+  layers: StudioDesignCreateDtoDocumentLayers;
+  offerConfirmed: boolean;
+  /** @maxLength 2000 */
+  backgroundPrompt: string;
+};
+
+export interface StudioDesignCreateDto {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  name: string;
+  productId: number | null;
+  sourceAssetId: string | null;
+  document: StudioDesignCreateDtoDocument;
+}
+
+export type StudioDesignResponseDocumentFormat = typeof StudioDesignResponseDocumentFormat[keyof typeof StudioDesignResponseDocumentFormat];
+
+
+export const StudioDesignResponseDocumentFormat = {
+  square: 'square',
+  landscape: 'landscape',
+  portrait: 'portrait',
+} as const;
+
+export type StudioDesignResponseDocumentBackground = {
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  assetId: string | null;
+};
+
+export type StudioDesignResponseDocumentLayersProduct = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  assetId: string | null;
+};
+
+export type StudioDesignResponseDocumentLayersLogo = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  assetId: string | null;
+};
+
+export type StudioDesignResponseDocumentLayersTitleFont = typeof StudioDesignResponseDocumentLayersTitleFont[keyof typeof StudioDesignResponseDocumentLayersTitleFont];
+
+
+export const StudioDesignResponseDocumentLayersTitleFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioDesignResponseDocumentLayersTitleAlign = typeof StudioDesignResponseDocumentLayersTitleAlign[keyof typeof StudioDesignResponseDocumentLayersTitleAlign];
+
+
+export const StudioDesignResponseDocumentLayersTitleAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioDesignResponseDocumentLayersTitle = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioDesignResponseDocumentLayersTitleFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioDesignResponseDocumentLayersTitleAlign;
+  bold: boolean;
+};
+
+export type StudioDesignResponseDocumentLayersDescriptionFont = typeof StudioDesignResponseDocumentLayersDescriptionFont[keyof typeof StudioDesignResponseDocumentLayersDescriptionFont];
+
+
+export const StudioDesignResponseDocumentLayersDescriptionFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioDesignResponseDocumentLayersDescriptionAlign = typeof StudioDesignResponseDocumentLayersDescriptionAlign[keyof typeof StudioDesignResponseDocumentLayersDescriptionAlign];
+
+
+export const StudioDesignResponseDocumentLayersDescriptionAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioDesignResponseDocumentLayersDescription = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioDesignResponseDocumentLayersDescriptionFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioDesignResponseDocumentLayersDescriptionAlign;
+  bold: boolean;
+};
+
+export type StudioDesignResponseDocumentLayersOfferFont = typeof StudioDesignResponseDocumentLayersOfferFont[keyof typeof StudioDesignResponseDocumentLayersOfferFont];
+
+
+export const StudioDesignResponseDocumentLayersOfferFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioDesignResponseDocumentLayersOfferAlign = typeof StudioDesignResponseDocumentLayersOfferAlign[keyof typeof StudioDesignResponseDocumentLayersOfferAlign];
+
+
+export const StudioDesignResponseDocumentLayersOfferAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioDesignResponseDocumentLayersOffer = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioDesignResponseDocumentLayersOfferFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioDesignResponseDocumentLayersOfferAlign;
+  bold: boolean;
+};
+
+export type StudioDesignResponseDocumentLayers = {
+  product: StudioDesignResponseDocumentLayersProduct;
+  logo: StudioDesignResponseDocumentLayersLogo;
+  title: StudioDesignResponseDocumentLayersTitle;
+  description: StudioDesignResponseDocumentLayersDescription;
+  offer: StudioDesignResponseDocumentLayersOffer;
+};
+
+export type StudioDesignResponseDocument = {
+  schemaVersion: 1;
+  format: StudioDesignResponseDocumentFormat;
+  background: StudioDesignResponseDocumentBackground;
+  layers: StudioDesignResponseDocumentLayers;
+  offerConfirmed: boolean;
+  /** @maxLength 2000 */
+  backgroundPrompt: string;
+};
+
+export interface StudioDesignResponse {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  name: string;
+  productId: number | null;
+  sourceAssetId: string | null;
+  document: StudioDesignResponseDocument;
+  id: string;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type StudioDesignPatchDtoDocumentFormat = typeof StudioDesignPatchDtoDocumentFormat[keyof typeof StudioDesignPatchDtoDocumentFormat];
+
+
+export const StudioDesignPatchDtoDocumentFormat = {
+  square: 'square',
+  landscape: 'landscape',
+  portrait: 'portrait',
+} as const;
+
+export type StudioDesignPatchDtoDocumentBackground = {
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  assetId: string | null;
+};
+
+export type StudioDesignPatchDtoDocumentLayersProduct = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  assetId: string | null;
+};
+
+export type StudioDesignPatchDtoDocumentLayersLogo = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  assetId: string | null;
+};
+
+export type StudioDesignPatchDtoDocumentLayersTitleFont = typeof StudioDesignPatchDtoDocumentLayersTitleFont[keyof typeof StudioDesignPatchDtoDocumentLayersTitleFont];
+
+
+export const StudioDesignPatchDtoDocumentLayersTitleFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioDesignPatchDtoDocumentLayersTitleAlign = typeof StudioDesignPatchDtoDocumentLayersTitleAlign[keyof typeof StudioDesignPatchDtoDocumentLayersTitleAlign];
+
+
+export const StudioDesignPatchDtoDocumentLayersTitleAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioDesignPatchDtoDocumentLayersTitle = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioDesignPatchDtoDocumentLayersTitleFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioDesignPatchDtoDocumentLayersTitleAlign;
+  bold: boolean;
+};
+
+export type StudioDesignPatchDtoDocumentLayersDescriptionFont = typeof StudioDesignPatchDtoDocumentLayersDescriptionFont[keyof typeof StudioDesignPatchDtoDocumentLayersDescriptionFont];
+
+
+export const StudioDesignPatchDtoDocumentLayersDescriptionFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioDesignPatchDtoDocumentLayersDescriptionAlign = typeof StudioDesignPatchDtoDocumentLayersDescriptionAlign[keyof typeof StudioDesignPatchDtoDocumentLayersDescriptionAlign];
+
+
+export const StudioDesignPatchDtoDocumentLayersDescriptionAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioDesignPatchDtoDocumentLayersDescription = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioDesignPatchDtoDocumentLayersDescriptionFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioDesignPatchDtoDocumentLayersDescriptionAlign;
+  bold: boolean;
+};
+
+export type StudioDesignPatchDtoDocumentLayersOfferFont = typeof StudioDesignPatchDtoDocumentLayersOfferFont[keyof typeof StudioDesignPatchDtoDocumentLayersOfferFont];
+
+
+export const StudioDesignPatchDtoDocumentLayersOfferFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioDesignPatchDtoDocumentLayersOfferAlign = typeof StudioDesignPatchDtoDocumentLayersOfferAlign[keyof typeof StudioDesignPatchDtoDocumentLayersOfferAlign];
+
+
+export const StudioDesignPatchDtoDocumentLayersOfferAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioDesignPatchDtoDocumentLayersOffer = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioDesignPatchDtoDocumentLayersOfferFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioDesignPatchDtoDocumentLayersOfferAlign;
+  bold: boolean;
+};
+
+export type StudioDesignPatchDtoDocumentLayers = {
+  product: StudioDesignPatchDtoDocumentLayersProduct;
+  logo: StudioDesignPatchDtoDocumentLayersLogo;
+  title: StudioDesignPatchDtoDocumentLayersTitle;
+  description: StudioDesignPatchDtoDocumentLayersDescription;
+  offer: StudioDesignPatchDtoDocumentLayersOffer;
+};
+
+export type StudioDesignPatchDtoDocument = {
+  schemaVersion: 1;
+  format: StudioDesignPatchDtoDocumentFormat;
+  background: StudioDesignPatchDtoDocumentBackground;
+  layers: StudioDesignPatchDtoDocumentLayers;
+  offerConfirmed: boolean;
+  /** @maxLength 2000 */
+  backgroundPrompt: string;
+};
+
+export interface StudioDesignPatchDto {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  name: string;
+  productId: number | null;
+  sourceAssetId: string | null;
+  document: StudioDesignPatchDtoDocument;
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  expectedVersion: number;
+}
+
+export interface StudioDeletedResponse {
+  deleted: boolean;
+}
+
+export type StudioRevisionsResponseItemsItemDocumentFormat = typeof StudioRevisionsResponseItemsItemDocumentFormat[keyof typeof StudioRevisionsResponseItemsItemDocumentFormat];
+
+
+export const StudioRevisionsResponseItemsItemDocumentFormat = {
+  square: 'square',
+  landscape: 'landscape',
+  portrait: 'portrait',
+} as const;
+
+export type StudioRevisionsResponseItemsItemDocumentBackground = {
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  assetId: string | null;
+};
+
+export type StudioRevisionsResponseItemsItemDocumentLayersProduct = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  assetId: string | null;
+};
+
+export type StudioRevisionsResponseItemsItemDocumentLayersLogo = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  assetId: string | null;
+};
+
+export type StudioRevisionsResponseItemsItemDocumentLayersTitleFont = typeof StudioRevisionsResponseItemsItemDocumentLayersTitleFont[keyof typeof StudioRevisionsResponseItemsItemDocumentLayersTitleFont];
+
+
+export const StudioRevisionsResponseItemsItemDocumentLayersTitleFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioRevisionsResponseItemsItemDocumentLayersTitleAlign = typeof StudioRevisionsResponseItemsItemDocumentLayersTitleAlign[keyof typeof StudioRevisionsResponseItemsItemDocumentLayersTitleAlign];
+
+
+export const StudioRevisionsResponseItemsItemDocumentLayersTitleAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioRevisionsResponseItemsItemDocumentLayersTitle = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioRevisionsResponseItemsItemDocumentLayersTitleFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioRevisionsResponseItemsItemDocumentLayersTitleAlign;
+  bold: boolean;
+};
+
+export type StudioRevisionsResponseItemsItemDocumentLayersDescriptionFont = typeof StudioRevisionsResponseItemsItemDocumentLayersDescriptionFont[keyof typeof StudioRevisionsResponseItemsItemDocumentLayersDescriptionFont];
+
+
+export const StudioRevisionsResponseItemsItemDocumentLayersDescriptionFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioRevisionsResponseItemsItemDocumentLayersDescriptionAlign = typeof StudioRevisionsResponseItemsItemDocumentLayersDescriptionAlign[keyof typeof StudioRevisionsResponseItemsItemDocumentLayersDescriptionAlign];
+
+
+export const StudioRevisionsResponseItemsItemDocumentLayersDescriptionAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioRevisionsResponseItemsItemDocumentLayersDescription = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioRevisionsResponseItemsItemDocumentLayersDescriptionFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioRevisionsResponseItemsItemDocumentLayersDescriptionAlign;
+  bold: boolean;
+};
+
+export type StudioRevisionsResponseItemsItemDocumentLayersOfferFont = typeof StudioRevisionsResponseItemsItemDocumentLayersOfferFont[keyof typeof StudioRevisionsResponseItemsItemDocumentLayersOfferFont];
+
+
+export const StudioRevisionsResponseItemsItemDocumentLayersOfferFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioRevisionsResponseItemsItemDocumentLayersOfferAlign = typeof StudioRevisionsResponseItemsItemDocumentLayersOfferAlign[keyof typeof StudioRevisionsResponseItemsItemDocumentLayersOfferAlign];
+
+
+export const StudioRevisionsResponseItemsItemDocumentLayersOfferAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioRevisionsResponseItemsItemDocumentLayersOffer = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioRevisionsResponseItemsItemDocumentLayersOfferFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioRevisionsResponseItemsItemDocumentLayersOfferAlign;
+  bold: boolean;
+};
+
+export type StudioRevisionsResponseItemsItemDocumentLayers = {
+  product: StudioRevisionsResponseItemsItemDocumentLayersProduct;
+  logo: StudioRevisionsResponseItemsItemDocumentLayersLogo;
+  title: StudioRevisionsResponseItemsItemDocumentLayersTitle;
+  description: StudioRevisionsResponseItemsItemDocumentLayersDescription;
+  offer: StudioRevisionsResponseItemsItemDocumentLayersOffer;
+};
+
+export type StudioRevisionsResponseItemsItemDocument = {
+  schemaVersion: 1;
+  format: StudioRevisionsResponseItemsItemDocumentFormat;
+  background: StudioRevisionsResponseItemsItemDocumentBackground;
+  layers: StudioRevisionsResponseItemsItemDocumentLayers;
+  offerConfirmed: boolean;
+  /** @maxLength 2000 */
+  backgroundPrompt: string;
+};
+
+export type StudioRevisionsResponseItemsItem = {
+  id: string;
+  designId: string;
+  version: number;
+  name: string;
+  productId: number | null;
+  sourceAssetId: string | null;
+  document: StudioRevisionsResponseItemsItemDocument;
+  source: string;
+  createdAt: string;
+};
+
+export interface StudioRevisionsResponse {
+  items: StudioRevisionsResponseItemsItem[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface StudioRestoreDto {
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  expectedVersion: number;
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  revisionVersion: number;
+}
+
+export interface StudioVersionDto {
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  expectedVersion: number;
+}
+
+export interface StudioApplyDto {
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  expectedVersion: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  jobId: string;
+}
+
+export type StudioTemplatesResponseItemsItemDocumentFormat = typeof StudioTemplatesResponseItemsItemDocumentFormat[keyof typeof StudioTemplatesResponseItemsItemDocumentFormat];
+
+
+export const StudioTemplatesResponseItemsItemDocumentFormat = {
+  square: 'square',
+  landscape: 'landscape',
+  portrait: 'portrait',
+} as const;
+
+export type StudioTemplatesResponseItemsItemDocumentBackground = {
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  assetId: string | null;
+};
+
+export type StudioTemplatesResponseItemsItemDocumentLayersProduct = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  assetId: string | null;
+};
+
+export type StudioTemplatesResponseItemsItemDocumentLayersLogo = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  assetId: string | null;
+};
+
+export type StudioTemplatesResponseItemsItemDocumentLayersTitleFont = typeof StudioTemplatesResponseItemsItemDocumentLayersTitleFont[keyof typeof StudioTemplatesResponseItemsItemDocumentLayersTitleFont];
+
+
+export const StudioTemplatesResponseItemsItemDocumentLayersTitleFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioTemplatesResponseItemsItemDocumentLayersTitleAlign = typeof StudioTemplatesResponseItemsItemDocumentLayersTitleAlign[keyof typeof StudioTemplatesResponseItemsItemDocumentLayersTitleAlign];
+
+
+export const StudioTemplatesResponseItemsItemDocumentLayersTitleAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioTemplatesResponseItemsItemDocumentLayersTitle = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioTemplatesResponseItemsItemDocumentLayersTitleFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioTemplatesResponseItemsItemDocumentLayersTitleAlign;
+  bold: boolean;
+};
+
+export type StudioTemplatesResponseItemsItemDocumentLayersDescriptionFont = typeof StudioTemplatesResponseItemsItemDocumentLayersDescriptionFont[keyof typeof StudioTemplatesResponseItemsItemDocumentLayersDescriptionFont];
+
+
+export const StudioTemplatesResponseItemsItemDocumentLayersDescriptionFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioTemplatesResponseItemsItemDocumentLayersDescriptionAlign = typeof StudioTemplatesResponseItemsItemDocumentLayersDescriptionAlign[keyof typeof StudioTemplatesResponseItemsItemDocumentLayersDescriptionAlign];
+
+
+export const StudioTemplatesResponseItemsItemDocumentLayersDescriptionAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioTemplatesResponseItemsItemDocumentLayersDescription = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioTemplatesResponseItemsItemDocumentLayersDescriptionFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioTemplatesResponseItemsItemDocumentLayersDescriptionAlign;
+  bold: boolean;
+};
+
+export type StudioTemplatesResponseItemsItemDocumentLayersOfferFont = typeof StudioTemplatesResponseItemsItemDocumentLayersOfferFont[keyof typeof StudioTemplatesResponseItemsItemDocumentLayersOfferFont];
+
+
+export const StudioTemplatesResponseItemsItemDocumentLayersOfferFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioTemplatesResponseItemsItemDocumentLayersOfferAlign = typeof StudioTemplatesResponseItemsItemDocumentLayersOfferAlign[keyof typeof StudioTemplatesResponseItemsItemDocumentLayersOfferAlign];
+
+
+export const StudioTemplatesResponseItemsItemDocumentLayersOfferAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioTemplatesResponseItemsItemDocumentLayersOffer = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioTemplatesResponseItemsItemDocumentLayersOfferFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioTemplatesResponseItemsItemDocumentLayersOfferAlign;
+  bold: boolean;
+};
+
+export type StudioTemplatesResponseItemsItemDocumentLayers = {
+  product: StudioTemplatesResponseItemsItemDocumentLayersProduct;
+  logo: StudioTemplatesResponseItemsItemDocumentLayersLogo;
+  title: StudioTemplatesResponseItemsItemDocumentLayersTitle;
+  description: StudioTemplatesResponseItemsItemDocumentLayersDescription;
+  offer: StudioTemplatesResponseItemsItemDocumentLayersOffer;
+};
+
+export type StudioTemplatesResponseItemsItemDocument = {
+  schemaVersion: 1;
+  format: StudioTemplatesResponseItemsItemDocumentFormat;
+  background: StudioTemplatesResponseItemsItemDocumentBackground;
+  layers: StudioTemplatesResponseItemsItemDocumentLayers;
+  offerConfirmed: boolean;
+  /** @maxLength 2000 */
+  backgroundPrompt: string;
+};
+
+export type StudioTemplatesResponseItemsItem = {
+  id: string;
+  name: string;
+  document: StudioTemplatesResponseItemsItemDocument;
+  createdAt: string;
+};
+
+export interface StudioTemplatesResponse {
+  items: StudioTemplatesResponseItemsItem[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface StudioTemplateCreateDto {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  designId: string;
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  expectedVersion: number;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  name: string;
+}
+
+export type StudioTemplateResponseDocumentFormat = typeof StudioTemplateResponseDocumentFormat[keyof typeof StudioTemplateResponseDocumentFormat];
+
+
+export const StudioTemplateResponseDocumentFormat = {
+  square: 'square',
+  landscape: 'landscape',
+  portrait: 'portrait',
+} as const;
+
+export type StudioTemplateResponseDocumentBackground = {
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  assetId: string | null;
+};
+
+export type StudioTemplateResponseDocumentLayersProduct = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  assetId: string | null;
+};
+
+export type StudioTemplateResponseDocumentLayersLogo = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  assetId: string | null;
+};
+
+export type StudioTemplateResponseDocumentLayersTitleFont = typeof StudioTemplateResponseDocumentLayersTitleFont[keyof typeof StudioTemplateResponseDocumentLayersTitleFont];
+
+
+export const StudioTemplateResponseDocumentLayersTitleFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioTemplateResponseDocumentLayersTitleAlign = typeof StudioTemplateResponseDocumentLayersTitleAlign[keyof typeof StudioTemplateResponseDocumentLayersTitleAlign];
+
+
+export const StudioTemplateResponseDocumentLayersTitleAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioTemplateResponseDocumentLayersTitle = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioTemplateResponseDocumentLayersTitleFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioTemplateResponseDocumentLayersTitleAlign;
+  bold: boolean;
+};
+
+export type StudioTemplateResponseDocumentLayersDescriptionFont = typeof StudioTemplateResponseDocumentLayersDescriptionFont[keyof typeof StudioTemplateResponseDocumentLayersDescriptionFont];
+
+
+export const StudioTemplateResponseDocumentLayersDescriptionFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioTemplateResponseDocumentLayersDescriptionAlign = typeof StudioTemplateResponseDocumentLayersDescriptionAlign[keyof typeof StudioTemplateResponseDocumentLayersDescriptionAlign];
+
+
+export const StudioTemplateResponseDocumentLayersDescriptionAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioTemplateResponseDocumentLayersDescription = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioTemplateResponseDocumentLayersDescriptionFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioTemplateResponseDocumentLayersDescriptionAlign;
+  bold: boolean;
+};
+
+export type StudioTemplateResponseDocumentLayersOfferFont = typeof StudioTemplateResponseDocumentLayersOfferFont[keyof typeof StudioTemplateResponseDocumentLayersOfferFont];
+
+
+export const StudioTemplateResponseDocumentLayersOfferFont = {
+  Be_Vietnam_Pro: 'Be Vietnam Pro',
+  Cormorant_Garamond: 'Cormorant Garamond',
+} as const;
+
+export type StudioTemplateResponseDocumentLayersOfferAlign = typeof StudioTemplateResponseDocumentLayersOfferAlign[keyof typeof StudioTemplateResponseDocumentLayersOfferAlign];
+
+
+export const StudioTemplateResponseDocumentLayersOfferAlign = {
+  left: 'left',
+  center: 'center',
+  right: 'right',
+} as const;
+
+export type StudioTemplateResponseDocumentLayersOffer = {
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  x: number;
+  /**
+     * @minimum -1
+     * @maximum 2
+     */
+  y: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  width: number;
+  /**
+     * @minimum 0.01
+     * @maximum 2
+     */
+  height: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  rotation: number;
+  visible: boolean;
+  /** @maxLength 500 */
+  text: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  color: string;
+  font: StudioTemplateResponseDocumentLayersOfferFont;
+  /**
+     * @minimum 8
+     * @maximum 160
+     */
+  fontSize: number;
+  align: StudioTemplateResponseDocumentLayersOfferAlign;
+  bold: boolean;
+};
+
+export type StudioTemplateResponseDocumentLayers = {
+  product: StudioTemplateResponseDocumentLayersProduct;
+  logo: StudioTemplateResponseDocumentLayersLogo;
+  title: StudioTemplateResponseDocumentLayersTitle;
+  description: StudioTemplateResponseDocumentLayersDescription;
+  offer: StudioTemplateResponseDocumentLayersOffer;
+};
+
+export type StudioTemplateResponseDocument = {
+  schemaVersion: 1;
+  format: StudioTemplateResponseDocumentFormat;
+  background: StudioTemplateResponseDocumentBackground;
+  layers: StudioTemplateResponseDocumentLayers;
+  offerConfirmed: boolean;
+  /** @maxLength 2000 */
+  backgroundPrompt: string;
+};
+
+export interface StudioTemplateResponse {
+  id: string;
+  name: string;
+  document: StudioTemplateResponseDocument;
+  createdAt: string;
+}
+
+export interface StudioInstantiateDto {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  name: string;
+  productId: number | null;
+}
+
 export type AuthControllerLoginBody = {
   /** @pattern ^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$ */
   email: string;
@@ -45,17 +2608,12 @@ export type AuthControllerLogin200User = {
   email: string;
   name: string;
   phoneNumber: string;
-  /** @nullable */
   shopName: string | null;
-  /** @nullable */
   avatar: string | null;
   status: string;
   roleId: number;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -89,17 +2647,12 @@ export type AuthControllerRegister200User = {
   email: string;
   name: string;
   phoneNumber: string;
-  /** @nullable */
   shopName: string | null;
-  /** @nullable */
   avatar: string | null;
   status: string;
   roleId: number;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -156,17 +2709,12 @@ export type AuthControllerRefreshToken200User = {
   email: string;
   name: string;
   phoneNumber: string;
-  /** @nullable */
   shopName: string | null;
-  /** @nullable */
   avatar: string | null;
   status: string;
   roleId: number;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -280,11 +2828,8 @@ export type LanguageControllerFindAll200Item = {
   id: number;
   name: string;
   code: string;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -304,11 +2849,8 @@ export type LanguageControllerCreate200 = {
   id: number;
   name: string;
   code: string;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -328,11 +2870,8 @@ export type LanguageControllerUpdate200 = {
   id: number;
   name: string;
   code: string;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -341,14 +2880,10 @@ export type LanguageControllerUpdate200 = {
 export type RoleControllerFindAll200Item = {
   id: number;
   name: string;
-  /** @nullable */
   description: string | null;
   isActive: boolean;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -363,14 +2898,10 @@ export type RoleControllerCreateBody = {
 export type RoleControllerCreate200 = {
   id: number;
   name: string;
-  /** @nullable */
   description: string | null;
   isActive: boolean;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -379,7 +2910,6 @@ export type RoleControllerCreate200 = {
 export type RoleControllerFindById200PermissionsItem = {
   id: number;
   name: string;
-  /** @nullable */
   description: string | null;
   path: string;
   method: string;
@@ -390,14 +2920,10 @@ export type RoleControllerFindById200PermissionsItem = {
 export type RoleControllerFindById200 = {
   id: number;
   name: string;
-  /** @nullable */
   description: string | null;
   isActive: boolean;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -414,14 +2940,10 @@ export type RoleControllerUpdateBody = {
 export type RoleControllerUpdate200 = {
   id: number;
   name: string;
-  /** @nullable */
   description: string | null;
   isActive: boolean;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -439,15 +2961,11 @@ export type RoleControllerAssignPermissionsBody = {
 export type PermissionControllerFindAll200 = {
   id: number;
   name: string;
-  /** @nullable */
   description: string | null;
   path: string;
   method: string;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -476,15 +2994,11 @@ export type PermissionControllerCreateBody = {
 export type PermissionControllerCreate200 = {
   id: number;
   name: string;
-  /** @nullable */
   description: string | null;
   path: string;
   method: string;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -513,15 +3027,11 @@ export type PermissionControllerUpdateBody = {
 export type PermissionControllerUpdate200 = {
   id: number;
   name: string;
-  /** @nullable */
   description: string | null;
   path: string;
   method: string;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -537,11 +3047,8 @@ export type ProfileControllerGetProfile200 = {
   email: string;
   name: string;
   phoneNumber: string;
-  /** @nullable */
   shopName?: string | null;
-  /** @nullable */
   avatar?: string | null;
-  /** @nullable */
   gender?: string | null;
   dateOfBirth?: string | null;
   status: string;
@@ -586,11 +3093,8 @@ export type ProfileControllerUpdateProfile200 = {
   email: string;
   name: string;
   phoneNumber: string;
-  /** @nullable */
   shopName?: string | null;
-  /** @nullable */
   avatar?: string | null;
-  /** @nullable */
   gender?: string | null;
   dateOfBirth?: string | null;
   status: string;
@@ -605,9 +3109,7 @@ export type ProfileControllerGetTranslations200 = {
   id: number;
   userId: number;
   languageId: number;
-  /** @nullable */
   address: string | null;
-  /** @nullable */
   description: string | null;
   createdAt: string;
   updatedAt: string;
@@ -622,9 +3124,7 @@ export type ProfileControllerUpsertTranslation200 = {
   id: number;
   userId: number;
   languageId: number;
-  /** @nullable */
   address: string | null;
-  /** @nullable */
   description: string | null;
   createdAt: string;
   updatedAt: string;
@@ -632,11 +3132,8 @@ export type ProfileControllerUpsertTranslation200 = {
 
 export type ProfileControllerGetShopSettings200 = {
   id: number;
-  /** @nullable */
   shopName?: string | null;
-  /** @nullable */
   address?: string | null;
-  /** @nullable */
   citizenId?: string | null;
 };
 
@@ -649,11 +3146,8 @@ export type ProfileControllerUpdateShopSettingsBody = {
 
 export type ProfileControllerUpdateShopSettings200 = {
   id: number;
-  /** @nullable */
   shopName?: string | null;
-  /** @nullable */
   address?: string | null;
-  /** @nullable */
   citizenId?: string | null;
 };
 
@@ -665,9 +3159,6 @@ export const UserControllerFindAll200ItemStatus = {
   BLOCKED: 'BLOCKED',
 } as const;
 
-/**
- * @nullable
- */
 export type UserControllerFindAll200ItemRole = {
   id: number;
   name: string;
@@ -678,19 +3169,13 @@ export type UserControllerFindAll200Item = {
   email: string;
   name: string;
   phoneNumber: string;
-  /** @nullable */
   shopName?: string | null;
-  /** @nullable */
   avatar: string | null;
   status: UserControllerFindAll200ItemStatus;
   roleId: number;
-  /** @nullable */
   role: UserControllerFindAll200ItemRole;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -729,9 +3214,6 @@ export const UserControllerCreate200Status = {
   BLOCKED: 'BLOCKED',
 } as const;
 
-/**
- * @nullable
- */
 export type UserControllerCreate200Role = {
   id: number;
   name: string;
@@ -742,19 +3224,13 @@ export type UserControllerCreate200 = {
   email: string;
   name: string;
   phoneNumber: string;
-  /** @nullable */
   shopName?: string | null;
-  /** @nullable */
   avatar: string | null;
   status: UserControllerCreate200Status;
   roleId: number;
-  /** @nullable */
   role: UserControllerCreate200Role;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -768,9 +3244,6 @@ export const UserControllerFindById200Status = {
   BLOCKED: 'BLOCKED',
 } as const;
 
-/**
- * @nullable
- */
 export type UserControllerFindById200Role = {
   id: number;
   name: string;
@@ -781,19 +3254,13 @@ export type UserControllerFindById200 = {
   email: string;
   name: string;
   phoneNumber: string;
-  /** @nullable */
   shopName?: string | null;
-  /** @nullable */
   avatar: string | null;
   status: UserControllerFindById200Status;
   roleId: number;
-  /** @nullable */
   role: UserControllerFindById200Role;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -831,9 +3298,6 @@ export const UserControllerUpdate200Status = {
   BLOCKED: 'BLOCKED',
 } as const;
 
-/**
- * @nullable
- */
 export type UserControllerUpdate200Role = {
   id: number;
   name: string;
@@ -844,19 +3308,13 @@ export type UserControllerUpdate200 = {
   email: string;
   name: string;
   phoneNumber: string;
-  /** @nullable */
   shopName?: string | null;
-  /** @nullable */
   avatar: string | null;
   status: UserControllerUpdate200Status;
   roleId: number;
-  /** @nullable */
   role: UserControllerUpdate200Role;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -874,9 +3332,6 @@ export const UserControllerToggleBlock200Status = {
   BLOCKED: 'BLOCKED',
 } as const;
 
-/**
- * @nullable
- */
 export type UserControllerToggleBlock200Role = {
   id: number;
   name: string;
@@ -887,19 +3342,13 @@ export type UserControllerToggleBlock200 = {
   email: string;
   name: string;
   phoneNumber: string;
-  /** @nullable */
   shopName?: string | null;
-  /** @nullable */
   avatar: string | null;
   status: UserControllerToggleBlock200Status;
   roleId: number;
-  /** @nullable */
   role: UserControllerToggleBlock200Role;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -925,11 +3374,8 @@ export type BrandControllerFindAll200ItemTranslationsItem = {
 export type BrandControllerFindAll200Item = {
   id: number;
   logo: string;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -953,11 +3399,8 @@ export type BrandControllerCreate200TranslationsItem = {
 export type BrandControllerCreate200 = {
   id: number;
   logo: string;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -977,11 +3420,8 @@ export type BrandControllerFindById200TranslationsItem = {
 export type BrandControllerFindById200 = {
   id: number;
   logo: string;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -1005,11 +3445,8 @@ export type BrandControllerUpdate200TranslationsItem = {
 export type BrandControllerUpdate200 = {
   id: number;
   logo: string;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -1054,13 +3491,9 @@ export type CategoryControllerFindAll200ItemTranslationsItem = {
 
 export type CategoryControllerFindAll200Item = {
   id: number;
-  /** @nullable */
   parentCategoryId: number | null;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -1087,13 +3520,9 @@ export type CategoryControllerCreate200TranslationsItem = {
 
 export type CategoryControllerCreate200 = {
   id: number;
-  /** @nullable */
   parentCategoryId: number | null;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -1112,13 +3541,9 @@ export type CategoryControllerFindById200TranslationsItem = {
 
 export type CategoryControllerFindById200 = {
   id: number;
-  /** @nullable */
   parentCategoryId: number | null;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -1126,11 +3551,6 @@ export type CategoryControllerFindById200 = {
 };
 
 export type CategoryControllerUpdateBody = {
-  /**
-     * @maximum 9007199254740991
-     * @exclusiveMinimum 0
-     * @nullable
-     */
   parentCategoryId?: number | null;
 };
 
@@ -1146,13 +3566,9 @@ export type CategoryControllerUpdate200TranslationsItem = {
 
 export type CategoryControllerUpdate200 = {
   id: number;
-  /** @nullable */
   parentCategoryId: number | null;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -1325,7 +3741,6 @@ export type ProductControllerFindAll200DataItemCategoriesItemCategoryTranslation
 
 export type ProductControllerFindAll200DataItemCategoriesItemCategory = {
   id: number;
-  /** @nullable */
   parentCategoryId: number | null;
   translations: ProductControllerFindAll200DataItemCategoriesItemCategoryTranslationsItem[];
 };
@@ -1350,6 +3765,18 @@ export type ProductControllerFindAll200DataItemBrand = {
   translations: ProductControllerFindAll200DataItemBrandTranslationsItem[];
 };
 
+export type ProductControllerFindAll200DataItemCreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type ProductControllerFindAll200DataItemCreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: ProductControllerFindAll200DataItemCreatedByShopSetting;
+} | null;
+
 export type ProductControllerFindAll200DataItemReviewSummary = {
   average: number;
   count: number;
@@ -1363,11 +3790,8 @@ export type ProductControllerFindAll200DataItem = {
   isPublic: boolean;
   moderationStatus: ProductControllerFindAll200DataItemModerationStatus;
   brandId: number;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -1376,6 +3800,7 @@ export type ProductControllerFindAll200DataItem = {
   skus: ProductControllerFindAll200DataItemSkusItem[];
   categories: ProductControllerFindAll200DataItemCategoriesItem[];
   brand: ProductControllerFindAll200DataItemBrand;
+  createdBy?: ProductControllerFindAll200DataItemCreatedBy;
   reviewSummary?: ProductControllerFindAll200DataItemReviewSummary;
 };
 
@@ -1470,7 +3895,6 @@ export type ProductControllerFindById200CategoriesItemCategoryTranslationsItem =
 
 export type ProductControllerFindById200CategoriesItemCategory = {
   id: number;
-  /** @nullable */
   parentCategoryId: number | null;
   translations: ProductControllerFindById200CategoriesItemCategoryTranslationsItem[];
 };
@@ -1495,6 +3919,18 @@ export type ProductControllerFindById200Brand = {
   translations: ProductControllerFindById200BrandTranslationsItem[];
 };
 
+export type ProductControllerFindById200CreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type ProductControllerFindById200CreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: ProductControllerFindById200CreatedByShopSetting;
+} | null;
+
 export type ProductControllerFindById200ReviewSummary = {
   average: number;
   count: number;
@@ -1508,11 +3944,8 @@ export type ProductControllerFindById200 = {
   isPublic: boolean;
   moderationStatus: ProductControllerFindById200ModerationStatus;
   brandId: number;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -1521,6 +3954,7 @@ export type ProductControllerFindById200 = {
   skus: ProductControllerFindById200SkusItem[];
   categories: ProductControllerFindById200CategoriesItem[];
   brand: ProductControllerFindById200Brand;
+  createdBy?: ProductControllerFindById200CreatedBy;
   reviewSummary?: ProductControllerFindById200ReviewSummary;
 };
 
@@ -1608,7 +4042,6 @@ export type ManageProductControllerFindAll200ItemCategoriesItemCategoryTranslati
 
 export type ManageProductControllerFindAll200ItemCategoriesItemCategory = {
   id: number;
-  /** @nullable */
   parentCategoryId: number | null;
   translations: ManageProductControllerFindAll200ItemCategoriesItemCategoryTranslationsItem[];
 };
@@ -1633,6 +4066,18 @@ export type ManageProductControllerFindAll200ItemBrand = {
   translations: ManageProductControllerFindAll200ItemBrandTranslationsItem[];
 };
 
+export type ManageProductControllerFindAll200ItemCreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type ManageProductControllerFindAll200ItemCreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: ManageProductControllerFindAll200ItemCreatedByShopSetting;
+} | null;
+
 export type ManageProductControllerFindAll200ItemReviewSummary = {
   average: number;
   count: number;
@@ -1646,11 +4091,8 @@ export type ManageProductControllerFindAll200Item = {
   isPublic: boolean;
   moderationStatus: ManageProductControllerFindAll200ItemModerationStatus;
   brandId: number;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -1659,6 +4101,7 @@ export type ManageProductControllerFindAll200Item = {
   skus: ManageProductControllerFindAll200ItemSkusItem[];
   categories: ManageProductControllerFindAll200ItemCategoriesItem[];
   brand: ManageProductControllerFindAll200ItemBrand;
+  createdBy?: ManageProductControllerFindAll200ItemCreatedBy;
   reviewSummary?: ManageProductControllerFindAll200ItemReviewSummary;
 };
 
@@ -1819,7 +4262,6 @@ export type ManageProductControllerCreate200CategoriesItemCategoryTranslationsIt
 
 export type ManageProductControllerCreate200CategoriesItemCategory = {
   id: number;
-  /** @nullable */
   parentCategoryId: number | null;
   translations: ManageProductControllerCreate200CategoriesItemCategoryTranslationsItem[];
 };
@@ -1844,6 +4286,18 @@ export type ManageProductControllerCreate200Brand = {
   translations: ManageProductControllerCreate200BrandTranslationsItem[];
 };
 
+export type ManageProductControllerCreate200CreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type ManageProductControllerCreate200CreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: ManageProductControllerCreate200CreatedByShopSetting;
+} | null;
+
 export type ManageProductControllerCreate200ReviewSummary = {
   average: number;
   count: number;
@@ -1857,11 +4311,8 @@ export type ManageProductControllerCreate200 = {
   isPublic: boolean;
   moderationStatus: ManageProductControllerCreate200ModerationStatus;
   brandId: number;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -1870,6 +4321,7 @@ export type ManageProductControllerCreate200 = {
   skus: ManageProductControllerCreate200SkusItem[];
   categories: ManageProductControllerCreate200CategoriesItem[];
   brand: ManageProductControllerCreate200Brand;
+  createdBy?: ManageProductControllerCreate200CreatedBy;
   reviewSummary?: ManageProductControllerCreate200ReviewSummary;
 };
 
@@ -1957,7 +4409,6 @@ export type ManageProductControllerFindOne200CategoriesItemCategoryTranslationsI
 
 export type ManageProductControllerFindOne200CategoriesItemCategory = {
   id: number;
-  /** @nullable */
   parentCategoryId: number | null;
   translations: ManageProductControllerFindOne200CategoriesItemCategoryTranslationsItem[];
 };
@@ -1982,6 +4433,18 @@ export type ManageProductControllerFindOne200Brand = {
   translations: ManageProductControllerFindOne200BrandTranslationsItem[];
 };
 
+export type ManageProductControllerFindOne200CreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type ManageProductControllerFindOne200CreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: ManageProductControllerFindOne200CreatedByShopSetting;
+} | null;
+
 export type ManageProductControllerFindOne200ReviewSummary = {
   average: number;
   count: number;
@@ -1995,11 +4458,8 @@ export type ManageProductControllerFindOne200 = {
   isPublic: boolean;
   moderationStatus: ManageProductControllerFindOne200ModerationStatus;
   brandId: number;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -2008,6 +4468,7 @@ export type ManageProductControllerFindOne200 = {
   skus: ManageProductControllerFindOne200SkusItem[];
   categories: ManageProductControllerFindOne200CategoriesItem[];
   brand: ManageProductControllerFindOne200Brand;
+  createdBy?: ManageProductControllerFindOne200CreatedBy;
   reviewSummary?: ManageProductControllerFindOne200ReviewSummary;
 };
 
@@ -2169,7 +4630,6 @@ export type ManageProductControllerUpdate200CategoriesItemCategoryTranslationsIt
 
 export type ManageProductControllerUpdate200CategoriesItemCategory = {
   id: number;
-  /** @nullable */
   parentCategoryId: number | null;
   translations: ManageProductControllerUpdate200CategoriesItemCategoryTranslationsItem[];
 };
@@ -2194,6 +4654,18 @@ export type ManageProductControllerUpdate200Brand = {
   translations: ManageProductControllerUpdate200BrandTranslationsItem[];
 };
 
+export type ManageProductControllerUpdate200CreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type ManageProductControllerUpdate200CreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: ManageProductControllerUpdate200CreatedByShopSetting;
+} | null;
+
 export type ManageProductControllerUpdate200ReviewSummary = {
   average: number;
   count: number;
@@ -2207,11 +4679,8 @@ export type ManageProductControllerUpdate200 = {
   isPublic: boolean;
   moderationStatus: ManageProductControllerUpdate200ModerationStatus;
   brandId: number;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -2220,6 +4689,7 @@ export type ManageProductControllerUpdate200 = {
   skus: ManageProductControllerUpdate200SkusItem[];
   categories: ManageProductControllerUpdate200CategoriesItem[];
   brand: ManageProductControllerUpdate200Brand;
+  createdBy?: ManageProductControllerUpdate200CreatedBy;
   reviewSummary?: ManageProductControllerUpdate200ReviewSummary;
 };
 
@@ -2307,7 +4777,6 @@ export type ManageProductControllerGetTranslations200CategoriesItemCategoryTrans
 
 export type ManageProductControllerGetTranslations200CategoriesItemCategory = {
   id: number;
-  /** @nullable */
   parentCategoryId: number | null;
   translations: ManageProductControllerGetTranslations200CategoriesItemCategoryTranslationsItem[];
 };
@@ -2332,6 +4801,18 @@ export type ManageProductControllerGetTranslations200Brand = {
   translations: ManageProductControllerGetTranslations200BrandTranslationsItem[];
 };
 
+export type ManageProductControllerGetTranslations200CreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type ManageProductControllerGetTranslations200CreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: ManageProductControllerGetTranslations200CreatedByShopSetting;
+} | null;
+
 export type ManageProductControllerGetTranslations200ReviewSummary = {
   average: number;
   count: number;
@@ -2345,11 +4826,8 @@ export type ManageProductControllerGetTranslations200 = {
   isPublic: boolean;
   moderationStatus: ManageProductControllerGetTranslations200ModerationStatus;
   brandId: number;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -2358,6 +4836,7 @@ export type ManageProductControllerGetTranslations200 = {
   skus: ManageProductControllerGetTranslations200SkusItem[];
   categories: ManageProductControllerGetTranslations200CategoriesItem[];
   brand: ManageProductControllerGetTranslations200Brand;
+  createdBy?: ManageProductControllerGetTranslations200CreatedBy;
   reviewSummary?: ManageProductControllerGetTranslations200ReviewSummary;
 };
 
@@ -2451,7 +4930,6 @@ export type ManageProductControllerUpsertTranslation200CategoriesItemCategoryTra
 
 export type ManageProductControllerUpsertTranslation200CategoriesItemCategory = {
   id: number;
-  /** @nullable */
   parentCategoryId: number | null;
   translations: ManageProductControllerUpsertTranslation200CategoriesItemCategoryTranslationsItem[];
 };
@@ -2476,6 +4954,18 @@ export type ManageProductControllerUpsertTranslation200Brand = {
   translations: ManageProductControllerUpsertTranslation200BrandTranslationsItem[];
 };
 
+export type ManageProductControllerUpsertTranslation200CreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type ManageProductControllerUpsertTranslation200CreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: ManageProductControllerUpsertTranslation200CreatedByShopSetting;
+} | null;
+
 export type ManageProductControllerUpsertTranslation200ReviewSummary = {
   average: number;
   count: number;
@@ -2489,11 +4979,8 @@ export type ManageProductControllerUpsertTranslation200 = {
   isPublic: boolean;
   moderationStatus: ManageProductControllerUpsertTranslation200ModerationStatus;
   brandId: number;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -2502,6 +4989,7 @@ export type ManageProductControllerUpsertTranslation200 = {
   skus: ManageProductControllerUpsertTranslation200SkusItem[];
   categories: ManageProductControllerUpsertTranslation200CategoriesItem[];
   brand: ManageProductControllerUpsertTranslation200Brand;
+  createdBy?: ManageProductControllerUpsertTranslation200CreatedBy;
   reviewSummary?: ManageProductControllerUpsertTranslation200ReviewSummary;
 };
 
@@ -2573,6 +5061,110 @@ export type AnalyticsControllerOverview200 = {
   alerts: AnalyticsControllerOverview200AlertsItem[];
 };
 
+export type AdminDashboardControllerDashboardParams = {
+days: string;
+};
+
+export type AdminDashboardControllerDashboard200Period = {
+  days: number;
+  startDate: string;
+  endDate: string;
+};
+
+export type AdminDashboardControllerDashboard200KpisUsers = {
+  total: number;
+  active: number;
+  blocked: number;
+  sellers: number;
+};
+
+export type AdminDashboardControllerDashboard200KpisCatalog = {
+  total: number;
+  public: number;
+  pendingModeration: number;
+};
+
+export type AdminDashboardControllerDashboard200KpisOrders = {
+  total: number;
+  pendingConfirmation: number;
+  pendingPickup: number;
+  pendingDelivery: number;
+  delivered: number;
+  cancelled: number;
+  returned: number;
+};
+
+export type AdminDashboardControllerDashboard200KpisRevenue = {
+  delivered: number;
+  pending: number;
+};
+
+export type AdminDashboardControllerDashboard200Kpis = {
+  users: AdminDashboardControllerDashboard200KpisUsers;
+  catalog: AdminDashboardControllerDashboard200KpisCatalog;
+  orders: AdminDashboardControllerDashboard200KpisOrders;
+  revenue: AdminDashboardControllerDashboard200KpisRevenue;
+};
+
+export type AdminDashboardControllerDashboard200Queue = {
+  pendingConfirmation: number;
+  pendingPickup: number;
+  pendingModeration: number;
+  pendingWithdrawals: number;
+  newSellers: number;
+  lowStock: number;
+};
+
+export type AdminDashboardControllerDashboard200SeriesItem = {
+  date: string;
+  revenue: number;
+  ordersCreated: number;
+  deliveredOrders: number;
+};
+
+export type AdminDashboardControllerDashboard200RecentOrdersItem = {
+  id: number;
+  status: string;
+  paymentMethod: string;
+  createdAt: string;
+  customerName: string;
+  itemCount: number;
+  total: number;
+};
+
+export type AdminDashboardControllerDashboard200TopProductsItem = {
+  productId: number | null;
+  name: string;
+  sales: number;
+  revenue: number;
+};
+
+export type AdminDashboardControllerDashboard200NewSellersItem = {
+  id: number;
+  name: string;
+  email: string;
+  shopName: string | null;
+  createdAt: string;
+};
+
+export type AdminDashboardControllerDashboard200LowStockItemsItem = {
+  productId: number;
+  productName: string;
+  skuValue: string;
+  stock: number;
+};
+
+export type AdminDashboardControllerDashboard200 = {
+  period: AdminDashboardControllerDashboard200Period;
+  kpis: AdminDashboardControllerDashboard200Kpis;
+  queue: AdminDashboardControllerDashboard200Queue;
+  series: AdminDashboardControllerDashboard200SeriesItem[];
+  recentOrders: AdminDashboardControllerDashboard200RecentOrdersItem[];
+  topProducts: AdminDashboardControllerDashboard200TopProductsItem[];
+  newSellers: AdminDashboardControllerDashboard200NewSellersItem[];
+  lowStockItems: AdminDashboardControllerDashboard200LowStockItemsItem[];
+};
+
 export type NotificationControllerFindAllParams = {
 /**
  * @minimum 1
@@ -2617,9 +5209,7 @@ export type NotificationControllerFindAll200DataItem = {
   type: NotificationControllerFindAll200DataItemType;
   title: string;
   message: string;
-  /** @nullable */
   referenceId: number | null;
-  /** @nullable */
   referenceType: string | null;
   isRead: boolean;
   createdAt: string;
@@ -2711,7 +5301,6 @@ export type CartControllerGetCart200ItemItemsItemSku = {
 export type CartControllerGetCart200ItemItemsItem = {
   id: number;
   quantity: number;
-  /** @nullable */
   promotionPercent: number | null;
   createdAt: string;
   updatedAt: string;
@@ -2777,14 +5366,23 @@ export type BuyerOrderControllerFindAll200ItemHistoryItem = {
   oldStatus: string;
   newStatus: string;
   actorType: string;
-  /** @nullable */
   actorId: number | null;
-  /** @nullable */
   reason: string | null;
-  /** @nullable */
   note: string | null;
   createdAt: string;
 };
+
+export type BuyerOrderControllerFindAll200ItemCreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type BuyerOrderControllerFindAll200ItemCreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: BuyerOrderControllerFindAll200ItemCreatedByShopSetting;
+} | null;
 
 export type BuyerOrderControllerFindAll200ItemUser = {
   id: number;
@@ -2797,26 +5395,19 @@ export type BuyerOrderControllerFindAll200Item = {
   userId: number;
   status: string;
   paymentMethod?: BuyerOrderControllerFindAll200ItemPaymentMethod;
-  /** @nullable */
   voucherCode?: string | null;
-  /** @nullable */
   shippingName?: string | null;
-  /** @nullable */
   shippingPhone?: string | null;
-  /** @nullable */
   shippingAddress?: string | null;
-  /** @nullable */
   sellerNote?: string | null;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
   snapshots: BuyerOrderControllerFindAll200ItemSnapshotsItem[];
   history?: BuyerOrderControllerFindAll200ItemHistoryItem[];
+  createdBy?: BuyerOrderControllerFindAll200ItemCreatedBy;
   user?: BuyerOrderControllerFindAll200ItemUser;
 };
 
@@ -2874,14 +5465,23 @@ export type BuyerOrderControllerCreate200HistoryItem = {
   oldStatus: string;
   newStatus: string;
   actorType: string;
-  /** @nullable */
   actorId: number | null;
-  /** @nullable */
   reason: string | null;
-  /** @nullable */
   note: string | null;
   createdAt: string;
 };
+
+export type BuyerOrderControllerCreate200CreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type BuyerOrderControllerCreate200CreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: BuyerOrderControllerCreate200CreatedByShopSetting;
+} | null;
 
 export type BuyerOrderControllerCreate200User = {
   id: number;
@@ -2894,26 +5494,19 @@ export type BuyerOrderControllerCreate200 = {
   userId: number;
   status: string;
   paymentMethod?: BuyerOrderControllerCreate200PaymentMethod;
-  /** @nullable */
   voucherCode?: string | null;
-  /** @nullable */
   shippingName?: string | null;
-  /** @nullable */
   shippingPhone?: string | null;
-  /** @nullable */
   shippingAddress?: string | null;
-  /** @nullable */
   sellerNote?: string | null;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
   snapshots: BuyerOrderControllerCreate200SnapshotsItem[];
   history?: BuyerOrderControllerCreate200HistoryItem[];
+  createdBy?: BuyerOrderControllerCreate200CreatedBy;
   user?: BuyerOrderControllerCreate200User;
 };
 
@@ -2945,14 +5538,23 @@ export type BuyerOrderControllerFindOne200HistoryItem = {
   oldStatus: string;
   newStatus: string;
   actorType: string;
-  /** @nullable */
   actorId: number | null;
-  /** @nullable */
   reason: string | null;
-  /** @nullable */
   note: string | null;
   createdAt: string;
 };
+
+export type BuyerOrderControllerFindOne200CreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type BuyerOrderControllerFindOne200CreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: BuyerOrderControllerFindOne200CreatedByShopSetting;
+} | null;
 
 export type BuyerOrderControllerFindOne200User = {
   id: number;
@@ -2965,26 +5567,19 @@ export type BuyerOrderControllerFindOne200 = {
   userId: number;
   status: string;
   paymentMethod?: BuyerOrderControllerFindOne200PaymentMethod;
-  /** @nullable */
   voucherCode?: string | null;
-  /** @nullable */
   shippingName?: string | null;
-  /** @nullable */
   shippingPhone?: string | null;
-  /** @nullable */
   shippingAddress?: string | null;
-  /** @nullable */
   sellerNote?: string | null;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
   snapshots: BuyerOrderControllerFindOne200SnapshotsItem[];
   history?: BuyerOrderControllerFindOne200HistoryItem[];
+  createdBy?: BuyerOrderControllerFindOne200CreatedBy;
   user?: BuyerOrderControllerFindOne200User;
 };
 
@@ -3016,14 +5611,23 @@ export type BuyerOrderControllerCancel200HistoryItem = {
   oldStatus: string;
   newStatus: string;
   actorType: string;
-  /** @nullable */
   actorId: number | null;
-  /** @nullable */
   reason: string | null;
-  /** @nullable */
   note: string | null;
   createdAt: string;
 };
+
+export type BuyerOrderControllerCancel200CreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type BuyerOrderControllerCancel200CreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: BuyerOrderControllerCancel200CreatedByShopSetting;
+} | null;
 
 export type BuyerOrderControllerCancel200User = {
   id: number;
@@ -3036,26 +5640,19 @@ export type BuyerOrderControllerCancel200 = {
   userId: number;
   status: string;
   paymentMethod?: BuyerOrderControllerCancel200PaymentMethod;
-  /** @nullable */
   voucherCode?: string | null;
-  /** @nullable */
   shippingName?: string | null;
-  /** @nullable */
   shippingPhone?: string | null;
-  /** @nullable */
   shippingAddress?: string | null;
-  /** @nullable */
   sellerNote?: string | null;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
   snapshots: BuyerOrderControllerCancel200SnapshotsItem[];
   history?: BuyerOrderControllerCancel200HistoryItem[];
+  createdBy?: BuyerOrderControllerCancel200CreatedBy;
   user?: BuyerOrderControllerCancel200User;
 };
 
@@ -3087,14 +5684,23 @@ export type BuyerOrderControllerConfirmReceived200HistoryItem = {
   oldStatus: string;
   newStatus: string;
   actorType: string;
-  /** @nullable */
   actorId: number | null;
-  /** @nullable */
   reason: string | null;
-  /** @nullable */
   note: string | null;
   createdAt: string;
 };
+
+export type BuyerOrderControllerConfirmReceived200CreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type BuyerOrderControllerConfirmReceived200CreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: BuyerOrderControllerConfirmReceived200CreatedByShopSetting;
+} | null;
 
 export type BuyerOrderControllerConfirmReceived200User = {
   id: number;
@@ -3107,26 +5713,19 @@ export type BuyerOrderControllerConfirmReceived200 = {
   userId: number;
   status: string;
   paymentMethod?: BuyerOrderControllerConfirmReceived200PaymentMethod;
-  /** @nullable */
   voucherCode?: string | null;
-  /** @nullable */
   shippingName?: string | null;
-  /** @nullable */
   shippingPhone?: string | null;
-  /** @nullable */
   shippingAddress?: string | null;
-  /** @nullable */
   sellerNote?: string | null;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
   snapshots: BuyerOrderControllerConfirmReceived200SnapshotsItem[];
   history?: BuyerOrderControllerConfirmReceived200HistoryItem[];
+  createdBy?: BuyerOrderControllerConfirmReceived200CreatedBy;
   user?: BuyerOrderControllerConfirmReceived200User;
 };
 
@@ -3158,14 +5757,23 @@ export type SellerOrderControllerFindAllManage200ItemHistoryItem = {
   oldStatus: string;
   newStatus: string;
   actorType: string;
-  /** @nullable */
   actorId: number | null;
-  /** @nullable */
   reason: string | null;
-  /** @nullable */
   note: string | null;
   createdAt: string;
 };
+
+export type SellerOrderControllerFindAllManage200ItemCreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type SellerOrderControllerFindAllManage200ItemCreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: SellerOrderControllerFindAllManage200ItemCreatedByShopSetting;
+} | null;
 
 export type SellerOrderControllerFindAllManage200ItemUser = {
   id: number;
@@ -3178,26 +5786,19 @@ export type SellerOrderControllerFindAllManage200Item = {
   userId: number;
   status: string;
   paymentMethod?: SellerOrderControllerFindAllManage200ItemPaymentMethod;
-  /** @nullable */
   voucherCode?: string | null;
-  /** @nullable */
   shippingName?: string | null;
-  /** @nullable */
   shippingPhone?: string | null;
-  /** @nullable */
   shippingAddress?: string | null;
-  /** @nullable */
   sellerNote?: string | null;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
   snapshots: SellerOrderControllerFindAllManage200ItemSnapshotsItem[];
   history?: SellerOrderControllerFindAllManage200ItemHistoryItem[];
+  createdBy?: SellerOrderControllerFindAllManage200ItemCreatedBy;
   user?: SellerOrderControllerFindAllManage200ItemUser;
 };
 
@@ -3229,14 +5830,23 @@ export type SellerOrderControllerFindOneManage200HistoryItem = {
   oldStatus: string;
   newStatus: string;
   actorType: string;
-  /** @nullable */
   actorId: number | null;
-  /** @nullable */
   reason: string | null;
-  /** @nullable */
   note: string | null;
   createdAt: string;
 };
+
+export type SellerOrderControllerFindOneManage200CreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type SellerOrderControllerFindOneManage200CreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: SellerOrderControllerFindOneManage200CreatedByShopSetting;
+} | null;
 
 export type SellerOrderControllerFindOneManage200User = {
   id: number;
@@ -3249,34 +5859,23 @@ export type SellerOrderControllerFindOneManage200 = {
   userId: number;
   status: string;
   paymentMethod?: SellerOrderControllerFindOneManage200PaymentMethod;
-  /** @nullable */
   voucherCode?: string | null;
-  /** @nullable */
   shippingName?: string | null;
-  /** @nullable */
   shippingPhone?: string | null;
-  /** @nullable */
   shippingAddress?: string | null;
-  /** @nullable */
   sellerNote?: string | null;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
   snapshots: SellerOrderControllerFindOneManage200SnapshotsItem[];
   history?: SellerOrderControllerFindOneManage200HistoryItem[];
+  createdBy?: SellerOrderControllerFindOneManage200CreatedBy;
   user?: SellerOrderControllerFindOneManage200User;
 };
 
 export type SellerOrderControllerUpdateOrderBody = {
-  /**
-     * @maxLength 1000
-     * @nullable
-     */
   sellerNote: string | null;
 };
 
@@ -3308,14 +5907,23 @@ export type SellerOrderControllerUpdateOrder200HistoryItem = {
   oldStatus: string;
   newStatus: string;
   actorType: string;
-  /** @nullable */
   actorId: number | null;
-  /** @nullable */
   reason: string | null;
-  /** @nullable */
   note: string | null;
   createdAt: string;
 };
+
+export type SellerOrderControllerUpdateOrder200CreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type SellerOrderControllerUpdateOrder200CreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: SellerOrderControllerUpdateOrder200CreatedByShopSetting;
+} | null;
 
 export type SellerOrderControllerUpdateOrder200User = {
   id: number;
@@ -3328,26 +5936,19 @@ export type SellerOrderControllerUpdateOrder200 = {
   userId: number;
   status: string;
   paymentMethod?: SellerOrderControllerUpdateOrder200PaymentMethod;
-  /** @nullable */
   voucherCode?: string | null;
-  /** @nullable */
   shippingName?: string | null;
-  /** @nullable */
   shippingPhone?: string | null;
-  /** @nullable */
   shippingAddress?: string | null;
-  /** @nullable */
   sellerNote?: string | null;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
   snapshots: SellerOrderControllerUpdateOrder200SnapshotsItem[];
   history?: SellerOrderControllerUpdateOrder200HistoryItem[];
+  createdBy?: SellerOrderControllerUpdateOrder200CreatedBy;
   user?: SellerOrderControllerUpdateOrder200User;
 };
 
@@ -3399,14 +6000,23 @@ export type SellerOrderControllerUpdateStatus200HistoryItem = {
   oldStatus: string;
   newStatus: string;
   actorType: string;
-  /** @nullable */
   actorId: number | null;
-  /** @nullable */
   reason: string | null;
-  /** @nullable */
   note: string | null;
   createdAt: string;
 };
+
+export type SellerOrderControllerUpdateStatus200CreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type SellerOrderControllerUpdateStatus200CreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: SellerOrderControllerUpdateStatus200CreatedByShopSetting;
+} | null;
 
 export type SellerOrderControllerUpdateStatus200User = {
   id: number;
@@ -3419,26 +6029,19 @@ export type SellerOrderControllerUpdateStatus200 = {
   userId: number;
   status: string;
   paymentMethod?: SellerOrderControllerUpdateStatus200PaymentMethod;
-  /** @nullable */
   voucherCode?: string | null;
-  /** @nullable */
   shippingName?: string | null;
-  /** @nullable */
   shippingPhone?: string | null;
-  /** @nullable */
   shippingAddress?: string | null;
-  /** @nullable */
   sellerNote?: string | null;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
   snapshots: SellerOrderControllerUpdateStatus200SnapshotsItem[];
   history?: SellerOrderControllerUpdateStatus200HistoryItem[];
+  createdBy?: SellerOrderControllerUpdateStatus200CreatedBy;
   user?: SellerOrderControllerUpdateStatus200User;
 };
 
@@ -3458,11 +6061,8 @@ export type FinanceControllerTransactions200DataItem = {
   type: string;
   amount: number;
   balanceAfter: number;
-  /** @nullable */
   referenceType?: string | null;
-  /** @nullable */
   referenceId?: number | null;
-  /** @nullable */
   note?: string | null;
   createdAt: string;
 };
@@ -3493,11 +6093,8 @@ export type FinanceControllerCreateWithdrawal200 = {
   bankAccount: string;
   bankHolder: string;
   status: string;
-  /** @nullable */
   reviewedById?: number | null;
-  /** @nullable */
   reviewedAt?: string | null;
-  /** @nullable */
   note?: string | null;
   createdAt: string;
 };
@@ -3515,11 +6112,8 @@ export type FinanceControllerWithdrawals200DataItem = {
   bankAccount: string;
   bankHolder: string;
   status: string;
-  /** @nullable */
   reviewedById?: number | null;
-  /** @nullable */
   reviewedAt?: string | null;
-  /** @nullable */
   note?: string | null;
   createdAt: string;
 };
@@ -3540,7 +6134,6 @@ limit: string;
 export type ManageWithdrawalControllerFindAll200DataItemSeller = {
   id: number;
   name: string;
-  /** @nullable */
   shopName: string | null;
 };
 
@@ -3552,11 +6145,8 @@ export type ManageWithdrawalControllerFindAll200DataItem = {
   bankAccount: string;
   bankHolder: string;
   status: string;
-  /** @nullable */
   reviewedById?: number | null;
-  /** @nullable */
   reviewedAt?: string | null;
-  /** @nullable */
   note?: string | null;
   createdAt: string;
   seller: ManageWithdrawalControllerFindAll200DataItemSeller;
@@ -3591,16 +6181,13 @@ export type ManageWithdrawalControllerReview200 = {
   bankAccount: string;
   bankHolder: string;
   status: string;
-  /** @nullable */
   reviewedById?: number | null;
-  /** @nullable */
   reviewedAt?: string | null;
-  /** @nullable */
   note?: string | null;
   createdAt: string;
 };
 
-export type BuyerPaymentControllerCreateBody = {
+export type BuyerPaymentControllerCreateVnpayBody = {
   /**
      * @minItems 1
      * @items.maximum 9007199254740991
@@ -3626,7 +6213,7 @@ export type BuyerPaymentControllerCreateBody = {
   shippingAddress: string;
 };
 
-export type BuyerPaymentControllerCreate200ItemsItem = {
+export type BuyerPaymentControllerCreateVnpay200ItemsItem = {
   id: number;
   productName: string;
   price: number;
@@ -3636,28 +6223,48 @@ export type BuyerPaymentControllerCreate200ItemsItem = {
   quantity: number;
 };
 
-export type BuyerPaymentControllerCreate200 = {
+export type BuyerPaymentControllerCreateVnpay200 = {
   id: number;
   status: string;
   amount: number;
   expiresAt: string;
-  /** @nullable */
   checkoutUrl: string | null;
-  /** @nullable */
   qrDataUrl: string | null;
-  /** @nullable */
   transferContent: string | null;
-  /** @nullable */
   receivingAccountNo: string | null;
-  /** @nullable */
   receivingAccountName: string | null;
-  /** @nullable */
   receivingBankBin: string | null;
-  /** @nullable */
   orderId: number | null;
-  /** @nullable */
+  orderIds?: number[];
   failureReason: string | null;
-  items: BuyerPaymentControllerCreate200ItemsItem[];
+  items: BuyerPaymentControllerCreateVnpay200ItemsItem[];
+};
+
+export type BuyerPaymentControllerHandleVnpayReturn200ItemsItem = {
+  id: number;
+  productName: string;
+  price: number;
+  discountAmount: number;
+  images: unknown;
+  skuValue: string;
+  quantity: number;
+};
+
+export type BuyerPaymentControllerHandleVnpayReturn200 = {
+  id: number;
+  status: string;
+  amount: number;
+  expiresAt: string;
+  checkoutUrl: string | null;
+  qrDataUrl: string | null;
+  transferContent: string | null;
+  receivingAccountNo: string | null;
+  receivingAccountName: string | null;
+  receivingBankBin: string | null;
+  orderId: number | null;
+  orderIds?: number[];
+  failureReason: string | null;
+  items: BuyerPaymentControllerHandleVnpayReturn200ItemsItem[];
 };
 
 export type BuyerPaymentControllerFindOne200ItemsItem = {
@@ -3675,23 +6282,43 @@ export type BuyerPaymentControllerFindOne200 = {
   status: string;
   amount: number;
   expiresAt: string;
-  /** @nullable */
   checkoutUrl: string | null;
-  /** @nullable */
   qrDataUrl: string | null;
-  /** @nullable */
   transferContent: string | null;
-  /** @nullable */
   receivingAccountNo: string | null;
-  /** @nullable */
   receivingAccountName: string | null;
-  /** @nullable */
   receivingBankBin: string | null;
-  /** @nullable */
   orderId: number | null;
-  /** @nullable */
+  orderIds?: number[];
   failureReason: string | null;
   items: BuyerPaymentControllerFindOne200ItemsItem[];
+};
+
+export type BuyerPaymentControllerRefreshCheckout200ItemsItem = {
+  id: number;
+  productName: string;
+  price: number;
+  discountAmount: number;
+  images: unknown;
+  skuValue: string;
+  quantity: number;
+};
+
+export type BuyerPaymentControllerRefreshCheckout200 = {
+  id: number;
+  status: string;
+  amount: number;
+  expiresAt: string;
+  checkoutUrl: string | null;
+  qrDataUrl: string | null;
+  transferContent: string | null;
+  receivingAccountNo: string | null;
+  receivingAccountName: string | null;
+  receivingBankBin: string | null;
+  orderId: number | null;
+  orderIds?: number[];
+  failureReason: string | null;
+  items: BuyerPaymentControllerRefreshCheckout200ItemsItem[];
 };
 
 export type ManagePaymentControllerFindAllParams = {
@@ -3706,6 +6333,15 @@ export type ManagePaymentControllerReviewRefundBody = {
   note: string;
 };
 
+export type RiskControllerListParams = {
+status: string;
+priority: string;
+rule: string;
+activeOnly: string;
+page: string;
+limit: string;
+};
+
 export type ReviewControllerFindByProductParams = {
 page: string;
 limit: string;
@@ -3714,7 +6350,6 @@ limit: string;
 export type ReviewControllerFindByProduct200DataItemUser = {
   id: number;
   name: string;
-  /** @nullable */
   avatar: string | null;
 };
 
@@ -3726,9 +6361,7 @@ export type ReviewControllerFindByProduct200DataItem = {
   userId: number;
   createdAt: string;
   updatedAt: string;
-  /** @nullable */
   replyContent?: string | null;
-  /** @nullable */
   repliedAt?: string | null;
   user: ReviewControllerFindByProduct200DataItemUser;
 };
@@ -3771,7 +6404,6 @@ export type ReviewControllerCreateBody = {
 export type ReviewControllerCreate200User = {
   id: number;
   name: string;
-  /** @nullable */
   avatar: string | null;
 };
 
@@ -3783,9 +6415,7 @@ export type ReviewControllerCreate200 = {
   userId: number;
   createdAt: string;
   updatedAt: string;
-  /** @nullable */
   replyContent?: string | null;
-  /** @nullable */
   repliedAt?: string | null;
   user: ReviewControllerCreate200User;
 };
@@ -3794,7 +6424,6 @@ export type ReviewControllerFindMine200ItemProduct = {
   id: number;
   sku: string;
   name: string;
-  /** @nullable */
   image: string | null;
 };
 
@@ -3811,7 +6440,6 @@ export type ReviewControllerRemove200Product = {
   id: number;
   sku: string;
   name: string;
-  /** @nullable */
   image: string | null;
 };
 
@@ -3832,7 +6460,6 @@ limit: string;
 export type ManageReviewControllerFindAll200DataItemUser = {
   id: number;
   name: string;
-  /** @nullable */
   avatar: string | null;
 };
 
@@ -3840,7 +6467,6 @@ export type ManageReviewControllerFindAll200DataItemProduct = {
   id: number;
   sku: string;
   name: string;
-  /** @nullable */
   image: string | null;
 };
 
@@ -3852,9 +6478,7 @@ export type ManageReviewControllerFindAll200DataItem = {
   userId: number;
   createdAt: string;
   updatedAt: string;
-  /** @nullable */
   replyContent?: string | null;
-  /** @nullable */
   repliedAt?: string | null;
   user: ManageReviewControllerFindAll200DataItemUser;
   product: ManageReviewControllerFindAll200DataItemProduct;
@@ -3878,7 +6502,6 @@ export type ManageReviewControllerReplyBody = {
 export type ManageReviewControllerReply200User = {
   id: number;
   name: string;
-  /** @nullable */
   avatar: string | null;
 };
 
@@ -3890,9 +6513,7 @@ export type ManageReviewControllerReply200 = {
   userId: number;
   createdAt: string;
   updatedAt: string;
-  /** @nullable */
   replyContent?: string | null;
-  /** @nullable */
   repliedAt?: string | null;
   user: ManageReviewControllerReply200User;
 };
@@ -3981,7 +6602,6 @@ export type WishlistControllerFindAll200ItemProductCategoriesItemCategoryTransla
 
 export type WishlistControllerFindAll200ItemProductCategoriesItemCategory = {
   id: number;
-  /** @nullable */
   parentCategoryId: number | null;
   translations: WishlistControllerFindAll200ItemProductCategoriesItemCategoryTranslationsItem[];
 };
@@ -4006,6 +6626,18 @@ export type WishlistControllerFindAll200ItemProductBrand = {
   translations: WishlistControllerFindAll200ItemProductBrandTranslationsItem[];
 };
 
+export type WishlistControllerFindAll200ItemProductCreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type WishlistControllerFindAll200ItemProductCreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: WishlistControllerFindAll200ItemProductCreatedByShopSetting;
+} | null;
+
 export type WishlistControllerFindAll200ItemProductReviewSummary = {
   average: number;
   count: number;
@@ -4019,11 +6651,8 @@ export type WishlistControllerFindAll200ItemProduct = {
   isPublic: boolean;
   moderationStatus: WishlistControllerFindAll200ItemProductModerationStatus;
   brandId: number;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -4032,6 +6661,7 @@ export type WishlistControllerFindAll200ItemProduct = {
   skus: WishlistControllerFindAll200ItemProductSkusItem[];
   categories: WishlistControllerFindAll200ItemProductCategoriesItem[];
   brand: WishlistControllerFindAll200ItemProductBrand;
+  createdBy?: WishlistControllerFindAll200ItemProductCreatedBy;
   reviewSummary?: WishlistControllerFindAll200ItemProductReviewSummary;
 };
 
@@ -4127,7 +6757,6 @@ export type WishlistControllerAdd200ProductCategoriesItemCategoryTranslationsIte
 
 export type WishlistControllerAdd200ProductCategoriesItemCategory = {
   id: number;
-  /** @nullable */
   parentCategoryId: number | null;
   translations: WishlistControllerAdd200ProductCategoriesItemCategoryTranslationsItem[];
 };
@@ -4152,6 +6781,18 @@ export type WishlistControllerAdd200ProductBrand = {
   translations: WishlistControllerAdd200ProductBrandTranslationsItem[];
 };
 
+export type WishlistControllerAdd200ProductCreatedByShopSetting = {
+  logo?: string | null;
+  vacationMode?: boolean;
+} | null;
+
+export type WishlistControllerAdd200ProductCreatedBy = {
+  id: number;
+  shopName: string | null;
+  avatar: string | null;
+  shopSetting?: WishlistControllerAdd200ProductCreatedByShopSetting;
+} | null;
+
 export type WishlistControllerAdd200ProductReviewSummary = {
   average: number;
   count: number;
@@ -4165,11 +6806,8 @@ export type WishlistControllerAdd200Product = {
   isPublic: boolean;
   moderationStatus: WishlistControllerAdd200ProductModerationStatus;
   brandId: number;
-  /** @nullable */
   createdById: number | null;
-  /** @nullable */
   updatedById: number | null;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -4178,6 +6816,7 @@ export type WishlistControllerAdd200Product = {
   skus: WishlistControllerAdd200ProductSkusItem[];
   categories: WishlistControllerAdd200ProductCategoriesItem[];
   brand: WishlistControllerAdd200ProductBrand;
+  createdBy?: WishlistControllerAdd200ProductCreatedBy;
   reviewSummary?: WishlistControllerAdd200ProductReviewSummary;
 };
 
@@ -4225,18 +6864,13 @@ export type PromotionControllerFindAll200Item = {
   name: string;
   type: PromotionControllerFindAll200ItemType;
   discountPercent: number;
-  /** @nullable */
   code: string | null;
-  /** @nullable */
   startAt: string | null;
-  /** @nullable */
   endAt: string | null;
-  /** @nullable */
   maxUses: number | null;
   usedCount: number;
   isActive: boolean;
   createdById: number;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -4316,18 +6950,13 @@ export type PromotionControllerCreate200 = {
   name: string;
   type: PromotionControllerCreate200Type;
   discountPercent: number;
-  /** @nullable */
   code: string | null;
-  /** @nullable */
   startAt: string | null;
-  /** @nullable */
   endAt: string | null;
-  /** @nullable */
   maxUses: number | null;
   usedCount: number;
   isActive: boolean;
   createdById: number;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -4370,18 +6999,13 @@ export type PromotionControllerFindOne200 = {
   name: string;
   type: PromotionControllerFindOne200Type;
   discountPercent: number;
-  /** @nullable */
   code: string | null;
-  /** @nullable */
   startAt: string | null;
-  /** @nullable */
   endAt: string | null;
-  /** @nullable */
   maxUses: number | null;
   usedCount: number;
   isActive: boolean;
   createdById: number;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -4401,9 +7025,7 @@ export type PromotionControllerUpdateBody = {
   discountPercent?: number;
   /** @pattern ^[A-Z0-9]{4,20}$ */
   code?: string;
-  /** @nullable */
   startAt?: string | null;
-  /** @nullable */
   endAt?: string | null;
   /**
      * @minimum 1
@@ -4454,18 +7076,13 @@ export type PromotionControllerUpdate200 = {
   name: string;
   type: PromotionControllerUpdate200Type;
   discountPercent: number;
-  /** @nullable */
   code: string | null;
-  /** @nullable */
   startAt: string | null;
-  /** @nullable */
   endAt: string | null;
-  /** @nullable */
   maxUses: number | null;
   usedCount: number;
   isActive: boolean;
   createdById: number;
-  /** @nullable */
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -4475,62 +7092,44 @@ export type PromotionControllerUpdate200 = {
 export type ChatControllerFindAll200ItemBuyer = {
   id: number;
   name: string;
-  /** @nullable */
   avatar: string | null;
-  /** @nullable */
   shopName: string | null;
 };
 
 export type ChatControllerFindAll200ItemSeller = {
   id: number;
   name: string;
-  /** @nullable */
   avatar: string | null;
-  /** @nullable */
   shopName: string | null;
   autoReplyEnabled?: boolean;
-  /** @nullable */
   autoReplyMessage?: string | null;
 };
 
 export type ChatControllerFindAll200ItemLastMessageFromUser = {
   id: number;
   name: string;
-  /** @nullable */
   avatar: string | null;
-  /** @nullable */
   shopName: string | null;
 };
 
-/**
- * @nullable
- */
 export type ChatControllerFindAll200ItemLastMessage = {
   id: number;
   conversationId: number;
   fromUserId: number;
   toUserId: number;
   content: string;
-  /** @nullable */
   imageUrl: string | null;
-  /** @nullable */
   voucherCode: string | null;
-  /** @nullable */
   productId: number | null;
-  /** @nullable */
   readAt: string | null;
   createdAt: string;
   fromUser: ChatControllerFindAll200ItemLastMessageFromUser;
 } | null;
 
-/**
- * @nullable
- */
 export type ChatControllerFindAll200ItemProduct = {
   id: number;
   sku: string;
   name: string;
-  /** @nullable */
   image: string | null;
 } | null;
 
@@ -4538,18 +7137,14 @@ export type ChatControllerFindAll200Item = {
   id: number;
   buyerId: number;
   sellerId: number;
-  /** @nullable */
   productId: number | null;
-  /** @nullable */
   lastMessageAt: string | null;
   createdAt: string;
   updatedAt: string;
   buyer: ChatControllerFindAll200ItemBuyer;
   seller: ChatControllerFindAll200ItemSeller;
   unreadCount: number;
-  /** @nullable */
   lastMessage?: ChatControllerFindAll200ItemLastMessage;
-  /** @nullable */
   product?: ChatControllerFindAll200ItemProduct;
 };
 
@@ -4569,62 +7164,44 @@ export type ChatControllerCreateBody = {
 export type ChatControllerCreate200Buyer = {
   id: number;
   name: string;
-  /** @nullable */
   avatar: string | null;
-  /** @nullable */
   shopName: string | null;
 };
 
 export type ChatControllerCreate200Seller = {
   id: number;
   name: string;
-  /** @nullable */
   avatar: string | null;
-  /** @nullable */
   shopName: string | null;
   autoReplyEnabled?: boolean;
-  /** @nullable */
   autoReplyMessage?: string | null;
 };
 
 export type ChatControllerCreate200LastMessageFromUser = {
   id: number;
   name: string;
-  /** @nullable */
   avatar: string | null;
-  /** @nullable */
   shopName: string | null;
 };
 
-/**
- * @nullable
- */
 export type ChatControllerCreate200LastMessage = {
   id: number;
   conversationId: number;
   fromUserId: number;
   toUserId: number;
   content: string;
-  /** @nullable */
   imageUrl: string | null;
-  /** @nullable */
   voucherCode: string | null;
-  /** @nullable */
   productId: number | null;
-  /** @nullable */
   readAt: string | null;
   createdAt: string;
   fromUser: ChatControllerCreate200LastMessageFromUser;
 } | null;
 
-/**
- * @nullable
- */
 export type ChatControllerCreate200Product = {
   id: number;
   sku: string;
   name: string;
-  /** @nullable */
   image: string | null;
 } | null;
 
@@ -4632,80 +7209,58 @@ export type ChatControllerCreate200 = {
   id: number;
   buyerId: number;
   sellerId: number;
-  /** @nullable */
   productId: number | null;
-  /** @nullable */
   lastMessageAt: string | null;
   createdAt: string;
   updatedAt: string;
   buyer: ChatControllerCreate200Buyer;
   seller: ChatControllerCreate200Seller;
   unreadCount: number;
-  /** @nullable */
   lastMessage?: ChatControllerCreate200LastMessage;
-  /** @nullable */
   product?: ChatControllerCreate200Product;
 };
 
 export type ChatControllerFindOne200Buyer = {
   id: number;
   name: string;
-  /** @nullable */
   avatar: string | null;
-  /** @nullable */
   shopName: string | null;
 };
 
 export type ChatControllerFindOne200Seller = {
   id: number;
   name: string;
-  /** @nullable */
   avatar: string | null;
-  /** @nullable */
   shopName: string | null;
   autoReplyEnabled?: boolean;
-  /** @nullable */
   autoReplyMessage?: string | null;
 };
 
 export type ChatControllerFindOne200LastMessageFromUser = {
   id: number;
   name: string;
-  /** @nullable */
   avatar: string | null;
-  /** @nullable */
   shopName: string | null;
 };
 
-/**
- * @nullable
- */
 export type ChatControllerFindOne200LastMessage = {
   id: number;
   conversationId: number;
   fromUserId: number;
   toUserId: number;
   content: string;
-  /** @nullable */
   imageUrl: string | null;
-  /** @nullable */
   voucherCode: string | null;
-  /** @nullable */
   productId: number | null;
-  /** @nullable */
   readAt: string | null;
   createdAt: string;
   fromUser: ChatControllerFindOne200LastMessageFromUser;
 } | null;
 
-/**
- * @nullable
- */
 export type ChatControllerFindOne200Product = {
   id: number;
   sku: string;
   name: string;
-  /** @nullable */
   image: string | null;
 } | null;
 
@@ -4713,18 +7268,14 @@ export type ChatControllerFindOne200 = {
   id: number;
   buyerId: number;
   sellerId: number;
-  /** @nullable */
   productId: number | null;
-  /** @nullable */
   lastMessageAt: string | null;
   createdAt: string;
   updatedAt: string;
   buyer: ChatControllerFindOne200Buyer;
   seller: ChatControllerFindOne200Seller;
   unreadCount: number;
-  /** @nullable */
   lastMessage?: ChatControllerFindOne200LastMessage;
-  /** @nullable */
   product?: ChatControllerFindOne200Product;
 };
 
@@ -4736,9 +7287,7 @@ limit: string;
 export type ChatControllerMessages200DataItemFromUser = {
   id: number;
   name: string;
-  /** @nullable */
   avatar: string | null;
-  /** @nullable */
   shopName: string | null;
 };
 
@@ -4748,13 +7297,9 @@ export type ChatControllerMessages200DataItem = {
   fromUserId: number;
   toUserId: number;
   content: string;
-  /** @nullable */
   imageUrl: string | null;
-  /** @nullable */
   voucherCode: string | null;
-  /** @nullable */
   productId: number | null;
-  /** @nullable */
   readAt: string | null;
   createdAt: string;
   fromUser: ChatControllerMessages200DataItemFromUser;
@@ -4784,9 +7329,7 @@ export type ChatControllerSendBody = {
 export type ChatControllerSend200FromUser = {
   id: number;
   name: string;
-  /** @nullable */
   avatar: string | null;
-  /** @nullable */
   shopName: string | null;
 };
 
@@ -4796,13 +7339,9 @@ export type ChatControllerSend200 = {
   fromUserId: number;
   toUserId: number;
   content: string;
-  /** @nullable */
   imageUrl: string | null;
-  /** @nullable */
   voucherCode: string | null;
-  /** @nullable */
   productId: number | null;
-  /** @nullable */
   readAt: string | null;
   createdAt: string;
   fromUser: ChatControllerSend200FromUser;
@@ -4816,20 +7355,15 @@ export type ChatControllerUpdateSettingsBody = {
 
 export type ChatControllerUpdateSettings200 = {
   autoReplyEnabled: boolean;
-  /** @nullable */
   autoReplyMessage: string | null;
 };
 
 export type ShopSettingsControllerGetMySettings200 = {
   id: number;
   sellerId: number;
-  /** @nullable */
   logo: string | null;
-  /** @nullable */
   banner: string | null;
-  /** @nullable */
   description: string | null;
-  /** @nullable */
   pickupAddress: string | null;
   shippingChannels: unknown | null;
   operatingHours: unknown | null;
@@ -4841,13 +7375,9 @@ export type ShopSettingsControllerGetMySettings200 = {
 };
 
 export type ShopSettingsControllerUpdateMySettingsBody = {
-  /** @nullable */
   logo?: string | null;
-  /** @nullable */
   banner?: string | null;
-  /** @nullable */
   description?: string | null;
-  /** @nullable */
   pickupAddress?: string | null;
   shippingChannels?: unknown | null;
   operatingHours?: unknown | null;
@@ -4859,13 +7389,9 @@ export type ShopSettingsControllerUpdateMySettingsBody = {
 export type ShopSettingsControllerUpdateMySettings200 = {
   id: number;
   sellerId: number;
-  /** @nullable */
   logo: string | null;
-  /** @nullable */
   banner: string | null;
-  /** @nullable */
   description: string | null;
-  /** @nullable */
   pickupAddress: string | null;
   shippingChannels: unknown | null;
   operatingHours: unknown | null;
@@ -4879,13 +7405,9 @@ export type ShopSettingsControllerUpdateMySettings200 = {
 export type ShopSettingsControllerGetPublicSettings200 = {
   id: number;
   sellerId: number;
-  /** @nullable */
   logo: string | null;
-  /** @nullable */
   banner: string | null;
-  /** @nullable */
   description: string | null;
-  /** @nullable */
   pickupAddress: string | null;
   shippingChannels: unknown | null;
   operatingHours: unknown | null;
@@ -4901,6 +7423,8 @@ keyword: string;
 };
 
 export type ShopsControllerSearchShops200Item = { [key: string]: unknown };
+
+export type ShopsControllerGetFeaturedShops200Item = { [key: string]: unknown };
 
 export type ShopsControllerGetShop200 = { [key: string]: unknown };
 
@@ -5097,6 +7621,87 @@ export type AddressControllerUpdate200 = {
   userId: number;
   createdAt: string;
   updatedAt: string;
+};
+
+export type SellerSocialControllerMyPostsParams = {
+page: string;
+limit: string;
+};
+
+export type SellerSocialControllerSellerPostsParams = {
+page: string;
+limit: string;
+userId: string;
+};
+
+export type SellerSocialControllerGetFeedParams = {
+tab: string;
+cursor: string;
+limit: string;
+};
+
+export type SellerSocialControllerExploreSellersParams = {
+keyword: string;
+};
+
+export type SellerSocialControllerFeaturedSellersParams = {
+userId: string;
+};
+
+export type StudioControllerUploadBodyKind = typeof StudioControllerUploadBodyKind[keyof typeof StudioControllerUploadBodyKind];
+
+
+export const StudioControllerUploadBodyKind = {
+  SOURCE: 'SOURCE',
+  BANNER_EXPORT: 'BANNER_EXPORT',
+  PRODUCT_CUTOUT: 'PRODUCT_CUTOUT',
+  LOGO: 'LOGO',
+  REVIEW_PREVIEW: 'REVIEW_PREVIEW',
+} as const;
+
+export type StudioControllerUploadBody = {
+  file: Blob;
+  kind: StudioControllerUploadBodyKind;
+  designId?: string;
+  designVersion?: number;
+};
+
+export type StudioControllerAssetsParams = {
+page: string;
+};
+
+export type StudioControllerJobsParams = {
+page?: string;
+action?: StudioControllerJobsAction;
+};
+
+export type StudioControllerJobsAction = typeof StudioControllerJobsAction[keyof typeof StudioControllerJobsAction];
+
+
+export const StudioControllerJobsAction = {
+  IMAGE_EDIT: 'IMAGE_EDIT',
+  GENERATE_BACKGROUND: 'GENERATE_BACKGROUND',
+  ANALYZE: 'ANALYZE',
+  LAYOUT: 'LAYOUT',
+  EDIT: 'EDIT',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type StudioWorkspaceControllerProductsParams = {
+search: string;
+page: string;
+};
+
+export type StudioWorkspaceControllerDesignsParams = {
+page: string;
+};
+
+export type StudioWorkspaceControllerRevisionsParams = {
+page: string;
+};
+
+export type StudioWorkspaceControllerTemplatesParams = {
+page: string;
 };
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -11406,6 +14011,93 @@ export function useAnalyticsControllerOverview<TData = Awaited<ReturnType<typeof
 
 
 
+export const adminDashboardControllerDashboard = (
+    params: AdminDashboardControllerDashboardParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<AdminDashboardControllerDashboard200>> => {
+
+
+    return axios.default.get(
+      `/manage/admin/dashboard`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getAdminDashboardControllerDashboardQueryKey = (params?: AdminDashboardControllerDashboardParams,) => {
+    return [
+    `/manage/admin/dashboard`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getAdminDashboardControllerDashboardQueryOptions = <TData = Awaited<ReturnType<typeof adminDashboardControllerDashboard>>, TError = AxiosError<unknown>>(params: AdminDashboardControllerDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminDashboardControllerDashboard>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminDashboardControllerDashboardQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminDashboardControllerDashboard>>> = ({ signal }) => adminDashboardControllerDashboard(params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminDashboardControllerDashboard>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AdminDashboardControllerDashboardQueryResult = NonNullable<Awaited<ReturnType<typeof adminDashboardControllerDashboard>>>
+export type AdminDashboardControllerDashboardQueryError = AxiosError<unknown>
+
+
+export function useAdminDashboardControllerDashboard<TData = Awaited<ReturnType<typeof adminDashboardControllerDashboard>>, TError = AxiosError<unknown>>(
+ params: AdminDashboardControllerDashboardParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminDashboardControllerDashboard>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminDashboardControllerDashboard>>,
+          TError,
+          Awaited<ReturnType<typeof adminDashboardControllerDashboard>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAdminDashboardControllerDashboard<TData = Awaited<ReturnType<typeof adminDashboardControllerDashboard>>, TError = AxiosError<unknown>>(
+ params: AdminDashboardControllerDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminDashboardControllerDashboard>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminDashboardControllerDashboard>>,
+          TError,
+          Awaited<ReturnType<typeof adminDashboardControllerDashboard>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAdminDashboardControllerDashboard<TData = Awaited<ReturnType<typeof adminDashboardControllerDashboard>>, TError = AxiosError<unknown>>(
+ params: AdminDashboardControllerDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminDashboardControllerDashboard>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useAdminDashboardControllerDashboard<TData = Awaited<ReturnType<typeof adminDashboardControllerDashboard>>, TError = AxiosError<unknown>>(
+ params: AdminDashboardControllerDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminDashboardControllerDashboard>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAdminDashboardControllerDashboardQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const notificationControllerFindAll = (
     params?: NotificationControllerFindAllParams, options?: AxiosRequestConfig
  ): Promise<AxiosResponse<NotificationControllerFindAll200>> => {
@@ -13496,80 +16188,165 @@ export function useManageWithdrawalControllerReview<TData = Awaited<ReturnType<t
 
 
 
-export const buyerPaymentControllerCreate = (
-    buyerPaymentControllerCreateBody: BuyerPaymentControllerCreateBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<BuyerPaymentControllerCreate200>> => {
+export const buyerPaymentControllerCreateVnpay = (
+    buyerPaymentControllerCreateVnpayBody: BuyerPaymentControllerCreateVnpayBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<BuyerPaymentControllerCreateVnpay200>> => {
 
 
     return axios.default.post(
-      `/buyer/payments/vietqr`,
-      buyerPaymentControllerCreateBody,options
+      `/buyer/payments/vnpay`,
+      buyerPaymentControllerCreateVnpayBody,options
     );
   }
 
 
 
 
-export const getBuyerPaymentControllerCreateQueryKey = (buyerPaymentControllerCreateBody?: BuyerPaymentControllerCreateBody,) => {
+export const getBuyerPaymentControllerCreateVnpayQueryKey = (buyerPaymentControllerCreateVnpayBody?: BuyerPaymentControllerCreateVnpayBody,) => {
     return [
-    'POST', `/buyer/payments/vietqr`, buyerPaymentControllerCreateBody
+    'POST', `/buyer/payments/vnpay`, buyerPaymentControllerCreateVnpayBody
     ] as const;
     }
 
 
-export const getBuyerPaymentControllerCreateQueryOptions = <TData = Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError = AxiosError<unknown>>(buyerPaymentControllerCreateBody: BuyerPaymentControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getBuyerPaymentControllerCreateVnpayQueryOptions = <TData = Awaited<ReturnType<typeof buyerPaymentControllerCreateVnpay>>, TError = AxiosError<unknown>>(buyerPaymentControllerCreateVnpayBody: BuyerPaymentControllerCreateVnpayBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreateVnpay>>, TError, TData>>, axios?: AxiosRequestConfig}
 ) => {
 
 const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBuyerPaymentControllerCreateQueryKey(buyerPaymentControllerCreateBody);
+  const queryKey =  queryOptions?.queryKey ?? getBuyerPaymentControllerCreateVnpayQueryKey(buyerPaymentControllerCreateVnpayBody);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof buyerPaymentControllerCreate>>> = ({ signal }) => buyerPaymentControllerCreate(buyerPaymentControllerCreateBody, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof buyerPaymentControllerCreateVnpay>>> = ({ signal }) => buyerPaymentControllerCreateVnpay(buyerPaymentControllerCreateVnpayBody, { signal, ...axiosOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreateVnpay>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type BuyerPaymentControllerCreateQueryResult = NonNullable<Awaited<ReturnType<typeof buyerPaymentControllerCreate>>>
-export type BuyerPaymentControllerCreateQueryError = AxiosError<unknown>
+export type BuyerPaymentControllerCreateVnpayQueryResult = NonNullable<Awaited<ReturnType<typeof buyerPaymentControllerCreateVnpay>>>
+export type BuyerPaymentControllerCreateVnpayQueryError = AxiosError<unknown>
 
 
-export function useBuyerPaymentControllerCreate<TData = Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError = AxiosError<unknown>>(
- buyerPaymentControllerCreateBody: BuyerPaymentControllerCreateBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError, TData>> & Pick<
+export function useBuyerPaymentControllerCreateVnpay<TData = Awaited<ReturnType<typeof buyerPaymentControllerCreateVnpay>>, TError = AxiosError<unknown>>(
+ buyerPaymentControllerCreateVnpayBody: BuyerPaymentControllerCreateVnpayBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreateVnpay>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof buyerPaymentControllerCreate>>,
+          Awaited<ReturnType<typeof buyerPaymentControllerCreateVnpay>>,
           TError,
-          Awaited<ReturnType<typeof buyerPaymentControllerCreate>>
+          Awaited<ReturnType<typeof buyerPaymentControllerCreateVnpay>>
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useBuyerPaymentControllerCreate<TData = Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError = AxiosError<unknown>>(
- buyerPaymentControllerCreateBody: BuyerPaymentControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError, TData>> & Pick<
+export function useBuyerPaymentControllerCreateVnpay<TData = Awaited<ReturnType<typeof buyerPaymentControllerCreateVnpay>>, TError = AxiosError<unknown>>(
+ buyerPaymentControllerCreateVnpayBody: BuyerPaymentControllerCreateVnpayBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreateVnpay>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof buyerPaymentControllerCreate>>,
+          Awaited<ReturnType<typeof buyerPaymentControllerCreateVnpay>>,
           TError,
-          Awaited<ReturnType<typeof buyerPaymentControllerCreate>>
+          Awaited<ReturnType<typeof buyerPaymentControllerCreateVnpay>>
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useBuyerPaymentControllerCreate<TData = Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError = AxiosError<unknown>>(
- buyerPaymentControllerCreateBody: BuyerPaymentControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useBuyerPaymentControllerCreateVnpay<TData = Awaited<ReturnType<typeof buyerPaymentControllerCreateVnpay>>, TError = AxiosError<unknown>>(
+ buyerPaymentControllerCreateVnpayBody: BuyerPaymentControllerCreateVnpayBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreateVnpay>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useBuyerPaymentControllerCreate<TData = Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError = AxiosError<unknown>>(
- buyerPaymentControllerCreateBody: BuyerPaymentControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useBuyerPaymentControllerCreateVnpay<TData = Awaited<ReturnType<typeof buyerPaymentControllerCreateVnpay>>, TError = AxiosError<unknown>>(
+ buyerPaymentControllerCreateVnpayBody: BuyerPaymentControllerCreateVnpayBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreateVnpay>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBuyerPaymentControllerCreateQueryOptions(buyerPaymentControllerCreateBody,options)
+  const queryOptions = getBuyerPaymentControllerCreateVnpayQueryOptions(buyerPaymentControllerCreateVnpayBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const buyerPaymentControllerHandleVnpayReturn = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<BuyerPaymentControllerHandleVnpayReturn200>> => {
+
+
+    return axios.default.get(
+      `/buyer/payments/vnpay/return`,options
+    );
+  }
+
+
+
+
+export const getBuyerPaymentControllerHandleVnpayReturnQueryKey = () => {
+    return [
+    `/buyer/payments/vnpay/return`
+    ] as const;
+    }
+
+
+export const getBuyerPaymentControllerHandleVnpayReturnQueryOptions = <TData = Awaited<ReturnType<typeof buyerPaymentControllerHandleVnpayReturn>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerHandleVnpayReturn>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getBuyerPaymentControllerHandleVnpayReturnQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof buyerPaymentControllerHandleVnpayReturn>>> = ({ signal }) => buyerPaymentControllerHandleVnpayReturn({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerHandleVnpayReturn>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BuyerPaymentControllerHandleVnpayReturnQueryResult = NonNullable<Awaited<ReturnType<typeof buyerPaymentControllerHandleVnpayReturn>>>
+export type BuyerPaymentControllerHandleVnpayReturnQueryError = AxiosError<unknown>
+
+
+export function useBuyerPaymentControllerHandleVnpayReturn<TData = Awaited<ReturnType<typeof buyerPaymentControllerHandleVnpayReturn>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerHandleVnpayReturn>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerPaymentControllerHandleVnpayReturn>>,
+          TError,
+          Awaited<ReturnType<typeof buyerPaymentControllerHandleVnpayReturn>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useBuyerPaymentControllerHandleVnpayReturn<TData = Awaited<ReturnType<typeof buyerPaymentControllerHandleVnpayReturn>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerHandleVnpayReturn>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerPaymentControllerHandleVnpayReturn>>,
+          TError,
+          Awaited<ReturnType<typeof buyerPaymentControllerHandleVnpayReturn>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useBuyerPaymentControllerHandleVnpayReturn<TData = Awaited<ReturnType<typeof buyerPaymentControllerHandleVnpayReturn>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerHandleVnpayReturn>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useBuyerPaymentControllerHandleVnpayReturn<TData = Awaited<ReturnType<typeof buyerPaymentControllerHandleVnpayReturn>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerHandleVnpayReturn>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getBuyerPaymentControllerHandleVnpayReturnQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -13667,13 +16444,13 @@ export function useBuyerPaymentControllerFindOne<TData = Awaited<ReturnType<type
 
 
 
-export const vietQrWebhookControllerReceive = (
-     options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
+export const buyerPaymentControllerRefreshCheckout = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<BuyerPaymentControllerRefreshCheckout200>> => {
 
 
     return axios.default.post(
-      `/webhooks/vietqr`,
+      `/buyer/payments/${id}/checkout`,
       undefined,options
     );
   }
@@ -13681,66 +16458,323 @@ export const vietQrWebhookControllerReceive = (
 
 
 
-export const getVietQrWebhookControllerReceiveQueryKey = () => {
+export const getBuyerPaymentControllerRefreshCheckoutQueryKey = (id: number,) => {
     return [
-    'POST', `/webhooks/vietqr`
+    'POST', `/buyer/payments/${id}/checkout`
     ] as const;
     }
 
 
-export const getVietQrWebhookControllerReceiveQueryOptions = <TData = Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getBuyerPaymentControllerRefreshCheckoutQueryOptions = <TData = Awaited<ReturnType<typeof buyerPaymentControllerRefreshCheckout>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerRefreshCheckout>>, TError, TData>>, axios?: AxiosRequestConfig}
 ) => {
 
 const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getVietQrWebhookControllerReceiveQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getBuyerPaymentControllerRefreshCheckoutQueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>> = ({ signal }) => vietQrWebhookControllerReceive({ signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof buyerPaymentControllerRefreshCheckout>>> = ({ signal }) => buyerPaymentControllerRefreshCheckout(id, { signal, ...axiosOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerRefreshCheckout>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type VietQrWebhookControllerReceiveQueryResult = NonNullable<Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>>
-export type VietQrWebhookControllerReceiveQueryError = AxiosError<unknown>
+export type BuyerPaymentControllerRefreshCheckoutQueryResult = NonNullable<Awaited<ReturnType<typeof buyerPaymentControllerRefreshCheckout>>>
+export type BuyerPaymentControllerRefreshCheckoutQueryError = AxiosError<unknown>
 
 
-export function useVietQrWebhookControllerReceive<TData = Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError = AxiosError<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError, TData>> & Pick<
+export function useBuyerPaymentControllerRefreshCheckout<TData = Awaited<ReturnType<typeof buyerPaymentControllerRefreshCheckout>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerRefreshCheckout>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>,
+          Awaited<ReturnType<typeof buyerPaymentControllerRefreshCheckout>>,
           TError,
-          Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>
+          Awaited<ReturnType<typeof buyerPaymentControllerRefreshCheckout>>
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useVietQrWebhookControllerReceive<TData = Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError, TData>> & Pick<
+export function useBuyerPaymentControllerRefreshCheckout<TData = Awaited<ReturnType<typeof buyerPaymentControllerRefreshCheckout>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerRefreshCheckout>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>,
+          Awaited<ReturnType<typeof buyerPaymentControllerRefreshCheckout>>,
           TError,
-          Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>
+          Awaited<ReturnType<typeof buyerPaymentControllerRefreshCheckout>>
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useVietQrWebhookControllerReceive<TData = Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useBuyerPaymentControllerRefreshCheckout<TData = Awaited<ReturnType<typeof buyerPaymentControllerRefreshCheckout>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerRefreshCheckout>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useVietQrWebhookControllerReceive<TData = Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vietQrWebhookControllerReceive>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useBuyerPaymentControllerRefreshCheckout<TData = Awaited<ReturnType<typeof buyerPaymentControllerRefreshCheckout>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerRefreshCheckout>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getVietQrWebhookControllerReceiveQueryOptions(options)
+  const queryOptions = getBuyerPaymentControllerRefreshCheckoutQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const vnpayWebhookControllerReceiveReturn = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/webhooks/vnpay/return`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getVnpayWebhookControllerReceiveReturnQueryKey = () => {
+    return [
+    'POST', `/webhooks/vnpay/return`
+    ] as const;
+    }
+
+
+export const getVnpayWebhookControllerReceiveReturnQueryOptions = <TData = Awaited<ReturnType<typeof vnpayWebhookControllerReceiveReturn>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vnpayWebhookControllerReceiveReturn>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getVnpayWebhookControllerReceiveReturnQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof vnpayWebhookControllerReceiveReturn>>> = ({ signal }) => vnpayWebhookControllerReceiveReturn({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof vnpayWebhookControllerReceiveReturn>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type VnpayWebhookControllerReceiveReturnQueryResult = NonNullable<Awaited<ReturnType<typeof vnpayWebhookControllerReceiveReturn>>>
+export type VnpayWebhookControllerReceiveReturnQueryError = AxiosError<unknown>
+
+
+export function useVnpayWebhookControllerReceiveReturn<TData = Awaited<ReturnType<typeof vnpayWebhookControllerReceiveReturn>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof vnpayWebhookControllerReceiveReturn>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof vnpayWebhookControllerReceiveReturn>>,
+          TError,
+          Awaited<ReturnType<typeof vnpayWebhookControllerReceiveReturn>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useVnpayWebhookControllerReceiveReturn<TData = Awaited<ReturnType<typeof vnpayWebhookControllerReceiveReturn>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vnpayWebhookControllerReceiveReturn>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof vnpayWebhookControllerReceiveReturn>>,
+          TError,
+          Awaited<ReturnType<typeof vnpayWebhookControllerReceiveReturn>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useVnpayWebhookControllerReceiveReturn<TData = Awaited<ReturnType<typeof vnpayWebhookControllerReceiveReturn>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vnpayWebhookControllerReceiveReturn>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useVnpayWebhookControllerReceiveReturn<TData = Awaited<ReturnType<typeof vnpayWebhookControllerReceiveReturn>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vnpayWebhookControllerReceiveReturn>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getVnpayWebhookControllerReceiveReturnQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const vnpayWebhookControllerReceiveGet = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/webhooks/vnpay`,options
+    );
+  }
+
+
+
+
+export const getVnpayWebhookControllerReceiveGetQueryKey = () => {
+    return [
+    `/webhooks/vnpay`
+    ] as const;
+    }
+
+
+export const getVnpayWebhookControllerReceiveGetQueryOptions = <TData = Awaited<ReturnType<typeof vnpayWebhookControllerReceiveGet>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vnpayWebhookControllerReceiveGet>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getVnpayWebhookControllerReceiveGetQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof vnpayWebhookControllerReceiveGet>>> = ({ signal }) => vnpayWebhookControllerReceiveGet({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof vnpayWebhookControllerReceiveGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type VnpayWebhookControllerReceiveGetQueryResult = NonNullable<Awaited<ReturnType<typeof vnpayWebhookControllerReceiveGet>>>
+export type VnpayWebhookControllerReceiveGetQueryError = AxiosError<unknown>
+
+
+export function useVnpayWebhookControllerReceiveGet<TData = Awaited<ReturnType<typeof vnpayWebhookControllerReceiveGet>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof vnpayWebhookControllerReceiveGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof vnpayWebhookControllerReceiveGet>>,
+          TError,
+          Awaited<ReturnType<typeof vnpayWebhookControllerReceiveGet>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useVnpayWebhookControllerReceiveGet<TData = Awaited<ReturnType<typeof vnpayWebhookControllerReceiveGet>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vnpayWebhookControllerReceiveGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof vnpayWebhookControllerReceiveGet>>,
+          TError,
+          Awaited<ReturnType<typeof vnpayWebhookControllerReceiveGet>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useVnpayWebhookControllerReceiveGet<TData = Awaited<ReturnType<typeof vnpayWebhookControllerReceiveGet>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vnpayWebhookControllerReceiveGet>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useVnpayWebhookControllerReceiveGet<TData = Awaited<ReturnType<typeof vnpayWebhookControllerReceiveGet>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vnpayWebhookControllerReceiveGet>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getVnpayWebhookControllerReceiveGetQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const vnpayWebhookControllerReceivePost = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/webhooks/vnpay`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getVnpayWebhookControllerReceivePostQueryKey = () => {
+    return [
+    'POST', `/webhooks/vnpay`
+    ] as const;
+    }
+
+
+export const getVnpayWebhookControllerReceivePostQueryOptions = <TData = Awaited<ReturnType<typeof vnpayWebhookControllerReceivePost>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vnpayWebhookControllerReceivePost>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getVnpayWebhookControllerReceivePostQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof vnpayWebhookControllerReceivePost>>> = ({ signal }) => vnpayWebhookControllerReceivePost({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof vnpayWebhookControllerReceivePost>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type VnpayWebhookControllerReceivePostQueryResult = NonNullable<Awaited<ReturnType<typeof vnpayWebhookControllerReceivePost>>>
+export type VnpayWebhookControllerReceivePostQueryError = AxiosError<unknown>
+
+
+export function useVnpayWebhookControllerReceivePost<TData = Awaited<ReturnType<typeof vnpayWebhookControllerReceivePost>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof vnpayWebhookControllerReceivePost>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof vnpayWebhookControllerReceivePost>>,
+          TError,
+          Awaited<ReturnType<typeof vnpayWebhookControllerReceivePost>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useVnpayWebhookControllerReceivePost<TData = Awaited<ReturnType<typeof vnpayWebhookControllerReceivePost>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vnpayWebhookControllerReceivePost>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof vnpayWebhookControllerReceivePost>>,
+          TError,
+          Awaited<ReturnType<typeof vnpayWebhookControllerReceivePost>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useVnpayWebhookControllerReceivePost<TData = Awaited<ReturnType<typeof vnpayWebhookControllerReceivePost>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vnpayWebhookControllerReceivePost>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useVnpayWebhookControllerReceivePost<TData = Awaited<ReturnType<typeof vnpayWebhookControllerReceivePost>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof vnpayWebhookControllerReceivePost>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getVnpayWebhookControllerReceivePostQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -13921,6 +16955,1348 @@ export function useManagePaymentControllerReviewRefund<TData = Awaited<ReturnTyp
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getManagePaymentControllerReviewRefundQueryOptions(id,managePaymentControllerReviewRefundBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const riskControllerList = (
+    params: RiskControllerListParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/manage/admin/risk-cases`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getRiskControllerListQueryKey = (params?: RiskControllerListParams,) => {
+    return [
+    `/manage/admin/risk-cases`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getRiskControllerListQueryOptions = <TData = Awaited<ReturnType<typeof riskControllerList>>, TError = AxiosError<unknown>>(params: RiskControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerList>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRiskControllerListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof riskControllerList>>> = ({ signal }) => riskControllerList(params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof riskControllerList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RiskControllerListQueryResult = NonNullable<Awaited<ReturnType<typeof riskControllerList>>>
+export type RiskControllerListQueryError = AxiosError<unknown>
+
+
+export function useRiskControllerList<TData = Awaited<ReturnType<typeof riskControllerList>>, TError = AxiosError<unknown>>(
+ params: RiskControllerListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof riskControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof riskControllerList>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRiskControllerList<TData = Awaited<ReturnType<typeof riskControllerList>>, TError = AxiosError<unknown>>(
+ params: RiskControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof riskControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof riskControllerList>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRiskControllerList<TData = Awaited<ReturnType<typeof riskControllerList>>, TError = AxiosError<unknown>>(
+ params: RiskControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerList>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useRiskControllerList<TData = Awaited<ReturnType<typeof riskControllerList>>, TError = AxiosError<unknown>>(
+ params: RiskControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerList>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRiskControllerListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const riskControllerSummary = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/manage/admin/risk-cases/summary`,options
+    );
+  }
+
+
+
+
+export const getRiskControllerSummaryQueryKey = () => {
+    return [
+    `/manage/admin/risk-cases/summary`
+    ] as const;
+    }
+
+
+export const getRiskControllerSummaryQueryOptions = <TData = Awaited<ReturnType<typeof riskControllerSummary>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerSummary>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRiskControllerSummaryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof riskControllerSummary>>> = ({ signal }) => riskControllerSummary({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof riskControllerSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RiskControllerSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof riskControllerSummary>>>
+export type RiskControllerSummaryQueryError = AxiosError<unknown>
+
+
+export function useRiskControllerSummary<TData = Awaited<ReturnType<typeof riskControllerSummary>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerSummary>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof riskControllerSummary>>,
+          TError,
+          Awaited<ReturnType<typeof riskControllerSummary>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRiskControllerSummary<TData = Awaited<ReturnType<typeof riskControllerSummary>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerSummary>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof riskControllerSummary>>,
+          TError,
+          Awaited<ReturnType<typeof riskControllerSummary>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRiskControllerSummary<TData = Awaited<ReturnType<typeof riskControllerSummary>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerSummary>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useRiskControllerSummary<TData = Awaited<ReturnType<typeof riskControllerSummary>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerSummary>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRiskControllerSummaryQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const riskControllerScan = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/manage/admin/risk-cases/scan`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getRiskControllerScanQueryKey = () => {
+    return [
+    'POST', `/manage/admin/risk-cases/scan`
+    ] as const;
+    }
+
+
+export const getRiskControllerScanQueryOptions = <TData = Awaited<ReturnType<typeof riskControllerScan>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerScan>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRiskControllerScanQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof riskControllerScan>>> = ({ signal }) => riskControllerScan({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof riskControllerScan>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RiskControllerScanQueryResult = NonNullable<Awaited<ReturnType<typeof riskControllerScan>>>
+export type RiskControllerScanQueryError = AxiosError<unknown>
+
+
+export function useRiskControllerScan<TData = Awaited<ReturnType<typeof riskControllerScan>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerScan>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof riskControllerScan>>,
+          TError,
+          Awaited<ReturnType<typeof riskControllerScan>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRiskControllerScan<TData = Awaited<ReturnType<typeof riskControllerScan>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerScan>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof riskControllerScan>>,
+          TError,
+          Awaited<ReturnType<typeof riskControllerScan>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRiskControllerScan<TData = Awaited<ReturnType<typeof riskControllerScan>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerScan>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useRiskControllerScan<TData = Awaited<ReturnType<typeof riskControllerScan>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerScan>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRiskControllerScanQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const riskControllerDetail = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/manage/admin/risk-cases/${id}`,options
+    );
+  }
+
+
+
+
+export const getRiskControllerDetailQueryKey = (id: number,) => {
+    return [
+    `/manage/admin/risk-cases/${id}`
+    ] as const;
+    }
+
+
+export const getRiskControllerDetailQueryOptions = <TData = Awaited<ReturnType<typeof riskControllerDetail>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerDetail>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRiskControllerDetailQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof riskControllerDetail>>> = ({ signal }) => riskControllerDetail(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof riskControllerDetail>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RiskControllerDetailQueryResult = NonNullable<Awaited<ReturnType<typeof riskControllerDetail>>>
+export type RiskControllerDetailQueryError = AxiosError<unknown>
+
+
+export function useRiskControllerDetail<TData = Awaited<ReturnType<typeof riskControllerDetail>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerDetail>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof riskControllerDetail>>,
+          TError,
+          Awaited<ReturnType<typeof riskControllerDetail>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRiskControllerDetail<TData = Awaited<ReturnType<typeof riskControllerDetail>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerDetail>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof riskControllerDetail>>,
+          TError,
+          Awaited<ReturnType<typeof riskControllerDetail>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRiskControllerDetail<TData = Awaited<ReturnType<typeof riskControllerDetail>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerDetail>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useRiskControllerDetail<TData = Awaited<ReturnType<typeof riskControllerDetail>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerDetail>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRiskControllerDetailQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const riskControllerAiSummary = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/manage/admin/risk-cases/${id}/ai-summary`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getRiskControllerAiSummaryQueryKey = (id: number,) => {
+    return [
+    'POST', `/manage/admin/risk-cases/${id}/ai-summary`
+    ] as const;
+    }
+
+
+export const getRiskControllerAiSummaryQueryOptions = <TData = Awaited<ReturnType<typeof riskControllerAiSummary>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerAiSummary>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRiskControllerAiSummaryQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof riskControllerAiSummary>>> = ({ signal }) => riskControllerAiSummary(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof riskControllerAiSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RiskControllerAiSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof riskControllerAiSummary>>>
+export type RiskControllerAiSummaryQueryError = AxiosError<unknown>
+
+
+export function useRiskControllerAiSummary<TData = Awaited<ReturnType<typeof riskControllerAiSummary>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerAiSummary>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof riskControllerAiSummary>>,
+          TError,
+          Awaited<ReturnType<typeof riskControllerAiSummary>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRiskControllerAiSummary<TData = Awaited<ReturnType<typeof riskControllerAiSummary>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerAiSummary>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof riskControllerAiSummary>>,
+          TError,
+          Awaited<ReturnType<typeof riskControllerAiSummary>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRiskControllerAiSummary<TData = Awaited<ReturnType<typeof riskControllerAiSummary>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerAiSummary>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useRiskControllerAiSummary<TData = Awaited<ReturnType<typeof riskControllerAiSummary>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerAiSummary>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRiskControllerAiSummaryQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const riskControllerReview = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.patch(
+      `/manage/admin/risk-cases/${id}/review`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getRiskControllerReviewQueryKey = (id: number,) => {
+    return [
+    'PATCH', `/manage/admin/risk-cases/${id}/review`
+    ] as const;
+    }
+
+
+export const getRiskControllerReviewQueryOptions = <TData = Awaited<ReturnType<typeof riskControllerReview>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerReview>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRiskControllerReviewQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof riskControllerReview>>> = ({ signal }) => riskControllerReview(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof riskControllerReview>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RiskControllerReviewQueryResult = NonNullable<Awaited<ReturnType<typeof riskControllerReview>>>
+export type RiskControllerReviewQueryError = AxiosError<unknown>
+
+
+export function useRiskControllerReview<TData = Awaited<ReturnType<typeof riskControllerReview>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerReview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof riskControllerReview>>,
+          TError,
+          Awaited<ReturnType<typeof riskControllerReview>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRiskControllerReview<TData = Awaited<ReturnType<typeof riskControllerReview>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerReview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof riskControllerReview>>,
+          TError,
+          Awaited<ReturnType<typeof riskControllerReview>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRiskControllerReview<TData = Awaited<ReturnType<typeof riskControllerReview>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerReview>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useRiskControllerReview<TData = Awaited<ReturnType<typeof riskControllerReview>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof riskControllerReview>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRiskControllerReviewQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary AI Shopping Concierge: Trợ lý mua sắm thông minh cho khách hàng
+ */
+export const aiControllerShoppingAssistant = (
+    shoppingAssistantDto: ShoppingAssistantDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/ai/shopping-assistant`,
+      shoppingAssistantDto,options
+    );
+  }
+
+
+
+
+export const getAiControllerShoppingAssistantQueryKey = (shoppingAssistantDto?: ShoppingAssistantDto,) => {
+    return [
+    'POST', `/ai/shopping-assistant`, shoppingAssistantDto
+    ] as const;
+    }
+
+
+export const getAiControllerShoppingAssistantQueryOptions = <TData = Awaited<ReturnType<typeof aiControllerShoppingAssistant>>, TError = AxiosError<unknown>>(shoppingAssistantDto: ShoppingAssistantDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerShoppingAssistant>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAiControllerShoppingAssistantQueryKey(shoppingAssistantDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof aiControllerShoppingAssistant>>> = ({ signal }) => aiControllerShoppingAssistant(shoppingAssistantDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof aiControllerShoppingAssistant>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AiControllerShoppingAssistantQueryResult = NonNullable<Awaited<ReturnType<typeof aiControllerShoppingAssistant>>>
+export type AiControllerShoppingAssistantQueryError = AxiosError<unknown>
+
+
+export function useAiControllerShoppingAssistant<TData = Awaited<ReturnType<typeof aiControllerShoppingAssistant>>, TError = AxiosError<unknown>>(
+ shoppingAssistantDto: ShoppingAssistantDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerShoppingAssistant>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof aiControllerShoppingAssistant>>,
+          TError,
+          Awaited<ReturnType<typeof aiControllerShoppingAssistant>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAiControllerShoppingAssistant<TData = Awaited<ReturnType<typeof aiControllerShoppingAssistant>>, TError = AxiosError<unknown>>(
+ shoppingAssistantDto: ShoppingAssistantDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerShoppingAssistant>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof aiControllerShoppingAssistant>>,
+          TError,
+          Awaited<ReturnType<typeof aiControllerShoppingAssistant>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAiControllerShoppingAssistant<TData = Awaited<ReturnType<typeof aiControllerShoppingAssistant>>, TError = AxiosError<unknown>>(
+ shoppingAssistantDto: ShoppingAssistantDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerShoppingAssistant>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary AI Shopping Concierge: Trợ lý mua sắm thông minh cho khách hàng
+ */
+
+export function useAiControllerShoppingAssistant<TData = Awaited<ReturnType<typeof aiControllerShoppingAssistant>>, TError = AxiosError<unknown>>(
+ shoppingAssistantDto: ShoppingAssistantDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerShoppingAssistant>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAiControllerShoppingAssistantQueryOptions(shoppingAssistantDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary AI Thẩm định & Tối ưu hóa giỏ hàng
+ */
+export const aiControllerOptimizeCart = (
+    optimizeCartDto: OptimizeCartDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/ai/optimize-cart`,
+      optimizeCartDto,options
+    );
+  }
+
+
+
+
+export const getAiControllerOptimizeCartQueryKey = (optimizeCartDto?: OptimizeCartDto,) => {
+    return [
+    'POST', `/ai/optimize-cart`, optimizeCartDto
+    ] as const;
+    }
+
+
+export const getAiControllerOptimizeCartQueryOptions = <TData = Awaited<ReturnType<typeof aiControllerOptimizeCart>>, TError = AxiosError<unknown>>(optimizeCartDto: OptimizeCartDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerOptimizeCart>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAiControllerOptimizeCartQueryKey(optimizeCartDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof aiControllerOptimizeCart>>> = ({ signal }) => aiControllerOptimizeCart(optimizeCartDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof aiControllerOptimizeCart>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AiControllerOptimizeCartQueryResult = NonNullable<Awaited<ReturnType<typeof aiControllerOptimizeCart>>>
+export type AiControllerOptimizeCartQueryError = AxiosError<unknown>
+
+
+export function useAiControllerOptimizeCart<TData = Awaited<ReturnType<typeof aiControllerOptimizeCart>>, TError = AxiosError<unknown>>(
+ optimizeCartDto: OptimizeCartDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerOptimizeCart>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof aiControllerOptimizeCart>>,
+          TError,
+          Awaited<ReturnType<typeof aiControllerOptimizeCart>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAiControllerOptimizeCart<TData = Awaited<ReturnType<typeof aiControllerOptimizeCart>>, TError = AxiosError<unknown>>(
+ optimizeCartDto: OptimizeCartDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerOptimizeCart>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof aiControllerOptimizeCart>>,
+          TError,
+          Awaited<ReturnType<typeof aiControllerOptimizeCart>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAiControllerOptimizeCart<TData = Awaited<ReturnType<typeof aiControllerOptimizeCart>>, TError = AxiosError<unknown>>(
+ optimizeCartDto: OptimizeCartDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerOptimizeCart>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary AI Thẩm định & Tối ưu hóa giỏ hàng
+ */
+
+export function useAiControllerOptimizeCart<TData = Awaited<ReturnType<typeof aiControllerOptimizeCart>>, TError = AxiosError<unknown>>(
+ optimizeCartDto: OptimizeCartDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerOptimizeCart>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAiControllerOptimizeCartQueryOptions(optimizeCartDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary AI sinh tiêu đề, mô tả và tags chuẩn SEO cho sản phẩm
+ */
+export const aiControllerGenerateProductContent = (
+    generateProductContentDto: GenerateProductContentDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/ai/generate-product-content`,
+      generateProductContentDto,options
+    );
+  }
+
+
+
+
+export const getAiControllerGenerateProductContentQueryKey = (generateProductContentDto?: GenerateProductContentDto,) => {
+    return [
+    'POST', `/ai/generate-product-content`, generateProductContentDto
+    ] as const;
+    }
+
+
+export const getAiControllerGenerateProductContentQueryOptions = <TData = Awaited<ReturnType<typeof aiControllerGenerateProductContent>>, TError = AxiosError<unknown>>(generateProductContentDto: GenerateProductContentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGenerateProductContent>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAiControllerGenerateProductContentQueryKey(generateProductContentDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof aiControllerGenerateProductContent>>> = ({ signal }) => aiControllerGenerateProductContent(generateProductContentDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof aiControllerGenerateProductContent>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AiControllerGenerateProductContentQueryResult = NonNullable<Awaited<ReturnType<typeof aiControllerGenerateProductContent>>>
+export type AiControllerGenerateProductContentQueryError = AxiosError<unknown>
+
+
+export function useAiControllerGenerateProductContent<TData = Awaited<ReturnType<typeof aiControllerGenerateProductContent>>, TError = AxiosError<unknown>>(
+ generateProductContentDto: GenerateProductContentDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGenerateProductContent>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof aiControllerGenerateProductContent>>,
+          TError,
+          Awaited<ReturnType<typeof aiControllerGenerateProductContent>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAiControllerGenerateProductContent<TData = Awaited<ReturnType<typeof aiControllerGenerateProductContent>>, TError = AxiosError<unknown>>(
+ generateProductContentDto: GenerateProductContentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGenerateProductContent>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof aiControllerGenerateProductContent>>,
+          TError,
+          Awaited<ReturnType<typeof aiControllerGenerateProductContent>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAiControllerGenerateProductContent<TData = Awaited<ReturnType<typeof aiControllerGenerateProductContent>>, TError = AxiosError<unknown>>(
+ generateProductContentDto: GenerateProductContentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGenerateProductContent>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary AI sinh tiêu đề, mô tả và tags chuẩn SEO cho sản phẩm
+ */
+
+export function useAiControllerGenerateProductContent<TData = Awaited<ReturnType<typeof aiControllerGenerateProductContent>>, TError = AxiosError<unknown>>(
+ generateProductContentDto: GenerateProductContentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGenerateProductContent>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAiControllerGenerateProductContentQueryOptions(generateProductContentDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary AI phân tích thị trường và gợi ý giá bán tối ưu
+ */
+export const aiControllerSuggestPrice = (
+    suggestPriceDto: SuggestPriceDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/ai/suggest-price`,
+      suggestPriceDto,options
+    );
+  }
+
+
+
+
+export const getAiControllerSuggestPriceQueryKey = (suggestPriceDto?: SuggestPriceDto,) => {
+    return [
+    'POST', `/ai/suggest-price`, suggestPriceDto
+    ] as const;
+    }
+
+
+export const getAiControllerSuggestPriceQueryOptions = <TData = Awaited<ReturnType<typeof aiControllerSuggestPrice>>, TError = AxiosError<unknown>>(suggestPriceDto: SuggestPriceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerSuggestPrice>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAiControllerSuggestPriceQueryKey(suggestPriceDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof aiControllerSuggestPrice>>> = ({ signal }) => aiControllerSuggestPrice(suggestPriceDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof aiControllerSuggestPrice>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AiControllerSuggestPriceQueryResult = NonNullable<Awaited<ReturnType<typeof aiControllerSuggestPrice>>>
+export type AiControllerSuggestPriceQueryError = AxiosError<unknown>
+
+
+export function useAiControllerSuggestPrice<TData = Awaited<ReturnType<typeof aiControllerSuggestPrice>>, TError = AxiosError<unknown>>(
+ suggestPriceDto: SuggestPriceDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerSuggestPrice>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof aiControllerSuggestPrice>>,
+          TError,
+          Awaited<ReturnType<typeof aiControllerSuggestPrice>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAiControllerSuggestPrice<TData = Awaited<ReturnType<typeof aiControllerSuggestPrice>>, TError = AxiosError<unknown>>(
+ suggestPriceDto: SuggestPriceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerSuggestPrice>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof aiControllerSuggestPrice>>,
+          TError,
+          Awaited<ReturnType<typeof aiControllerSuggestPrice>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAiControllerSuggestPrice<TData = Awaited<ReturnType<typeof aiControllerSuggestPrice>>, TError = AxiosError<unknown>>(
+ suggestPriceDto: SuggestPriceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerSuggestPrice>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary AI phân tích thị trường và gợi ý giá bán tối ưu
+ */
+
+export function useAiControllerSuggestPrice<TData = Awaited<ReturnType<typeof aiControllerSuggestPrice>>, TError = AxiosError<unknown>>(
+ suggestPriceDto: SuggestPriceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerSuggestPrice>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAiControllerSuggestPriceQueryOptions(suggestPriceDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary AI tự động soạn câu trả lời khách hàng dựa trên tồn kho
+ */
+export const aiControllerGenerateChatReply = (
+    generateChatReplyDto: GenerateChatReplyDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/ai/generate-chat-reply`,
+      generateChatReplyDto,options
+    );
+  }
+
+
+
+
+export const getAiControllerGenerateChatReplyQueryKey = (generateChatReplyDto?: GenerateChatReplyDto,) => {
+    return [
+    'POST', `/ai/generate-chat-reply`, generateChatReplyDto
+    ] as const;
+    }
+
+
+export const getAiControllerGenerateChatReplyQueryOptions = <TData = Awaited<ReturnType<typeof aiControllerGenerateChatReply>>, TError = AxiosError<unknown>>(generateChatReplyDto: GenerateChatReplyDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGenerateChatReply>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAiControllerGenerateChatReplyQueryKey(generateChatReplyDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof aiControllerGenerateChatReply>>> = ({ signal }) => aiControllerGenerateChatReply(generateChatReplyDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof aiControllerGenerateChatReply>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AiControllerGenerateChatReplyQueryResult = NonNullable<Awaited<ReturnType<typeof aiControllerGenerateChatReply>>>
+export type AiControllerGenerateChatReplyQueryError = AxiosError<unknown>
+
+
+export function useAiControllerGenerateChatReply<TData = Awaited<ReturnType<typeof aiControllerGenerateChatReply>>, TError = AxiosError<unknown>>(
+ generateChatReplyDto: GenerateChatReplyDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGenerateChatReply>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof aiControllerGenerateChatReply>>,
+          TError,
+          Awaited<ReturnType<typeof aiControllerGenerateChatReply>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAiControllerGenerateChatReply<TData = Awaited<ReturnType<typeof aiControllerGenerateChatReply>>, TError = AxiosError<unknown>>(
+ generateChatReplyDto: GenerateChatReplyDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGenerateChatReply>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof aiControllerGenerateChatReply>>,
+          TError,
+          Awaited<ReturnType<typeof aiControllerGenerateChatReply>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAiControllerGenerateChatReply<TData = Awaited<ReturnType<typeof aiControllerGenerateChatReply>>, TError = AxiosError<unknown>>(
+ generateChatReplyDto: GenerateChatReplyDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGenerateChatReply>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary AI tự động soạn câu trả lời khách hàng dựa trên tồn kho
+ */
+
+export function useAiControllerGenerateChatReply<TData = Awaited<ReturnType<typeof aiControllerGenerateChatReply>>, TError = AxiosError<unknown>>(
+ generateChatReplyDto: GenerateChatReplyDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGenerateChatReply>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAiControllerGenerateChatReplyQueryOptions(generateChatReplyDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary AI Business Health Monitor: Đánh giá sức khỏe và gợi ý kinh doanh
+ */
+export const aiControllerGetBusinessInsights = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/ai/business-insights`,options
+    );
+  }
+
+
+
+
+export const getAiControllerGetBusinessInsightsQueryKey = () => {
+    return [
+    `/ai/business-insights`
+    ] as const;
+    }
+
+
+export const getAiControllerGetBusinessInsightsQueryOptions = <TData = Awaited<ReturnType<typeof aiControllerGetBusinessInsights>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGetBusinessInsights>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAiControllerGetBusinessInsightsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof aiControllerGetBusinessInsights>>> = ({ signal }) => aiControllerGetBusinessInsights({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof aiControllerGetBusinessInsights>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AiControllerGetBusinessInsightsQueryResult = NonNullable<Awaited<ReturnType<typeof aiControllerGetBusinessInsights>>>
+export type AiControllerGetBusinessInsightsQueryError = AxiosError<unknown>
+
+
+export function useAiControllerGetBusinessInsights<TData = Awaited<ReturnType<typeof aiControllerGetBusinessInsights>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGetBusinessInsights>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof aiControllerGetBusinessInsights>>,
+          TError,
+          Awaited<ReturnType<typeof aiControllerGetBusinessInsights>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAiControllerGetBusinessInsights<TData = Awaited<ReturnType<typeof aiControllerGetBusinessInsights>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGetBusinessInsights>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof aiControllerGetBusinessInsights>>,
+          TError,
+          Awaited<ReturnType<typeof aiControllerGetBusinessInsights>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAiControllerGetBusinessInsights<TData = Awaited<ReturnType<typeof aiControllerGetBusinessInsights>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGetBusinessInsights>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary AI Business Health Monitor: Đánh giá sức khỏe và gợi ý kinh doanh
+ */
+
+export function useAiControllerGetBusinessInsights<TData = Awaited<ReturnType<typeof aiControllerGetBusinessInsights>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGetBusinessInsights>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAiControllerGetBusinessInsightsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary AI tạo thông điệp thương hiệu và giới thiệu gian hàng
+ */
+export const aiControllerGenerateShopDescription = (
+    generateShopDescriptionDto: GenerateShopDescriptionDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/ai/generate-shop-description`,
+      generateShopDescriptionDto,options
+    );
+  }
+
+
+
+
+export const getAiControllerGenerateShopDescriptionQueryKey = (generateShopDescriptionDto?: GenerateShopDescriptionDto,) => {
+    return [
+    'POST', `/ai/generate-shop-description`, generateShopDescriptionDto
+    ] as const;
+    }
+
+
+export const getAiControllerGenerateShopDescriptionQueryOptions = <TData = Awaited<ReturnType<typeof aiControllerGenerateShopDescription>>, TError = AxiosError<unknown>>(generateShopDescriptionDto: GenerateShopDescriptionDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGenerateShopDescription>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAiControllerGenerateShopDescriptionQueryKey(generateShopDescriptionDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof aiControllerGenerateShopDescription>>> = ({ signal }) => aiControllerGenerateShopDescription(generateShopDescriptionDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof aiControllerGenerateShopDescription>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AiControllerGenerateShopDescriptionQueryResult = NonNullable<Awaited<ReturnType<typeof aiControllerGenerateShopDescription>>>
+export type AiControllerGenerateShopDescriptionQueryError = AxiosError<unknown>
+
+
+export function useAiControllerGenerateShopDescription<TData = Awaited<ReturnType<typeof aiControllerGenerateShopDescription>>, TError = AxiosError<unknown>>(
+ generateShopDescriptionDto: GenerateShopDescriptionDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGenerateShopDescription>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof aiControllerGenerateShopDescription>>,
+          TError,
+          Awaited<ReturnType<typeof aiControllerGenerateShopDescription>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAiControllerGenerateShopDescription<TData = Awaited<ReturnType<typeof aiControllerGenerateShopDescription>>, TError = AxiosError<unknown>>(
+ generateShopDescriptionDto: GenerateShopDescriptionDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGenerateShopDescription>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof aiControllerGenerateShopDescription>>,
+          TError,
+          Awaited<ReturnType<typeof aiControllerGenerateShopDescription>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAiControllerGenerateShopDescription<TData = Awaited<ReturnType<typeof aiControllerGenerateShopDescription>>, TError = AxiosError<unknown>>(
+ generateShopDescriptionDto: GenerateShopDescriptionDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGenerateShopDescription>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary AI tạo thông điệp thương hiệu và giới thiệu gian hàng
+ */
+
+export function useAiControllerGenerateShopDescription<TData = Awaited<ReturnType<typeof aiControllerGenerateShopDescription>>, TError = AxiosError<unknown>>(
+ generateShopDescriptionDto: GenerateShopDescriptionDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerGenerateShopDescription>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAiControllerGenerateShopDescriptionQueryOptions(generateShopDescriptionDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary AI Smart Negotiation: Đề xuất mức giá và soạn tin nhắn mặc cả cho người mua
+ */
+export const aiControllerSuggestBuyerNegotiation = (
+    buyerNegotiateSuggestDto: BuyerNegotiateSuggestDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/ai/negotiate/buyer-suggest`,
+      buyerNegotiateSuggestDto,options
+    );
+  }
+
+
+
+
+export const getAiControllerSuggestBuyerNegotiationQueryKey = (buyerNegotiateSuggestDto?: BuyerNegotiateSuggestDto,) => {
+    return [
+    'POST', `/ai/negotiate/buyer-suggest`, buyerNegotiateSuggestDto
+    ] as const;
+    }
+
+
+export const getAiControllerSuggestBuyerNegotiationQueryOptions = <TData = Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError = AxiosError<unknown>>(buyerNegotiateSuggestDto: BuyerNegotiateSuggestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAiControllerSuggestBuyerNegotiationQueryKey(buyerNegotiateSuggestDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>> = ({ signal }) => aiControllerSuggestBuyerNegotiation(buyerNegotiateSuggestDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AiControllerSuggestBuyerNegotiationQueryResult = NonNullable<Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>>
+export type AiControllerSuggestBuyerNegotiationQueryError = AxiosError<unknown>
+
+
+export function useAiControllerSuggestBuyerNegotiation<TData = Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError = AxiosError<unknown>>(
+ buyerNegotiateSuggestDto: BuyerNegotiateSuggestDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>,
+          TError,
+          Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAiControllerSuggestBuyerNegotiation<TData = Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError = AxiosError<unknown>>(
+ buyerNegotiateSuggestDto: BuyerNegotiateSuggestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>,
+          TError,
+          Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAiControllerSuggestBuyerNegotiation<TData = Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError = AxiosError<unknown>>(
+ buyerNegotiateSuggestDto: BuyerNegotiateSuggestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary AI Smart Negotiation: Đề xuất mức giá và soạn tin nhắn mặc cả cho người mua
+ */
+
+export function useAiControllerSuggestBuyerNegotiation<TData = Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError = AxiosError<unknown>>(
+ buyerNegotiateSuggestDto: BuyerNegotiateSuggestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAiControllerSuggestBuyerNegotiationQueryOptions(buyerNegotiateSuggestDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary AI Seller Deal Advisor: Phân tích lời mặc cả và đề xuất phản hồi cho người bán
+ */
+export const aiControllerAnalyzeSellerNegotiation = (
+    sellerNegotiateAnalyzeDto: SellerNegotiateAnalyzeDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/ai/negotiate/seller-analyze`,
+      sellerNegotiateAnalyzeDto,options
+    );
+  }
+
+
+
+
+export const getAiControllerAnalyzeSellerNegotiationQueryKey = (sellerNegotiateAnalyzeDto?: SellerNegotiateAnalyzeDto,) => {
+    return [
+    'POST', `/ai/negotiate/seller-analyze`, sellerNegotiateAnalyzeDto
+    ] as const;
+    }
+
+
+export const getAiControllerAnalyzeSellerNegotiationQueryOptions = <TData = Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError = AxiosError<unknown>>(sellerNegotiateAnalyzeDto: SellerNegotiateAnalyzeDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAiControllerAnalyzeSellerNegotiationQueryKey(sellerNegotiateAnalyzeDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>> = ({ signal }) => aiControllerAnalyzeSellerNegotiation(sellerNegotiateAnalyzeDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AiControllerAnalyzeSellerNegotiationQueryResult = NonNullable<Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>>
+export type AiControllerAnalyzeSellerNegotiationQueryError = AxiosError<unknown>
+
+
+export function useAiControllerAnalyzeSellerNegotiation<TData = Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError = AxiosError<unknown>>(
+ sellerNegotiateAnalyzeDto: SellerNegotiateAnalyzeDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>,
+          TError,
+          Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAiControllerAnalyzeSellerNegotiation<TData = Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError = AxiosError<unknown>>(
+ sellerNegotiateAnalyzeDto: SellerNegotiateAnalyzeDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>,
+          TError,
+          Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAiControllerAnalyzeSellerNegotiation<TData = Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError = AxiosError<unknown>>(
+ sellerNegotiateAnalyzeDto: SellerNegotiateAnalyzeDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary AI Seller Deal Advisor: Phân tích lời mặc cả và đề xuất phản hồi cho người bán
+ */
+
+export function useAiControllerAnalyzeSellerNegotiation<TData = Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError = AxiosError<unknown>>(
+ sellerNegotiateAnalyzeDto: SellerNegotiateAnalyzeDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAiControllerAnalyzeSellerNegotiationQueryOptions(sellerNegotiateAnalyzeDto,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -16118,6 +20494,91 @@ export function useShopsControllerSearchShops<TData = Awaited<ReturnType<typeof 
 
 
 
+export const shopsControllerGetFeaturedShops = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ShopsControllerGetFeaturedShops200Item[]>> => {
+
+
+    return axios.default.get(
+      `/shops/featured`,options
+    );
+  }
+
+
+
+
+export const getShopsControllerGetFeaturedShopsQueryKey = () => {
+    return [
+    `/shops/featured`
+    ] as const;
+    }
+
+
+export const getShopsControllerGetFeaturedShopsQueryOptions = <TData = Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getShopsControllerGetFeaturedShopsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>> = ({ signal }) => shopsControllerGetFeaturedShops({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopsControllerGetFeaturedShopsQueryResult = NonNullable<Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>>
+export type ShopsControllerGetFeaturedShopsQueryError = AxiosError<unknown>
+
+
+export function useShopsControllerGetFeaturedShops<TData = Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>,
+          TError,
+          Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useShopsControllerGetFeaturedShops<TData = Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>,
+          TError,
+          Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useShopsControllerGetFeaturedShops<TData = Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useShopsControllerGetFeaturedShops<TData = Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getShopsControllerGetFeaturedShopsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const shopsControllerGetShop = (
     id: number, options?: AxiosRequestConfig
  ): Promise<AxiosResponse<ShopsControllerGetShop200>> => {
@@ -16974,6 +21435,3338 @@ export function useAddressControllerRemove<TData = Awaited<ReturnType<typeof add
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getAddressControllerRemoveQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerSocialControllerFollow = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/sellers/${id}/follow`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getSellerSocialControllerFollowQueryKey = (id: number,) => {
+    return [
+    'POST', `/sellers/${id}/follow`
+    ] as const;
+    }
+
+
+export const getSellerSocialControllerFollowQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerFollow>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerFollow>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerFollowQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerFollow>>> = ({ signal }) => sellerSocialControllerFollow(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerFollow>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSocialControllerFollowQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerFollow>>>
+export type SellerSocialControllerFollowQueryError = AxiosError<unknown>
+
+
+export function useSellerSocialControllerFollow<TData = Awaited<ReturnType<typeof sellerSocialControllerFollow>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerFollow>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerFollow>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerFollow>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerFollow<TData = Awaited<ReturnType<typeof sellerSocialControllerFollow>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerFollow>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerFollow>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerFollow>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerFollow<TData = Awaited<ReturnType<typeof sellerSocialControllerFollow>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerFollow>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerSocialControllerFollow<TData = Awaited<ReturnType<typeof sellerSocialControllerFollow>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerFollow>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerSocialControllerFollowQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerSocialControllerUnfollow = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.delete(
+      `/sellers/${id}/follow`,options
+    );
+  }
+
+
+
+
+export const getSellerSocialControllerUnfollowQueryKey = (id: number,) => {
+    return [
+    'DELETE', `/sellers/${id}/follow`
+    ] as const;
+    }
+
+
+export const getSellerSocialControllerUnfollowQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerUnfollow>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerUnfollow>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerUnfollowQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerUnfollow>>> = ({ signal }) => sellerSocialControllerUnfollow(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerUnfollow>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSocialControllerUnfollowQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerUnfollow>>>
+export type SellerSocialControllerUnfollowQueryError = AxiosError<unknown>
+
+
+export function useSellerSocialControllerUnfollow<TData = Awaited<ReturnType<typeof sellerSocialControllerUnfollow>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerUnfollow>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerUnfollow>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerUnfollow>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerUnfollow<TData = Awaited<ReturnType<typeof sellerSocialControllerUnfollow>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerUnfollow>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerUnfollow>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerUnfollow>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerUnfollow<TData = Awaited<ReturnType<typeof sellerSocialControllerUnfollow>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerUnfollow>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerSocialControllerUnfollow<TData = Awaited<ReturnType<typeof sellerSocialControllerUnfollow>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerUnfollow>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerSocialControllerUnfollowQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerSocialControllerFollowStatus = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/sellers/${id}/follow-status`,options
+    );
+  }
+
+
+
+
+export const getSellerSocialControllerFollowStatusQueryKey = (id: number,) => {
+    return [
+    `/sellers/${id}/follow-status`
+    ] as const;
+    }
+
+
+export const getSellerSocialControllerFollowStatusQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerFollowStatus>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerFollowStatus>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerFollowStatusQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerFollowStatus>>> = ({ signal }) => sellerSocialControllerFollowStatus(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerFollowStatus>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSocialControllerFollowStatusQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerFollowStatus>>>
+export type SellerSocialControllerFollowStatusQueryError = AxiosError<unknown>
+
+
+export function useSellerSocialControllerFollowStatus<TData = Awaited<ReturnType<typeof sellerSocialControllerFollowStatus>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerFollowStatus>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerFollowStatus>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerFollowStatus>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerFollowStatus<TData = Awaited<ReturnType<typeof sellerSocialControllerFollowStatus>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerFollowStatus>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerFollowStatus>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerFollowStatus>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerFollowStatus<TData = Awaited<ReturnType<typeof sellerSocialControllerFollowStatus>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerFollowStatus>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerSocialControllerFollowStatus<TData = Awaited<ReturnType<typeof sellerSocialControllerFollowStatus>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerFollowStatus>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerSocialControllerFollowStatusQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerSocialControllerMyFollowing = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/me/following`,options
+    );
+  }
+
+
+
+
+export const getSellerSocialControllerMyFollowingQueryKey = () => {
+    return [
+    `/me/following`
+    ] as const;
+    }
+
+
+export const getSellerSocialControllerMyFollowingQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerMyFollowing>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerMyFollowing>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerMyFollowingQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerMyFollowing>>> = ({ signal }) => sellerSocialControllerMyFollowing({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerMyFollowing>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSocialControllerMyFollowingQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerMyFollowing>>>
+export type SellerSocialControllerMyFollowingQueryError = AxiosError<unknown>
+
+
+export function useSellerSocialControllerMyFollowing<TData = Awaited<ReturnType<typeof sellerSocialControllerMyFollowing>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerMyFollowing>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerMyFollowing>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerMyFollowing>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerMyFollowing<TData = Awaited<ReturnType<typeof sellerSocialControllerMyFollowing>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerMyFollowing>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerMyFollowing>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerMyFollowing>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerMyFollowing<TData = Awaited<ReturnType<typeof sellerSocialControllerMyFollowing>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerMyFollowing>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerSocialControllerMyFollowing<TData = Awaited<ReturnType<typeof sellerSocialControllerMyFollowing>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerMyFollowing>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerSocialControllerMyFollowingQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerSocialControllerCreatePost = (
+    createSellerPostDto: CreateSellerPostDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/seller/posts`,
+      createSellerPostDto,options
+    );
+  }
+
+
+
+
+export const getSellerSocialControllerCreatePostQueryKey = (createSellerPostDto?: CreateSellerPostDto,) => {
+    return [
+    'POST', `/seller/posts`, createSellerPostDto
+    ] as const;
+    }
+
+
+export const getSellerSocialControllerCreatePostQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerCreatePost>>, TError = AxiosError<unknown>>(createSellerPostDto: CreateSellerPostDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerCreatePost>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerCreatePostQueryKey(createSellerPostDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerCreatePost>>> = ({ signal }) => sellerSocialControllerCreatePost(createSellerPostDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerCreatePost>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSocialControllerCreatePostQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerCreatePost>>>
+export type SellerSocialControllerCreatePostQueryError = AxiosError<unknown>
+
+
+export function useSellerSocialControllerCreatePost<TData = Awaited<ReturnType<typeof sellerSocialControllerCreatePost>>, TError = AxiosError<unknown>>(
+ createSellerPostDto: CreateSellerPostDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerCreatePost>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerCreatePost>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerCreatePost>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerCreatePost<TData = Awaited<ReturnType<typeof sellerSocialControllerCreatePost>>, TError = AxiosError<unknown>>(
+ createSellerPostDto: CreateSellerPostDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerCreatePost>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerCreatePost>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerCreatePost>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerCreatePost<TData = Awaited<ReturnType<typeof sellerSocialControllerCreatePost>>, TError = AxiosError<unknown>>(
+ createSellerPostDto: CreateSellerPostDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerCreatePost>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerSocialControllerCreatePost<TData = Awaited<ReturnType<typeof sellerSocialControllerCreatePost>>, TError = AxiosError<unknown>>(
+ createSellerPostDto: CreateSellerPostDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerCreatePost>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerSocialControllerCreatePostQueryOptions(createSellerPostDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerSocialControllerMyPosts = (
+    params: SellerSocialControllerMyPostsParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/seller/posts`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getSellerSocialControllerMyPostsQueryKey = (params?: SellerSocialControllerMyPostsParams,) => {
+    return [
+    `/seller/posts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSellerSocialControllerMyPostsQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerMyPosts>>, TError = AxiosError<unknown>>(params: SellerSocialControllerMyPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerMyPosts>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerMyPostsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerMyPosts>>> = ({ signal }) => sellerSocialControllerMyPosts(params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerMyPosts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSocialControllerMyPostsQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerMyPosts>>>
+export type SellerSocialControllerMyPostsQueryError = AxiosError<unknown>
+
+
+export function useSellerSocialControllerMyPosts<TData = Awaited<ReturnType<typeof sellerSocialControllerMyPosts>>, TError = AxiosError<unknown>>(
+ params: SellerSocialControllerMyPostsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerMyPosts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerMyPosts>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerMyPosts>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerMyPosts<TData = Awaited<ReturnType<typeof sellerSocialControllerMyPosts>>, TError = AxiosError<unknown>>(
+ params: SellerSocialControllerMyPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerMyPosts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerMyPosts>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerMyPosts>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerMyPosts<TData = Awaited<ReturnType<typeof sellerSocialControllerMyPosts>>, TError = AxiosError<unknown>>(
+ params: SellerSocialControllerMyPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerMyPosts>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerSocialControllerMyPosts<TData = Awaited<ReturnType<typeof sellerSocialControllerMyPosts>>, TError = AxiosError<unknown>>(
+ params: SellerSocialControllerMyPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerMyPosts>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerSocialControllerMyPostsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerSocialControllerUpdatePost = (
+    id: number,
+    updateSellerPostDto: UpdateSellerPostDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.put(
+      `/seller/posts/${id}`,
+      updateSellerPostDto,options
+    );
+  }
+
+
+
+
+export const getSellerSocialControllerUpdatePostQueryKey = (id: number,
+    updateSellerPostDto?: UpdateSellerPostDto,) => {
+    return [
+    'PUT', `/seller/posts/${id}`, updateSellerPostDto
+    ] as const;
+    }
+
+
+export const getSellerSocialControllerUpdatePostQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerUpdatePost>>, TError = AxiosError<unknown>>(id: number,
+    updateSellerPostDto: UpdateSellerPostDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerUpdatePost>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerUpdatePostQueryKey(id,updateSellerPostDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerUpdatePost>>> = ({ signal }) => sellerSocialControllerUpdatePost(id,updateSellerPostDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerUpdatePost>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSocialControllerUpdatePostQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerUpdatePost>>>
+export type SellerSocialControllerUpdatePostQueryError = AxiosError<unknown>
+
+
+export function useSellerSocialControllerUpdatePost<TData = Awaited<ReturnType<typeof sellerSocialControllerUpdatePost>>, TError = AxiosError<unknown>>(
+ id: number,
+    updateSellerPostDto: UpdateSellerPostDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerUpdatePost>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerUpdatePost>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerUpdatePost>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerUpdatePost<TData = Awaited<ReturnType<typeof sellerSocialControllerUpdatePost>>, TError = AxiosError<unknown>>(
+ id: number,
+    updateSellerPostDto: UpdateSellerPostDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerUpdatePost>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerUpdatePost>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerUpdatePost>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerUpdatePost<TData = Awaited<ReturnType<typeof sellerSocialControllerUpdatePost>>, TError = AxiosError<unknown>>(
+ id: number,
+    updateSellerPostDto: UpdateSellerPostDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerUpdatePost>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerSocialControllerUpdatePost<TData = Awaited<ReturnType<typeof sellerSocialControllerUpdatePost>>, TError = AxiosError<unknown>>(
+ id: number,
+    updateSellerPostDto: UpdateSellerPostDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerUpdatePost>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerSocialControllerUpdatePostQueryOptions(id,updateSellerPostDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerSocialControllerDeletePost = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.delete(
+      `/seller/posts/${id}`,options
+    );
+  }
+
+
+
+
+export const getSellerSocialControllerDeletePostQueryKey = (id: number,) => {
+    return [
+    'DELETE', `/seller/posts/${id}`
+    ] as const;
+    }
+
+
+export const getSellerSocialControllerDeletePostQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerDeletePost>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerDeletePost>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerDeletePostQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerDeletePost>>> = ({ signal }) => sellerSocialControllerDeletePost(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerDeletePost>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSocialControllerDeletePostQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerDeletePost>>>
+export type SellerSocialControllerDeletePostQueryError = AxiosError<unknown>
+
+
+export function useSellerSocialControllerDeletePost<TData = Awaited<ReturnType<typeof sellerSocialControllerDeletePost>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerDeletePost>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerDeletePost>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerDeletePost>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerDeletePost<TData = Awaited<ReturnType<typeof sellerSocialControllerDeletePost>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerDeletePost>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerDeletePost>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerDeletePost>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerDeletePost<TData = Awaited<ReturnType<typeof sellerSocialControllerDeletePost>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerDeletePost>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerSocialControllerDeletePost<TData = Awaited<ReturnType<typeof sellerSocialControllerDeletePost>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerDeletePost>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerSocialControllerDeletePostQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerSocialControllerTogglePin = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/seller/posts/${id}/pin`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getSellerSocialControllerTogglePinQueryKey = (id: number,) => {
+    return [
+    'POST', `/seller/posts/${id}/pin`
+    ] as const;
+    }
+
+
+export const getSellerSocialControllerTogglePinQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerTogglePinQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>> = ({ signal }) => sellerSocialControllerTogglePin(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSocialControllerTogglePinQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>>
+export type SellerSocialControllerTogglePinQueryError = AxiosError<unknown>
+
+
+export function useSellerSocialControllerTogglePin<TData = Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerTogglePin<TData = Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerTogglePin<TData = Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerSocialControllerTogglePin<TData = Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerSocialControllerTogglePinQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerSocialControllerLikePost = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/posts/${id}/like`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getSellerSocialControllerLikePostQueryKey = (id: number,) => {
+    return [
+    'POST', `/posts/${id}/like`
+    ] as const;
+    }
+
+
+export const getSellerSocialControllerLikePostQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerLikePost>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerLikePost>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerLikePostQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerLikePost>>> = ({ signal }) => sellerSocialControllerLikePost(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerLikePost>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSocialControllerLikePostQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerLikePost>>>
+export type SellerSocialControllerLikePostQueryError = AxiosError<unknown>
+
+
+export function useSellerSocialControllerLikePost<TData = Awaited<ReturnType<typeof sellerSocialControllerLikePost>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerLikePost>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerLikePost>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerLikePost>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerLikePost<TData = Awaited<ReturnType<typeof sellerSocialControllerLikePost>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerLikePost>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerLikePost>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerLikePost>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerLikePost<TData = Awaited<ReturnType<typeof sellerSocialControllerLikePost>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerLikePost>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerSocialControllerLikePost<TData = Awaited<ReturnType<typeof sellerSocialControllerLikePost>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerLikePost>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerSocialControllerLikePostQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerSocialControllerSellerPosts = (
+    id: number,
+    params: SellerSocialControllerSellerPostsParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/sellers/${id}/posts`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getSellerSocialControllerSellerPostsQueryKey = (id: number,
+    params?: SellerSocialControllerSellerPostsParams,) => {
+    return [
+    `/sellers/${id}/posts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSellerSocialControllerSellerPostsQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError = AxiosError<unknown>>(id: number,
+    params: SellerSocialControllerSellerPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerSellerPostsQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>> = ({ signal }) => sellerSocialControllerSellerPosts(id,params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSocialControllerSellerPostsQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>>
+export type SellerSocialControllerSellerPostsQueryError = AxiosError<unknown>
+
+
+export function useSellerSocialControllerSellerPosts<TData = Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError = AxiosError<unknown>>(
+ id: number,
+    params: SellerSocialControllerSellerPostsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerSellerPosts<TData = Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError = AxiosError<unknown>>(
+ id: number,
+    params: SellerSocialControllerSellerPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerSellerPosts<TData = Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError = AxiosError<unknown>>(
+ id: number,
+    params: SellerSocialControllerSellerPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerSocialControllerSellerPosts<TData = Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError = AxiosError<unknown>>(
+ id: number,
+    params: SellerSocialControllerSellerPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerSocialControllerSellerPostsQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerSocialControllerGetFeed = (
+    params: SellerSocialControllerGetFeedParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/feed`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getSellerSocialControllerGetFeedQueryKey = (params?: SellerSocialControllerGetFeedParams,) => {
+    return [
+    `/feed`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSellerSocialControllerGetFeedQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerGetFeed>>, TError = AxiosError<unknown>>(params: SellerSocialControllerGetFeedParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerGetFeed>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerGetFeedQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerGetFeed>>> = ({ signal }) => sellerSocialControllerGetFeed(params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerGetFeed>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSocialControllerGetFeedQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerGetFeed>>>
+export type SellerSocialControllerGetFeedQueryError = AxiosError<unknown>
+
+
+export function useSellerSocialControllerGetFeed<TData = Awaited<ReturnType<typeof sellerSocialControllerGetFeed>>, TError = AxiosError<unknown>>(
+ params: SellerSocialControllerGetFeedParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerGetFeed>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerGetFeed>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerGetFeed>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerGetFeed<TData = Awaited<ReturnType<typeof sellerSocialControllerGetFeed>>, TError = AxiosError<unknown>>(
+ params: SellerSocialControllerGetFeedParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerGetFeed>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerGetFeed>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerGetFeed>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerGetFeed<TData = Awaited<ReturnType<typeof sellerSocialControllerGetFeed>>, TError = AxiosError<unknown>>(
+ params: SellerSocialControllerGetFeedParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerGetFeed>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerSocialControllerGetFeed<TData = Awaited<ReturnType<typeof sellerSocialControllerGetFeed>>, TError = AxiosError<unknown>>(
+ params: SellerSocialControllerGetFeedParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerGetFeed>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerSocialControllerGetFeedQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerSocialControllerExploreSellers = (
+    params: SellerSocialControllerExploreSellersParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/sellers/explore`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getSellerSocialControllerExploreSellersQueryKey = (params?: SellerSocialControllerExploreSellersParams,) => {
+    return [
+    `/sellers/explore`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSellerSocialControllerExploreSellersQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerExploreSellers>>, TError = AxiosError<unknown>>(params: SellerSocialControllerExploreSellersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerExploreSellers>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerExploreSellersQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerExploreSellers>>> = ({ signal }) => sellerSocialControllerExploreSellers(params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerExploreSellers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSocialControllerExploreSellersQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerExploreSellers>>>
+export type SellerSocialControllerExploreSellersQueryError = AxiosError<unknown>
+
+
+export function useSellerSocialControllerExploreSellers<TData = Awaited<ReturnType<typeof sellerSocialControllerExploreSellers>>, TError = AxiosError<unknown>>(
+ params: SellerSocialControllerExploreSellersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerExploreSellers>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerExploreSellers>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerExploreSellers>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerExploreSellers<TData = Awaited<ReturnType<typeof sellerSocialControllerExploreSellers>>, TError = AxiosError<unknown>>(
+ params: SellerSocialControllerExploreSellersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerExploreSellers>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerExploreSellers>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerExploreSellers>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerExploreSellers<TData = Awaited<ReturnType<typeof sellerSocialControllerExploreSellers>>, TError = AxiosError<unknown>>(
+ params: SellerSocialControllerExploreSellersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerExploreSellers>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerSocialControllerExploreSellers<TData = Awaited<ReturnType<typeof sellerSocialControllerExploreSellers>>, TError = AxiosError<unknown>>(
+ params: SellerSocialControllerExploreSellersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerExploreSellers>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerSocialControllerExploreSellersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerSocialControllerFeaturedSellers = (
+    params: SellerSocialControllerFeaturedSellersParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/sellers/featured-social`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getSellerSocialControllerFeaturedSellersQueryKey = (params?: SellerSocialControllerFeaturedSellersParams,) => {
+    return [
+    `/sellers/featured-social`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSellerSocialControllerFeaturedSellersQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerFeaturedSellers>>, TError = AxiosError<unknown>>(params: SellerSocialControllerFeaturedSellersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerFeaturedSellers>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerFeaturedSellersQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerFeaturedSellers>>> = ({ signal }) => sellerSocialControllerFeaturedSellers(params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerFeaturedSellers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSocialControllerFeaturedSellersQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerFeaturedSellers>>>
+export type SellerSocialControllerFeaturedSellersQueryError = AxiosError<unknown>
+
+
+export function useSellerSocialControllerFeaturedSellers<TData = Awaited<ReturnType<typeof sellerSocialControllerFeaturedSellers>>, TError = AxiosError<unknown>>(
+ params: SellerSocialControllerFeaturedSellersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerFeaturedSellers>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerFeaturedSellers>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerFeaturedSellers>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerFeaturedSellers<TData = Awaited<ReturnType<typeof sellerSocialControllerFeaturedSellers>>, TError = AxiosError<unknown>>(
+ params: SellerSocialControllerFeaturedSellersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerFeaturedSellers>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerFeaturedSellers>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerFeaturedSellers>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerFeaturedSellers<TData = Awaited<ReturnType<typeof sellerSocialControllerFeaturedSellers>>, TError = AxiosError<unknown>>(
+ params: SellerSocialControllerFeaturedSellersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerFeaturedSellers>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerSocialControllerFeaturedSellers<TData = Awaited<ReturnType<typeof sellerSocialControllerFeaturedSellers>>, TError = AxiosError<unknown>>(
+ params: SellerSocialControllerFeaturedSellersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerFeaturedSellers>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerSocialControllerFeaturedSellersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioControllerCapabilities = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioCapabilitiesResponse>> => {
+
+
+    return axios.default.get(
+      `/seller/studio/capabilities`,options
+    );
+  }
+
+
+
+
+export const getStudioControllerCapabilitiesQueryKey = () => {
+    return [
+    `/seller/studio/capabilities`
+    ] as const;
+    }
+
+
+export const getStudioControllerCapabilitiesQueryOptions = <TData = Awaited<ReturnType<typeof studioControllerCapabilities>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerCapabilities>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioControllerCapabilitiesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioControllerCapabilities>>> = ({ signal }) => studioControllerCapabilities({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioControllerCapabilities>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioControllerCapabilitiesQueryResult = NonNullable<Awaited<ReturnType<typeof studioControllerCapabilities>>>
+export type StudioControllerCapabilitiesQueryError = AxiosError<unknown>
+
+
+export function useStudioControllerCapabilities<TData = Awaited<ReturnType<typeof studioControllerCapabilities>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerCapabilities>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioControllerCapabilities>>,
+          TError,
+          Awaited<ReturnType<typeof studioControllerCapabilities>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioControllerCapabilities<TData = Awaited<ReturnType<typeof studioControllerCapabilities>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerCapabilities>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioControllerCapabilities>>,
+          TError,
+          Awaited<ReturnType<typeof studioControllerCapabilities>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioControllerCapabilities<TData = Awaited<ReturnType<typeof studioControllerCapabilities>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerCapabilities>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioControllerCapabilities<TData = Awaited<ReturnType<typeof studioControllerCapabilities>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerCapabilities>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioControllerCapabilitiesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioControllerUpload = (
+    studioControllerUploadBody: StudioControllerUploadBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioAssetResponse>> => {
+
+    const formData = new FormData();
+formData.append(`file`, studioControllerUploadBody.file);
+formData.append(`kind`, studioControllerUploadBody.kind);
+if(studioControllerUploadBody.designId !== undefined) {
+ formData.append(`designId`, studioControllerUploadBody.designId);
+ }
+if(studioControllerUploadBody.designVersion !== undefined) {
+ formData.append(`designVersion`, studioControllerUploadBody.designVersion.toString())
+ }
+
+    return axios.default.post(
+      `/seller/studio/assets`,
+      formData,options
+    );
+  }
+
+
+
+
+export const getStudioControllerUploadQueryKey = (studioControllerUploadBody?: StudioControllerUploadBody,) => {
+    return [
+    'POST', `/seller/studio/assets`, studioControllerUploadBody
+    ] as const;
+    }
+
+
+export const getStudioControllerUploadQueryOptions = <TData = Awaited<ReturnType<typeof studioControllerUpload>>, TError = AxiosError<unknown>>(studioControllerUploadBody: StudioControllerUploadBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerUpload>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioControllerUploadQueryKey(studioControllerUploadBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioControllerUpload>>> = ({ signal }) => studioControllerUpload(studioControllerUploadBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioControllerUpload>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioControllerUploadQueryResult = NonNullable<Awaited<ReturnType<typeof studioControllerUpload>>>
+export type StudioControllerUploadQueryError = AxiosError<unknown>
+
+
+export function useStudioControllerUpload<TData = Awaited<ReturnType<typeof studioControllerUpload>>, TError = AxiosError<unknown>>(
+ studioControllerUploadBody: StudioControllerUploadBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerUpload>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioControllerUpload>>,
+          TError,
+          Awaited<ReturnType<typeof studioControllerUpload>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioControllerUpload<TData = Awaited<ReturnType<typeof studioControllerUpload>>, TError = AxiosError<unknown>>(
+ studioControllerUploadBody: StudioControllerUploadBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerUpload>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioControllerUpload>>,
+          TError,
+          Awaited<ReturnType<typeof studioControllerUpload>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioControllerUpload<TData = Awaited<ReturnType<typeof studioControllerUpload>>, TError = AxiosError<unknown>>(
+ studioControllerUploadBody: StudioControllerUploadBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerUpload>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioControllerUpload<TData = Awaited<ReturnType<typeof studioControllerUpload>>, TError = AxiosError<unknown>>(
+ studioControllerUploadBody: StudioControllerUploadBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerUpload>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioControllerUploadQueryOptions(studioControllerUploadBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioControllerAssets = (
+    params: StudioControllerAssetsParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioAssetsResponse>> => {
+
+
+    return axios.default.get(
+      `/seller/studio/assets`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getStudioControllerAssetsQueryKey = (params?: StudioControllerAssetsParams,) => {
+    return [
+    `/seller/studio/assets`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getStudioControllerAssetsQueryOptions = <TData = Awaited<ReturnType<typeof studioControllerAssets>>, TError = AxiosError<unknown>>(params: StudioControllerAssetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerAssets>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioControllerAssetsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioControllerAssets>>> = ({ signal }) => studioControllerAssets(params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioControllerAssets>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioControllerAssetsQueryResult = NonNullable<Awaited<ReturnType<typeof studioControllerAssets>>>
+export type StudioControllerAssetsQueryError = AxiosError<unknown>
+
+
+export function useStudioControllerAssets<TData = Awaited<ReturnType<typeof studioControllerAssets>>, TError = AxiosError<unknown>>(
+ params: StudioControllerAssetsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerAssets>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioControllerAssets>>,
+          TError,
+          Awaited<ReturnType<typeof studioControllerAssets>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioControllerAssets<TData = Awaited<ReturnType<typeof studioControllerAssets>>, TError = AxiosError<unknown>>(
+ params: StudioControllerAssetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerAssets>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioControllerAssets>>,
+          TError,
+          Awaited<ReturnType<typeof studioControllerAssets>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioControllerAssets<TData = Awaited<ReturnType<typeof studioControllerAssets>>, TError = AxiosError<unknown>>(
+ params: StudioControllerAssetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerAssets>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioControllerAssets<TData = Awaited<ReturnType<typeof studioControllerAssets>>, TError = AxiosError<unknown>>(
+ params: StudioControllerAssetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerAssets>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioControllerAssetsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioControllerFile = (
+    id: string, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/seller/studio/assets/${id}/file`,options
+    );
+  }
+
+
+
+
+export const getStudioControllerFileQueryKey = (id: string,) => {
+    return [
+    `/seller/studio/assets/${id}/file`
+    ] as const;
+    }
+
+
+export const getStudioControllerFileQueryOptions = <TData = Awaited<ReturnType<typeof studioControllerFile>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerFile>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioControllerFileQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioControllerFile>>> = ({ signal }) => studioControllerFile(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioControllerFile>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioControllerFileQueryResult = NonNullable<Awaited<ReturnType<typeof studioControllerFile>>>
+export type StudioControllerFileQueryError = AxiosError<unknown>
+
+
+export function useStudioControllerFile<TData = Awaited<ReturnType<typeof studioControllerFile>>, TError = AxiosError<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerFile>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioControllerFile>>,
+          TError,
+          Awaited<ReturnType<typeof studioControllerFile>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioControllerFile<TData = Awaited<ReturnType<typeof studioControllerFile>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerFile>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioControllerFile>>,
+          TError,
+          Awaited<ReturnType<typeof studioControllerFile>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioControllerFile<TData = Awaited<ReturnType<typeof studioControllerFile>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerFile>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioControllerFile<TData = Awaited<ReturnType<typeof studioControllerFile>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerFile>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioControllerFileQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioControllerDelete = (
+    id: string, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.delete(
+      `/seller/studio/assets/${id}`,options
+    );
+  }
+
+
+
+
+export const getStudioControllerDeleteQueryKey = (id: string,) => {
+    return [
+    'DELETE', `/seller/studio/assets/${id}`
+    ] as const;
+    }
+
+
+export const getStudioControllerDeleteQueryOptions = <TData = Awaited<ReturnType<typeof studioControllerDelete>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerDelete>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioControllerDeleteQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioControllerDelete>>> = ({ signal }) => studioControllerDelete(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioControllerDelete>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioControllerDeleteQueryResult = NonNullable<Awaited<ReturnType<typeof studioControllerDelete>>>
+export type StudioControllerDeleteQueryError = AxiosError<unknown>
+
+
+export function useStudioControllerDelete<TData = Awaited<ReturnType<typeof studioControllerDelete>>, TError = AxiosError<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerDelete>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioControllerDelete>>,
+          TError,
+          Awaited<ReturnType<typeof studioControllerDelete>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioControllerDelete<TData = Awaited<ReturnType<typeof studioControllerDelete>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerDelete>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioControllerDelete>>,
+          TError,
+          Awaited<ReturnType<typeof studioControllerDelete>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioControllerDelete<TData = Awaited<ReturnType<typeof studioControllerDelete>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerDelete>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioControllerDelete<TData = Awaited<ReturnType<typeof studioControllerDelete>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerDelete>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioControllerDeleteQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioControllerCreate = (
+    studioJobDto: StudioJobDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioJobResponse>> => {
+
+
+    return axios.default.post(
+      `/seller/studio/jobs`,
+      studioJobDto,options
+    );
+  }
+
+
+
+
+export const getStudioControllerCreateQueryKey = (studioJobDto?: StudioJobDto,) => {
+    return [
+    'POST', `/seller/studio/jobs`, studioJobDto
+    ] as const;
+    }
+
+
+export const getStudioControllerCreateQueryOptions = <TData = Awaited<ReturnType<typeof studioControllerCreate>>, TError = AxiosError<unknown>>(studioJobDto: StudioJobDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioControllerCreateQueryKey(studioJobDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioControllerCreate>>> = ({ signal }) => studioControllerCreate(studioJobDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioControllerCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioControllerCreateQueryResult = NonNullable<Awaited<ReturnType<typeof studioControllerCreate>>>
+export type StudioControllerCreateQueryError = AxiosError<unknown>
+
+
+export function useStudioControllerCreate<TData = Awaited<ReturnType<typeof studioControllerCreate>>, TError = AxiosError<unknown>>(
+ studioJobDto: StudioJobDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioControllerCreate>>,
+          TError,
+          Awaited<ReturnType<typeof studioControllerCreate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioControllerCreate<TData = Awaited<ReturnType<typeof studioControllerCreate>>, TError = AxiosError<unknown>>(
+ studioJobDto: StudioJobDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioControllerCreate>>,
+          TError,
+          Awaited<ReturnType<typeof studioControllerCreate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioControllerCreate<TData = Awaited<ReturnType<typeof studioControllerCreate>>, TError = AxiosError<unknown>>(
+ studioJobDto: StudioJobDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioControllerCreate<TData = Awaited<ReturnType<typeof studioControllerCreate>>, TError = AxiosError<unknown>>(
+ studioJobDto: StudioJobDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioControllerCreateQueryOptions(studioJobDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioControllerJobs = (
+    params?: StudioControllerJobsParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioJobsResponse>> => {
+
+
+    return axios.default.get(
+      `/seller/studio/jobs`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getStudioControllerJobsQueryKey = (params?: StudioControllerJobsParams,) => {
+    return [
+    `/seller/studio/jobs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getStudioControllerJobsQueryOptions = <TData = Awaited<ReturnType<typeof studioControllerJobs>>, TError = AxiosError<unknown>>(params?: StudioControllerJobsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerJobs>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioControllerJobsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioControllerJobs>>> = ({ signal }) => studioControllerJobs(params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioControllerJobs>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioControllerJobsQueryResult = NonNullable<Awaited<ReturnType<typeof studioControllerJobs>>>
+export type StudioControllerJobsQueryError = AxiosError<unknown>
+
+
+export function useStudioControllerJobs<TData = Awaited<ReturnType<typeof studioControllerJobs>>, TError = AxiosError<unknown>>(
+ params: undefined |  StudioControllerJobsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerJobs>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioControllerJobs>>,
+          TError,
+          Awaited<ReturnType<typeof studioControllerJobs>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioControllerJobs<TData = Awaited<ReturnType<typeof studioControllerJobs>>, TError = AxiosError<unknown>>(
+ params?: StudioControllerJobsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerJobs>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioControllerJobs>>,
+          TError,
+          Awaited<ReturnType<typeof studioControllerJobs>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioControllerJobs<TData = Awaited<ReturnType<typeof studioControllerJobs>>, TError = AxiosError<unknown>>(
+ params?: StudioControllerJobsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerJobs>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioControllerJobs<TData = Awaited<ReturnType<typeof studioControllerJobs>>, TError = AxiosError<unknown>>(
+ params?: StudioControllerJobsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerJobs>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioControllerJobsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioControllerJob = (
+    id: string, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioJobResponse>> => {
+
+
+    return axios.default.get(
+      `/seller/studio/jobs/${id}`,options
+    );
+  }
+
+
+
+
+export const getStudioControllerJobQueryKey = (id: string,) => {
+    return [
+    `/seller/studio/jobs/${id}`
+    ] as const;
+    }
+
+
+export const getStudioControllerJobQueryOptions = <TData = Awaited<ReturnType<typeof studioControllerJob>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerJob>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioControllerJobQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioControllerJob>>> = ({ signal }) => studioControllerJob(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioControllerJob>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioControllerJobQueryResult = NonNullable<Awaited<ReturnType<typeof studioControllerJob>>>
+export type StudioControllerJobQueryError = AxiosError<unknown>
+
+
+export function useStudioControllerJob<TData = Awaited<ReturnType<typeof studioControllerJob>>, TError = AxiosError<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerJob>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioControllerJob>>,
+          TError,
+          Awaited<ReturnType<typeof studioControllerJob>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioControllerJob<TData = Awaited<ReturnType<typeof studioControllerJob>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerJob>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioControllerJob>>,
+          TError,
+          Awaited<ReturnType<typeof studioControllerJob>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioControllerJob<TData = Awaited<ReturnType<typeof studioControllerJob>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerJob>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioControllerJob<TData = Awaited<ReturnType<typeof studioControllerJob>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerJob>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioControllerJobQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioWorkspaceControllerProducts = (
+    params: StudioWorkspaceControllerProductsParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioProductsResponse>> => {
+
+
+    return axios.default.get(
+      `/seller/studio/products`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getStudioWorkspaceControllerProductsQueryKey = (params?: StudioWorkspaceControllerProductsParams,) => {
+    return [
+    `/seller/studio/products`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getStudioWorkspaceControllerProductsQueryOptions = <TData = Awaited<ReturnType<typeof studioWorkspaceControllerProducts>>, TError = AxiosError<unknown>>(params: StudioWorkspaceControllerProductsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerProducts>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioWorkspaceControllerProductsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioWorkspaceControllerProducts>>> = ({ signal }) => studioWorkspaceControllerProducts(params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerProducts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioWorkspaceControllerProductsQueryResult = NonNullable<Awaited<ReturnType<typeof studioWorkspaceControllerProducts>>>
+export type StudioWorkspaceControllerProductsQueryError = AxiosError<unknown>
+
+
+export function useStudioWorkspaceControllerProducts<TData = Awaited<ReturnType<typeof studioWorkspaceControllerProducts>>, TError = AxiosError<unknown>>(
+ params: StudioWorkspaceControllerProductsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerProducts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerProducts>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerProducts>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerProducts<TData = Awaited<ReturnType<typeof studioWorkspaceControllerProducts>>, TError = AxiosError<unknown>>(
+ params: StudioWorkspaceControllerProductsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerProducts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerProducts>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerProducts>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerProducts<TData = Awaited<ReturnType<typeof studioWorkspaceControllerProducts>>, TError = AxiosError<unknown>>(
+ params: StudioWorkspaceControllerProductsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerProducts>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioWorkspaceControllerProducts<TData = Awaited<ReturnType<typeof studioWorkspaceControllerProducts>>, TError = AxiosError<unknown>>(
+ params: StudioWorkspaceControllerProductsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerProducts>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioWorkspaceControllerProductsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioWorkspaceControllerBrand = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioBrandDto>> => {
+
+
+    return axios.default.get(
+      `/seller/studio/brand-kit`,options
+    );
+  }
+
+
+
+
+export const getStudioWorkspaceControllerBrandQueryKey = () => {
+    return [
+    `/seller/studio/brand-kit`
+    ] as const;
+    }
+
+
+export const getStudioWorkspaceControllerBrandQueryOptions = <TData = Awaited<ReturnType<typeof studioWorkspaceControllerBrand>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerBrand>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioWorkspaceControllerBrandQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioWorkspaceControllerBrand>>> = ({ signal }) => studioWorkspaceControllerBrand({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerBrand>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioWorkspaceControllerBrandQueryResult = NonNullable<Awaited<ReturnType<typeof studioWorkspaceControllerBrand>>>
+export type StudioWorkspaceControllerBrandQueryError = AxiosError<unknown>
+
+
+export function useStudioWorkspaceControllerBrand<TData = Awaited<ReturnType<typeof studioWorkspaceControllerBrand>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerBrand>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerBrand>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerBrand>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerBrand<TData = Awaited<ReturnType<typeof studioWorkspaceControllerBrand>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerBrand>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerBrand>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerBrand>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerBrand<TData = Awaited<ReturnType<typeof studioWorkspaceControllerBrand>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerBrand>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioWorkspaceControllerBrand<TData = Awaited<ReturnType<typeof studioWorkspaceControllerBrand>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerBrand>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioWorkspaceControllerBrandQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioWorkspaceControllerSaveBrand = (
+    studioBrandDto: StudioBrandDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioBrandDto>> => {
+
+
+    return axios.default.put(
+      `/seller/studio/brand-kit`,
+      studioBrandDto,options
+    );
+  }
+
+
+
+
+export const getStudioWorkspaceControllerSaveBrandQueryKey = (studioBrandDto?: StudioBrandDto,) => {
+    return [
+    'PUT', `/seller/studio/brand-kit`, studioBrandDto
+    ] as const;
+    }
+
+
+export const getStudioWorkspaceControllerSaveBrandQueryOptions = <TData = Awaited<ReturnType<typeof studioWorkspaceControllerSaveBrand>>, TError = AxiosError<unknown>>(studioBrandDto: StudioBrandDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerSaveBrand>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioWorkspaceControllerSaveBrandQueryKey(studioBrandDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioWorkspaceControllerSaveBrand>>> = ({ signal }) => studioWorkspaceControllerSaveBrand(studioBrandDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerSaveBrand>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioWorkspaceControllerSaveBrandQueryResult = NonNullable<Awaited<ReturnType<typeof studioWorkspaceControllerSaveBrand>>>
+export type StudioWorkspaceControllerSaveBrandQueryError = AxiosError<unknown>
+
+
+export function useStudioWorkspaceControllerSaveBrand<TData = Awaited<ReturnType<typeof studioWorkspaceControllerSaveBrand>>, TError = AxiosError<unknown>>(
+ studioBrandDto: StudioBrandDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerSaveBrand>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerSaveBrand>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerSaveBrand>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerSaveBrand<TData = Awaited<ReturnType<typeof studioWorkspaceControllerSaveBrand>>, TError = AxiosError<unknown>>(
+ studioBrandDto: StudioBrandDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerSaveBrand>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerSaveBrand>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerSaveBrand>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerSaveBrand<TData = Awaited<ReturnType<typeof studioWorkspaceControllerSaveBrand>>, TError = AxiosError<unknown>>(
+ studioBrandDto: StudioBrandDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerSaveBrand>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioWorkspaceControllerSaveBrand<TData = Awaited<ReturnType<typeof studioWorkspaceControllerSaveBrand>>, TError = AxiosError<unknown>>(
+ studioBrandDto: StudioBrandDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerSaveBrand>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioWorkspaceControllerSaveBrandQueryOptions(studioBrandDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioWorkspaceControllerDesigns = (
+    params: StudioWorkspaceControllerDesignsParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioDesignsResponse>> => {
+
+
+    return axios.default.get(
+      `/seller/studio/designs`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getStudioWorkspaceControllerDesignsQueryKey = (params?: StudioWorkspaceControllerDesignsParams,) => {
+    return [
+    `/seller/studio/designs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getStudioWorkspaceControllerDesignsQueryOptions = <TData = Awaited<ReturnType<typeof studioWorkspaceControllerDesigns>>, TError = AxiosError<unknown>>(params: StudioWorkspaceControllerDesignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDesigns>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioWorkspaceControllerDesignsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioWorkspaceControllerDesigns>>> = ({ signal }) => studioWorkspaceControllerDesigns(params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDesigns>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioWorkspaceControllerDesignsQueryResult = NonNullable<Awaited<ReturnType<typeof studioWorkspaceControllerDesigns>>>
+export type StudioWorkspaceControllerDesignsQueryError = AxiosError<unknown>
+
+
+export function useStudioWorkspaceControllerDesigns<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDesigns>>, TError = AxiosError<unknown>>(
+ params: StudioWorkspaceControllerDesignsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDesigns>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerDesigns>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerDesigns>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerDesigns<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDesigns>>, TError = AxiosError<unknown>>(
+ params: StudioWorkspaceControllerDesignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDesigns>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerDesigns>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerDesigns>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerDesigns<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDesigns>>, TError = AxiosError<unknown>>(
+ params: StudioWorkspaceControllerDesignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDesigns>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioWorkspaceControllerDesigns<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDesigns>>, TError = AxiosError<unknown>>(
+ params: StudioWorkspaceControllerDesignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDesigns>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioWorkspaceControllerDesignsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioWorkspaceControllerCreate = (
+    studioDesignCreateDto: StudioDesignCreateDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioDesignResponse>> => {
+
+
+    return axios.default.post(
+      `/seller/studio/designs`,
+      studioDesignCreateDto,options
+    );
+  }
+
+
+
+
+export const getStudioWorkspaceControllerCreateQueryKey = (studioDesignCreateDto?: StudioDesignCreateDto,) => {
+    return [
+    'POST', `/seller/studio/designs`, studioDesignCreateDto
+    ] as const;
+    }
+
+
+export const getStudioWorkspaceControllerCreateQueryOptions = <TData = Awaited<ReturnType<typeof studioWorkspaceControllerCreate>>, TError = AxiosError<unknown>>(studioDesignCreateDto: StudioDesignCreateDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioWorkspaceControllerCreateQueryKey(studioDesignCreateDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioWorkspaceControllerCreate>>> = ({ signal }) => studioWorkspaceControllerCreate(studioDesignCreateDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioWorkspaceControllerCreateQueryResult = NonNullable<Awaited<ReturnType<typeof studioWorkspaceControllerCreate>>>
+export type StudioWorkspaceControllerCreateQueryError = AxiosError<unknown>
+
+
+export function useStudioWorkspaceControllerCreate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerCreate>>, TError = AxiosError<unknown>>(
+ studioDesignCreateDto: StudioDesignCreateDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerCreate>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerCreate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerCreate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerCreate>>, TError = AxiosError<unknown>>(
+ studioDesignCreateDto: StudioDesignCreateDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerCreate>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerCreate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerCreate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerCreate>>, TError = AxiosError<unknown>>(
+ studioDesignCreateDto: StudioDesignCreateDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioWorkspaceControllerCreate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerCreate>>, TError = AxiosError<unknown>>(
+ studioDesignCreateDto: StudioDesignCreateDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioWorkspaceControllerCreateQueryOptions(studioDesignCreateDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioWorkspaceControllerDesign = (
+    id: string, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioDesignResponse>> => {
+
+
+    return axios.default.get(
+      `/seller/studio/designs/${id}`,options
+    );
+  }
+
+
+
+
+export const getStudioWorkspaceControllerDesignQueryKey = (id: string,) => {
+    return [
+    `/seller/studio/designs/${id}`
+    ] as const;
+    }
+
+
+export const getStudioWorkspaceControllerDesignQueryOptions = <TData = Awaited<ReturnType<typeof studioWorkspaceControllerDesign>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDesign>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioWorkspaceControllerDesignQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioWorkspaceControllerDesign>>> = ({ signal }) => studioWorkspaceControllerDesign(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDesign>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioWorkspaceControllerDesignQueryResult = NonNullable<Awaited<ReturnType<typeof studioWorkspaceControllerDesign>>>
+export type StudioWorkspaceControllerDesignQueryError = AxiosError<unknown>
+
+
+export function useStudioWorkspaceControllerDesign<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDesign>>, TError = AxiosError<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDesign>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerDesign>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerDesign>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerDesign<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDesign>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDesign>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerDesign>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerDesign>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerDesign<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDesign>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDesign>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioWorkspaceControllerDesign<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDesign>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDesign>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioWorkspaceControllerDesignQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioWorkspaceControllerSave = (
+    id: string,
+    studioDesignPatchDto: StudioDesignPatchDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioDesignResponse>> => {
+
+
+    return axios.default.patch(
+      `/seller/studio/designs/${id}`,
+      studioDesignPatchDto,options
+    );
+  }
+
+
+
+
+export const getStudioWorkspaceControllerSaveQueryKey = (id: string,
+    studioDesignPatchDto?: StudioDesignPatchDto,) => {
+    return [
+    'PATCH', `/seller/studio/designs/${id}`, studioDesignPatchDto
+    ] as const;
+    }
+
+
+export const getStudioWorkspaceControllerSaveQueryOptions = <TData = Awaited<ReturnType<typeof studioWorkspaceControllerSave>>, TError = AxiosError<unknown>>(id: string,
+    studioDesignPatchDto: StudioDesignPatchDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerSave>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioWorkspaceControllerSaveQueryKey(id,studioDesignPatchDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioWorkspaceControllerSave>>> = ({ signal }) => studioWorkspaceControllerSave(id,studioDesignPatchDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerSave>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioWorkspaceControllerSaveQueryResult = NonNullable<Awaited<ReturnType<typeof studioWorkspaceControllerSave>>>
+export type StudioWorkspaceControllerSaveQueryError = AxiosError<unknown>
+
+
+export function useStudioWorkspaceControllerSave<TData = Awaited<ReturnType<typeof studioWorkspaceControllerSave>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioDesignPatchDto: StudioDesignPatchDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerSave>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerSave>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerSave>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerSave<TData = Awaited<ReturnType<typeof studioWorkspaceControllerSave>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioDesignPatchDto: StudioDesignPatchDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerSave>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerSave>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerSave>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerSave<TData = Awaited<ReturnType<typeof studioWorkspaceControllerSave>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioDesignPatchDto: StudioDesignPatchDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerSave>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioWorkspaceControllerSave<TData = Awaited<ReturnType<typeof studioWorkspaceControllerSave>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioDesignPatchDto: StudioDesignPatchDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerSave>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioWorkspaceControllerSaveQueryOptions(id,studioDesignPatchDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioWorkspaceControllerDelete = (
+    id: string, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioDeletedResponse>> => {
+
+
+    return axios.default.delete(
+      `/seller/studio/designs/${id}`,options
+    );
+  }
+
+
+
+
+export const getStudioWorkspaceControllerDeleteQueryKey = (id: string,) => {
+    return [
+    'DELETE', `/seller/studio/designs/${id}`
+    ] as const;
+    }
+
+
+export const getStudioWorkspaceControllerDeleteQueryOptions = <TData = Awaited<ReturnType<typeof studioWorkspaceControllerDelete>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDelete>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioWorkspaceControllerDeleteQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioWorkspaceControllerDelete>>> = ({ signal }) => studioWorkspaceControllerDelete(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDelete>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioWorkspaceControllerDeleteQueryResult = NonNullable<Awaited<ReturnType<typeof studioWorkspaceControllerDelete>>>
+export type StudioWorkspaceControllerDeleteQueryError = AxiosError<unknown>
+
+
+export function useStudioWorkspaceControllerDelete<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDelete>>, TError = AxiosError<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDelete>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerDelete>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerDelete>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerDelete<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDelete>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDelete>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerDelete>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerDelete>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerDelete<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDelete>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDelete>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioWorkspaceControllerDelete<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDelete>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDelete>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioWorkspaceControllerDeleteQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioWorkspaceControllerRevisions = (
+    id: string,
+    params: StudioWorkspaceControllerRevisionsParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioRevisionsResponse>> => {
+
+
+    return axios.default.get(
+      `/seller/studio/designs/${id}/revisions`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getStudioWorkspaceControllerRevisionsQueryKey = (id: string,
+    params?: StudioWorkspaceControllerRevisionsParams,) => {
+    return [
+    `/seller/studio/designs/${id}/revisions`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getStudioWorkspaceControllerRevisionsQueryOptions = <TData = Awaited<ReturnType<typeof studioWorkspaceControllerRevisions>>, TError = AxiosError<unknown>>(id: string,
+    params: StudioWorkspaceControllerRevisionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerRevisions>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioWorkspaceControllerRevisionsQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioWorkspaceControllerRevisions>>> = ({ signal }) => studioWorkspaceControllerRevisions(id,params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerRevisions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioWorkspaceControllerRevisionsQueryResult = NonNullable<Awaited<ReturnType<typeof studioWorkspaceControllerRevisions>>>
+export type StudioWorkspaceControllerRevisionsQueryError = AxiosError<unknown>
+
+
+export function useStudioWorkspaceControllerRevisions<TData = Awaited<ReturnType<typeof studioWorkspaceControllerRevisions>>, TError = AxiosError<unknown>>(
+ id: string,
+    params: StudioWorkspaceControllerRevisionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerRevisions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerRevisions>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerRevisions>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerRevisions<TData = Awaited<ReturnType<typeof studioWorkspaceControllerRevisions>>, TError = AxiosError<unknown>>(
+ id: string,
+    params: StudioWorkspaceControllerRevisionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerRevisions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerRevisions>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerRevisions>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerRevisions<TData = Awaited<ReturnType<typeof studioWorkspaceControllerRevisions>>, TError = AxiosError<unknown>>(
+ id: string,
+    params: StudioWorkspaceControllerRevisionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerRevisions>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioWorkspaceControllerRevisions<TData = Awaited<ReturnType<typeof studioWorkspaceControllerRevisions>>, TError = AxiosError<unknown>>(
+ id: string,
+    params: StudioWorkspaceControllerRevisionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerRevisions>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioWorkspaceControllerRevisionsQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioWorkspaceControllerRestore = (
+    id: string,
+    studioRestoreDto: StudioRestoreDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioDesignResponse>> => {
+
+
+    return axios.default.post(
+      `/seller/studio/designs/${id}/restore`,
+      studioRestoreDto,options
+    );
+  }
+
+
+
+
+export const getStudioWorkspaceControllerRestoreQueryKey = (id: string,
+    studioRestoreDto?: StudioRestoreDto,) => {
+    return [
+    'POST', `/seller/studio/designs/${id}/restore`, studioRestoreDto
+    ] as const;
+    }
+
+
+export const getStudioWorkspaceControllerRestoreQueryOptions = <TData = Awaited<ReturnType<typeof studioWorkspaceControllerRestore>>, TError = AxiosError<unknown>>(id: string,
+    studioRestoreDto: StudioRestoreDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerRestore>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioWorkspaceControllerRestoreQueryKey(id,studioRestoreDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioWorkspaceControllerRestore>>> = ({ signal }) => studioWorkspaceControllerRestore(id,studioRestoreDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerRestore>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioWorkspaceControllerRestoreQueryResult = NonNullable<Awaited<ReturnType<typeof studioWorkspaceControllerRestore>>>
+export type StudioWorkspaceControllerRestoreQueryError = AxiosError<unknown>
+
+
+export function useStudioWorkspaceControllerRestore<TData = Awaited<ReturnType<typeof studioWorkspaceControllerRestore>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioRestoreDto: StudioRestoreDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerRestore>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerRestore>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerRestore>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerRestore<TData = Awaited<ReturnType<typeof studioWorkspaceControllerRestore>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioRestoreDto: StudioRestoreDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerRestore>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerRestore>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerRestore>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerRestore<TData = Awaited<ReturnType<typeof studioWorkspaceControllerRestore>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioRestoreDto: StudioRestoreDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerRestore>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioWorkspaceControllerRestore<TData = Awaited<ReturnType<typeof studioWorkspaceControllerRestore>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioRestoreDto: StudioRestoreDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerRestore>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioWorkspaceControllerRestoreQueryOptions(id,studioRestoreDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioWorkspaceControllerDuplicate = (
+    id: string,
+    studioVersionDto: StudioVersionDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioDesignResponse>> => {
+
+
+    return axios.default.post(
+      `/seller/studio/designs/${id}/duplicate`,
+      studioVersionDto,options
+    );
+  }
+
+
+
+
+export const getStudioWorkspaceControllerDuplicateQueryKey = (id: string,
+    studioVersionDto?: StudioVersionDto,) => {
+    return [
+    'POST', `/seller/studio/designs/${id}/duplicate`, studioVersionDto
+    ] as const;
+    }
+
+
+export const getStudioWorkspaceControllerDuplicateQueryOptions = <TData = Awaited<ReturnType<typeof studioWorkspaceControllerDuplicate>>, TError = AxiosError<unknown>>(id: string,
+    studioVersionDto: StudioVersionDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDuplicate>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioWorkspaceControllerDuplicateQueryKey(id,studioVersionDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioWorkspaceControllerDuplicate>>> = ({ signal }) => studioWorkspaceControllerDuplicate(id,studioVersionDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDuplicate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioWorkspaceControllerDuplicateQueryResult = NonNullable<Awaited<ReturnType<typeof studioWorkspaceControllerDuplicate>>>
+export type StudioWorkspaceControllerDuplicateQueryError = AxiosError<unknown>
+
+
+export function useStudioWorkspaceControllerDuplicate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDuplicate>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioVersionDto: StudioVersionDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDuplicate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerDuplicate>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerDuplicate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerDuplicate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDuplicate>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioVersionDto: StudioVersionDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDuplicate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerDuplicate>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerDuplicate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerDuplicate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDuplicate>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioVersionDto: StudioVersionDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDuplicate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioWorkspaceControllerDuplicate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDuplicate>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioVersionDto: StudioVersionDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDuplicate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioWorkspaceControllerDuplicateQueryOptions(id,studioVersionDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioWorkspaceControllerApply = (
+    id: string,
+    studioApplyDto: StudioApplyDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioDesignResponse>> => {
+
+
+    return axios.default.post(
+      `/seller/studio/designs/${id}/apply-proposal`,
+      studioApplyDto,options
+    );
+  }
+
+
+
+
+export const getStudioWorkspaceControllerApplyQueryKey = (id: string,
+    studioApplyDto?: StudioApplyDto,) => {
+    return [
+    'POST', `/seller/studio/designs/${id}/apply-proposal`, studioApplyDto
+    ] as const;
+    }
+
+
+export const getStudioWorkspaceControllerApplyQueryOptions = <TData = Awaited<ReturnType<typeof studioWorkspaceControllerApply>>, TError = AxiosError<unknown>>(id: string,
+    studioApplyDto: StudioApplyDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerApply>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioWorkspaceControllerApplyQueryKey(id,studioApplyDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioWorkspaceControllerApply>>> = ({ signal }) => studioWorkspaceControllerApply(id,studioApplyDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerApply>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioWorkspaceControllerApplyQueryResult = NonNullable<Awaited<ReturnType<typeof studioWorkspaceControllerApply>>>
+export type StudioWorkspaceControllerApplyQueryError = AxiosError<unknown>
+
+
+export function useStudioWorkspaceControllerApply<TData = Awaited<ReturnType<typeof studioWorkspaceControllerApply>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioApplyDto: StudioApplyDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerApply>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerApply>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerApply>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerApply<TData = Awaited<ReturnType<typeof studioWorkspaceControllerApply>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioApplyDto: StudioApplyDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerApply>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerApply>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerApply>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerApply<TData = Awaited<ReturnType<typeof studioWorkspaceControllerApply>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioApplyDto: StudioApplyDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerApply>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioWorkspaceControllerApply<TData = Awaited<ReturnType<typeof studioWorkspaceControllerApply>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioApplyDto: StudioApplyDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerApply>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioWorkspaceControllerApplyQueryOptions(id,studioApplyDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioWorkspaceControllerTemplates = (
+    params: StudioWorkspaceControllerTemplatesParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioTemplatesResponse>> => {
+
+
+    return axios.default.get(
+      `/seller/studio/templates`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getStudioWorkspaceControllerTemplatesQueryKey = (params?: StudioWorkspaceControllerTemplatesParams,) => {
+    return [
+    `/seller/studio/templates`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getStudioWorkspaceControllerTemplatesQueryOptions = <TData = Awaited<ReturnType<typeof studioWorkspaceControllerTemplates>>, TError = AxiosError<unknown>>(params: StudioWorkspaceControllerTemplatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerTemplates>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioWorkspaceControllerTemplatesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioWorkspaceControllerTemplates>>> = ({ signal }) => studioWorkspaceControllerTemplates(params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerTemplates>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioWorkspaceControllerTemplatesQueryResult = NonNullable<Awaited<ReturnType<typeof studioWorkspaceControllerTemplates>>>
+export type StudioWorkspaceControllerTemplatesQueryError = AxiosError<unknown>
+
+
+export function useStudioWorkspaceControllerTemplates<TData = Awaited<ReturnType<typeof studioWorkspaceControllerTemplates>>, TError = AxiosError<unknown>>(
+ params: StudioWorkspaceControllerTemplatesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerTemplates>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerTemplates>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerTemplates>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerTemplates<TData = Awaited<ReturnType<typeof studioWorkspaceControllerTemplates>>, TError = AxiosError<unknown>>(
+ params: StudioWorkspaceControllerTemplatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerTemplates>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerTemplates>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerTemplates>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerTemplates<TData = Awaited<ReturnType<typeof studioWorkspaceControllerTemplates>>, TError = AxiosError<unknown>>(
+ params: StudioWorkspaceControllerTemplatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerTemplates>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioWorkspaceControllerTemplates<TData = Awaited<ReturnType<typeof studioWorkspaceControllerTemplates>>, TError = AxiosError<unknown>>(
+ params: StudioWorkspaceControllerTemplatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerTemplates>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioWorkspaceControllerTemplatesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioWorkspaceControllerTemplate = (
+    studioTemplateCreateDto: StudioTemplateCreateDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioTemplateResponse>> => {
+
+
+    return axios.default.post(
+      `/seller/studio/templates`,
+      studioTemplateCreateDto,options
+    );
+  }
+
+
+
+
+export const getStudioWorkspaceControllerTemplateQueryKey = (studioTemplateCreateDto?: StudioTemplateCreateDto,) => {
+    return [
+    'POST', `/seller/studio/templates`, studioTemplateCreateDto
+    ] as const;
+    }
+
+
+export const getStudioWorkspaceControllerTemplateQueryOptions = <TData = Awaited<ReturnType<typeof studioWorkspaceControllerTemplate>>, TError = AxiosError<unknown>>(studioTemplateCreateDto: StudioTemplateCreateDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerTemplate>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioWorkspaceControllerTemplateQueryKey(studioTemplateCreateDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioWorkspaceControllerTemplate>>> = ({ signal }) => studioWorkspaceControllerTemplate(studioTemplateCreateDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerTemplate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioWorkspaceControllerTemplateQueryResult = NonNullable<Awaited<ReturnType<typeof studioWorkspaceControllerTemplate>>>
+export type StudioWorkspaceControllerTemplateQueryError = AxiosError<unknown>
+
+
+export function useStudioWorkspaceControllerTemplate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerTemplate>>, TError = AxiosError<unknown>>(
+ studioTemplateCreateDto: StudioTemplateCreateDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerTemplate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerTemplate>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerTemplate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerTemplate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerTemplate>>, TError = AxiosError<unknown>>(
+ studioTemplateCreateDto: StudioTemplateCreateDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerTemplate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerTemplate>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerTemplate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerTemplate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerTemplate>>, TError = AxiosError<unknown>>(
+ studioTemplateCreateDto: StudioTemplateCreateDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerTemplate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioWorkspaceControllerTemplate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerTemplate>>, TError = AxiosError<unknown>>(
+ studioTemplateCreateDto: StudioTemplateCreateDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerTemplate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioWorkspaceControllerTemplateQueryOptions(studioTemplateCreateDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioWorkspaceControllerDeleteTemplate = (
+    id: string, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioDeletedResponse>> => {
+
+
+    return axios.default.delete(
+      `/seller/studio/templates/${id}`,options
+    );
+  }
+
+
+
+
+export const getStudioWorkspaceControllerDeleteTemplateQueryKey = (id: string,) => {
+    return [
+    'DELETE', `/seller/studio/templates/${id}`
+    ] as const;
+    }
+
+
+export const getStudioWorkspaceControllerDeleteTemplateQueryOptions = <TData = Awaited<ReturnType<typeof studioWorkspaceControllerDeleteTemplate>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDeleteTemplate>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioWorkspaceControllerDeleteTemplateQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioWorkspaceControllerDeleteTemplate>>> = ({ signal }) => studioWorkspaceControllerDeleteTemplate(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDeleteTemplate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioWorkspaceControllerDeleteTemplateQueryResult = NonNullable<Awaited<ReturnType<typeof studioWorkspaceControllerDeleteTemplate>>>
+export type StudioWorkspaceControllerDeleteTemplateQueryError = AxiosError<unknown>
+
+
+export function useStudioWorkspaceControllerDeleteTemplate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDeleteTemplate>>, TError = AxiosError<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDeleteTemplate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerDeleteTemplate>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerDeleteTemplate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerDeleteTemplate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDeleteTemplate>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDeleteTemplate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerDeleteTemplate>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerDeleteTemplate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerDeleteTemplate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDeleteTemplate>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDeleteTemplate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioWorkspaceControllerDeleteTemplate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerDeleteTemplate>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerDeleteTemplate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioWorkspaceControllerDeleteTemplateQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const studioWorkspaceControllerInstantiate = (
+    id: string,
+    studioInstantiateDto: StudioInstantiateDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioDesignResponse>> => {
+
+
+    return axios.default.post(
+      `/seller/studio/templates/${id}/instantiate`,
+      studioInstantiateDto,options
+    );
+  }
+
+
+
+
+export const getStudioWorkspaceControllerInstantiateQueryKey = (id: string,
+    studioInstantiateDto?: StudioInstantiateDto,) => {
+    return [
+    'POST', `/seller/studio/templates/${id}/instantiate`, studioInstantiateDto
+    ] as const;
+    }
+
+
+export const getStudioWorkspaceControllerInstantiateQueryOptions = <TData = Awaited<ReturnType<typeof studioWorkspaceControllerInstantiate>>, TError = AxiosError<unknown>>(id: string,
+    studioInstantiateDto: StudioInstantiateDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerInstantiate>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioWorkspaceControllerInstantiateQueryKey(id,studioInstantiateDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioWorkspaceControllerInstantiate>>> = ({ signal }) => studioWorkspaceControllerInstantiate(id,studioInstantiateDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerInstantiate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioWorkspaceControllerInstantiateQueryResult = NonNullable<Awaited<ReturnType<typeof studioWorkspaceControllerInstantiate>>>
+export type StudioWorkspaceControllerInstantiateQueryError = AxiosError<unknown>
+
+
+export function useStudioWorkspaceControllerInstantiate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerInstantiate>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioInstantiateDto: StudioInstantiateDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerInstantiate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerInstantiate>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerInstantiate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerInstantiate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerInstantiate>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioInstantiateDto: StudioInstantiateDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerInstantiate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioWorkspaceControllerInstantiate>>,
+          TError,
+          Awaited<ReturnType<typeof studioWorkspaceControllerInstantiate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioWorkspaceControllerInstantiate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerInstantiate>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioInstantiateDto: StudioInstantiateDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerInstantiate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioWorkspaceControllerInstantiate<TData = Awaited<ReturnType<typeof studioWorkspaceControllerInstantiate>>, TError = AxiosError<unknown>>(
+ id: string,
+    studioInstantiateDto: StudioInstantiateDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioWorkspaceControllerInstantiate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioWorkspaceControllerInstantiateQueryOptions(id,studioInstantiateDto,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

@@ -1,6 +1,6 @@
-import { useState, useCallback } from 'react';
-import clsx from 'clsx';
-import { toast } from 'sonner';
+import { useState, useCallback } from "react";
+import clsx from "clsx";
+import { toast } from "sonner";
 import {
   Check,
   Clipboard,
@@ -16,8 +16,7 @@ import {
   TrendingUp,
   Tag,
   Star,
-  Zap,
-} from 'lucide-react';
+} from "lucide-react";
 import {
   generateProductContent,
   suggestPrice,
@@ -30,20 +29,20 @@ import {
   type ChatReplyResult,
   type BusinessInsightsResult,
   type ShopDescriptionResult,
-} from '../../api/ai';
-import { formatVND } from '../../lib/format';
+} from "../../api/ai";
+import { formatVND } from "../../lib/format";
 
 // ─── Tab definitions ────────────────────────────────────────────────
 
 const TABS = [
-  { id: 'product', label: 'Nội dung sản phẩm', icon: FileText, emoji: '📝' },
-  { id: 'price', label: 'Gợi ý giá', icon: DollarSign, emoji: '💰' },
-  { id: 'chat', label: 'Trả lời chat', icon: MessageSquare, emoji: '💬' },
-  { id: 'insights', label: 'Sức khỏe Shop', icon: Activity, emoji: '📊' },
-  { id: 'shop', label: 'Mô tả gian hàng', icon: Store, emoji: '🏪' },
+  { id: "product", label: "Nội dung sản phẩm", icon: FileText, emoji: "📝" },
+  { id: "price", label: "Gợi ý giá", icon: DollarSign, emoji: "💰" },
+  { id: "chat", label: "Trả lời chat", icon: MessageSquare, emoji: "💬" },
+  { id: "insights", label: "Sức khỏe Shop", icon: Activity, emoji: "📊" },
+  { id: "shop", label: "Mô tả gian hàng", icon: Store, emoji: "🏪" },
 ] as const;
 
-type TabId = (typeof TABS)[number]['id'];
+type TabId = (typeof TABS)[number]["id"];
 
 // ─── Copy helper ────────────────────────────────────────────────────
 
@@ -53,7 +52,7 @@ function CopyButton({ text }: { text: string }) {
   const copy = useCallback(() => {
     navigator.clipboard.writeText(text).then(() => {
       setCopied(true);
-      toast.success('Đã sao chép!');
+      toast.success("Đã sao chép!");
       setTimeout(() => setCopied(false), 2000);
     });
   }, [text]);
@@ -65,8 +64,12 @@ function CopyButton({ text }: { text: string }) {
       className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-[11px] font-medium text-ink-soft transition-colors hover:bg-paper-emit hover:text-ink"
       title="Sao chép"
     >
-      {copied ? <Check size={12} className="text-emerald-600" /> : <Clipboard size={12} />}
-      {copied ? 'Đã chép' : 'Sao chép'}
+      {copied ? (
+        <Check size={12} className="text-emerald-600" />
+      ) : (
+        <Clipboard size={12} />
+      )}
+      {copied ? "Đã chép" : "Sao chép"}
     </button>
   );
 }
@@ -94,14 +97,14 @@ function FormField({
 }
 
 const inputClass =
-  'w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink-soft/60 outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20';
+  "w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink-soft/60 outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20";
 const textareaClass = `${inputClass} resize-none`;
 
 // ─── Main Component ─────────────────────────────────────────────────
 
 export function SellerAiPage() {
-  const [activeTab, setActiveTab] = useState<TabId>('product');
-  const [engine, setEngine] = useState<AiEngine>('groq');
+  const [activeTab, setActiveTab] = useState<TabId>("product");
+  const engine: AiEngine = "ckey";
 
   return (
     <div className="space-y-6">
@@ -117,42 +120,14 @@ export function SellerAiPage() {
                 Trợ lý AI cho Người bán sàn<span className="text-gold">.</span>
               </h1>
               <p className="mt-0.5 text-xs text-stone-300">
-                Tạo nội dung chuẩn SEO, tối ưu giá bán, phản hồi tin nhắn &amp; đánh giá sức khỏe gian hàng
+                Tạo nội dung chuẩn SEO, tối ưu giá bán, phản hồi tin nhắn &amp;
+                đánh giá sức khỏe gian hàng
               </p>
             </div>
           </div>
 
-          {/* Dual-Engine AI Selector */}
-          <div className="flex items-center gap-1.5 bg-black/35 backdrop-blur-md rounded-xl p-1 border border-white/15 self-start md:self-auto">
-            <span className="text-[11px] font-semibold text-stone-300 pl-2 pr-1">Mô hình:</span>
-            <button
-              type="button"
-              onClick={() => setEngine('groq')}
-              className={clsx(
-                'flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all',
-                engine === 'groq'
-                  ? 'bg-gold text-ink font-bold shadow-sm'
-                  : 'text-stone-300 hover:text-white hover:bg-white/10',
-              )}
-              title="Groq Llama 3.3 - Tốc độ phản hồi cực nhanh ~500 tokens/s"
-            >
-              <Zap size={13} />
-              Groq Siêu tốc
-            </button>
-            <button
-              type="button"
-              onClick={() => setEngine('openai')}
-              className={clsx(
-                'flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all',
-                engine === 'openai'
-                  ? 'bg-accent text-white font-bold shadow-sm'
-                  : 'text-stone-300 hover:text-white hover:bg-white/10',
-              )}
-              title="OpenAI GPT-4o-mini - Phân tích cấu trúc sâu sắc"
-            >
-              <Sparkles size={13} />
-              OpenAI GPT-4o
-            </button>
+          <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-black/35 px-3 py-2 text-xs text-white">
+            <Sparkles size={13} /> CKey · Qwen
           </div>
         </div>
       </div>
@@ -165,13 +140,15 @@ export function SellerAiPage() {
             type="button"
             onClick={() => setActiveTab(id)}
             className={clsx(
-              'flex items-center gap-2 whitespace-nowrap rounded-md px-3.5 py-2.5 text-xs font-semibold transition-all',
+              "flex items-center gap-2 whitespace-nowrap rounded-md px-3.5 py-2.5 text-xs font-semibold transition-all",
               activeTab === id
-                ? 'bg-white text-accent shadow-sm'
-                : 'text-ink-soft hover:bg-white/60 hover:text-ink',
+                ? "bg-white text-accent shadow-sm"
+                : "text-ink-soft hover:bg-white/60 hover:text-ink",
             )}
           >
-            <span className="text-base" aria-hidden>{emoji}</span>
+            <span className="text-base" aria-hidden>
+              {emoji}
+            </span>
             <span className="hidden sm:inline">{label}</span>
           </button>
         ))}
@@ -179,11 +156,11 @@ export function SellerAiPage() {
 
       {/* ═══ Tab Content ═══ */}
       <div className="min-h-[400px]">
-        {activeTab === 'product' && <ProductContentTab engine={engine} />}
-        {activeTab === 'price' && <PriceSuggestionTab engine={engine} />}
-        {activeTab === 'chat' && <ChatReplyTab engine={engine} />}
-        {activeTab === 'insights' && <BusinessInsightsTab />}
-        {activeTab === 'shop' && <ShopDescriptionTab engine={engine} />}
+        {activeTab === "product" && <ProductContentTab engine={engine} />}
+        {activeTab === "price" && <PriceSuggestionTab engine={engine} />}
+        {activeTab === "chat" && <ChatReplyTab engine={engine} />}
+        {activeTab === "insights" && <BusinessInsightsTab />}
+        {activeTab === "shop" && <ShopDescriptionTab engine={engine} />}
       </div>
     </div>
   );
@@ -194,17 +171,17 @@ export function SellerAiPage() {
 // ═══════════════════════════════════════════════════════════════════
 
 function ProductContentTab({ engine }: { engine: AiEngine }) {
-  const [keywords, setKeywords] = useState('');
-  const [category, setCategory] = useState('');
-  const [targetPrice, setTargetPrice] = useState('');
-  const [tone, setTone] = useState('professional');
+  const [keywords, setKeywords] = useState("");
+  const [category, setCategory] = useState("");
+  const [targetPrice, setTargetPrice] = useState("");
+  const [tone, setTone] = useState("professional");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ProductContentResult | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!keywords.trim()) {
-      toast.error('Vui lòng nhập từ khóa sản phẩm');
+      toast.error("Vui lòng nhập từ khóa sản phẩm");
       return;
     }
     setLoading(true);
@@ -217,9 +194,11 @@ function ProductContentTab({ engine }: { engine: AiEngine }) {
         engine,
       });
       setResult(data);
-      toast.success('Đã sinh nội dung sản phẩm thành công!');
+      toast.success("Đã sinh nội dung sản phẩm thành công!");
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Có lỗi xảy ra, vui lòng thử lại');
+      toast.error(
+        err?.response?.data?.message || "Có lỗi xảy ra, vui lòng thử lại",
+      );
     } finally {
       setLoading(false);
     }
@@ -305,8 +284,10 @@ function ProductContentTab({ engine }: { engine: AiEngine }) {
             {/* Tags */}
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-soft">Tags gợi ý</span>
-                <CopyButton text={result.tags.join(', ')} />
+                <span className="text-xs font-semibold text-ink-soft">
+                  Tags gợi ý
+                </span>
+                <CopyButton text={result.tags.join(", ")} />
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {result.tags.map((tag) => (
@@ -324,8 +305,10 @@ function ProductContentTab({ engine }: { engine: AiEngine }) {
             {/* Highlights */}
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-soft">Điểm nổi bật</span>
-                <CopyButton text={result.highlights.join('\n')} />
+                <span className="text-xs font-semibold text-ink-soft">
+                  Điểm nổi bật
+                </span>
+                <CopyButton text={result.highlights.join("\n")} />
               </div>
               <ul className="mt-2 space-y-1.5">
                 {result.highlights.map((h, i) => (
@@ -333,7 +316,11 @@ function ProductContentTab({ engine }: { engine: AiEngine }) {
                     key={i}
                     className="flex items-start gap-2 text-xs text-ink"
                   >
-                    <Star size={12} className="mt-0.5 shrink-0 text-amber-500" aria-hidden />
+                    <Star
+                      size={12}
+                      className="mt-0.5 shrink-0 text-amber-500"
+                      aria-hidden
+                    />
                     {h}
                   </li>
                 ))}
@@ -353,17 +340,17 @@ function ProductContentTab({ engine }: { engine: AiEngine }) {
 // ═══════════════════════════════════════════════════════════════════
 
 function PriceSuggestionTab({ engine }: { engine: AiEngine }) {
-  const [productName, setProductName] = useState('');
-  const [categoryId, setCategoryId] = useState('');
-  const [costPrice, setCostPrice] = useState('');
-  const [targetMargin, setTargetMargin] = useState('');
+  const [productName, setProductName] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [costPrice, setCostPrice] = useState("");
+  const [targetMargin, setTargetMargin] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<PriceSuggestionResult | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!productName.trim()) {
-      toast.error('Vui lòng nhập tên sản phẩm');
+      toast.error("Vui lòng nhập tên sản phẩm");
       return;
     }
     setLoading(true);
@@ -376,9 +363,11 @@ function PriceSuggestionTab({ engine }: { engine: AiEngine }) {
         engine,
       });
       setResult(data);
-      toast.success('Đã phân tích giá thành công!');
+      toast.success("Đã phân tích giá thành công!");
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Có lỗi xảy ra, vui lòng thử lại');
+      toast.error(
+        err?.response?.data?.message || "Có lỗi xảy ra, vui lòng thử lại",
+      );
     } finally {
       setLoading(false);
     }
@@ -454,7 +443,9 @@ function PriceSuggestionTab({ engine }: { engine: AiEngine }) {
           <div className="mt-4 space-y-5">
             {/* Recommended Price */}
             <div className="rounded-lg bg-gradient-to-r from-emerald-50 to-teal-50 p-4 text-center">
-              <span className="text-xs font-semibold text-emerald-700">Giá đề xuất</span>
+              <span className="text-xs font-semibold text-emerald-700">
+                Giá đề xuất
+              </span>
               <p className="tnum mt-1 text-3xl font-extrabold text-emerald-700">
                 {formatVND(result.recommendedPrice)}
               </p>
@@ -462,16 +453,22 @@ function PriceSuggestionTab({ engine }: { engine: AiEngine }) {
 
             {/* Market Range */}
             <div className="rounded-lg border border-line p-4">
-              <span className="text-xs font-semibold text-ink-soft">Khoảng giá thị trường</span>
+              <span className="text-xs font-semibold text-ink-soft">
+                Khoảng giá thị trường
+              </span>
               <div className="mt-2 flex items-center justify-between gap-3">
                 <div className="text-center">
                   <p className="text-[11px] text-ink-soft">Thấp nhất</p>
-                  <p className="tnum text-sm font-bold text-ink">{formatVND(result.marketRange.min)}</p>
+                  <p className="tnum text-sm font-bold text-ink">
+                    {formatVND(result.marketRange.min)}
+                  </p>
                 </div>
                 <div className="h-0.5 flex-1 rounded bg-gradient-to-r from-red-300 via-amber-300 to-emerald-300" />
                 <div className="text-center">
                   <p className="text-[11px] text-ink-soft">Cao nhất</p>
-                  <p className="tnum text-sm font-bold text-ink">{formatVND(result.marketRange.max)}</p>
+                  <p className="tnum text-sm font-bold text-ink">
+                    {formatVND(result.marketRange.max)}
+                  </p>
                 </div>
               </div>
             </div>
@@ -492,17 +489,17 @@ function PriceSuggestionTab({ engine }: { engine: AiEngine }) {
 // ═══════════════════════════════════════════════════════════════════
 
 function ChatReplyTab({ engine }: { engine: AiEngine }) {
-  const [customerMessage, setCustomerMessage] = useState('');
-  const [conversationContext, setConversationContext] = useState('');
-  const [productId, setProductId] = useState('');
-  const [tone, setTone] = useState('friendly');
+  const [customerMessage, setCustomerMessage] = useState("");
+  const [conversationContext, setConversationContext] = useState("");
+  const [productId, setProductId] = useState("");
+  const [tone, setTone] = useState("friendly");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ChatReplyResult | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerMessage.trim()) {
-      toast.error('Vui lòng nhập tin nhắn của khách hàng');
+      toast.error("Vui lòng nhập tin nhắn của khách hàng");
       return;
     }
     setLoading(true);
@@ -515,9 +512,11 @@ function ChatReplyTab({ engine }: { engine: AiEngine }) {
         engine,
       });
       setResult(data);
-      toast.success('Đã soạn tin trả lời thành công!');
+      toast.success("Đã soạn tin trả lời thành công!");
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Có lỗi xảy ra, vui lòng thử lại');
+      toast.error(
+        err?.response?.data?.message || "Có lỗi xảy ra, vui lòng thử lại",
+      );
     } finally {
       setLoading(false);
     }
@@ -597,7 +596,9 @@ function ChatReplyTab({ engine }: { engine: AiEngine }) {
             {/* Reply */}
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-soft">Tin nhắn gợi ý</span>
+                <span className="text-xs font-semibold text-ink-soft">
+                  Tin nhắn gợi ý
+                </span>
                 <CopyButton text={result.suggestedReply} />
               </div>
               <div className="mt-2 rounded-lg border border-line bg-paper-emit p-4">
@@ -610,7 +611,9 @@ function ChatReplyTab({ engine }: { engine: AiEngine }) {
             {/* Stock Status */}
             {result.stockStatus && (
               <div className="rounded-lg border border-line p-3">
-                <span className="text-xs font-semibold text-ink-soft">Tình trạng kho</span>
+                <span className="text-xs font-semibold text-ink-soft">
+                  Tình trạng kho
+                </span>
                 <p className="mt-1 text-sm text-ink">{result.stockStatus}</p>
               </div>
             )}
@@ -636,9 +639,11 @@ function BusinessInsightsTab() {
     try {
       const { data } = await getBusinessInsights();
       setResult(data);
-      toast.success('Đã phân tích xong sức khỏe kinh doanh!');
+      toast.success("Đã phân tích xong sức khỏe kinh doanh!");
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Có lỗi xảy ra, vui lòng thử lại');
+      toast.error(
+        err?.response?.data?.message || "Có lỗi xảy ra, vui lòng thử lại",
+      );
     } finally {
       setLoading(false);
     }
@@ -646,37 +651,37 @@ function BusinessInsightsTab() {
 
   const scoreColor =
     (result?.healthScore ?? 0) >= 80
-      ? 'text-emerald-600'
+      ? "text-emerald-600"
       : (result?.healthScore ?? 0) >= 50
-        ? 'text-amber-600'
-        : 'text-red-600';
+        ? "text-amber-600"
+        : "text-red-600";
 
   const scoreBg =
     (result?.healthScore ?? 0) >= 80
-      ? 'from-emerald-50 to-teal-50'
+      ? "from-emerald-50 to-teal-50"
       : (result?.healthScore ?? 0) >= 50
-        ? 'from-amber-50 to-yellow-50'
-        : 'from-red-50 to-rose-50';
+        ? "from-amber-50 to-yellow-50"
+        : "from-red-50 to-rose-50";
 
   const priorityBadge = (p: string) => {
     switch (p) {
-      case 'high':
-        return 'bg-red-100 text-red-700';
-      case 'medium':
-        return 'bg-amber-100 text-amber-700';
+      case "high":
+        return "bg-red-100 text-red-700";
+      case "medium":
+        return "bg-amber-100 text-amber-700";
       default:
-        return 'bg-blue-100 text-blue-700';
+        return "bg-blue-100 text-blue-700";
     }
   };
 
   const priorityLabel = (p: string) => {
     switch (p) {
-      case 'high':
-        return 'Cao';
-      case 'medium':
-        return 'Trung bình';
+      case "high":
+        return "Cao";
+      case "medium":
+        return "Trung bình";
       default:
-        return 'Thấp';
+        return "Thấp";
     }
   };
 
@@ -688,9 +693,12 @@ function BusinessInsightsTab() {
           <Activity size={24} aria-hidden />
         </div>
         <div className="flex-1">
-          <h2 className="text-sm font-bold text-ink">Phân tích sức khỏe kinh doanh</h2>
+          <h2 className="text-sm font-bold text-ink">
+            Phân tích sức khỏe kinh doanh
+          </h2>
           <p className="mt-0.5 text-xs text-ink-soft">
-            AI sẽ đánh giá toàn diện hoạt động bán hàng và đưa ra khuyến nghị cải thiện.
+            AI sẽ đánh giá toàn diện hoạt động bán hàng và đưa ra khuyến nghị
+            cải thiện.
           </p>
         </div>
         <button
@@ -704,14 +712,17 @@ function BusinessInsightsTab() {
           ) : (
             <TrendingUp size={16} aria-hidden />
           )}
-          {loading ? 'Đang phân tích…' : 'Phân tích ngay'}
+          {loading ? "Đang phân tích…" : "Phân tích ngay"}
         </button>
       </div>
 
       {loading && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="animate-pulse rounded-xl border border-line bg-white p-5">
+            <div
+              key={i}
+              className="animate-pulse rounded-xl border border-line bg-white p-5"
+            >
               <div className="h-4 w-24 rounded bg-paper-emit" />
               <div className="mt-3 h-8 w-16 rounded bg-paper-emit" />
               <div className="mt-3 space-y-2">
@@ -726,9 +737,18 @@ function BusinessInsightsTab() {
       {!loading && result && (
         <>
           {/* Health Score */}
-          <div className={clsx('rounded-xl bg-gradient-to-r p-6 text-center', scoreBg)}>
-            <span className="text-xs font-semibold text-ink-soft">Điểm sức khỏe kinh doanh</span>
-            <p className={clsx('tnum mt-1 text-5xl font-extrabold', scoreColor)}>
+          <div
+            className={clsx(
+              "rounded-xl bg-gradient-to-r p-6 text-center",
+              scoreBg,
+            )}
+          >
+            <span className="text-xs font-semibold text-ink-soft">
+              Điểm sức khỏe kinh doanh
+            </span>
+            <p
+              className={clsx("tnum mt-1 text-5xl font-extrabold", scoreColor)}
+            >
               {result.healthScore}
               <span className="text-lg font-normal text-ink-soft"> / 100</span>
             </p>
@@ -738,7 +758,11 @@ function BusinessInsightsTab() {
             {/* Findings */}
             <div className="rounded-xl border border-line bg-white p-5 shadow-xs">
               <h3 className="flex items-center gap-2 text-sm font-bold text-ink">
-                <AlertTriangle size={14} className="text-amber-500" aria-hidden />
+                <AlertTriangle
+                  size={14}
+                  className="text-amber-500"
+                  aria-hidden
+                />
                 Phát hiện chính
               </h3>
               <div className="mt-4 space-y-3">
@@ -747,15 +771,19 @@ function BusinessInsightsTab() {
                     <div className="flex items-center gap-2">
                       <span
                         className={clsx(
-                          'rounded-full px-2 py-0.5 text-[10px] font-bold',
+                          "rounded-full px-2 py-0.5 text-[10px] font-bold",
                           priorityBadge(f.priority),
                         )}
                       >
                         {priorityLabel(f.priority)}
                       </span>
-                      <span className="text-xs font-bold text-ink">{f.title}</span>
+                      <span className="text-xs font-bold text-ink">
+                        {f.title}
+                      </span>
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-ink-soft">{f.detail}</p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-ink-soft">
+                      {f.detail}
+                    </p>
                   </div>
                 ))}
                 {result.findings.length === 0 && (
@@ -774,7 +802,10 @@ function BusinessInsightsTab() {
               </h3>
               <ul className="mt-4 space-y-2.5">
                 {result.recommendations.map((r, i) => (
-                  <li key={i} className="flex items-start gap-2.5 text-xs text-ink">
+                  <li
+                    key={i}
+                    className="flex items-start gap-2.5 text-xs text-ink"
+                  >
                     <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-accent-soft text-[10px] font-bold text-accent">
                       {i + 1}
                     </span>
@@ -800,23 +831,23 @@ function BusinessInsightsTab() {
 // ═══════════════════════════════════════════════════════════════════
 
 function ShopDescriptionTab({ engine }: { engine: AiEngine }) {
-  const [shopName, setShopName] = useState('');
-  const [categories, setCategories] = useState('');
-  const [style, setStyle] = useState('');
-  const [usp, setUsp] = useState('');
+  const [shopName, setShopName] = useState("");
+  const [categories, setCategories] = useState("");
+  const [style, setStyle] = useState("");
+  const [usp, setUsp] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ShopDescriptionResult | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!shopName.trim()) {
-      toast.error('Vui lòng nhập tên gian hàng');
+      toast.error("Vui lòng nhập tên gian hàng");
       return;
     }
     setLoading(true);
     try {
       const cats = categories
-        .split(',')
+        .split(",")
         .map((c) => c.trim())
         .filter(Boolean);
       const { data } = await generateShopDescription({
@@ -827,9 +858,11 @@ function ShopDescriptionTab({ engine }: { engine: AiEngine }) {
         engine,
       });
       setResult(data);
-      toast.success('Đã sinh mô tả gian hàng thành công!');
+      toast.success("Đã sinh mô tả gian hàng thành công!");
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Có lỗi xảy ra, vui lòng thử lại');
+      toast.error(
+        err?.response?.data?.message || "Có lỗi xảy ra, vui lòng thử lại",
+      );
     } finally {
       setLoading(false);
     }
@@ -906,7 +939,9 @@ function ShopDescriptionTab({ engine }: { engine: AiEngine }) {
             {/* Tagline */}
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-soft">Slogan gian hàng</span>
+                <span className="text-xs font-semibold text-ink-soft">
+                  Slogan gian hàng
+                </span>
                 <CopyButton text={result.tagline} />
               </div>
               <div className="mt-2 rounded-lg border border-line bg-paper-emit p-4 text-center">
@@ -922,8 +957,10 @@ function ShopDescriptionTab({ engine }: { engine: AiEngine }) {
             {/* Policies */}
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-soft">Chính sách gợi ý</span>
-                <CopyButton text={result.policies.join('\n')} />
+                <span className="text-xs font-semibold text-ink-soft">
+                  Chính sách gợi ý
+                </span>
+                <CopyButton text={result.policies.join("\n")} />
               </div>
               <ul className="mt-2 space-y-1.5">
                 {result.policies.map((p, i) => (
@@ -931,7 +968,11 @@ function ShopDescriptionTab({ engine }: { engine: AiEngine }) {
                     key={i}
                     className="flex items-start gap-2 text-xs text-ink"
                   >
-                    <Check size={12} className="mt-0.5 shrink-0 text-emerald-500" aria-hidden />
+                    <Check
+                      size={12}
+                      className="mt-0.5 shrink-0 text-emerald-500"
+                      aria-hidden
+                    />
                     {p}
                   </li>
                 ))}
@@ -962,7 +1003,7 @@ function SubmitButton({ loading, label }: { loading: boolean; label: string }) {
       ) : (
         <ArrowRight size={16} aria-hidden />
       )}
-      {loading ? 'Đang xử lý…' : label}
+      {loading ? "Đang xử lý…" : label}
     </button>
   );
 }
@@ -975,7 +1016,9 @@ function ResultBlock({ label, text }: { label: string; text: string }) {
         <CopyButton text={text} />
       </div>
       <div className="mt-2 rounded-lg border border-line bg-paper-emit p-3">
-        <p className="whitespace-pre-wrap text-xs leading-relaxed text-ink">{text}</p>
+        <p className="whitespace-pre-wrap text-xs leading-relaxed text-ink">
+          {text}
+        </p>
       </div>
     </div>
   );

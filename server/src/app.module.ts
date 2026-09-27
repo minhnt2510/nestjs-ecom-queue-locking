@@ -30,6 +30,8 @@ import { AddressModule } from './routes/address/address.module.js';
 import { PaymentModule } from './routes/payment/payment.module.js';
 import { AiModule } from './routes/ai/ai.module.js';
 import { SellerSocialModule } from './routes/seller-social/seller-social.module.js';
+import { RiskModule } from './routes/risk/risk.module.js';
+import { StudioModule } from './routes/studio/studio.module.js';
 
 @Module({
   imports: [
@@ -59,6 +61,8 @@ import { SellerSocialModule } from './routes/seller-social/seller-social.module.
     PaymentModule,
     AiModule,
     SellerSocialModule,
+    RiskModule,
+    StudioModule,
   ],
   controllers: [AppController],
   providers: [

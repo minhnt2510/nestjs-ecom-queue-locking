@@ -63,7 +63,10 @@ export class NotificationService {
   /**
    * Tạo thông báo cho shop (seller + nhân viên) và phát realtime.
    */
-  async notifyShop(shopId: number, input: Omit<CreateNotificationInput, 'userId'>) {
+  async notifyShop(
+    shopId: number,
+    input: Omit<CreateNotificationInput, 'userId'>,
+  ) {
     const notification = await this.notificationRepository.create({
       ...input,
       userId: shopId,
@@ -73,23 +76,35 @@ export class NotificationService {
     this.notificationGateway.emitUnreadCount(shopId, count);
     return notification;
   }
-  async broadcast(role: string, title: string, message: string) {
+  async broadcast(
+    role: string,
+    title: string,
+    message: string,
+    reference?: { referenceId: number; referenceType: string },
+  ) {
     const userIds = await this.notificationRepository.findUserIdsByRole(role);
     if (userIds.length === 0) return { success: true };
-    
+
     // Batch create in DB
-    const notifications = userIds.map(userId => ({
+    const notifications = userIds.map((userId) => ({
       userId,
-      type: 'SYSTEM' as NotificationType,
+      type: 'SYSTEM' as const,
       title,
       message,
+      ...reference,
     }));
     await this.notificationRepository.createMany(notifications);
 
     // Emit to all affected users
     for (const userId of userIds) {
-      this.notificationGateway.emitToUser(userId, { type: 'SYSTEM', title, message, referenceId: null, referenceType: null });
-      // To get unread count accurately after batch insert without 1000s of queries, 
+      this.notificationGateway.emitToUser(userId, {
+        type: 'SYSTEM',
+        title,
+        message,
+        referenceId: reference?.referenceId ?? null,
+        referenceType: reference?.referenceType ?? null,
+      });
+      // To get unread count accurately after batch insert without 1000s of queries,
       // we can just emit an invalidation or rely on the frontend invalidating on 'SYSTEM'.
     }
     return { success: true, count: userIds.length };

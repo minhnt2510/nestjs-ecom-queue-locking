@@ -27,6 +27,7 @@ async function bootstrap() {
   app.useGlobalFilters(new CatchEverythingFilter());
 
   const document = SwaggerModule.createDocument(app, buildSwaggerConfig());
+  document.openapi = '3.1.0';
   SwaggerModule.setup('swagger', app, document);
 
   await app.listen(configService.get('PORT'));

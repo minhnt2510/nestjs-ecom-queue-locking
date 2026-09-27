@@ -63,7 +63,7 @@ function CartAiOptimizer({
     try {
       const res = await optimizeCart({
         cartItemIds: selectedIds,
-        engine: 'groq',
+        engine: 'ckey',
         persona: 'smart_saver',
       });
       setResult(res.data);

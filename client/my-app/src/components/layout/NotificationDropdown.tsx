@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Bell } from 'lucide-react';
 import { useNotificationControllerFindAll } from '../../api/hooks';
-import { useNotificationConnection, useNotificationRealtime } from '../../lib/notification';
+import { notificationLink, useNotificationConnection, useNotificationRealtime } from '../../lib/notification';
 import { useAuth } from '../../auth/AuthContext';
 import { Dropdown } from '../ui/Dropdown';
 
@@ -54,7 +54,7 @@ export function NotificationDropdown() {
               notifications.map((n) => (
                 <Link
                   key={n.id}
-                  to="/notifications"
+                  to={notificationLink(n.type, n.referenceId, n.referenceType)}
                   className={`block border-b border-line/50 p-3 text-sm transition-colors hover:bg-paper-emit ${
                     !n.isRead ? 'bg-blue-50/50' : ''
                   }`}
