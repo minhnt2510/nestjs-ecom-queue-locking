@@ -150,10 +150,11 @@ export class StudioProvider {
               true,
               requestId,
             );
-          const image = await this.download(urls[0], [
-            'tempfile.aiquickdraw.com',
-            'tempfile.redpandaai.co',
-          ]);
+          const image = await this.downloadEditResult(
+            urls[0],
+            requestId!,
+            usage,
+          );
           return { image, requestId, usage };
         }
         if (data.state === 'fail' || data.state === 'failed')
@@ -177,6 +178,76 @@ export class StudioProvider {
         usage,
       );
     }
+  }
+  private async downloadEditResult(
+    url: string,
+    requestId: string,
+    usage?: Record<string, unknown>,
+  ) {
+    try {
+      return await this.download(url, [
+        'tempfile.aiquickdraw.com',
+        'tempfile.redpandaai.co',
+      ]);
+    } catch {
+      throw new StudioProviderError(
+        'KIE_RESULT_DOWNLOAD_FAILED',
+        true,
+        requestId,
+        true,
+        usage,
+      );
+    }
+  }
+  // Read an existing task only. This path never uploads or creates a paid task.
+  async recoverEdit(requestId: string) {
+    if (!/^[a-zA-Z0-9_-]{1,200}$/.test(requestId))
+      throw new StudioProviderError('KIE_INVALID_TASK', true);
+    const key = this.config.get('KIE_IMAGE_EDIT_API_KEY')?.trim();
+    if (!key)
+      throw new StudioProviderError('KIE_EDIT_NOT_CONFIGURED', true, requestId);
+    const response = await fetch(
+      `https://api.kie.ai/api/v1/jobs/recordInfo?taskId=${encodeURIComponent(requestId)}`,
+      {
+        headers: { Authorization: `Bearer ${key}` },
+        redirect: 'error',
+        signal: AbortSignal.timeout(
+          this.config.get('KIE_IMAGE_EDIT_TIMEOUT_MS'),
+        ),
+      },
+    );
+    if (!response.ok) {
+      await response.body?.cancel();
+      throw new StudioProviderError('KIE_STATUS_FAILED', true, requestId);
+    }
+    const record = JSON.parse((await this.readBody(response)).toString());
+    if (record.code !== 200 || record.data?.taskId !== requestId)
+      throw new StudioProviderError('KIE_STATUS_FAILED', true, requestId);
+    const data = record.data;
+    if (data.state !== 'success')
+      throw new StudioProviderError(
+        data.state === 'fail' || data.state === 'failed'
+          ? 'KIE_TASK_FAILED'
+          : 'KIE_TASK_PENDING',
+        true,
+        requestId,
+      );
+    const urls = JSON.parse(data.resultJson).resultUrls;
+    if (
+      !Array.isArray(urls) ||
+      urls.length !== 1 ||
+      typeof urls[0] !== 'string'
+    )
+      throw new StudioProviderError('KIE_INVALID_RESULT', true, requestId);
+    const usage = {
+      creditsConsumed: data.creditsConsumed,
+      costTime: data.costTime,
+    };
+    return {
+      image: await this.downloadEditResult(urls[0], requestId, usage),
+      requestId,
+      usage,
+    };
   }
   async generate(
     prompt: string,
@@ -390,7 +461,9 @@ export class StudioProvider {
       !allowed.includes(url.hostname.toLowerCase())
     )
       throw new Error('Host not allowed');
-    const addresses = await lookup(url.hostname, { all: true });
+    // This downloader intentionally uses IPv4. Do not reject an otherwise valid
+    // CDN merely because DNS also publishes public IPv6 (AAAA) records.
+    const addresses = await lookup(url.hostname, { all: true, family: 4 });
     if (!addresses.length || addresses.some((x) => !publicAddress(x.address)))
       throw new Error('Private network denied');
     const chosen = addresses[0];

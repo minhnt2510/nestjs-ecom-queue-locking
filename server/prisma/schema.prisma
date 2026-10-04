@@ -194,6 +194,8 @@ model User {
   studioDesigns StudioDesign[]
   studioTemplates StudioTemplate[]
   studioBrandKit StudioBrandKit?
+  insightReportsOwned SellerInsightReport[] @relation("InsightOwner")
+  insightReportsCreated SellerInsightReport[] @relation("InsightCreator")
 
   // Seller Social Feed
   sellerFollowers    SellerFollow[]  @relation("SellerFollowers")   // người follow mình (mình là seller)
@@ -1163,6 +1165,49 @@ model StudioTemplateAsset {
   asset StudioAsset @relation(fields:[assetId],references:[id])
   @@id([templateId,assetId])
   @@index([assetId])
+}
+
+model SellerInsightReport {
+  id String @id @default(uuid())
+  shopId Int
+  createdById Int
+  days Int
+  requestKey String
+  status String @default("QUEUED")
+  rulesVersion Int @default(1)
+  snapshot Json
+  result Json?
+  model String
+  estimatedVnd Int
+  usage Json?
+  providerRequestId String?
+  error String?
+  startedAt DateTime?
+  finishedAt DateTime?
+  createdAt DateTime @default(now())
+  actions SellerInsightAction[]
+  owner User @relation("InsightOwner", fields:[shopId], references:[id])
+  creator User @relation("InsightCreator", fields:[createdById], references:[id])
+  @@unique([shopId, requestKey])
+  @@index([shopId, createdAt])
+  @@index([status, createdAt])
+}
+
+model SellerInsightAction {
+  id String @id @default(uuid())
+  reportId String
+  title String
+  reason String
+  evidenceIds Json
+  target String
+  status String @default("TODO")
+  acceptedAt DateTime?
+  completedAt DateTime?
+  steps Json @default("[]")
+  revision Int @default(0)
+  updatedAt DateTime @updatedAt
+  report SellerInsightReport @relation(fields: [reportId], references: [id])
+  @@index([reportId])
 }
 
 model StudioBrandKit {

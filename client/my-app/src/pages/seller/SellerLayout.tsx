@@ -22,6 +22,7 @@ const LINKS = [
   { to: "/seller", label: "Tổng quan", icon: LayoutDashboard, end: true },
   { to: "/seller/analytics", label: "Phân tích", icon: BarChart3, end: false },
   { to: "/seller/ai", label: "Trợ lý AI", icon: Sparkles, end: false },
+  { to: "/seller/insights", label: "Thống kê", icon: BarChart3, end: false },
   { to: "/seller/studio", label: "Studio ảnh", icon: ImagePlus, end: false },
   { to: "/seller/products", label: "Sản phẩm", icon: Package, end: false },
   { to: "/seller/posts", label: "Bảng tin shop", icon: Rss, end: false },
@@ -82,7 +83,7 @@ export function SellerLayout() {
               aria-label="Điều hướng người bán"
             >
               {LINKS.filter(
-                (link) => link.to !== "/seller/studio" || studioOwner,
+                (link) => !["/seller/studio", "/seller/insights"].includes(link.to) || studioOwner,
               ).map(({ to, label, icon: Icon, end }) => (
                 <NavLink
                   key={to}

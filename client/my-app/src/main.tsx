@@ -16,6 +16,7 @@ import './api/http';
 import { AuthProvider } from './auth/AuthContext';
 import { RequireAuth } from './auth/RequireAuth';
 import { RequireRole } from './auth/RequireRole';
+import { SellerInsightsPage } from './pages/seller/SellerInsightsPage';
 import { I18nProvider } from './lib/i18n';
 import { AppShell } from './components/AppShell';
 import { AuthCallbackPage } from './pages/auth/AuthCallbackPage';
@@ -196,6 +197,7 @@ const router = createBrowserRouter([
                   { path: 'chat', element: <ChatPage /> },
                   { path: 'ai', element: <SellerAiPage /> },
                   { path: 'studio', element: <SellerStudioPage /> },
+                  { path: 'insights', element: <SellerInsightsPage /> },
                   { path: 'settings', element: <SellerShopSettingsPage /> },
                 ],
               },

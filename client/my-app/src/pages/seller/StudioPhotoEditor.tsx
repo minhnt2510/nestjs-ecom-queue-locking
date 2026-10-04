@@ -103,6 +103,22 @@ export function StudioPhotoEditor() {
   }, [job.data?.status, cache]);
   const original = usePrivateImage(source);
   const result = usePrivateImage(job.data?.resultAssetId);
+  async function recoverResult() {
+    if (!jobId || lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    try {
+      await axios.post(`/seller/studio/jobs/${jobId}/recover`);
+      await cache.invalidateQueries({ queryKey: ["studio-job", jobId] });
+      await cache.invalidateQueries({ queryKey: ["studio-photo-history"] });
+      toast.success("Đã lấy lại ảnh của tác vụ trước");
+    } catch (e) {
+      toast.error(message(e));
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
   async function upload(file?: File) {
     if (!file || lock.current || running) return;
     lock.current = true;
@@ -275,10 +291,25 @@ export function StudioPhotoEditor() {
             </p>
           )}
           {job.data?.status === "UNKNOWN" && (
-            <p role="alert" className="mt-4 rounded-xl bg-amber-50 p-3 text-sm">
-              Chưa xác định kết quả. Yêu cầu có thể đã phát sinh phí; kiểm tra
-              nhà cung cấp trước khi tạo tác vụ mới.
-            </p>
+            <div
+              role="alert"
+              className="mt-4 rounded-xl bg-amber-50 p-3 text-sm"
+            >
+              <p>
+                Chưa lấy được kết quả ảnh. Hãy kiểm tra lại tác vụ hiện tại
+                trước khi tạo ảnh mới.
+              </p>
+              {job.data.providerRequestId && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={recoverResult}
+                  className="mt-3 rounded-lg border border-amber-300 bg-white px-4 py-2 disabled:opacity-50"
+                >
+                  {busy ? "Đang lấy kết quả…" : "Lấy lại kết quả"}
+                </button>
+              )}
+            </div>
           )}
           {result.url && (
             <div className="mt-4 space-y-3">
@@ -338,7 +369,8 @@ export function StudioPhotoEditor() {
               className="mt-1"
             />
             <span>
-              Tôi có quyền sử dụng ảnh và đồng ý gửi ảnh tới Kie.ai để chỉnh sửa.
+              Tôi có quyền sử dụng ảnh và đồng ý gửi ảnh tới Kie.ai để chỉnh
+              sửa.
             </span>
           </label>
           {capabilities.isError ? (

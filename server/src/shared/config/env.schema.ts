@@ -73,6 +73,8 @@ export const envSchema = z.object({
     .int()
     .positive()
     .default(110),
+  INSIGHTS_BUDGET_VND: z.coerce.number().int().nonnegative().default(0),
+  INSIGHTS_ESTIMATED_REQUEST_VND: z.coerce.number().int().positive().optional(),
   CKEY_TEXT_API_KEY: z.string().optional(),
   CKEY_TEXT_BASE_URL: z.string().url().default('https://api.xah.io/v1'),
   CKEY_TEXT_MODEL: z.string().default('rouyea98/qwen3.8-max'),

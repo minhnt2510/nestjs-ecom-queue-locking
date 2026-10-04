@@ -32,6 +32,7 @@ import { AiModule } from './routes/ai/ai.module.js';
 import { SellerSocialModule } from './routes/seller-social/seller-social.module.js';
 import { RiskModule } from './routes/risk/risk.module.js';
 import { StudioModule } from './routes/studio/studio.module.js';
+import { InsightsModule } from './routes/insights/insights.controller.js';
 
 @Module({
   imports: [
@@ -63,6 +64,7 @@ import { StudioModule } from './routes/studio/studio.module.js';
     SellerSocialModule,
     RiskModule,
     StudioModule,
+    InsightsModule,
   ],
   controllers: [AppController],
   providers: [

@@ -7704,6 +7704,884 @@ export type StudioWorkspaceControllerTemplatesParams = {
 page: string;
 };
 
+export type InsightsControllerOverview200DataQuality = typeof InsightsControllerOverview200DataQuality[keyof typeof InsightsControllerOverview200DataQuality];
+
+
+export const InsightsControllerOverview200DataQuality = {
+  INCOMPLETE: 'INCOMPLETE',
+  NO_ACTIVITY: 'NO_ACTIVITY',
+  AVAILABLE: 'AVAILABLE',
+} as const;
+
+export type InsightsControllerOverview200PreviousTurnsItem = {
+  question: string;
+  answer: unknown;
+};
+
+export type InsightsControllerOverview200ReadinessItem = {
+  productId: number;
+  issues: string[];
+};
+
+export type InsightsControllerOverview200Range = {
+  start: string;
+  end: string;
+  previousStart: string;
+};
+
+export type InsightsControllerOverview200CurrentStatuses = {[key: string]: number};
+
+export type InsightsControllerOverview200CurrentSalesItem = {
+  skuId: number;
+  name: string;
+  quantity: number;
+  value: number;
+};
+
+export type InsightsControllerOverview200Current = {
+  total: number;
+  statuses: InsightsControllerOverview200CurrentStatuses;
+  delivered: number;
+  deliveredValue: number;
+  averageDeliveredValue: number | null;
+  cancelled: number;
+  returned: number;
+  cancelRatio: number | null;
+  returnRatio: number | null;
+  sales: InsightsControllerOverview200CurrentSalesItem[];
+};
+
+export type InsightsControllerOverview200PreviousStatuses = {[key: string]: number};
+
+export type InsightsControllerOverview200PreviousSalesItem = {
+  skuId: number;
+  name: string;
+  quantity: number;
+  value: number;
+};
+
+export type InsightsControllerOverview200Previous = {
+  total: number;
+  statuses: InsightsControllerOverview200PreviousStatuses;
+  delivered: number;
+  deliveredValue: number;
+  averageDeliveredValue: number | null;
+  cancelled: number;
+  returned: number;
+  cancelRatio: number | null;
+  returnRatio: number | null;
+  sales: InsightsControllerOverview200PreviousSalesItem[];
+};
+
+export type InsightsControllerOverview200EvidenceItemValues = {[key: string]: string | number | null};
+
+export type InsightsControllerOverview200EvidenceItemTarget = typeof InsightsControllerOverview200EvidenceItemTarget[keyof typeof InsightsControllerOverview200EvidenceItemTarget];
+
+
+export const InsightsControllerOverview200EvidenceItemTarget = {
+  products: 'products',
+  orders: 'orders',
+} as const;
+
+export type InsightsControllerOverview200EvidenceItemSource = typeof InsightsControllerOverview200EvidenceItemSource[keyof typeof InsightsControllerOverview200EvidenceItemSource];
+
+
+export const InsightsControllerOverview200EvidenceItemSource = {
+  orders: 'orders',
+  catalog: 'catalog',
+} as const;
+
+export type InsightsControllerOverview200EvidenceItemScope = typeof InsightsControllerOverview200EvidenceItemScope[keyof typeof InsightsControllerOverview200EvidenceItemScope];
+
+
+export const InsightsControllerOverview200EvidenceItemScope = {
+  period: 'period',
+  current: 'current',
+} as const;
+
+export type InsightsControllerOverview200EvidenceItem = {
+  id: string;
+  title: string;
+  values: InsightsControllerOverview200EvidenceItemValues;
+  target: InsightsControllerOverview200EvidenceItemTarget;
+  signal: boolean;
+  source?: InsightsControllerOverview200EvidenceItemSource;
+  scope?: InsightsControllerOverview200EvidenceItemScope;
+};
+
+export type InsightsControllerOverview200TopProductsItem = {
+  productId: number;
+  name: string;
+  quantity: number;
+  value: number;
+};
+
+export type InsightsControllerOverview200Capability = {
+  configured: boolean;
+  available: boolean;
+  estimatedVnd: number | null;
+  budgetVnd: number;
+  reservedVnd: number;
+  remainingVnd: number;
+  model: string;
+  note: string;
+};
+
+export type InsightsControllerOverview200 = {
+  rulesVersion?: number;
+  timezone?: string;
+  dataQuality?: InsightsControllerOverview200DataQuality;
+  question?: string;
+  parentReportId?: string;
+  previousTurns?: InsightsControllerOverview200PreviousTurnsItem[];
+  readiness?: InsightsControllerOverview200ReadinessItem[];
+  days: number;
+  capturedAt: string;
+  range: InsightsControllerOverview200Range;
+  current: InsightsControllerOverview200Current;
+  previous: InsightsControllerOverview200Previous;
+  changePercent: number | null;
+  stock: number;
+  evidence: InsightsControllerOverview200EvidenceItem[];
+  topProducts: InsightsControllerOverview200TopProductsItem[];
+  excludedOrders: number;
+  warnings: string[];
+  capability: InsightsControllerOverview200Capability;
+};
+
+export type InsightsControllerCreateBody = {
+  days: 7 | 30;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  requestKey: string;
+  /**
+     * @minLength 3
+     * @maxLength 1000
+     */
+  question?: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  parentReportId?: string;
+};
+
+export type InsightsControllerCreate201Status = typeof InsightsControllerCreate201Status[keyof typeof InsightsControllerCreate201Status];
+
+
+export const InsightsControllerCreate201Status = {
+  QUEUED: 'QUEUED',
+  RUNNING: 'RUNNING',
+  SUCCEEDED: 'SUCCEEDED',
+  FAILED: 'FAILED',
+  UNKNOWN: 'UNKNOWN',
+} as const;
+
+export type InsightsControllerCreate201SnapshotDataQuality = typeof InsightsControllerCreate201SnapshotDataQuality[keyof typeof InsightsControllerCreate201SnapshotDataQuality];
+
+
+export const InsightsControllerCreate201SnapshotDataQuality = {
+  INCOMPLETE: 'INCOMPLETE',
+  NO_ACTIVITY: 'NO_ACTIVITY',
+  AVAILABLE: 'AVAILABLE',
+} as const;
+
+export type InsightsControllerCreate201SnapshotPreviousTurnsItem = {
+  question: string;
+  answer: unknown;
+};
+
+export type InsightsControllerCreate201SnapshotReadinessItem = {
+  productId: number;
+  issues: string[];
+};
+
+export type InsightsControllerCreate201SnapshotRange = {
+  start: string;
+  end: string;
+  previousStart: string;
+};
+
+export type InsightsControllerCreate201SnapshotCurrentStatuses = {[key: string]: number};
+
+export type InsightsControllerCreate201SnapshotCurrentSalesItem = {
+  skuId: number;
+  name: string;
+  quantity: number;
+  value: number;
+};
+
+export type InsightsControllerCreate201SnapshotCurrent = {
+  total: number;
+  statuses: InsightsControllerCreate201SnapshotCurrentStatuses;
+  delivered: number;
+  deliveredValue: number;
+  averageDeliveredValue: number | null;
+  cancelled: number;
+  returned: number;
+  cancelRatio: number | null;
+  returnRatio: number | null;
+  sales: InsightsControllerCreate201SnapshotCurrentSalesItem[];
+};
+
+export type InsightsControllerCreate201SnapshotPreviousStatuses = {[key: string]: number};
+
+export type InsightsControllerCreate201SnapshotPreviousSalesItem = {
+  skuId: number;
+  name: string;
+  quantity: number;
+  value: number;
+};
+
+export type InsightsControllerCreate201SnapshotPrevious = {
+  total: number;
+  statuses: InsightsControllerCreate201SnapshotPreviousStatuses;
+  delivered: number;
+  deliveredValue: number;
+  averageDeliveredValue: number | null;
+  cancelled: number;
+  returned: number;
+  cancelRatio: number | null;
+  returnRatio: number | null;
+  sales: InsightsControllerCreate201SnapshotPreviousSalesItem[];
+};
+
+export type InsightsControllerCreate201SnapshotEvidenceItemValues = {[key: string]: string | number | null};
+
+export type InsightsControllerCreate201SnapshotEvidenceItemTarget = typeof InsightsControllerCreate201SnapshotEvidenceItemTarget[keyof typeof InsightsControllerCreate201SnapshotEvidenceItemTarget];
+
+
+export const InsightsControllerCreate201SnapshotEvidenceItemTarget = {
+  products: 'products',
+  orders: 'orders',
+} as const;
+
+export type InsightsControllerCreate201SnapshotEvidenceItemSource = typeof InsightsControllerCreate201SnapshotEvidenceItemSource[keyof typeof InsightsControllerCreate201SnapshotEvidenceItemSource];
+
+
+export const InsightsControllerCreate201SnapshotEvidenceItemSource = {
+  orders: 'orders',
+  catalog: 'catalog',
+} as const;
+
+export type InsightsControllerCreate201SnapshotEvidenceItemScope = typeof InsightsControllerCreate201SnapshotEvidenceItemScope[keyof typeof InsightsControllerCreate201SnapshotEvidenceItemScope];
+
+
+export const InsightsControllerCreate201SnapshotEvidenceItemScope = {
+  period: 'period',
+  current: 'current',
+} as const;
+
+export type InsightsControllerCreate201SnapshotEvidenceItem = {
+  id: string;
+  title: string;
+  values: InsightsControllerCreate201SnapshotEvidenceItemValues;
+  target: InsightsControllerCreate201SnapshotEvidenceItemTarget;
+  signal: boolean;
+  source?: InsightsControllerCreate201SnapshotEvidenceItemSource;
+  scope?: InsightsControllerCreate201SnapshotEvidenceItemScope;
+};
+
+export type InsightsControllerCreate201SnapshotTopProductsItem = {
+  productId: number;
+  name: string;
+  quantity: number;
+  value: number;
+};
+
+export type InsightsControllerCreate201Snapshot = {
+  rulesVersion?: number;
+  timezone?: string;
+  dataQuality?: InsightsControllerCreate201SnapshotDataQuality;
+  question?: string;
+  parentReportId?: string;
+  previousTurns?: InsightsControllerCreate201SnapshotPreviousTurnsItem[];
+  readiness?: InsightsControllerCreate201SnapshotReadinessItem[];
+  days: number;
+  capturedAt: string;
+  range: InsightsControllerCreate201SnapshotRange;
+  current: InsightsControllerCreate201SnapshotCurrent;
+  previous: InsightsControllerCreate201SnapshotPrevious;
+  changePercent: number | null;
+  stock: number;
+  evidence: InsightsControllerCreate201SnapshotEvidenceItem[];
+  topProducts: InsightsControllerCreate201SnapshotTopProductsItem[];
+  excludedOrders: number;
+  warnings: string[];
+};
+
+export type InsightsControllerCreate201ResultSummary = {
+  text: string;
+  evidenceIds: string[];
+};
+
+export type InsightsControllerCreate201ResultFindingsItem = {
+  text: string;
+  evidenceIds: string[];
+};
+
+export type InsightsControllerCreate201ResultActionsItemTarget = typeof InsightsControllerCreate201ResultActionsItemTarget[keyof typeof InsightsControllerCreate201ResultActionsItemTarget];
+
+
+export const InsightsControllerCreate201ResultActionsItemTarget = {
+  products: 'products',
+  orders: 'orders',
+} as const;
+
+export type InsightsControllerCreate201ResultActionsItem = {
+  title: string;
+  reason: string;
+  evidenceIds: string[];
+  target: InsightsControllerCreate201ResultActionsItemTarget;
+};
+
+export type InsightsControllerCreate201Result = {
+  summary: InsightsControllerCreate201ResultSummary;
+  findings: InsightsControllerCreate201ResultFindingsItem[];
+  actions: InsightsControllerCreate201ResultActionsItem[];
+  limitations: string[];
+} | null;
+
+export type InsightsControllerCreate201 = {
+  id: string;
+  shopId: number;
+  createdById: number;
+  days: number;
+  requestKey: string;
+  rulesVersion: number;
+  status: InsightsControllerCreate201Status;
+  snapshot: InsightsControllerCreate201Snapshot;
+  result: InsightsControllerCreate201Result;
+  model: string;
+  estimatedVnd: number;
+  usage: unknown | null;
+  providerRequestId: string | null;
+  error: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+  createdAt: string;
+};
+
+export type InsightsControllerList200ItemsItemStatus = typeof InsightsControllerList200ItemsItemStatus[keyof typeof InsightsControllerList200ItemsItemStatus];
+
+
+export const InsightsControllerList200ItemsItemStatus = {
+  QUEUED: 'QUEUED',
+  RUNNING: 'RUNNING',
+  SUCCEEDED: 'SUCCEEDED',
+  FAILED: 'FAILED',
+  UNKNOWN: 'UNKNOWN',
+} as const;
+
+export type InsightsControllerList200ItemsItem = {
+  id: string;
+  days: number;
+  createdAt: string;
+  status: InsightsControllerList200ItemsItemStatus;
+  error: string | null;
+  question: string | null;
+};
+
+export type InsightsControllerList200 = {
+  items: InsightsControllerList200ItemsItem[];
+  total: number;
+  page: number;
+  limit: number;
+};
+
+export type InsightsControllerDetail200Status = typeof InsightsControllerDetail200Status[keyof typeof InsightsControllerDetail200Status];
+
+
+export const InsightsControllerDetail200Status = {
+  QUEUED: 'QUEUED',
+  RUNNING: 'RUNNING',
+  SUCCEEDED: 'SUCCEEDED',
+  FAILED: 'FAILED',
+  UNKNOWN: 'UNKNOWN',
+} as const;
+
+export type InsightsControllerDetail200SnapshotDataQuality = typeof InsightsControllerDetail200SnapshotDataQuality[keyof typeof InsightsControllerDetail200SnapshotDataQuality];
+
+
+export const InsightsControllerDetail200SnapshotDataQuality = {
+  INCOMPLETE: 'INCOMPLETE',
+  NO_ACTIVITY: 'NO_ACTIVITY',
+  AVAILABLE: 'AVAILABLE',
+} as const;
+
+export type InsightsControllerDetail200SnapshotPreviousTurnsItem = {
+  question: string;
+  answer: unknown;
+};
+
+export type InsightsControllerDetail200SnapshotReadinessItem = {
+  productId: number;
+  issues: string[];
+};
+
+export type InsightsControllerDetail200SnapshotRange = {
+  start: string;
+  end: string;
+  previousStart: string;
+};
+
+export type InsightsControllerDetail200SnapshotCurrentStatuses = {[key: string]: number};
+
+export type InsightsControllerDetail200SnapshotCurrentSalesItem = {
+  skuId: number;
+  name: string;
+  quantity: number;
+  value: number;
+};
+
+export type InsightsControllerDetail200SnapshotCurrent = {
+  total: number;
+  statuses: InsightsControllerDetail200SnapshotCurrentStatuses;
+  delivered: number;
+  deliveredValue: number;
+  averageDeliveredValue: number | null;
+  cancelled: number;
+  returned: number;
+  cancelRatio: number | null;
+  returnRatio: number | null;
+  sales: InsightsControllerDetail200SnapshotCurrentSalesItem[];
+};
+
+export type InsightsControllerDetail200SnapshotPreviousStatuses = {[key: string]: number};
+
+export type InsightsControllerDetail200SnapshotPreviousSalesItem = {
+  skuId: number;
+  name: string;
+  quantity: number;
+  value: number;
+};
+
+export type InsightsControllerDetail200SnapshotPrevious = {
+  total: number;
+  statuses: InsightsControllerDetail200SnapshotPreviousStatuses;
+  delivered: number;
+  deliveredValue: number;
+  averageDeliveredValue: number | null;
+  cancelled: number;
+  returned: number;
+  cancelRatio: number | null;
+  returnRatio: number | null;
+  sales: InsightsControllerDetail200SnapshotPreviousSalesItem[];
+};
+
+export type InsightsControllerDetail200SnapshotEvidenceItemValues = {[key: string]: string | number | null};
+
+export type InsightsControllerDetail200SnapshotEvidenceItemTarget = typeof InsightsControllerDetail200SnapshotEvidenceItemTarget[keyof typeof InsightsControllerDetail200SnapshotEvidenceItemTarget];
+
+
+export const InsightsControllerDetail200SnapshotEvidenceItemTarget = {
+  products: 'products',
+  orders: 'orders',
+} as const;
+
+export type InsightsControllerDetail200SnapshotEvidenceItemSource = typeof InsightsControllerDetail200SnapshotEvidenceItemSource[keyof typeof InsightsControllerDetail200SnapshotEvidenceItemSource];
+
+
+export const InsightsControllerDetail200SnapshotEvidenceItemSource = {
+  orders: 'orders',
+  catalog: 'catalog',
+} as const;
+
+export type InsightsControllerDetail200SnapshotEvidenceItemScope = typeof InsightsControllerDetail200SnapshotEvidenceItemScope[keyof typeof InsightsControllerDetail200SnapshotEvidenceItemScope];
+
+
+export const InsightsControllerDetail200SnapshotEvidenceItemScope = {
+  period: 'period',
+  current: 'current',
+} as const;
+
+export type InsightsControllerDetail200SnapshotEvidenceItem = {
+  id: string;
+  title: string;
+  values: InsightsControllerDetail200SnapshotEvidenceItemValues;
+  target: InsightsControllerDetail200SnapshotEvidenceItemTarget;
+  signal: boolean;
+  source?: InsightsControllerDetail200SnapshotEvidenceItemSource;
+  scope?: InsightsControllerDetail200SnapshotEvidenceItemScope;
+};
+
+export type InsightsControllerDetail200SnapshotTopProductsItem = {
+  productId: number;
+  name: string;
+  quantity: number;
+  value: number;
+};
+
+export type InsightsControllerDetail200Snapshot = {
+  rulesVersion?: number;
+  timezone?: string;
+  dataQuality?: InsightsControllerDetail200SnapshotDataQuality;
+  question?: string;
+  parentReportId?: string;
+  previousTurns?: InsightsControllerDetail200SnapshotPreviousTurnsItem[];
+  readiness?: InsightsControllerDetail200SnapshotReadinessItem[];
+  days: number;
+  capturedAt: string;
+  range: InsightsControllerDetail200SnapshotRange;
+  current: InsightsControllerDetail200SnapshotCurrent;
+  previous: InsightsControllerDetail200SnapshotPrevious;
+  changePercent: number | null;
+  stock: number;
+  evidence: InsightsControllerDetail200SnapshotEvidenceItem[];
+  topProducts: InsightsControllerDetail200SnapshotTopProductsItem[];
+  excludedOrders: number;
+  warnings: string[];
+};
+
+export type InsightsControllerDetail200ResultSummary = {
+  text: string;
+  evidenceIds: string[];
+};
+
+export type InsightsControllerDetail200ResultFindingsItem = {
+  text: string;
+  evidenceIds: string[];
+};
+
+export type InsightsControllerDetail200ResultActionsItemTarget = typeof InsightsControllerDetail200ResultActionsItemTarget[keyof typeof InsightsControllerDetail200ResultActionsItemTarget];
+
+
+export const InsightsControllerDetail200ResultActionsItemTarget = {
+  products: 'products',
+  orders: 'orders',
+} as const;
+
+export type InsightsControllerDetail200ResultActionsItem = {
+  title: string;
+  reason: string;
+  evidenceIds: string[];
+  target: InsightsControllerDetail200ResultActionsItemTarget;
+};
+
+export type InsightsControllerDetail200Result = {
+  summary: InsightsControllerDetail200ResultSummary;
+  findings: InsightsControllerDetail200ResultFindingsItem[];
+  actions: InsightsControllerDetail200ResultActionsItem[];
+  limitations: string[];
+} | null;
+
+export type InsightsControllerDetail200ActionsItemTarget = typeof InsightsControllerDetail200ActionsItemTarget[keyof typeof InsightsControllerDetail200ActionsItemTarget];
+
+
+export const InsightsControllerDetail200ActionsItemTarget = {
+  products: 'products',
+  orders: 'orders',
+} as const;
+
+export type InsightsControllerDetail200ActionsItemStatus = typeof InsightsControllerDetail200ActionsItemStatus[keyof typeof InsightsControllerDetail200ActionsItemStatus];
+
+
+export const InsightsControllerDetail200ActionsItemStatus = {
+  TODO: 'TODO',
+  DONE: 'DONE',
+  SKIPPED: 'SKIPPED',
+} as const;
+
+export type InsightsControllerDetail200ActionsItemStepsItem = {
+  text: string;
+  done: boolean;
+};
+
+export type InsightsControllerDetail200ActionsItem = {
+  id: string;
+  reportId: string;
+  title: string;
+  reason: string;
+  evidenceIds: string[];
+  target: InsightsControllerDetail200ActionsItemTarget;
+  status: InsightsControllerDetail200ActionsItemStatus;
+  updatedAt: string;
+  acceptedAt: string | null;
+  completedAt: string | null;
+  steps: InsightsControllerDetail200ActionsItemStepsItem[];
+  revision: number;
+};
+
+export type InsightsControllerDetail200 = {
+  id: string;
+  shopId: number;
+  createdById: number;
+  days: number;
+  requestKey: string;
+  rulesVersion: number;
+  status: InsightsControllerDetail200Status;
+  snapshot: InsightsControllerDetail200Snapshot;
+  result: InsightsControllerDetail200Result;
+  model: string;
+  estimatedVnd: number;
+  usage: unknown | null;
+  providerRequestId: string | null;
+  error: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+  createdAt: string;
+  actions: InsightsControllerDetail200ActionsItem[];
+};
+
+export type InsightsControllerActionBodyStatus = typeof InsightsControllerActionBodyStatus[keyof typeof InsightsControllerActionBodyStatus];
+
+
+export const InsightsControllerActionBodyStatus = {
+  TODO: 'TODO',
+  DONE: 'DONE',
+  SKIPPED: 'SKIPPED',
+} as const;
+
+export type InsightsControllerActionBodyStep = {
+  /**
+     * @minimum 0
+     * @maximum 19
+     */
+  index: number;
+  done: boolean;
+};
+
+export type InsightsControllerActionBody = {
+  status?: InsightsControllerActionBodyStatus;
+  accept?: true;
+  step?: InsightsControllerActionBodyStep;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  revision?: number;
+};
+
+export type InsightsControllerAction200Status = typeof InsightsControllerAction200Status[keyof typeof InsightsControllerAction200Status];
+
+
+export const InsightsControllerAction200Status = {
+  QUEUED: 'QUEUED',
+  RUNNING: 'RUNNING',
+  SUCCEEDED: 'SUCCEEDED',
+  FAILED: 'FAILED',
+  UNKNOWN: 'UNKNOWN',
+} as const;
+
+export type InsightsControllerAction200SnapshotDataQuality = typeof InsightsControllerAction200SnapshotDataQuality[keyof typeof InsightsControllerAction200SnapshotDataQuality];
+
+
+export const InsightsControllerAction200SnapshotDataQuality = {
+  INCOMPLETE: 'INCOMPLETE',
+  NO_ACTIVITY: 'NO_ACTIVITY',
+  AVAILABLE: 'AVAILABLE',
+} as const;
+
+export type InsightsControllerAction200SnapshotPreviousTurnsItem = {
+  question: string;
+  answer: unknown;
+};
+
+export type InsightsControllerAction200SnapshotReadinessItem = {
+  productId: number;
+  issues: string[];
+};
+
+export type InsightsControllerAction200SnapshotRange = {
+  start: string;
+  end: string;
+  previousStart: string;
+};
+
+export type InsightsControllerAction200SnapshotCurrentStatuses = {[key: string]: number};
+
+export type InsightsControllerAction200SnapshotCurrentSalesItem = {
+  skuId: number;
+  name: string;
+  quantity: number;
+  value: number;
+};
+
+export type InsightsControllerAction200SnapshotCurrent = {
+  total: number;
+  statuses: InsightsControllerAction200SnapshotCurrentStatuses;
+  delivered: number;
+  deliveredValue: number;
+  averageDeliveredValue: number | null;
+  cancelled: number;
+  returned: number;
+  cancelRatio: number | null;
+  returnRatio: number | null;
+  sales: InsightsControllerAction200SnapshotCurrentSalesItem[];
+};
+
+export type InsightsControllerAction200SnapshotPreviousStatuses = {[key: string]: number};
+
+export type InsightsControllerAction200SnapshotPreviousSalesItem = {
+  skuId: number;
+  name: string;
+  quantity: number;
+  value: number;
+};
+
+export type InsightsControllerAction200SnapshotPrevious = {
+  total: number;
+  statuses: InsightsControllerAction200SnapshotPreviousStatuses;
+  delivered: number;
+  deliveredValue: number;
+  averageDeliveredValue: number | null;
+  cancelled: number;
+  returned: number;
+  cancelRatio: number | null;
+  returnRatio: number | null;
+  sales: InsightsControllerAction200SnapshotPreviousSalesItem[];
+};
+
+export type InsightsControllerAction200SnapshotEvidenceItemValues = {[key: string]: string | number | null};
+
+export type InsightsControllerAction200SnapshotEvidenceItemTarget = typeof InsightsControllerAction200SnapshotEvidenceItemTarget[keyof typeof InsightsControllerAction200SnapshotEvidenceItemTarget];
+
+
+export const InsightsControllerAction200SnapshotEvidenceItemTarget = {
+  products: 'products',
+  orders: 'orders',
+} as const;
+
+export type InsightsControllerAction200SnapshotEvidenceItemSource = typeof InsightsControllerAction200SnapshotEvidenceItemSource[keyof typeof InsightsControllerAction200SnapshotEvidenceItemSource];
+
+
+export const InsightsControllerAction200SnapshotEvidenceItemSource = {
+  orders: 'orders',
+  catalog: 'catalog',
+} as const;
+
+export type InsightsControllerAction200SnapshotEvidenceItemScope = typeof InsightsControllerAction200SnapshotEvidenceItemScope[keyof typeof InsightsControllerAction200SnapshotEvidenceItemScope];
+
+
+export const InsightsControllerAction200SnapshotEvidenceItemScope = {
+  period: 'period',
+  current: 'current',
+} as const;
+
+export type InsightsControllerAction200SnapshotEvidenceItem = {
+  id: string;
+  title: string;
+  values: InsightsControllerAction200SnapshotEvidenceItemValues;
+  target: InsightsControllerAction200SnapshotEvidenceItemTarget;
+  signal: boolean;
+  source?: InsightsControllerAction200SnapshotEvidenceItemSource;
+  scope?: InsightsControllerAction200SnapshotEvidenceItemScope;
+};
+
+export type InsightsControllerAction200SnapshotTopProductsItem = {
+  productId: number;
+  name: string;
+  quantity: number;
+  value: number;
+};
+
+export type InsightsControllerAction200Snapshot = {
+  rulesVersion?: number;
+  timezone?: string;
+  dataQuality?: InsightsControllerAction200SnapshotDataQuality;
+  question?: string;
+  parentReportId?: string;
+  previousTurns?: InsightsControllerAction200SnapshotPreviousTurnsItem[];
+  readiness?: InsightsControllerAction200SnapshotReadinessItem[];
+  days: number;
+  capturedAt: string;
+  range: InsightsControllerAction200SnapshotRange;
+  current: InsightsControllerAction200SnapshotCurrent;
+  previous: InsightsControllerAction200SnapshotPrevious;
+  changePercent: number | null;
+  stock: number;
+  evidence: InsightsControllerAction200SnapshotEvidenceItem[];
+  topProducts: InsightsControllerAction200SnapshotTopProductsItem[];
+  excludedOrders: number;
+  warnings: string[];
+};
+
+export type InsightsControllerAction200ResultSummary = {
+  text: string;
+  evidenceIds: string[];
+};
+
+export type InsightsControllerAction200ResultFindingsItem = {
+  text: string;
+  evidenceIds: string[];
+};
+
+export type InsightsControllerAction200ResultActionsItemTarget = typeof InsightsControllerAction200ResultActionsItemTarget[keyof typeof InsightsControllerAction200ResultActionsItemTarget];
+
+
+export const InsightsControllerAction200ResultActionsItemTarget = {
+  products: 'products',
+  orders: 'orders',
+} as const;
+
+export type InsightsControllerAction200ResultActionsItem = {
+  title: string;
+  reason: string;
+  evidenceIds: string[];
+  target: InsightsControllerAction200ResultActionsItemTarget;
+};
+
+export type InsightsControllerAction200Result = {
+  summary: InsightsControllerAction200ResultSummary;
+  findings: InsightsControllerAction200ResultFindingsItem[];
+  actions: InsightsControllerAction200ResultActionsItem[];
+  limitations: string[];
+} | null;
+
+export type InsightsControllerAction200ActionsItemTarget = typeof InsightsControllerAction200ActionsItemTarget[keyof typeof InsightsControllerAction200ActionsItemTarget];
+
+
+export const InsightsControllerAction200ActionsItemTarget = {
+  products: 'products',
+  orders: 'orders',
+} as const;
+
+export type InsightsControllerAction200ActionsItemStatus = typeof InsightsControllerAction200ActionsItemStatus[keyof typeof InsightsControllerAction200ActionsItemStatus];
+
+
+export const InsightsControllerAction200ActionsItemStatus = {
+  TODO: 'TODO',
+  DONE: 'DONE',
+  SKIPPED: 'SKIPPED',
+} as const;
+
+export type InsightsControllerAction200ActionsItemStepsItem = {
+  text: string;
+  done: boolean;
+};
+
+export type InsightsControllerAction200ActionsItem = {
+  id: string;
+  reportId: string;
+  title: string;
+  reason: string;
+  evidenceIds: string[];
+  target: InsightsControllerAction200ActionsItemTarget;
+  status: InsightsControllerAction200ActionsItemStatus;
+  updatedAt: string;
+  acceptedAt: string | null;
+  completedAt: string | null;
+  steps: InsightsControllerAction200ActionsItemStepsItem[];
+  revision: number;
+};
+
+export type InsightsControllerAction200 = {
+  id: string;
+  shopId: number;
+  createdById: number;
+  days: number;
+  requestKey: string;
+  rulesVersion: number;
+  status: InsightsControllerAction200Status;
+  snapshot: InsightsControllerAction200Snapshot;
+  result: InsightsControllerAction200Result;
+  model: string;
+  estimatedVnd: number;
+  usage: unknown | null;
+  providerRequestId: string | null;
+  error: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+  createdAt: string;
+  actions: InsightsControllerAction200ActionsItem[];
+};
+
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
   for (const key of Object.keys(query)) {
@@ -23361,6 +24239,92 @@ export function useStudioControllerJob<TData = Awaited<ReturnType<typeof studioC
 
 
 
+export const studioControllerRecover = (
+    id: string, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<StudioJobResponse>> => {
+
+
+    return axios.default.post(
+      `/seller/studio/jobs/${id}/recover`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getStudioControllerRecoverQueryKey = (id: string,) => {
+    return [
+    'POST', `/seller/studio/jobs/${id}/recover`
+    ] as const;
+    }
+
+
+export const getStudioControllerRecoverQueryOptions = <TData = Awaited<ReturnType<typeof studioControllerRecover>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerRecover>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStudioControllerRecoverQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof studioControllerRecover>>> = ({ signal }) => studioControllerRecover(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof studioControllerRecover>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StudioControllerRecoverQueryResult = NonNullable<Awaited<ReturnType<typeof studioControllerRecover>>>
+export type StudioControllerRecoverQueryError = AxiosError<unknown>
+
+
+export function useStudioControllerRecover<TData = Awaited<ReturnType<typeof studioControllerRecover>>, TError = AxiosError<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerRecover>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioControllerRecover>>,
+          TError,
+          Awaited<ReturnType<typeof studioControllerRecover>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioControllerRecover<TData = Awaited<ReturnType<typeof studioControllerRecover>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerRecover>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof studioControllerRecover>>,
+          TError,
+          Awaited<ReturnType<typeof studioControllerRecover>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStudioControllerRecover<TData = Awaited<ReturnType<typeof studioControllerRecover>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerRecover>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStudioControllerRecover<TData = Awaited<ReturnType<typeof studioControllerRecover>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studioControllerRecover>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStudioControllerRecoverQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const studioWorkspaceControllerProducts = (
     params: StudioWorkspaceControllerProductsParams, options?: AxiosRequestConfig
  ): Promise<AxiosResponse<StudioProductsResponse>> => {
@@ -24767,6 +25731,447 @@ export function useStudioWorkspaceControllerInstantiate<TData = Awaited<ReturnTy
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getStudioWorkspaceControllerInstantiateQueryOptions(id,studioInstantiateDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const insightsControllerOverview = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<InsightsControllerOverview200>> => {
+
+
+    return axios.default.get(
+      `/seller/insights/overview`,options
+    );
+  }
+
+
+
+
+export const getInsightsControllerOverviewQueryKey = () => {
+    return [
+    `/seller/insights/overview`
+    ] as const;
+    }
+
+
+export const getInsightsControllerOverviewQueryOptions = <TData = Awaited<ReturnType<typeof insightsControllerOverview>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerOverview>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getInsightsControllerOverviewQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof insightsControllerOverview>>> = ({ signal }) => insightsControllerOverview({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof insightsControllerOverview>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type InsightsControllerOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof insightsControllerOverview>>>
+export type InsightsControllerOverviewQueryError = AxiosError<unknown>
+
+
+export function useInsightsControllerOverview<TData = Awaited<ReturnType<typeof insightsControllerOverview>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerOverview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof insightsControllerOverview>>,
+          TError,
+          Awaited<ReturnType<typeof insightsControllerOverview>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useInsightsControllerOverview<TData = Awaited<ReturnType<typeof insightsControllerOverview>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerOverview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof insightsControllerOverview>>,
+          TError,
+          Awaited<ReturnType<typeof insightsControllerOverview>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useInsightsControllerOverview<TData = Awaited<ReturnType<typeof insightsControllerOverview>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerOverview>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useInsightsControllerOverview<TData = Awaited<ReturnType<typeof insightsControllerOverview>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerOverview>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getInsightsControllerOverviewQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const insightsControllerCreate = (
+    insightsControllerCreateBody: InsightsControllerCreateBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<InsightsControllerCreate201>> => {
+
+
+    return axios.default.post(
+      `/seller/insights/reports`,
+      insightsControllerCreateBody,options
+    );
+  }
+
+
+
+
+export const getInsightsControllerCreateQueryKey = (insightsControllerCreateBody?: InsightsControllerCreateBody,) => {
+    return [
+    'POST', `/seller/insights/reports`, insightsControllerCreateBody
+    ] as const;
+    }
+
+
+export const getInsightsControllerCreateQueryOptions = <TData = Awaited<ReturnType<typeof insightsControllerCreate>>, TError = AxiosError<unknown>>(insightsControllerCreateBody: InsightsControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getInsightsControllerCreateQueryKey(insightsControllerCreateBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof insightsControllerCreate>>> = ({ signal }) => insightsControllerCreate(insightsControllerCreateBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof insightsControllerCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type InsightsControllerCreateQueryResult = NonNullable<Awaited<ReturnType<typeof insightsControllerCreate>>>
+export type InsightsControllerCreateQueryError = AxiosError<unknown>
+
+
+export function useInsightsControllerCreate<TData = Awaited<ReturnType<typeof insightsControllerCreate>>, TError = AxiosError<unknown>>(
+ insightsControllerCreateBody: InsightsControllerCreateBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof insightsControllerCreate>>,
+          TError,
+          Awaited<ReturnType<typeof insightsControllerCreate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useInsightsControllerCreate<TData = Awaited<ReturnType<typeof insightsControllerCreate>>, TError = AxiosError<unknown>>(
+ insightsControllerCreateBody: InsightsControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof insightsControllerCreate>>,
+          TError,
+          Awaited<ReturnType<typeof insightsControllerCreate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useInsightsControllerCreate<TData = Awaited<ReturnType<typeof insightsControllerCreate>>, TError = AxiosError<unknown>>(
+ insightsControllerCreateBody: InsightsControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useInsightsControllerCreate<TData = Awaited<ReturnType<typeof insightsControllerCreate>>, TError = AxiosError<unknown>>(
+ insightsControllerCreateBody: InsightsControllerCreateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getInsightsControllerCreateQueryOptions(insightsControllerCreateBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const insightsControllerList = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<InsightsControllerList200>> => {
+
+
+    return axios.default.get(
+      `/seller/insights/reports`,options
+    );
+  }
+
+
+
+
+export const getInsightsControllerListQueryKey = () => {
+    return [
+    `/seller/insights/reports`
+    ] as const;
+    }
+
+
+export const getInsightsControllerListQueryOptions = <TData = Awaited<ReturnType<typeof insightsControllerList>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerList>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getInsightsControllerListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof insightsControllerList>>> = ({ signal }) => insightsControllerList({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof insightsControllerList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type InsightsControllerListQueryResult = NonNullable<Awaited<ReturnType<typeof insightsControllerList>>>
+export type InsightsControllerListQueryError = AxiosError<unknown>
+
+
+export function useInsightsControllerList<TData = Awaited<ReturnType<typeof insightsControllerList>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof insightsControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof insightsControllerList>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useInsightsControllerList<TData = Awaited<ReturnType<typeof insightsControllerList>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof insightsControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof insightsControllerList>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useInsightsControllerList<TData = Awaited<ReturnType<typeof insightsControllerList>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerList>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useInsightsControllerList<TData = Awaited<ReturnType<typeof insightsControllerList>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerList>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getInsightsControllerListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const insightsControllerDetail = (
+    id: string, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<InsightsControllerDetail200>> => {
+
+
+    return axios.default.get(
+      `/seller/insights/reports/${id}`,options
+    );
+  }
+
+
+
+
+export const getInsightsControllerDetailQueryKey = (id: string,) => {
+    return [
+    `/seller/insights/reports/${id}`
+    ] as const;
+    }
+
+
+export const getInsightsControllerDetailQueryOptions = <TData = Awaited<ReturnType<typeof insightsControllerDetail>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerDetail>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getInsightsControllerDetailQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof insightsControllerDetail>>> = ({ signal }) => insightsControllerDetail(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof insightsControllerDetail>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type InsightsControllerDetailQueryResult = NonNullable<Awaited<ReturnType<typeof insightsControllerDetail>>>
+export type InsightsControllerDetailQueryError = AxiosError<unknown>
+
+
+export function useInsightsControllerDetail<TData = Awaited<ReturnType<typeof insightsControllerDetail>>, TError = AxiosError<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerDetail>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof insightsControllerDetail>>,
+          TError,
+          Awaited<ReturnType<typeof insightsControllerDetail>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useInsightsControllerDetail<TData = Awaited<ReturnType<typeof insightsControllerDetail>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerDetail>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof insightsControllerDetail>>,
+          TError,
+          Awaited<ReturnType<typeof insightsControllerDetail>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useInsightsControllerDetail<TData = Awaited<ReturnType<typeof insightsControllerDetail>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerDetail>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useInsightsControllerDetail<TData = Awaited<ReturnType<typeof insightsControllerDetail>>, TError = AxiosError<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerDetail>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getInsightsControllerDetailQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const insightsControllerAction = (
+    id: string,
+    actionId: string,
+    insightsControllerActionBody: InsightsControllerActionBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<InsightsControllerAction200>> => {
+
+
+    return axios.default.patch(
+      `/seller/insights/reports/${id}/actions/${actionId}`,
+      insightsControllerActionBody,options
+    );
+  }
+
+
+
+
+export const getInsightsControllerActionQueryKey = (id: string,
+    actionId: string,
+    insightsControllerActionBody?: InsightsControllerActionBody,) => {
+    return [
+    'PATCH', `/seller/insights/reports/${id}/actions/${actionId}`, insightsControllerActionBody
+    ] as const;
+    }
+
+
+export const getInsightsControllerActionQueryOptions = <TData = Awaited<ReturnType<typeof insightsControllerAction>>, TError = AxiosError<unknown>>(id: string,
+    actionId: string,
+    insightsControllerActionBody: InsightsControllerActionBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerAction>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getInsightsControllerActionQueryKey(id,actionId,insightsControllerActionBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof insightsControllerAction>>> = ({ signal }) => insightsControllerAction(id,actionId,insightsControllerActionBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && actionId !== null && actionId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof insightsControllerAction>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type InsightsControllerActionQueryResult = NonNullable<Awaited<ReturnType<typeof insightsControllerAction>>>
+export type InsightsControllerActionQueryError = AxiosError<unknown>
+
+
+export function useInsightsControllerAction<TData = Awaited<ReturnType<typeof insightsControllerAction>>, TError = AxiosError<unknown>>(
+ id: string,
+    actionId: string,
+    insightsControllerActionBody: InsightsControllerActionBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerAction>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof insightsControllerAction>>,
+          TError,
+          Awaited<ReturnType<typeof insightsControllerAction>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useInsightsControllerAction<TData = Awaited<ReturnType<typeof insightsControllerAction>>, TError = AxiosError<unknown>>(
+ id: string,
+    actionId: string,
+    insightsControllerActionBody: InsightsControllerActionBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerAction>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof insightsControllerAction>>,
+          TError,
+          Awaited<ReturnType<typeof insightsControllerAction>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useInsightsControllerAction<TData = Awaited<ReturnType<typeof insightsControllerAction>>, TError = AxiosError<unknown>>(
+ id: string,
+    actionId: string,
+    insightsControllerActionBody: InsightsControllerActionBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerAction>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useInsightsControllerAction<TData = Awaited<ReturnType<typeof insightsControllerAction>>, TError = AxiosError<unknown>>(
+ id: string,
+    actionId: string,
+    insightsControllerActionBody: InsightsControllerActionBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsControllerAction>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getInsightsControllerActionQueryOptions(id,actionId,insightsControllerActionBody,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

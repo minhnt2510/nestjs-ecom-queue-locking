@@ -13,7 +13,13 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiBody, ApiConsumes, ApiOkResponse, ApiQuery, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiOkResponse,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { Response } from 'express';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator.js';
 import type { AuthUser } from '../../shared/guards/auth.guard.js';
@@ -53,7 +59,16 @@ export class StudioController {
       required: ['file', 'kind'],
       properties: {
         file: { type: 'string', format: 'binary' },
-        kind: { type: 'string', enum: ['SOURCE', 'BANNER_EXPORT', 'PRODUCT_CUTOUT', 'LOGO', 'REVIEW_PREVIEW'] },
+        kind: {
+          type: 'string',
+          enum: [
+            'SOURCE',
+            'BANNER_EXPORT',
+            'PRODUCT_CUTOUT',
+            'LOGO',
+            'REVIEW_PREVIEW',
+          ],
+        },
         designId: { type: 'string', format: 'uuid' },
         designVersion: { type: 'integer' },
       },
@@ -72,10 +87,31 @@ export class StudioController {
     @Body('designVersion') designVersion?: string,
   ) {
     const shop = await this.studio.owner(user);
-    if (!file || !['SOURCE', 'BANNER_EXPORT', 'PRODUCT_CUTOUT', 'LOGO', 'REVIEW_PREVIEW'].includes(kind))
+    if (
+      !file ||
+      ![
+        'SOURCE',
+        'BANNER_EXPORT',
+        'PRODUCT_CUTOUT',
+        'LOGO',
+        'REVIEW_PREVIEW',
+      ].includes(kind)
+    )
       throw new BadRequestException('Cần ảnh và loại bản nháp hợp lệ');
-    if (designId && (!/^[0-9a-f-]{36}$/i.test(designId) || !Number.isInteger(Number(designVersion)) || Number(designVersion) < 1)) throw new BadRequestException('Phiên bản không hợp lệ');
-    return this.studio.upload(shop, file.buffer, kind, designId, designVersion ? Number(designVersion) : undefined);
+    if (
+      designId &&
+      (!/^[0-9a-f-]{36}$/i.test(designId) ||
+        !Number.isInteger(Number(designVersion)) ||
+        Number(designVersion) < 1)
+    )
+      throw new BadRequestException('Phiên bản không hợp lệ');
+    return this.studio.upload(
+      shop,
+      file.buffer,
+      kind,
+      designId,
+      designVersion ? Number(designVersion) : undefined,
+    );
   }
   @Get('assets')
   @ApiOkResponse({ type: StudioAssetsResponse })
@@ -119,9 +155,18 @@ export class StudioController {
   @ApiQuery({ name: 'action', required: false, enum: actionSchema.options })
   @ApiQuery({ name: 'page', required: false, type: String })
   @ApiOkResponse({ type: StudioJobsResponse })
-  async jobs(@CurrentUser() user: AuthUser, @Query('page') page?: string, @Query('action') action?: string) {
-    if (action && !actionSchema.safeParse(action).success) throw new BadRequestException('Loại tác vụ không hợp lệ');
-    return this.studio.list(await this.studio.owner(user), this.page(page), action);
+  async jobs(
+    @CurrentUser() user: AuthUser,
+    @Query('page') page?: string,
+    @Query('action') action?: string,
+  ) {
+    if (action && !actionSchema.safeParse(action).success)
+      throw new BadRequestException('Loại tác vụ không hợp lệ');
+    return this.studio.list(
+      await this.studio.owner(user),
+      this.page(page),
+      action,
+    );
   }
   @Get('jobs/:id')
   @ApiOkResponse({ type: StudioJobResponse })
@@ -130,5 +175,13 @@ export class StudioController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.studio.get(await this.studio.owner(user), id);
+  }
+  @Post('jobs/:id/recover')
+  @ApiOkResponse({ type: StudioJobResponse })
+  async recover(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.studio.recover(await this.studio.owner(user), id);
   }
 }

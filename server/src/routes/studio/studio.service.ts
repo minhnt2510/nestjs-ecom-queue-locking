@@ -402,6 +402,67 @@ export class StudioService implements OnModuleInit, OnModuleDestroy {
     if (!job) throw new NotFoundException('Không tìm thấy tác vụ');
     return this.jobView(job);
   }
+  async recover(shopId: number, id: string) {
+    return this.db.$transaction(
+      async (tx) => {
+        // Serialize recovery clicks without resubmitting the image generation.
+        await tx.$queryRaw`SELECT id FROM "StudioJob" WHERE id = ${id} AND "shopId" = ${shopId} FOR UPDATE`;
+        const job = await tx.studioJob.findFirst({ where: { id, shopId } });
+        if (!job) throw new NotFoundException('Không tìm thấy tác vụ');
+        if (job.status === 'SUCCEEDED') return this.jobView(job);
+        if (
+          job.status !== 'UNKNOWN' ||
+          job.action !== 'IMAGE_EDIT' ||
+          !job.providerRequestId
+        )
+          throw new BadRequestException(
+            'Tác vụ này chưa có kết quả có thể kiểm tra lại',
+          );
+        let result: Awaited<ReturnType<StudioProvider['recoverEdit']>>;
+        try {
+          result = await this.provider.recoverEdit(job.providerRequestId);
+        } catch (error) {
+          throw new ServiceUnavailableException(
+            error instanceof StudioProviderError &&
+              error.code === 'KIE_TASK_PENDING'
+              ? 'Ảnh vẫn đang được xử lý. Vui lòng kiểm tra lại sau.'
+              : 'Chưa lấy được ảnh của tác vụ cũ. Không tạo yêu cầu ảnh mới.',
+          );
+        }
+        const image = await this.storage.save(result.image, 'AI_EDIT_OUTPUT');
+        const asset = await tx.studioAsset.create({
+          data: {
+            ...image,
+            shopId,
+            createdById: job.createdById,
+            kind: 'AI_EDIT_OUTPUT',
+          },
+        });
+        const saved = await tx.studioJob.update({
+          where: { id },
+          data: {
+            status: 'SUCCEEDED',
+            resultAssetId: asset.id,
+            errorCode: null,
+            usageJson: result.usage as Prisma.InputJsonValue,
+            actualCostVnd: this.actualCost(result.usage),
+            finishedAt: new Date(),
+          },
+        });
+        await tx.studioBudgetEntry.update({
+          where: { jobId: id },
+          data: { actualCostVnd: this.actualCost(result.usage) },
+        });
+        return this.jobView(saved);
+      },
+      {
+        timeout:
+          this.config.get('KIE_IMAGE_EDIT_TIMEOUT_MS') +
+          this.config.get('CKEY_IMAGE_TIMEOUT_MS') +
+          30000,
+      },
+    );
+  }
   async list(shopId: number, page: number, action?: string) {
     const where = { shopId, ...(action ? { action } : {}) };
     const [items, total] = await Promise.all([
