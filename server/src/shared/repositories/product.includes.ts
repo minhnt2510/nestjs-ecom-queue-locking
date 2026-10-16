@@ -5,10 +5,12 @@ export const getProductIncludes = () => ({
   translations: { where: { deletedAt: null, language: { code: getCurrentLang() } }, include: { language: true } },
   variants: {
     where: { deletedAt: null },
-    include: { options: { where: { deletedAt: null } } },
+    orderBy: { id: 'asc' },
+    include: { options: { where: { deletedAt: null }, orderBy: { id: 'asc' } } },
   },
   skus: {
     where: { deletedAt: null },
+    orderBy: { id: 'asc' },
     include: {
       variantOptions: { include: { variantOption: { include: { variant: true } } } },
     },

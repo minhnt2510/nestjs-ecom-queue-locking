@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { ZodSerializerDto } from 'nestjs-zod';
@@ -26,9 +27,11 @@ import {
   UpdateRoleDto,
 } from './dto/role.dto.js';
 import { RoleService } from './role.service.js';
+import { AdminManagementGuard } from '../auth/guards/admin-management.guard.js';
 
 @ApiTags('roles')
 @Controller('roles')
+@UseGuards(AdminManagementGuard)
 export class RoleController {
   constructor(private readonly roleService: RoleService) {}
 
@@ -72,8 +75,8 @@ export class RoleController {
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.role.delete)
   @ApiOkResponse({ description: 'Xóa (soft delete) role' })
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.roleService.remove(id);
+  remove(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
+    return this.roleService.remove(id, user.sub);
   }
 
   @Post(':id/permissions')
@@ -83,8 +86,9 @@ export class RoleController {
   assignPermissions(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: AssignPermissionsDto,
+    @CurrentUser() user: AuthUser,
   ) {
-    return this.roleService.assignPermissions(id, dto);
+    return this.roleService.assignPermissions(id, dto, user.sub);
   }
 
   @Delete(':id/permissions/:permissionId')
@@ -93,7 +97,8 @@ export class RoleController {
   removePermission(
     @Param('id', ParseIntPipe) id: number,
     @Param('permissionId', ParseIntPipe) permissionId: number,
+    @CurrentUser() user: AuthUser,
   ) {
-    return this.roleService.removePermission(id, permissionId);
+    return this.roleService.removePermission(id, permissionId, user.sub);
   }
 }

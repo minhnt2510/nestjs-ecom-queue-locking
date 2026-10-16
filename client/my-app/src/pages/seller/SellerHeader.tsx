@@ -37,9 +37,7 @@ export function SellerHeader() {
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="text-ink-soft *:text-ink-soft hover:*:text-accent">
-            <NotificationDropdown />
-          </div>
+          <NotificationDropdown />
 
           <Dropdown
             trigger={({ open, toggle }) => (

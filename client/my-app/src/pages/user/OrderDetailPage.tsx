@@ -14,6 +14,9 @@ import { Button } from '../../components/ui/Button';
 import { Dialog } from '../../components/ui/Dialog';
 import { ProductImage } from '../../components/ProductImage';
 import { OrderStatusTimeline } from '../../components/OrderStatusTimeline';
+import { ShipmentTracking } from '../../components/ShipmentTracking';
+import { OrderTotals } from '../../components/OrderTotals';
+import { BuyerReturnPanel } from '../../components/returns/BuyerReturnPanel';
 import {
   formatDateTime,
   formatVND,
@@ -51,13 +54,6 @@ export function OrderDetailPage() {
   });
 
   const order = orderQuery.data;
-  const total = order?.snapshots.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0,
-  );
-  const discountTotal =
-    order?.snapshots.reduce((sum, item) => sum + item.discountAmount, 0) ?? 0;
-  const subtotal = (total ?? 0) + discountTotal;
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6">
@@ -96,6 +92,21 @@ export function OrderDetailPage() {
           <div className="mt-4 rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
             <OrderStatusTimeline status={order.status} />
           </div>
+
+          {/* GĐ3: hành trình vận đơn */}
+          {order.shipment && order.shipment.status !== 'CANCELLED' && (
+            <div className="mt-4 rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
+              <h2 className="mb-3 border-b border-line pb-2 text-sm font-bold text-ink">Theo dõi vận chuyển</h2>
+              <ShipmentTracking shipment={order.shipment} />
+            </div>
+          )}
+
+          {/* GĐ8: trả hàng một phần (đơn đã giao) */}
+          {(order.status === 'DELIVERED' || order.status === 'RETURNED') && (
+            <div className="mt-4">
+              <BuyerReturnPanel orderId={orderId} />
+            </div>
+          )}
 
           {/* Shop Header */}
           {((order as any).createdBy?.shopName || (order as any).createdById) && (
@@ -174,34 +185,9 @@ export function OrderDetailPage() {
                 </div>
               );
             })}
-            <dl className="border-t border-line bg-paper-emit px-5 py-4">
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-sm text-ink-soft">Tạm tính</dt>
-                <dd className="tnum text-sm text-ink">{formatVND(subtotal)}</dd>
-              </div>
-              {discountTotal > 0 && (
-                <div className="mt-1.5 flex items-baseline justify-between gap-4">
-                  <dt className="text-sm text-ink-soft">Giảm giá</dt>
-                  <dd className="tnum text-sm font-semibold text-error">
-                    -{formatVND(discountTotal)}
-                  </dd>
-                </div>
-              )}
-              {order.voucherCode && (
-                <div className="mt-1.5 flex items-baseline justify-between gap-4">
-                  <dt className="text-sm text-ink-soft">Mã giảm giá</dt>
-                  <dd className="tnum text-sm font-bold tracking-wide text-accent">
-                    {order.voucherCode}
-                  </dd>
-                </div>
-              )}
-              <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-line pt-2">
-                <dt className="text-sm font-semibold text-ink">Tổng tiền</dt>
-                <dd className="tnum text-xl font-extrabold text-accent">
-                  {formatVND(total ?? 0)}
-                </dd>
-              </div>
-            </dl>
+            <div className="border-t border-line bg-paper-emit px-5 py-4">
+              <OrderTotals order={order} />
+            </div>
           </div>
 
           {/* thông tin giao hàng */}

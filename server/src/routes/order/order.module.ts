@@ -10,5 +10,6 @@ import { OrderService } from './order.service.js';
   imports: [FinanceModule, NotificationModule, PaymentModule, RiskModule],
   controllers: [BuyerOrderController, SellerOrderController],
   providers: [OrderService],
+  exports: [OrderService],
 })
 export class OrderModule {}

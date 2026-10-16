@@ -1,4 +1,5 @@
 
+import { ShopPageBlocks } from '../../components/shop/ShopPageBlocks';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { MessageCircle, Store, Users, Clock, Rss } from 'lucide-react';
@@ -214,25 +215,8 @@ export function ShopFrontPage() {
           </div>
         ) : (
           <>
-            {/* Vouchers Section (Mock) */}
-            {!categoryId && (
-               <div className="mb-8">
-                 <h2 className="text-lg font-bold text-ink uppercase mb-4">Mã Giảm Giá Của Shop</h2>
-                 <div className="flex gap-4 overflow-x-auto pb-2 hide-scrollbar">
-                   {[1, 2, 3].map(i => (
-                     <div key={i} className="min-w-[280px] rounded-lg border border-accent-soft/30 bg-accent-soft/10 p-4 flex items-center gap-4 relative overflow-hidden">
-                       <div className="absolute left-0 top-0 bottom-0 w-2 border-l-4 border-accent border-dashed" />
-                       <div className="flex-1 pl-2">
-                         <div className="font-bold text-accent">Giảm {i * 10}%</div>
-                         <div className="text-xs text-ink-soft mt-1">Đơn tối thiểu {i * 100}k</div>
-                         <div className="text-xs text-ink-soft mt-0.5">HSD: 30.12.2026</div>
-                       </div>
-                       <button className="shrink-0 rounded bg-accent px-4 py-1.5 text-xs font-semibold text-white">Lưu</button>
-                     </div>
-                   ))}
-                 </div>
-               </div>
-            )}
+            {/* GĐ7.7: khuyến mãi đang chạy + bộ sưu tập (thay khối voucher mẫu) */}
+            {!categoryId && <ShopPageBlocks shopId={sellerId} />}
 
             {/* Products Grid */}
             <div className="mb-4 flex items-center justify-between">

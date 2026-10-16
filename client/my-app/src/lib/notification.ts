@@ -108,12 +108,14 @@ export function useNotificationRealtime() {
       if (payload.type === 'ORDER') {
         queryClient.invalidateQueries({ queryKey: ['/buyer/orders'] });
         queryClient.invalidateQueries({ queryKey: ['/seller/orders'] });
+        queryClient.invalidateQueries({ queryKey: ['/seller/orders/search'] });
       } else if (payload.type === 'WALLET') {
         queryClient.invalidateQueries({ queryKey: ['/finance'] });
       } else if (payload.type === 'REVIEW') {
         queryClient.invalidateQueries({ queryKey: ['/manage/reviews'] });
       } else if (payload.type === 'PRODUCT') {
         queryClient.invalidateQueries({ queryKey: ['/manage/products'] });
+        queryClient.invalidateQueries({ queryKey: ['/seller/inventory'] });
       } else if (payload.referenceType === 'RISK_CASE') {
         queryClient.invalidateQueries({ queryKey: ['admin-risk-list'] });
         queryClient.invalidateQueries({ queryKey: ['admin-risk-summary'] });

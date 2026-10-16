@@ -18,6 +18,7 @@ type Payment = {
   receivingAccountName: string | null;
   receivingBankBin: string | null;
   orderId: number | null;
+  orderIds?: number[];
   failureReason: string | null;
   items: Array<{ id: number; productName: string; price: number; quantity: number }>;
 };
@@ -59,9 +60,11 @@ export function VnpayPaymentPage() {
     if (payment?.status === 'PAID' && payment.orderId) {
       client.invalidateQueries({ queryKey: ['/cart'] });
       client.invalidateQueries({ queryKey: ['/buyer/orders'] });
-      navigate(`/orders/${payment.orderId}`, { replace: true });
+      // Một lần thanh toán có thể tạo nhiều đơn (mỗi shop một đơn).
+      const ids = payment.orderIds?.length ? payment.orderIds : [payment.orderId];
+      navigate(`/checkout/success?orders=${ids.join(',')}`, { replace: true });
     }
-  }, [payment?.status, payment?.orderId, client, navigate]);
+  }, [payment?.status, payment?.orderId, payment?.orderIds, client, navigate]);
 
   if (paymentQuery.isPending) return <p className="mx-auto max-w-xl px-4 py-12 text-sm text-ink-soft">Đang tải thông tin thanh toán…</p>;
   if (paymentQuery.isError || !payment) return <p className="mx-auto max-w-xl px-4 py-12 text-sm text-error">Không tìm thấy giao dịch thanh toán.</p>;

@@ -1,15 +1,41 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { generateSku } from '../utils/sku.util.js';
 import { BaseRepository } from './base.repository.js';
 import { getProductIncludes } from './product.includes.js';
+import { InventoryService } from '../inventory/inventory.service.js';
+import { AuditLogService } from '../audit/audit-log.service.js';
+import { PrismaService } from '../services/prisma.service.js';
 
 export interface ProductSkuInput {
+  id?: number;
+  expectedStock?: number;
   value: string;
   price: number;
   stock: number;
   images: string[];
   optionRefs: { variantIndex: number; optionIndex: number }[];
+  // GĐ1.11: thông tin vận hành của SKU
+  sellerSku?: string | null;
+  barcode?: string | null;
+  weightGram?: number | null;
+  lengthCm?: number | null;
+  widthCm?: number | null;
+  heightCm?: number | null;
+  lowStockThreshold?: number | null;
+}
+
+/** Các cột vận hành của SKU lấy từ input (undefined = không đổi). */
+function skuOpsFields(input: ProductSkuInput) {
+  return {
+    sellerSku: input.sellerSku === undefined ? undefined : input.sellerSku?.trim() || null,
+    barcode: input.barcode === undefined ? undefined : input.barcode?.trim() || null,
+    weightGram: input.weightGram,
+    lengthCm: input.lengthCm,
+    widthCm: input.widthCm,
+    heightCm: input.heightCm,
+    lowStockThreshold: input.lowStockThreshold,
+  };
 }
 
 export interface ProductTranslationInput {
@@ -28,6 +54,8 @@ export interface ProductCreateData {
   virtualPrice: number;
   brandId: number;
   isPublic: boolean;
+  isDraft?: boolean;
+  publishAt?: Date | null;
   ownerId: number;
   brandName: string;
   categoryName: string;
@@ -43,6 +71,10 @@ export interface ProductUpdateData {
   brandId?: number;
   isPublic?: boolean;
   moderationStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
+  /** GĐ5.6 */
+  isDraft?: boolean;
+  publishAt?: Date | null;
+  bumpContentVersion?: boolean;
   updatedById: number;
   brandName?: string;
   categoryName?: string;
@@ -64,10 +96,43 @@ export interface PublicProductFilters {
   page?: number;
   limit?: number;
   isFlashSale?: boolean;
+  /** GĐ5.5: điều kiện thuộc tính đã chuẩn hóa */
+  attributes?: Prisma.ProductAttributeValueWhereInput[];
 }
 
 @Injectable()
 export class ProductRepository extends BaseRepository {
+  constructor(
+    protected readonly prisma: PrismaService,
+    private readonly inventory: InventoryService,
+    private readonly audit: AuditLogService,
+  ) {
+    super(prisma);
+  }
+
+  /** Mã SKU của seller không trùng trong cùng shop (GĐ1.11). */
+  private async assertSellerSkusUnique(
+    tx: Prisma.TransactionClient,
+    productId: number,
+    inputs: ProductSkuInput[],
+  ) {
+    const codes = inputs.map((i) => i.sellerSku?.trim()).filter((c): c is string => !!c);
+    if (codes.length === 0) return;
+    if (new Set(codes).size !== codes.length) {
+      throw new BadRequestException('Mã SKU bị trùng trong cùng sản phẩm.');
+    }
+    const product = await tx.product.findUnique({ where: { id: productId }, select: { createdById: true } });
+    const clash = await tx.sKU.findFirst({
+      where: {
+        sellerSku: { in: codes },
+        deletedAt: null,
+        productId: { not: productId },
+        product: { createdById: product?.createdById ?? -1, deletedAt: null },
+      },
+      select: { sellerSku: true },
+    });
+    if (clash) throw new ConflictException(`Mã SKU "${clash.sellerSku}" đã dùng cho sản phẩm khác của shop.`);
+  }
   async findAllPublic(filters: PublicProductFilters) {
     const {
       brandId,
@@ -103,6 +168,9 @@ export class ProductRepository extends BaseRepository {
             },
           }
         : undefined,
+      ...(filters.attributes?.length
+        ? { AND: filters.attributes.map((cond) => ({ attributeValues: { some: cond } })) }
+        : {}),
       ...(filters.isFlashSale
         ? {
             promotions: {
@@ -177,6 +245,8 @@ export class ProductRepository extends BaseRepository {
           virtualPrice: data.virtualPrice,
           sku: `PENDING-${crypto.randomUUID()}`,
           isPublic: data.isPublic,
+          isDraft: data.isDraft ?? false,
+          publishAt: data.publishAt ?? null,
           brand: { connect: { id: data.brandId } },
           createdBy: { connect: { id: data.ownerId } },
           translations: {
@@ -217,23 +287,34 @@ export class ProductRepository extends BaseRepository {
     });
   }
 
+  /**
+   * A2.5: đổi trạng thái kiểm duyệt có điều kiện đúng phiên bản nội dung (không đụng giá/tồn/nội dung).
+   * Trả true nếu đã đổi; false nếu phiên bản đã khác hoặc trạng thái đã là `status`.
+   */
+  async moderate(id: number, contentVersion: number, status: 'PENDING' | 'APPROVED' | 'REJECTED') {
+    const res = await this.prisma.product.updateMany({
+      where: { id, deletedAt: null, contentVersion, moderationStatus: { not: status } },
+      data: { moderationStatus: status },
+    });
+    return res.count === 1;
+  }
+
   async update(id: number, data: ProductUpdateData) {
     return this.prisma.$transaction(async (tx) => {
-      if (data.variants !== undefined) {
-        await tx.skusVariantOption.deleteMany({
-          where: { sku: { productId: id } },
-        });
-        await tx.sKU.deleteMany({ where: { productId: id } });
-        await tx.variantOption.deleteMany({
-          where: { variant: { productId: id } },
-        });
-        await tx.variant.deleteMany({ where: { productId: id } });
-      }
+      // Serialize catalog edits. Never delete SKUs referenced by orders or payments.
+      await tx.$queryRaw`SELECT id FROM "Product" WHERE id = ${id} FOR UPDATE`;
       if (data.categoryIds !== undefined) {
         await tx.productsCategory.deleteMany({ where: { productId: id } });
       }
       if (data.translations !== undefined) {
-        await tx.productTranslation.deleteMany({ where: { productId: id } });
+        for (const translation of data.translations) {
+          const current = await tx.productTranslation.findFirst({ where: { productId: id, languageId: translation.languageId } });
+          if (current) {
+            await tx.productTranslation.update({ where: { id: current.id }, data: { ...translation, deletedAt: null, updatedById: data.updatedById } });
+          } else {
+            await tx.productTranslation.create({ data: { ...translation, productId: id, createdById: data.updatedById } });
+          }
+        }
       }
 
       await tx.product.update({
@@ -243,19 +324,11 @@ export class ProductRepository extends BaseRepository {
           virtualPrice: data.virtualPrice,
           isPublic: data.isPublic,
           moderationStatus: data.moderationStatus,
+          isDraft: data.isDraft,
+          publishAt: data.publishAt,
+          contentVersion: data.bumpContentVersion ? { increment: 1 } : undefined,
           brand: data.brandId ? { connect: { id: data.brandId } } : undefined,
           updatedBy: { connect: { id: data.updatedById } },
-          translations:
-            data.translations !== undefined
-              ? {
-                  create: data.translations.map((t) => ({
-                    name: t.name,
-                    description: t.description,
-                    language: { connect: { id: t.languageId } },
-                    createdBy: { connect: { id: data.updatedById } },
-                  })),
-                }
-              : undefined,
           categories:
             data.categoryIds !== undefined
               ? {
@@ -268,31 +341,30 @@ export class ProductRepository extends BaseRepository {
       });
 
       if (data.variants !== undefined) {
-        const optionIdsByVariant = await this.createVariants(
-          tx,
-          id,
-          data.variants,
-          data.updatedById,
-        );
-
-        if (data.skus !== undefined) {
-          await this.createSkus(
-            tx,
-            id,
-            optionIdsByVariant,
-            data.skus,
-            data.updatedById,
-          );
-        }
-      }
-
-      if (data.brandName && data.categoryName) {
-        const sku = generateSku(data.brandName, data.categoryName, id);
-        await tx.product.update({ where: { id }, data: { sku } });
+        await this.updateSkus(tx, id, data.variants, data.skus ?? [], data.updatedById);
       }
 
       return this.findByIdWithTx(tx, id);
     });
+  }
+
+  /** GĐ5.6: nội dung hiện tại (mọi ngôn ngữ) để so khi seller sửa. */
+  async contentSnapshot(id: number) {
+    const p = await this.prisma.product.findUniqueOrThrow({
+      where: { id },
+      select: {
+        isDraft: true,
+        translations: { where: { deletedAt: null }, select: { languageId: true, name: true, description: true } },
+        categories: { select: { categoryId: true } },
+        skus: { where: { deletedAt: null }, orderBy: { id: 'asc' }, select: { images: true } },
+      },
+    });
+    return {
+      isDraft: p.isDraft,
+      translations: p.translations,
+      categoryIds: p.categories.map((c) => c.categoryId),
+      skuImages: p.skus.map((s) => (Array.isArray(s.images) ? (s.images as unknown[]).filter((x): x is string => typeof x === 'string') : [])),
+    };
   }
 
   async softDelete(id: number, updatedById: number) {
@@ -374,6 +446,118 @@ export class ProductRepository extends BaseRepository {
     return optionIdsByVariant;
   }
 
+  private async updateSkus(
+    tx: Prisma.TransactionClient,
+    productId: number,
+    variants: ProductVariantInput[],
+    inputs: ProductSkuInput[],
+    ownerId: number,
+  ) {
+    if (!inputs.length) throw new BadRequestException('Sản phẩm cần ít nhất một SKU.');
+    const existing = await tx.sKU.findMany({ where: { productId, deletedAt: null } });
+    const retained = new Set<number>();
+    const combinations = new Set<string>();
+    const resolved = inputs.map((input) => {
+      const refs = [...input.optionRefs].sort((a, b) => a.variantIndex - b.variantIndex);
+      if (refs.length !== variants.length || refs.some((ref, index) =>
+        ref.variantIndex !== index || !variants[index]?.options[ref.optionIndex])) {
+        throw new BadRequestException('Lựa chọn phân loại của SKU không hợp lệ.');
+      }
+      const combination = JSON.stringify(refs);
+      if (combinations.has(combination)) throw new BadRequestException('SKU trùng tổ hợp phân loại.');
+      combinations.add(combination);
+      // Older clients omit IDs: retain only an unambiguous exact value match.
+      const matches = existing.filter((sku) => input.id !== undefined ? sku.id === input.id : sku.value === input.value);
+      if ((input.id !== undefined && matches.length !== 1) || matches.length > 1) {
+        throw new BadRequestException('SKU không thuộc sản phẩm hoặc không xác định được. Hãy tải lại.');
+      }
+      const current = matches[0];
+      if (current && retained.has(current.id)) throw new BadRequestException('ID SKU bị gửi trùng.');
+      if (current) retained.add(current.id);
+      return { input, current };
+    });
+
+    await this.assertSellerSkusUnique(tx, productId, inputs);
+    const owner = await tx.product.findUnique({ where: { id: productId }, select: { createdById: true } });
+    const now = new Date();
+    const currentVariants = await tx.variant.findMany({
+      where: { productId, deletedAt: null }, orderBy: { id: 'asc' },
+      include: { options: { where: { deletedAt: null }, orderBy: { id: 'asc' } } },
+    });
+    const unchanged = JSON.stringify(currentVariants.map((v) => ({ name: v.name, options: v.options.map((o) => ({ value: o.value })) }))) === JSON.stringify(variants);
+    let optionIds: number[][];
+    if (unchanged) {
+      optionIds = currentVariants.map((v) => v.options.map((o) => o.id));
+    } else {
+      await tx.variantOption.updateMany({ where: { variant: { productId }, deletedAt: null }, data: { deletedAt: now } });
+      await tx.variant.updateMany({ where: { productId, deletedAt: null }, data: { deletedAt: now } });
+      optionIds = await this.createVariants(tx, productId, variants, ownerId);
+    }
+    await tx.sKU.updateMany({
+      where: { productId, deletedAt: null, id: { notIn: [...retained] } },
+      data: { deletedAt: now, updatedById: ownerId },
+    });
+
+    for (const { input, current } of resolved) {
+      let skuId: number;
+      const fields = { value: input.value, price: input.price, images: input.images as Prisma.InputJsonValue, updatedById: ownerId, ...skuOpsFields(input) };
+      if (current) {
+        // Unchanged stock must not overwrite a purchase made after opening the form.
+        const changeStock = input.expectedStock !== undefined && input.stock !== input.expectedStock;
+        if (input.expectedStock === undefined && input.stock !== current.stock) {
+          throw new ConflictException('Tồn kho đã thay đổi. Tải lại sản phẩm trước khi điều chỉnh.');
+        }
+        const updated = await tx.sKU.updateMany({
+          where: { id: current.id, deletedAt: null },
+          data: fields,
+        });
+        if (updated.count !== 1) throw new ConflictException('Tồn kho đã thay đổi. Tải lại sản phẩm trước khi điều chỉnh.');
+        skuId = current.id;
+        // Sửa tồn trong form đi qua sổ kho, kèm điều kiện tồn đang thấy (GĐ1.7).
+        if (changeStock) {
+          await this.inventory.apply(tx, {
+            skuId,
+            delta: input.stock - input.expectedStock!,
+            type: 'ADJUST',
+            referenceType: 'PRODUCT',
+            expectedStock: input.expectedStock,
+            actorId: ownerId,
+            reason: 'Sửa tồn trong form sản phẩm',
+          });
+          await this.audit.log(tx, {
+            shopId: owner?.createdById ?? ownerId,
+            actorId: ownerId,
+            action: 'STOCK_ADJUSTED',
+            entityType: 'SKU',
+            entityId: skuId,
+            before: { stock: input.expectedStock },
+            after: { stock: input.stock },
+            note: 'Sửa tồn trong form sản phẩm',
+          });
+        }
+        if (current.price !== input.price) {
+          await this.audit.log(tx, {
+            shopId: owner?.createdById ?? ownerId,
+            actorId: ownerId,
+            action: 'SKU_PRICE_CHANGED',
+            entityType: 'SKU',
+            entityId: skuId,
+            before: { price: current.price },
+            after: { price: input.price },
+          });
+        }
+        await tx.skusVariantOption.deleteMany({ where: { skuId } });
+      } else {
+        const created = await tx.sKU.create({ data: { ...fields, productId, stock: input.stock, createdById: ownerId } });
+        skuId = created.id;
+        await this.inventory.recordInitial(tx, skuId, input.stock, ownerId);
+      }
+      if (input.optionRefs.length) {
+        await tx.skusVariantOption.createMany({ data: input.optionRefs.map((ref) => ({ skuId, variantOptionId: optionIds[ref.variantIndex][ref.optionIndex] })) });
+      }
+    }
+  }
+
   private async createSkus(
     tx: Prisma.TransactionClient,
     productId: number,
@@ -382,6 +566,7 @@ export class ProductRepository extends BaseRepository {
     ownerId: number,
   ) {
     if (skus.length === 0) return;
+    await this.assertSellerSkusUnique(tx, productId, skus);
 
     await tx.sKU.createMany({
       data: skus.map((s) => ({
@@ -391,6 +576,7 @@ export class ProductRepository extends BaseRepository {
         images: s.images as Prisma.InputJsonValue,
         productId,
         createdById: ownerId,
+        ...skuOpsFields(s),
       })),
     });
 
@@ -398,6 +584,10 @@ export class ProductRepository extends BaseRepository {
       where: { productId },
       orderBy: { id: 'asc' },
     });
+    // Tồn ban đầu vào sổ kho để luôn đúng: stock = tổng movement (GĐ1.7).
+    for (const sku of createdSkus) {
+      await this.inventory.recordInitial(tx, sku.id, sku.stock, ownerId);
+    }
 
     const joinData: Prisma.SkusVariantOptionCreateManyInput[] = [];
     createdSkus.forEach((sku, skuIndex) => {

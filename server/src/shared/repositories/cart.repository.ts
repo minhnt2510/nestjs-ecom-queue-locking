@@ -54,11 +54,30 @@ export class CartRepository extends BaseRepository {
     });
   }
 
-  async upsertItem(userId: number, skuId: number, quantity: number) {
+  async upsertItem(userId: number, skuId: number, quantity: number, refPostId?: number) {
+    // GĐ7.6: chỉ nhận ref là bài đăng của chính shop bán SKU (tránh gán nhầm bài của shop khác).
+    let ref: number | undefined;
+    if (refPostId) {
+      const ok = await this.prisma.sellerPost.count({
+        where: { id: refPostId, deletedAt: null, seller: { createdProducts: { some: { skus: { some: { id: skuId } } } } } },
+      });
+      if (ok) ref = refPostId;
+    }
     return this.prisma.cartItem.upsert({
       where: { userId_skuId: { userId, skuId } },
-      create: { userId, skuId, quantity },
-      update: { quantity: { increment: quantity } },
+      create: { userId, skuId, quantity, refPostId: ref ?? null },
+      update: { quantity: { increment: quantity }, ...(ref ? { refPostId: ref } : {}) },
+    });
+  }
+
+  /** GĐ7.8: +1 lượt thêm giỏ của sản phẩm trong ngày (khớp ProductView.date). */
+  async countCartAdd(productId: number) {
+    const now = new Date();
+    const date = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())); // cùng cách tính với AnalyticsService.todayKey
+    await this.prisma.productView.upsert({
+      where: { productId_date: { productId, date } },
+      update: { cartAdds: { increment: 1 } },
+      create: { productId, date, views: 0, cartAdds: 1 },
     });
   }
 

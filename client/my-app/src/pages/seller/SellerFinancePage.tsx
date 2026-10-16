@@ -48,6 +48,9 @@ export function SellerFinancePage() {
   );
 
   const balance = summaryQuery.data?.balance ?? 0;
+  // Tiền đang chờ duyệt rút đã được giữ lại, không thể yêu cầu rút thêm.
+  const pendingWithdrawal = summaryQuery.data?.pendingWithdrawal ?? 0;
+  const available = summaryQuery.data?.available ?? balance;
   const totalRevenue = summaryQuery.data?.totalRevenue ?? 0;
   const totalWithdrawn = summaryQuery.data?.totalWithdrawn ?? 0;
   const pendingRevenue =
@@ -91,8 +94,8 @@ export function SellerFinancePage() {
 
   const stats = [
     {
-      label: 'Số dư khả dụng',
-      value: formatVND(balance),
+      label: 'Có thể yêu cầu rút',
+      value: formatVND(available),
       icon: Wallet,
       tone: 'bg-accent-soft text-accent',
     },
@@ -156,7 +159,7 @@ export function SellerFinancePage() {
                   type="number"
                   min="1000"
                   step="1000"
-                  max={balance}
+                  max={available}
                   className="input"
                   placeholder="0"
                   value={amount}
@@ -164,7 +167,13 @@ export function SellerFinancePage() {
                   required
                 />
                 <span className="mt-1 block text-xs text-ink-soft">
-                  Số dư khả dụng: <b className="tnum">{formatVND(balance)}</b>
+                  Có thể rút: <b className="tnum">{formatVND(available)}</b>
+                  {pendingWithdrawal > 0 && (
+                    <>
+                      {' '}· Số dư ví {formatVND(balance)}, đang chờ duyệt rút{' '}
+                      <b className="tnum">{formatVND(pendingWithdrawal)}</b>
+                    </>
+                  )}
                 </span>
               </label>
               <label className="block">
@@ -202,7 +211,7 @@ export function SellerFinancePage() {
               type="submit"
               className="mt-4 w-full"
               loading={withdrawMutation.isPending}
-              disabled={balance <= 0 || Number(amount) > balance}
+              disabled={available <= 0 || Number(amount) > available}
             >
               Gửi lệnh rút tiền
             </Button>

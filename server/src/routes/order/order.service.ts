@@ -1,4 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import type { OrderStatus } from '../../../generated/prisma/client.js';
+import { autoCancelReason, DEFAULT_SLA } from '../../shared/orders/order-sla.js';
 import { MessageService } from '../../shared/messages/index.js';
 import { OrderRepository } from '../../shared/repositories/order.repository.js';
 import { UserRepository } from '../../shared/repositories/user.repository.js';
@@ -7,7 +9,11 @@ import { FinanceService } from '../finance/finance.service.js';
 import { NotificationService } from '../notification/notification.service.js';
 import { PaymentService } from '../payment/payment.service.js';
 import { RiskService } from '../risk/risk.service.js';
-import { CreateOrderDto, UpdateOrderStatusDto } from './dto/order.dto.js';
+import {
+  CreateOrderDto,
+  ManageOrderQueryDto,
+  UpdateOrderStatusDto,
+} from './dto/order.dto.js';
 
 interface OrderWithSnapshots {
   id: number;
@@ -39,6 +45,10 @@ const STATUS_LABELS: Record<string, { label: string; note: string }> = {
   },
   RETURNED: { label: 'Đã trả hàng', note: 'Đơn hàng đã được hoàn trả.' },
   CANCELLED: { label: 'Đã hủy', note: 'Đơn hàng đã bị hủy.' },
+  DELIVERY_FAILED: {
+    label: 'Giao thất bại',
+    note: 'Đơn vị vận chuyển chưa giao được hàng. Shop sẽ liên hệ giao lại hoặc hàng được hoàn về.',
+  },
 };
 
 @Injectable()
@@ -71,6 +81,20 @@ export class OrderService {
     return this.orderRepository.findAllManage(userId, roleName);
   }
 
+  searchManage(userId: number, roleName: string, query: ManageOrderQueryDto) {
+    return this.orderRepository.searchManage(userId, roleName, {
+      status: query.status,
+      q: query.q,
+      shopId: query.shopId,
+      paymentMethod: query.paymentMethod,
+      // Ngày lọc theo giờ Việt Nam (UTC+7), lấy trọn ngày kết thúc.
+      from: query.from ? new Date(`${query.from}T00:00:00.000+07:00`) : undefined,
+      to: query.to ? new Date(`${query.to}T23:59:59.999+07:00`) : undefined,
+      page: query.page,
+      limit: query.limit,
+    });
+  }
+
   async findOneManage(id: number, userId: number, roleName: string) {
     const order = await this.orderRepository.findOneManage(id, userId, roleName);
     if (!order) {
@@ -85,7 +109,10 @@ export class OrderService {
     userId: number,
     roleName: string,
   ) {
-    const prev = await this.orderRepository.findStatusById(id);
+    // GĐ8: đơn đã có yêu cầu trả một phần thì không trả cả đơn theo luồng cũ (tránh hoàn tiền hai lần).
+    if (dto.status === 'RETURNED' && (await this.orderRepository.hasPartialReturn(id))) {
+      throw new BadRequestException('Đơn đang/đã trả hàng một phần. Xử lý trong mục Trả hàng của đơn.');
+    }
     const updated = await this.orderRepository.updateStatus(
       id,
       dto.status,
@@ -94,12 +121,44 @@ export class OrderService {
       dto.reason,
       dto.note
     );
+    await this.afterStatusChange(updated, dto.status);
+    return updated;
+  }
+
+  /**
+   * GĐ3: đổi trạng thái đơn theo hành trình vận đơn (webhook hãng mô phỏng / shop tự giao báo).
+   * Cùng tác động phụ như đổi tay: ghi doanh thu khi giao xong, yêu cầu hoàn tiền khi hủy, thông báo người mua.
+   */
+  async applyCarrierStatus(orderId: number, status: 'PENDING_DELIVERY' | 'DELIVERED' | 'DELIVERY_FAILED' | 'CANCELLED', expectedFrom: OrderStatus, reason: string) {
+    const updated = await this.orderRepository.updateStatus(orderId, status, 0, 'COURIER', reason, undefined, {
+      courier: true,
+      expectedFrom,
+    });
+    await this.afterStatusChange(updated, status);
+    return updated;
+  }
+
+  /** GĐ4.5: hệ thống tự hủy đơn quá hạn xác nhận (hoàn kho, trả voucher, yêu cầu hoàn tiền nếu đã trả trước). */
+  async autoCancelUnconfirmed(orderId: number, confirmHours = DEFAULT_SLA.confirmHours) {
+    const updated = await this.orderRepository.updateStatus(orderId, 'CANCELLED', 0, 'SYSTEM', autoCancelReason(confirmHours), undefined, {
+      system: true,
+      expectedFrom: 'PENDING_CONFIRMATION',
+    });
+    await this.afterStatusChange(updated, 'CANCELLED');
+    return updated;
+  }
+
+  private async afterStatusChange(
+    updated: Awaited<ReturnType<OrderRepository['updateStatus']>> | null | undefined,
+    status: string,
+  ) {
+    const dto = { status };
     if (updated) {
       if (dto.status === 'CANCELLED' || dto.status === 'RETURNED') this.riskService.evaluateOrderSafely(updated.id);
       // Ghi nhận doanh thu khi giao hàng; hoàn lại nếu trả hàng từ DELIVERED
       if (dto.status === 'DELIVERED') {
         await this.financeService.creditOrderRevenue(updated.id);
-      } else if (dto.status === 'RETURNED' && prev?.status === 'DELIVERED') {
+      } else if (dto.status === 'RETURNED' && updated.previousStatus === 'DELIVERED') {
         await this.financeService.refundOrderRevenue(updated.id);
         await this.paymentService.requireRefundForOrder(updated.id, 'Đơn hàng đã trả hàng.');
       } else if (dto.status === 'CANCELLED') {
@@ -118,22 +177,26 @@ export class OrderService {
         });
       }
       // Email thông báo cho người mua — chạy nền
-      void this.sendStatusEmail(updated, dto.status);
+      void this.sendStatusEmail(updated, dto.status as UpdateOrderStatusDto['status']);
     }
-    return updated;
   }
 
   async create(dto: CreateOrderDto, userId: number) {
-    const orders = await this.orderRepository.createOrder(
+    const { orders, replayed } = await this.orderRepository.createOrder(
       userId,
       dto.cartItemIds,
       {
         shippingName: dto.shippingName,
         shippingPhone: dto.shippingPhone,
         shippingAddress: dto.shippingAddress,
+        shippingProvinceCode: dto.shippingProvinceCode,
       },
-      dto.voucherCode?.toUpperCase(),
+      [...(dto.voucherCodes ?? []), ...(dto.voucherCode ? [dto.voucherCode.toUpperCase()] : [])],
+      dto.requestKey,
+      dto.expectedTotal,
     );
+    // Yêu cầu gửi lặp (cùng requestKey): trả lại đơn cũ, không gửi email/thông báo lần nữa.
+    if (replayed) return { orders };
     // Gửi email xác nhận và thông báo cho từng seller tương ứng
     for (const order of orders) {
       if (order) {
@@ -142,7 +205,8 @@ export class OrderService {
         this.riskService.evaluateOrderSafely(order.id);
       }
     }
-    return orders[0];
+    // Checkout nhiều shop tạo nhiều đơn; trả đủ để người mua thấy từng đơn (Đ1.4).
+    return { orders };
   }
 
   async cancel(id: number, userId: number) {

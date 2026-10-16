@@ -28,11 +28,14 @@ export class RoleService {
       throw new ConflictException(this.messageService.t('roleNameExists'));
     }
 
-    return this.roleRepository.create({
-      name: dto.name,
-      description: dto.description ?? '',
-      createdBy: { connect: { id: userId } },
-    });
+    return this.roleRepository.create(
+      {
+        name: dto.name,
+        description: dto.description ?? '',
+        createdBy: { connect: { id: userId } },
+      },
+      userId,
+    );
   }
 
   async findAll() {
@@ -64,29 +67,37 @@ export class RoleService {
       }
     }
 
-    const role = await this.roleRepository.update(id, {
-      name: dto.name,
-      description: dto.description,
-      isActive: dto.isActive,
-      updatedBy: { connect: { id: userId } },
-    });
+    const role = await this.roleRepository.update(
+      id,
+      {
+        name: dto.name,
+        description: dto.description,
+        isActive: dto.isActive,
+        updatedBy: { connect: { id: userId } },
+      },
+      userId,
+    );
 
     this.permissionCache.invalidateRole(id);
     return role;
   }
 
-  async remove(id: number) {
+  async remove(id: number, userId: number) {
     const existing = await this.roleRepository.findById(id);
     if (!existing) {
       throw new NotFoundException(this.messageService.t('roleNotFound'));
     }
 
-    await this.roleRepository.softDelete(id);
+    await this.roleRepository.softDelete(id, userId);
     this.permissionCache.invalidateRole(id);
     return { message: this.messageService.t('deleteSuccess') };
   }
 
-  async assignPermissions(id: number, dto: AssignPermissionsDto) {
+  async assignPermissions(
+    id: number,
+    dto: AssignPermissionsDto,
+    userId: number,
+  ) {
     const role = await this.roleRepository.findById(id);
     if (!role) {
       throw new NotFoundException(this.messageService.t('roleNotFound'));
@@ -101,13 +112,13 @@ export class RoleService {
       }
     }
 
-    await this.roleRepository.assignPermissions(id, dto.permissionIds);
+    await this.roleRepository.assignPermissions(id, dto.permissionIds, userId);
     this.permissionCache.invalidateRole(id);
     return { message: this.messageService.t('assignSuccess') };
   }
 
-  async removePermission(id: number, permissionId: number) {
-    await this.roleRepository.removePermission(id, permissionId);
+  async removePermission(id: number, permissionId: number, userId: number) {
+    await this.roleRepository.removePermission(id, permissionId, userId);
     this.permissionCache.invalidateRole(id);
     return { message: this.messageService.t('deleteSuccess') };
   }

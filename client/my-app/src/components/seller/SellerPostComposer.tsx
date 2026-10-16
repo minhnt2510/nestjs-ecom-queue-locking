@@ -3,12 +3,14 @@ import {
   X,
   Plus,
   ShoppingBag,
-  Bell,
-  Camera,
+  Rss,
+  Sparkles,
+  Layers,
   Image as ImageIcon,
   Loader2,
   Trash2,
-  Sparkles,
+  Tag,
+  FileText,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../auth/AuthContext';
@@ -41,7 +43,9 @@ export function SellerPostComposer({
   const [content, setContent] = useState('');
   const [images, setImages] = useState<string[]>([]);
   const [imageUrlInput, setImageUrlInput] = useState('');
-  const [selectedProductId, setSelectedProductId] = useState<number | undefined>(undefined);
+  // GĐ7.5: tối đa 6 sản phẩm, hẹn giờ đăng
+  const [productIds, setProductIds] = useState<number[]>([]);
+  const [publishAt, setPublishAt] = useState('');
 
   const createPostMutation = useCreatePostMutation();
   const updatePostMutation = useUpdatePostMutation();
@@ -51,12 +55,14 @@ export function SellerPostComposer({
       setType(initialPost.type);
       setContent(initialPost.content);
       setImages(initialPost.images || []);
-      setSelectedProductId(initialPost.productId || undefined);
+      setProductIds(initialPost.productIds?.length ? initialPost.productIds : initialPost.productId ? [initialPost.productId] : []);
+      setPublishAt(initialPost.scheduled && initialPost.publishAt ? toLocalInput(initialPost.publishAt) : '');
     } else {
       setType('ANNOUNCEMENT');
       setContent('');
       setImages([]);
-      setSelectedProductId(undefined);
+      setProductIds([]);
+      setPublishAt('');
     }
     setImageUrlInput('');
   }, [initialPost, isOpen]);
@@ -101,7 +107,8 @@ export function SellerPostComposer({
             type,
             content: content.trim(),
             images,
-            productId: selectedProductId ?? null,
+            productIds,
+            ...(initialPost.scheduled ? { publishAt: publishAt ? new Date(publishAt).toISOString() : null } : {}),
           },
         });
         toast.success('Đã cập nhật bài đăng thành công');
@@ -110,9 +117,14 @@ export function SellerPostComposer({
           type,
           content: content.trim(),
           images,
-          productId: selectedProductId,
+          productIds,
+          ...(publishAt ? { publishAt: new Date(publishAt).toISOString() } : {}),
         });
-        toast.success('Đã đăng bài thành công! Người theo dõi sẽ nhận được thông báo.');
+        toast.success(
+          publishAt
+            ? `Đã hẹn đăng lúc ${new Date(publishAt).toLocaleString('vi-VN')}. Người theo dõi nhận thông báo khi bài lên.`
+            : 'Đã đăng bài thành công! Người theo dõi sẽ nhận được thông báo.',
+        );
       }
 
       onSuccess?.();
@@ -125,31 +137,34 @@ export function SellerPostComposer({
   const isPending = createPostMutation.isPending || updatePostMutation.isPending;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="relative w-full max-w-2xl rounded-sm bg-white p-6 shadow-2xl border border-line">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
+      <div className="relative w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl border border-line max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-line">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-accent">
-              {isEditing ? 'Biên Tập Nội Dung' : 'Tạo Mới Bài Viết'}
-            </span>
-            <h2 className="font-display text-2xl font-bold text-ink">
-              {isEditing ? 'Chỉnh Sửa Bài Đăng' : 'Đăng Tin Tức & Hàng Mới'}
+            <h2 className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-ink">
+              <span className="inline-block h-5 w-2 rounded-full bg-accent" />
+              {isEditing ? 'Chỉnh Sửa Bài Đăng' : 'Tạo Bài Đăng Mới'}
             </h2>
+            <p className="mt-0.5 text-xs text-ink-soft">
+              {isEditing
+                ? 'Cập nhật nội dung & hình ảnh của bài đăng gian hàng'
+                : 'Đăng thông báo, sản phẩm mới hoặc câu chuyện thương hiệu lên Bảng Tin'}
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xs p-1.5 text-ink-soft hover:bg-paper-emit hover:text-ink transition-colors"
+            className="rounded-xl p-1.5 text-ink-soft hover:bg-stone-100 hover:text-ink transition-colors"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          {/* Post Type Selector — Architectural, No Emoji Slop */}
+          {/* Post Type Selector */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">
+            <label className="block text-xs font-bold text-ink mb-2">
               Phân loại bài đăng
             </label>
             <div className="grid grid-cols-3 gap-2.5">
@@ -157,39 +172,55 @@ export function SellerPostComposer({
                 {
                   id: 'NEW_PRODUCT' as const,
                   label: 'HÀNG MỚI VỀ',
-                  desc: 'Gắn kèm sản phẩm mua ngay',
+                  desc: 'Gắn kèm sản phẩm bán ngay',
+                  icon: Sparkles,
+                  iconColor: 'text-emerald-600 bg-emerald-50 border-emerald-200',
                 },
                 {
                   id: 'ANNOUNCEMENT' as const,
                   label: 'THÔNG BÁO & ƯU ĐÃI',
                   desc: 'Mở bán, lịch hẹn, cập nhật',
+                  icon: Rss,
+                  iconColor: 'text-amber-700 bg-amber-50 border-amber-200',
                 },
                 {
                   id: 'STORY' as const,
                   label: 'HẬU TRƯỜNG & CHẾ TÁC',
                   desc: 'Nhật ký xưởng, nghệ nhân',
+                  icon: Layers,
+                  iconColor: 'text-purple-600 bg-purple-50 border-purple-200',
                 },
-              ].map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setType(item.id)}
-                  className={`p-3 rounded-xs border text-left transition-colors cursor-pointer ${
-                    type === item.id
-                      ? 'border-accent bg-accent/5 ring-1 ring-accent'
-                      : 'border-line hover:border-ink-soft/40 bg-white'
-                  }`}
-                >
-                  <p className="font-bold text-xs tracking-wider text-ink uppercase">{item.label}</p>
-                  <p className="text-[11px] text-ink-soft mt-1 leading-snug">{item.desc}</p>
-                </button>
-              ))}
+              ].map((item) => {
+                const Icon = item.icon;
+                const isActive = type === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setType(item.id)}
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer shadow-2xs ${
+                      isActive
+                        ? 'border-accent bg-white ring-1 ring-accent/30 shadow-xs'
+                        : 'border-line bg-stone-50/70 hover:bg-white hover:border-line-strong'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className={`p-1.5 rounded-lg border text-xs ${item.iconColor}`}>
+                        <Icon size={13} />
+                      </span>
+                      {isActive && <span className="h-2 w-2 rounded-full bg-accent" />}
+                    </div>
+                    <p className="font-bold text-xs tracking-tight text-ink">{item.label}</p>
+                    <p className="text-[11px] text-ink-soft mt-0.5 leading-snug">{item.desc}</p>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* Content Area */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">
+            <label className="block text-xs font-bold text-ink mb-1.5">
               Nội dung bài viết <span className="text-accent">*</span>
             </label>
             <textarea
@@ -197,42 +228,58 @@ export function SellerPostComposer({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Chia sẻ câu chuyện chế tác, nguồn cảm hứng thiết kế hoặc thông báo hàng mới về..."
-              className="w-full rounded-xs border border-line-strong p-3 text-sm text-ink placeholder:text-ink-soft/60 focus:border-accent focus:outline-none"
+              className="w-full rounded-xl border border-line p-3 text-xs text-ink placeholder:text-ink-soft/60 focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none transition-all shadow-2xs"
               required
             />
           </div>
 
           {/* Attach Product */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">
-              Sản phẩm đính kèm (Tùy chọn)
+            <label className="block text-xs font-bold text-ink mb-1.5">
+              Sản phẩm đính kèm (tối đa 6) · {productIds.length}/6
             </label>
-            <select
-              value={selectedProductId ?? ''}
-              onChange={(e) =>
-                setSelectedProductId(e.target.value ? Number(e.target.value) : undefined)
-              }
-              className="w-full rounded-xs border border-line-strong bg-white px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
-            >
-              <option value="">-- Không đính kèm sản phẩm --</option>
+            <div className="max-h-40 overflow-y-auto rounded-xl border border-line bg-white p-2 text-xs shadow-2xs">
               {myProducts.map((prod) => {
                 const name = pickName(prod.translations) || prod.sku;
+                const checked = productIds.includes(prod.id);
                 return (
-                  <option key={prod.id} value={prod.id}>
-                    {name} — {formatVND(prod.basePrice)}
-                  </option>
+                  <label key={prod.id} className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 hover:bg-paper-emit">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={!checked && productIds.length >= 6}
+                      onChange={() => setProductIds((ids) => (checked ? ids.filter((x) => x !== prod.id) : [...ids, prod.id]))}
+                    />
+                    <span className="min-w-0 flex-1 truncate text-ink">{name}</span>
+                    <span className="text-ink-soft">{formatVND(prod.basePrice)}</span>
+                  </label>
                 );
               })}
-            </select>
+              {!myProducts.length && <p className="px-1.5 py-1 text-ink-soft">Shop chưa có sản phẩm.</p>}
+            </div>
           </div>
+
+          {/* GĐ7.5: hẹn giờ đăng */}
+          {(!isEditing || initialPost?.scheduled) && (
+            <div>
+              <label className="block text-xs font-bold text-ink mb-1.5">Hẹn giờ đăng (tùy chọn)</label>
+              <input
+                type="datetime-local"
+                value={publishAt}
+                onChange={(e) => setPublishAt(e.target.value)}
+                className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-xs text-ink outline-none focus:border-accent"
+              />
+              <p className="mt-1 text-[11px] text-ink-soft">Bỏ trống để đăng ngay. Hẹn trong vòng 30 ngày; người theo dõi nhận thông báo lúc bài lên.</p>
+            </div>
+          )}
 
           {/* Image URLs */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-ink">
+              <label className="block text-xs font-bold text-ink">
                 Hình ảnh bài đăng (Tối đa 5 ảnh)
               </label>
-              <span className="text-[11px] text-ink-soft">{images.length}/5 ảnh</span>
+              <span className="text-[11px] font-mono text-ink-soft">{images.length}/5 ảnh</span>
             </div>
             <div className="flex gap-2 mb-2">
               <input
@@ -240,13 +287,13 @@ export function SellerPostComposer({
                 value={imageUrlInput}
                 onChange={(e) => setImageUrlInput(e.target.value)}
                 placeholder="Dán đường dẫn ảnh trực tiếp (URL)..."
-                className="flex-1 rounded-xs border border-line-strong px-3 py-2 text-xs text-ink placeholder:text-ink-soft/60 focus:border-accent focus:outline-none"
+                className="flex-1 rounded-xl border border-line px-3.5 py-2 text-xs text-ink placeholder:text-ink-soft/60 focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none shadow-2xs"
               />
               <button
                 type="button"
                 onClick={handleAddImage}
                 disabled={!imageUrlInput.trim() || images.length >= 5}
-                className="rounded-xs bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-ink-soft transition-colors disabled:opacity-40"
+                className="rounded-xl bg-ink px-4 py-2 text-xs font-bold text-white hover:bg-accent transition-all disabled:opacity-40 shadow-2xs"
               >
                 Thêm ảnh
               </button>
@@ -258,7 +305,7 @@ export function SellerPostComposer({
                 {images.map((img, idx) => (
                   <div
                     key={idx}
-                    className="relative aspect-square rounded-xs overflow-hidden border border-line bg-paper-emit group"
+                    className="relative aspect-[4/3] rounded-xl overflow-hidden border border-line bg-stone-100 group"
                   >
                     <img
                       src={img}
@@ -280,27 +327,30 @@ export function SellerPostComposer({
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-line">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-line">
             <button
               type="button"
               onClick={onClose}
               disabled={isPending}
-              className="rounded-xs border border-line-strong px-5 py-2 text-xs font-semibold uppercase tracking-wider text-ink hover:bg-paper-emit transition-colors"
+              className="rounded-xl border border-line px-4 py-2 text-xs font-semibold text-ink hover:bg-stone-50 transition-colors"
             >
-              Hủy
+              Hủy bỏ
             </button>
             <button
               type="submit"
               disabled={isPending || !content.trim()}
-              className="inline-flex items-center gap-2 rounded-xs bg-accent px-6 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-xs hover:bg-accent-strong disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-5 py-2 text-xs font-bold text-white shadow-xs hover:bg-accent-strong disabled:opacity-50 transition-all"
             >
               {isPending ? (
                 <>
-                  <Loader2 size={13} className="animate-spin" />
-                  <span>Đang lưu...</span>
+                  <Loader2 size={14} className="animate-spin" />
+                  <span>Đang lưu…</span>
                 </>
               ) : (
-                <span>{isEditing ? 'Lưu thay đổi' : 'Đăng bài ngay'}</span>
+                <>
+                  <Sparkles size={14} />
+                  <span>{isEditing ? 'Lưu thay đổi' : 'Đăng bài ngay'}</span>
+                </>
               )}
             </button>
           </div>
@@ -308,4 +358,11 @@ export function SellerPostComposer({
       </div>
     </div>
   );
+}
+
+/** ISO → giá trị cho ô datetime-local (giờ máy người dùng). */
+function toLocalInput(iso: string) {
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }

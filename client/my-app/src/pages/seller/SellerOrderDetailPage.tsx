@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { errorMessage } from '../../auth/AuthContext';
 import {
   useSellerOrderControllerFindOneManage,
   sellerOrderControllerUpdateStatus,
@@ -18,6 +19,8 @@ import {
   orderStatusLabel,
 } from '../../lib/format';
 import { OrderStatusTimeline } from '../../components/OrderStatusTimeline';
+import { ShipmentPanel, type ShipmentPanelOrder } from '../../components/seller/ShipmentPanel';
+import { OrderTotals } from '../../components/OrderTotals';
 import { ArrowLeft, Printer, Box, XCircle, FileText } from 'lucide-react';
 
 type OrderStatusValue = SellerOrderControllerUpdateStatusBody['status'];
@@ -34,7 +37,12 @@ const NEXT_ACTIONS: Record<
     { status: 'PENDING_DELIVERY', label: 'Giao cho vận chuyển', type: 'primary' },
     { status: 'CANCELLED', label: 'Hủy đơn hàng', type: 'danger' },
   ],
-  PENDING_DELIVERY: [],
+  // GĐ3: shop tự giao (không có vận đơn qua hãng) tự báo giao thất bại / giao lại / hoàn hàng.
+  PENDING_DELIVERY: [{ status: 'DELIVERY_FAILED', label: 'Báo giao thất bại', type: 'danger' }],
+  DELIVERY_FAILED: [
+    { status: 'PENDING_DELIVERY', label: 'Giao lại', type: 'primary' },
+    { status: 'CANCELLED', label: 'Hàng đã hoàn về — hủy đơn', type: 'danger' },
+  ],
   DELIVERED: [],
   RETURNED: [],
   CANCELLED: [],
@@ -56,10 +64,15 @@ export function SellerOrderDetailPage() {
       sellerOrderControllerUpdateStatus(Number(id), body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/seller/orders'] });
+      queryClient.invalidateQueries({ queryKey: ['/seller/orders/search'] });
       toast.success('Cập nhật trạng thái thành công');
       setIsCancelModalOpen(false);
     },
-    onError: () => toast.error('Lỗi khi cập nhật trạng thái'),
+    onError: (err) => {
+      // 409 = đơn vừa bị thao tác khác đổi trạng thái; tải lại để thấy trạng thái mới.
+      queryClient.invalidateQueries({ queryKey: ['/seller/orders'] });
+      toast.error(errorMessage(err));
+    },
   });
 
   const [note, setNote] = useState('');
@@ -78,7 +91,12 @@ export function SellerOrderDetailPage() {
   if (isLoading) return <div className="p-8 text-center text-gray-500">Đang tải...</div>;
   if (!order) return <div className="p-8 text-center text-red-500">Không tìm thấy đơn hàng.</div>;
 
-  const actions = NEXT_ACTIONS[order.status] ?? [];
+  // GĐ3: đơn có vận đơn qua hãng thì trạng thái giao hàng chạy theo hành trình — chỉ còn hủy khi hãng chưa lấy hàng.
+  const shipment = (order as ShipmentPanelOrder).shipment;
+  const carrierActive = !!shipment && shipment.provider === 'SIM' && shipment.status !== 'CANCELLED';
+  const actions = (NEXT_ACTIONS[order.status] ?? []).filter(
+    (a) => !carrierActive || (a.status === 'CANCELLED' && shipment?.status === 'CREATED'),
+  );
 
   const handleAction = (status: OrderStatusValue) => {
     if (status === 'CANCELLED') {
@@ -93,7 +111,7 @@ export function SellerOrderDetailPage() {
       toast.error('Vui lòng nhập lý do hủy');
       return;
     }
-    mutation.mutate({ status: 'CANCELLED', reason: cancelReason });
+    mutation.mutate({ status: 'CANCELLED', reason: cancelReason.trim() });
   };
 
   return (
@@ -144,11 +162,11 @@ export function SellerOrderDetailPage() {
                 </div>
               ))}
             </div>
-            <div className="mt-6 pt-4 border-t border-gray-100 flex justify-between items-center text-lg font-bold">
-              <span>Tổng thanh toán:</span>
-              <span className="text-primary text-xl">
-                {formatVND(order.snapshots.reduce((sum: number, s: any) => sum + s.price * s.quantity, 0))}
-              </span>
+            <div className="mt-6 pt-4 border-t border-gray-100">
+              <OrderTotals order={order} />
+              <p className="mt-2 text-xs text-gray-500">
+                Thanh toán: {order.paymentMethod === 'COD' ? 'Khi nhận hàng (COD)' : order.paymentMethod}
+              </p>
             </div>
           </div>
 
@@ -170,6 +188,7 @@ export function SellerOrderDetailPage() {
                       {hist.actorType === 'BUYER' && 'Người mua'}
                       {hist.actorType === 'SELLER' && 'Người bán'}
                       {hist.actorType === 'SYSTEM' && 'Hệ thống'}
+                      {hist.actorType === 'ADMIN' && 'Quản trị sàn'}
                       {hist.actorType === 'COURIER' && 'Đơn vị vận chuyển'}
                       {hist.note && ` - Ghi chú: ${hist.note}`}
                       {hist.reason && ` - Lý do: ${hist.reason}`}
@@ -185,6 +204,11 @@ export function SellerOrderDetailPage() {
         </div>
 
         <div className="col-span-1 space-y-6">
+          <div className="bg-paper-emit p-6 rounded-xl border border-gray-100 shadow-sm">
+            <h2 className="text-lg font-semibold mb-4">Vận chuyển</h2>
+            <ShipmentPanel order={order as ShipmentPanelOrder} />
+          </div>
+
           <div className="bg-paper-emit p-6 rounded-xl border border-gray-100 shadow-sm">
             <h2 className="text-lg font-semibold mb-4">Khách hàng</h2>
             <div className="space-y-2 text-sm">

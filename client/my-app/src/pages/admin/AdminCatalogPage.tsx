@@ -26,6 +26,7 @@ import { Dialog } from '../../components/ui/Dialog';
 import { Field } from '../../components/ui/Field';
 import { SelectField } from '../../components/ui/SelectField';
 import { pickName } from '../../lib/format';
+import { AdminCategoryAttributes } from './AdminCategoryAttributes';
 
 type Brand = BrandControllerFindAll200Item;
 type Category = CategoryControllerFindAll200Item;
@@ -34,6 +35,7 @@ type Tab = 'brands' | 'categories';
 
 export function AdminCatalogPage() {
   const [tab, setTab] = useState<Tab>('brands');
+  const [attributeCategory, setAttributeCategory] = useState<{ id: number; name: string } | null>(null);
   const [brandDialog, setBrandDialog] = useState<{
     mode: 'create' | 'edit';
     brand?: Brand;
@@ -247,6 +249,7 @@ export function AdminCatalogPage() {
                           >
                             <Trash2 size={13} aria-hidden />
                           </button>
+                          <button className="btn btn--ghost btn--sm" onClick={() => setAttributeCategory({ id: category.id, name })}>Thuộc tính</button>
                         </div>
                       </td>
                     </tr>
@@ -257,6 +260,8 @@ export function AdminCatalogPage() {
           )}
         </div>
       )}
+
+      {tab === 'categories' && attributeCategory && <AdminCategoryAttributes key={attributeCategory.id} categoryId={attributeCategory.id} name={attributeCategory.name} onClose={() => setAttributeCategory(null)} />}
 
       {brandDialog && (
         <BrandDialog

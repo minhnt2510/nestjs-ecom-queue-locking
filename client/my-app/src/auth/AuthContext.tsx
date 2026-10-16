@@ -20,6 +20,7 @@ import type { AuthControllerLoginBody } from '../api/hooks';
 import type { AuthControllerRegisterBody } from '../api/hooks';
 import type { ProfileControllerGetProfile200 } from '../api/hooks';
 import { Outlet } from 'react-router-dom';
+import { getRoleHome, getRoleName } from './roles';
 
 type AuthStatus = 'loading' | 'authenticated' | 'guest';
 
@@ -60,16 +61,20 @@ export function AuthProvider() {
 
   const profileQuery = useQuery({
     queryKey: ['profile'],
-    queryFn: () => profileControllerGetProfile(),
+    queryFn: ({ signal }) => profileControllerGetProfile({ signal }),
     enabled: hasToken,
     select: (res) => res.data,
+    retry: false,
+    // Refresh role/navigation for sessions already open when Admin changes access.
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: 'always',
   });
 
   const status: AuthStatus = !hasToken
     ? 'guest'
     : profileQuery.isPending
       ? 'loading'
-      : profileQuery.isError
+      : profileQuery.isError && !profileQuery.data
         ? 'guest'
         : 'authenticated';
 
@@ -100,10 +105,28 @@ export function AuthProvider() {
   }, [status, queryClient]);
 
   const loginMutation = useMutation({
-    mutationFn: (body: AuthControllerLoginBody) => authControllerLogin(body),
-    onSuccess: ({ data }) => {
+    mutationFn: async (body: AuthControllerLoginBody) => {
+      const { data } = await authControllerLogin(body);
+      // Login returns only roleId. Load the authoritative profile before granting navigation.
+      await queryClient.cancelQueries({ queryKey: ['profile'], exact: true });
+      queryClient.removeQueries({ queryKey: ['profile'], exact: true });
       tokenStore.setTokens(data.accessToken, data.refreshToken);
-      queryClient.setQueryData(['profile'], { data: data.user });
+      try {
+        const profile = await queryClient.fetchQuery({
+          queryKey: ['profile'],
+          queryFn: ({ signal }) => profileControllerGetProfile({ signal }),
+          staleTime: 0,
+          retry: false,
+        });
+        return profile.data;
+      } catch (error) {
+        // Do not fall back to a guessed role or leave a partially loaded session.
+        tokenStore.clear();
+        queryClient.removeQueries({ queryKey: ['profile'], exact: true });
+        throw error;
+      }
+    },
+    onSuccess: (profile) => {
       // Quay lại trang trước khi đăng nhập (vd: giỏ hàng) nếu có
       const from = (location.state as { from?: string } | null)?.from;
       if (from && from !== '/login') {
@@ -111,9 +134,7 @@ export function AuthProvider() {
         return;
       }
       // Không có đích đến cụ thể → về trang chính của vai
-      const home =
-        data.user.roleId === 1 ? '/admin' : data.user.roleId === 2 ? '/seller' : '/';
-      navigate(home, { replace: true });
+      navigate(getRoleHome(getRoleName(profile.role?.name)), { replace: true });
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -142,7 +163,7 @@ export function AuthProvider() {
   });
 
   const value: AuthContextValue = {
-    user: profileQuery.data ?? null,
+    user: status === 'authenticated' ? profileQuery.data ?? null : null,
     status,
     viewMode,
     login: async (body) => {

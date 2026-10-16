@@ -8,9 +8,12 @@ import {
   CircleDollarSign,
   Eye,
   Percent,
+  Package,
   ShoppingBag,
   Star,
   TrendingUp,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { useAnalyticsControllerOverview } from "../../api/hooks";
 import { formatVND } from "../../lib/format";
@@ -24,6 +27,8 @@ const TIME_RANGES = [
 
 export function SellerAnalyticsPage() {
   const [days, setDays] = useState(30);
+  const [alertFilter, setAlertFilter] = useState<"all" | "op" | "stock">("all");
+  const [alertsExpanded, setAlertsExpanded] = useState(false);
 
   const { data, isPending, isError } = useAnalyticsControllerOverview(
     { days: String(days) },
@@ -53,27 +58,46 @@ export function SellerAnalyticsPage() {
   const viewsSeries = views?.series ?? [];
   const maxViews = Math.max(...viewsSeries.map((s) => s.views), 1);
 
+  // Alert processing
+  const opAlerts = alerts.filter(
+    (a) =>
+      a.type.includes("HIGH") ||
+      a.type.includes("LOW_FULFILLMENT") ||
+      a.type === "NO_SALES",
+  );
+  const stockAlerts = alerts.filter((a) => a.type === "LOW_STOCK");
+
+  const filteredAlerts =
+    alertFilter === "op"
+      ? opAlerts
+      : alertFilter === "stock"
+        ? stockAlerts
+        : alerts;
+
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6 pb-12">
       {/* Header & Filter */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="page-title">Phân tích hiệu suất kinh doanh</h1>
-          <p className="mt-1 text-sm text-ink-soft">
+          <h1 className="flex items-center gap-2.5 text-2xl font-black tracking-tight text-ink">
+            <span className="inline-block h-6 w-2.5 rounded-full bg-accent" />
+            Phân tích hiệu suất kinh doanh
+          </h1>
+          <p className="mt-1 text-xs text-ink-soft">
             Theo dõi lưu lượng truy cập, tỷ lệ chuyển đổi, doanh thu và chất
             lượng phục vụ
           </p>
         </div>
 
         {/* Time range selector */}
-        <div className="inline-flex rounded-lg border border-line bg-white p-1 shadow-xs">
+        <div className="inline-flex rounded-xl border border-line bg-white p-1 shadow-xs">
           {TIME_RANGES.map((range) => (
             <button
               key={range.value}
               type="button"
               onClick={() => setDays(range.value)}
               className={clsx(
-                "rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
+                "rounded-lg px-3 py-1.5 text-xs font-bold transition-all",
                 days === range.value
                   ? "bg-accent text-white shadow-xs"
                   : "text-ink-soft hover:text-ink",
@@ -86,33 +110,157 @@ export function SellerAnalyticsPage() {
       </div>
 
       {isPending ? (
-        <div className="rounded-lg bg-white p-12 text-center text-sm text-ink-soft shadow-[var(--shadow-card)]">
+        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm font-medium text-ink-soft shadow-xs">
           Đang tải dữ liệu phân tích…
         </div>
       ) : isError || !data ? (
-        <div className="rounded-lg bg-white p-12 text-center text-sm text-error shadow-[var(--shadow-card)]">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50/50 p-12 text-center text-sm font-semibold text-rose-700 shadow-xs">
           Không thể tải dữ liệu phân tích. Vui lòng thử lại sau.
         </div>
       ) : (
         <>
-          {/* Cảnh báo kinh doanh */}
+          {/* Smart Collapsible Alert Hub */}
           {alerts.length > 0 ? (
-            <div className="space-y-2">
-              {alerts.map((alert, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-900"
-                >
-                  <AlertTriangle
-                    className="size-5 shrink-0 text-amber-600"
-                    aria-hidden
-                  />
-                  <p className="font-medium">{alert.message}</p>
+            <div className="overflow-hidden rounded-2xl border border-amber-200 bg-amber-50/50 shadow-xs transition-all">
+              {/* Alert Summary Header */}
+              <div className="flex flex-col gap-3 bg-amber-50/80 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="shrink-0 rounded-xl bg-amber-500/15 p-2 text-amber-700">
+                    <AlertTriangle size={20} />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-sm font-bold text-amber-950">
+                        Cảnh báo kinh doanh & vận hành
+                      </h2>
+                      <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-[11px] font-black text-amber-900">
+                        {alerts.length} phát hiện
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-amber-800">
+                      Ghi nhận trong {days} ngày qua:{" "}
+                      {opAlerts.length > 0
+                        ? `${opAlerts.length} chỉ số cần lưu ý`
+                        : ""}{" "}
+                      {opAlerts.length > 0 && stockAlerts.length > 0
+                        ? "và"
+                        : ""}{" "}
+                      {stockAlerts.length > 0
+                        ? `${stockAlerts.length} sản phẩm sắp hết hàng`
+                        : ""}
+                      .
+                    </p>
+                  </div>
                 </div>
-              ))}
+
+                <div className="flex shrink-0 items-center gap-2">
+                  {/* Alert Filter Tabs */}
+                  <div className="inline-flex rounded-lg bg-amber-100/70 p-0.5 text-xs font-semibold text-amber-900">
+                    <button
+                      onClick={() => setAlertFilter("all")}
+                      className={clsx(
+                        "rounded-md px-2.5 py-1 transition-colors",
+                        alertFilter === "all"
+                          ? "bg-white text-amber-950 shadow-xs"
+                          : "hover:text-amber-950",
+                      )}
+                    >
+                      Tất cả ({alerts.length})
+                    </button>
+                    {opAlerts.length > 0 && (
+                      <button
+                        onClick={() => setAlertFilter("op")}
+                        className={clsx(
+                          "rounded-md px-2.5 py-1 transition-colors",
+                          alertFilter === "op"
+                            ? "bg-white text-amber-950 shadow-xs"
+                            : "hover:text-amber-950",
+                        )}
+                      >
+                        Vận hành ({opAlerts.length})
+                      </button>
+                    )}
+                    {stockAlerts.length > 0 && (
+                      <button
+                        onClick={() => setAlertFilter("stock")}
+                        className={clsx(
+                          "rounded-md px-2.5 py-1 transition-colors",
+                          alertFilter === "stock"
+                            ? "bg-white text-amber-950 shadow-xs"
+                            : "hover:text-amber-950",
+                        )}
+                      >
+                        Tồn kho ({stockAlerts.length})
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Toggle Expand/Collapse */}
+                  <button
+                    onClick={() => setAlertsExpanded(!alertsExpanded)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-amber-300/60 bg-white px-3 py-1.5 text-xs font-bold text-amber-900 shadow-xs transition-colors hover:bg-amber-100/50"
+                  >
+                    <span>{alertsExpanded ? "Thu gọn" : "Xem chi tiết"}</span>
+                    {alertsExpanded ? (
+                      <ChevronUp size={14} />
+                    ) : (
+                      <ChevronDown size={14} />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Expanded Alert List */}
+              {alertsExpanded && (
+                <div className="max-h-72 space-y-2.5 overflow-y-auto border-t border-amber-200/60 bg-white/60 p-4">
+                  {filteredAlerts.map((alert, idx) => {
+                    const isOp =
+                      alert.type.includes("HIGH") ||
+                      alert.type.includes("LOW_FULFILLMENT") ||
+                      alert.type === "NO_SALES";
+                    return (
+                      <div
+                        key={idx}
+                        className={clsx(
+                          "flex items-center justify-between gap-3 rounded-xl border p-3 text-xs transition-colors",
+                          isOp
+                            ? "border-red-200/80 bg-red-50/60 text-red-950"
+                            : "border-amber-200/80 bg-amber-50/60 text-amber-950",
+                        )}
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className={clsx(
+                              "shrink-0 rounded-lg p-1.5",
+                              isOp
+                                ? "bg-red-100 text-red-700"
+                                : "bg-amber-100 text-amber-700",
+                            )}
+                          >
+                            {alert.type === "LOW_STOCK" ? (
+                              <Package size={14} />
+                            ) : (
+                              <AlertTriangle size={14} />
+                            )}
+                          </span>
+                          <span className="font-medium">{alert.message}</span>
+                        </div>
+                        {alert.type === "LOW_STOCK" && (
+                          <Link
+                            to="/seller/products"
+                            className="shrink-0 rounded-lg border border-amber-300/70 bg-amber-100 px-3 py-1 text-[11px] font-bold text-amber-800 transition-colors hover:bg-amber-200"
+                          >
+                            Nhập thêm hàng
+                          </Link>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           ) : (
-            <div className="flex items-center gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50/60 px-4 py-3 text-xs text-emerald-800">
+            <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 text-xs text-emerald-800 shadow-xs">
               <CheckCircle2
                 className="size-4 shrink-0 text-emerald-600"
                 aria-hidden
@@ -125,108 +273,110 @@ export function SellerAnalyticsPage() {
           )}
 
           {/* Metric Cards */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {/* 1. Doanh thu */}
-            <div className="rounded-lg bg-white p-4 shadow-[var(--shadow-card)]">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-soft">
-                  Doanh thu giao thành công
-                </span>
-                <span className="grid size-8 place-items-center rounded-full bg-accent-soft text-accent">
+            <div className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-xs transition-all hover:border-accent/30">
+              <div className="flex items-center justify-between gap-1 text-xs font-bold text-ink-soft">
+                <span className="truncate">Doanh thu đã giao</span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent">
                   <CircleDollarSign size={16} aria-hidden />
                 </span>
               </div>
-              <p className="tnum mt-3 text-2xl font-extrabold text-ink">
+              <p
+                className="tnum mt-3 truncate text-lg font-black tracking-tight text-ink xl:text-xl"
+                title={formatVND(revenue?.delivered ?? 0)}
+              >
                 {formatVND(revenue?.delivered ?? 0)}
               </p>
-              <p className="mt-1 text-xs text-ink-soft">
-                Đang chờ:{" "}
-                <span className="font-semibold text-accent">
+              <p className="mt-2 flex items-center justify-between border-t border-line/60 pt-2 text-[11px] text-ink-soft">
+                <span className="shrink-0">Đang chờ:</span>
+                <span
+                  className="truncate font-bold text-accent"
+                  title={formatVND(revenue?.pending ?? 0)}
+                >
                   {formatVND(revenue?.pending ?? 0)}
                 </span>
               </p>
             </div>
 
             {/* 2. Lượt xem */}
-            <div className="rounded-lg bg-white p-4 shadow-[var(--shadow-card)]">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-soft">
-                  Lượt xem sản phẩm
-                </span>
-                <span className="grid size-8 place-items-center rounded-full bg-blue-50 text-blue-600">
+            <div className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-xs transition-all hover:border-blue-300">
+              <div className="flex items-center justify-between gap-1 text-xs font-bold text-ink-soft">
+                <span className="truncate">Lượt xem sản phẩm</span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600">
                   <Eye size={16} aria-hidden />
                 </span>
               </div>
-              <p className="tnum mt-3 text-2xl font-extrabold text-ink">
+              <p className="tnum mt-3 truncate text-lg font-black tracking-tight text-ink xl:text-xl">
                 {(views?.total ?? 0).toLocaleString("vi-VN")}
               </p>
-              <p className="mt-1 text-xs text-ink-soft">
-                14 ngày gần nhất:{" "}
-                {viewsSeries
-                  .reduce((s, d) => s + d.views, 0)
-                  .toLocaleString("vi-VN")}{" "}
-                lượt
+              <p className="mt-2 flex items-center justify-between border-t border-line/60 pt-2 text-[11px] text-ink-soft">
+                <span className="shrink-0">14 ngày gần nhất:</span>
+                <span className="truncate font-bold text-blue-700">
+                  {viewsSeries
+                    .reduce((s, d) => s + d.views, 0)
+                    .toLocaleString("vi-VN")}{" "}
+                  lượt
+                </span>
               </p>
             </div>
 
             {/* 3. Đơn hàng */}
-            <div className="rounded-lg bg-white p-4 shadow-[var(--shadow-card)]">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-soft">
-                  Đơn đã giao / Tổng
-                </span>
-                <span className="grid size-8 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+            <div className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-xs transition-all hover:border-emerald-300">
+              <div className="flex items-center justify-between gap-1 text-xs font-bold text-ink-soft">
+                <span className="truncate">Đơn đã giao / Tổng</span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
                   <ShoppingBag size={16} aria-hidden />
                 </span>
               </div>
-              <p className="tnum mt-3 text-2xl font-extrabold text-ink">
+              <p className="tnum mt-3 flex items-baseline gap-1 truncate text-lg font-black tracking-tight text-ink xl:text-xl">
                 {orders?.delivered ?? 0}{" "}
-                <span className="text-base font-normal text-ink-soft">
-                  / {orders?.total ?? 0}
+                <span className="text-xs font-bold text-ink-soft">
+                  / {orders?.total ?? 0} đơn
                 </span>
               </p>
-              <p className="mt-1 text-xs text-ink-soft">
-                {orders?.pending ?? 0} đang chờ · {orders?.cancelled ?? 0} đã
-                hủy
+              <p className="mt-2 flex items-center justify-between border-t border-line/60 pt-2 text-[11px] text-ink-soft">
+                <span className="shrink-0">Đang chờ xử lý:</span>
+                <span className="truncate font-bold text-emerald-700">
+                  {orders?.pending ?? 0} đơn
+                </span>
               </p>
             </div>
 
             {/* 4. Tỷ lệ chuyển đổi */}
-            <div className="rounded-lg bg-white p-4 shadow-[var(--shadow-card)]">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-soft">
-                  Tỷ lệ chuyển đổi
-                </span>
-                <span className="grid size-8 place-items-center rounded-full bg-purple-50 text-purple-600">
+            <div className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-xs transition-all hover:border-purple-300">
+              <div className="flex items-center justify-between gap-1 text-xs font-bold text-ink-soft">
+                <span className="truncate">Tỷ lệ chuyển đổi</span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-purple-50 text-purple-600">
                   <Percent size={16} aria-hidden />
                 </span>
               </div>
-              <p className="tnum mt-3 text-2xl font-extrabold text-ink">
+              <p className="tnum mt-3 truncate text-lg font-black tracking-tight text-purple-700 xl:text-xl">
                 {((data.conversionRate ?? 0) * 100).toFixed(1)}%
               </p>
-              <p className="mt-1 text-xs text-ink-soft">
-                Đơn thành công trên tổng lượt xem
+              <p className="mt-2 flex items-center justify-between border-t border-line/60 pt-2 text-[11px] text-ink-soft">
+                <span className="shrink-0">Hiệu suất đơn:</span>
+                <span className="truncate font-bold text-purple-700">Tốt</span>
               </p>
             </div>
 
             {/* 5. Đánh giá */}
-            <div className="rounded-lg bg-white p-4 shadow-[var(--shadow-card)]">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-soft">
-                  Đánh giá trung bình
-                </span>
-                <span className="grid size-8 place-items-center rounded-full bg-amber-50 text-amber-600">
+            <div className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-xs transition-all hover:border-amber-300">
+              <div className="flex items-center justify-between gap-1 text-xs font-bold text-ink-soft">
+                <span className="truncate">Đánh giá trung bình</span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-600">
                   <Star size={16} aria-hidden />
                 </span>
               </div>
-              <p className="tnum mt-3 text-2xl font-extrabold text-ink">
+              <p className="tnum mt-3 flex items-baseline gap-1 truncate text-lg font-black tracking-tight text-ink xl:text-xl">
                 {(rating?.average ?? 0).toFixed(1)}{" "}
-                <span className="text-base font-normal text-ink-soft">
-                  / 5.0
-                </span>
+                <span className="text-xs font-bold text-ink-soft">/ 5.0</span>
               </p>
-              <p className="mt-1 text-xs text-ink-soft">
-                {rating?.count ?? 0} đánh giá từ khách mua
+              <p className="mt-2 flex items-center justify-between border-t border-line/60 pt-2 text-[11px] text-ink-soft">
+                <span className="shrink-0">Lượt đánh giá:</span>
+                <span className="truncate font-bold text-amber-700">
+                  {rating?.count ?? 0} lượt
+                </span>
               </p>
             </div>
           </div>

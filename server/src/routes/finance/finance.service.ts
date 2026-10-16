@@ -22,12 +22,19 @@ export class FinanceService {
 
   async summary(userId: number) {
     const wallet = await this.walletRepository.getOrCreate(userId);
-    const [totalRevenue, totalWithdrawn] = await Promise.all([
+    const [totalRevenue, totalWithdrawn, pendingWithdrawal] = await Promise.all([
       this.walletRepository.sumAmount(wallet.id, 'REVENUE'),
       this.walletRepository.sumAmount(wallet.id, 'WITHDRAW'),
+      this.walletRepository.pendingWithdrawalSum(wallet.id),
     ]);
     // WITHDRAW lưu âm → đổi dấu cho số dương
-    return { balance: wallet.balance, totalRevenue, totalWithdrawn: -totalWithdrawn };
+    return {
+      balance: wallet.balance,
+      pendingWithdrawal,
+      available: Math.max(0, this.round2(wallet.balance - pendingWithdrawal)),
+      totalRevenue,
+      totalWithdrawn: -totalWithdrawn,
+    };
   }
 
   async transactions(userId: number, page: number, limit: number) {
@@ -44,17 +51,27 @@ export class FinanceService {
     if (dto.amount <= 0) {
       throw new BadRequestException(this.messageService.t('invalidWithdrawalAmount'));
     }
-    const wallet = await this.walletRepository.getOrCreate(userId);
-    if (dto.amount > wallet.balance) {
-      throw new BadRequestException(this.messageService.t('insufficientBalance'));
-    }
-    return this.walletRepository.createWithdrawal({
-      walletId: wallet.id,
-      sellerId: userId,
-      amount: dto.amount,
-      bankName: dto.bankName.trim(),
-      bankAccount: dto.bankAccount.trim(),
-      bankHolder: dto.bankHolder.trim(),
+    // Khóa ví để hai yêu cầu đồng thời không cùng vượt qua kiểm tra số dư (Đ1.7).
+    return this.prisma.$transaction(async (tx) => {
+      const wallet = await this.walletRepository.lockForUpdate(userId, tx);
+      const pending = await this.walletRepository.pendingWithdrawalSum(wallet.id, tx);
+      if (dto.amount > wallet.balance) {
+        throw new BadRequestException(this.messageService.t('insufficientBalance'));
+      }
+      if (dto.amount > this.round2(wallet.balance - pending)) {
+        throw new BadRequestException(this.messageService.t('withdrawalExceedsAvailable'));
+      }
+      return this.walletRepository.createWithdrawal(
+        {
+          walletId: wallet.id,
+          sellerId: userId,
+          amount: dto.amount,
+          bankName: dto.bankName.trim(),
+          bankAccount: dto.bankAccount.trim(),
+          bankHolder: dto.bankHolder.trim(),
+        },
+        tx,
+      );
     });
   }
 
@@ -87,7 +104,20 @@ export class FinanceService {
 
     if (dto.status === 'APPROVED') {
       await this.prisma.$transaction(async (tx) => {
-        const wallet = await this.walletRepository.getOrCreate(withdrawal.sellerId, tx);
+        // Claim trước: hai admin duyệt cùng lúc thì chỉ một lần trừ ví.
+        const claimed = await tx.withdrawalRequest.updateMany({
+          where: { id: withdrawal.id, status: 'PENDING' },
+          data: {
+            status: 'APPROVED',
+            reviewedById: reviewerId,
+            reviewedAt: new Date(),
+            note: dto.note ?? null,
+          },
+        });
+        if (claimed.count !== 1) {
+          throw new BadRequestException(this.messageService.t('withdrawalAlreadyReviewed'));
+        }
+        const wallet = await this.walletRepository.lockForUpdate(withdrawal.sellerId, tx);
         if (withdrawal.amount > wallet.balance) {
           throw new BadRequestException(this.messageService.t('insufficientBalance'));
         }
@@ -107,19 +137,10 @@ export class FinanceService {
             note: 'Rút tiền về tài khoản ngân hàng',
           },
         });
-        await tx.withdrawalRequest.update({
-          where: { id: withdrawal.id },
-          data: {
-            status: 'APPROVED',
-            reviewedById: reviewerId,
-            reviewedAt: new Date(),
-            note: dto.note ?? null,
-          },
-        });
       });
     } else {
-      await this.prisma.withdrawalRequest.update({
-        where: { id: withdrawal.id },
+      const claimed = await this.prisma.withdrawalRequest.updateMany({
+        where: { id: withdrawal.id, status: 'PENDING' },
         data: {
           status: 'REJECTED',
           reviewedById: reviewerId,
@@ -127,6 +148,9 @@ export class FinanceService {
           note: dto.note ?? null,
         },
       });
+      if (claimed.count !== 1) {
+        throw new BadRequestException(this.messageService.t('withdrawalAlreadyReviewed'));
+      }
     }
 
     void this.notificationService.notifyShop(withdrawal.sellerId, {
@@ -144,7 +168,7 @@ export class FinanceService {
   async creditOrderRevenue(orderId: number) {
     await this.prisma.$transaction(async (tx) => {
       for (const sellerId of await this.orderSellerIds(tx, orderId)) {
-        const wallet = await this.walletRepository.getOrCreate(sellerId, tx);
+        const wallet = await this.walletRepository.lockForUpdate(sellerId, tx);
 
         // Idempotency: bỏ qua nếu đã ghi doanh thu đơn này cho seller
         const existing = await tx.walletTransaction.findFirst({
@@ -187,8 +211,9 @@ export class FinanceService {
     await this.prisma.$transaction(async (tx) => {
       for (const sellerId of await this.orderSellerIds(tx, orderId)) {
         // Seller chưa có ví (đơn chưa từng ghi doanh thu) → bỏ qua
-        const wallet = await tx.wallet.findUnique({ where: { userId: sellerId } });
-        if (!wallet) continue;
+        const existingWallet = await tx.wallet.findUnique({ where: { userId: sellerId } });
+        if (!existingWallet) continue;
+        const wallet = await this.walletRepository.lockForUpdate(sellerId, tx);
 
         // Idempotency: bỏ qua nếu đã hoàn doanh thu đơn này cho seller
         const existing = await tx.walletTransaction.findFirst({

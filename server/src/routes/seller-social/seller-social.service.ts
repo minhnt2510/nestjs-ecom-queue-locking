@@ -1,9 +1,13 @@
 import {
+  BadRequestException,
   Injectable,
+  Logger,
   NotFoundException,
   ForbiddenException,
   ConflictException,
+  OnModuleInit,
 } from '@nestjs/common';
+import { JobRunnerService } from '../../shared/jobs/job-runner.service.js';
 import { PrismaService } from '../../shared/services/prisma.service.js';
 import { NotificationService } from '../notification/notification.service.js';
 import type { AuthUser } from '../../shared/guards/auth.guard.js';
@@ -30,12 +34,108 @@ const POST_INCLUDE = {
   },
 } as const;
 
+/** GĐ7.5: bài đã đăng (bài hẹn giờ chưa tới giờ không hiện với người mua). */
+const PUBLISHED = { publishedAt: { not: null } } as const;
+const MAX_SCHEDULE_DAYS = 30;
+
+type PostProduct = { id: number; name: string; price: number; image: string | null };
+
 @Injectable()
-export class SellerSocialService {
+export class SellerSocialService implements OnModuleInit {
+  private readonly logger = new Logger(SellerSocialService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly notificationService: NotificationService,
+    private readonly jobs: JobRunnerService,
   ) {}
+
+  onModuleInit() {
+    // GĐ7.5: đăng bài hẹn giờ đúng giờ (1 phút/lần) và báo follower lúc đó.
+    this.jobs.registerRecurring('post:publish', 60_000, async () => {
+      await this.publishDue();
+    });
+  }
+
+  /** Đăng các bài hẹn giờ đã tới giờ. Dòng nào đổi được publishedAt mới gửi thông báo (không gửi trùng). */
+  async publishDue(now = new Date()) {
+    const due = await this.prisma.sellerPost.findMany({
+      where: { deletedAt: null, publishedAt: null, publishAt: { lte: now } },
+      select: { id: true },
+      take: 50,
+    });
+    for (const { id } of due) {
+      const set = await this.prisma.sellerPost.updateMany({ where: { id, publishedAt: null }, data: { publishedAt: now } });
+      if (set.count !== 1) continue;
+      const post = await this.prisma.sellerPost.findUnique({ where: { id }, include: POST_INCLUDE });
+      if (post) await this.notifyFollowers(post);
+    }
+    if (due.length) this.logger.log(`Đăng ${due.length} bài hẹn giờ`);
+  }
+
+  private async notifyFollowers(post: { id: number; sellerId: number; content: string; seller: unknown }) {
+    const followers = await this.prisma.sellerFollow.findMany({ where: { sellerId: post.sellerId }, select: { followerId: true } });
+    const seller = post.seller as { shopName?: string | null; name?: string };
+    const shopName = seller.shopName ?? seller.name;
+    const preview = post.content.slice(0, 80) + (post.content.length > 80 ? '...' : '');
+    await Promise.all(
+      followers.map((f) =>
+        this.notificationService.notify({
+          userId: f.followerId,
+          type: 'PRODUCT',
+          title: `🏪 ${shopName} vừa đăng bài mới`,
+          message: preview,
+          referenceId: post.id,
+          referenceType: 'SELLER_POST',
+        }),
+      ),
+    );
+  }
+
+  /** GĐ7.5: kiểm sản phẩm thuộc shop, gộp productId cũ + productIds (giữ thứ tự, bỏ trùng). */
+  private async resolveProductIds(sellerId: number, productId?: number | null, productIds?: number[]) {
+    const ids = [...new Set([...(productId ? [productId] : []), ...(productIds ?? [])])].slice(0, 6);
+    if (!ids.length) return ids;
+    const owned = await this.prisma.product.count({ where: { id: { in: ids }, createdById: sellerId, deletedAt: null } });
+    if (owned !== ids.length) throw new NotFoundException('Sản phẩm không hợp lệ hoặc không thuộc shop của bạn');
+    return ids;
+  }
+
+  private assertPublishAt(publishAt: Date) {
+    const ms = publishAt.getTime() - Date.now();
+    if (ms <= 60_000) throw new BadRequestException('Giờ đăng phải sau thời điểm hiện tại ít nhất 1 phút.');
+    if (ms > MAX_SCHEDULE_DAYS * 86_400_000) throw new BadRequestException(`Chỉ hẹn giờ trong vòng ${MAX_SCHEDULE_DAYS} ngày.`);
+  }
+
+  /** GĐ7.5: gắn danh sách sản phẩm của bài (tên, giá, ảnh) và trạng thái đã thích của người xem. */
+  private async enrich<T extends { id: number; productIds: number[] }>(posts: T[], viewerId?: number) {
+    const ids = [...new Set(posts.flatMap((p) => p.productIds))];
+    const products = ids.length
+      ? await this.prisma.product.findMany({
+          where: { id: { in: ids }, deletedAt: null },
+          select: {
+            id: true,
+            basePrice: true,
+            translations: { select: { name: true }, take: 1 },
+            skus: { select: { images: true, price: true }, where: { deletedAt: null }, take: 1 },
+          },
+        })
+      : [];
+    const byId = new Map<number, PostProduct>(
+      products.map((p) => {
+        const imgs = Array.isArray(p.skus[0]?.images) ? (p.skus[0].images as string[]) : [];
+        return [p.id, { id: p.id, name: p.translations[0]?.name ?? `Sản phẩm #${p.id}`, price: p.skus[0]?.price ?? p.basePrice, image: imgs[0] ?? null }];
+      }),
+    );
+    const liked = viewerId && posts.length
+      ? new Set((await this.prisma.sellerPostLike.findMany({ where: { userId: viewerId, postId: { in: posts.map((p) => p.id) } }, select: { postId: true } })).map((l) => l.postId))
+      : new Set<number>();
+    return posts.map((p) => ({
+      ...p,
+      products: p.productIds.map((id) => byId.get(id)).filter((x): x is PostProduct => !!x),
+      liked: liked.has(p.id),
+    }));
+  }
 
   // ── FOLLOW ────────────────────────────────────────────────────────────────
 
@@ -114,42 +214,29 @@ export class SellerSocialService {
   // ── POSTS ─────────────────────────────────────────────────────────────────
 
   async createPost(dto: CreateSellerPostDto, user: AuthUser) {
+    const productIds = await this.resolveProductIds(user.sub, dto.productId, dto.productIds);
+    const publishAt = dto.publishAt ? new Date(dto.publishAt) : null;
+    const scheduled = !!publishAt;
+    if (publishAt) this.assertPublishAt(publishAt);
     const post = await this.prisma.sellerPost.create({
       data: {
         sellerId: user.sub,
         type: dto.type as any,
         content: dto.content,
         images: dto.images ?? [],
-        productId: dto.productId ?? null,
+        productId: productIds[0] ?? null,
+        productIds,
+        publishAt,
+        publishedAt: scheduled ? null : new Date(),
       },
       include: POST_INCLUDE,
     });
-
-    // Bắn thông báo cho tất cả follower
-    const followers = await this.prisma.sellerFollow.findMany({
-      where: { sellerId: user.sub },
-      select: { followerId: true },
-    });
-
-    const shopName = (post.seller as any).shopName ?? (post.seller as any).name;
-    const preview = dto.content.slice(0, 80) + (dto.content.length > 80 ? '...' : '');
-
-    await Promise.all(
-      followers.map((f) =>
-        this.notificationService.notify({
-          userId: f.followerId,
-          type: 'PRODUCT',
-          title: `🏪 ${shopName} vừa đăng bài mới`,
-          message: preview,
-          referenceId: post.id,
-          referenceType: 'SELLER_POST',
-        }),
-      ),
-    );
-
-    return post;
+    // Đăng ngay thì báo follower luôn; hẹn giờ thì job post:publish báo lúc đăng.
+    if (!scheduled) await this.notifyFollowers(post);
+    return (await this.enrich([post]))[0];
   }
 
+  /** Bài của shop kèm số liệu GĐ7.6: lượt bấm, số đơn và doanh thu từ bài (đơn có ref, không tính đơn hủy). */
   async getMyPosts(sellerId: number, page: number, limit: number) {
     const [data, total] = await Promise.all([
       this.prisma.sellerPost.findMany({
@@ -161,19 +248,38 @@ export class SellerSocialService {
       }),
       this.prisma.sellerPost.count({ where: { sellerId, deletedAt: null } }),
     ]);
-    return { data, total, page, limit };
+    const stats = data.length
+      ? await this.prisma.order.groupBy({
+          by: ['refPostId'],
+          where: { refPostId: { in: data.map((p) => p.id) }, createdById: sellerId, deletedAt: null, status: { not: 'CANCELLED' } },
+          _count: { _all: true },
+          _sum: { totalAmount: true },
+        })
+      : [];
+    const statOf = new Map(stats.map((s) => [s.refPostId, { orders: s._count._all, revenue: s._sum.totalAmount ?? 0 }]));
+    const enriched = await this.enrich(data);
+    return {
+      data: enriched.map((p) => ({
+        ...p,
+        stats: { clicks: p.clickCount, likes: p.likesCount, ...(statOf.get(p.id) ?? { orders: 0, revenue: 0 }) },
+        scheduled: !p.publishedAt,
+      })),
+      total,
+      page,
+      limit,
+    };
   }
 
   async getSellerPosts(sellerId: number, page: number, limit: number, currentUserId?: number) {
     const [data, total] = await Promise.all([
       this.prisma.sellerPost.findMany({
-        where: { sellerId, deletedAt: null },
+        where: { sellerId, deletedAt: null, ...PUBLISHED },
         include: POST_INCLUDE,
         orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
         skip: (page - 1) * limit,
         take: limit,
       }),
-      this.prisma.sellerPost.count({ where: { sellerId, deletedAt: null } }),
+      this.prisma.sellerPost.count({ where: { sellerId, deletedAt: null, ...PUBLISHED } }),
     ]);
 
     let isFollowing = false;
@@ -184,7 +290,7 @@ export class SellerSocialService {
       isFollowing = !!follow;
     }
 
-    return { data: data.map((p) => ({ ...p, isFollowing })), total, page, limit };
+    return { data: (await this.enrich(data, currentUserId)).map((p) => ({ ...p, isFollowing })), total, page, limit };
   }
 
   async updatePost(postId: number, dto: UpdateSellerPostDto, user: AuthUser) {
@@ -192,11 +298,16 @@ export class SellerSocialService {
     if (!post || post.deletedAt) throw new NotFoundException('Bài đăng không tồn tại');
     if (post.sellerId !== user.sub) throw new ForbiddenException('Không có quyền sửa bài đăng này');
 
-    if (dto.productId) {
-      const product = await this.prisma.product.findFirst({
-        where: { id: dto.productId, createdById: user.sub, deletedAt: null },
-      });
-      if (!product) throw new NotFoundException('Sản phẩm không hợp lệ hoặc không thuộc shop của bạn');
+    const productsChanged = dto.productId !== undefined || dto.productIds !== undefined;
+    const productIds = productsChanged
+      ? await this.resolveProductIds(user.sub, dto.productId === undefined ? undefined : dto.productId, dto.productIds ?? (dto.productId === undefined ? post.productIds : []))
+      : post.productIds;
+    let schedule: { publishAt: Date | null; publishedAt?: Date } | undefined;
+    if (dto.publishAt !== undefined) {
+      if (post.publishedAt) throw new BadRequestException('Bài đã đăng, không đổi giờ đăng được.');
+      const at = dto.publishAt ? new Date(dto.publishAt) : null;
+      if (at) this.assertPublishAt(at);
+      schedule = at ? { publishAt: at } : { publishAt: null, publishedAt: new Date() };
     }
 
     const updated = await this.prisma.sellerPost.update({
@@ -205,12 +316,15 @@ export class SellerSocialService {
         ...(dto.content !== undefined ? { content: dto.content } : {}),
         ...(dto.type !== undefined ? { type: dto.type } : {}),
         ...(dto.images !== undefined ? { images: dto.images } : {}),
-        ...(dto.productId !== undefined ? { productId: dto.productId } : {}),
+        ...(productsChanged ? { productIds, productId: productIds[0] ?? null } : {}),
         ...(dto.isPinned !== undefined ? { isPinned: dto.isPinned } : {}),
+        ...(schedule ?? {}),
       },
       include: POST_INCLUDE,
     });
-    return updated;
+    // Bỏ hẹn giờ để đăng ngay: báo follower lúc này.
+    if (schedule && !schedule.publishAt) await this.notifyFollowers(updated);
+    return (await this.enrich([updated]))[0];
   }
 
   async togglePin(postId: number, user: AuthUser) {
@@ -226,16 +340,29 @@ export class SellerSocialService {
     return updated;
   }
 
-  async likePost(postId: number) {
+  /** GĐ7.5: thích / bỏ thích — mỗi người một lượt (bảng SellerPostLike), đếm trong cùng transaction. */
+  async likePost(postId: number, userId: number) {
     const post = await this.prisma.sellerPost.findUnique({ where: { id: postId } });
-    if (!post || post.deletedAt) throw new NotFoundException('Bài đăng không tồn tại');
-
-    const updated = await this.prisma.sellerPost.update({
-      where: { id: postId },
-      data: { likesCount: { increment: 1 } },
-      select: { id: true, likesCount: true },
+    if (!post || post.deletedAt || !post.publishedAt) throw new NotFoundException('Bài đăng không tồn tại');
+    return this.prisma.$transaction(async (tx) => {
+      const created = await tx.sellerPostLike.createMany({ data: [{ postId, userId }], skipDuplicates: true });
+      if (created.count === 1) {
+        const p = await tx.sellerPost.update({ where: { id: postId }, data: { likesCount: { increment: 1 } }, select: { id: true, likesCount: true } });
+        return { ...p, liked: true };
+      }
+      await tx.sellerPostLike.deleteMany({ where: { postId, userId } });
+      const p = await tx.sellerPost.update({ where: { id: postId }, data: { likesCount: { decrement: 1 } }, select: { id: true, likesCount: true } });
+      return { ...p, likesCount: Math.max(0, p.likesCount), liked: false };
     });
-    return updated;
+  }
+
+  /** GĐ7.6: đếm lượt bấm sản phẩm từ bài đăng (công khai). */
+  async clickPost(postId: number, productId?: number) {
+    const set = await this.prisma.sellerPost.updateMany({
+      where: { id: postId, deletedAt: null, publishedAt: { not: null }, ...(productId ? { productIds: { has: productId } } : {}) },
+      data: { clickCount: { increment: 1 } },
+    });
+    return { counted: set.count === 1 };
   }
 
   async deletePost(postId: number, user: AuthUser) {
@@ -277,7 +404,7 @@ export class SellerSocialService {
     }
 
     // Xác định tập bài cần lấy
-    const whereCondition: any = { deletedAt: null };
+    const whereCondition: any = { deletedAt: null, ...PUBLISHED };
     if (tab === 'FOLLOWING') {
       whereCondition.sellerId = { in: followingIds };
     }
@@ -312,7 +439,7 @@ export class SellerSocialService {
     const data = hasMore ? diversified.slice(0, limit) : diversified;
     const nextCursor = hasMore && data.length > 0 ? data[data.length - 1].id : null;
 
-    const enriched = data.map((p) => ({
+    const enriched = (await this.enrich(data, userId)).map((p) => ({
       ...p,
       isFollowing: followSet.has(p.sellerId),
     }));

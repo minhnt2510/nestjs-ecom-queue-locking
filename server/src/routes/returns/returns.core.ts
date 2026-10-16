@@ -1,0 +1,93 @@
+/**
+ * Trả hàng một phần (GĐ8). Hàm thuần để unit test.
+ */
+
+export const RETURN_WINDOW_DAYS = 7;
+
+/** Trạng thái còn "mở": chặn tạo yêu cầu mới chồng lên cùng đơn. */
+export const OPEN_STATUSES = ['REQUESTED', 'APPROVED', 'SHIPPING_BACK', 'RECEIVED', 'DISPUTED'] as const;
+/** Trạng thái giữ số lượng (đã trả hoặc đang trả) khi tính phần còn trả được. */
+export const HOLDING_STATUSES = ['REQUESTED', 'APPROVED', 'SHIPPING_BACK', 'RECEIVED', 'REFUNDED', 'DISPUTED'] as const;
+
+/** Luồng trạng thái hợp lệ. */
+export const RETURN_FLOW: Record<string, string[]> = {
+  REQUESTED: ['APPROVED', 'REJECTED', 'CANCELLED'],
+  APPROVED: ['SHIPPING_BACK', 'CANCELLED'],
+  SHIPPING_BACK: ['RECEIVED'],
+  RECEIVED: ['REFUNDED'],
+  REJECTED: ['DISPUTED'],
+  DISPUTED: ['APPROVED', 'REJECTED'],
+  REFUNDED: [],
+  CANCELLED: [],
+};
+
+export function canMove(from: string, to: string) {
+  return (RETURN_FLOW[from] ?? []).includes(to);
+}
+
+export interface SnapshotLine {
+  id: number;
+  skuId: number;
+  quantity: number;
+  /** Đơn giá thực trả (đã trừ giảm giá sản phẩm/flash sale/combo/voucher phân bổ vào dòng) */
+  price: number;
+}
+
+export interface RequestedLine {
+  snapshotId: number;
+  quantity: number;
+}
+
+export interface ReturnLine {
+  snapshotId: number;
+  skuId: number;
+  quantity: number;
+  refund: number;
+}
+
+/**
+ * Kiểm số lượng và tính tiền hoàn theo giá snapshot (GĐ8.5–8.6).
+ * `held`: số lượng mỗi dòng đã nằm trong yêu cầu khác (đang mở hoặc đã hoàn).
+ * Tổng hoàn không vượt `maxRefund` (tiền hàng của đơn sau giảm, không gồm phí ship).
+ */
+export function buildReturnLines(
+  snapshots: SnapshotLine[],
+  requested: RequestedLine[],
+  held: Map<number, number>,
+  maxRefund: number,
+): { lines: ReturnLine[]; total: number; errors: string[] } {
+  const errors: string[] = [];
+  const byId = new Map(snapshots.map((s) => [s.id, s]));
+  const seen = new Set<number>();
+  const lines: ReturnLine[] = [];
+  if (!requested.length) errors.push('Chọn ít nhất một sản phẩm cần trả.');
+  for (const r of requested) {
+    const s = byId.get(r.snapshotId);
+    if (!s) {
+      errors.push(`Dòng #${r.snapshotId} không thuộc đơn.`);
+      continue;
+    }
+    if (seen.has(r.snapshotId)) {
+      errors.push(`Dòng #${r.snapshotId} bị lặp.`);
+      continue;
+    }
+    seen.add(r.snapshotId);
+    const left = s.quantity - (held.get(s.id) ?? 0);
+    if (!Number.isInteger(r.quantity) || r.quantity < 1) errors.push(`Số lượng trả của dòng #${s.id} phải từ 1.`);
+    else if (r.quantity > left) errors.push(`Dòng #${s.id} chỉ còn trả được ${Math.max(0, left)} sản phẩm.`);
+    else lines.push({ snapshotId: s.id, skuId: s.skuId, quantity: r.quantity, refund: Math.round(s.price * r.quantity) });
+  }
+  let total = lines.reduce((sum, l) => sum + l.refund, 0);
+  if (total > maxRefund && lines.length) {
+    // Làm tròn từng dòng có thể vượt tiền hàng của đơn vài đồng: trừ phần dư vào dòng cuối.
+    const over = total - maxRefund;
+    lines[lines.length - 1].refund = Math.max(0, lines[lines.length - 1].refund - over);
+    total = maxRefund;
+  }
+  return { lines, total, errors };
+}
+
+/** Còn trong hạn 7 ngày kể từ lúc giao. */
+export function withinWindow(deliveredAt: Date | null, now = new Date()) {
+  return !!deliveredAt && now.getTime() - deliveredAt.getTime() <= RETURN_WINDOW_DAYS * 86_400_000;
+}

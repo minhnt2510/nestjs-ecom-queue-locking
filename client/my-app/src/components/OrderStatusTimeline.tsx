@@ -11,7 +11,9 @@ const TIMELINE = [
 
 /** Timeline trạng thái đơn hàng — dùng chung cho người mua và seller/admin. */
 export function OrderStatusTimeline({ status }: { status: string }) {
-  const index = TIMELINE.indexOf(status as (typeof TIMELINE)[number]);
+  // GĐ3: giao thất bại vẫn ở chặng "Đang giao" (chờ giao lại hoặc hoàn hàng).
+  const failed = status === 'DELIVERY_FAILED';
+  const index = failed ? 2 : TIMELINE.indexOf(status as (typeof TIMELINE)[number]);
   const terminal = status === 'CANCELLED' || status === 'RETURNED';
 
   return (
@@ -52,6 +54,12 @@ export function OrderStatusTimeline({ status }: { status: string }) {
           );
         })}
       </div>
+      {failed && (
+        <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-error">
+          <XCircle size={14} aria-hidden />
+          Giao hàng thất bại — chờ giao lại hoặc hoàn hàng về shop
+        </p>
+      )}
       {terminal && (
         <p
           className={clsx(

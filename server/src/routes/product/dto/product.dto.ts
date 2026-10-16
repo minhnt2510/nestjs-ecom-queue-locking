@@ -27,6 +27,19 @@ const skuInputSchema = z.object({
   stock: z.number().int().min(0),
   images: z.array(z.string()).default([]),
   optionRefs: z.array(optionRefSchema).default([]),
+  // GĐ1.11: thông tin vận hành (tùy chọn; cân nặng/kích thước dùng báo giá ship ở GĐ3)
+  sellerSku: z.string().trim().max(64).nullable().optional(),
+  barcode: z.string().trim().max(64).nullable().optional(),
+  weightGram: z.number().int().min(1).max(1_000_000).nullable().optional(),
+  lengthCm: z.number().int().min(1).max(1000).nullable().optional(),
+  widthCm: z.number().int().min(1).max(1000).nullable().optional(),
+  heightCm: z.number().int().min(1).max(1000).nullable().optional(),
+  lowStockThreshold: z.number().int().min(0).max(100_000).nullable().optional(),
+});
+
+const skuUpdateInputSchema = skuInputSchema.extend({
+  id: z.number().int().positive().optional(),
+  expectedStock: z.number().int().min(0).optional(),
 });
 
 const createProductSchema = z
@@ -35,6 +48,9 @@ const createProductSchema = z
     virtualPrice: z.number().positive(),
     brandId: z.number().int().positive(),
     isPublic: z.boolean().optional().default(true),
+    /** GĐ5.6: lưu nháp (luôn ẩn); có `publishAt` thì tự đăng lúc đó. */
+    isDraft: z.boolean().optional().default(false),
+    publishAt: z.coerce.date().nullish(),
     translations: z.array(translationInputSchema).min(1),
     categoryIds: z.array(z.number().int().positive()).default([]),
     variants: z.array(variantInputSchema).default([]),
@@ -48,10 +64,12 @@ const updateProductSchema = z
     virtualPrice: z.number().positive().optional(),
     brandId: z.number().int().positive().optional(),
     isPublic: z.boolean().optional(),
+    isDraft: z.boolean().optional(),
+    publishAt: z.coerce.date().nullish(),
     translations: z.array(translationInputSchema).min(1).optional(),
     categoryIds: z.array(z.number().int().positive()).optional(),
-    variants: z.array(variantInputSchema).min(1).optional(),
-    skus: z.array(skuInputSchema).min(1).optional(),
+    variants: z.array(variantInputSchema).optional(),
+    skus: z.array(skuUpdateInputSchema).min(1).optional(),
   })
   .strict()
   .refine((data) => Object.keys(data).length > 0, {
@@ -59,6 +77,9 @@ const updateProductSchema = z
   })
   .refine((data) => data.skus === undefined || data.variants !== undefined, {
     message: 'skus chỉ được cập nhật cùng variants',
+  })
+  .refine((data) => data.variants === undefined || data.skus !== undefined, {
+    message: 'Cập nhật phân loại cần gửi đầy đủ danh sách SKU',
   });
 
 const translationResponseSchema = z.object({
@@ -100,6 +121,13 @@ const skuResponseSchema = z.object({
   stock: z.number(),
   images: z.any(),
   productId: z.number(),
+  sellerSku: z.string().nullable().optional(),
+  barcode: z.string().nullable().optional(),
+  weightGram: z.number().nullable().optional(),
+  lengthCm: z.number().nullable().optional(),
+  widthCm: z.number().nullable().optional(),
+  heightCm: z.number().nullable().optional(),
+  lowStockThreshold: z.number().nullable().optional(),
   createdAt: z.coerce.string(),
   updatedAt: z.coerce.string(),
   variantOptions: z.array(
@@ -127,6 +155,10 @@ const productResponseSchema = z.object({
   sku: z.string(),
   isPublic: z.boolean(),
   moderationStatus: z.enum(['PENDING', 'APPROVED', 'REJECTED']),
+  // GĐ5.6
+  isDraft: z.boolean().optional(),
+  publishAt: z.preprocess((v) => (v instanceof Date ? v.toISOString() : v), z.string().nullable().optional()),
+  contentVersion: z.number().optional(),
   brandId: z.number(),
   createdById: z.number().nullable(),
   updatedById: z.number().nullable(),
@@ -215,7 +247,15 @@ export class UpsertProductTranslationDto extends createZodDto(
   upsertProductTranslationSchema,
 ) {}
 
-const moderateProductSchema = z.object({
-  status: z.enum(['PENDING', 'APPROVED', 'REJECTED']),
-});
+/**
+ * A2.4–A2.5: Admin duyệt đúng phiên bản nội dung đang xem. Seller sửa nội dung sau khi Admin mở trang
+ * (`contentVersion` đã tăng) thì lệnh duyệt bị từ chối 409, không duyệt nhầm bản cũ.
+ */
+const moderateProductSchema = z
+  .object({
+    status: z.enum(['PENDING', 'APPROVED', 'REJECTED']),
+    contentVersion: z.number().int().positive(),
+    note: z.string().trim().max(300).optional(),
+  })
+  .strict();
 export class ModerateProductDto extends createZodDto(moderateProductSchema) {}

@@ -10,13 +10,16 @@ import {
   addressControllerFindAll,
   addressControllerRemove,
   addressControllerUpdate,
+  areaControllerList,
 } from '../../api/hooks';
 import { Button } from '../../components/ui/Button';
 
 const addressSchema = z.object({
   fullName: z.string().min(2, 'Tên quá ngắn'),
   phone: z.string().min(9, 'Số điện thoại không hợp lệ'),
-  province: z.string().min(2, 'Vui lòng nhập Tỉnh/Thành phố'),
+  // GĐ3: chọn 1 trong 34 tỉnh/thành để tính phí ship; tên tỉnh lấy theo danh mục.
+  provinceCode: z.string().min(2, 'Vui lòng chọn Tỉnh/Thành phố'),
+  province: z.string().optional(),
   district: z.string().min(2, 'Vui lòng nhập Quận/Huyện'),
   ward: z.string().min(2, 'Vui lòng nhập Phường/Xã'),
   detail: z.string().min(2, 'Vui lòng nhập địa chỉ cụ thể'),
@@ -34,10 +37,19 @@ export function AddressesPage() {
     queryFn: async () => (await addressControllerFindAll()).data,
   });
   const addresses = addressesQuery.data ?? [];
+  const { data: areas = [] } = useQuery({
+    queryKey: ['/areas'],
+    queryFn: async () => (await areaControllerList()).data,
+    staleTime: 600_000,
+  });
+  const withName = (data: AddressForm) => ({
+    ...data,
+    province: areas.find((a) => a.code === data.provinceCode)?.name ?? data.province ?? '',
+  });
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['/addresses'] });
-  const createMut = useMutation({ mutationFn: (data: AddressForm) => addressControllerCreate(data), onSuccess: invalidate });
-  const updateMut = useMutation({ mutationFn: ({ id, data }: { id: number; data: AddressForm }) => addressControllerUpdate(id, data), onSuccess: invalidate });
+  const createMut = useMutation({ mutationFn: (data: AddressForm) => addressControllerCreate(withName(data)), onSuccess: invalidate });
+  const updateMut = useMutation({ mutationFn: ({ id, data }: { id: number; data: AddressForm }) => addressControllerUpdate(id, withName(data)), onSuccess: invalidate });
   const removeMut = useMutation({ mutationFn: (id: number) => addressControllerRemove(id), onSuccess: invalidate });
 
   const {
@@ -54,6 +66,7 @@ export function AddressesPage() {
     reset({
       fullName: '',
       phone: '',
+      provinceCode: '',
       province: '',
       district: '',
       ward: '',
@@ -68,6 +81,7 @@ export function AddressesPage() {
     reset({
       fullName: addr.fullName,
       phone: addr.phone,
+      provinceCode: addr.provinceCode ?? '',
       province: addr.province,
       district: addr.district,
       ward: addr.ward,
@@ -159,7 +173,13 @@ export function AddressesPage() {
                 <div className="grid grid-cols-3 gap-4">
                   <div>
                     <label className="mb-1 block text-sm">Tỉnh/Thành phố</label>
-                    <input {...register('province')} className="w-full rounded-sm border px-3 py-2 text-sm" />
+                    <select {...register('provinceCode')} className="w-full rounded-sm border px-3 py-2 text-sm">
+                      <option value="">-- Chọn tỉnh/thành --</option>
+                      {areas.map((a) => (
+                        <option key={a.code} value={a.code}>{a.name}</option>
+                      ))}
+                    </select>
+                    {errors.provinceCode && <p className="text-xs text-red-500">{errors.provinceCode.message}</p>}
                   </div>
                   <div>
                     <label className="mb-1 block text-sm">Quận/Huyện</label>

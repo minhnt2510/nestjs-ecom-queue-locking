@@ -34,6 +34,16 @@ export interface SellerPostItem {
     skus: Array<{ images: any; price: number }>;
   } | null;
   isFollowing?: boolean;
+  /** GĐ7.5: nhiều sản phẩm trong bài, hẹn giờ đăng, người xem đã thích chưa */
+  productIds?: number[];
+  products?: Array<{ id: number; name: string; price: number; image: string | null }>;
+  liked?: boolean;
+  publishAt?: string | null;
+  publishedAt?: string | null;
+  clickCount?: number;
+  /** GĐ7.6: chỉ có ở danh sách bài của shop */
+  stats?: { clicks: number; likes: number; orders: number; revenue: number };
+  scheduled?: boolean;
 }
 
 export interface FeedResponse {
@@ -70,6 +80,8 @@ export interface CreateSellerPostBody {
   content: string;
   images?: string[];
   productId?: number;
+  productIds?: number[];
+  publishAt?: string;
 }
 
 export interface UpdateSellerPostBody {
@@ -77,12 +89,18 @@ export interface UpdateSellerPostBody {
   content?: string;
   images?: string[];
   productId?: number | null;
+  productIds?: number[];
+  publishAt?: string | null;
   isPinned?: boolean;
 }
 
 // ── API Functions ────────────────────────────────────────────────────────────
 
 export const socialFeedApi = {
+  /** GĐ7.6: đếm lượt bấm sản phẩm từ bài đăng (không chặn điều hướng) */
+  clickPost: (postId: number, productId?: number) => {
+    void axios.post(`/posts/${postId}/click`, productId ? { productId } : {}).catch(() => undefined);
+  },
   getFeed: async (
     tab: 'FOR_YOU' | 'FOLLOWING' = 'FOR_YOU',
     cursor?: number,
@@ -164,7 +182,7 @@ export const socialFeedApi = {
   },
 
   likePost: async (postId: number) => {
-    const { data } = await axios.post<{ id: number; likesCount: number }>(`/posts/${postId}/like`);
+    const { data } = await axios.post<{ id: number; likesCount: number; liked: boolean }>(`/posts/${postId}/like`);
     return data;
   },
 

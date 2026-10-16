@@ -12,38 +12,52 @@ type Product = {
   id: number;
   isPublic: boolean;
   moderationStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
+  /** A2.5: phiên bản nội dung Admin đang xem; duyệt gửi kèm để chặn duyệt bản cũ */
+  contentVersion?: number;
   createdById?: number | null;
   translations?: { name: string }[];
   brand?: { translations?: { name: string }[] };
 };
 
 type Tab = 'all' | 'PENDING' | 'APPROVED' | 'REJECTED';
+// Separate cache shape from the generated product hooks, which store Axios responses.
+const PRODUCTS_QUERY_KEY = ['admin', 'moderation', 'products'] as const;
 
 const getProducts = (): Promise<Product[]> =>
   axios.get('/manage/products').then((r) => r.data?.data ?? r.data ?? []);
 
-const moderateProduct = (id: number, status: 'APPROVED' | 'REJECTED') =>
-  axios.patch(`/manage/products/${id}/moderate`, { status }).then((r) => r.data);
+const moderateProduct = (id: number, status: 'APPROVED' | 'REJECTED', contentVersion: number, note?: string) =>
+  axios.patch(`/manage/products/${id}/moderate`, { status, contentVersion, ...(note ? { note } : {}) }).then((r) => r.data);
 
 export function AdminModerationPage() {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<Tab>('PENDING');
-  const [confirm, setConfirm] = useState<{ id: number; name: string; action: 'APPROVED' | 'REJECTED' } | null>(null);
+  const [confirm, setConfirm] = useState<{ id: number; name: string; action: 'APPROVED' | 'REJECTED'; contentVersion: number } | null>(null);
+  const [note, setNote] = useState('');
 
-  const { data: products = [], isLoading } = useQuery({
-    queryKey: ['manage-products'],
+  const { data: products = [], isLoading, isError, error, refetch } = useQuery({
+    queryKey: PRODUCTS_QUERY_KEY,
     queryFn: getProducts,
   });
 
   const mutation = useMutation({
-    mutationFn: ({ id, status }: { id: number; status: 'APPROVED' | 'REJECTED' }) =>
-      moderateProduct(id, status),
+    mutationFn: ({ id, status, contentVersion }: { id: number; status: 'APPROVED' | 'REJECTED'; contentVersion: number }) =>
+      moderateProduct(id, status, contentVersion, status === 'REJECTED' ? note.trim() : undefined),
     onSuccess: (_, { status }) => {
       toast.success(status === 'APPROVED' ? 'Đã duyệt sản phẩm' : 'Đã từ chối sản phẩm');
-      queryClient.invalidateQueries({ queryKey: ['/manage/products'] });
+      void queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: ['/manage/products'] });
       setConfirm(null);
+      setNote('');
     },
-    onError: (err) => toast.error(errorMessage(err)),
+    onError: (err) => {
+      toast.error(errorMessage(err));
+      // 409: seller vừa sửa nội dung — tải lại để Admin xem bản mới
+      if (axios.isAxiosError(err) && err.response?.status === 409) {
+        void queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
+        setConfirm(null);
+      }
+    },
   });
 
   const filtered = products.filter((p) => {
@@ -69,7 +83,7 @@ export function AdminModerationPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-paper-emit">
+      <div className="flex flex-wrap gap-2 border-b border-paper-emit">
         {TABS.map(({ key, label }) => (
           <button
             key={key}
@@ -88,18 +102,24 @@ export function AdminModerationPage() {
 
       {isLoading ? (
         <div className="flex h-40 items-center justify-center text-ink-soft">Đang tải...</div>
+      ) : isError ? (
+        <div role="alert" className="rounded-xl border border-red-200 bg-white p-6">
+          <p className="text-sm text-error">Không tải được danh sách sản phẩm. {errorMessage(error)}</p>
+          <Button variant="ghost" className="mt-3 btn--sm" onClick={() => void refetch()}>Thử lại</Button>
+        </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-xl bg-white p-8 text-center text-ink-soft shadow-[var(--shadow-card)]">
           Không có sản phẩm nào
         </div>
       ) : (
-        <div className="rounded-xl bg-white shadow-[var(--shadow-card)] overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="rounded-xl bg-white shadow-[var(--shadow-card)] overflow-x-auto">
+          <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-paper-emit">
               <tr>
                 <th className="px-4 py-3 text-left font-medium text-ink-soft">ID</th>
                 <th className="px-4 py-3 text-left font-medium text-ink-soft">Tên sản phẩm</th>
                 <th className="px-4 py-3 text-left font-medium text-ink-soft">Seller ID</th>
+                <th className="px-4 py-3 text-left font-medium text-ink-soft">Phiên bản</th>
                 <th className="px-4 py-3 text-left font-medium text-ink-soft">Trạng thái</th>
                 <th className="px-4 py-3 text-right font-medium text-ink-soft">Hành động</th>
               </tr>
@@ -110,6 +130,7 @@ export function AdminModerationPage() {
                   <td className="px-4 py-3 text-ink-soft">#{p.id}</td>
                   <td className="px-4 py-3 font-medium text-ink">{getName(p)}</td>
                   <td className="px-4 py-3 text-ink-soft">{p.createdById ?? '—'}</td>
+                  <td className="px-4 py-3 text-ink-soft">v{p.contentVersion ?? 1}</td>
                   <td className="px-4 py-3">
                     <span
                       className={clsx(
@@ -133,7 +154,8 @@ export function AdminModerationPage() {
                       {p.moderationStatus !== 'APPROVED' && (
                         <Button
                           className="btn--sm flex items-center gap-1 bg-green-600 text-white hover:bg-green-700"
-                          onClick={() => setConfirm({ id: p.id, name: getName(p), action: 'APPROVED' })}
+                          disabled={mutation.isPending}
+                          onClick={() => setConfirm({ id: p.id, name: getName(p), action: 'APPROVED', contentVersion: p.contentVersion ?? 1 })}
                         >
                           <CheckCircle size={13} />
                           Duyệt
@@ -143,7 +165,8 @@ export function AdminModerationPage() {
                         <Button
                           variant="ghost"
                           className="btn--sm flex items-center gap-1 text-error"
-                          onClick={() => setConfirm({ id: p.id, name: getName(p), action: 'REJECTED' })}
+                          disabled={mutation.isPending}
+                          onClick={() => setConfirm({ id: p.id, name: getName(p), action: 'REJECTED', contentVersion: p.contentVersion ?? 1 })}
                         >
                           <XCircle size={13} />
                           Từ chối
@@ -162,17 +185,23 @@ export function AdminModerationPage() {
       {confirm && (
         <Dialog
           open
-          onClose={() => setConfirm(null)}
+          onClose={() => { if (!mutation.isPending) setConfirm(null); }}
           title={confirm.action === 'APPROVED' ? 'Duyệt sản phẩm' : 'Từ chối sản phẩm'}
         >
           <div className="space-y-4">
             <p className="text-sm text-ink">
               {confirm.action === 'APPROVED'
-                ? `Bạn có chắc muốn duyệt sản phẩm "${confirm.name}"? Sản phẩm sẽ hiển thị công khai.`
-                : `Bạn có chắc muốn ẩn sản phẩm "${confirm.name}"?`}
+                ? `Duyệt phiên bản v${confirm.contentVersion} của "${confirm.name}"? Sản phẩm chỉ hiển thị công khai khi shop bật đăng bán.`
+                : `Từ chối phiên bản v${confirm.contentVersion} của "${confirm.name}"?`}
             </p>
+            {confirm.action === 'REJECTED' && (
+              <label className="block text-sm">
+                <span className="mb-1 block text-ink-soft">Lý do gửi cho shop (không bắt buộc)</span>
+                <textarea className="input w-full" rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
+              </label>
+            )}
             <div className="flex justify-end gap-2">
-              <Button variant="ghost" className="btn--sm" onClick={() => setConfirm(null)}>
+              <Button variant="ghost" className="btn--sm" disabled={mutation.isPending} onClick={() => setConfirm(null)}>
                 Hủy
               </Button>
               <Button
@@ -183,7 +212,7 @@ export function AdminModerationPage() {
                     : 'text-error',
                 )}
                 variant={confirm.action === 'REJECTED' ? 'ghost' : 'primary'}
-                onClick={() => mutation.mutate({ id: confirm.id, status: confirm.action })}
+                onClick={() => mutation.mutate({ id: confirm.id, status: confirm.action, contentVersion: confirm.contentVersion })}
                 loading={mutation.isPending}
               >
                 Xác nhận

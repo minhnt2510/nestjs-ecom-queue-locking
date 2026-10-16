@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { ZodSerializerDto } from 'nestjs-zod';
@@ -24,9 +25,11 @@ import {
   UpdatePermissionDto,
 } from './dto/permission.dto.js';
 import { PermissionService } from './permission.service.js';
+import { AdminManagementGuard } from '../auth/guards/admin-management.guard.js';
 
 @ApiTags('permissions')
 @Controller('permissions')
+@UseGuards(AdminManagementGuard)
 export class PermissionController {
   constructor(private readonly permissionService: PermissionService) {}
 
@@ -62,7 +65,7 @@ export class PermissionController {
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.permission.delete)
   @ApiOkResponse({ description: 'Xóa (soft delete) permission' })
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.permissionService.remove(id);
+  remove(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
+    return this.permissionService.remove(id, user.sub);
   }
 }

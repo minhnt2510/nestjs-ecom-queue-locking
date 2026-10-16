@@ -83,6 +83,21 @@ export function InsightsDashboard({ data }: { data: InsightOverview }) {
           },
         ];
   const max = Math.max(1, ...groups.flatMap((g) => [g.current, g.previous]));
+  const daily = data.daily ?? [];
+  const dailyMax = Math.max(
+    1,
+    ...daily.flatMap((d) =>
+      metric === "orders"
+        ? [d.orders, d.previousOrders]
+        : [d.value, d.previousValue],
+    ),
+  );
+  const dayLabel = (value: string) =>
+    new Date(value).toLocaleDateString("vi-VN", {
+      timeZone: "Asia/Ho_Chi_Minh",
+      day: "2-digit",
+      month: "2-digit",
+    });
   const distribution = Object.entries(data.current.statuses).filter(
     ([, n]) => n > 0,
   );
@@ -101,6 +116,105 @@ export function InsightsDashboard({ data }: { data: InsightOverview }) {
   });
   return (
     <div className="space-y-5">
+      <section className={panel} aria-label="Diễn biến theo ngày">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-semibold">Diễn biến theo ngày</h2>
+            <p className="mt-1 text-xs text-ink-soft">
+              Theo ngày tạo đơn · So sánh từng ngày với kỳ trước
+            </p>
+          </div>
+          <select
+            aria-label="Chỉ số theo ngày"
+            className={control}
+            value={metric}
+            onChange={(e) => setMetric(e.target.value as "orders" | "value")}
+          >
+            <option value="orders">Đơn phát sinh</option>
+            <option value="value">Giá trị đã giao</option>
+          </select>
+        </div>
+        <div className="mt-4 flex gap-5 text-xs">
+          <span className="text-accent">● Kỳ này</span>
+          <span className="text-slate-400">● Kỳ trước</span>
+          <span>{metric === "orders" ? "Đơn vị: đơn" : "Đơn vị: VND"}</span>
+        </div>
+        <div className="mt-5 overflow-x-auto">
+          <div
+            className="flex h-48 min-w-[480px] items-end gap-2 border-b border-line"
+            role="img"
+            aria-label={`Biểu đồ ${metric === "orders" ? "đơn phát sinh" : "giá trị đã giao"} theo ngày; số liệu chi tiết ở bảng bên dưới`}
+          >
+            {daily.map((d) => (
+              <div
+                key={d.date}
+                className="flex h-full min-w-0 flex-1 flex-col justify-end"
+                title={`${dayLabel(d.date)}: ${format(metric === "orders" ? d.orders : d.value)}; ${dayLabel(d.previousDate)}: ${format(metric === "orders" ? d.previousOrders : d.previousValue)}`}
+              >
+                <div className="flex h-40 items-end justify-center gap-1">
+                  {[
+                    metric === "orders" ? d.orders : d.value,
+                    metric === "orders" ? d.previousOrders : d.previousValue,
+                  ].map((v, i) => (
+                    <div
+                      key={i}
+                      className={`w-2/5 rounded-t ${i === 0 ? "bg-accent" : "bg-slate-200"}`}
+                      style={{
+                        height: v === 0 ? 0 : `${(v / dailyMax) * 100}%`,
+                      }}
+                    />
+                  ))}
+                </div>
+                <span className="mt-2 truncate text-center text-[10px] text-ink-soft">
+                  {dayLabel(d.date)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+        {!daily.length ? (
+          <p className="mt-3 text-sm text-ink-soft">
+            Chưa có dữ liệu theo ngày.
+          </p>
+        ) : (
+          daily.every((d) => d.orders === 0 && d.previousOrders === 0) && (
+            <p className="mt-3 text-sm text-ink-soft">
+              Không có đơn đủ điều kiện trong hai kỳ. Các ngày đều bằng 0.
+            </p>
+          )
+        )}
+        <details className="mt-4 text-xs">
+          <summary className="cursor-pointer">Xem số liệu từng ngày</summary>
+          <div className="overflow-x-auto">
+            <table className="mt-3 w-full text-left">
+              <thead>
+                <tr>
+                  <th>Ngày</th>
+                  <th>Kỳ này</th>
+                  <th>Ngày kỳ trước</th>
+                  <th>Kỳ trước</th>
+                </tr>
+              </thead>
+              <tbody>
+                {daily.map((d) => (
+                  <tr key={d.date} className="border-t border-line">
+                    <td className="py-2">{dayLabel(d.date)}</td>
+                    <td>{format(metric === "orders" ? d.orders : d.value)}</td>
+                    <td>{dayLabel(d.previousDate)}</td>
+                    <td>
+                      {format(
+                        metric === "orders"
+                          ? d.previousOrders
+                          : d.previousValue,
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
       <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
         <section className={panel} aria-label="So sánh hai kỳ">
           <div className="flex flex-wrap items-start justify-between gap-3">

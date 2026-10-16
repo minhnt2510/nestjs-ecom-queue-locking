@@ -31,7 +31,7 @@ import { AiShoppingAssistant } from "./AiShoppingAssistant";
 
 export function AppShell() {
   const { user, status, logout } = useAuth();
-  const { isBuyerMode } = useRoleAccess();
+  const { isBuyerMode, isAdmin, isSeller, isBuyer, homePath, canAccessSeller } = useRoleAccess();
   const navigate = useNavigate();
   const authenticated = status === "authenticated";
   const [keyword, setKeyword] = useState("");
@@ -81,10 +81,6 @@ export function AppShell() {
     await logout();
   };
 
-  // Trang chủ theo vai: ADMIN → /admin, SELLER → /seller, USER/khách → /
-  const homePath =
-    user?.roleId === 1 ? "/admin" : user?.roleId === 2 ? "/seller" : "/";
-
   const navItems = [
     { to: homePath, label: "Bảng Tin", end: true },
     { to: "/?tab=store", label: "Sàn Mua Sắm", end: false },
@@ -92,10 +88,10 @@ export function AppShell() {
     { to: "/shops", label: "Thương Hiệu", end: false },
     { to: "/explore", label: "Khám Phá", end: false },
     { to: "/orders", label: t("nav.orders"), end: false },
-    ...(user?.roleId === 1 || user?.roleId === 2
+    ...(canAccessSeller
       ? [{ to: "/seller", label: t("nav.seller"), end: false }]
       : [{ to: "/register-seller", label: "Bán hàng cùng sàn", end: false }]),
-    ...(user?.roleId === 1
+    ...(isAdmin
       ? [{ to: "/admin", label: t("nav.admin"), end: false }]
       : []),
   ];
@@ -143,7 +139,7 @@ export function AppShell() {
                 <span>Miễn phí ship từ <strong className="font-bold">499k</strong></span>
               </span>
               <span className="text-white/30">|</span>
-              {user?.roleId === 2 ? (
+              {isSeller ? (
                 <>
                   <Link
                     to="/seller"
@@ -151,12 +147,12 @@ export function AppShell() {
                   >
                     Kênh bán
                   </Link>
-                  {user.shopName && (
+                  {user?.shopName && (
                     <span className="text-white/60">({user.shopName})</span>
                   )}
                   <span className="text-white/30">|</span>
                 </>
-              ) : user?.roleId === 1 ? (
+              ) : isAdmin ? (
                 <>
                   <Link
                     to="/admin"
@@ -178,7 +174,7 @@ export function AppShell() {
                   <span className="text-white/30">|</span>
                 </>
               )}
-              {user?.roleId === 2 ? (
+              {isSeller ? (
                 <Link to="/seller/orders" className="hover:text-white transition-colors font-medium">
                   Đơn hàng của Shop
                 </Link>
@@ -295,7 +291,7 @@ export function AppShell() {
 
           {/* Right actions — right aligned, balanced width */}
           <div className="flex items-center justify-end min-w-[240px] gap-1 md:gap-2 shrink-0">
-            {isBuyerMode && authenticated && user?.roleId !== 2 && (
+            {isBuyerMode && authenticated && !isSeller && (
               <Link
                 to="/wishlist"
                 className="relative inline-flex items-center p-2 text-ink transition-colors hover:text-accent"
@@ -311,7 +307,7 @@ export function AppShell() {
             )}
             {isBuyerMode && authenticated && (
               <Link
-                to={user?.roleId === 2 ? "/seller/chat" : "/chat"}
+                to={isSeller ? "/seller/chat" : "/chat"}
                 className="relative inline-flex items-center p-2 text-ink transition-colors hover:text-accent"
                 aria-label={`Tin nhắn${chatUnread ? `, ${chatUnread} tin chưa đọc` : ""}`}
               >
@@ -323,7 +319,7 @@ export function AppShell() {
                 )}
               </Link>
             )}
-            {isBuyerMode && user?.roleId !== 2 && (
+            {isBuyerMode && !isSeller && (
               <Link
                 to="/cart"
                 className="relative inline-flex items-center gap-1.5 p-2 text-ink transition-colors hover:text-accent"
@@ -374,17 +370,17 @@ export function AppShell() {
                       <p className="truncate text-xs text-ink-soft">
                         {user?.email}
                       </p>
-                      {user?.roleId === 1 && (
+                      {isAdmin && (
                         <span className="mt-1.5 inline-block rounded-sm bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
                           Quản trị viên
                         </span>
                       )}
-                      {user?.roleId === 2 && (
+                      {isSeller && (
                         <span className="mt-1.5 inline-block rounded-sm bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
-                          Người bán{user.shopName ? ` · ${user.shopName}` : ""}
+                          Người bán{user?.shopName ? ` · ${user.shopName}` : ""}
                         </span>
                       )}
-                      {user?.roleId === 3 && (
+                      {isBuyer && (
                         <span className="mt-1.5 inline-block rounded-sm bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
                           Thành viên
                         </span>
@@ -519,7 +515,7 @@ export function AppShell() {
         </form>
 
         {/* desktop 2nd-tier navigation — hidden for sellers */}
-        {user?.roleId !== 2 && <NavigationMenu />}
+        {!isSeller && <NavigationMenu />}
 
         {/* mobile nav */}
         {mobileNav && (

@@ -5,7 +5,10 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { User, VerificationCodeType } from '../../../generated/prisma/client.js';
+import {
+  User,
+  VerificationCodeType,
+} from '../../../generated/prisma/client.js';
 import { MessageService } from '../../shared/messages/index.js';
 import { PermissionCacheService } from '../../shared/services/permission-cache.service.js';
 import {
@@ -90,7 +93,7 @@ export class AuthService {
     }
 
     const role = await this.roleRepository.findByName(ROLES.SELLER);
-    if (!role) {
+    if (!role || !role.isActive) {
       throw new BadRequestException(this.messageService.t('roleNotFound'));
     }
 
@@ -112,9 +115,10 @@ export class AuthService {
     ]);
     this.permissionCache.invalidateRole(role.id);
 
-    return { 
-      success: true, 
-      message: 'Đăng ký thành công. Vui lòng chờ quản trị viên phê duyệt tài khoản của bạn.' 
+    return {
+      success: true,
+      message:
+        'Đăng ký thành công. Vui lòng chờ quản trị viên phê duyệt tài khoản của bạn.',
     };
   }
 
@@ -126,7 +130,9 @@ export class AuthService {
     const user = await this.authRepository.findByEmail(dto.email);
 
     if (!user) {
-      throw new UnauthorizedException(this.messageService.t('invalidCredentials'));
+      throw new UnauthorizedException(
+        this.messageService.t('invalidCredentials'),
+      );
     }
 
     const isValid = await this.hashingService.compare(
@@ -134,12 +140,12 @@ export class AuthService {
       user.password,
     );
     if (!isValid) {
-      throw new UnauthorizedException(this.messageService.t('invalidCredentials'));
+      throw new UnauthorizedException(
+        this.messageService.t('invalidCredentials'),
+      );
     }
 
-    if (user.status === 'BLOCKED') {
-      throw new UnauthorizedException(this.messageService.t('accountBlocked'));
-    }
+    this.assertActiveAccount(user);
 
     if (user.totpSecret) {
       if (!dto.totpCode) {
@@ -175,20 +181,18 @@ export class AuthService {
     const payload = await this.tokenService.verifyRefreshToken(
       dto.refreshToken,
     );
-    const newRefreshToken = await this.tokenService.rotateRefreshToken(
-      dto.refreshToken,
-      payload.sub,
-    );
-
     const user = await this.authRepository.findById(payload.sub);
 
     if (!user) {
       throw new UnauthorizedException(this.messageService.t('userNotFound'));
     }
 
-    if (user.status === 'BLOCKED') {
-      throw new UnauthorizedException(this.messageService.t('accountBlocked'));
-    }
+    this.assertActiveAccount(user);
+    // Do not issue/store a replacement refresh token for an ineligible account.
+    const newRefreshToken = await this.tokenService.rotateRefreshToken(
+      dto.refreshToken,
+      payload.sub,
+    );
 
     const accessToken = await this.tokenService.generateAccessToken({
       sub: user.id,
@@ -220,17 +224,10 @@ export class AuthService {
     let roleName: string;
 
     if (existing) {
-      if (existing.status === 'BLOCKED') {
-        throw new UnauthorizedException(
-          this.messageService.t('accountBlocked'),
-        );
-      }
+      this.assertActiveAccount(existing);
       roleName = existing.role.name;
       if (!existing.googleId) {
-        await this.authRepository.updateGoogleId(
-          existing.id,
-          profile.googleId,
-        );
+        await this.authRepository.updateGoogleId(existing.id, profile.googleId);
       }
     } else {
       const role = await this.rolesService.getClientRole();
@@ -270,7 +267,8 @@ export class AuthService {
     return { accessToken, refreshToken, deviceToken, user };
   }
 
-  async resetPassword(dto: ResetPasswordDto): Promise<{ message: string }> {    const result = await this.otpService.verifyOtp(
+  async resetPassword(dto: ResetPasswordDto): Promise<{ message: string }> {
+    const result = await this.otpService.verifyOtp(
       dto.email,
       dto.code,
       VerificationCodeType.PASSWORD_RESET,
@@ -306,7 +304,9 @@ export class AuthService {
       user.password,
     );
     if (!isValid) {
-      throw new UnauthorizedException(this.messageService.t('invalidCredentials'));
+      throw new UnauthorizedException(
+        this.messageService.t('invalidCredentials'),
+      );
     }
 
     const hashedPassword = await this.hashingService.hash(dto.newPassword);
@@ -325,13 +325,18 @@ export class AuthService {
     if (user.role.name === ROLES.SELLER) {
       throw new BadRequestException(this.messageService.t('alreadySeller'));
     }
+    if (user.role.name !== ROLES.USER || user.parentSellerId !== null) {
+      throw new BadRequestException(
+        'Chỉ tài khoản người mua được yêu cầu nâng cấp thành người bán.',
+      );
+    }
 
     const sellerRole = await this.roleRepository.findByName(ROLES.SELLER);
-    if (!sellerRole) {
+    if (!sellerRole || !sellerRole.isActive) {
       throw new BadRequestException(this.messageService.t('roleNotFound'));
     }
 
-    await this.authRepository.updateRole(userId, sellerRole.id);
+    await this.authRepository.upgradeBuyerToSeller(userId, sellerRole.id);
 
     const [accessToken, refreshToken] = await Promise.all([
       this.tokenService.generateAccessToken({
@@ -390,5 +395,18 @@ export class AuthService {
   async logout(dto: LogoutDto): Promise<{ message: string }> {
     await this.tokenService.deleteRefreshToken(dto.refreshToken);
     return { message: this.messageService.t('logoutSuccess') };
+  }
+
+  private assertActiveAccount(
+    user: NonNullable<Awaited<ReturnType<UserRepository['findById']>>>,
+  ) {
+    if (user.deletedAt || user.role.deletedAt || !user.role.isActive) {
+      throw new UnauthorizedException(
+        this.messageService.t('invalidCredentials'),
+      );
+    }
+    if (user.status !== 'ACTIVE') {
+      throw new UnauthorizedException(this.messageService.t('accountBlocked'));
+    }
   }
 }

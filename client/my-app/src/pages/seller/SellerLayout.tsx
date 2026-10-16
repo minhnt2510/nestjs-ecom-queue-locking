@@ -2,6 +2,10 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import clsx from "clsx";
 import {
   BadgePercent,
+  Megaphone,
+  Undo2,
+  Users,
+  TrendingUp,
   BarChart3,
   LayoutDashboard,
   MessageCircle,
@@ -13,6 +17,9 @@ import {
   Wallet,
   Rss,
   ImagePlus,
+  Warehouse,
+  ScrollText,
+  Table2,
 } from "lucide-react";
 import { SellerHeader } from "./SellerHeader";
 import { useAuth } from "../../auth/AuthContext";
@@ -25,17 +32,24 @@ const LINKS = [
   { to: "/seller/insights", label: "Thống kê", icon: BarChart3, end: false },
   { to: "/seller/studio", label: "Studio ảnh", icon: ImagePlus, end: false },
   { to: "/seller/products", label: "Sản phẩm", icon: Package, end: false },
+  { to: "/seller/inventory", label: "Kho hàng", icon: Warehouse, end: false },
+  { to: "/seller/catalog", label: "Catalog", icon: Table2, end: false },
   { to: "/seller/posts", label: "Bảng tin shop", icon: Rss, end: false },
   { to: "/seller/orders", label: "Đơn hàng", icon: ShoppingBag, end: false },
+  { to: "/seller/returns", label: "Trả hàng", icon: Undo2, end: false },
+  { to: "/seller/customers", label: "Khách hàng", icon: Users, end: false },
+  { to: "/seller/performance", label: "Hiệu quả", icon: TrendingUp, end: false },
   {
     to: "/seller/promotions",
     label: "Khuyến mãi",
     icon: BadgePercent,
     end: false,
   },
+  { to: "/seller/campaigns", label: "Chiến dịch sàn", icon: Megaphone, end: false },
   { to: "/seller/finance", label: "Tài chính", icon: Wallet, end: false },
   { to: "/seller/reviews", label: "Đánh giá", icon: Star, end: false },
   { to: "/seller/chat", label: "Chat", icon: MessageCircle, end: false },
+  { to: "/seller/audit-logs", label: "Nhật ký thao tác", icon: ScrollText, end: false },
   { to: "/seller/settings", label: "Cài đặt shop", icon: Settings, end: false },
 ];
 
@@ -58,12 +72,12 @@ export function SellerLayout() {
     /* An invalid session must not expose owner-only navigation. */
   }
   return (
-    <div className="flex min-h-svh flex-col bg-paper">
+    <div className="flex min-h-svh flex-col bg-paper" style={{ zoom: 1.25 }}>
       <SellerHeader />
       <div
         className={clsx(
           "mx-auto w-full flex-1",
-          studio ? "max-w-[1800px] px-3 py-4 xl:px-6" : "max-w-7xl px-4 py-6",
+          studio ? "max-w-[1800px] px-3 py-4 xl:px-6" : "max-w-[1360px] px-3 py-5 sm:px-5",
         )}
       >
         <div
@@ -71,7 +85,7 @@ export function SellerLayout() {
             "grid grid-cols-1 items-start",
             studio
               ? "gap-3 lg:grid-cols-[190px_minmax(0,1fr)]"
-              : "gap-5 lg:grid-cols-[220px_1fr]",
+              : "gap-4 lg:grid-cols-[200px_minmax(0,1fr)]",
           )}
         >
           <aside className="min-w-0 rounded-sm border border-line/70 bg-white p-2.5 shadow-xs lg:sticky lg:top-20">
@@ -109,7 +123,7 @@ export function SellerLayout() {
           <main
             className={clsx(
               "min-w-0 border border-line/70 bg-white shadow-xs min-h-[600px]",
-              studio ? "rounded-2xl p-3 md:p-5" : "rounded-sm p-5 md:p-7",
+              studio ? "rounded-2xl p-3 md:p-5" : "rounded-2xl p-4 sm:p-5 md:p-6",
             )}
           >
             <Outlet />

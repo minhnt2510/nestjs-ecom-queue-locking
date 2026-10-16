@@ -19,6 +19,25 @@ export class WalletRepository extends BaseRepository {
     });
   }
 
+  /**
+   * Lấy ví và khóa dòng ví (SELECT ... FOR UPDATE) tới hết transaction,
+   * để cộng doanh thu, duyệt rút và tạo yêu cầu rút không ghi đè số dư của nhau.
+   */
+  async lockForUpdate(userId: number, tx: Prisma.TransactionClient) {
+    const wallet = await this.getOrCreate(userId, tx);
+    await tx.$queryRaw`SELECT id FROM "Wallet" WHERE id = ${wallet.id} FOR UPDATE`;
+    return tx.wallet.findUniqueOrThrow({ where: { id: wallet.id } });
+  }
+
+  /** Tổng tiền đang chờ duyệt rút — phần này không còn khả dụng để rút tiếp. */
+  async pendingWithdrawalSum(walletId: number, db: Db = this.prisma) {
+    const agg = await db.withdrawalRequest.aggregate({
+      where: { walletId, status: 'PENDING' },
+      _sum: { amount: true },
+    });
+    return agg._sum.amount ?? 0;
+  }
+
   async transactions(walletId: number, page: number, limit: number) {
     const where: Prisma.WalletTransactionWhereInput = { walletId };
     const [rows, total] = await Promise.all([
@@ -48,8 +67,8 @@ export class WalletRepository extends BaseRepository {
     bankName: string;
     bankAccount: string;
     bankHolder: string;
-  }) {
-    return this.prisma.withdrawalRequest.create({ data });
+  }, db: Db = this.prisma) {
+    return db.withdrawalRequest.create({ data });
   }
 
   async findWithdrawalById(id: number) {

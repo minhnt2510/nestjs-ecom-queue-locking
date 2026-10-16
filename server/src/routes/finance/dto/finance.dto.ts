@@ -55,6 +55,10 @@ const withdrawalManageListResponseSchema = z.object({
 
 const financeSummaryResponseSchema = z.object({
   balance: z.number(),
+  /** Tổng các yêu cầu rút đang chờ duyệt (đã giữ lại, chưa trừ khỏi balance). */
+  pendingWithdrawal: z.number(),
+  /** Số dư còn được phép yêu cầu rút = balance − pendingWithdrawal. */
+  available: z.number(),
   totalRevenue: z.number(),
   totalWithdrawn: z.number(),
 });

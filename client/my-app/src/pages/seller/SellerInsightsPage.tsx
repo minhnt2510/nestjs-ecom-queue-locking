@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { MessageCircle, Sparkles, X } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import axios from "axios";
@@ -97,6 +98,18 @@ function EvidenceRows({ rows }: { rows: InsightEvidence[] }) {
     </div>
   );
 }
+function BriefText({ text }: { text: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const long = text.length > 240;
+  return (
+    <div>
+      <p className="whitespace-pre-wrap text-sm leading-6">
+        {long && !expanded ? `${text.slice(0, 240).replace(/\s+\S*$/, "")}…` : text}
+      </p>
+      {long && <button type="button" className="mt-1 text-xs text-accent underline" onClick={() => setExpanded(!expanded)}>{expanded ? "Thu gọn" : "Đọc thêm"}</button>}
+    </div>
+  );
+}
 function Finding({
   item,
   evidence,
@@ -106,7 +119,7 @@ function Finding({
 }) {
   return (
     <div className="space-y-2">
-      <p className="whitespace-pre-wrap text-sm leading-6">{item.text}</p>
+      <BriefText text={item.text} />
       <details className="text-xs">
         <summary className="cursor-pointer text-ink-soft">
           Bằng chứng ({item.evidenceIds.length})
@@ -126,6 +139,15 @@ export function SellerInsightsPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
   const [followUp, setFollowUp] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  useEffect(() => {
+    if (question) setChatOpen(true);
+  }, [question]);
+  useEffect(() => {
+    if (chatOpen) document.getElementById("insights-question")?.focus();
+  }, [chatOpen]);
   const prefix = ["seller-insights", user?.id];
   const overview = useQuery({
     queryKey: [...prefix, "overview", days],
@@ -165,6 +187,7 @@ export function SellerInsightsPage() {
     },
     onSuccess: (data) => {
       setSelected(data.id);
+      setReportOpen(true);
       setQuestion("");
       setFollowUp(false);
       void client.invalidateQueries({ queryKey: prefix });
@@ -191,7 +214,7 @@ export function SellerInsightsPage() {
     history.data?.items.some((i) => active.includes(i.status)) ||
     (report.data && active.includes(report.data.status));
   return (
-    <div className="min-w-0 space-y-5">
+    <div className="flex min-w-0 flex-col gap-5 pb-20">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs uppercase tracking-widest text-accent">
@@ -230,11 +253,11 @@ export function SellerInsightsPage() {
       )}
       {current && (
         <>
-          <p className="text-xs text-ink-soft">
+          <p className="order-2 text-xs text-ink-soft">
             Từ {date(current.range.start)} đến trước {date(current.range.end)} ·
             Múi giờ Việt Nam · Chụp lúc {date(current.capturedAt)}
           </p>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="order-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {[
               [
                 "Đơn phát sinh",
@@ -260,6 +283,20 @@ export function SellerInsightsPage() {
                 number(current.stock),
                 "Không phải tồn kho lịch sử",
               ],
+              [
+                "Tỷ lệ hủy",
+                current.current.cancelRatio === null
+                  ? "—"
+                  : `${number(current.current.cancelRatio * 100)}%`,
+                `${current.current.cancelled}/${current.current.total} đơn trong kỳ`,
+              ],
+              [
+                "Tỷ lệ trả",
+                current.current.returnRatio === null
+                  ? "—"
+                  : `${number(current.current.returnRatio * 100)}%`,
+                `${current.current.returned}/${current.current.total} đơn trong kỳ`,
+              ],
             ].map(([title, value, note]) => (
               <div className={box} key={title}>
                 <p className="text-xs text-ink-soft">{title}</p>
@@ -270,7 +307,7 @@ export function SellerInsightsPage() {
               </div>
             ))}
           </div>
-          <details className="rounded-lg border border-amber-100 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
+          <details className="order-5 rounded-lg border border-amber-100 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
             <summary className="cursor-pointer font-medium">
               Phạm vi & chất lượng dữ liệu · {current.excludedOrders} đơn bị
               loại khỏi hai kỳ so sánh
@@ -279,140 +316,216 @@ export function SellerInsightsPage() {
               <p key={w}>{w}</p>
             ))}
           </details>
-          <section className={box}>
+          <section
+            id="insights-ai"
+            className={`${box} order-1 border-t-4 border-t-accent`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-semibold">
-                  Trợ lý AI · Từ số liệu đến việc cần làm
+                  <Sparkles className="mr-2 inline text-accent" size={18} /> Trợ
+                  lý kinh doanh
                 </h2>
-                <p className="mt-1 text-xs text-ink-soft">
-                  Chỉ chạy khi bạn yêu cầu; không gọi AI khi xem biểu đồ hoặc
-                  đổi bộ lọc.
-                </p>
               </div>
               <button
                 className={`${button} bg-accent text-white`}
                 disabled={!current.capability.available || !!busy}
                 onClick={() => create.mutate(undefined)}
               >
-                {busy ? "Đang xử lý báo cáo…" : `Tạo báo cáo AI · ${days} ngày`}
+                {busy ? "Đang xử lý báo cáo…" : `Báo cáo nhanh · ${days} ngày`}
+              </button>
+              <button className={button} onClick={() => setChatOpen(true)}>
+                Đặt câu hỏi
+              </button>
+              <button className={button} onClick={() => setHistoryOpen(true)}>
+                Lịch sử báo cáo
               </button>
             </div>
-            <form
-              className="mt-4 space-y-3 rounded-xl border border-line p-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!question.trim() || busy || !current.capability.available)
-                  return;
-                create.mutate({
-                  question: question.trim(),
-                  parentReportId:
-                    followUp &&
-                    report.data?.status === "SUCCEEDED" &&
-                    report.data.days === days
-                      ? report.data.id
-                      : undefined,
-                });
-              }}
-            >
-              <label
-                htmlFor="insights-question"
-                className="block text-sm font-medium"
-              >
-                Hỏi về shop của bạn
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  current.current.total > 0
-                    ? "Shop của tôi đang thế nào?"
-                    : "Shop chưa có đơn đủ dữ liệu, tôi nên chuẩn bị gì?",
-                  "Tôi nên kiểm tra sản phẩm nào trước?",
-                  "Giải thích tồn kho hiện tại cho người mới.",
-                ].map((q) => (
-                  <button
-                    key={q}
-                    type="button"
-                    className="rounded-full bg-stone-100 px-3 py-2 text-xs"
-                    onClick={() => {
-                      setQuestion(q);
-                      setFollowUp(false);
-                    }}
-                  >
-                    {q}
-                  </button>
-                ))}
-              </div>
-              <textarea
-                id="insights-question"
-                rows={3}
-                maxLength={1000}
-                minLength={3}
-                required
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-                className="w-full rounded-lg border border-line p-3 text-sm"
-                placeholder="Ví dụ: Tôi không hiểu tỷ lệ hủy, hướng dẫn tôi kiểm tra từng bước…"
-              />
-              {report.data?.status === "SUCCEEDED" &&
-                report.data.days === days && (
-                  <label className="flex items-start gap-2 text-xs">
-                    <input
-                      type="checkbox"
-                      checked={followUp}
-                      onChange={(e) => setFollowUp(e.target.checked)}
-                    />
-                    Hỏi tiếp báo cáo đang xem, giữ bằng chứng chụp lúc{" "}
-                    {date(report.data.snapshot.capturedAt)} (không lấy số liệu
-                    mới).
-                  </label>
-                )}
-              <button
-                type="submit"
-                className={`${button} bg-accent text-white`}
-                disabled={
-                  !!busy ||
-                  !current.capability.available ||
-                  question.trim().length < 3
-                }
-              >
-                {busy ? "Đang xử lý…" : "Gửi câu hỏi cho AI"}
-              </button>
-            </form>
-            <div className="mt-4 grid gap-3 md:grid-cols-3">
-              {[
-                [
-                  "01 · Hiểu tình hình",
-                  "Tóm tắt hoạt động shop và so sánh hai kỳ từ số liệu hệ thống đã tính.",
-                ],
-                [
-                  "02 · Nhận diện vấn đề",
-                  "Chọn tối đa 3 vấn đề hoặc cơ hội, dẫn bằng chứng để bạn kiểm tra; không tự suy đoán nguyên nhân.",
-                ],
-                [
-                  "03 · Ưu tiên hành động",
-                  "Đề xuất tối đa 3 việc kèm lý do và liên kết đơn hàng/sản phẩm. Bạn đánh dấu Chưa làm, Đã làm hoặc Bỏ qua.",
-                ],
-              ].map(([title, description]) => (
-                <div key={title} className="rounded-xl bg-stone-50 p-3">
-                  <h3 className="text-sm font-medium">{title}</h3>
-                  <p className="mt-2 text-xs leading-5 text-ink-soft">
-                    {description}
+            {report.data && (
+              <div className="mt-4 rounded-xl bg-stone-50 p-4">
+                <p className="text-xs text-ink-soft">
+                  {report.data.days} ngày ·{" "}
+                  {date(report.data.snapshot.capturedAt)} ·{" "}
+                  {labels[report.data.status]}
+                </p>
+                {report.data.snapshot.question && (
+                  <p className="mt-2 text-sm font-medium">
+                    {report.data.snapshot.question}
                   </p>
+                )}
+                <div className="mt-2">
+                  <BriefText key={report.data.id} text={report.data.result?.summary.text ??
+                    (active.includes(report.data.status)
+                      ? "Đang chuẩn bị báo cáo của bạn…"
+                      : "Chưa có nội dung báo cáo. Bạn có thể xem trạng thái chi tiết.")} />
                 </div>
-              ))}
-            </div>
+                <button
+                  className="mt-3 text-sm font-medium text-accent underline"
+                  onClick={() => setReportOpen(!reportOpen)}
+                >
+                  {reportOpen
+                    ? "Thu gọn báo cáo"
+                    : "Chi tiết & việc cần làm"}
+                </button>
+              </div>
+            )}
+            {chatOpen && (
+              <aside
+                role="dialog"
+                aria-label="Hỏi trợ lý kinh doanh"
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setChatOpen(false);
+                }}
+                className="fixed bottom-4 right-4 z-50 flex max-h-[85dvh] w-[calc(100vw-2rem)] max-w-md flex-col overflow-y-auto rounded-2xl border border-line bg-white p-4 shadow-2xl"
+              >
+                <div className="flex items-center justify-between">
+                  <h2 className="font-semibold">
+                    Trợ lý kinh doanh · {days} ngày
+                  </h2>
+                  <button
+                    aria-label="Đóng trò chuyện"
+                    className="p-2"
+                    onClick={() => setChatOpen(false)}
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+                {report.data && (
+                  <div
+                    aria-live="polite"
+                    className="mt-3 rounded-lg bg-stone-50 p-3 text-sm leading-6"
+                  >
+                    {report.data.snapshot.question && (
+                      <p className="mb-2 font-medium">
+                        {report.data.snapshot.question}
+                      </p>
+                    )}
+                    <p>
+                      {report.data.result?.summary.text ??
+                        labels[report.data.status]}
+                    </p>
+                    <button
+                      className="mt-2 text-accent underline"
+                      onClick={() => {
+                        setReportOpen(true);
+                        setChatOpen(false);
+                        document.getElementById("insights-ai")?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "start",
+                        });
+                      }}
+                    >
+                      Xem báo cáo
+                    </button>
+                  </div>
+                )}
+                <form
+                  className="mt-4 space-y-3 rounded-xl border border-line p-3"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (
+                      !question.trim() ||
+                      busy ||
+                      !current.capability.available
+                    )
+                      return;
+                    create.mutate({
+                      question: question.trim(),
+                      parentReportId:
+                        followUp &&
+                        report.data?.status === "SUCCEEDED" &&
+                        report.data.days === days
+                          ? report.data.id
+                          : undefined,
+                    });
+                  }}
+                >
+                  <label
+                    htmlFor="insights-question"
+                    className="block text-sm font-medium"
+                  >
+                    Hỏi về shop của bạn
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      current.current.total > 0
+                        ? "Shop của tôi đang thế nào?"
+                        : "Shop chưa có đơn đủ dữ liệu, tôi nên chuẩn bị gì?",
+                      "Tôi nên kiểm tra sản phẩm nào trước?",
+                      "Giải thích tồn kho hiện tại cho người mới.",
+                    ].map((q) => (
+                      <button
+                        key={q}
+                        type="button"
+                        className="rounded-full bg-stone-100 px-3 py-2 text-xs"
+                        onClick={() => {
+                          setQuestion(q);
+                          setFollowUp(false);
+                        }}
+                      >
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+                  <textarea
+                    id="insights-question"
+                    rows={3}
+                    maxLength={1000}
+                    minLength={3}
+                    required
+                    value={question}
+                    onChange={(e) => setQuestion(e.target.value)}
+                    className="w-full rounded-lg border border-line p-3 text-sm"
+                    placeholder="Ví dụ: Tôi không hiểu tỷ lệ hủy, hướng dẫn tôi kiểm tra từng bước…"
+                  />
+                  {report.data?.status === "SUCCEEDED" &&
+                    report.data.days === days && (
+                      <label className="flex items-start gap-2 text-xs">
+                        <input
+                          type="checkbox"
+                          checked={followUp}
+                          onChange={(e) => setFollowUp(e.target.checked)}
+                        />
+                        Hỏi tiếp báo cáo đang xem, giữ bằng chứng chụp lúc{" "}
+                        {date(report.data.snapshot.capturedAt)} (không lấy số
+                        liệu mới).
+                      </label>
+                    )}
+                  <button
+                    type="submit"
+                    className={`${button} bg-accent text-white`}
+                    disabled={
+                      !!busy ||
+                      !current.capability.available ||
+                      question.trim().length < 3
+                    }
+                  >
+                    {busy ? "Đang xử lý…" : "Gửi câu hỏi cho AI"}
+                  </button>
+                  {create.isError && (
+                    <p role="alert" className="text-sm text-red-700">
+                      Không gửi được câu hỏi. Vui lòng kiểm tra lịch sử trước
+                      khi thử lại.
+                    </p>
+                  )}
+                  {!current.capability.available && (
+                    <p className="text-xs text-ink-soft">
+                      Trợ lý tạm thời chưa khả dụng.
+                    </p>
+                  )}
+                </form>
+              </aside>
+            )}
             {report.data?.status === "UNKNOWN" && (
               <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-                Báo cáo đã chọn chưa nhận được kết quả xác định từ nhà cung cấp,
-                nên chưa có nhận xét hay đề xuất AI để hiển thị. Kiểm tra phí
-                trước khi tạo báo cáo mới; hệ thống không tự gửi lại.
+                Chưa xác định được kết quả báo cáo này. Vui lòng xem lại lịch sử
+                trước khi tạo báo cáo mới.
               </p>
             )}
             {!current.capability.available && (
               <p className="mt-2 text-sm">
-                {current.capability.configured
-                  ? "Ngân sách dự trù đã hết."
-                  : "AI chưa mở: cần key CKey text, INSIGHTS_BUDGET_VND và INSIGHTS_ESTIMATED_REQUEST_VND ở backend. Số liệu vẫn xem được."}
+                Trợ lý tạm thời chưa khả dụng. Bạn vẫn có thể xem thống kê bên
+                dưới.
               </p>
             )}
             {create.isError && (
@@ -422,37 +535,34 @@ export function SellerInsightsPage() {
               </p>
             )}
           </section>
-          <InsightsGuide
-            data={current}
-            onAsk={(q) => {
-              setQuestion(q);
-              setFollowUp(false);
-              document.getElementById("insights-question")?.focus();
-            }}
-          />
+          <details className={`${box} order-6`}>
+            <summary className="cursor-pointer font-medium">
+              Hướng dẫn đọc số liệu & chuẩn bị shop
+            </summary>
+            <InsightsGuide
+              data={current}
+              onAsk={(q) => {
+                setQuestion(q);
+                setFollowUp(false);
+                document.getElementById("insights-question")?.focus();
+              }}
+            />
+          </details>
           {report.isPending && selectedId && (
             <p role="status">Đang tải báo cáo…</p>
           )}
           {report.isError && <p role="alert">{errorText(report.error)}</p>}
-          {report.data && (
-            <section className={`${box} space-y-4`}>
+          {report.data && reportOpen && (
+            <section className={`${box} order-1 space-y-4`}>
               <div>
                 <h2 className="font-semibold">
                   Báo cáo AI {report.data.days} ngày ·{" "}
                   {labels[report.data.status]}
                 </h2>
                 <p className="mt-1 text-xs text-ink-soft">
-                  Bằng chứng lịch sử chụp lúc{" "}
-                  {date(report.data.snapshot.capturedAt)}; không thay đổi theo
-                  số liệu hiện tại.
+                  Dữ liệu lúc {date(report.data.snapshot.capturedAt)}
                 </p>
               </div>
-              {report.data.snapshot.question && (
-                <p className="rounded-lg bg-stone-50 p-3 text-sm">
-                  <strong>Bạn hỏi: </strong>
-                  {report.data.snapshot.question}
-                </p>
-              )}
               {report.data.snapshot.parentReportId && (
                 <button
                   className="text-xs text-accent underline"
@@ -475,15 +585,56 @@ export function SellerInsightsPage() {
               )}
               {report.data.result && (
                 <>
-                  <h3 className="font-semibold">Tóm tắt tình hình</h3>
-                  <Finding
-                    item={report.data.result.summary}
-                    evidence={report.data.snapshot.evidence}
-                  />
+                  <details className="rounded-lg border border-line p-3 text-sm">
+                    <summary className="cursor-pointer font-medium">
+                      Số liệu liên quan đến câu trả lời
+                    </summary>
+                    <div className="mt-3 overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead>
+                          <tr>
+                            <th className="p-2">Bằng chứng</th>
+                            <th className="p-2">
+                              Số liệu tại thời điểm báo cáo
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {report.data.snapshot.evidence
+                            .filter(
+                              (e) =>
+                                report.data!.result!.summary.evidenceIds.includes(
+                                  e.id,
+                                ) ||
+                                report.data!.result!.findings.some((f) =>
+                                  f.evidenceIds.includes(e.id),
+                                ),
+                            )
+                            .map((e) => (
+                              <tr key={e.id} className="border-t border-line">
+                                <td className="p-2">{e.title}</td>
+                                <td className="p-2">
+                                  {Object.entries(e.values)
+                                    .map(
+                                      ([k, v]) =>
+                                        `${valueLabels[k] ?? k}: ${typeof v === "number" ? number(k === "ratio" ? v * 100 : v) + (k === "ratio" ? "%" : "") : (v ?? "Chưa có")}`,
+                                    )
+                                    .join(" · ")}
+                                </td>
+                              </tr>
+                            ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </details>
                   <div className="flex flex-wrap gap-2">
                     {[
                       "Giải thích dễ hiểu hơn, tôi chưa quen đọc số liệu.",
-                      "Hướng dẫn từng bước việc ưu tiên trong câu trả lời trên.",
+                      ...(report.data.actions.length
+                        ? [
+                            "Hướng dẫn từng bước việc ưu tiên trong câu trả lời trên.",
+                          ]
+                        : []),
                     ].map((q) => (
                       <button
                         key={q}
@@ -498,9 +649,11 @@ export function SellerInsightsPage() {
                       </button>
                     ))}
                   </div>
-                  <h3 className="font-semibold">
-                    Vấn đề & cơ hội có bằng chứng
-                  </h3>
+                  {report.data.result.findings.length > 0 && (
+                    <h3 className="font-semibold">
+                      Điểm đáng chú ý
+                    </h3>
+                  )}
                   {report.data.result.findings.map((item, i) => (
                     <Finding
                       key={i}
@@ -508,18 +661,24 @@ export function SellerInsightsPage() {
                       evidence={report.data!.snapshot.evidence}
                     />
                   ))}
-                  <h3 className="font-semibold">Việc nên ưu tiên</h3>
-                  {!report.data.actions.length && (
-                    <p className="text-sm">
-                      Chưa có đề xuất hành động đủ căn cứ.
-                    </p>
+                  {report.data.actions.length > 0 && (
+                    <h3 className="font-semibold">Việc nên ưu tiên</h3>
                   )}
                   {report.data.actions.map((a) => (
-                    <article
+                    <details
                       key={a.id}
                       className="space-y-3 rounded-lg border border-line p-3"
                     >
-                      <h4 className="font-medium">{a.title}</h4>
+                      <summary className="cursor-pointer font-medium">
+                        {a.title} ·{" "}
+                        {a.status === "DONE"
+                          ? "Đã làm"
+                          : a.status === "SKIPPED"
+                            ? "Bỏ qua"
+                            : a.acceptedAt
+                              ? "Đang làm"
+                              : "Đề xuất"}
+                      </summary>
                       {!a.acceptedAt ? (
                         <button
                           className={button}
@@ -650,17 +809,17 @@ export function SellerInsightsPage() {
                         Trạng thái do bạn xác nhận, không phải hệ thống đã kiểm
                         chứng kết quả kinh doanh.
                       </p>
-                    </article>
+                    </details>
                   ))}
                   {action.isError && (
                     <p role="alert">{errorText(action.error)}</p>
                   )}
-                  <div className="text-xs text-ink-soft">
-                    <h3 className="mb-2 font-semibold">Giới hạn kết luận</h3>
+                  <details className="text-xs text-ink-soft">
+                    <summary className="mb-2 cursor-pointer font-medium">Lưu ý về dữ liệu</summary>
                     {report.data.result.limitations.map((text, i) => (
                       <p key={i}>{text}</p>
                     ))}
-                  </div>
+                  </details>
                 </>
               )}
               <details>
@@ -671,8 +830,10 @@ export function SellerInsightsPage() {
               </details>
             </section>
           )}
-          <InsightsDashboard key={days} data={current} />
-          <details className={box}>
+          <div className="order-4">
+            <InsightsDashboard key={days} data={current} />
+          </div>
+          <details className={`${box} order-6`}>
             <summary className="cursor-pointer font-semibold">
               Chi tiết số liệu và tín hiệu hiện tại (
               {current.evidence.filter((e) => e.signal).length})
@@ -710,57 +871,91 @@ export function SellerInsightsPage() {
             ))}
             <EvidenceRows rows={current.evidence} />
           </details>
-          <details className={box}>
-            <summary className="cursor-pointer font-semibold">
-              Lịch sử báo cáo ({history.data?.total ?? 0})
-            </summary>
-            {history.isError && <p role="alert">{errorText(history.error)}</p>}
-            {history.isPending && <p>Đang tải lịch sử…</p>}
-            {history.data?.total === 0 && (
-              <p className="mt-3 text-sm">Chưa tạo báo cáo AI nào.</p>
-            )}
-            {history.data?.items.map((i) => (
-              <button
-                key={i.id}
-                className="mt-2 block w-full rounded-lg border border-line p-3 text-left text-sm"
-                onClick={() => {
-                  setSelected(i.id);
-                  setFollowUp(false);
-                }}
-              >
-                {date(i.createdAt)} · {i.days} ngày · {labels[i.status]}
-                <span className="mt-1 block text-xs text-ink-soft">
-                  {i.question ?? "Báo cáo tổng quan"}
-                </span>
-              </button>
-            ))}
-            <div className="mt-3 flex items-center gap-2">
-              <button
-                className={button}
-                disabled={page === 1}
-                onClick={() => setPage((p) => p - 1)}
-              >
-                Trước
-              </button>
-              <span className="text-sm">Trang {page}</span>
-              <button
-                className={button}
-                disabled={!history.data || page * 10 >= history.data.total}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                Sau
-              </button>
-              <button
-                className={button}
-                onClick={() =>
-                  void client.invalidateQueries({ queryKey: prefix })
-                }
-              >
-                Làm mới
-              </button>
-            </div>
-          </details>
+          {historyOpen && (
+            <aside
+              role="dialog"
+              aria-label="Lịch sử báo cáo"
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setHistoryOpen(false);
+              }}
+              className="fixed inset-y-0 right-0 z-50 w-full max-w-md overflow-y-auto border-l border-line bg-white p-5 shadow-2xl"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="font-semibold">
+                  Lịch sử báo cáo ({history.data?.total ?? 0})
+                </h2>
+                <button
+                  aria-label="Đóng lịch sử"
+                  className="p-2"
+                  onClick={() => setHistoryOpen(false)}
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              {history.isError && (
+                <p role="alert">{errorText(history.error)}</p>
+              )}
+              {history.isPending && <p>Đang tải lịch sử…</p>}
+              {history.data?.total === 0 && (
+                <p className="mt-3 text-sm">Chưa tạo báo cáo AI nào.</p>
+              )}
+              {history.data?.items.map((i) => (
+                <button
+                  key={i.id}
+                  className="mt-2 block w-full rounded-lg border border-line p-3 text-left text-sm"
+                  onClick={() => {
+                    setSelected(i.id);
+                    setHistoryOpen(false);
+                    setReportOpen(true);
+                    document
+                      .getElementById("insights-ai")
+                      ?.scrollIntoView({ behavior: "smooth" });
+                    setFollowUp(false);
+                  }}
+                >
+                  {date(i.createdAt)} · {i.days} ngày · {labels[i.status]}
+                  <span className="mt-1 block text-xs text-ink-soft">
+                    {i.question ?? "Báo cáo tổng quan"}
+                  </span>
+                </button>
+              ))}
+              <div className="mt-3 flex items-center gap-2">
+                <button
+                  className={button}
+                  disabled={page === 1}
+                  onClick={() => setPage((p) => p - 1)}
+                >
+                  Trước
+                </button>
+                <span className="text-sm">Trang {page}</span>
+                <button
+                  className={button}
+                  disabled={!history.data || page * 10 >= history.data.total}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  Sau
+                </button>
+                <button
+                  className={button}
+                  onClick={() =>
+                    void client.invalidateQueries({ queryKey: prefix })
+                  }
+                >
+                  Làm mới
+                </button>
+              </div>
+            </aside>
+          )}
         </>
+      )}
+      {!chatOpen && (
+        <button
+          aria-label="Mở trò chuyện với trợ lý"
+          onClick={() => setChatOpen(true)}
+          className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-accent px-5 py-4 text-sm font-semibold text-white shadow-xl"
+        >
+          <MessageCircle size={20} /> Hỏi trợ lý
+        </button>
       )}
     </div>
   );

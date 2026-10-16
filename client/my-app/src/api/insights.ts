@@ -26,6 +26,14 @@ export interface InsightSnapshot {
   readiness?: { productId: number; issues: string[] }[];
   days: number;
   capturedAt: string;
+  daily?: {
+    date: string;
+    previousDate: string;
+    orders: number;
+    previousOrders: number;
+    value: number;
+    previousValue: number;
+  }[];
   range: { start: string; end: string; previousStart: string };
   current: Metrics;
   previous: Metrics;

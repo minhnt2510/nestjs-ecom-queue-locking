@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { ZodSerializerDto } from 'nestjs-zod';
@@ -18,11 +19,18 @@ import {
   ApiZodBody,
   ApiZodOkResponse,
 } from '../../shared/swagger/api-zod.decorators.js';
-import { CreateUserDto, UpdateUserDto, UserResponseDto, BlockUserDto } from './dto/user.dto.js';
+import {
+  CreateUserDto,
+  UpdateUserDto,
+  UserResponseDto,
+  BlockUserDto,
+} from './dto/user.dto.js';
 import { UserService } from './user.service.js';
+import { AdminManagementGuard } from '../auth/guards/admin-management.guard.js';
 
 @ApiTags('users')
 @Controller('users')
+@UseGuards(AdminManagementGuard)
 export class UserController {
   constructor(private readonly userService: UserService) {}
 

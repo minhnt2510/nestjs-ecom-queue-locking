@@ -9,5 +9,6 @@ import { ProductService } from './product.service.js';
   imports: [AnalyticsModule, NotificationModule],
   controllers: [ProductController, ManageProductController],
   providers: [ProductService],
+  exports: [ProductService],
 })
 export class ProductModule {}

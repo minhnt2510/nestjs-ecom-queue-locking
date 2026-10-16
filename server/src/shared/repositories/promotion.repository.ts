@@ -11,6 +11,11 @@ const promotionInclude = {
       },
     },
   },
+  // GĐ2: SKU của flash sale (giá sale, suất, đã bán)
+  flashItems: {
+    include: { sku: { select: { id: true, value: true, price: true, stock: true, productId: true } } },
+    orderBy: { id: 'asc' },
+  },
 } satisfies Prisma.PromotionInclude;
 
 /** isActive + chưa soft delete + trong khung thời gian (nếu có) */

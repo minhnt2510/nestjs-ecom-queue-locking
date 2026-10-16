@@ -1,1 +1,13 @@
-export function OutletPage() { return (<div className='p-8 min-h-screen text-center'><h1>Hàng Outlet</h1><p>Tính năng đang phát triển...</p></div>); }
+import { CampaignEventPage } from '../../components/events/CampaignEvent';
+
+/** GĐ6.5: trang sự kiện đọc chiến dịch sàn đang chạy (slug `outlet`). */
+export function OutletPage() {
+  return (
+    <CampaignEventPage
+      slug="outlet"
+      title="Hàng Outlet"
+      subtitle="Xả kho giá tốt từ các shop trên sàn."
+      gradient="from-slate-600 to-gray-800"
+    />
+  );
+}

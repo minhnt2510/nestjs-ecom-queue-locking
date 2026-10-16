@@ -46,6 +46,8 @@ export interface CartGroupView {
 interface AddInput {
   skuId: number;
   quantity: number;
+  /** GĐ7.6: thêm từ bài đăng của shop */
+  refPostId?: number;
   /** snapshot cho giỏ khách (bỏ qua khi đã đăng nhập) */
   product?: {
     id: number;
@@ -114,7 +116,7 @@ export function useCart() {
   }, [queryClient]);
 
   const addMutation = useMutation({
-    mutationFn: (input: { skuId: number; quantity: number }) =>
+    mutationFn: (input: { skuId: number; quantity: number; refPostId?: number }) =>
       cartControllerAddItem(input),
     onSuccess: () => {
       invalidateServer();
@@ -149,7 +151,7 @@ export function useCart() {
 
   const addItem = (input: AddInput) => {
     if (authenticated) {
-      addMutation.mutate({ skuId: input.skuId, quantity: input.quantity });
+      addMutation.mutate({ skuId: input.skuId, quantity: input.quantity, ...(input.refPostId ? { refPostId: input.refPostId } : {}) });
       return;
     }
     updateGuest((prev) => {

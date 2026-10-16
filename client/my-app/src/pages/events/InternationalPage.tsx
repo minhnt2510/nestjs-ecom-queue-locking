@@ -1,1 +1,13 @@
-export function InternationalPage() { return (<div className='p-8 min-h-screen text-center'><h1>Hàng Quốc Tế</h1><p>Tính năng đang phát triển...</p></div>); }
+import { CampaignEventPage } from '../../components/events/CampaignEvent';
+
+/** GĐ6.5: trang sự kiện đọc chiến dịch sàn đang chạy (slug `international`). */
+export function InternationalPage() {
+  return (
+    <CampaignEventPage
+      slug="international"
+      title="Hàng Quốc Tế"
+      subtitle="Hàng chính hãng nhập khẩu với giá chương trình."
+      gradient="from-indigo-500 to-blue-600"
+    />
+  );
+}

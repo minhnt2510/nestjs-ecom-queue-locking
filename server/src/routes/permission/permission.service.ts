@@ -16,13 +16,16 @@ export class PermissionService {
   ) {}
 
   async create(dto: CreatePermissionDto, userId: number) {
-    return this.permissionRepository.create({
-      name: dto.name,
-      description: dto.description ?? '',
-      path: dto.path,
-      method: dto.method,
-      createdBy: { connect: { id: userId } },
-    });
+    return this.permissionRepository.create(
+      {
+        name: dto.name,
+        description: dto.description ?? '',
+        path: dto.path,
+        method: dto.method,
+        createdBy: { connect: { id: userId } },
+      },
+      userId,
+    );
   }
 
   async findAll() {
@@ -35,25 +38,29 @@ export class PermissionService {
       throw new NotFoundException(this.messageService.t('permissionNotFound'));
     }
 
-    const permission = await this.permissionRepository.update(id, {
-      name: dto.name,
-      description: dto.description,
-      path: dto.path,
-      method: dto.method,
-      updatedBy: { connect: { id: userId } },
-    });
+    const permission = await this.permissionRepository.update(
+      id,
+      {
+        name: dto.name,
+        description: dto.description,
+        path: dto.path,
+        method: dto.method,
+        updatedBy: { connect: { id: userId } },
+      },
+      userId,
+    );
 
     this.permissionCache.invalidateAll();
     return permission;
   }
 
-  async remove(id: number) {
+  async remove(id: number, userId: number) {
     const existing = await this.permissionRepository.findById(id);
     if (!existing) {
       throw new NotFoundException(this.messageService.t('permissionNotFound'));
     }
 
-    await this.permissionRepository.softDelete(id);
+    await this.permissionRepository.softDelete(id, userId);
     this.permissionCache.invalidateAll();
     return { message: this.messageService.t('deleteSuccess') };
   }

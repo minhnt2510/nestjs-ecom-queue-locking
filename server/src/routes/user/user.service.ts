@@ -5,10 +5,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { User } from '../../../generated/prisma/client.js';
-import {
-  ROLES,
-  SELLER_PERMISSIONS,
-} from '../../shared/constants/role.constants.js';
 
 type UserWithRole = User & { role?: { id: number; name: string } | null };
 import { MessageService } from '../../shared/messages/index.js';
@@ -54,22 +50,19 @@ export class UserService {
     }
 
     const hashedPassword = await this.hashingService.hash(dto.password);
-    const user = await this.userRepository.create({
-      email: dto.email,
-      password: hashedPassword,
-      name: dto.name,
-      phoneNumber: dto.phoneNumber,
-      status: dto.status,
-      role: { connect: { id: dto.roleId } },
-      createdBy: { connect: { id: userId } },
-    });
-
-    if (role.name === ROLES.SELLER) {
-      await this.roleRepository.assignPermissionsByName(user.roleId, [
-        ...SELLER_PERMISSIONS,
-      ]);
-      this.permissionCache.invalidateRole(user.roleId);
-    }
+    const user = await this.userRepository.adminCreate(
+      {
+        email: dto.email,
+        password: hashedPassword,
+        name: dto.name,
+        phoneNumber: dto.phoneNumber,
+        status: dto.status,
+        role: { connect: { id: dto.roleId } },
+        createdBy: { connect: { id: userId } },
+      },
+      userId,
+    );
+    this.permissionCache.invalidateRole(user.roleId);
 
     return this.toResponse(user);
   }
@@ -92,24 +85,22 @@ export class UserService {
       if (!role) {
         throw new NotFoundException(this.messageService.t('roleNotFound'));
       }
-
-      if (role.name === ROLES.SELLER) {
-        await this.roleRepository.assignPermissionsByName(dto.roleId, [
-          ...SELLER_PERMISSIONS,
-        ]);
-        this.permissionCache.invalidateRole(dto.roleId);
-      }
     }
 
-    const user = await this.userRepository.update(id, {
-      email: dto.email,
-      name: dto.name,
-      phoneNumber: dto.phoneNumber,
-      avatar: dto.avatar,
-      status: dto.status,
-      role: dto.roleId ? { connect: { id: dto.roleId } } : undefined,
-      updatedBy: { connect: { id: userId } },
-    });
+    const user = await this.userRepository.adminUpdate(
+      id,
+      {
+        email: dto.email,
+        name: dto.name,
+        phoneNumber: dto.phoneNumber,
+        avatar: dto.avatar,
+        status: dto.status,
+        role: dto.roleId ? { connect: { id: dto.roleId } } : undefined,
+        updatedBy: { connect: { id: userId } },
+      },
+      userId,
+    );
+    this.permissionCache.invalidateRole(user.roleId);
 
     return this.toResponse(user);
   }
@@ -124,7 +115,7 @@ export class UserService {
       throw new NotFoundException(this.messageService.t('userNotFound'));
     }
 
-    await this.userRepository.softDelete(id);
+    await this.userRepository.adminSoftDelete(id, userId);
     return { message: this.messageService.t('deleteSuccess') };
   }
 
@@ -136,9 +127,14 @@ export class UserService {
     if (!existing) {
       throw new NotFoundException(this.messageService.t('userNotFound'));
     }
-    const updated = await this.userRepository.update(id, {
-      status: block ? 'BLOCKED' : 'ACTIVE',
-    });
+    const updated = await this.userRepository.adminUpdate(
+      id,
+      {
+        status: block ? 'BLOCKED' : 'ACTIVE',
+        updatedBy: { connect: { id: requesterId } },
+      },
+      requesterId,
+    );
     return this.toResponse(updated);
   }
 

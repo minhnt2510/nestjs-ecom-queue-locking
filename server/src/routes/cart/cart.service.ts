@@ -7,7 +7,9 @@ import { MessageService } from '../../shared/messages/index.js';
 import { CartRepository } from '../../shared/repositories/cart.repository.js';
 import { PromotionRepository } from '../../shared/repositories/promotion.repository.js';
 import { PrismaService } from '../../shared/services/prisma.service.js';
-import { AddCartItemDto, UpdateCartItemDto } from './dto/cart.dto.js';
+import { PricingService } from '../../shared/pricing/pricing.service.js';
+import { ShippingService } from '../../shared/shipping/shipping.service.js';
+import { AddCartItemDto, CartQuoteDto, UpdateCartItemDto } from './dto/cart.dto.js';
 
 @Injectable()
 export class CartService {
@@ -16,7 +18,30 @@ export class CartService {
     private readonly messageService: MessageService,
     private readonly promotionRepository: PromotionRepository,
     private readonly prisma: PrismaService,
+    private readonly pricing: PricingService,
+    private readonly shipping: ShippingService,
   ) {}
+
+  /** GĐ2: báo giá giỏ hàng (cùng cách tính với COD và VNPAY), kèm voucher của các shop trong giỏ. */
+  async quote(userId: number, dto: CartQuoteDto) {
+    const items = await this.prisma.cartItem.findMany({
+      where: { userId, ...(dto.cartItemIds ? { id: { in: dto.cartItemIds } } : {}) },
+      select: { id: true, skuId: true, quantity: true, sku: { select: { price: true, productId: true, product: { select: { createdById: true } } } } },
+      orderBy: { createdAt: 'asc' },
+    });
+    const lines = items.map((item) => ({
+      key: item.id,
+      skuId: item.skuId,
+      productId: item.sku.productId,
+      shopId: item.sku.product.createdById ?? 0,
+      basePrice: item.sku.price,
+      quantity: item.quantity,
+    }));
+    const ship = await this.shipping.quoteForLines(this.prisma, lines, dto.shippingProvinceCode);
+    const quote = await this.pricing.quote(this.prisma, userId, lines, dto.voucherCodes ?? [], new Date(), ship.feeByShop);
+    const offers = await this.pricing.offers(this.prisma, userId, [...new Set(lines.map((l) => l.shopId))]);
+    return { ...quote, offers, shipping: { missingProvince: ship.missingProvince, shops: ship.shops } };
+  }
 
   async getCart(userId: number) {
     const items = await this.cartRepository.findByUserId(userId);
@@ -71,7 +96,10 @@ export class CartService {
       throw new BadRequestException(this.messageService.t('insufficientStock'));
     }
 
-    return this.cartRepository.upsertItem(userId, dto.skuId, dto.quantity);
+    const item = await this.cartRepository.upsertItem(userId, dto.skuId, dto.quantity, dto.refPostId);
+    // GĐ7.8: đếm lượt thêm vào giỏ theo ngày (phễu); lỗi đếm không chặn thêm giỏ.
+    await this.cartRepository.countCartAdd(sku.productId).catch(() => undefined);
+    return item;
   }
 
   async updateItem(id: number, userId: number, dto: UpdateCartItemDto) {

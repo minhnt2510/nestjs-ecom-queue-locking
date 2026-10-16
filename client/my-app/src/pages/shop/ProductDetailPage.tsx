@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowRight, MessageCircle, Minus, Plus, ShoppingCart, Sparkles, Store } from 'lucide-react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { postRefFor, rememberPostRef } from '../../lib/postRef';
+import { ArrowRight, MessageCircle, Minus, Plus, ShoppingCart, Sparkles, Store, Zap } from 'lucide-react';
 import {
   useProductControllerFindAll,
   useProductControllerFindById,
+  usePublicPromotionControllerFlashSale,
   useShopsControllerGetShop,
 } from '../../api/hooks';
 import { useAuth } from '../../auth/AuthContext';
@@ -13,6 +15,7 @@ import { ProductCard } from '../../components/ProductCard';
 import { ProductImage } from '../../components/ProductImage';
 import { ReviewSection } from '../../components/ReviewSection';
 import { WishlistButton } from '../../components/WishlistButton';
+import { BackInStockButton } from '../../components/BackInStockButton';
 import { SmartNegotiationModal } from '../../components/SmartNegotiationModal';
 import {
   discountPercent,
@@ -24,6 +27,12 @@ import clsx from 'clsx';
 
 export function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
+  // GĐ7.6: mở từ bài đăng (?ref=post:<id>) → nhớ để quy kết khi thêm giỏ
+  const [searchParams] = useSearchParams();
+  const refParam = searchParams.get('ref');
+  useEffect(() => {
+    if (id) rememberPostRef(Number(id), refParam);
+  }, [id, refParam]);
   const navigate = useNavigate();
   const { status, user } = useAuth();
   const isSeller = user?.roleId === 2;
@@ -33,6 +42,10 @@ export function ProductDetailPage() {
     query: { select: (res) => res.data },
   });
   const product = productQuery.data;
+  // GĐ2.8: flash sale đang chạy của sản phẩm (giá sale và suất còn lại theo SKU).
+  const flashQuery = usePublicPromotionControllerFlashSale(Number(id), {
+    query: { enabled: Number(id) > 0, select: (res) => res.data, refetchInterval: 30_000 },
+  });
 
   const sellerId = product?.createdById;
   const shopQuery = useShopsControllerGetShop(Number(sellerId), {
@@ -131,6 +144,7 @@ export function ProductDetailPage() {
     addItem({
       skuId,
       quantity,
+      refPostId: postRefFor(product!.id),
       product: {
         id: product!.id,
         sku: product!.sku,
@@ -183,6 +197,15 @@ export function ProductDetailPage() {
   const discount = discountPercent(product.basePrice, product.virtualPrice);
   const outOfStock = currentSku ? currentSku.stock <= 0 : false;
   const price = currentSku?.price ?? product.virtualPrice;
+  // Chưa xác định được SKU (sản phẩm 1 phân loại "Mặc định" hoặc chưa chọn đủ): hiện flash sale tốt nhất kèm tên phân loại.
+  const flash = (flashQuery.data ?? [])
+    .flatMap((p) => p.items.map((it) => ({ ...it, endAt: p.endAt, name: p.name })))
+    .filter((it) => (currentSku ? it.skuId === currentSku.id : true))
+    .sort((a, b) => a.salePrice - b.salePrice)[0];
+  const flashSkuLabel =
+    flash && !currentSku && product.skus.length > 1
+      ? product.skus.find((sku) => sku.id === flash.skuId)?.value
+      : undefined;
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-4">
@@ -249,6 +272,36 @@ export function ProductDetailPage() {
           <h1 className="mt-1.5 text-lg font-bold leading-normal text-ink md:text-xl">
             {name}
           </h1>
+
+          {flash && (
+            <div className="mt-4 rounded-lg bg-error px-4 py-3 text-white">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="flex items-center gap-1.5 text-sm font-extrabold uppercase tracking-wide">
+                  <Zap size={16} aria-hidden /> Flash sale
+                </p>
+                {flash.endAt && (
+                  <p className="text-xs font-semibold opacity-90">Kết thúc {formatDateTime(flash.endAt)}</p>
+                )}
+              </div>
+              {flashSkuLabel && <p className="mt-1 text-xs font-semibold opacity-90">Áp dụng cho phân loại {flashSkuLabel}</p>}
+              <div className="mt-1.5 flex flex-wrap items-baseline gap-3">
+                <span className="tnum text-2xl font-extrabold">{formatVND(flash.salePrice)}</span>
+                <span className="tnum text-sm line-through opacity-80">{formatVND(flash.basePrice)}</span>
+              </div>
+              {flash.remaining > 0 ? (
+                <>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/30" aria-hidden>
+                    <div className="h-full rounded-full bg-white" style={{ width: `${Math.min(100, (flash.sold / flash.quota) * 100)}%` }} />
+                  </div>
+                  <p className="mt-1 text-xs font-semibold">
+                    Còn {flash.remaining}/{flash.quota} suất · tối đa {flash.perUserLimit} suất mỗi người
+                  </p>
+                </>
+              ) : (
+                <p className="mt-1 text-xs font-semibold">Đã hết suất giá sale, sản phẩm đang bán giá thường.</p>
+              )}
+            </div>
+          )}
 
           {/* price block */}
           <div className="mt-4 flex flex-wrap items-baseline gap-3 border-b border-line pb-4">
@@ -364,7 +417,7 @@ export function ProductDetailPage() {
               Vui lòng chọn đầy đủ phân loại sản phẩm
             </p>
           ) : outOfStock ? (
-            <p className="mt-5 text-sm text-error">Sản phẩm đã hết hàng</p>
+            <BackInStockButton skuId={currentSku.id} />
           ) : (
             <>
               <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">

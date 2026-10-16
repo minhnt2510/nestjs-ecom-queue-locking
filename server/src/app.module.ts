@@ -33,6 +33,18 @@ import { SellerSocialModule } from './routes/seller-social/seller-social.module.
 import { RiskModule } from './routes/risk/risk.module.js';
 import { StudioModule } from './routes/studio/studio.module.js';
 import { InsightsModule } from './routes/insights/insights.controller.js';
+import { InventoryModule } from './routes/inventory/inventory.module.js';
+import { JobsModule } from './routes/jobs/jobs.module.js';
+import { AuditModule } from './routes/audit/audit.module.js';
+import { ShippingModule } from './routes/shipping/shipping.module.js';
+import { FulfillmentModule } from './routes/fulfillment/fulfillment.module.js';
+import { CampaignModule } from './routes/campaign/campaign.module.js';
+import { AdminCampaignModule } from './routes/admin-campaign/admin-campaign.module.js';
+import { CustomersModule } from './routes/customers/customers.module.js';
+import { ShopPageModule } from './routes/shop-page/shop-page.module.js';
+import { PerformanceModule } from './routes/performance/performance.module.js';
+import { ReturnsModule } from './routes/returns/returns.module.js';
+import { CatalogModule } from './routes/catalog/catalog.module.js';
 
 @Module({
   imports: [
@@ -65,6 +77,18 @@ import { InsightsModule } from './routes/insights/insights.controller.js';
     RiskModule,
     StudioModule,
     InsightsModule,
+    InventoryModule,
+    JobsModule,
+    AuditModule,
+    ShippingModule,
+    FulfillmentModule,
+    CampaignModule,
+    AdminCampaignModule,
+    CustomersModule,
+    ShopPageModule,
+    PerformanceModule,
+    ReturnsModule,
+    CatalogModule,
   ],
   controllers: [AppController],
   providers: [

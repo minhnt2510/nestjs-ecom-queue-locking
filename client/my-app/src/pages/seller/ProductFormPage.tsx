@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -17,11 +17,13 @@ import type {
   ManageProductControllerCreateBody,
   ManageProductControllerCreateBodySkusItem,
   ManageProductControllerCreateBodyVariantsItem,
+  ManageProductControllerUpdateBody,
 } from '../../api/hooks';
 import { Button } from '../../components/ui/Button';
 import { Field } from '../../components/ui/Field';
 import { SelectField } from '../../components/ui/SelectField';
 import { pickName } from '../../lib/format';
+import { ProductAttributesEditor } from '../../components/seller/ProductAttributesEditor';
 
 interface VariantForm {
   name: string;
@@ -29,11 +31,58 @@ interface VariantForm {
 }
 
 interface SkuRow {
+  id?: number;
+  expectedStock?: number;
   value: string;
   price: string;
   stock: string;
   imagesText: string;
   optionRefs: { variantIndex: number; optionIndex: number }[];
+  /** GĐ1.12: thông tin vận hành (chuỗi trong form, rỗng = chưa đặt). */
+  ops?: SkuOps;
+}
+
+interface SkuOps {
+  sellerSku: string;
+  barcode: string;
+  weightGram: string;
+  lengthCm: string;
+  widthCm: string;
+  heightCm: string;
+  lowStockThreshold: string;
+}
+
+const EMPTY_OPS: SkuOps = {
+  sellerSku: '',
+  barcode: '',
+  weightGram: '',
+  lengthCm: '',
+  widthCm: '',
+  heightCm: '',
+  lowStockThreshold: '',
+};
+
+const toText = (v: number | string | null | undefined) => (v === null || v === undefined ? '' : String(v));
+
+/** Chuỗi trong form → số nguyên dương hoặc null (bỏ trống). */
+function toIntOrNull(text: string, min: number): number | null {
+  const t = text.trim();
+  if (!t) return null;
+  const n = Number(t);
+  return Number.isInteger(n) && n >= min ? n : null;
+}
+
+function opsPayload(ops: SkuOps | undefined) {
+  const o = ops ?? EMPTY_OPS;
+  return {
+    sellerSku: o.sellerSku.trim() || null,
+    barcode: o.barcode.trim() || null,
+    weightGram: toIntOrNull(o.weightGram, 1),
+    lengthCm: toIntOrNull(o.lengthCm, 1),
+    widthCm: toIntOrNull(o.widthCm, 1),
+    heightCm: toIntOrNull(o.heightCm, 1),
+    lowStockThreshold: toIntOrNull(o.lowStockThreshold, 0),
+  };
 }
 
 function splitOptions(text: string): string[] {
@@ -50,7 +99,7 @@ function buildSkus(variants: VariantForm[], price: string): SkuRow[] {
     .map((v) => splitOptions(v.optionsText));
 
   if (optionLists.length === 0) {
-    return [{ value: 'Mặc định', price, stock: '10', imagesText: '', optionRefs: [] }];
+    return [{ value: 'Mặc định', price, stock: '0', imagesText: '', optionRefs: [] }];
   }
 
   const result: { value: string; optionRefs: SkuRow['optionRefs'] }[] = [];
@@ -72,7 +121,7 @@ function buildSkus(variants: VariantForm[], price: string): SkuRow[] {
   return result.map((c) => ({
     value: c.value,
     price,
-    stock: '10',
+    stock: '0',
     imagesText: '',
     optionRefs: c.optionRefs,
   }));
@@ -114,8 +163,13 @@ export function ProductFormPage() {
   const [basePrice, setBasePrice] = useState('');
   const [virtualPrice, setVirtualPrice] = useState('');
   const [isPublic, setIsPublic] = useState(true);
+  // GĐ5.6: nháp + hẹn giờ đăng (giờ địa phương, input datetime-local)
+  const [isDraft, setIsDraft] = useState(false);
+  const [publishAt, setPublishAt] = useState('');
   const [variants, setVariants] = useState<VariantForm[]>([]);
-  const [skus, setSkus] = useState<SkuRow[]>([]);
+  const [appliedVariants, setAppliedVariants] = useState<VariantForm[]>([]);
+  const [skus, setSkus] = useState<SkuRow[]>(() => buildSkus([], ''));
+  const [variantsChanged, setVariantsChanged] = useState(false);
   const [touched, setTouched] = useState(false);
 
   // Đổ dữ liệu sản phẩm khi sửa
@@ -132,6 +186,8 @@ export function ProductFormPage() {
     setBasePrice(String(product.basePrice));
     setVirtualPrice(String(product.virtualPrice));
     setIsPublic(product.isPublic);
+    setIsDraft(!!product.isDraft);
+    setPublishAt(product.publishAt ? toLocalInput(product.publishAt) : '');
 
     const vMap = new Map(
       product.variants.map((v, i) => [
@@ -145,12 +201,24 @@ export function ProductFormPage() {
         optionsText: v.options.map((o) => o.value).join(', '),
       })),
     );
+    setAppliedVariants(product.variants.map((v) => ({ name: v.name, optionsText: v.options.map((o) => o.value).join(', ') })));
     setSkus(
       product.skus.map((s) => ({
+        id: s.id,
+        expectedStock: s.stock,
         value: s.value,
         price: String(s.price),
         stock: String(s.stock),
         imagesText: ((s.images as string[]) ?? []).join('\n'),
+        ops: {
+          sellerSku: toText(s.sellerSku),
+          barcode: toText(s.barcode),
+          weightGram: toText(s.weightGram),
+          lengthCm: toText(s.lengthCm),
+          widthCm: toText(s.widthCm),
+          heightCm: toText(s.heightCm),
+          lowStockThreshold: toText(s.lowStockThreshold),
+        },
         optionRefs: s.variantOptions.map((vo) => {
           const entry = vMap.get(vo.variantOption.variant.id);
           return {
@@ -160,6 +228,7 @@ export function ProductFormPage() {
         }),
       })),
     );
+    setVariantsChanged(false);
   }, [productQuery.data]);
 
   const activeVariants = variants.filter(
@@ -167,21 +236,33 @@ export function ProductFormPage() {
   );
 
   const regenerate = (nextVariants: VariantForm[]) => {
+    const signature = (list: VariantForm[], refs: SkuRow['optionRefs']) => {
+      const active = list.filter((v) => v.name.trim() && splitOptions(v.optionsText).length > 0);
+      return JSON.stringify(refs.map((ref) => [active[ref.variantIndex]?.name.trim(), splitOptions(active[ref.variantIndex]?.optionsText ?? '')[ref.optionIndex]]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))));
+    };
     setVariants(nextVariants);
-    setSkus(buildSkus(nextVariants, virtualPrice || basePrice));
+    setSkus((previous) => buildSkus(nextVariants, virtualPrice || basePrice).map((next) => {
+      const matches = previous.filter((sku) => signature(appliedVariants, sku.optionRefs) === signature(nextVariants, next.optionRefs));
+      return matches.length === 1 ? { ...matches[0], optionRefs: next.optionRefs } : next;
+    }));
+    setAppliedVariants(nextVariants);
+    setVariantsChanged(false);
   };
 
   const updateVariant = (index: number, patch: Partial<VariantForm>) => {
     const next = variants.map((v, i) => (i === index ? { ...v, ...patch } : v));
-    regenerate(next);
+    setVariants(next);
+    setVariantsChanged(true);
   };
 
   const addVariant = () => {
     setVariants((prev) => [...prev, { name: '', optionsText: '' }]);
+    setVariantsChanged(true);
   };
 
   const removeVariant = (index: number) => {
-    regenerate(variants.filter((_, i) => i !== index));
+    setVariants(variants.filter((_, i) => i !== index));
+    setVariantsChanged(true);
   };
 
   const updateSku = (index: number, patch: Partial<SkuRow>) => {
@@ -200,7 +281,7 @@ export function ProductFormPage() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (body: ManageProductControllerCreateBody) =>
+    mutationFn: (body: ManageProductControllerUpdateBody) =>
       manageProductControllerUpdate(productId, body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/manage/products'] });
@@ -220,6 +301,10 @@ export function ProductFormPage() {
     if (!brand) return;
     if (!(priceBase > 0) || !(priceVirtual > 0)) return;
     if (skus.length === 0) return;
+    if (variantsChanged) return toast.error('Bấm cập nhật danh sách phiên bản trước khi lưu.');
+    if (skus.some((s) => !Number.isInteger(Number(s.stock)) || Number(s.stock) < 0 || !Number.isFinite(Number(s.price)) || Number(s.price) <= 0)) {
+      return toast.error('Giá SKU phải lớn hơn 0; tồn kho phải là số nguyên không âm.');
+    }
 
     const variantsPayload: ManageProductControllerCreateBodyVariantsItem[] =
       activeVariants.map((v) => ({
@@ -237,6 +322,7 @@ export function ProductFormPage() {
           .map((u) => u.trim())
           .filter(Boolean),
         optionRefs: s.optionRefs,
+        ...opsPayload(s.ops),
       }),
     );
 
@@ -244,7 +330,9 @@ export function ProductFormPage() {
       basePrice: priceBase,
       virtualPrice: priceVirtual,
       brandId: brand,
-      isPublic,
+      isPublic: isDraft ? false : isPublic,
+      isDraft,
+      publishAt: isDraft && publishAt ? new Date(publishAt).toISOString() : null,
       translations: [{ languageId: viLangId, name: name.trim(), description: description.trim() }],
       categoryIds,
       variants: variantsPayload,
@@ -252,7 +340,7 @@ export function ProductFormPage() {
     };
 
     if (isEdit) {
-      updateMutation.mutate(body);
+      updateMutation.mutate({ ...body, skus: skusPayload.map((sku, index) => ({ ...sku, id: skus[index].id, expectedStock: skus[index].expectedStock })) });
     } else {
       createMutation.mutate(body);
     }
@@ -410,7 +498,41 @@ export function ProductFormPage() {
                   )}
                 </span>
               </div>
+              <div className="sm:col-span-2 rounded-lg border border-dashed border-line p-3">
+                <label className="flex items-center gap-2 text-sm font-medium text-ink">
+                  <input type="checkbox" checked={isDraft} onChange={(e) => setIsDraft(e.target.checked)} />
+                  Lưu nháp (chưa đăng bán)
+                </label>
+                {isDraft && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
+                    <span>Hẹn giờ đăng:</span>
+                    <input
+                      type="datetime-local"
+                      className="input h-9 w-auto"
+                      value={publishAt}
+                      min={toLocalInput(new Date().toISOString())}
+                      onChange={(e) => setPublishAt(e.target.value)}
+                    />
+                    <span className="text-xs">{publishAt ? 'Tự đăng lúc này (vẫn cần sàn duyệt).' : 'Để trống = giữ nháp đến khi bạn bỏ chọn.'}</span>
+                  </div>
+                )}
+                {isEdit && (
+                  <p className="mt-2 text-xs text-ink-soft">
+                    Đổi tên, mô tả, ảnh hoặc danh mục thì sản phẩm chờ sàn duyệt lại (phiên bản {productQuery.data?.contentVersion ?? 1}). Đổi giá, tồn không cần duyệt.
+                  </p>
+                )}
+              </div>
             </div>
+          </section>
+
+          {/* GĐ5.5: thuộc tính theo danh mục */}
+          <section className="rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
+            <h2 className="mb-3 text-sm font-bold text-ink">Thuộc tính sản phẩm</h2>
+            {isEdit ? (
+              <ProductAttributesEditor productId={productId} />
+            ) : (
+              <p className="text-sm text-ink-soft">Lưu sản phẩm trước, sau đó nhập thuộc tính theo danh mục (chất liệu, bảo hành…).</p>
+            )}
           </section>
 
           {/* phân loại */}
@@ -430,8 +552,14 @@ export function ProductFormPage() {
             </div>
             <p className="mt-1 text-xs text-ink-soft">
               Mỗi phân loại tạo một nhóm lựa chọn. SKU sẽ được sinh tự động từ
-              tổ hợp các lựa chọn.
+              tổ hợp các lựa chọn khi bấm cập nhật. Phiên bản bị bỏ sẽ ngừng bán;
+              các đơn cũ vẫn được giữ nguyên.
             </p>
+            {variantsChanged && (
+              <Button variant="ghost" onClick={() => regenerate(variants)}>
+                Cập nhật danh sách phiên bản
+              </Button>
+            )}
 
             {variants.length === 0 ? (
               <p className="mt-3 rounded-md bg-paper-emit px-3 py-3 text-xs text-ink-soft">
@@ -491,7 +619,8 @@ export function ProductFormPage() {
                 </thead>
                 <tbody>
                   {skus.map((sku, index) => (
-                    <tr key={index}>
+                    <Fragment key={index}>
+                    <tr>
                       <td>
                         <input
                           className="input"
@@ -534,11 +663,43 @@ export function ProductFormPage() {
                         />
                       </td>
                     </tr>
+                    <tr className="border-b border-line">
+                      <td colSpan={4} className="pt-0">
+                        {/* GĐ1.12: mã SKU, mã vạch, cân nặng/kích thước (báo giá ship), ngưỡng sắp hết */}
+                        <div className="grid grid-cols-2 gap-2 pb-2 sm:grid-cols-4 lg:grid-cols-7">
+                          {([
+                            ['sellerSku', 'Mã SKU', 'text'],
+                            ['barcode', 'Mã vạch', 'text'],
+                            ['weightGram', 'Cân nặng (g)', 'number'],
+                            ['lengthCm', 'Dài (cm)', 'number'],
+                            ['widthCm', 'Rộng (cm)', 'number'],
+                            ['heightCm', 'Cao (cm)', 'number'],
+                            ['lowStockThreshold', 'Báo sắp hết khi ≤', 'number'],
+                          ] as const).map(([key, label, type]) => (
+                            <label key={key} className="block">
+                              <span className="text-[11px] text-ink-soft">{label}</span>
+                              <input
+                                className="input tnum h-8 text-xs"
+                                type={type}
+                                min={type === 'number' ? (key === 'lowStockThreshold' ? 0 : 1) : undefined}
+                                maxLength={type === 'text' ? 64 : undefined}
+                                placeholder={key === 'lowStockThreshold' ? '5' : ''}
+                                value={(sku.ops ?? EMPTY_OPS)[key]}
+                                onChange={(e) =>
+                                  updateSku(index, { ops: { ...(sku.ops ?? EMPTY_OPS), [key]: e.target.value } })
+                                }
+                              />
+                            </label>
+                          ))}
+                        </div>
+                      </td>
+                    </tr>
+                    </Fragment>
                   ))}
                 </tbody>
               </table>
             </div>
-            {touched && skus.some((s) => Number(s.stock) > 0 === false) && (
+            {touched && skus.some((s) => !Number.isInteger(Number(s.stock)) || Number(s.stock) < 0) && (
               <p className="mt-2 text-xs text-error">
                 Tồn kho phải là số không âm.
               </p>
@@ -558,4 +719,11 @@ export function ProductFormPage() {
       )}
     </div>
   );
+}
+
+/** ISO → giá trị cho input datetime-local (giờ máy người dùng). */
+function toLocalInput(iso: string) {
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }

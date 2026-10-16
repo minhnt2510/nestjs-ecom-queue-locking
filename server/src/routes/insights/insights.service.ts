@@ -161,6 +161,28 @@ export class InsightsService implements OnModuleInit, OnModuleDestroy {
         const previous = summarize(
           valid.filter((o) => o.createdAt < range.start),
         );
+        const daily = Array.from({ length: days }, (_, index) => {
+          const start = +range.start + index * 86400000;
+          const prior = start - days * 86400000;
+          const a = summarize(
+            valid.filter(
+              (o) => +o.createdAt >= start && +o.createdAt < start + 86400000,
+            ),
+          );
+          const b = summarize(
+            valid.filter(
+              (o) => +o.createdAt >= prior && +o.createdAt < prior + 86400000,
+            ),
+          );
+          return {
+            date: new Date(start).toISOString(),
+            previousDate: new Date(prior).toISOString(),
+            orders: a.total,
+            previousOrders: b.total,
+            value: a.deliveredValue,
+            previousValue: b.deliveredValue,
+          };
+        });
         const products = await tx.product.findMany({
           where: { createdById: shopId, deletedAt: null },
           select: {
@@ -376,6 +398,7 @@ export class InsightsService implements OnModuleInit, OnModuleDestroy {
           readiness,
           days,
           capturedAt: capturedAt.toISOString(),
+          daily,
           range,
           current,
           previous,
@@ -710,7 +733,7 @@ export class InsightsService implements OnModuleInit, OnModuleDestroy {
                     {
                       role: 'system',
                       content:
-                        'Giới hạn đầu ra: summary và mỗi finding.text tối đa 900 ký tự; action.title tối đa 120 ký tự, action.reason tối đa 800 ký tự; mỗi limitation tối đa 400 ký tự. Mỗi evidenceIds có từ một đến năm mã. Mọi text, title, reason đều là chuỗi, không phải object/array. Chỉ dùng đúng trường của JSON schema bên dưới; không thêm steps, explanation, recommendations hay metadata. Nếu cần các bước, viết trong chuỗi reason với xuống dòng. Không dùng Markdown bao quanh JSON.',
+                        'Viết cho dashboard: ngắn, dễ đọc, không mở bài hay nhắc lại câu hỏi. summary một đến hai câu, tối đa 240 ký tự. Tối đa hai findings, mỗi mục một câu tối đa 160 ký tự, không lặp summary. Tối đa ba actions: title là việc cụ thể tối đa 70 ký tự; reason một câu tối đa 180 ký tự. Chỉ khi người dùng hỏi cách làm thì reason được có tối đa ba bước ngắn và 400 ký tự. limitations chỉ một hoặc hai lưu ý thực sự cần, mỗi mục tối đa 140 ký tự, không lặp các câu cảnh báo chung. Mỗi evidenceIds có từ một đến năm mã. Mọi text, title, reason đều là chuỗi, không phải object/array. Chỉ dùng đúng trường của JSON schema bên dưới; không thêm steps, explanation, recommendations hay metadata. Không dùng Markdown bao quanh JSON.',
                     },
                     {
                       role: 'system',
@@ -728,6 +751,8 @@ export class InsightsService implements OnModuleInit, OnModuleDestroy {
                         verifiedContext: {
                           inventoryLimit:
                             'Tồn kho chỉ là số lượng hiện tại. Không gọi hàng là còn nguyên, chưa từng bán, bán chậm hoặc sắp hết: không có lịch sử nhập kho hay tốc độ bán để kết luận. UNSOLD chỉ có nghĩa chưa có lượng đã giao đủ điều kiện trong kỳ; LOW chỉ là tồn hiện tại chạm ngưỡng thấp. Dùng chính xác các cách diễn đạt này cả khi giải thích cho người mới.',
+                          explanationRule:
+                            'Khi chỉ hỏi định nghĩa chỉ số, trả lời định nghĩa và tình trạng dữ liệu hiện tại; findings và actions được để rỗng. Với mẫu rỗng, nói chưa tính được tỷ lệ, không viết chữ số hay phần trăm. Không chuyển sang khuyến nghị tồn kho khi câu hỏi chỉ hỏi tỷ lệ hủy/trả.',
                           availableInterface:
                             'Trang Thống kê có bảng Cần rà soát, bộ lọc Tồn thấp / Có tồn chưa bán, và liên kết Mở sản phẩm. Trang danh sách sản phẩm KHÔNG có bộ lọc tồn kho: không hướng dẫn lọc tại trang đó. Nút Mở sản phẩm trong bằng chứng dẫn đến trang chỉnh sửa sản phẩm khi có productId; ở đó xem thông tin, ảnh và SKU. Không tự lưu sửa đổi.',
                           conversationRule:
@@ -851,6 +876,16 @@ export class InsightsService implements OnModuleInit, OnModuleDestroy {
             });
           } catch (error) {
             const unknown = sent && !providerFinished;
+            if (
+              error instanceof Error &&
+              [
+                'AI dẫn bằng chứng không hợp lệ',
+                'AI đưa số vào nhận xét; yêu cầu xem số liệu gốc',
+                'AI mâu thuẫn với số đơn đủ điều kiện',
+                'Đích điều hướng không khớp bằng chứng',
+              ].includes(error.message)
+            )
+              this.logger.warn(`Insights ${job.id}: ${error.message}`);
             await this.db.sellerInsightReport.updateMany({
               where: { id: job.id, status: { in: ['QUEUED', 'RUNNING'] } },
               data: {

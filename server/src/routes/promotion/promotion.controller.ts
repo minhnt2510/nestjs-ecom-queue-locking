@@ -18,12 +18,28 @@ import {
   ApiZodBody,
   ApiZodOkResponse,
 } from '../../shared/swagger/api-zod.decorators.js';
+import { IsPublic } from '../../shared/decorators/is-public.decorator.js';
 import {
   CreatePromotionDto,
   PromotionResponseDto,
+  PublicFlashSaleDto,
   UpdatePromotionDto,
 } from './dto/promotion.dto.js';
 import { PromotionService } from './promotion.service.js';
+
+/** GĐ2.8: thông tin flash sale công khai cho trang sản phẩm (giá sale, suất còn lại). */
+@ApiTags('promotions')
+@Controller('promotions')
+export class PublicPromotionController {
+  constructor(private readonly promotionService: PromotionService) {}
+
+  @Get('flash-sale/:productId')
+  @IsPublic()
+  @ApiZodOkResponse(PublicFlashSaleDto.schema.array())
+  flashSale(@Param('productId', ParseIntPipe) productId: number) {
+    return this.promotionService.publicFlashSale(productId);
+  }
+}
 
 @ApiTags('manage promotions')
 @Controller('manage/promotions')

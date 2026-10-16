@@ -115,6 +115,6 @@ export class ManageProductController {
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: ModerateProductDto,
   ) {
-    return this.productService.moderate(id, dto.status);
+    return this.productService.moderate(id, dto.status, dto.contentVersion, dto.note);
   }
 }

@@ -19,6 +19,9 @@ import {
 } from '../../shared/swagger/api-zod.decorators.js';
 import {
   CreateOrderDto,
+  CreateOrderResponseDto,
+  ManageOrderListResponseDto,
+  ManageOrderQueryDto,
   OrderResponseDto,
   UpdateOrderStatusDto,
   SellerUpdateOrderDto,
@@ -47,7 +50,7 @@ export class BuyerOrderController {
   @Post()
   @RequirePermissions(PERMISSIONS.order.create)
   @ApiZodBody(CreateOrderDto)
-  @ApiZodOkResponse(OrderResponseDto)
+  @ApiZodOkResponse(CreateOrderResponseDto)
   create(@Body() dto: CreateOrderDto, @CurrentUser() user: AuthUser) {
     return this.orderService.create(dto, user.sub);
   }
@@ -77,6 +80,14 @@ export class SellerOrderController {
   @ApiZodOkResponse(OrderResponseDto.schema.array())
   findAllManage(@CurrentUser() user: AuthUser) {
     return this.orderService.findAllManage(user.shopId, user.roleName);
+  }
+
+  /** Danh sách có lọc trạng thái, tìm kiếm, khoảng ngày, phân trang và số đếm theo trạng thái. */
+  @Get('search')
+  @RequirePermissions(PERMISSIONS.order.manage)
+  @ApiZodOkResponse(ManageOrderListResponseDto)
+  search(@CurrentUser() user: AuthUser, @Query() query: ManageOrderQueryDto) {
+    return this.orderService.searchManage(user.shopId, user.roleName, query);
   }
 
   @Get(':id')

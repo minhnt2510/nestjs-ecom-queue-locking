@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
-import { Zap, Clock, TrendingUp } from "lucide-react";
+import { Zap, TrendingUp } from "lucide-react";
 import { useProductControllerFindAll } from "../../api/hooks";
 import { formatVND, imageUrl } from "../../lib/format";
+import { CampaignEventBlock } from "../../components/events/CampaignEvent";
 
 const firstSkuImage = (skus: unknown) =>
   Array.isArray(skus)
@@ -26,22 +27,22 @@ export function FlashSalePage() {
             <Zap className="w-10 h-10 fill-yellow-400 text-yellow-400 animate-pulse" />
             <h1 className="text-4xl font-extrabold tracking-tight uppercase italic">Flash Sale</h1>
           </div>
-          <p className="text-lg opacity-90 mb-6 max-w-2xl">
+          <p className="text-lg opacity-90 max-w-2xl">
             Săn deal chớp nhoáng mỗi ngày. Giá hủy diệt chỉ có trong khung giờ vàng. Đừng bỏ lỡ!
           </p>
-          <div className="flex items-center gap-4 bg-white/20 backdrop-blur-sm px-6 py-3 rounded-full font-mono text-xl font-bold border border-white/30 shadow-lg">
-            <Clock className="w-6 h-6" />
-            <span>Kết thúc sau: </span>
-            <span className="text-yellow-300">02 : 45 : 19</span>
-          </div>
         </div>
       </div>
 
+      {/* GĐ6.5: flash sale do sàn tổ chức (chiến dịch slug flash-sale) */}
       <div className="max-w-7xl mx-auto px-4 mt-8">
+        <CampaignEventBlock slug="flash-sale" emptyText="Sàn chưa mở khung giờ flash sale nào. Xem flash sale của các shop bên dưới." />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 mt-10">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-bold flex items-center gap-2 text-ink">
             <TrendingUp className="text-accent" />
-            Đang diễn ra
+            Flash sale của shop
           </h2>
         </div>
 
@@ -81,18 +82,10 @@ export function FlashSalePage() {
                   <div className="mt-auto">
                     <div className="flex items-end gap-1.5 mb-1">
                       <span className="text-lg font-bold text-red-500">
-                        {formatVND(product.basePrice * 0.8)} {/* Giả lập giảm 20% trên UI */}
+                        {formatVND(product.basePrice)}
                       </span>
                     </div>
-                    <div className="text-xs text-ink-soft line-through mb-2">
-                      {formatVND(product.basePrice)}
-                    </div>
-                    <div className="w-full bg-red-100 rounded-full h-4 relative overflow-hidden flex items-center justify-center">
-                      <div className="absolute top-0 left-0 h-full bg-gradient-to-r from-red-500 to-orange-400" style={{ width: "85%" }}></div>
-                      <span className="relative z-10 text-[10px] font-bold text-white uppercase tracking-wider drop-shadow-md">
-                        Đã bán 85%
-                      </span>
-                    </div>
+                    <div className="text-xs text-ink-soft">Giá flash sale hiện ở trang sản phẩm</div>
                   </div>
                 </div>
               </Link>

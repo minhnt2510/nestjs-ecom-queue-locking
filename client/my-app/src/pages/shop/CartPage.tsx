@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
@@ -19,13 +19,19 @@ import {
   ChevronUp,
   Store,
   MessageCircle,
+  X,
+  Truck,
 } from 'lucide-react';
 import clsx from 'clsx';
 import axios from 'axios';
 import { errorMessage, useAuth } from '../../auth/AuthContext';
 import {
+  areaControllerList,
   buyerOrderControllerCreate,
   cartControllerAddItem,
+  cartControllerQuote,
+  type CartControllerQuote200,
+  type CartControllerQuote200OffersItem,
   getCartControllerGetCartQueryKey,
   productControllerFindById,
   useAddressControllerFindAll,
@@ -36,11 +42,100 @@ import { ProductImage } from '../../components/ProductImage';
 import { formatVND, pickName } from '../../lib/format';
 import { optimizeCart, type OptimizeCartResult, type AiEngine } from '../../api/ai';
 
-/** Giá sau khuyến mãi của một item (làm tròn 2 chữ số thập phân). */
+/** Giá sau khuyến mãi của một item khi chưa có báo giá server (giỏ hàng tạm của khách chưa đăng nhập). */
 function unitPrice(item: CartItemView): number {
   const percent = item.promotionPercent ?? 0;
   if (percent <= 0) return item.sku.price;
-  return Math.round(item.sku.price * (1 - percent / 100) * 100) / 100;
+  return Math.round(item.sku.price * (1 - percent / 100));
+}
+
+type Quote = CartControllerQuote200;
+type Offer = CartControllerQuote200OffersItem;
+
+function offerText(o: Offer): string {
+  const min = o.minOrderValue > 0 ? ` · đơn từ ${formatVND(o.minOrderValue)}` : '';
+  if (o.kind === 'AMOUNT') return `Giảm ${formatVND(o.amount ?? 0)}${min}`;
+  if (o.kind === 'FREESHIP') return `Freeship${o.maxDiscount ? ` tối đa ${formatVND(o.maxDiscount)}` : ''}${min}`;
+  return `Giảm ${o.percent}%${o.maxDiscount ? ` tối đa ${formatVND(o.maxDiscount)}` : ''}${min}`;
+}
+
+/** Voucher của một shop trong giỏ: chọn từ danh sách hoặc bỏ mã đang áp. */
+function ShopVouchers({
+  shopId,
+  quote,
+  codes,
+  onAdd,
+  onRemove,
+}: {
+  shopId: number;
+  quote: Quote | undefined;
+  codes: string[];
+  onAdd: (code: string) => void;
+  onRemove: (code: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  if (!quote) return null;
+  const shop = quote.shops.find((s) => s.shopId === shopId);
+  const offers = quote.offers.filter((o) => o.shopId === shopId);
+  const applied = [shop?.voucher, shop?.freeship].filter((v): v is NonNullable<typeof v> => !!v);
+  const errors = quote.voucherErrors.filter((e) => offers.some((o) => o.code === e.code));
+  if (!shop || (offers.length === 0 && applied.length === 0 && shop.combos.length === 0)) return null;
+  return (
+    <div className="border-t border-line bg-paper-emit/40 px-4 py-3 text-xs">
+      {shop.combos.map((c) => (
+        <p key={c.promotionId} className="flex items-center gap-1.5 font-semibold text-success">
+          <Flame size={13} aria-hidden /> {c.name}: -{formatVND(c.discount)}
+        </p>
+      ))}
+      {applied.map((v) => (
+        <p key={v.promotionId} className="mt-1 flex items-center gap-1.5">
+          <BadgePercent size={13} className="text-accent" aria-hidden />
+          <span className="tnum font-bold text-accent">{v.code}</span>
+          <span className="text-ink-soft">{v.discount > 0 ? `-${formatVND(v.discount)}` : 'đã áp dụng'}</span>
+          <button type="button" className="ml-1 text-ink-soft hover:text-error" aria-label={`Bỏ mã ${v.code}`} onClick={() => onRemove(v.code ?? '')}>
+            <X size={12} aria-hidden />
+          </button>
+        </p>
+      ))}
+      {errors.map((e) => (
+        <p key={e.code} className="mt-1 flex items-center gap-1.5 text-error">
+          <span className="tnum font-bold">{e.code}</span> {e.reason}
+          <button type="button" className="ml-1 hover:opacity-70" aria-label={`Bỏ mã ${e.code}`} onClick={() => onRemove(e.code)}>
+            <X size={12} aria-hidden />
+          </button>
+        </p>
+      ))}
+      {offers.length > 0 && (
+        <button type="button" className="mt-1.5 inline-flex items-center gap-1 font-semibold text-accent hover:underline" onClick={() => setOpen((v) => !v)}>
+          <BadgePercent size={13} aria-hidden /> Voucher của shop ({offers.length}) {open ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+        </button>
+      )}
+      {open && (
+        <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
+          {offers.map((o) => {
+            const using = codes.includes(o.code);
+            return (
+              <li key={o.promotionId} className={clsx('flex items-center justify-between gap-2 rounded-md border bg-white px-2.5 py-2', using ? 'border-accent' : 'border-line')}>
+                <span className="min-w-0">
+                  <span className="tnum block font-bold text-ink">{o.code} <span className="font-normal text-ink-soft">· {o.name}</span></span>
+                  <span className="block text-ink-soft">{offerText(o)}</span>
+                  {!o.eligible && o.reason && <span className="block text-error">{o.reason}</span>}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn--sm btn--ghost shrink-0"
+                  disabled={!o.eligible && !using}
+                  onClick={() => (using ? onRemove(o.code) : onAdd(o.code))}
+                >
+                  <span className="btn-label">{using ? 'Bỏ' : 'Dùng'}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 function CartAiOptimizer({
@@ -194,6 +289,10 @@ function CartAiOptimizer({
   );
 }
 
+function newCheckoutKey(): string {
+  return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
 export function CartPage() {
   const { status, user } = useAuth();
   const navigate = useNavigate();
@@ -210,17 +309,47 @@ export function CartPage() {
   const [shippingAddress, setShippingAddress] = useState(
     () => localStorage.getItem('lastShippingAddress') || ''
   );
+  // GĐ3: tỉnh/thành nhận hàng (34 đơn vị) — quyết định phí ship theo vùng.
+  const [shippingProvinceCode, setShippingProvinceCode] = useState(() => {
+    try {
+      return localStorage.getItem('lastShippingProvince') || '';
+    } catch {
+      return '';
+    }
+  });
+  const { data: areas = [] } = useQuery({
+    queryKey: ['/areas'],
+    queryFn: () => areaControllerList().then((r) => r.data),
+    staleTime: 600_000,
+  });
   const [shippingError, setShippingError] = useState<string | null>(null);
   const [searchParams] = useSearchParams();
-  const [voucherCode, setVoucherCode] = useState(() => searchParams.get('voucher')?.toUpperCase() ?? '');
+  // GĐ2: mỗi shop tối đa 1 voucher giảm giá + 1 voucher freeship; server kiểm và báo lỗi từng mã.
+  const [voucherCodes, setVoucherCodes] = useState<string[]>(() => {
+    const v = searchParams.get('voucher')?.toUpperCase();
+    return v ? [v] : [];
+  });
+  const [voucherInput, setVoucherInput] = useState('');
+  const addCode = (raw: string) => {
+    const code = raw.trim().toUpperCase();
+    if (!/^[A-Z0-9]{4,20}$/.test(code)) {
+      toast.error('Mã giảm giá không hợp lệ (4-20 ký tự chữ và số)');
+      return;
+    }
+    setVoucherCodes((prev) => (prev.includes(code) ? prev : [...prev, code]));
+  };
+  const removeCode = (code: string) => setVoucherCodes((prev) => prev.filter((c) => c !== code));
   const [paymentMethod, setPaymentMethod] = useState<'COD' | 'VNPAY'>('COD');
+  // GĐ1.13: khóa chống đặt lặp cho một lần checkout; gửi lại cùng khóa thì server trả đơn đã tạo.
+  const [checkoutKey, setCheckoutKey] = useState(newCheckoutKey);
 
   const hasAddedTargetRef = useRef(false);
   useEffect(() => {
     const v = searchParams.get('voucher');
     if (v) {
-      setVoucherCode(v.toUpperCase());
-      toast.info(`Đã tự động điền mã giảm giá thỏa thuận: ${v.toUpperCase()}`);
+      const code = v.toUpperCase();
+      setVoucherCodes((prev) => (prev.includes(code) ? prev : [...prev, code]));
+      toast.info(`Đã tự động điền mã giảm giá thỏa thuận: ${code}`);
     }
 
     const targetPid = searchParams.get('productId') ? Number(searchParams.get('productId')) : null;
@@ -285,15 +414,23 @@ export function CartPage() {
         setShippingName(defaultAddr.fullName);
         setShippingPhone(defaultAddr.phone);
         setShippingAddress(`${defaultAddr.detail}, ${defaultAddr.ward}, ${defaultAddr.district}, ${defaultAddr.province}`);
+        if (!shippingProvinceCode && defaultAddr.provinceCode) setShippingProvinceCode(defaultAddr.provinceCode);
       }
     }
-  }, [user, addresses, shippingAddress, shippingName, shippingPhone]);
+  }, [user, addresses, shippingAddress, shippingName, shippingPhone, shippingProvinceCode]);
 
   useEffect(() => {
     if (shippingAddress) {
       localStorage.setItem('lastShippingAddress', shippingAddress);
     }
   }, [shippingAddress]);
+  useEffect(() => {
+    try {
+      if (shippingProvinceCode) localStorage.setItem('lastShippingProvince', shippingProvinceCode);
+    } catch {
+      /* bỏ qua */
+    }
+  }, [shippingProvinceCode]);
 
   // đồng bộ lựa chọn khi giỏ thay đổi (thêm/xóa/đăng nhập)
   useEffect(() => {
@@ -329,6 +466,25 @@ export function CartPage() {
   const selectedDiscount = selectedOriginal - selectedTotal;
   const allSelected = items.length > 0 && selected.size === items.length;
 
+  // GĐ2: báo giá từ server (cùng cách tính với lúc đặt hàng). Khóa gồm số lượng để tính lại khi đổi giỏ.
+  const selectedKey = selectedItems.map((i) => `${i.id}x${i.quantity}`).join(',');
+  const quoteQuery = useQuery({
+    queryKey: ['/cart/quote', selectedKey, voucherCodes.join(','), shippingProvinceCode],
+    queryFn: () =>
+      cartControllerQuote({
+        cartItemIds: selectedItems.map((i) => i.id),
+        voucherCodes,
+        shippingProvinceCode: shippingProvinceCode || undefined,
+      }).then((r) => r.data),
+    enabled: authenticated && selectedItems.length > 0,
+    placeholderData: keepPreviousData,
+    staleTime: 10_000,
+  });
+  const quote = authenticated && selectedItems.length > 0 ? quoteQuery.data : undefined;
+  const quoteLine = (id: number) => quote?.lines.find((l) => l.key === id);
+  // Mã người mua nhập tay không thuộc shop nào trong giỏ (hoặc không tồn tại).
+  const orphanErrors = (quote?.voucherErrors ?? []).filter((e) => !(quote?.offers ?? []).some((o) => o.code === e.code));
+
   const toggle = (id: number) => {
     setSelected((prev) => {
       const next = new Set(prev);
@@ -362,32 +518,46 @@ export function CartPage() {
     mutationFn: (cartItemIds: number[]) =>
       buyerOrderControllerCreate({
         cartItemIds,
-        voucherCode: voucherCode.trim() || undefined,
+        voucherCodes,
+        expectedTotal: quote?.totals.total,
         shippingName: shippingName.trim() || undefined,
         shippingPhone: shippingPhone.trim() || undefined,
         shippingAddress: shippingAddress.trim() || undefined,
+        shippingProvinceCode,
+        requestKey: checkoutKey,
       }),
     onSuccess: ({ data }) => {
+      setCheckoutKey(newCheckoutKey());
       queryClient.invalidateQueries({ queryKey: ['/cart'] });
       queryClient.invalidateQueries({ queryKey: ['/buyer/orders'] });
-      toast.success('Đã tạo đơn hàng');
-      navigate(`/orders/${data.id}`);
+      const ids = data.orders.map((o) => o.id);
+      toast.success(ids.length > 1 ? `Đã tạo ${ids.length} đơn hàng theo từng cửa hàng` : 'Đã tạo đơn hàng');
+      navigate(`/checkout/success?orders=${ids.join(',')}`);
     },
-    onError: (err) => toast.error(errorMessage(err)),
+    onError: (err) => {
+      toast.error(errorMessage(err));
+      // Giá đổi / hết suất / hết lượt: lấy báo giá mới để người mua xem lại.
+      queryClient.invalidateQueries({ queryKey: ['/cart/quote'] });
+    },
   });
 
   const vnpayMutation = useMutation({
     mutationFn: (cartItemIds: number[]) => axios.post<{ id: number }>('/buyer/payments/vnpay', {
       cartItemIds,
-      voucherCode: voucherCode.trim() || undefined,
+      voucherCodes,
+      expectedTotal: quote?.totals.total,
       shippingName: shippingName.trim(),
       shippingPhone: shippingPhone.trim(),
       shippingAddress: shippingAddress.trim(),
+      shippingProvinceCode,
     }),
     onSuccess: ({ data }) => {
       navigate(`/payments/${data.id}`);
     },
-    onError: (err) => toast.error(errorMessage(err)),
+    onError: (err) => {
+      toast.error(errorMessage(err));
+      queryClient.invalidateQueries({ queryKey: ['/cart/quote'] });
+    },
   });
 
   const step = (item: CartItemView, delta: number) => {
@@ -398,6 +568,8 @@ export function CartPage() {
   };
 
   const checkout = () => {
+    // Chặn nhấn lặp khi yêu cầu trước chưa trả về (server còn khóa theo người mua).
+    if (orderMutation.isPending || vnpayMutation.isPending) return;
     if (!authenticated) {
       navigate('/login', {
         state: { from: location.pathname },
@@ -412,6 +584,10 @@ export function CartPage() {
       setShippingError('Vui lòng điền đầy đủ tên người nhận, số điện thoại và địa chỉ');
       return;
     }
+    if (!shippingProvinceCode) {
+      setShippingError('Vui lòng chọn tỉnh/thành nhận hàng để tính phí vận chuyển');
+      return;
+    }
     if (shippingPhone.trim().length < 8) {
       setShippingError('Số điện thoại phải có ít nhất 8 chữ số');
       return;
@@ -420,9 +596,17 @@ export function CartPage() {
       setShippingError('Địa chỉ giao hàng quá ngắn (tối thiểu 5 ký tự)');
       return;
     }
-    const code = voucherCode.trim();
-    if (code && !/^[A-Z0-9]{4,20}$/i.test(code)) {
-      setShippingError('Mã giảm giá không hợp lệ (4-20 ký tự chữ và số)');
+    if (quote && quote.voucherErrors.length > 0) {
+      setShippingError(`Mã ${quote.voucherErrors[0].code}: ${quote.voucherErrors[0].reason} Bỏ mã này hoặc chọn mã khác để đặt hàng.`);
+      return;
+    }
+    if (authenticated && quoteQuery.isFetching) {
+      setShippingError('Đang tính lại giá, vui lòng thử lại sau giây lát.');
+      return;
+    }
+    // Không có báo giá thì người mua chưa thấy phí ship: không cho đặt (tránh gửi đơn không kèm tổng kiểm tra).
+    if (authenticated && !quote) {
+      setShippingError('Chưa tính được giá và phí vận chuyển. Bấm "Tính lại" rồi đặt hàng.');
       return;
     }
     setShippingError(null);
@@ -542,8 +726,15 @@ export function CartPage() {
                   {group.items.map((item, idx) => {
                     const productName = pickName(item.sku.product.translations);
                     const brandName = pickName(item.sku.product.brand.translations);
-                    const finalPrice = unitPrice(item);
+                    const ql = quoteLine(item.id);
+                    const finalPrice = ql ? ql.unitPrice : unitPrice(item);
                     const lineTotal = item.quantity * finalPrice;
+                    const isFlash = ql?.priceSource === 'FLASH_SALE';
+                    const percentOff = ql
+                      ? ql.basePrice > 0 && ql.unitPrice < ql.basePrice
+                        ? Math.round((1 - ql.unitPrice / ql.basePrice) * 100)
+                        : 0
+                      : (item.promotionPercent ?? 0);
                     const atMax = item.quantity >= item.sku.stock;
                     const checked = selected.has(item.id);
                     return (
@@ -579,16 +770,28 @@ export function CartPage() {
                               {brandName ? `${brandName} · ` : ''}
                               <span className="tnum">{item.sku.value}</span>
                             </p>
+                            {isFlash && (
+                              <p className="mt-1 inline-flex items-center gap-1 rounded-sm bg-error/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-error">
+                                <Zap size={10} aria-hidden /> Flash sale
+                              </p>
+                            )}
+                            {ql?.flashNotice && (
+                              <p className="mt-1 text-xs font-medium text-error">
+                                {ql.flashNotice.available > 0
+                                  ? `Chỉ còn ${ql.flashNotice.available} suất giá sale ${formatVND(ql.flashNotice.salePrice)}. Giảm số lượng xuống ${ql.flashNotice.available} để được giá sale.`
+                                  : `Đã hết suất giá sale ${formatVND(ql.flashNotice.salePrice)}, đang tính giá thường.`}
+                              </p>
+                            )}
                           </div>
                         </div>
 
                         <p className="tnum text-left text-sm md:text-right">
-                          {item.promotionPercent ? (
+                          {percentOff > 0 ? (
                             <span className="inline-flex flex-col items-start gap-0.5 md:items-end">
                               <span className="flex items-center gap-1">
                                 <s className="text-ink-soft">{formatVND(item.sku.price)}</s>
                                 <span className="rounded-sm bg-error/10 px-1 py-px text-[10px] font-bold text-error">
-                                  -{item.promotionPercent}%
+                                  {isFlash ? <Zap size={9} className="mr-0.5 inline" aria-hidden /> : null}-{percentOff}%
                                 </span>
                               </span>
                               <span className="font-semibold text-accent">
@@ -640,6 +843,9 @@ export function CartPage() {
                       </div>
                     );
                   })}
+                  {authenticated && (
+                    <ShopVouchers shopId={group.shopId} quote={quote} codes={voucherCodes} onAdd={addCode} onRemove={removeCode} />
+                  )}
                 </section>
               );
             })}
@@ -659,7 +865,7 @@ export function CartPage() {
             {/* AI Cart Optimizer */}
             <CartAiOptimizer
               selectedIds={Array.from(selected)}
-              onApplyVoucher={(code) => setVoucherCode(code)}
+              onApplyVoucher={(code) => addCode(code)}
             />
 
             <h2 className="text-sm font-bold text-ink">Tóm tắt đơn hàng</h2>
@@ -681,6 +887,7 @@ export function CartPage() {
                           setShippingName(addr.fullName);
                           setShippingPhone(addr.phone);
                           setShippingAddress(`${addr.detail}, ${addr.ward}, ${addr.district}, ${addr.province}`);
+                          if (addr.provinceCode) setShippingProvinceCode(addr.provinceCode);
                         }
                       }}
                       defaultValue=""
@@ -710,6 +917,17 @@ export function CartPage() {
                     onChange={(e) => setShippingPhone(e.target.value)}
                     aria-label="Số điện thoại người nhận"
                   />
+                  <select
+                    className="input w-full cursor-pointer"
+                    value={shippingProvinceCode}
+                    onChange={(e) => setShippingProvinceCode(e.target.value)}
+                    aria-label="Tỉnh/thành nhận hàng"
+                  >
+                    <option value="">-- Tỉnh/thành nhận hàng * --</option>
+                    {areas.map((a) => (
+                      <option key={a.code} value={a.code}>{a.name}</option>
+                    ))}
+                  </select>
                   <textarea
                     className="input min-h-16 w-full resize-y"
                     placeholder="Địa chỉ nhận hàng *"
@@ -737,21 +955,36 @@ export function CartPage() {
                   <BadgePercent size={13} aria-hidden />
                   Mã giảm giá
                 </p>
-                <div className="mt-2.5 flex items-stretch gap-2">
+                <form
+                  className="mt-2.5 flex items-stretch gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    addCode(voucherInput);
+                    setVoucherInput('');
+                  }}
+                >
                   <input
                     className="input tnum"
                     placeholder="Nhập mã (vd: SALE20)"
-                    value={voucherCode}
-                    onChange={(e) =>
-                      setVoucherCode(e.target.value.toUpperCase())
-                    }
+                    value={voucherInput}
+                    onChange={(e) => setVoucherInput(e.target.value.toUpperCase())}
                     maxLength={20}
                     aria-label="Mã giảm giá"
                   />
-                </div>
+                  <button type="submit" className="btn btn--ghost btn--sm shrink-0" disabled={!voucherInput.trim()}>
+                    <span className="btn-label">Áp dụng</span>
+                  </button>
+                </form>
+                {orphanErrors.map((e) => (
+                  <p key={e.code} className="mt-1.5 flex items-center gap-1.5 text-xs text-error">
+                    <span className="tnum font-bold">{e.code}</span> {e.reason}
+                    <button type="button" className="hover:opacity-70" aria-label={`Bỏ mã ${e.code}`} onClick={() => removeCode(e.code)}>
+                      <X size={12} aria-hidden />
+                    </button>
+                  </p>
+                ))}
                 <p className="mt-1.5 text-xs text-ink-soft">
-                  Mã sẽ được kiểm tra khi đặt hàng. Mã sai hoặc hết lượt sẽ báo
-                  lỗi.
+                  Mỗi shop dùng được 1 voucher giảm giá và 1 voucher freeship. Chọn voucher ngay dưới từng shop.
                 </p>
               </div>
             )}
@@ -763,20 +996,73 @@ export function CartPage() {
                   {selectedCount} ({selectedItems.length} loại)
                 </dd>
               </div>
-              {selectedDiscount > 0 && (
-                <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-sm text-ink-soft">Giảm giá</dt>
-                  <dd className="tnum text-sm font-semibold text-error">
-                    -{formatVND(selectedDiscount)}
-                  </dd>
-                </div>
+              {quote ? (
+                <>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="text-sm text-ink-soft">Tiền hàng</dt>
+                    <dd className="tnum text-sm text-ink">{formatVND(quote.totals.itemsSubtotal)}</dd>
+                  </div>
+                  {quote.totals.productDiscount > 0 && (
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-sm text-ink-soft">Giảm giá / flash sale</dt>
+                      <dd className="tnum text-sm font-semibold text-error">-{formatVND(quote.totals.productDiscount)}</dd>
+                    </div>
+                  )}
+                  {quote.totals.comboDiscount > 0 && (
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-sm text-ink-soft">Combo</dt>
+                      <dd className="tnum text-sm font-semibold text-error">-{formatVND(quote.totals.comboDiscount)}</dd>
+                    </div>
+                  )}
+                  {quote.totals.voucherDiscount > 0 && (
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-sm text-ink-soft">Voucher shop</dt>
+                      <dd className="tnum text-sm font-semibold text-error">-{formatVND(quote.totals.voucherDiscount)}</dd>
+                    </div>
+                  )}
+                  {(quote.totals.shippingFee > 0 || quote.shipping?.missingProvince) && (
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="flex items-center gap-1 text-sm text-ink-soft"><Truck size={13} aria-hidden /> Phí vận chuyển</dt>
+                      <dd className="tnum text-sm text-ink">
+                        {quote.shipping?.missingProvince ? <span className="text-xs text-ink-soft">Chọn tỉnh/thành để tính</span> : formatVND(quote.totals.shippingFee)}
+                      </dd>
+                    </div>
+                  )}
+                  {quote.totals.shippingDiscount > 0 && (
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-sm text-ink-soft">Giảm phí vận chuyển</dt>
+                      <dd className="tnum text-sm font-semibold text-error">-{formatVND(quote.totals.shippingDiscount)}</dd>
+                    </div>
+                  )}
+                  <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
+                    <dt className="text-sm text-ink-soft">Tổng thanh toán</dt>
+                    <dd className={clsx('tnum text-2xl font-extrabold text-accent', quoteQuery.isFetching && 'opacity-60')}>
+                      {formatVND(quote.totals.total)}
+                    </dd>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {authenticated && selectedItems.length > 0 && quoteQuery.isError && (
+                    <div className="rounded-lg bg-error/10 px-3 py-2 text-xs text-error" role="alert">
+                      Chưa tính được giá và phí vận chuyển.{' '}
+                      <button type="button" className="font-semibold underline" onClick={() => quoteQuery.refetch()}>
+                        Tính lại
+                      </button>
+                    </div>
+                  )}
+                  {selectedDiscount > 0 && (
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-sm text-ink-soft">Giảm giá</dt>
+                      <dd className="tnum text-sm font-semibold text-error">-{formatVND(selectedDiscount)}</dd>
+                    </div>
+                  )}
+                  <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
+                    <dt className="text-sm text-ink-soft">Tổng tiền</dt>
+                    <dd className="tnum text-2xl font-extrabold text-accent">{formatVND(selectedTotal)}</dd>
+                  </div>
+                </>
               )}
-              <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
-                <dt className="text-sm text-ink-soft">Tổng tiền</dt>
-                <dd className="tnum text-2xl font-extrabold text-accent">
-                  {formatVND(selectedTotal)}
-                </dd>
-              </div>
             </dl>
             {authenticated && (
               <fieldset className="mt-4 border-t border-line pt-4">

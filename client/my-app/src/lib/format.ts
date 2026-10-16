@@ -57,6 +57,22 @@ export function orderStatusLabel(status: string): string {
     DELIVERED: 'Đã giao',
     RETURNED: 'Đã trả hàng',
     CANCELLED: 'Đã hủy',
+    DELIVERY_FAILED: 'Giao thất bại',
+  };
+  return labels[status] ?? status;
+}
+
+/** GĐ3: trạng thái vận đơn. */
+export function shipmentStatusLabel(status: string): string {
+  const labels: Record<string, string> = {
+    CREATED: 'Đã tạo vận đơn',
+    PICKING: 'Đã lấy hàng',
+    IN_TRANSIT: 'Đang vận chuyển',
+    DELIVERED: 'Giao thành công',
+    FAILED: 'Giao thất bại',
+    RETURNING: 'Đang hoàn hàng',
+    RETURNED: 'Đã hoàn về shop',
+    CANCELLED: 'Đã hủy vận đơn',
   };
   return labels[status] ?? status;
 }
@@ -69,6 +85,7 @@ export function orderStatusClass(status: string): string {
     DELIVERED: 'badge--active',
     RETURNED: 'badge--pending',
     CANCELLED: 'badge--blocked',
+    DELIVERY_FAILED: 'badge--blocked',
   };
   return classes[status] ?? '';
 }

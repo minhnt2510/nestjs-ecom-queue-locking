@@ -42,6 +42,18 @@ export const snapshotSchema = z.object({
     .optional(),
   days: z.number(),
   capturedAt: z.string(),
+  daily: z
+    .array(
+      z.object({
+        date: z.string(),
+        previousDate: z.string(),
+        orders: z.number(),
+        previousOrders: z.number(),
+        value: z.number(),
+        previousValue: z.number(),
+      }),
+    )
+    .optional(),
   range: z.object({
     start: z.string(),
     end: z.string(),

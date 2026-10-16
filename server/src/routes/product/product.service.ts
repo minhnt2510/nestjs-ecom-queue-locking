@@ -1,4 +1,5 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { contentChanges, parseAttributeFilter } from '../../shared/catalog/content-version.js';
 import { ROLES } from '../../shared/constants/role.constants.js';
 import { MessageService } from '../../shared/messages/index.js';
 import { BrandRepository } from '../../shared/repositories/brand.repository.js';
@@ -43,6 +44,7 @@ export class ProductService {
       page: query.page,
       limit: query.limit,
       isFlashSale: query.isFlashSale,
+      attributes: parseAttributeFilter(query.attrs),
     });
   }
 
@@ -120,7 +122,10 @@ export class ProductService {
       basePrice: dto.basePrice,
       virtualPrice: dto.virtualPrice,
       brandId: dto.brandId,
-      isPublic: dto.isPublic,
+      // GĐ5.6: nháp luôn ẩn cho tới khi đăng (tay hoặc theo giờ hẹn).
+      isPublic: dto.isDraft ? false : dto.isPublic,
+      isDraft: dto.isDraft,
+      publishAt: dto.isDraft ? (dto.publishAt ?? null) : null,
       ownerId: userId,
       brandName: brand.translations[0]?.name ?? '',
       categoryName: dto.categoryIds[0]
@@ -164,11 +169,25 @@ export class ProductService {
       }
     }
 
+    // GĐ5.6: seller đổi tên/mô tả/ảnh/danh mục → về chờ duyệt, tăng phiên bản nội dung (admin duyệt theo phiên bản — Codex A2.5).
+    const before = await this.productRepository.contentSnapshot(id);
+    const changed =
+      roleName === ROLES.ADMIN
+        ? []
+        : contentChanges(before, {
+            translations: dto.translations,
+            categoryIds: dto.categoryIds,
+            skuImages: dto.skus?.map((s) => s.images ?? []),
+          });
+    const draft = dto.isDraft ?? before.isDraft;
     return this.productRepository.update(id, {
       basePrice: dto.basePrice,
       virtualPrice: dto.virtualPrice,
       brandId: dto.brandId,
-      isPublic: dto.isPublic,
+      isPublic: draft ? false : dto.isDraft === false && before.isDraft ? (dto.isPublic ?? true) : dto.isPublic,
+      isDraft: dto.isDraft,
+      publishAt: dto.isDraft === false ? null : dto.publishAt,
+      ...(changed.length ? { moderationStatus: 'PENDING' as const, bumpContentVersion: true } : {}),
       updatedById: userId,
       brandName: dto.brandId
         ? ((await this.brandRepository.findById(dto.brandId))
@@ -220,22 +239,38 @@ export class ProductService {
   }
 
   /** Admin duyệt/từ chối listing sản phẩm. */
-  async moderate(id: number, status: 'PENDING' | 'APPROVED' | 'REJECTED') {
+  /**
+   * A2.4–A2.5: duyệt/từ chối đúng phiên bản nội dung Admin đang xem. Chỉ đổi `moderationStatus`
+   * (giá, tồn, nội dung giữ nguyên). Phiên bản đã cũ → 409; quyết định trùng trạng thái hiện tại thì không
+   * ghi và không gửi lại thông báo.
+   */
+  async moderate(id: number, status: 'PENDING' | 'APPROVED' | 'REJECTED', contentVersion: number, note?: string) {
     const product = await this.productRepository.findById(id);
     if (!product) {
       throw new NotFoundException(this.messageService.t('productNotFound'));
     }
-    // dùng update của productRepository — updatedById là optional khi admin action
-    const updated = await this.productRepository.update(id, {
-      moderationStatus: status,
-      updatedById: product.updatedById ?? product.createdById ?? 0,
-    });
+    const staleMessage = (v: number) =>
+      `Seller đã sửa nội dung sản phẩm (phiên bản hiện tại v${v}, bạn đang xem v${contentVersion}). Tải lại để xem bản mới trước khi duyệt.`;
+    if (product.contentVersion !== contentVersion) throw new ConflictException(staleMessage(product.contentVersion));
+    if (product.moderationStatus === status) return product;
+
+    const changed = await this.productRepository.moderate(id, contentVersion, status);
+    if (!changed) {
+      const now = await this.productRepository.findById(id);
+      if (now && now.contentVersion !== contentVersion) throw new ConflictException(staleMessage(now.contentVersion));
+      return now; // Admin khác vừa ra cùng quyết định
+    }
+    const updated = await this.productRepository.findById(id);
 
     if (updated?.createdById && status !== 'PENDING') {
+      const name = product.translations[0]?.name ?? product.sku;
       void this.notificationService.notifyShop(updated.createdById, {
         type: 'PRODUCT',
         title: 'Kiểm duyệt sản phẩm',
-        message: `Sản phẩm "${product.translations[0]?.name ?? product.sku}" đã bị ${status === 'APPROVED' ? 'chấp nhận' : 'từ chối'}`,
+        message:
+          status === 'APPROVED'
+            ? `Sản phẩm "${name}" (phiên bản v${contentVersion}) đã được duyệt.`
+            : `Sản phẩm "${name}" (phiên bản v${contentVersion}) bị từ chối${note ? `: ${note}` : '.'}`,
         referenceId: product.id,
         referenceType: 'PRODUCT',
       });

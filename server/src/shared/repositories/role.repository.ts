@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { BaseRepository } from './base.repository.js';
+import { PERMISSIONS } from '../constants/role.constants.js';
+import { withAdminAccessMutation } from './admin-access-policy.js';
+import { NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class RoleRepository extends BaseRepository {
@@ -26,19 +29,35 @@ export class RoleRepository extends BaseRepository {
     });
   }
 
-  async create(data: Prisma.RoleCreateInput) {
-    return this.prisma.role.create({ data });
+  async create(data: Prisma.RoleCreateInput, requesterId: number) {
+    return withAdminAccessMutation(
+      this.prisma,
+      requesterId,
+      PERMISSIONS.role.create,
+      (tx) => tx.role.create({ data }),
+    );
   }
 
-  async update(id: number, data: Prisma.RoleUpdateInput) {
-    return this.prisma.role.update({ where: { id }, data });
+  async update(id: number, data: Prisma.RoleUpdateInput, requesterId: number) {
+    return withAdminAccessMutation(
+      this.prisma,
+      requesterId,
+      PERMISSIONS.role.update,
+      (tx) => tx.role.update({ where: { id, deletedAt: null }, data }),
+    );
   }
 
-  async softDelete(id: number) {
-    return this.prisma.role.update({
-      where: { id },
-      data: { deletedAt: new Date() },
-    });
+  async softDelete(id: number, requesterId: number) {
+    return withAdminAccessMutation(
+      this.prisma,
+      requesterId,
+      PERMISSIONS.role.delete,
+      (tx) =>
+        tx.role.update({
+          where: { id },
+          data: { deletedAt: new Date(), updatedById: requesterId },
+        }),
+    );
   }
 
   async assignPermissionsByName(roleId: number, names: string[]) {
@@ -54,16 +73,45 @@ export class RoleRepository extends BaseRepository {
     });
   }
 
-  async assignPermissions(roleId: number, permissionIds: number[]) {
-    await this.prisma.permissionsRole.createMany({
-      data: permissionIds.map((permissionId) => ({ roleId, permissionId })),
-      skipDuplicates: true,
-    });
+  async assignPermissions(
+    roleId: number,
+    permissionIds: number[],
+    requesterId: number,
+  ) {
+    return withAdminAccessMutation(
+      this.prisma,
+      requesterId,
+      PERMISSIONS.role.assign,
+      async (tx) => {
+        const role = await tx.role.findFirst({
+          where: { id: roleId, deletedAt: null },
+        });
+        const count = await tx.permission.count({
+          where: { id: { in: permissionIds }, deletedAt: null },
+        });
+        if (!role || count !== new Set(permissionIds).size)
+          throw new NotFoundException('Vai trò hoặc quyền không còn tồn tại.');
+        return tx.permissionsRole.createMany({
+          data: permissionIds.map((permissionId) => ({ roleId, permissionId })),
+          skipDuplicates: true,
+        });
+      },
+    );
   }
 
-  async removePermission(roleId: number, permissionId: number) {
-    await this.prisma.permissionsRole.deleteMany({
-      where: { roleId, permissionId },
-    });
+  async removePermission(
+    roleId: number,
+    permissionId: number,
+    requesterId: number,
+  ) {
+    return withAdminAccessMutation(
+      this.prisma,
+      requesterId,
+      PERMISSIONS.role.assign,
+      (tx) =>
+        tx.permissionsRole.deleteMany({
+          where: { roleId, permissionId },
+        }),
+    );
   }
 }

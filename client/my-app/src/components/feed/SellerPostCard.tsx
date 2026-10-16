@@ -12,30 +12,37 @@ import {
 import { toast } from 'sonner';
 import {
   useLikePostMutation,
+  socialFeedApi,
   type SellerPostItem,
   type SellerPostType,
 } from '../../api/social-feed';
 import { FollowButton } from '../FollowButton';
-import { formatVND, formatDateTime } from '../../lib/format';
+import { formatVND, formatDateTime, imageUrl } from '../../lib/format';
 
 export function SellerPostCard({ post }: { post: SellerPostItem }) {
   const navigate = useNavigate();
   const [likes, setLikes] = useState(post.likesCount || 0);
-  const [hasLiked, setHasLiked] = useState(false);
+  const [hasLiked, setHasLiked] = useState(!!post.liked);
 
   const likeMutation = useLikePostMutation();
 
   const shopName = post.seller.shopName || post.seller.name;
   const avatarUrl = post.seller.shopSetting?.logo || post.seller.avatar;
 
+  // GĐ7.5: thích / bỏ thích, mỗi người một lượt (server đếm); cần đăng nhập.
   const handleLike = async () => {
-    if (hasLiked) return;
-    setLikes((prev) => prev + 1);
-    setHasLiked(true);
+    const before = { likes, hasLiked };
+    setHasLiked(!hasLiked);
+    setLikes((prev) => Math.max(0, prev + (hasLiked ? -1 : 1)));
     try {
-      await likeMutation.mutateAsync(post.id);
-    } catch {
-      // quiet fallback
+      const res = await likeMutation.mutateAsync(post.id);
+      setLikes(res.likesCount);
+      setHasLiked(res.liked);
+    } catch (err) {
+      setLikes(before.likes);
+      setHasLiked(before.hasLiked);
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      toast.error(status === 401 ? 'Đăng nhập để thích bài viết' : 'Không thích được bài viết, thử lại sau');
     }
   };
 
@@ -192,8 +199,38 @@ export function SellerPostCard({ post }: { post: SellerPostItem }) {
         </div>
       )}
 
-      {/* ── Attached Product Box ── */}
-      {product && productName && (
+      {/* ── GĐ7.5: nhiều sản phẩm trong bài; link mang ref=post để đo đơn từ bài đăng (GĐ7.6) ── */}
+      {(post.products?.length ?? 0) > 0 && (
+        <div className="mx-4 mb-3 space-y-2">
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-accent">Sản phẩm trong bài</span>
+          {post.products!.map((p) => (
+            <Link
+              key={p.id}
+              to={`/products/${p.id}?ref=post:${post.id}`}
+              onClick={() => socialFeedApi.clickPost(post.id, p.id)}
+              className="flex items-center justify-between gap-3 rounded-xs border border-line-strong bg-paper-emit/30 p-2 hover:border-accent"
+            >
+              <span className="flex min-w-0 items-center gap-3">
+                {p.image ? (
+                  <img src={imageUrl(p.image)} alt={p.name} className="h-11 w-11 shrink-0 rounded-xs border border-line bg-white object-cover" />
+                ) : (
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xs border border-line bg-white text-ink-soft">
+                    <Store size={16} />
+                  </span>
+                )}
+                <span className="min-w-0">
+                  <span className="block truncate text-xs font-semibold text-ink">{p.name}</span>
+                  <span className="block text-sm font-bold text-ink">{formatVND(p.price)}</span>
+                </span>
+              </span>
+              <ExternalLink size={12} className="shrink-0 text-accent" />
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {/* ── Attached Product Box (bài cũ chưa có danh sách sản phẩm) ── */}
+      {!(post.products?.length) && product && productName && (
         <div className="mx-4 mb-3 rounded-xs border border-line-strong bg-paper-emit/30 p-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             {productImage ? (
@@ -222,7 +259,8 @@ export function SellerPostCard({ post }: { post: SellerPostItem }) {
 
           <div className="flex items-center gap-2 shrink-0">
             <Link
-              to={`/products/${product.id}`}
+              to={`/products/${product.id}?ref=post:${post.id}`}
+              onClick={() => socialFeedApi.clickPost(post.id, product.id)}
               className="inline-flex items-center gap-1.5 rounded-xs bg-accent px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-accent-strong transition-colors"
             >
               <span>Xem ngay</span>

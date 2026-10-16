@@ -80,6 +80,9 @@ const vi = {
   notificationNotFound: 'Không tìm thấy thông báo',
   addressNotFound: 'Không tìm thấy địa chỉ',
   addressLimitReached: 'Số lượng địa chỉ đã đạt giới hạn tối đa',
+  orderStatusChanged: 'Đơn hàng vừa được thay đổi bởi thao tác khác. Vui lòng tải lại rồi thử lại',
+  cartItemReservedForPayment: 'Một số sản phẩm trong giỏ đang được giữ cho giao dịch VNPAY chưa hoàn tất. Hãy hoàn tất hoặc chờ giao dịch đó hết hạn',
+  withdrawalExceedsAvailable: 'Số tiền rút vượt số dư khả dụng (đã trừ các yêu cầu rút đang chờ duyệt)',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
@@ -162,6 +165,9 @@ const en: Record<keyof typeof vi, string> = {
   notificationNotFound: 'Notification not found',
   addressNotFound: 'Address not found',
   addressLimitReached: 'Maximum number of addresses reached',
+  orderStatusChanged: 'This order was just changed by another action. Please reload and try again',
+  cartItemReservedForPayment: 'Some cart items are reserved for an unfinished VNPAY payment. Complete or wait for that payment to expire',
+  withdrawalExceedsAvailable: 'Amount exceeds the available balance (pending withdrawal requests are already deducted)',
 };
 
 import { getCurrentLang } from '../language/language-context.js';

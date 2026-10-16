@@ -13,7 +13,7 @@ export class RolesService {
   async getClientRole(): Promise<Role> {
     const role = await this.roleRepository.findByName('USER');
 
-    if (!role) {
+    if (!role || !role.isActive) {
       throw new NotFoundException(this.messageService.t('roleNotFound'));
     }
 

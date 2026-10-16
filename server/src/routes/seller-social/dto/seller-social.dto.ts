@@ -7,6 +7,10 @@ export const createSellerPostSchema = z.object({
   content: z.string().min(1).max(2000),
   images: z.array(z.string().url()).max(5).default([]),
   productId: z.number().int().positive().optional(),
+  /** GĐ7.5: tối đa 6 sản phẩm trong bài */
+  productIds: z.array(z.number().int().positive()).max(6).optional(),
+  /** GĐ7.5: hẹn giờ đăng (tương lai, tối đa 30 ngày); bỏ trống = đăng ngay */
+  publishAt: z.string().refine((v) => !Number.isNaN(Date.parse(v)), 'Ngày giờ không hợp lệ').optional(),
 });
 export class CreateSellerPostDto extends createZodDto(createSellerPostSchema) {}
 
@@ -16,8 +20,15 @@ export const updateSellerPostSchema = z.object({
   content: z.string().min(1).max(2000).optional(),
   images: z.array(z.string().url()).max(5).optional(),
   productId: z.number().int().positive().nullable().optional(),
+  productIds: z.array(z.number().int().positive()).max(6).optional(),
+  /** Chỉ đổi được khi bài chưa đăng; null = đăng ngay */
+  publishAt: z.string().refine((v) => !Number.isNaN(Date.parse(v)), 'Ngày giờ không hợp lệ').nullable().optional(),
   isPinned: z.boolean().optional(),
 });
+
+/** GĐ7.6: người mua bấm vào sản phẩm trong bài đăng */
+export const postClickSchema = z.object({ productId: z.number().int().positive().optional() }).strict();
+export class PostClickDto extends createZodDto(postClickSchema) {}
 export class UpdateSellerPostDto extends createZodDto(updateSellerPostSchema) {}
 
 // ── Post Response ──────────────────────────────────────────────────────────

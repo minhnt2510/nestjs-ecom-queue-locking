@@ -13,6 +13,11 @@ const productListQuerySchema = z.object({
   page: z.coerce.number().int().positive().optional().default(1),
   limit: z.coerce.number().int().positive().max(48).optional().default(12),
   isFlashSale: z.coerce.boolean().optional(),
+  /**
+   * GĐ5.5: lọc theo thuộc tính, dạng `id:giá trị` cách nhau dấu `;` — ví dụ `12:Cotton;15:true;20:6-8`
+   * (SELECT/TEXT so khớp chính xác, BOOLEAN true/false, NUMBER một số hoặc khoảng `min-max`).
+   */
+  attrs: z.string().max(500).optional(),
 });
 
 export class ProductListQueryDto extends createZodDto(productListQuerySchema) {}

@@ -18,6 +18,7 @@ import type {
 import { Pagination } from '../../components/Pagination';
 import { ProductCard } from '../../components/ProductCard';
 import { ProductFilter } from '../../components/ProductFilter';
+import { AttributeFilter } from '../../components/AttributeFilter';
 import { pickName } from '../../lib/format';
 
 const PAGE_SIZE = 12;
@@ -63,6 +64,8 @@ export function ProductsPage() {
     if (min) p.minPrice = Number(min);
     if (max) p.maxPrice = Number(max);
     if (kw) p.keyword = kw;
+    const attrs = searchParams.get('attrs');
+    if (attrs && categoryId) p.attrs = attrs;
     const sortBy = searchParams.get('sortBy');
     if (sortBy === 'price' || sortBy === 'createdAt') p.sortBy = sortBy;
     const order = searchParams.get('order');
@@ -185,16 +188,33 @@ export function ProductsPage() {
       </div>
 
       <div className="mt-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-[230px_1fr]">
-        <ProductFilter
-          brands={brandQuery.data ?? []}
-          parentCategories={parentCategories}
-          childrenByParent={childrenByParent}
-          categoryId={categoryId}
-          brandId={brandId}
-          hasFilters={hasFilters}
-          onFilter={setParam}
-          onClearAll={clearAll}
-        />
+        <div>
+          <ProductFilter
+            brands={brandQuery.data ?? []}
+            parentCategories={parentCategories}
+            childrenByParent={childrenByParent}
+            categoryId={categoryId}
+            brandId={brandId}
+            hasFilters={hasFilters}
+            onFilter={(key, value) => {
+              // Đổi danh mục thì bỏ lọc thuộc tính của danh mục cũ.
+              if (key === 'categoryId') {
+                const next = new URLSearchParams(searchParams);
+                if (value) next.set(key, value);
+                else next.delete(key);
+                next.delete('attrs');
+                next.delete('page');
+                setSearchParams(next);
+                return;
+              }
+              setParam(key, value);
+            }}
+            onClearAll={clearAll}
+          />
+          {categoryId && (
+            <AttributeFilter categoryId={Number(categoryId)} value={searchParams.get('attrs')} onChange={(v) => setParam('attrs', v)} />
+          )}
+        </div>
 
         <section>
           {/* sort bar */}

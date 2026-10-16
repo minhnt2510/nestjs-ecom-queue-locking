@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
   Param,
   ParseIntPipe,
   Patch,
@@ -21,6 +22,8 @@ import { CartService } from './cart.service.js';
 import {
   AddCartItemDto,
   CartGroupResponseDto,
+  CartQuoteDto,
+  CartQuoteResponseDto,
   UpdateCartItemDto,
 } from './dto/cart.dto.js';
 
@@ -34,6 +37,16 @@ export class CartController {
   @ApiZodOkResponse(CartGroupResponseDto.schema.array())
   getCart(@CurrentUser() user: AuthUser) {
     return this.cartService.getCart(user.sub);
+  }
+
+  /** GĐ2: báo giá giỏ hàng theo PricingService (giá từng dòng, tổng theo shop, lỗi voucher). */
+  @Post('quote')
+  @HttpCode(200)
+  @RequirePermissions(PERMISSIONS.cart.read)
+  @ApiZodBody(CartQuoteDto)
+  @ApiZodOkResponse(CartQuoteResponseDto)
+  quote(@Body() dto: CartQuoteDto, @CurrentUser() user: AuthUser) {
+    return this.cartService.quote(user.sub, dto);
   }
 
   @Post()

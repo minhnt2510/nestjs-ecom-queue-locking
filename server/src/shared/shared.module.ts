@@ -27,6 +27,12 @@ import { AiGenerationLogRepository } from './repositories/ai-generation-log.repo
 import { ConfigModule } from './config/config.module.js';
 import { MessageService } from './messages/index.js';
 import { PermissionCacheService } from './services/permission-cache.service.js';
+import { JobRunnerService } from './jobs/job-runner.service.js';
+import { DomainEventsService } from './events/domain-events.service.js';
+import { AuditLogService } from './audit/audit-log.service.js';
+import { PricingService } from './pricing/pricing.service.js';
+import { ShippingService } from './shipping/shipping.service.js';
+import { InventoryService } from './inventory/inventory.service.js';
 
 const sharedServices = [
   PrismaService,
@@ -56,6 +62,13 @@ const sharedServices = [
   MailService,
   MessageService,
   PermissionCacheService,
+  // GĐ1: hàng đợi công việc, outbox, nhật ký thao tác, sổ kho
+  JobRunnerService,
+  DomainEventsService,
+  AuditLogService,
+  PricingService,
+  ShippingService,
+  InventoryService,
 ];
 
 import { APP_INTERCEPTOR } from '@nestjs/core';

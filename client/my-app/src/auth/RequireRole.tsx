@@ -1,9 +1,11 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from './AuthContext';
+import { getRoleName, type RoleName } from './roles';
 
-/** Chặn route theo role — roleId của ADMIN=1, SELLER=2, USER=3. */
-export function RequireRole({ roles }: { roles: number[] }) {
+/** Gate navigation by the backend role name; API authorization stays on the server. */
+export function RequireRole({ roles }: { roles: RoleName[] }) {
   const { user, status } = useAuth();
+  const role = getRoleName(user?.role?.name);
 
   if (status === 'loading') {
     return (
@@ -32,7 +34,7 @@ export function RequireRole({ roles }: { roles: number[] }) {
     return <Navigate to="/login" replace />;
   }
 
-  if (!user || !roles.includes(user.roleId)) {
+  if (!role || !roles.includes(role)) {
     return <Navigate to="/" replace />;
   }
 

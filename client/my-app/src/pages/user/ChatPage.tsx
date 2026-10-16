@@ -1,3 +1,4 @@
+import { CustomerProfileCard } from '../../components/seller/CustomerProfileCard';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -919,6 +920,16 @@ export function ChatPage() {
                 )}
                 <div ref={bottomRef} />
               </div>
+
+              {/* GĐ7.4: hồ sơ khách mở ngay trong chat */}
+              {isSellerView && active && (
+                <details className="border-t border-line px-4 py-2">
+                  <summary className="cursor-pointer text-sm font-medium text-ink">Hồ sơ khách</summary>
+                  <div className="pt-2">
+                    <CustomerProfileCard userId={active.buyerId} compact />
+                  </div>
+                </details>
+              )}
 
               {/* seller: cài đặt auto-reply của hội thoại đang mở */}
               {isSellerView && active && (

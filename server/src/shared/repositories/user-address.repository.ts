@@ -25,6 +25,7 @@ export class UserAddressRepository extends BaseRepository {
     fullName: string;
     phone: string;
     province: string;
+    provinceCode?: string | null;
     district: string;
     ward: string;
     detail: string;
@@ -45,6 +46,7 @@ export class UserAddressRepository extends BaseRepository {
     fullName?: string;
     phone?: string;
     province?: string;
+    provinceCode?: string | null;
     district?: string;
     ward?: string;
     detail?: string;

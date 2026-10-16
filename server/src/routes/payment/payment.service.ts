@@ -5,6 +5,14 @@ import { MailService } from '../../shared/services/mail.service.js';
 import { MessageService } from '../../shared/messages/index.js';
 import { PromotionRepository } from '../../shared/repositories/promotion.repository.js';
 import { PrismaService } from '../../shared/services/prisma.service.js';
+import { lockCheckout } from '../../shared/utils/checkout-lock.js';
+import { InventoryService } from '../../shared/inventory/inventory.service.js';
+import { DomainEventsService } from '../../shared/events/domain-events.service.js';
+import { JobRunnerService } from '../../shared/jobs/job-runner.service.js';
+import { PricingService } from '../../shared/pricing/pricing.service.js';
+import type { PricedShop } from '../../shared/pricing/pricing.core.js';
+import { attributionByShop, type AttributionByShop } from '../../shared/pricing/attribution.js';
+import { ShippingService } from '../../shared/shipping/shipping.service.js';
 import { NotificationService } from '../notification/notification.service.js';
 import { CreateVnpayPaymentDto } from './dto/payment.dto.js';
 import { VnpayPaymentProvider } from './vnpay-payment.provider.js';
@@ -36,12 +44,18 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
     private readonly mail: MailService,
     private readonly messages: MessageService,
     private readonly vnpayProvider: VnpayPaymentProvider,
+    private readonly inventory: InventoryService,
+    private readonly events: DomainEventsService,
+    private readonly jobs: JobRunnerService,
+    private readonly pricing: PricingService,
+    private readonly shipping: ShippingService,
   ) {}
 
   onModuleInit() {
     if (this.config.get('NODE_ENV') === 'production' && !this.config.get('PAYMENT_EXPIRY_WORKER')) return;
-    this.expiryTimer = setInterval(() => void this.expirePending(), 60_000);
-    void this.expirePending();
+    // GĐ1.2: hết hạn giữ hàng chạy như job định kỳ mỗi phút trên hàng đợi PostgreSQL;
+    // nhiều instance cùng chạy cũng chỉ một job mỗi phút (dedupeKey theo khung thời gian).
+    this.jobs.registerRecurring('payment:expire-pending', 60_000, () => this.expirePending());
   }
 
   onModuleDestroy() {
@@ -199,6 +213,8 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async reserve(tx: Prisma.TransactionClient, dto: CreateVnpayPaymentDto, userId: number) {
+    // Cùng khóa với checkout COD: hai luồng không giữ/trừ chồng cùng một giỏ.
+    await lockCheckout(tx, userId);
     const existing = await tx.paymentIntent.findFirst({ where: { userId, status: 'PENDING', expiresAt: { gt: new Date() } } });
     if (existing) throw new BadRequestException('Bạn đang có một giao dịch thanh toán VNPAY chưa hoàn tất.');
     // Migration from the previous payment baseline could leave a lock behind
@@ -214,42 +230,74 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
       include: { sku: { include: { product: { include: { translations: { where: { deletedAt: null } } } } } } },
     });
     if (items.length !== dto.cartItemIds.length) throw new BadRequestException(this.messages.t('cartItemNotFound'));
-    const shopIds = [...new Set(items.map((item) => item.sku.product.createdById).filter((id): id is number => id != null))];
-    const activePromotions = await this.promotions.findActiveByShop(tx, shopIds);
-    const discounts = new Map<number, number>();
-    for (const promotion of activePromotions) for (const linked of promotion.products) {
-      discounts.set(linked.productId, Math.max(discounts.get(linked.productId) ?? 0, promotion.discountPercent));
-    }
-    let voucher: Awaited<ReturnType<PromotionRepository['findByCode']>> = null;
-    const voucherCode = dto.voucherCode?.toUpperCase();
-    if (voucherCode) {
-      voucher = await this.promotions.findByCode(tx, voucherCode);
-      const now = new Date();
-      if (!voucher || !voucher.isActive || (voucher.startAt && voucher.startAt > now) || (voucher.endAt && voucher.endAt < now) || (voucher.maxUses != null && voucher.usedCount >= voucher.maxUses) || !voucher.createdById || !shopIds.includes(voucher.createdById)) {
-        throw new BadRequestException(this.messages.t('promotionNotApplicable'));
-      }
-    }
-    const snapshots = items.map((item) => {
-      if (item.quantity > item.sku.stock) throw new BadRequestException(this.messages.t('insufficientStock'));
-      const discount = discounts.get(item.sku.productId) ?? 0;
-      let price = Math.round(item.sku.price * (1 - discount / 100) * 100) / 100;
-      if (voucher?.createdById === item.sku.product.createdById) price = Math.round(price * (1 - voucher.discountPercent / 100) * 100) / 100;
-      return { productName: item.sku.product.translations[0]?.name ?? '', price, discountAmount: Math.round((item.sku.price - price) * item.quantity * 100) / 100, images: item.sku.images as Prisma.InputJsonValue, skuValue: item.sku.value, quantity: item.quantity, skuId: item.skuId };
-    });
     for (const item of items) {
-      const changed = await tx.sKU.updateMany({ where: { id: item.skuId, stock: { gte: item.quantity } }, data: { stock: { decrement: item.quantity } } });
-      if (changed.count !== 1) throw new BadRequestException(this.messages.t('insufficientStock'));
+      if (item.sku.deletedAt || item.sku.product.deletedAt) throw new BadRequestException('Sản phẩm hoặc phiên bản đã ngừng bán. Vui lòng cập nhật giỏ hàng.');
+      if (item.quantity > item.sku.stock) throw new BadRequestException(this.messages.t('insufficientStock'));
     }
-    if (voucher) await tx.promotion.update({ where: { id: voucher.id }, data: { usedCount: { increment: 1 } } });
-    return tx.paymentIntent.create({
+    // GĐ2: cùng PricingService với giỏ hàng và COD.
+    const codes = [...(dto.voucherCodes ?? []), ...(dto.voucherCode ? [dto.voucherCode.toUpperCase()] : [])];
+    // GĐ3: phí ship theo tỉnh nhận + cân nặng, cùng cách tính với giỏ hàng và COD.
+    const provinceCode = await this.shipping.assertProvince(dto.shippingProvinceCode);
+    const priceLines = items.map((item) => ({
+      key: item.id,
+      skuId: item.skuId,
+      productId: item.sku.productId,
+      shopId: item.sku.product.createdById ?? 0,
+      basePrice: item.sku.price,
+      quantity: item.quantity,
+    }));
+    const ship = await this.shipping.quoteForLines(tx, priceLines, provinceCode);
+    const quote = await this.pricing.quote(tx, userId, priceLines, codes, new Date(), ship.feeByShop);
+    this.pricing.assertNoVoucherErrors(quote);
+    this.pricing.assertExpectedTotal(quote, dto.expectedTotal);
+    const pricedByKey = new Map(quote.lines.map((l) => [l.key, l]));
+    const snapshots = items.map((item) => {
+      const priced = pricedByKey.get(item.id)!;
+      return {
+        productName: item.sku.product.translations[0]?.name ?? '',
+        price: priced.finalUnitPrice,
+        discountAmount: priced.basePrice * priced.quantity - priced.lineTotal,
+        images: item.sku.images as Prisma.InputJsonValue,
+        skuValue: item.sku.value,
+        quantity: item.quantity,
+        skuId: item.skuId,
+      };
+    });
+    const appliedCodes = quote.shops.flatMap((sq) => [sq.voucher?.code, sq.freeship?.code]).filter(Boolean).join(',');
+    const intent = await tx.paymentIntent.create({
       data: {
-        userId, amount: Math.round(snapshots.reduce((sum, item) => sum + item.price * item.quantity, 0)),
-        voucherCode: voucherCode ?? null, voucherPromotionId: voucher?.id ?? null,
+        userId, amount: quote.totals.total,
+        // voucherPromotionId để trống: lượt voucher GĐ2 giữ/trả qua PromotionRedemption.
+        voucherCode: appliedCodes || null, voucherPromotionId: null,
+        pricing: {
+          shops: quote.shops,
+          shippingProvinceCode: provinceCode,
+          // GĐ7.6/7.8: quy kết bài đăng + khuyến mãi theo shop, dùng khi IPN tạo đơn
+          attribution: attributionByShop(
+            quote,
+            items.map((item) => ({ shopId: item.sku.product.createdById ?? 0, refPostId: item.refPostId, updatedAt: item.updatedAt })),
+          ),
+        } as unknown as Prisma.InputJsonValue,
         shippingName: dto.shippingName, shippingPhone: dto.shippingPhone, shippingAddress: dto.shippingAddress,
         expiresAt: new Date(Date.now() + 15 * 60 * 1000),
         items: { create: snapshots }, cartLocks: { create: items.map((item) => ({ cartItemId: item.id })) },
       }, include: PAYMENT_INCLUDE,
     });
+    // Giữ suất flash sale và lượt voucher cho giao dịch (RESERVED); hết hạn thì trả.
+    await this.pricing.reserve(tx, quote, userId, { paymentIntentId: intent.id });
+    // Giữ hàng qua sổ kho (RESERVE theo giao dịch); thiếu tồn thì rollback cả giao dịch.
+    for (const item of items) {
+      await this.inventory.apply(tx, {
+        skuId: item.skuId,
+        delta: -item.quantity,
+        type: 'RESERVE',
+        referenceType: 'PAYMENT_INTENT',
+        referenceId: intent.id,
+        actorId: userId,
+        reason: 'Giữ hàng chờ thanh toán VNPAY',
+      });
+    }
+    return intent;
   }
 
   private createProviderPayment(intent: Prisma.PaymentIntentGetPayload<{ include: typeof PAYMENT_INCLUDE }>, ipAddress: string) {
@@ -316,17 +364,33 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
       }
 
       const createdOrders: Array<{ id: number; sellerId: number | null }> = [];
+      const intentPricing = intent.pricing as { shops?: PricedShop[]; shippingProvinceCode?: string; attribution?: AttributionByShop } | null;
+      const pricedShops = intentPricing?.shops ?? [];
       for (const [shopId, shopItems] of itemsByShop.entries()) {
+        const sq = pricedShops.find((p) => p.shopId === (shopId ?? 0));
+        const shopCodes = [sq?.voucher?.code, sq?.freeship?.code].filter(Boolean).join(',');
+        const net = Math.round(shopItems.reduce((sum, item) => sum + item.price * item.quantity, 0));
         const order = await tx.order.create({
           data: {
             userId: intent.userId,
             createdById: shopId,
             status: 'PENDING_CONFIRMATION',
             paymentMethod: 'VNPAY',
-            voucherCode: intent.voucherCode,
+            voucherCode: sq ? shopCodes || null : intent.voucherCode,
+            // Giao dịch tạo trước GĐ2 không có pricing: tính lại tổng từ dòng hàng.
+            itemsSubtotal: sq?.itemsSubtotal ?? Math.round(shopItems.reduce((sum, item) => sum + item.price * item.quantity + item.discountAmount, 0)),
+            productDiscount: sq?.productDiscount ?? Math.round(shopItems.reduce((sum, item) => sum + item.discountAmount, 0)),
+            comboDiscount: sq?.comboDiscount ?? 0,
+            voucherDiscount: sq?.voucherDiscount ?? 0,
+            shippingFee: sq?.shippingFee ?? 0,
+            shippingDiscount: sq?.shippingDiscount ?? 0,
+            totalAmount: sq?.total ?? net,
             shippingName: intent.shippingName,
             shippingPhone: intent.shippingPhone,
             shippingAddress: intent.shippingAddress,
+            shippingProvinceCode: intentPricing?.shippingProvinceCode ?? null,
+            refPostId: intentPricing?.attribution?.[String(shopId ?? 0)]?.refPostId ?? null,
+            promotionIds: intentPricing?.attribution?.[String(shopId ?? 0)]?.promotionIds ?? [],
             paymentIntentId: intent.id,
             snapshots: {
               create: shopItems.map((item) => ({
@@ -349,6 +413,13 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
           },
         });
         createdOrders.push({ id: order.id, sellerId: shopId });
+        await this.events.emit(tx, {
+          type: 'ORDER_CREATED',
+          aggregateType: 'ORDER',
+          aggregateId: order.id,
+          shopId,
+          payload: { paymentMethod: 'VNPAY', buyerId: intent.userId, paymentIntentId: intent.id },
+        });
       }
 
       await tx.cartItem.deleteMany({
@@ -367,6 +438,8 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
         where: { id },
         data: { status: 'PAID', bankReference: reference, receivedAmount: Number(row.amount) },
       });
+      // GĐ2: lượt voucher/suất flash sale đang giữ chuyển thành đã dùng, gắn vào đơn theo shop.
+      await this.pricing.confirmIntent(tx, intent.id, new Map(createdOrders.map((o) => [o.sellerId ?? 0, o.id])));
       void this.afterPayment(createdOrders, intent.userId, intent.items);
       return { RspCode: '00', Message: 'Confirm Success' };
     });
@@ -437,8 +510,18 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
         data: { status: 'EXPIRED', failureReason: reason },
       });
       if (claimed.count !== 1) return;
-      for (const item of intent.items) await tx.sKU.update({ where: { id: item.skuId }, data: { stock: { increment: item.quantity } } });
+      for (const item of intent.items) {
+        await this.inventory.apply(tx, {
+          skuId: item.skuId,
+          delta: item.quantity,
+          type: 'RELEASE',
+          referenceType: 'PAYMENT_INTENT',
+          referenceId: id,
+          reason,
+        });
+      }
       if (intent.voucherPromotionId) await tx.promotion.update({ where: { id: intent.voucherPromotionId }, data: { usedCount: { decrement: 1 } } });
+      await this.pricing.release(tx, { paymentIntentId: id });
       await tx.paymentCartLock.deleteMany({ where: { paymentIntentId: id } });
     });
   }

@@ -29,6 +29,10 @@ import { AddressesPage } from './pages/user/AddressesPage';
 import { UsersPage } from './pages/admin/UsersPage';
 import { CartPage } from './pages/shop/CartPage';
 import { VnpayPaymentPage } from './pages/shop/VietQrPaymentPage';
+import { CheckoutResultPage } from './pages/shop/CheckoutResultPage';
+import { SellerInventoryPage } from './pages/seller/SellerInventoryPage';
+import { SellerAuditLogPage } from './pages/seller/SellerAuditLogPage';
+import { AdminJobsPage } from './pages/admin/AdminJobsPage';
 import { VnpayReturnPage } from './pages/shop/VnpayReturnPage';
 import { OrdersPage } from './pages/user/OrdersPage';
 import { OrderDetailPage } from './pages/user/OrderDetailPage';
@@ -43,6 +47,11 @@ import { SellerLayout } from './pages/seller/SellerLayout';
 import { SellerHomePage } from './pages/seller/SellerHomePage';
 import { SellerProductsPage } from './pages/seller/SellerProductsPage';
 import { SellerOrdersPage } from './pages/seller/SellerOrdersPage';
+import { SellerCatalogPage } from './pages/seller/SellerCatalogPage';
+import { SellerCampaignsPage } from './pages/seller/SellerCampaignsPage';
+import { SellerCustomersPage } from './pages/seller/SellerCustomersPage';
+import { SellerPerformancePage } from './pages/seller/SellerPerformancePage';
+import { SellerReturnsPage } from './pages/seller/SellerReturnsPage';
 import { SellerOrderDetailPage } from './pages/seller/SellerOrderDetailPage';
 import { SellerMarketingPage } from './pages/seller/SellerMarketingPage';
 import { SellerReviewsPage } from './pages/seller/SellerReviewsPage';
@@ -56,6 +65,7 @@ import { AdminCatalogPage } from './pages/admin/AdminCatalogPage';
 import { AdminWithdrawalsPage } from './pages/admin/AdminWithdrawalsPage';
 import { AdminPaymentsPage } from './pages/admin/AdminPaymentsPage';
 import { AdminModerationPage } from './pages/admin/AdminModerationPage';
+import { AdminCampaignsPage } from './pages/admin/AdminCampaignsPage';
 import { AdminShopsPage } from './pages/admin/AdminShopsPage';
 import { AdminRolesPage } from './pages/admin/AdminRolesPage';
 import { AdminNotificationsPage } from './pages/admin/AdminNotificationsPage';
@@ -134,6 +144,7 @@ const router = createBrowserRouter([
             children: [
               { path: 'wishlist', element: <WishlistPage /> },
               { path: 'payments/:id', element: <VnpayPaymentPage /> },
+              { path: 'checkout/success', element: <CheckoutResultPage /> },
               { path: 'payments/vnpay/return', element: <VnpayReturnPage /> },
               { path: 'orders', element: <OrdersPage /> },
               { path: 'notifications', element: <NotificationsPage /> },
@@ -143,8 +154,8 @@ const router = createBrowserRouter([
               { path: 'reviews/mine', element: <MyReviewsPage /> },
               { path: 'profile', element: <ProfilePage /> },
               {
-                // admin — chỉ ADMIN (1)
-                element: <RequireRole roles={[1]} />,
+                // admin — chỉ vai trò ADMIN từ backend
+                element: <RequireRole roles={['ADMIN']} />,
                 children: [
                   {
                     path: 'admin',
@@ -157,10 +168,12 @@ const router = createBrowserRouter([
                       { path: 'withdrawals', element: <AdminWithdrawalsPage /> },
                       { path: 'payments', element: <AdminPaymentsPage /> },
                       { path: 'moderation', element: <AdminModerationPage /> },
+                      { path: 'campaigns', element: <AdminCampaignsPage /> },
                       { path: 'shops', element: <AdminShopsPage /> },
                       { path: 'users', element: <UsersPage /> },
                       { path: 'roles', element: <AdminRolesPage /> },
                       { path: 'notifications', element: <AdminNotificationsPage /> },
+                      { path: 'jobs', element: <AdminJobsPage /> },
                     ],
                   },
                   { path: 'users', element: <UsersPage /> },
@@ -176,8 +189,8 @@ const router = createBrowserRouter([
         element: <RequireAuth />,
         children: [
           {
-            // kênh người bán — SELLER (2) và ADMIN (1)
-            element: <RequireRole roles={[1, 2]} />,
+            // kênh người bán — SELLER và ADMIN từ backend
+            element: <RequireRole roles={['ADMIN', 'SELLER']} />,
             children: [
               {
                 path: 'seller',
@@ -187,6 +200,13 @@ const router = createBrowserRouter([
                   { path: 'products', element: <SellerProductsPage /> },
                   { path: 'products/new', element: <ProductFormPage /> },
                   { path: 'products/:id/edit', element: <ProductFormPage /> },
+                  { path: 'inventory', element: <SellerInventoryPage /> },
+                  { path: 'catalog', element: <SellerCatalogPage /> },
+                  { path: 'campaigns', element: <SellerCampaignsPage /> },
+                  { path: 'customers', element: <SellerCustomersPage /> },
+                  { path: 'performance', element: <SellerPerformancePage /> },
+                  { path: 'returns', element: <SellerReturnsPage /> },
+                  { path: 'audit-logs', element: <SellerAuditLogPage /> },
                   { path: 'posts', element: <SellerPostsPage /> },
                   { path: 'orders', element: <SellerOrdersPage /> },
                   { path: 'orders/:id', element: <SellerOrderDetailPage /> },
