@@ -279,7 +279,7 @@ export function SellerPostsPage() {
                         {renderTypeBadge(post.type)}
                         <span className="text-stone-300 text-xs">•</span>
                         <span className="text-[11px] font-mono text-ink-soft">
-                          {formatDateTime(post.createdAt)}
+                          {formatDateTime(post.publishedAt ?? post.createdAt)}
                         </span>
                       </div>
 
@@ -356,6 +356,11 @@ export function SellerPostsPage() {
                       )}
 
                       {/* Linked Product Box */}
+                      {(post.products?.length ?? 0) > 1 && (
+                        <p className="mb-2 text-xs text-ink-soft">
+                          Bài gắn {post.products!.length} sản phẩm: {post.products!.map((p) => p.name).join(', ')}
+                        </p>
+                      )}
                       {product && (
                         <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-line bg-stone-50/70 max-w-md hover:border-accent/40 transition-colors">
                           <div className="flex items-center gap-3 min-w-0">

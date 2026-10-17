@@ -1,4 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
+import { UseGuards } from '@nestjs/common';
+import { SellerRoleGuard } from '../../shared/guards/seller-role.guard.js';
 import { ApiTags } from '@nestjs/swagger';
 import { PERMISSIONS } from '../../shared/constants/role.constants.js';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator.js';
@@ -11,6 +13,7 @@ import { PerformanceService } from './performance.service.js';
 /** Hiệu quả bán hàng của shop (GĐ7.8). */
 @ApiTags('seller-performance')
 @Controller('seller/performance')
+@UseGuards(SellerRoleGuard)
 export class PerformanceController {
   constructor(private readonly perf: PerformanceService) {}
 

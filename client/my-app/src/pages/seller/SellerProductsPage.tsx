@@ -217,9 +217,9 @@ export function SellerProductsPage() {
                     0,
                   );
                   const lowStock = product.skus.some((sku) => sku.stock <= 5);
-                  const firstImage =
-                    product.skus.find((s) => s.image)?.image ||
-                    product.skus[0]?.image;
+                  const firstImage = product.skus
+                    .flatMap((s) => Array.isArray(s.images) ? s.images : [])
+                    .find((image): image is string => typeof image === 'string' && image.length > 0);
 
                   return (
                     <tr

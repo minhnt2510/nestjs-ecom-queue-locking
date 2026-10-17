@@ -24,7 +24,7 @@ const TABS: Array<[Status | undefined, string]> = [
   ['REQUESTED', 'Chờ xử lý'],
   ['SHIPPING_BACK', 'Đang gửi về'],
   ['APPROVED', 'Chờ người mua gửi'],
-  ['REFUNDED', 'Đã hoàn'],
+  ['REFUNDED', 'Đã xử lý trả'],
   ['REJECTED', 'Từ chối'],
   ['DISPUTED', 'Khiếu nại'],
 ];
@@ -77,6 +77,9 @@ export function SellerReturnsPage() {
               <span className={clsx('rounded-full px-2.5 py-0.5 text-xs font-medium', RETURN_STATUS[r.status].cls)}>{RETURN_STATUS[r.status].text}</span>
             </div>
             {r.note && <p className="mt-1 text-sm text-ink">“{r.note}”</p>}
+            {r.refunds.some((refund) => refund.status === 'PENDING') && (
+              <p className="mt-1 text-sm text-amber-700">Khoản hoàn đang chờ chuyển cho người mua.</p>
+            )}
             <ul className="mt-2 text-sm text-ink-soft">
               {r.items.map((i) => (
                 <li key={i.id}>

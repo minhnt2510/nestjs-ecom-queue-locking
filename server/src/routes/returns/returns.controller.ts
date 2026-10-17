@@ -1,9 +1,10 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { PERMISSIONS } from '../../shared/constants/role.constants.js';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator.js';
 import { RequirePermissions } from '../../shared/decorators/require-permissions.decorator.js';
 import type { AuthUser } from '../../shared/guards/auth.guard.js';
+import { SellerRoleGuard } from '../../shared/guards/seller-role.guard.js';
 import { ApiZodBody, ApiZodOkResponse } from '../../shared/swagger/api-zod.decorators.js';
 import {
   ApproveReturnDto,
@@ -65,6 +66,7 @@ export class BuyerReturnsController {
 /** Shop xử lý trả hàng (GĐ8.3–8.4). */
 @ApiTags('seller-returns')
 @Controller('seller/returns')
+@UseGuards(SellerRoleGuard)
 export class SellerReturnsController {
   constructor(private readonly returns: ReturnsService) {}
 

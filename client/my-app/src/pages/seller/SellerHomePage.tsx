@@ -166,8 +166,8 @@ export function SellerHomePage() {
             {(analytics?.views.total ?? 0).toLocaleString("vi-VN")}
           </div>
           <div className="mt-2 text-[11px] text-ink-soft flex items-center justify-between border-t border-line/60 pt-2">
-            <span>Khách xem duy nhất:</span>
-            <span className="font-bold text-blue-700">{(analytics?.views.uniqueUsers ?? 0).toLocaleString("vi-VN")}</span>
+            <span>Kỳ thống kê:</span>
+            <span className="font-bold text-blue-700">7 ngày gần nhất</span>
           </div>
         </div>
 

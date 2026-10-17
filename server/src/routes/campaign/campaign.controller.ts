@@ -1,4 +1,6 @@
 import { Body, Controller, Get, Param, ParseIntPipe, Post, Query } from '@nestjs/common';
+import { UseGuards } from '@nestjs/common';
+import { SellerRoleGuard } from '../../shared/guards/seller-role.guard.js';
 import { ApiTags } from '@nestjs/swagger';
 import { PERMISSIONS } from '../../shared/constants/role.constants.js';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator.js';
@@ -18,6 +20,7 @@ import { CampaignService } from './campaign.service.js';
 /** Shop xem chiến dịch sàn và đăng ký SKU (GĐ6.3). API Admin tạo/duyệt: Codex (A5). */
 @ApiTags('seller-campaigns')
 @Controller('seller/campaigns')
+@UseGuards(SellerRoleGuard)
 export class SellerCampaignController {
   constructor(private readonly campaigns: CampaignService) {}
 

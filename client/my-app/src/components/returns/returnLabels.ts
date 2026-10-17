@@ -4,7 +4,7 @@ export const RETURN_STATUS: Record<string, { text: string; cls: string }> = {
   REJECTED: { text: 'Shop từ chối', cls: 'bg-red-50 text-red-700' },
   SHIPPING_BACK: { text: 'Đang gửi về shop', cls: 'bg-blue-50 text-blue-700' },
   RECEIVED: { text: 'Shop đã nhận', cls: 'bg-blue-50 text-blue-700' },
-  REFUNDED: { text: 'Đã hoàn tiền', cls: 'bg-green-50 text-green-700' },
+  REFUNDED: { text: 'Đã xử lý trả hàng', cls: 'bg-green-50 text-green-700' },
   DISPUTED: { text: 'Đang khiếu nại', cls: 'bg-orange-50 text-orange-700' },
   CANCELLED: { text: 'Đã hủy', cls: 'bg-paper-emit text-ink-soft' },
 };

@@ -194,7 +194,7 @@ export class ReturnsService {
       }
       await this.refund(tx, { ...r, status: 'RECEIVED' }, actorId);
     });
-    await this.notifyBuyer(r.buyerId, 'Đã hoàn tiền trả hàng', `Yêu cầu #${r.id}: shop đã nhận hàng, hoàn ${r.refundAmount.toLocaleString('vi-VN')}đ.`, r.id);
+    await this.notifyBuyer(r.buyerId, 'Đã ghi nhận khoản hoàn trả hàng', `Yêu cầu #${r.id}: shop đã nhận hàng. Khoản hoàn ${r.refundAmount.toLocaleString('vi-VN')}đ đang chờ chuyển cho bạn.`, r.id);
     return this.withDetail(id);
   }
 

@@ -136,7 +136,7 @@ export function SellerPostCard({ post }: { post: SellerPostItem }) {
             <div className="flex items-center gap-2 text-[11px] text-ink-soft mt-0.5">
               <span className="flex items-center gap-1">
                 <Clock size={11} />
-                {formatDateTime(post.createdAt)}
+                {formatDateTime(post.publishedAt ?? post.createdAt)}
               </span>
               {post.seller._count?.sellerFollowers !== undefined && (
                 <>

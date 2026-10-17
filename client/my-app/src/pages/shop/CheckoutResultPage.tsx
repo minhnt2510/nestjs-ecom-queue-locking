@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Store } from 'lucide-react';
+import { orderTotal } from '../../components/OrderTotals';
 import {
   buyerOrderControllerFindOne,
   getBuyerOrderControllerFindOneQueryKey,
@@ -43,7 +44,7 @@ export function CheckoutResultPage() {
   const orders = results.flatMap((r) => (r.data ? [r.data] : []));
   const failed = results.filter((r) => r.isError).length;
   const grandTotal = orders.reduce(
-    (sum, o) => sum + o.snapshots.reduce((s, x) => s + x.price * x.quantity, 0),
+    (sum, o) => sum + orderTotal(o),
     0,
   );
 
@@ -74,7 +75,7 @@ export function CheckoutResultPage() {
       ) : (
         <ul className="mt-6 space-y-3">
           {orders.map((order) => {
-            const total = order.snapshots.reduce((s, x) => s + x.price * x.quantity, 0);
+            const total = orderTotal(order);
             const itemCount = order.snapshots.reduce((s, x) => s + x.quantity, 0);
             return (
               <li key={order.id} className="rounded-lg border border-line bg-paper-emit p-4">

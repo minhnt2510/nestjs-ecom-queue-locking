@@ -1,4 +1,6 @@
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import { UseGuards } from '@nestjs/common';
+import { SellerRoleGuard } from '../../shared/guards/seller-role.guard.js';
 import { ApiTags } from '@nestjs/swagger';
 import { PERMISSIONS } from '../../shared/constants/role.constants.js';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator.js';
@@ -12,6 +14,7 @@ import { ShopPageService } from './shop-page.service.js';
 /** Bộ sưu tập trên trang shop (GĐ7.7). */
 @ApiTags('seller-collections')
 @Controller('seller/collections')
+@UseGuards(SellerRoleGuard)
 export class SellerCollectionController {
   constructor(private readonly page: ShopPageService) {}
 

@@ -81,6 +81,9 @@ export function BuyerReturnPanel({ orderId }: { orderId: number }) {
               </div>
               {r.sellerNote && <div className="mt-1 text-xs text-ink">Shop: {r.sellerNote}</div>}
               {r.resolution && <div className="mt-1 text-xs text-ink">Sàn kết luận: {r.resolution}</div>}
+              {r.refunds.some((refund) => refund.status === 'PENDING') && (
+                <p className="mt-1 text-xs text-amber-700">Khoản hoàn đang chờ chuyển cho bạn.</p>
+              )}
               <div className="mt-2 flex flex-wrap gap-2">
                 {r.status === 'APPROVED' && (
                   <Button className="btn--sm" loading={act.isPending} onClick={() => act.mutate({ id: r.id, kind: 'shipped' })}>
