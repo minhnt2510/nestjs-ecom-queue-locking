@@ -48,6 +48,12 @@ interface AddInput {
   quantity: number;
   /** GĐ7.6: thêm từ bài đăng của shop */
   refPostId?: number;
+  /** Curator: thêm từ tủ hàng curator */
+  refCuratorId?: number;
+  /** Nguồn thêm giỏ từ feed/video (nhánh social). Chưa gửi lên server — API giỏ chỉ nhận refPostId. */
+  sourceType?: 'DIRECT' | 'VIDEO' | 'STOREFRONT' | 'COMBO' | 'SHARED_LINK';
+  sourceRefId?: number;
+  curatorId?: number;
   /** snapshot cho giỏ khách (bỏ qua khi đã đăng nhập) */
   product?: {
     id: number;
@@ -116,7 +122,7 @@ export function useCart() {
   }, [queryClient]);
 
   const addMutation = useMutation({
-    mutationFn: (input: { skuId: number; quantity: number; refPostId?: number }) =>
+    mutationFn: (input: { skuId: number; quantity: number; refPostId?: number; refCuratorId?: number }) =>
       cartControllerAddItem(input),
     onSuccess: () => {
       invalidateServer();
@@ -151,7 +157,12 @@ export function useCart() {
 
   const addItem = (input: AddInput) => {
     if (authenticated) {
-      addMutation.mutate({ skuId: input.skuId, quantity: input.quantity, ...(input.refPostId ? { refPostId: input.refPostId } : {}) });
+      addMutation.mutate({
+        skuId: input.skuId,
+        quantity: input.quantity,
+        ...(input.refPostId ? { refPostId: input.refPostId } : {}),
+        ...(input.refCuratorId ? { refCuratorId: input.refCuratorId } : {}),
+      });
       return;
     }
     updateGuest((prev) => {

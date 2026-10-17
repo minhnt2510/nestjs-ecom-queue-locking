@@ -77,6 +77,10 @@ import { SellerStudioPage } from './pages/seller/SellerStudioPage';
 import { ShopsPage } from './pages/shop/ShopsPage';
 import { ShopFrontPage } from './pages/shop/ShopFrontPage';
 import { FeedPage } from './pages/feed/FeedPage';
+import { CuratorHubPage } from './pages/curator/CuratorHubPage';
+import { CuratorsPage } from './pages/curator/CuratorsPage';
+import { CuratorShowcasePage } from './pages/curator/CuratorShowcasePage';
+import { AdminCuratorsPage } from './pages/admin/AdminCuratorsPage';
 import { ExploreSellerPage } from './pages/feed/ExploreSellerPage';
 import { SellerPostsPage } from './pages/seller/SellerPostsPage';
 
@@ -122,6 +126,9 @@ const router = createBrowserRouter([
           { path: 'shops', element: <ShopsPage /> },
           { path: 'shop/:id', element: <ShopFrontPage /> },
           { path: 'feed', element: <FeedPage /> },
+          { path: 'curator', element: <CuratorHubPage /> },
+          { path: 'curators', element: <CuratorsPage /> },
+          { path: 'curators/:id', element: <CuratorShowcasePage /> },
           { path: 'explore', element: <ExploreSellerPage /> },
           { path: 'events/voucher', element: <VoucherPage /> },
           { path: 'events/coupon', element: <CouponPage /> },
@@ -170,6 +177,7 @@ const router = createBrowserRouter([
                       { path: 'moderation', element: <AdminModerationPage /> },
                       { path: 'campaigns', element: <AdminCampaignsPage /> },
                       { path: 'shops', element: <AdminShopsPage /> },
+                      { path: 'curators', element: <AdminCuratorsPage /> },
                       { path: 'users', element: <UsersPage /> },
                       { path: 'roles', element: <AdminRolesPage /> },
                       { path: 'notifications', element: <AdminNotificationsPage /> },

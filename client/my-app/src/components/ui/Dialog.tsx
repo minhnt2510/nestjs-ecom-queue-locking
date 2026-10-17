@@ -6,9 +6,18 @@ interface DialogProps {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  maxWidth?: string;
+  className?: string;
 }
 
-export function Dialog({ open, title, onClose, children }: DialogProps) {
+export function Dialog({
+  open,
+  title,
+  onClose,
+  children,
+  maxWidth = 'max-w-md',
+  className = '',
+}: DialogProps) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -22,21 +31,25 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[400] grid place-items-center p-4"
+      className="fixed inset-0 z-[400] grid place-items-center p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
       <button
         type="button"
-        className="absolute inset-0 cursor-default bg-ink/40"
+        className="fixed inset-0 cursor-default bg-ink/50 backdrop-blur-xs transition-opacity"
         onClick={onClose}
         aria-label="Đóng hộp thoại"
         tabIndex={-1}
       />
-      <div className="relative w-full max-w-md border border-line-strong bg-paper p-8">
-        <div className="flex items-center justify-between gap-4">
-          <p className="label-caps text-ink">{title}</p>
+      <div
+        className={`relative w-full ${maxWidth} border border-line-strong bg-paper p-6 sm:p-7 shadow-xl rounded-sm my-8 ${className}`}
+      >
+        <div className="flex items-center justify-between gap-4 pb-3.5 mb-4 border-b border-line/70">
+          <h3 className="font-bold text-sm sm:text-base text-ink tracking-tight font-sans">
+            {title}
+          </h3>
           <button
             type="button"
             onClick={onClose}

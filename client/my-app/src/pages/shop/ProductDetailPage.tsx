@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { postRefFor, rememberPostRef } from '../../lib/postRef';
+import { curatorRefFor, rememberCuratorRef } from '../../api/curator';
 import { ArrowRight, MessageCircle, Minus, Plus, ShoppingCart, Sparkles, Store, Zap } from 'lucide-react';
 import {
   useProductControllerFindAll,
@@ -31,7 +32,10 @@ export function ProductDetailPage() {
   const [searchParams] = useSearchParams();
   const refParam = searchParams.get('ref');
   useEffect(() => {
-    if (id) rememberPostRef(Number(id), refParam);
+    if (id) {
+      rememberPostRef(Number(id), refParam);
+      rememberCuratorRef(Number(id), refParam);
+    }
   }, [id, refParam]);
   const navigate = useNavigate();
   const { status, user } = useAuth();
@@ -145,6 +149,7 @@ export function ProductDetailPage() {
       skuId,
       quantity,
       refPostId: postRefFor(product!.id),
+      refCuratorId: curatorRefFor(product!.id),
       product: {
         id: product!.id,
         sku: product!.sku,

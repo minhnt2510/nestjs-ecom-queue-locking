@@ -70,3 +70,5 @@ axios.interceptors.response.use(
     }
   },
 );
+
+export const http = axios;

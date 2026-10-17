@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import clsx from 'clsx';
-import { LayoutDashboard, ShieldCheck, Store, Tags, Users, Wallet, Shield, ShoppingBag, Megaphone, ShieldAlert, Cog } from 'lucide-react';
+import { LayoutDashboard, ShieldCheck, Store, Tags, Users, Wallet, Shield, ShoppingBag, Megaphone, ShieldAlert, Cog, Award } from 'lucide-react';
 
 const LINKS = [
   { to: '/admin', label: 'Tổng quan', icon: LayoutDashboard, end: true },
@@ -13,6 +13,7 @@ const LINKS = [
   { to: '/admin/campaigns', label: 'Chiến dịch sàn', icon: Megaphone, end: false },
   { to: '/admin/notifications', label: 'Thông báo', icon: Megaphone, end: false },
   { to: '/admin/shops', label: 'Quản lý Shops', icon: Store, end: false },
+  { to: '/admin/curators', label: 'Curator', icon: Award, end: false },
   { to: '/admin/roles', label: 'Vai trò & Quyền', icon: Shield, end: false },
   { to: '/admin/jobs', label: 'Công việc nền', icon: Cog, end: false },
 ];

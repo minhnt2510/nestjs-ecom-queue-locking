@@ -2,11 +2,11 @@ export function formatVND(value: number): string {
   return '₫' + Math.round(value).toLocaleString('vi-VN');
 }
 
-export function formatDate(value: string): string {
+export function formatDate(value: string | Date): string {
   return new Date(value).toLocaleDateString('vi-VN');
 }
 
-export function formatDateTime(value: string): string {
+export function formatDateTime(value: string | Date): string {
   return new Date(value).toLocaleString('vi-VN');
 }
 
@@ -122,3 +122,5 @@ export function imageUrl(url: string | null | undefined): string | undefined {
   if (url.startsWith('http') || url.startsWith('blob:')) return url;
   return (import.meta.env.VITE_API_URL ?? 'http://localhost:3000') + (url.startsWith('/') ? '' : '/') + url;
 }
+
+export const formatCurrency = formatVND;

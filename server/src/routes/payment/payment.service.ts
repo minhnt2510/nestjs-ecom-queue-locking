@@ -275,7 +275,7 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
           // GĐ7.6/7.8: quy kết bài đăng + khuyến mãi theo shop, dùng khi IPN tạo đơn
           attribution: attributionByShop(
             quote,
-            items.map((item) => ({ shopId: item.sku.product.createdById ?? 0, refPostId: item.refPostId, updatedAt: item.updatedAt })),
+            items.map((item) => ({ shopId: item.sku.product.createdById ?? 0, refPostId: item.refPostId, refCuratorId: item.refCuratorId, updatedAt: item.updatedAt })),
           ),
         } as unknown as Prisma.InputJsonValue,
         shippingName: dto.shippingName, shippingPhone: dto.shippingPhone, shippingAddress: dto.shippingAddress,
@@ -390,6 +390,7 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
             shippingAddress: intent.shippingAddress,
             shippingProvinceCode: intentPricing?.shippingProvinceCode ?? null,
             refPostId: intentPricing?.attribution?.[String(shopId ?? 0)]?.refPostId ?? null,
+            refCuratorId: intentPricing?.attribution?.[String(shopId ?? 0)]?.refCuratorId ?? null,
             promotionIds: intentPricing?.attribution?.[String(shopId ?? 0)]?.promotionIds ?? [],
             paymentIntentId: intent.id,
             snapshots: {

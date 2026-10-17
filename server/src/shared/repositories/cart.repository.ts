@@ -54,7 +54,7 @@ export class CartRepository extends BaseRepository {
     });
   }
 
-  async upsertItem(userId: number, skuId: number, quantity: number, refPostId?: number) {
+  async upsertItem(userId: number, skuId: number, quantity: number, refPostId?: number, refCuratorId?: number) {
     // GĐ7.6: chỉ nhận ref là bài đăng của chính shop bán SKU (tránh gán nhầm bài của shop khác).
     let ref: number | undefined;
     if (refPostId) {
@@ -63,10 +63,18 @@ export class CartRepository extends BaseRepository {
       });
       if (ok) ref = refPostId;
     }
+    // Curator: chỉ nhận ref của curator đã duyệt, có sản phẩm này trong tủ hàng, và không phải chính người mua.
+    let curatorRef: number | undefined;
+    if (refCuratorId) {
+      const ok = await this.prisma.curatorProfile.count({
+        where: { id: refCuratorId, status: 'APPROVED', userId: { not: userId }, items: { some: { product: { skus: { some: { id: skuId } } } } } },
+      });
+      if (ok) curatorRef = refCuratorId;
+    }
     return this.prisma.cartItem.upsert({
       where: { userId_skuId: { userId, skuId } },
-      create: { userId, skuId, quantity, refPostId: ref ?? null },
-      update: { quantity: { increment: quantity }, ...(ref ? { refPostId: ref } : {}) },
+      create: { userId, skuId, quantity, refPostId: ref ?? null, refCuratorId: curatorRef ?? null },
+      update: { quantity: { increment: quantity }, ...(ref ? { refPostId: ref } : {}), ...(curatorRef ? { refCuratorId: curatorRef } : {}) },
     });
   }
 

@@ -25,16 +25,25 @@ export function refPostOf(items: Array<{ refPostId?: number | null; updatedAt?: 
   return withRef[0].refPostId ?? null;
 }
 
+/** Curator: tủ hàng curator dẫn tới đơn = ref curator của dòng giỏ được thêm gần nhất có ref. */
+export function refCuratorOf(items: Array<{ refCuratorId?: number | null; updatedAt?: Date }>): number | null {
+  const withRef = items.filter((i) => i.refCuratorId);
+  if (!withRef.length) return null;
+  withRef.sort((a, b) => (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0));
+  return withRef[0].refCuratorId ?? null;
+}
+
 /** Ghi kèm báo giá VNPAY để lúc IPN tạo đơn vẫn có thông tin quy kết. */
-export type AttributionByShop = Record<string, { promotionIds: number[]; refPostId: number | null }>;
+export type AttributionByShop = Record<string, { promotionIds: number[]; refPostId: number | null; refCuratorId?: number | null }>;
 
 export function attributionByShop(
   quote: Pick<Quote, 'lines' | 'shops'>,
-  items: Array<{ shopId: number; refPostId?: number | null; updatedAt?: Date }>,
+  items: Array<{ shopId: number; refPostId?: number | null; refCuratorId?: number | null; updatedAt?: Date }>,
 ): AttributionByShop {
   const out: AttributionByShop = {};
   for (const shopId of new Set(items.map((i) => i.shopId))) {
-    out[String(shopId)] = { promotionIds: appliedPromotionIds(quote, shopId), refPostId: refPostOf(items.filter((i) => i.shopId === shopId)) };
+    const shopItems = items.filter((i) => i.shopId === shopId);
+    out[String(shopId)] = { promotionIds: appliedPromotionIds(quote, shopId), refPostId: refPostOf(shopItems), refCuratorId: refCuratorOf(shopItems) };
   }
   return out;
 }

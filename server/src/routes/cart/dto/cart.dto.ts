@@ -7,6 +7,8 @@ const addCartItemSchema = z
     quantity: z.number().int().min(1),
     /** GĐ7.6: thêm từ bài đăng của shop (ref=post:<id>) để đo đơn đến từ bài đăng */
     refPostId: z.number().int().positive().optional(),
+    /** Curator: thêm từ tủ hàng curator (ref=curator:<id>) để quy kết đơn cho curator */
+    refCuratorId: z.number().int().positive().optional(),
   })
   .strict();
 

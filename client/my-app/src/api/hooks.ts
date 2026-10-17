@@ -338,6 +338,65 @@ export interface PostClickDto {
   productId?: number;
 }
 
+export interface RegisterCuratorDto {
+  /**
+     * @minLength 2
+     * @maxLength 60
+     */
+  displayName: string;
+  /** @maxLength 200 */
+  socialChannel?: string;
+  /** @maxLength 100 */
+  niche?: string;
+  /** @maxLength 500 */
+  bio?: string;
+}
+
+export interface UpdateCuratorDto {
+  /**
+     * @minLength 2
+     * @maxLength 60
+     */
+  displayName?: string;
+  /** @maxLength 200 */
+  socialChannel?: string;
+  /** @maxLength 100 */
+  niche?: string;
+  /** @maxLength 500 */
+  bio?: string;
+}
+
+export interface AddShowcaseItemDto {
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  productId: number;
+  /** @maxLength 300 */
+  curatorNote?: string;
+}
+
+export interface ReorderShowcaseDto {
+  /**
+     * @maxItems 100
+     * @items.maximum 9007199254740991
+     * @items.exclusiveMinimum 0
+     */
+  productIds: number[];
+}
+
+export interface UpdateShowcaseItemDto {
+  curatorNote: string | null;
+}
+
+export interface ReviewCuratorDto {
+  /**
+     * @minLength 3
+     * @maxLength 300
+     */
+  reason: string;
+}
+
 export type StudioCapabilitiesResponseText = {
   available: boolean;
   model: string;
@@ -5683,6 +5742,11 @@ export type CartControllerAddItemBody = {
      * @exclusiveMinimum 0
      */
   refPostId?: number;
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  refCuratorId?: number;
 };
 
 export type CartControllerQuoteBody = {
@@ -9397,6 +9461,10 @@ keyword: string;
 
 export type SellerSocialControllerFeaturedSellersParams = {
 userId: string;
+};
+
+export type ManageCuratorControllerListParams = {
+status: string;
 };
 
 export type StudioControllerUploadBodyKind = typeof StudioControllerUploadBodyKind[keyof typeof StudioControllerUploadBodyKind];
@@ -29603,6 +29671,1228 @@ export function useSellerSocialControllerFeaturedSellers<TData = Awaited<ReturnT
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getSellerSocialControllerFeaturedSellersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const curatorControllerRegister = (
+    registerCuratorDto: RegisterCuratorDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/curator/register`,
+      registerCuratorDto,options
+    );
+  }
+
+
+
+
+export const getCuratorControllerRegisterQueryKey = (registerCuratorDto?: RegisterCuratorDto,) => {
+    return [
+    'POST', `/curator/register`, registerCuratorDto
+    ] as const;
+    }
+
+
+export const getCuratorControllerRegisterQueryOptions = <TData = Awaited<ReturnType<typeof curatorControllerRegister>>, TError = AxiosError<unknown>>(registerCuratorDto: RegisterCuratorDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerRegister>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCuratorControllerRegisterQueryKey(registerCuratorDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof curatorControllerRegister>>> = ({ signal }) => curatorControllerRegister(registerCuratorDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof curatorControllerRegister>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CuratorControllerRegisterQueryResult = NonNullable<Awaited<ReturnType<typeof curatorControllerRegister>>>
+export type CuratorControllerRegisterQueryError = AxiosError<unknown>
+
+
+export function useCuratorControllerRegister<TData = Awaited<ReturnType<typeof curatorControllerRegister>>, TError = AxiosError<unknown>>(
+ registerCuratorDto: RegisterCuratorDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerRegister>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerRegister>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerRegister>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerRegister<TData = Awaited<ReturnType<typeof curatorControllerRegister>>, TError = AxiosError<unknown>>(
+ registerCuratorDto: RegisterCuratorDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerRegister>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerRegister>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerRegister>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerRegister<TData = Awaited<ReturnType<typeof curatorControllerRegister>>, TError = AxiosError<unknown>>(
+ registerCuratorDto: RegisterCuratorDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerRegister>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useCuratorControllerRegister<TData = Awaited<ReturnType<typeof curatorControllerRegister>>, TError = AxiosError<unknown>>(
+ registerCuratorDto: RegisterCuratorDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerRegister>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCuratorControllerRegisterQueryOptions(registerCuratorDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const curatorControllerMe = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/curator/me`,options
+    );
+  }
+
+
+
+
+export const getCuratorControllerMeQueryKey = () => {
+    return [
+    `/curator/me`
+    ] as const;
+    }
+
+
+export const getCuratorControllerMeQueryOptions = <TData = Awaited<ReturnType<typeof curatorControllerMe>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerMe>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCuratorControllerMeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof curatorControllerMe>>> = ({ signal }) => curatorControllerMe({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof curatorControllerMe>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CuratorControllerMeQueryResult = NonNullable<Awaited<ReturnType<typeof curatorControllerMe>>>
+export type CuratorControllerMeQueryError = AxiosError<unknown>
+
+
+export function useCuratorControllerMe<TData = Awaited<ReturnType<typeof curatorControllerMe>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerMe>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerMe>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerMe>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerMe<TData = Awaited<ReturnType<typeof curatorControllerMe>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerMe>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerMe>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerMe>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerMe<TData = Awaited<ReturnType<typeof curatorControllerMe>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerMe>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useCuratorControllerMe<TData = Awaited<ReturnType<typeof curatorControllerMe>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerMe>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCuratorControllerMeQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const curatorControllerUpdateMe = (
+    updateCuratorDto: UpdateCuratorDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.patch(
+      `/curator/me`,
+      updateCuratorDto,options
+    );
+  }
+
+
+
+
+export const getCuratorControllerUpdateMeQueryKey = (updateCuratorDto?: UpdateCuratorDto,) => {
+    return [
+    'PATCH', `/curator/me`, updateCuratorDto
+    ] as const;
+    }
+
+
+export const getCuratorControllerUpdateMeQueryOptions = <TData = Awaited<ReturnType<typeof curatorControllerUpdateMe>>, TError = AxiosError<unknown>>(updateCuratorDto: UpdateCuratorDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerUpdateMe>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCuratorControllerUpdateMeQueryKey(updateCuratorDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof curatorControllerUpdateMe>>> = ({ signal }) => curatorControllerUpdateMe(updateCuratorDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof curatorControllerUpdateMe>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CuratorControllerUpdateMeQueryResult = NonNullable<Awaited<ReturnType<typeof curatorControllerUpdateMe>>>
+export type CuratorControllerUpdateMeQueryError = AxiosError<unknown>
+
+
+export function useCuratorControllerUpdateMe<TData = Awaited<ReturnType<typeof curatorControllerUpdateMe>>, TError = AxiosError<unknown>>(
+ updateCuratorDto: UpdateCuratorDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerUpdateMe>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerUpdateMe>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerUpdateMe>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerUpdateMe<TData = Awaited<ReturnType<typeof curatorControllerUpdateMe>>, TError = AxiosError<unknown>>(
+ updateCuratorDto: UpdateCuratorDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerUpdateMe>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerUpdateMe>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerUpdateMe>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerUpdateMe<TData = Awaited<ReturnType<typeof curatorControllerUpdateMe>>, TError = AxiosError<unknown>>(
+ updateCuratorDto: UpdateCuratorDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerUpdateMe>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useCuratorControllerUpdateMe<TData = Awaited<ReturnType<typeof curatorControllerUpdateMe>>, TError = AxiosError<unknown>>(
+ updateCuratorDto: UpdateCuratorDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerUpdateMe>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCuratorControllerUpdateMeQueryOptions(updateCuratorDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const curatorControllerAddItem = (
+    addShowcaseItemDto: AddShowcaseItemDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/curator/me/showcase`,
+      addShowcaseItemDto,options
+    );
+  }
+
+
+
+
+export const getCuratorControllerAddItemQueryKey = (addShowcaseItemDto?: AddShowcaseItemDto,) => {
+    return [
+    'POST', `/curator/me/showcase`, addShowcaseItemDto
+    ] as const;
+    }
+
+
+export const getCuratorControllerAddItemQueryOptions = <TData = Awaited<ReturnType<typeof curatorControllerAddItem>>, TError = AxiosError<unknown>>(addShowcaseItemDto: AddShowcaseItemDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerAddItem>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCuratorControllerAddItemQueryKey(addShowcaseItemDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof curatorControllerAddItem>>> = ({ signal }) => curatorControllerAddItem(addShowcaseItemDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof curatorControllerAddItem>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CuratorControllerAddItemQueryResult = NonNullable<Awaited<ReturnType<typeof curatorControllerAddItem>>>
+export type CuratorControllerAddItemQueryError = AxiosError<unknown>
+
+
+export function useCuratorControllerAddItem<TData = Awaited<ReturnType<typeof curatorControllerAddItem>>, TError = AxiosError<unknown>>(
+ addShowcaseItemDto: AddShowcaseItemDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerAddItem>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerAddItem>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerAddItem>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerAddItem<TData = Awaited<ReturnType<typeof curatorControllerAddItem>>, TError = AxiosError<unknown>>(
+ addShowcaseItemDto: AddShowcaseItemDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerAddItem>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerAddItem>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerAddItem>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerAddItem<TData = Awaited<ReturnType<typeof curatorControllerAddItem>>, TError = AxiosError<unknown>>(
+ addShowcaseItemDto: AddShowcaseItemDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerAddItem>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useCuratorControllerAddItem<TData = Awaited<ReturnType<typeof curatorControllerAddItem>>, TError = AxiosError<unknown>>(
+ addShowcaseItemDto: AddShowcaseItemDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerAddItem>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCuratorControllerAddItemQueryOptions(addShowcaseItemDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const curatorControllerReorder = (
+    reorderShowcaseDto: ReorderShowcaseDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.put(
+      `/curator/me/showcase/order`,
+      reorderShowcaseDto,options
+    );
+  }
+
+
+
+
+export const getCuratorControllerReorderQueryKey = (reorderShowcaseDto?: ReorderShowcaseDto,) => {
+    return [
+    'PUT', `/curator/me/showcase/order`, reorderShowcaseDto
+    ] as const;
+    }
+
+
+export const getCuratorControllerReorderQueryOptions = <TData = Awaited<ReturnType<typeof curatorControllerReorder>>, TError = AxiosError<unknown>>(reorderShowcaseDto: ReorderShowcaseDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerReorder>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCuratorControllerReorderQueryKey(reorderShowcaseDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof curatorControllerReorder>>> = ({ signal }) => curatorControllerReorder(reorderShowcaseDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof curatorControllerReorder>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CuratorControllerReorderQueryResult = NonNullable<Awaited<ReturnType<typeof curatorControllerReorder>>>
+export type CuratorControllerReorderQueryError = AxiosError<unknown>
+
+
+export function useCuratorControllerReorder<TData = Awaited<ReturnType<typeof curatorControllerReorder>>, TError = AxiosError<unknown>>(
+ reorderShowcaseDto: ReorderShowcaseDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerReorder>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerReorder>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerReorder>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerReorder<TData = Awaited<ReturnType<typeof curatorControllerReorder>>, TError = AxiosError<unknown>>(
+ reorderShowcaseDto: ReorderShowcaseDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerReorder>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerReorder>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerReorder>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerReorder<TData = Awaited<ReturnType<typeof curatorControllerReorder>>, TError = AxiosError<unknown>>(
+ reorderShowcaseDto: ReorderShowcaseDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerReorder>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useCuratorControllerReorder<TData = Awaited<ReturnType<typeof curatorControllerReorder>>, TError = AxiosError<unknown>>(
+ reorderShowcaseDto: ReorderShowcaseDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerReorder>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCuratorControllerReorderQueryOptions(reorderShowcaseDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const curatorControllerUpdateItem = (
+    productId: number,
+    updateShowcaseItemDto: UpdateShowcaseItemDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.patch(
+      `/curator/me/showcase/${productId}`,
+      updateShowcaseItemDto,options
+    );
+  }
+
+
+
+
+export const getCuratorControllerUpdateItemQueryKey = (productId: number,
+    updateShowcaseItemDto?: UpdateShowcaseItemDto,) => {
+    return [
+    'PATCH', `/curator/me/showcase/${productId}`, updateShowcaseItemDto
+    ] as const;
+    }
+
+
+export const getCuratorControllerUpdateItemQueryOptions = <TData = Awaited<ReturnType<typeof curatorControllerUpdateItem>>, TError = AxiosError<unknown>>(productId: number,
+    updateShowcaseItemDto: UpdateShowcaseItemDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerUpdateItem>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCuratorControllerUpdateItemQueryKey(productId,updateShowcaseItemDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof curatorControllerUpdateItem>>> = ({ signal }) => curatorControllerUpdateItem(productId,updateShowcaseItemDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: productId !== null && productId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof curatorControllerUpdateItem>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CuratorControllerUpdateItemQueryResult = NonNullable<Awaited<ReturnType<typeof curatorControllerUpdateItem>>>
+export type CuratorControllerUpdateItemQueryError = AxiosError<unknown>
+
+
+export function useCuratorControllerUpdateItem<TData = Awaited<ReturnType<typeof curatorControllerUpdateItem>>, TError = AxiosError<unknown>>(
+ productId: number,
+    updateShowcaseItemDto: UpdateShowcaseItemDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerUpdateItem>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerUpdateItem>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerUpdateItem>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerUpdateItem<TData = Awaited<ReturnType<typeof curatorControllerUpdateItem>>, TError = AxiosError<unknown>>(
+ productId: number,
+    updateShowcaseItemDto: UpdateShowcaseItemDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerUpdateItem>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerUpdateItem>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerUpdateItem>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerUpdateItem<TData = Awaited<ReturnType<typeof curatorControllerUpdateItem>>, TError = AxiosError<unknown>>(
+ productId: number,
+    updateShowcaseItemDto: UpdateShowcaseItemDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerUpdateItem>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useCuratorControllerUpdateItem<TData = Awaited<ReturnType<typeof curatorControllerUpdateItem>>, TError = AxiosError<unknown>>(
+ productId: number,
+    updateShowcaseItemDto: UpdateShowcaseItemDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerUpdateItem>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCuratorControllerUpdateItemQueryOptions(productId,updateShowcaseItemDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const curatorControllerRemoveItem = (
+    productId: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.delete(
+      `/curator/me/showcase/${productId}`,options
+    );
+  }
+
+
+
+
+export const getCuratorControllerRemoveItemQueryKey = (productId: number,) => {
+    return [
+    'DELETE', `/curator/me/showcase/${productId}`
+    ] as const;
+    }
+
+
+export const getCuratorControllerRemoveItemQueryOptions = <TData = Awaited<ReturnType<typeof curatorControllerRemoveItem>>, TError = AxiosError<unknown>>(productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerRemoveItem>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCuratorControllerRemoveItemQueryKey(productId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof curatorControllerRemoveItem>>> = ({ signal }) => curatorControllerRemoveItem(productId, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: productId !== null && productId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof curatorControllerRemoveItem>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CuratorControllerRemoveItemQueryResult = NonNullable<Awaited<ReturnType<typeof curatorControllerRemoveItem>>>
+export type CuratorControllerRemoveItemQueryError = AxiosError<unknown>
+
+
+export function useCuratorControllerRemoveItem<TData = Awaited<ReturnType<typeof curatorControllerRemoveItem>>, TError = AxiosError<unknown>>(
+ productId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerRemoveItem>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerRemoveItem>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerRemoveItem>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerRemoveItem<TData = Awaited<ReturnType<typeof curatorControllerRemoveItem>>, TError = AxiosError<unknown>>(
+ productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerRemoveItem>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerRemoveItem>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerRemoveItem>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerRemoveItem<TData = Awaited<ReturnType<typeof curatorControllerRemoveItem>>, TError = AxiosError<unknown>>(
+ productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerRemoveItem>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useCuratorControllerRemoveItem<TData = Awaited<ReturnType<typeof curatorControllerRemoveItem>>, TError = AxiosError<unknown>>(
+ productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerRemoveItem>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCuratorControllerRemoveItemQueryOptions(productId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const curatorControllerListPublic = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/curators`,options
+    );
+  }
+
+
+
+
+export const getCuratorControllerListPublicQueryKey = () => {
+    return [
+    `/curators`
+    ] as const;
+    }
+
+
+export const getCuratorControllerListPublicQueryOptions = <TData = Awaited<ReturnType<typeof curatorControllerListPublic>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerListPublic>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCuratorControllerListPublicQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof curatorControllerListPublic>>> = ({ signal }) => curatorControllerListPublic({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof curatorControllerListPublic>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CuratorControllerListPublicQueryResult = NonNullable<Awaited<ReturnType<typeof curatorControllerListPublic>>>
+export type CuratorControllerListPublicQueryError = AxiosError<unknown>
+
+
+export function useCuratorControllerListPublic<TData = Awaited<ReturnType<typeof curatorControllerListPublic>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerListPublic>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerListPublic>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerListPublic>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerListPublic<TData = Awaited<ReturnType<typeof curatorControllerListPublic>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerListPublic>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerListPublic>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerListPublic>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerListPublic<TData = Awaited<ReturnType<typeof curatorControllerListPublic>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerListPublic>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useCuratorControllerListPublic<TData = Awaited<ReturnType<typeof curatorControllerListPublic>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerListPublic>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCuratorControllerListPublicQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const curatorControllerGetPublic = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/curators/${id}`,options
+    );
+  }
+
+
+
+
+export const getCuratorControllerGetPublicQueryKey = (id: number,) => {
+    return [
+    `/curators/${id}`
+    ] as const;
+    }
+
+
+export const getCuratorControllerGetPublicQueryOptions = <TData = Awaited<ReturnType<typeof curatorControllerGetPublic>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerGetPublic>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCuratorControllerGetPublicQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof curatorControllerGetPublic>>> = ({ signal }) => curatorControllerGetPublic(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof curatorControllerGetPublic>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CuratorControllerGetPublicQueryResult = NonNullable<Awaited<ReturnType<typeof curatorControllerGetPublic>>>
+export type CuratorControllerGetPublicQueryError = AxiosError<unknown>
+
+
+export function useCuratorControllerGetPublic<TData = Awaited<ReturnType<typeof curatorControllerGetPublic>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerGetPublic>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerGetPublic>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerGetPublic>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerGetPublic<TData = Awaited<ReturnType<typeof curatorControllerGetPublic>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerGetPublic>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerGetPublic>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerGetPublic>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerGetPublic<TData = Awaited<ReturnType<typeof curatorControllerGetPublic>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerGetPublic>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useCuratorControllerGetPublic<TData = Awaited<ReturnType<typeof curatorControllerGetPublic>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerGetPublic>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCuratorControllerGetPublicQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const curatorControllerClick = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/curators/${id}/click`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getCuratorControllerClickQueryKey = (id: number,) => {
+    return [
+    'POST', `/curators/${id}/click`
+    ] as const;
+    }
+
+
+export const getCuratorControllerClickQueryOptions = <TData = Awaited<ReturnType<typeof curatorControllerClick>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerClick>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCuratorControllerClickQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof curatorControllerClick>>> = ({ signal }) => curatorControllerClick(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof curatorControllerClick>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CuratorControllerClickQueryResult = NonNullable<Awaited<ReturnType<typeof curatorControllerClick>>>
+export type CuratorControllerClickQueryError = AxiosError<unknown>
+
+
+export function useCuratorControllerClick<TData = Awaited<ReturnType<typeof curatorControllerClick>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerClick>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerClick>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerClick>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerClick<TData = Awaited<ReturnType<typeof curatorControllerClick>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerClick>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof curatorControllerClick>>,
+          TError,
+          Awaited<ReturnType<typeof curatorControllerClick>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCuratorControllerClick<TData = Awaited<ReturnType<typeof curatorControllerClick>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerClick>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useCuratorControllerClick<TData = Awaited<ReturnType<typeof curatorControllerClick>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof curatorControllerClick>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCuratorControllerClickQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const manageCuratorControllerList = (
+    params: ManageCuratorControllerListParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/manage/curators`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getManageCuratorControllerListQueryKey = (params?: ManageCuratorControllerListParams,) => {
+    return [
+    `/manage/curators`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getManageCuratorControllerListQueryOptions = <TData = Awaited<ReturnType<typeof manageCuratorControllerList>>, TError = AxiosError<unknown>>(params: ManageCuratorControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerList>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageCuratorControllerListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageCuratorControllerList>>> = ({ signal }) => manageCuratorControllerList(params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageCuratorControllerListQueryResult = NonNullable<Awaited<ReturnType<typeof manageCuratorControllerList>>>
+export type ManageCuratorControllerListQueryError = AxiosError<unknown>
+
+
+export function useManageCuratorControllerList<TData = Awaited<ReturnType<typeof manageCuratorControllerList>>, TError = AxiosError<unknown>>(
+ params: ManageCuratorControllerListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageCuratorControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof manageCuratorControllerList>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageCuratorControllerList<TData = Awaited<ReturnType<typeof manageCuratorControllerList>>, TError = AxiosError<unknown>>(
+ params: ManageCuratorControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageCuratorControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof manageCuratorControllerList>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageCuratorControllerList<TData = Awaited<ReturnType<typeof manageCuratorControllerList>>, TError = AxiosError<unknown>>(
+ params: ManageCuratorControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerList>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageCuratorControllerList<TData = Awaited<ReturnType<typeof manageCuratorControllerList>>, TError = AxiosError<unknown>>(
+ params: ManageCuratorControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerList>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageCuratorControllerListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const manageCuratorControllerApprove = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/manage/curators/${id}/approve`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getManageCuratorControllerApproveQueryKey = (id: number,) => {
+    return [
+    'POST', `/manage/curators/${id}/approve`
+    ] as const;
+    }
+
+
+export const getManageCuratorControllerApproveQueryOptions = <TData = Awaited<ReturnType<typeof manageCuratorControllerApprove>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerApprove>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageCuratorControllerApproveQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageCuratorControllerApprove>>> = ({ signal }) => manageCuratorControllerApprove(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerApprove>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageCuratorControllerApproveQueryResult = NonNullable<Awaited<ReturnType<typeof manageCuratorControllerApprove>>>
+export type ManageCuratorControllerApproveQueryError = AxiosError<unknown>
+
+
+export function useManageCuratorControllerApprove<TData = Awaited<ReturnType<typeof manageCuratorControllerApprove>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerApprove>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageCuratorControllerApprove>>,
+          TError,
+          Awaited<ReturnType<typeof manageCuratorControllerApprove>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageCuratorControllerApprove<TData = Awaited<ReturnType<typeof manageCuratorControllerApprove>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerApprove>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageCuratorControllerApprove>>,
+          TError,
+          Awaited<ReturnType<typeof manageCuratorControllerApprove>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageCuratorControllerApprove<TData = Awaited<ReturnType<typeof manageCuratorControllerApprove>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerApprove>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageCuratorControllerApprove<TData = Awaited<ReturnType<typeof manageCuratorControllerApprove>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerApprove>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageCuratorControllerApproveQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const manageCuratorControllerReject = (
+    id: number,
+    reviewCuratorDto: ReviewCuratorDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/manage/curators/${id}/reject`,
+      reviewCuratorDto,options
+    );
+  }
+
+
+
+
+export const getManageCuratorControllerRejectQueryKey = (id: number,
+    reviewCuratorDto?: ReviewCuratorDto,) => {
+    return [
+    'POST', `/manage/curators/${id}/reject`, reviewCuratorDto
+    ] as const;
+    }
+
+
+export const getManageCuratorControllerRejectQueryOptions = <TData = Awaited<ReturnType<typeof manageCuratorControllerReject>>, TError = AxiosError<unknown>>(id: number,
+    reviewCuratorDto: ReviewCuratorDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerReject>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageCuratorControllerRejectQueryKey(id,reviewCuratorDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageCuratorControllerReject>>> = ({ signal }) => manageCuratorControllerReject(id,reviewCuratorDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerReject>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageCuratorControllerRejectQueryResult = NonNullable<Awaited<ReturnType<typeof manageCuratorControllerReject>>>
+export type ManageCuratorControllerRejectQueryError = AxiosError<unknown>
+
+
+export function useManageCuratorControllerReject<TData = Awaited<ReturnType<typeof manageCuratorControllerReject>>, TError = AxiosError<unknown>>(
+ id: number,
+    reviewCuratorDto: ReviewCuratorDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerReject>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageCuratorControllerReject>>,
+          TError,
+          Awaited<ReturnType<typeof manageCuratorControllerReject>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageCuratorControllerReject<TData = Awaited<ReturnType<typeof manageCuratorControllerReject>>, TError = AxiosError<unknown>>(
+ id: number,
+    reviewCuratorDto: ReviewCuratorDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerReject>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageCuratorControllerReject>>,
+          TError,
+          Awaited<ReturnType<typeof manageCuratorControllerReject>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageCuratorControllerReject<TData = Awaited<ReturnType<typeof manageCuratorControllerReject>>, TError = AxiosError<unknown>>(
+ id: number,
+    reviewCuratorDto: ReviewCuratorDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerReject>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageCuratorControllerReject<TData = Awaited<ReturnType<typeof manageCuratorControllerReject>>, TError = AxiosError<unknown>>(
+ id: number,
+    reviewCuratorDto: ReviewCuratorDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerReject>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageCuratorControllerRejectQueryOptions(id,reviewCuratorDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const manageCuratorControllerSuspend = (
+    id: number,
+    reviewCuratorDto: ReviewCuratorDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/manage/curators/${id}/suspend`,
+      reviewCuratorDto,options
+    );
+  }
+
+
+
+
+export const getManageCuratorControllerSuspendQueryKey = (id: number,
+    reviewCuratorDto?: ReviewCuratorDto,) => {
+    return [
+    'POST', `/manage/curators/${id}/suspend`, reviewCuratorDto
+    ] as const;
+    }
+
+
+export const getManageCuratorControllerSuspendQueryOptions = <TData = Awaited<ReturnType<typeof manageCuratorControllerSuspend>>, TError = AxiosError<unknown>>(id: number,
+    reviewCuratorDto: ReviewCuratorDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerSuspend>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageCuratorControllerSuspendQueryKey(id,reviewCuratorDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageCuratorControllerSuspend>>> = ({ signal }) => manageCuratorControllerSuspend(id,reviewCuratorDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerSuspend>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageCuratorControllerSuspendQueryResult = NonNullable<Awaited<ReturnType<typeof manageCuratorControllerSuspend>>>
+export type ManageCuratorControllerSuspendQueryError = AxiosError<unknown>
+
+
+export function useManageCuratorControllerSuspend<TData = Awaited<ReturnType<typeof manageCuratorControllerSuspend>>, TError = AxiosError<unknown>>(
+ id: number,
+    reviewCuratorDto: ReviewCuratorDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerSuspend>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageCuratorControllerSuspend>>,
+          TError,
+          Awaited<ReturnType<typeof manageCuratorControllerSuspend>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageCuratorControllerSuspend<TData = Awaited<ReturnType<typeof manageCuratorControllerSuspend>>, TError = AxiosError<unknown>>(
+ id: number,
+    reviewCuratorDto: ReviewCuratorDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerSuspend>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageCuratorControllerSuspend>>,
+          TError,
+          Awaited<ReturnType<typeof manageCuratorControllerSuspend>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageCuratorControllerSuspend<TData = Awaited<ReturnType<typeof manageCuratorControllerSuspend>>, TError = AxiosError<unknown>>(
+ id: number,
+    reviewCuratorDto: ReviewCuratorDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerSuspend>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageCuratorControllerSuspend<TData = Awaited<ReturnType<typeof manageCuratorControllerSuspend>>, TError = AxiosError<unknown>>(
+ id: number,
+    reviewCuratorDto: ReviewCuratorDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageCuratorControllerSuspend>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageCuratorControllerSuspendQueryOptions(id,reviewCuratorDto,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

@@ -12716,6 +12716,11 @@
                     "type": "integer",
                     "exclusiveMinimum": 0,
                     "maximum": 9007199254740991
+                  },
+                  "refCuratorId": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
                   }
                 },
                 "required": [
@@ -28423,6 +28428,340 @@
         },
         "tags": [
           "seller-social"
+        ]
+      }
+    },
+    "/curator/register": {
+      "post": {
+        "operationId": "CuratorController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterCuratorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "curator"
+        ]
+      }
+    },
+    "/curator/me": {
+      "get": {
+        "operationId": "CuratorController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "curator"
+        ]
+      },
+      "patch": {
+        "operationId": "CuratorController_updateMe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCuratorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "curator"
+        ]
+      }
+    },
+    "/curator/me/showcase": {
+      "post": {
+        "operationId": "CuratorController_addItem",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddShowcaseItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "curator"
+        ]
+      }
+    },
+    "/curator/me/showcase/order": {
+      "put": {
+        "operationId": "CuratorController_reorder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderShowcaseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "curator"
+        ]
+      }
+    },
+    "/curator/me/showcase/{productId}": {
+      "patch": {
+        "operationId": "CuratorController_updateItem",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShowcaseItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "curator"
+        ]
+      },
+      "delete": {
+        "operationId": "CuratorController_removeItem",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "curator"
+        ]
+      }
+    },
+    "/curators": {
+      "get": {
+        "operationId": "CuratorController_listPublic",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "curator"
+        ]
+      }
+    },
+    "/curators/{id}": {
+      "get": {
+        "operationId": "CuratorController_getPublic",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "curator"
+        ]
+      }
+    },
+    "/curators/{id}/click": {
+      "post": {
+        "operationId": "CuratorController_click",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "curator"
+        ]
+      }
+    },
+    "/manage/curators": {
+      "get": {
+        "operationId": "ManageCuratorController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "manage-curators"
+        ]
+      }
+    },
+    "/manage/curators/{id}/approve": {
+      "post": {
+        "operationId": "ManageCuratorController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "manage-curators"
+        ]
+      }
+    },
+    "/manage/curators/{id}/reject": {
+      "post": {
+        "operationId": "ManageCuratorController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewCuratorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "manage-curators"
+        ]
+      }
+    },
+    "/manage/curators/{id}/suspend": {
+      "post": {
+        "operationId": "ManageCuratorController_suspend",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewCuratorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "manage-curators"
         ]
       }
     },
@@ -44426,6 +44765,137 @@
             "x-nestjs_zod-parent-additional-properties": false
           }
         }
+      },
+      "RegisterCuratorDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60,
+            "x-nestjs_zod-parent-additional-properties": false
+          },
+          "socialChannel": {
+            "type": "string",
+            "maxLength": 200,
+            "x-nestjs_zod-parent-additional-properties": false
+          },
+          "niche": {
+            "type": "string",
+            "maxLength": 100,
+            "x-nestjs_zod-parent-additional-properties": false
+          },
+          "bio": {
+            "type": "string",
+            "maxLength": 500,
+            "x-nestjs_zod-parent-additional-properties": false
+          }
+        },
+        "required": [
+          "displayName"
+        ]
+      },
+      "UpdateCuratorDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60,
+            "x-nestjs_zod-parent-additional-properties": false
+          },
+          "socialChannel": {
+            "type": "string",
+            "maxLength": 200,
+            "x-nestjs_zod-parent-additional-properties": false
+          },
+          "niche": {
+            "type": "string",
+            "maxLength": 100,
+            "x-nestjs_zod-parent-additional-properties": false
+          },
+          "bio": {
+            "type": "string",
+            "maxLength": 500,
+            "x-nestjs_zod-parent-additional-properties": false
+          }
+        }
+      },
+      "AddShowcaseItemDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "x-nestjs_zod-uses-3-point-1-syntax": true,
+            "x-nestjs_zod-parent-additional-properties": false
+          },
+          "curatorNote": {
+            "type": "string",
+            "maxLength": 300,
+            "x-nestjs_zod-uses-3-point-1-syntax": true,
+            "x-nestjs_zod-parent-additional-properties": false
+          }
+        },
+        "required": [
+          "productId"
+        ]
+      },
+      "ReorderShowcaseDto": {
+        "type": "object",
+        "properties": {
+          "productIds": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "x-nestjs_zod-uses-3-point-1-syntax": true,
+            "x-nestjs_zod-parent-additional-properties": false
+          }
+        },
+        "required": [
+          "productIds"
+        ]
+      },
+      "UpdateShowcaseItemDto": {
+        "type": "object",
+        "properties": {
+          "curatorNote": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-nestjs_zod-uses-3-point-1-syntax": true,
+            "x-nestjs_zod-empty-type": true,
+            "x-nestjs_zod-parent-additional-properties": false
+          }
+        },
+        "required": [
+          "curatorNote"
+        ]
+      },
+      "ReviewCuratorDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300,
+            "x-nestjs_zod-parent-additional-properties": false
+          }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "StudioCapabilitiesResponse": {
         "type": "object",

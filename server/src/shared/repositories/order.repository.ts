@@ -16,7 +16,7 @@ import { InventoryService } from '../inventory/inventory.service.js';
 import { DomainEventsService } from '../events/domain-events.service.js';
 import { AuditLogService } from '../audit/audit-log.service.js';
 import { PricingService } from '../pricing/pricing.service.js';
-import { appliedPromotionIds, refPostOf } from '../pricing/attribution.js';
+import { appliedPromotionIds, refCuratorOf, refPostOf } from '../pricing/attribution.js';
 import { ShippingService } from '../shipping/shipping.service.js';
 import { DEFAULT_SLA, ORDER_SLA, SLA_LIMITS, orderSla, type ShopSla } from '../orders/order-sla.js';
 
@@ -649,6 +649,7 @@ export class OrderRepository extends BaseRepository {
             shippingProvinceCode: provinceCode,
             // GĐ7.6/7.8: quy kết bài đăng (ref) và khuyến mãi đã áp
             refPostId: refPostOf(shopItems),
+            refCuratorId: refCuratorOf(shopItems),
             promotionIds: appliedPromotionIds(quote, shopId ?? 0),
             snapshots: {
               create: shopSnapshotRows,

@@ -96,7 +96,7 @@ export class CartService {
       throw new BadRequestException(this.messageService.t('insufficientStock'));
     }
 
-    const item = await this.cartRepository.upsertItem(userId, dto.skuId, dto.quantity, dto.refPostId);
+    const item = await this.cartRepository.upsertItem(userId, dto.skuId, dto.quantity, dto.refPostId, dto.refCuratorId);
     // GĐ7.8: đếm lượt thêm vào giỏ theo ngày (phễu); lỗi đếm không chặn thêm giỏ.
     await this.cartRepository.countCartAdd(sku.productId).catch(() => undefined);
     return item;
