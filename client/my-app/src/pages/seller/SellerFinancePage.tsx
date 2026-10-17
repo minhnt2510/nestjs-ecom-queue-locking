@@ -52,6 +52,10 @@ export function SellerFinancePage() {
   const pendingWithdrawal = summaryQuery.data?.pendingWithdrawal ?? 0;
   const available = summaryQuery.data?.available ?? balance;
   const totalRevenue = summaryQuery.data?.totalRevenue ?? 0;
+  // Hệ thống tạm giữ doanh thu đơn còn trong thời hạn đổi trả; hết hạn tự mở khoá.
+  const held = summaryQuery.data?.held ?? 0;
+  const heldOrders = summaryQuery.data?.heldOrders ?? 0;
+  const nextReleaseAt = summaryQuery.data?.nextReleaseAt ?? null;
   const totalWithdrawn = summaryQuery.data?.totalWithdrawn ?? 0;
   const pendingRevenue =
     ordersQuery.data
@@ -112,6 +116,12 @@ export function SellerFinancePage() {
       tone: 'bg-sky-100 text-sky-700',
     },
     {
+      label: 'Tạm giữ (thời hạn đổi trả)',
+      value: formatVND(held),
+      icon: Clock3,
+      tone: 'bg-amber-100 text-amber-700',
+    },
+    {
       label: 'Đang chờ giao',
       value: formatVND(pendingRevenue),
       icon: Clock3,
@@ -130,7 +140,7 @@ export function SellerFinancePage() {
       </div>
 
       {/* summary cards */}
-      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
         {stats.map(({ label, value, icon: Icon, tone }) => (
           <div key={label} className="rounded-lg bg-white p-4 shadow-[var(--shadow-card)]">
             <span
@@ -168,6 +178,12 @@ export function SellerFinancePage() {
                 />
                 <span className="mt-1 block text-xs text-ink-soft">
                   Có thể rút: <b className="tnum">{formatVND(available)}</b>
+                  {held > 0 && (
+                    <>
+                      {' '}· Đang tạm giữ <b className="tnum">{formatVND(held)}</b> của {heldOrders} đơn còn trong thời hạn đổi trả
+                      {nextReleaseAt ? `, đợt gần nhất mở khoá lúc ${new Date(nextReleaseAt).toLocaleString('vi-VN')}` : ''}
+                    </>
+                  )}
                   {pendingWithdrawal > 0 && (
                     <>
                       {' '}· Số dư ví {formatVND(balance)}, đang chờ duyệt rút{' '}

@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
+import { createQueryClient } from './lib/queryClient';
 import { createRoot } from 'react-dom/client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import '@fontsource/be-vietnam-pro/400.css';
@@ -36,6 +37,7 @@ import { AdminJobsPage } from './pages/admin/AdminJobsPage';
 import { VnpayReturnPage } from './pages/shop/VnpayReturnPage';
 import { OrdersPage } from './pages/user/OrdersPage';
 import { OrderDetailPage } from './pages/user/OrderDetailPage';
+import { ReturnRedirectPage } from './pages/user/ReturnRedirectPage';
 import { ProductsPage } from './pages/shop/ProductsPage';
 import { ProductDetailPage } from './pages/shop/ProductDetailPage';
 import { HomePage } from './pages/shop/HomePage';
@@ -77,10 +79,14 @@ import { SellerStudioPage } from './pages/seller/SellerStudioPage';
 import { ShopsPage } from './pages/shop/ShopsPage';
 import { ShopFrontPage } from './pages/shop/ShopFrontPage';
 import { FeedPage } from './pages/feed/FeedPage';
+import { OrderVerifyPage } from './pages/shop/OrderVerifyPage';
 import { CuratorHubPage } from './pages/curator/CuratorHubPage';
 import { CuratorsPage } from './pages/curator/CuratorsPage';
 import { CuratorShowcasePage } from './pages/curator/CuratorShowcasePage';
 import { AdminCuratorsPage } from './pages/admin/AdminCuratorsPage';
+import { AdminReturnsPage } from './pages/admin/AdminReturnsPage';
+import { AdminReturnDetailPage } from './pages/admin/AdminReturnDetailPage';
+import { SellerAutomationPage } from './pages/seller/SellerAutomationPage';
 import { ExploreSellerPage } from './pages/feed/ExploreSellerPage';
 import { SellerPostsPage } from './pages/seller/SellerPostsPage';
 
@@ -98,7 +104,7 @@ import { FlashSalePage } from './pages/events/FlashSalePage';
 import { ZeroFeePage } from './pages/events/ZeroFeePage';
 import { BogoPage } from './pages/events/BogoPage';
 
-const queryClient = new QueryClient({
+const queryClient = createQueryClient({
   defaultOptions: {
     queries: {
       retry: false,
@@ -126,6 +132,7 @@ const router = createBrowserRouter([
           { path: 'shops', element: <ShopsPage /> },
           { path: 'shop/:id', element: <ShopFrontPage /> },
           { path: 'feed', element: <FeedPage /> },
+          { path: 'verify/order/:id', element: <OrderVerifyPage /> },
           { path: 'curator', element: <CuratorHubPage /> },
           { path: 'curators', element: <CuratorsPage /> },
           { path: 'curators/:id', element: <CuratorShowcasePage /> },
@@ -157,6 +164,7 @@ const router = createBrowserRouter([
               { path: 'notifications', element: <NotificationsPage /> },
               { path: 'addresses', element: <AddressesPage /> },
               { path: 'orders/:id', element: <OrderDetailPage /> },
+              { path: 'returns/:id', element: <ReturnRedirectPage /> },
               { path: 'chat', element: <ChatPage /> },
               { path: 'reviews/mine', element: <MyReviewsPage /> },
               { path: 'profile', element: <ProfilePage /> },
@@ -178,6 +186,8 @@ const router = createBrowserRouter([
                       { path: 'campaigns', element: <AdminCampaignsPage /> },
                       { path: 'shops', element: <AdminShopsPage /> },
                       { path: 'curators', element: <AdminCuratorsPage /> },
+                      { path: 'returns', element: <AdminReturnsPage /> },
+                      { path: 'returns/:id', element: <AdminReturnDetailPage /> },
                       { path: 'users', element: <UsersPage /> },
                       { path: 'roles', element: <AdminRolesPage /> },
                       { path: 'notifications', element: <AdminNotificationsPage /> },
@@ -213,6 +223,7 @@ const router = createBrowserRouter([
                   { path: 'campaigns', element: <SellerCampaignsPage /> },
                   { path: 'customers', element: <SellerCustomersPage /> },
                   { path: 'performance', element: <SellerPerformancePage /> },
+                  { path: 'automation', element: <SellerAutomationPage /> },
                   { path: 'returns', element: <SellerReturnsPage /> },
                   { path: 'audit-logs', element: <SellerAuditLogPage /> },
                   { path: 'posts', element: <SellerPostsPage /> },

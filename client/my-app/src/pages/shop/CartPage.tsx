@@ -306,17 +306,11 @@ export function CartPage() {
   const [selected, setSelected] = useState<Set<number>>(() => new Set());
   const [shippingName, setShippingName] = useState('');
   const [shippingPhone, setShippingPhone] = useState('');
-  const [shippingAddress, setShippingAddress] = useState(
-    () => localStorage.getItem('lastShippingAddress') || ''
-  );
+  // Địa chỉ gần nhất được nhớ THEO TỪNG TÀI KHOẢN (trước đây dùng chung cả trình duyệt → lộ địa chỉ người khác).
+  const [shippingAddress, setShippingAddress] = useState('');
   // GĐ3: tỉnh/thành nhận hàng (34 đơn vị) — quyết định phí ship theo vùng.
-  const [shippingProvinceCode, setShippingProvinceCode] = useState(() => {
-    try {
-      return localStorage.getItem('lastShippingProvince') || '';
-    } catch {
-      return '';
-    }
-  });
+  const [shippingProvinceCode, setShippingProvinceCode] = useState('');
+  const prefilledFor = useRef<number | null>(null);
   const { data: areas = [] } = useQuery({
     queryKey: ['/areas'],
     queryFn: () => areaControllerList().then((r) => r.data),
@@ -403,34 +397,51 @@ export function CartPage() {
     );
   }
 
+  // Điền sẵn thông tin nhận hàng một lần cho mỗi tài khoản: địa chỉ người này dùng lần trước,
+  // nếu chưa có thì địa chỉ mặc định trong sổ địa chỉ. Không bao giờ lấy dữ liệu của tài khoản khác.
   useEffect(() => {
-    if (user) {
-      if (!shippingName) setShippingName(user.name || '');
-      if (!shippingPhone) setShippingPhone(user.phoneNumber || '');
-      
-      // Tự động điền địa chỉ mặc định nếu chưa có địa chỉ lưu trong localStorage
-      if (!shippingAddress && addresses.length > 0) {
-        const defaultAddr = addresses.find((a) => a.isDefault) || addresses[0];
-        setShippingName(defaultAddr.fullName);
-        setShippingPhone(defaultAddr.phone);
-        setShippingAddress(`${defaultAddr.detail}, ${defaultAddr.ward}, ${defaultAddr.district}, ${defaultAddr.province}`);
-        if (!shippingProvinceCode && defaultAddr.provinceCode) setShippingProvinceCode(defaultAddr.provinceCode);
-      }
-    }
-  }, [user, addresses, shippingAddress, shippingName, shippingPhone, shippingProvinceCode]);
-
-  useEffect(() => {
-    if (shippingAddress) {
-      localStorage.setItem('lastShippingAddress', shippingAddress);
-    }
-  }, [shippingAddress]);
-  useEffect(() => {
+    if (!user || prefilledFor.current === user.id || !addressesRes) return;
+    prefilledFor.current = user.id;
     try {
-      if (shippingProvinceCode) localStorage.setItem('lastShippingProvince', shippingProvinceCode);
+      localStorage.removeItem('lastShippingAddress');
+      localStorage.removeItem('lastShippingProvince');
     } catch {
       /* bỏ qua */
     }
-  }, [shippingProvinceCode]);
+    let saved: { name?: string; phone?: string; address?: string; provinceCode?: string } | null = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(`lastShipping:${user.id}`) || 'null');
+    } catch {
+      saved = null;
+    }
+    const defaultAddr = addresses.find((a) => a.isDefault) || addresses[0];
+    if (saved?.address) {
+      setShippingName(saved.name || user.name || '');
+      setShippingPhone(saved.phone || user.phoneNumber || '');
+      setShippingAddress(saved.address);
+      setShippingProvinceCode(saved.provinceCode || '');
+    } else if (defaultAddr) {
+      setShippingName(defaultAddr.fullName);
+      setShippingPhone(defaultAddr.phone);
+      setShippingAddress(`${defaultAddr.detail}, ${defaultAddr.ward}, ${defaultAddr.district}, ${defaultAddr.province}`);
+      setShippingProvinceCode(defaultAddr.provinceCode || '');
+    } else {
+      setShippingName(user.name || '');
+      setShippingPhone(user.phoneNumber || '');
+    }
+  }, [user, addresses, addressesRes]);
+
+  useEffect(() => {
+    if (!user || prefilledFor.current !== user.id || !shippingAddress) return;
+    try {
+      localStorage.setItem(
+        `lastShipping:${user.id}`,
+        JSON.stringify({ name: shippingName, phone: shippingPhone, address: shippingAddress, provinceCode: shippingProvinceCode }),
+      );
+    } catch {
+      /* bỏ qua */
+    }
+  }, [user, shippingName, shippingPhone, shippingAddress, shippingProvinceCode]);
 
   // đồng bộ lựa chọn khi giỏ thay đổi (thêm/xóa/đăng nhập)
   useEffect(() => {

@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useQueryClient, useMutation } from '@tanstack/react-query';
+import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { errorMessage } from '../../auth/AuthContext';
 import {
   useSellerOrderControllerFindOneManage,
   sellerOrderControllerUpdateStatus,
   sellerOrderControllerUpdateOrder,
+  fulfillmentControllerPrint,
+  areaControllerList,
 } from '../../api/hooks';
+import { printLabels } from '../../components/seller/printOrders';
 import type { SellerOrderControllerUpdateStatusBody } from '../../api/hooks';
 import { Button } from '../../components/ui/Button';
 import { ProductImage } from '../../components/ProductImage';
@@ -34,7 +37,8 @@ const NEXT_ACTIONS: Record<
     { status: 'CANCELLED', label: 'Hủy đơn hàng', type: 'danger', icon: <XCircle className="w-4 h-4" /> },
   ],
   PENDING_PICKUP: [
-    { status: 'PENDING_DELIVERY', label: 'Giao cho vận chuyển', type: 'primary' },
+    // Không tạo vận đơn qua hãng → shop tự giao; muốn giao qua hãng thì dùng "Tạo vận đơn" ở khung Vận chuyển.
+    { status: 'PENDING_DELIVERY', label: 'Shop tự giao (không qua hãng)', type: 'primary' },
     { status: 'CANCELLED', label: 'Hủy đơn hàng', type: 'danger' },
   ],
   // GĐ3: shop tự giao (không có vận đơn qua hãng) tự báo giao thất bại / giao lại / hoàn hàng.
@@ -55,6 +59,18 @@ export function SellerOrderDetailPage() {
 
   const { data, isLoading } = useSellerOrderControllerFindOneManage(Number(id));
   const order = data?.data;
+
+  // In vận đơn: chỉ in nhãn của đơn này (dùng chung mẫu nhãn với "In nhãn" hàng loạt), không in cả trang.
+  const { data: areas = [] } = useQuery({
+    queryKey: ['/areas'],
+    queryFn: () => areaControllerList().then((r) => r.data),
+    staleTime: 600_000,
+  });
+  const printMutation = useMutation({
+    mutationFn: () => fulfillmentControllerPrint({ orderIds: [Number(id)] }).then((r) => r.data),
+    onSuccess: (d) => printLabels(d, areas),
+    onError: (err) => toast.error(errorMessage(err)),
+  });
 
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
@@ -127,7 +143,7 @@ export function SellerOrderDetailPage() {
           </span>
         </div>
         <div className="flex space-x-3">
-          <Button variant="soft" className="flex items-center" onClick={() => window.print()}>
+          <Button variant="soft" className="flex items-center" disabled={printMutation.isPending} onClick={() => printMutation.mutate()}>
             <Printer className="w-4 h-4 mr-2" />
             In vận đơn
           </Button>
@@ -278,6 +294,22 @@ export function SellerOrderDetailPage() {
                   </Button>
                 ))}
               </div>
+            )}
+            {/* Giải thích ai chốt bước tiếp theo, để seller (và người xem demo) hiểu luồng giao hàng */}
+            {order.status === 'PENDING_PICKUP' && !carrierActive && (
+              <p className="mt-3 rounded-md bg-paper-emit p-3 text-xs text-ink-soft">
+                Giao qua hãng: bấm <b>Tạo vận đơn</b> ở khung Vận chuyển — trạng thái sau đó chạy theo hãng (bản demo có nút mô phỏng hãng báo mốc).
+              </p>
+            )}
+            {order.status === 'PENDING_DELIVERY' && !carrierActive && (
+              <p className="mt-3 rounded-md bg-paper-emit p-3 text-xs text-ink-soft">
+                Đơn shop tự giao: shop không tự xác nhận "Đã giao". Trạng thái <b>Đã giao</b> do <b>người mua</b> xác nhận bằng nút "Đã nhận hàng" trong đơn của họ.
+              </p>
+            )}
+            {carrierActive && (
+              <p className="mt-3 rounded-md bg-paper-emit p-3 text-xs text-ink-soft">
+                Đơn giao qua hãng: trạng thái lấy hàng / đang giao / đã giao cập nhật theo hãng vận chuyển (webhook có chữ ký). Bản demo dùng các nút mô phỏng ở khung Vận chuyển.
+              </p>
             )}
           </div>
         </div>

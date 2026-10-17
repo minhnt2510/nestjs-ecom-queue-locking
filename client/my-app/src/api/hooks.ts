@@ -397,6 +397,30 @@ export interface ReviewCuratorDto {
   reason: string;
 }
 
+export interface UpdateAutomationDto {
+  autoConfirmEnabled?: boolean;
+  autoConfirmMaxAmount?: number | null;
+  autoConfirmSkipRisky?: boolean;
+  autoConfirmCreateShipment?: boolean;
+  markdownEnabled?: boolean;
+  /**
+     * @minimum 1
+     * @maximum 365
+     */
+  markdownIdleDays?: number;
+  /**
+     * @minimum 5
+     * @maximum 70
+     */
+  markdownPercent?: number;
+  /**
+     * @minimum 1
+     * @maximum 30
+     */
+  markdownDurationDays?: number;
+  lowStockEnabled?: boolean;
+}
+
 export type StudioCapabilitiesResponseText = {
   available: boolean;
   model: string;
@@ -6350,6 +6374,27 @@ export type BuyerOrderControllerFindOne200 = {
   user?: BuyerOrderControllerFindOne200User;
 };
 
+export type BuyerOrderControllerCancelBodyReasonCode = typeof BuyerOrderControllerCancelBodyReasonCode[keyof typeof BuyerOrderControllerCancelBodyReasonCode];
+
+
+export const BuyerOrderControllerCancelBodyReasonCode = {
+  CHANGE_ADDRESS: 'CHANGE_ADDRESS',
+  CHANGE_ITEMS: 'CHANGE_ITEMS',
+  CHANGE_PAYMENT: 'CHANGE_PAYMENT',
+  ADD_VOUCHER: 'ADD_VOUCHER',
+  DUPLICATE_ORDER: 'DUPLICATE_ORDER',
+  FOUND_CHEAPER: 'FOUND_CHEAPER',
+  SLOW_SHOP: 'SLOW_SHOP',
+  NO_LONGER_NEEDED: 'NO_LONGER_NEEDED',
+  OTHER: 'OTHER',
+} as const;
+
+export type BuyerOrderControllerCancelBody = {
+  reasonCode: BuyerOrderControllerCancelBodyReasonCode;
+  /** @maxLength 300 */
+  note?: string;
+};
+
 export type BuyerOrderControllerCancel200PaymentMethod = typeof BuyerOrderControllerCancel200PaymentMethod[keyof typeof BuyerOrderControllerCancel200PaymentMethod];
 
 
@@ -7354,6 +7399,9 @@ export type FinanceControllerSummary200 = {
   balance: number;
   pendingWithdrawal: number;
   available: number;
+  held: number;
+  heldOrders: number;
+  nextReleaseAt: string | null;
   totalRevenue: number;
   totalWithdrawn: number;
 };
@@ -9467,6 +9515,339 @@ export type ManageCuratorControllerListParams = {
 status: string;
 };
 
+export type AreaControllerList200ItemRegion = typeof AreaControllerList200ItemRegion[keyof typeof AreaControllerList200ItemRegion];
+
+
+export const AreaControllerList200ItemRegion = {
+  NORTH: 'NORTH',
+  CENTRAL: 'CENTRAL',
+  SOUTH: 'SOUTH',
+} as const;
+
+export type AreaControllerList200Item = {
+  code: string;
+  name: string;
+  region: AreaControllerList200ItemRegion;
+  isCity: boolean;
+  sortOrder: number;
+};
+
+export type ShippingWebhookControllerSimBodyStatus = typeof ShippingWebhookControllerSimBodyStatus[keyof typeof ShippingWebhookControllerSimBodyStatus];
+
+
+export const ShippingWebhookControllerSimBodyStatus = {
+  CREATED: 'CREATED',
+  PICKING: 'PICKING',
+  IN_TRANSIT: 'IN_TRANSIT',
+  DELIVERED: 'DELIVERED',
+  FAILED: 'FAILED',
+  RETURNING: 'RETURNING',
+  RETURNED: 'RETURNED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export type ShippingWebhookControllerSimBody = {
+  /**
+     * @minLength 4
+     * @maxLength 40
+     */
+  trackingCode: string;
+  status: ShippingWebhookControllerSimBodyStatus;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  eventKey: string;
+  occurredAt?: string;
+  /** @maxLength 300 */
+  note?: string;
+};
+
+export type ShippingWebhookControllerSim200Status = typeof ShippingWebhookControllerSim200Status[keyof typeof ShippingWebhookControllerSim200Status];
+
+
+export const ShippingWebhookControllerSim200Status = {
+  CREATED: 'CREATED',
+  PICKING: 'PICKING',
+  IN_TRANSIT: 'IN_TRANSIT',
+  DELIVERED: 'DELIVERED',
+  FAILED: 'FAILED',
+  RETURNING: 'RETURNING',
+  RETURNED: 'RETURNED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export type ShippingWebhookControllerSim200 = {
+  duplicate: boolean;
+  status: ShippingWebhookControllerSim200Status;
+};
+
+export type SellerShipmentControllerFind200Provider = typeof SellerShipmentControllerFind200Provider[keyof typeof SellerShipmentControllerFind200Provider];
+
+
+export const SellerShipmentControllerFind200Provider = {
+  SELF: 'SELF',
+  SIM: 'SIM',
+} as const;
+
+export type SellerShipmentControllerFind200Status = typeof SellerShipmentControllerFind200Status[keyof typeof SellerShipmentControllerFind200Status];
+
+
+export const SellerShipmentControllerFind200Status = {
+  CREATED: 'CREATED',
+  PICKING: 'PICKING',
+  IN_TRANSIT: 'IN_TRANSIT',
+  DELIVERED: 'DELIVERED',
+  FAILED: 'FAILED',
+  RETURNING: 'RETURNING',
+  RETURNED: 'RETURNED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export type SellerShipmentControllerFind200EventsItemStatus = typeof SellerShipmentControllerFind200EventsItemStatus[keyof typeof SellerShipmentControllerFind200EventsItemStatus];
+
+
+export const SellerShipmentControllerFind200EventsItemStatus = {
+  CREATED: 'CREATED',
+  PICKING: 'PICKING',
+  IN_TRANSIT: 'IN_TRANSIT',
+  DELIVERED: 'DELIVERED',
+  FAILED: 'FAILED',
+  RETURNING: 'RETURNING',
+  RETURNED: 'RETURNED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export type SellerShipmentControllerFind200EventsItem = {
+  id: number;
+  eventKey: string;
+  status: SellerShipmentControllerFind200EventsItemStatus;
+  note: string | null;
+  occurredAt: string;
+};
+
+export type SellerShipmentControllerFind200 = {
+  id: number;
+  orderId: number;
+  shopId: number;
+  provider: SellerShipmentControllerFind200Provider;
+  trackingCode: string | null;
+  status: SellerShipmentControllerFind200Status;
+  fee: number;
+  codAmount: number;
+  weightGram: number;
+  fromProvinceCode: string | null;
+  toProvinceCode: string | null;
+  lastError: string | null;
+  createdAt: string;
+  updatedAt: string;
+  events: SellerShipmentControllerFind200EventsItem[];
+} | null;
+
+export type SellerShipmentControllerCreate200Provider = typeof SellerShipmentControllerCreate200Provider[keyof typeof SellerShipmentControllerCreate200Provider];
+
+
+export const SellerShipmentControllerCreate200Provider = {
+  SELF: 'SELF',
+  SIM: 'SIM',
+} as const;
+
+export type SellerShipmentControllerCreate200Status = typeof SellerShipmentControllerCreate200Status[keyof typeof SellerShipmentControllerCreate200Status];
+
+
+export const SellerShipmentControllerCreate200Status = {
+  CREATED: 'CREATED',
+  PICKING: 'PICKING',
+  IN_TRANSIT: 'IN_TRANSIT',
+  DELIVERED: 'DELIVERED',
+  FAILED: 'FAILED',
+  RETURNING: 'RETURNING',
+  RETURNED: 'RETURNED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export type SellerShipmentControllerCreate200EventsItemStatus = typeof SellerShipmentControllerCreate200EventsItemStatus[keyof typeof SellerShipmentControllerCreate200EventsItemStatus];
+
+
+export const SellerShipmentControllerCreate200EventsItemStatus = {
+  CREATED: 'CREATED',
+  PICKING: 'PICKING',
+  IN_TRANSIT: 'IN_TRANSIT',
+  DELIVERED: 'DELIVERED',
+  FAILED: 'FAILED',
+  RETURNING: 'RETURNING',
+  RETURNED: 'RETURNED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export type SellerShipmentControllerCreate200EventsItem = {
+  id: number;
+  eventKey: string;
+  status: SellerShipmentControllerCreate200EventsItemStatus;
+  note: string | null;
+  occurredAt: string;
+};
+
+export type SellerShipmentControllerCreate200 = {
+  id: number;
+  orderId: number;
+  shopId: number;
+  provider: SellerShipmentControllerCreate200Provider;
+  trackingCode: string | null;
+  status: SellerShipmentControllerCreate200Status;
+  fee: number;
+  codAmount: number;
+  weightGram: number;
+  fromProvinceCode: string | null;
+  toProvinceCode: string | null;
+  lastError: string | null;
+  createdAt: string;
+  updatedAt: string;
+  events: SellerShipmentControllerCreate200EventsItem[];
+};
+
+export type SellerShipmentControllerCancel200Provider = typeof SellerShipmentControllerCancel200Provider[keyof typeof SellerShipmentControllerCancel200Provider];
+
+
+export const SellerShipmentControllerCancel200Provider = {
+  SELF: 'SELF',
+  SIM: 'SIM',
+} as const;
+
+export type SellerShipmentControllerCancel200Status = typeof SellerShipmentControllerCancel200Status[keyof typeof SellerShipmentControllerCancel200Status];
+
+
+export const SellerShipmentControllerCancel200Status = {
+  CREATED: 'CREATED',
+  PICKING: 'PICKING',
+  IN_TRANSIT: 'IN_TRANSIT',
+  DELIVERED: 'DELIVERED',
+  FAILED: 'FAILED',
+  RETURNING: 'RETURNING',
+  RETURNED: 'RETURNED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export type SellerShipmentControllerCancel200EventsItemStatus = typeof SellerShipmentControllerCancel200EventsItemStatus[keyof typeof SellerShipmentControllerCancel200EventsItemStatus];
+
+
+export const SellerShipmentControllerCancel200EventsItemStatus = {
+  CREATED: 'CREATED',
+  PICKING: 'PICKING',
+  IN_TRANSIT: 'IN_TRANSIT',
+  DELIVERED: 'DELIVERED',
+  FAILED: 'FAILED',
+  RETURNING: 'RETURNING',
+  RETURNED: 'RETURNED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export type SellerShipmentControllerCancel200EventsItem = {
+  id: number;
+  eventKey: string;
+  status: SellerShipmentControllerCancel200EventsItemStatus;
+  note: string | null;
+  occurredAt: string;
+};
+
+export type SellerShipmentControllerCancel200 = {
+  id: number;
+  orderId: number;
+  shopId: number;
+  provider: SellerShipmentControllerCancel200Provider;
+  trackingCode: string | null;
+  status: SellerShipmentControllerCancel200Status;
+  fee: number;
+  codAmount: number;
+  weightGram: number;
+  fromProvinceCode: string | null;
+  toProvinceCode: string | null;
+  lastError: string | null;
+  createdAt: string;
+  updatedAt: string;
+  events: SellerShipmentControllerCancel200EventsItem[];
+};
+
+export type SellerShipmentControllerSimulateBodyStatus = typeof SellerShipmentControllerSimulateBodyStatus[keyof typeof SellerShipmentControllerSimulateBodyStatus];
+
+
+export const SellerShipmentControllerSimulateBodyStatus = {
+  PICKING: 'PICKING',
+  IN_TRANSIT: 'IN_TRANSIT',
+  DELIVERED: 'DELIVERED',
+  FAILED: 'FAILED',
+  RETURNING: 'RETURNING',
+  RETURNED: 'RETURNED',
+} as const;
+
+export type SellerShipmentControllerSimulateBody = {
+  status: SellerShipmentControllerSimulateBodyStatus;
+  /** @maxLength 300 */
+  note?: string;
+};
+
+export type SellerShipmentControllerSimulate200Provider = typeof SellerShipmentControllerSimulate200Provider[keyof typeof SellerShipmentControllerSimulate200Provider];
+
+
+export const SellerShipmentControllerSimulate200Provider = {
+  SELF: 'SELF',
+  SIM: 'SIM',
+} as const;
+
+export type SellerShipmentControllerSimulate200Status = typeof SellerShipmentControllerSimulate200Status[keyof typeof SellerShipmentControllerSimulate200Status];
+
+
+export const SellerShipmentControllerSimulate200Status = {
+  CREATED: 'CREATED',
+  PICKING: 'PICKING',
+  IN_TRANSIT: 'IN_TRANSIT',
+  DELIVERED: 'DELIVERED',
+  FAILED: 'FAILED',
+  RETURNING: 'RETURNING',
+  RETURNED: 'RETURNED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export type SellerShipmentControllerSimulate200EventsItemStatus = typeof SellerShipmentControllerSimulate200EventsItemStatus[keyof typeof SellerShipmentControllerSimulate200EventsItemStatus];
+
+
+export const SellerShipmentControllerSimulate200EventsItemStatus = {
+  CREATED: 'CREATED',
+  PICKING: 'PICKING',
+  IN_TRANSIT: 'IN_TRANSIT',
+  DELIVERED: 'DELIVERED',
+  FAILED: 'FAILED',
+  RETURNING: 'RETURNING',
+  RETURNED: 'RETURNED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export type SellerShipmentControllerSimulate200EventsItem = {
+  id: number;
+  eventKey: string;
+  status: SellerShipmentControllerSimulate200EventsItemStatus;
+  note: string | null;
+  occurredAt: string;
+};
+
+export type SellerShipmentControllerSimulate200 = {
+  id: number;
+  orderId: number;
+  shopId: number;
+  provider: SellerShipmentControllerSimulate200Provider;
+  trackingCode: string | null;
+  status: SellerShipmentControllerSimulate200Status;
+  fee: number;
+  codAmount: number;
+  weightGram: number;
+  fromProvinceCode: string | null;
+  toProvinceCode: string | null;
+  lastError: string | null;
+  createdAt: string;
+  updatedAt: string;
+  events: SellerShipmentControllerSimulate200EventsItem[];
+};
+
 export type StudioControllerUploadBodyKind = typeof StudioControllerUploadBodyKind[keyof typeof StudioControllerUploadBodyKind];
 
 
@@ -10732,339 +11113,6 @@ export type AuditControllerList200 = {
   limit: number;
 };
 
-export type AreaControllerList200ItemRegion = typeof AreaControllerList200ItemRegion[keyof typeof AreaControllerList200ItemRegion];
-
-
-export const AreaControllerList200ItemRegion = {
-  NORTH: 'NORTH',
-  CENTRAL: 'CENTRAL',
-  SOUTH: 'SOUTH',
-} as const;
-
-export type AreaControllerList200Item = {
-  code: string;
-  name: string;
-  region: AreaControllerList200ItemRegion;
-  isCity: boolean;
-  sortOrder: number;
-};
-
-export type ShippingWebhookControllerSimBodyStatus = typeof ShippingWebhookControllerSimBodyStatus[keyof typeof ShippingWebhookControllerSimBodyStatus];
-
-
-export const ShippingWebhookControllerSimBodyStatus = {
-  CREATED: 'CREATED',
-  PICKING: 'PICKING',
-  IN_TRANSIT: 'IN_TRANSIT',
-  DELIVERED: 'DELIVERED',
-  FAILED: 'FAILED',
-  RETURNING: 'RETURNING',
-  RETURNED: 'RETURNED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type ShippingWebhookControllerSimBody = {
-  /**
-     * @minLength 4
-     * @maxLength 40
-     */
-  trackingCode: string;
-  status: ShippingWebhookControllerSimBodyStatus;
-  /**
-     * @minLength 1
-     * @maxLength 80
-     */
-  eventKey: string;
-  occurredAt?: string;
-  /** @maxLength 300 */
-  note?: string;
-};
-
-export type ShippingWebhookControllerSim200Status = typeof ShippingWebhookControllerSim200Status[keyof typeof ShippingWebhookControllerSim200Status];
-
-
-export const ShippingWebhookControllerSim200Status = {
-  CREATED: 'CREATED',
-  PICKING: 'PICKING',
-  IN_TRANSIT: 'IN_TRANSIT',
-  DELIVERED: 'DELIVERED',
-  FAILED: 'FAILED',
-  RETURNING: 'RETURNING',
-  RETURNED: 'RETURNED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type ShippingWebhookControllerSim200 = {
-  duplicate: boolean;
-  status: ShippingWebhookControllerSim200Status;
-};
-
-export type SellerShipmentControllerFind200Provider = typeof SellerShipmentControllerFind200Provider[keyof typeof SellerShipmentControllerFind200Provider];
-
-
-export const SellerShipmentControllerFind200Provider = {
-  SELF: 'SELF',
-  SIM: 'SIM',
-} as const;
-
-export type SellerShipmentControllerFind200Status = typeof SellerShipmentControllerFind200Status[keyof typeof SellerShipmentControllerFind200Status];
-
-
-export const SellerShipmentControllerFind200Status = {
-  CREATED: 'CREATED',
-  PICKING: 'PICKING',
-  IN_TRANSIT: 'IN_TRANSIT',
-  DELIVERED: 'DELIVERED',
-  FAILED: 'FAILED',
-  RETURNING: 'RETURNING',
-  RETURNED: 'RETURNED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type SellerShipmentControllerFind200EventsItemStatus = typeof SellerShipmentControllerFind200EventsItemStatus[keyof typeof SellerShipmentControllerFind200EventsItemStatus];
-
-
-export const SellerShipmentControllerFind200EventsItemStatus = {
-  CREATED: 'CREATED',
-  PICKING: 'PICKING',
-  IN_TRANSIT: 'IN_TRANSIT',
-  DELIVERED: 'DELIVERED',
-  FAILED: 'FAILED',
-  RETURNING: 'RETURNING',
-  RETURNED: 'RETURNED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type SellerShipmentControllerFind200EventsItem = {
-  id: number;
-  eventKey: string;
-  status: SellerShipmentControllerFind200EventsItemStatus;
-  note: string | null;
-  occurredAt: string;
-};
-
-export type SellerShipmentControllerFind200 = {
-  id: number;
-  orderId: number;
-  shopId: number;
-  provider: SellerShipmentControllerFind200Provider;
-  trackingCode: string | null;
-  status: SellerShipmentControllerFind200Status;
-  fee: number;
-  codAmount: number;
-  weightGram: number;
-  fromProvinceCode: string | null;
-  toProvinceCode: string | null;
-  lastError: string | null;
-  createdAt: string;
-  updatedAt: string;
-  events: SellerShipmentControllerFind200EventsItem[];
-} | null;
-
-export type SellerShipmentControllerCreate200Provider = typeof SellerShipmentControllerCreate200Provider[keyof typeof SellerShipmentControllerCreate200Provider];
-
-
-export const SellerShipmentControllerCreate200Provider = {
-  SELF: 'SELF',
-  SIM: 'SIM',
-} as const;
-
-export type SellerShipmentControllerCreate200Status = typeof SellerShipmentControllerCreate200Status[keyof typeof SellerShipmentControllerCreate200Status];
-
-
-export const SellerShipmentControllerCreate200Status = {
-  CREATED: 'CREATED',
-  PICKING: 'PICKING',
-  IN_TRANSIT: 'IN_TRANSIT',
-  DELIVERED: 'DELIVERED',
-  FAILED: 'FAILED',
-  RETURNING: 'RETURNING',
-  RETURNED: 'RETURNED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type SellerShipmentControllerCreate200EventsItemStatus = typeof SellerShipmentControllerCreate200EventsItemStatus[keyof typeof SellerShipmentControllerCreate200EventsItemStatus];
-
-
-export const SellerShipmentControllerCreate200EventsItemStatus = {
-  CREATED: 'CREATED',
-  PICKING: 'PICKING',
-  IN_TRANSIT: 'IN_TRANSIT',
-  DELIVERED: 'DELIVERED',
-  FAILED: 'FAILED',
-  RETURNING: 'RETURNING',
-  RETURNED: 'RETURNED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type SellerShipmentControllerCreate200EventsItem = {
-  id: number;
-  eventKey: string;
-  status: SellerShipmentControllerCreate200EventsItemStatus;
-  note: string | null;
-  occurredAt: string;
-};
-
-export type SellerShipmentControllerCreate200 = {
-  id: number;
-  orderId: number;
-  shopId: number;
-  provider: SellerShipmentControllerCreate200Provider;
-  trackingCode: string | null;
-  status: SellerShipmentControllerCreate200Status;
-  fee: number;
-  codAmount: number;
-  weightGram: number;
-  fromProvinceCode: string | null;
-  toProvinceCode: string | null;
-  lastError: string | null;
-  createdAt: string;
-  updatedAt: string;
-  events: SellerShipmentControllerCreate200EventsItem[];
-};
-
-export type SellerShipmentControllerCancel200Provider = typeof SellerShipmentControllerCancel200Provider[keyof typeof SellerShipmentControllerCancel200Provider];
-
-
-export const SellerShipmentControllerCancel200Provider = {
-  SELF: 'SELF',
-  SIM: 'SIM',
-} as const;
-
-export type SellerShipmentControllerCancel200Status = typeof SellerShipmentControllerCancel200Status[keyof typeof SellerShipmentControllerCancel200Status];
-
-
-export const SellerShipmentControllerCancel200Status = {
-  CREATED: 'CREATED',
-  PICKING: 'PICKING',
-  IN_TRANSIT: 'IN_TRANSIT',
-  DELIVERED: 'DELIVERED',
-  FAILED: 'FAILED',
-  RETURNING: 'RETURNING',
-  RETURNED: 'RETURNED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type SellerShipmentControllerCancel200EventsItemStatus = typeof SellerShipmentControllerCancel200EventsItemStatus[keyof typeof SellerShipmentControllerCancel200EventsItemStatus];
-
-
-export const SellerShipmentControllerCancel200EventsItemStatus = {
-  CREATED: 'CREATED',
-  PICKING: 'PICKING',
-  IN_TRANSIT: 'IN_TRANSIT',
-  DELIVERED: 'DELIVERED',
-  FAILED: 'FAILED',
-  RETURNING: 'RETURNING',
-  RETURNED: 'RETURNED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type SellerShipmentControllerCancel200EventsItem = {
-  id: number;
-  eventKey: string;
-  status: SellerShipmentControllerCancel200EventsItemStatus;
-  note: string | null;
-  occurredAt: string;
-};
-
-export type SellerShipmentControllerCancel200 = {
-  id: number;
-  orderId: number;
-  shopId: number;
-  provider: SellerShipmentControllerCancel200Provider;
-  trackingCode: string | null;
-  status: SellerShipmentControllerCancel200Status;
-  fee: number;
-  codAmount: number;
-  weightGram: number;
-  fromProvinceCode: string | null;
-  toProvinceCode: string | null;
-  lastError: string | null;
-  createdAt: string;
-  updatedAt: string;
-  events: SellerShipmentControllerCancel200EventsItem[];
-};
-
-export type SellerShipmentControllerSimulateBodyStatus = typeof SellerShipmentControllerSimulateBodyStatus[keyof typeof SellerShipmentControllerSimulateBodyStatus];
-
-
-export const SellerShipmentControllerSimulateBodyStatus = {
-  PICKING: 'PICKING',
-  IN_TRANSIT: 'IN_TRANSIT',
-  DELIVERED: 'DELIVERED',
-  FAILED: 'FAILED',
-  RETURNING: 'RETURNING',
-  RETURNED: 'RETURNED',
-} as const;
-
-export type SellerShipmentControllerSimulateBody = {
-  status: SellerShipmentControllerSimulateBodyStatus;
-  /** @maxLength 300 */
-  note?: string;
-};
-
-export type SellerShipmentControllerSimulate200Provider = typeof SellerShipmentControllerSimulate200Provider[keyof typeof SellerShipmentControllerSimulate200Provider];
-
-
-export const SellerShipmentControllerSimulate200Provider = {
-  SELF: 'SELF',
-  SIM: 'SIM',
-} as const;
-
-export type SellerShipmentControllerSimulate200Status = typeof SellerShipmentControllerSimulate200Status[keyof typeof SellerShipmentControllerSimulate200Status];
-
-
-export const SellerShipmentControllerSimulate200Status = {
-  CREATED: 'CREATED',
-  PICKING: 'PICKING',
-  IN_TRANSIT: 'IN_TRANSIT',
-  DELIVERED: 'DELIVERED',
-  FAILED: 'FAILED',
-  RETURNING: 'RETURNING',
-  RETURNED: 'RETURNED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type SellerShipmentControllerSimulate200EventsItemStatus = typeof SellerShipmentControllerSimulate200EventsItemStatus[keyof typeof SellerShipmentControllerSimulate200EventsItemStatus];
-
-
-export const SellerShipmentControllerSimulate200EventsItemStatus = {
-  CREATED: 'CREATED',
-  PICKING: 'PICKING',
-  IN_TRANSIT: 'IN_TRANSIT',
-  DELIVERED: 'DELIVERED',
-  FAILED: 'FAILED',
-  RETURNING: 'RETURNING',
-  RETURNED: 'RETURNED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type SellerShipmentControllerSimulate200EventsItem = {
-  id: number;
-  eventKey: string;
-  status: SellerShipmentControllerSimulate200EventsItemStatus;
-  note: string | null;
-  occurredAt: string;
-};
-
-export type SellerShipmentControllerSimulate200 = {
-  id: number;
-  orderId: number;
-  shopId: number;
-  provider: SellerShipmentControllerSimulate200Provider;
-  trackingCode: string | null;
-  status: SellerShipmentControllerSimulate200Status;
-  fee: number;
-  codAmount: number;
-  weightGram: number;
-  fromProvinceCode: string | null;
-  toProvinceCode: string | null;
-  lastError: string | null;
-  createdAt: string;
-  updatedAt: string;
-  events: SellerShipmentControllerSimulate200EventsItem[];
-};
-
 export type FulfillmentControllerBulkBodyAction = typeof FulfillmentControllerBulkBodyAction[keyof typeof FulfillmentControllerBulkBodyAction];
 
 
@@ -11123,6 +11171,13 @@ export type FulfillmentControllerPrintBody = {
   orderIds: number[];
 };
 
+export type FulfillmentControllerPrint200OrdersItemSender = {
+  shopName: string;
+  phone: string | null;
+  address: string | null;
+  provinceCode: string | null;
+};
+
 export type FulfillmentControllerPrint200OrdersItemShipment = {
   trackingCode: string | null;
   status: string;
@@ -11137,10 +11192,16 @@ export type FulfillmentControllerPrint200OrdersItemItemsItem = {
   productName: string;
   skuValue: string;
   quantity: number;
+  price: number;
+  sellerSku: string | null;
 };
 
 export type FulfillmentControllerPrint200OrdersItem = {
   id: number;
+  sender: FulfillmentControllerPrint200OrdersItemSender;
+  subtotal: number;
+  shippingFee: number;
+  verifyCode: string;
   status: string;
   createdAt: string;
   paymentMethod: string;
@@ -11190,6 +11251,10 @@ export type FulfillmentControllerMetrics200 = {
   lateRate: number;
   avgProcessingHours: number | null;
   sla: FulfillmentControllerMetrics200Sla;
+};
+
+export type OrderVerifyControllerVerifyParams = {
+c: string;
 };
 
 export type SellerCampaignControllerOpen200ItemStatus = typeof SellerCampaignControllerOpen200ItemStatus[keyof typeof SellerCampaignControllerOpen200ItemStatus];
@@ -12671,6 +12736,7 @@ export type BuyerReturnsControllerEligibility200 = {
   deadlineAt: string | null;
   canRequest: boolean;
   openRequest: BuyerReturnsControllerEligibility200OpenRequest;
+  blockedReason: string | null;
   lines: BuyerReturnsControllerEligibility200LinesItem[];
 };
 
@@ -12793,7 +12859,10 @@ export type BuyerReturnsControllerCreateBody = {
   reason: BuyerReturnsControllerCreateBodyReason;
   /** @maxLength 1000 */
   note?: string;
-  /** @maxItems 6 */
+  /**
+     * @maxItems 6
+     * @items.maxLength 500
+     */
   images?: string[];
 };
 
@@ -13303,6 +13372,12 @@ export type SellerReturnsControllerDetail200 = {
   refunds: SellerReturnsControllerDetail200RefundsItem[];
 };
 
+export type SellerReturnsControllerOpenChat200 = {
+  conversationId: number;
+  returnId: number;
+  orderId: number;
+};
+
 export type SellerReturnsControllerApproveBody = {
   /** @maxLength 300 */
   note?: string;
@@ -13576,6 +13651,209 @@ export type SellerReturnsControllerReceive200 = {
   updatedAt: string;
   items: SellerReturnsControllerReceive200ItemsItem[];
   refunds: SellerReturnsControllerReceive200RefundsItem[];
+};
+
+export type ManageReturnsControllerListParams = {
+status?: ManageReturnsControllerListStatus;
+};
+
+export type ManageReturnsControllerListStatus = typeof ManageReturnsControllerListStatus[keyof typeof ManageReturnsControllerListStatus];
+
+
+export const ManageReturnsControllerListStatus = {
+  REQUESTED: 'REQUESTED',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  SHIPPING_BACK: 'SHIPPING_BACK',
+  RECEIVED: 'RECEIVED',
+  REFUNDED: 'REFUNDED',
+  DISPUTED: 'DISPUTED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export type ManageReturnsControllerCaseFile200RetStatus = typeof ManageReturnsControllerCaseFile200RetStatus[keyof typeof ManageReturnsControllerCaseFile200RetStatus];
+
+
+export const ManageReturnsControllerCaseFile200RetStatus = {
+  REQUESTED: 'REQUESTED',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  SHIPPING_BACK: 'SHIPPING_BACK',
+  RECEIVED: 'RECEIVED',
+  REFUNDED: 'REFUNDED',
+  DISPUTED: 'DISPUTED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export type ManageReturnsControllerCaseFile200RetReason = typeof ManageReturnsControllerCaseFile200RetReason[keyof typeof ManageReturnsControllerCaseFile200RetReason];
+
+
+export const ManageReturnsControllerCaseFile200RetReason = {
+  DAMAGED: 'DAMAGED',
+  WRONG_ITEM: 'WRONG_ITEM',
+  NOT_AS_DESCRIBED: 'NOT_AS_DESCRIBED',
+  MISSING_PART: 'MISSING_PART',
+  CHANGED_MIND: 'CHANGED_MIND',
+  OTHER: 'OTHER',
+} as const;
+
+export type ManageReturnsControllerCaseFile200RetItemsItemDisposition = typeof ManageReturnsControllerCaseFile200RetItemsItemDisposition[keyof typeof ManageReturnsControllerCaseFile200RetItemsItemDisposition];
+
+
+export const ManageReturnsControllerCaseFile200RetItemsItemDisposition = {
+  PENDING: 'PENDING',
+  RESTOCK: 'RESTOCK',
+  DISCARD: 'DISCARD',
+} as const;
+
+export type ManageReturnsControllerCaseFile200RetItemsItem = {
+  id: number;
+  snapshotId: number;
+  skuId: number;
+  quantity: number;
+  refund: number;
+  disposition: ManageReturnsControllerCaseFile200RetItemsItemDisposition;
+  productName?: string;
+  skuValue?: string;
+  unitPrice?: number;
+  image?: string | null;
+};
+
+export type ManageReturnsControllerCaseFile200RetRefundsItem = {
+  id: number;
+  amount: number;
+  method: string;
+  status: string;
+  createdAt: string;
+};
+
+export type ManageReturnsControllerCaseFile200Ret = {
+  id: number;
+  orderId: number;
+  buyerId: number;
+  shopId: number;
+  status: ManageReturnsControllerCaseFile200RetStatus;
+  reason: ManageReturnsControllerCaseFile200RetReason;
+  note: string | null;
+  images: string[];
+  refundAmount: number;
+  sellerNote: string | null;
+  returnTrackingCode: string | null;
+  disputeNote: string | null;
+  resolution: string | null;
+  deadlineAt: string;
+  approvedAt: string | null;
+  receivedAt: string | null;
+  refundedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  items: ManageReturnsControllerCaseFile200RetItemsItem[];
+  refunds: ManageReturnsControllerCaseFile200RetRefundsItem[];
+};
+
+export type ManageReturnsControllerCaseFile200OrderShipmentEventsItem = {
+  status: string;
+  note: string | null;
+  occurredAt: string;
+};
+
+export type ManageReturnsControllerCaseFile200OrderShipment = {
+  trackingCode: string | null;
+  status: string;
+  provider: string;
+  events: ManageReturnsControllerCaseFile200OrderShipmentEventsItem[];
+} | null;
+
+export type ManageReturnsControllerCaseFile200Order = {
+  id: number;
+  status: string;
+  createdAt: string;
+  deliveredAt: string | null;
+  paymentMethod: string;
+  itemsSubtotal: number;
+  discount: number;
+  shippingFee: number;
+  totalAmount: number;
+  shippingName: string | null;
+  shippingPhone: string | null;
+  shippingAddress: string | null;
+  shipment: ManageReturnsControllerCaseFile200OrderShipment;
+};
+
+export type ManageReturnsControllerCaseFile200BuyerReturns = {
+  total: number;
+  rejected: number;
+  disputed: number;
+  refunded: number;
+};
+
+export type ManageReturnsControllerCaseFile200Buyer = {
+  id: number;
+  name: string;
+  email: string;
+  phoneNumber: string;
+  createdAt: string;
+  orders: number;
+  returns: ManageReturnsControllerCaseFile200BuyerReturns;
+};
+
+export type ManageReturnsControllerCaseFile200ShopReturns = {
+  total: number;
+  rejected: number;
+  disputed: number;
+  refunded: number;
+};
+
+export type ManageReturnsControllerCaseFile200Shop = {
+  id: number;
+  name: string;
+  email: string;
+  phoneNumber: string;
+  returns: ManageReturnsControllerCaseFile200ShopReturns;
+};
+
+export type ManageReturnsControllerCaseFile200MessagesItem = {
+  id: number;
+  fromUserId: number;
+  content: string;
+  imageUrl: string | null;
+  createdAt: string;
+};
+
+export type ManageReturnsControllerCaseFile200EarlierMessagesItem = {
+  id: number;
+  fromUserId: number;
+  content: string;
+  imageUrl: string | null;
+  createdAt: string;
+};
+
+export type ManageReturnsControllerCaseFile200 = {
+  ret: ManageReturnsControllerCaseFile200Ret;
+  order: ManageReturnsControllerCaseFile200Order;
+  buyer: ManageReturnsControllerCaseFile200Buyer;
+  shop: ManageReturnsControllerCaseFile200Shop;
+  messages: ManageReturnsControllerCaseFile200MessagesItem[];
+  earlierMessages: ManageReturnsControllerCaseFile200EarlierMessagesItem[];
+  messagesFrom: string;
+  messagesTo: string | null;
+};
+
+export type ManageReturnsControllerResolveBodyDecision = typeof ManageReturnsControllerResolveBodyDecision[keyof typeof ManageReturnsControllerResolveBodyDecision];
+
+
+export const ManageReturnsControllerResolveBodyDecision = {
+  APPROVE_RETURN: 'APPROVE_RETURN',
+  REJECT: 'REJECT',
+} as const;
+
+export type ManageReturnsControllerResolveBody = {
+  decision: ManageReturnsControllerResolveBodyDecision;
+  /**
+     * @minLength 5
+     * @maxLength 1000
+     */
+  note: string;
 };
 
 export type CatalogControllerImportPreview200RowsItemKind = typeof CatalogControllerImportPreview200RowsItemKind[keyof typeof CatalogControllerImportPreview200RowsItemKind];
@@ -18005,6 +18283,92 @@ export function useMediaControllerUploads<TData = Awaited<ReturnType<typeof medi
 
 
 
+export const mediaControllerEvidence = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/media/evidence`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getMediaControllerEvidenceQueryKey = () => {
+    return [
+    'POST', `/media/evidence`
+    ] as const;
+    }
+
+
+export const getMediaControllerEvidenceQueryOptions = <TData = Awaited<ReturnType<typeof mediaControllerEvidence>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mediaControllerEvidence>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMediaControllerEvidenceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof mediaControllerEvidence>>> = ({ signal }) => mediaControllerEvidence({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof mediaControllerEvidence>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MediaControllerEvidenceQueryResult = NonNullable<Awaited<ReturnType<typeof mediaControllerEvidence>>>
+export type MediaControllerEvidenceQueryError = AxiosError<unknown>
+
+
+export function useMediaControllerEvidence<TData = Awaited<ReturnType<typeof mediaControllerEvidence>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof mediaControllerEvidence>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof mediaControllerEvidence>>,
+          TError,
+          Awaited<ReturnType<typeof mediaControllerEvidence>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMediaControllerEvidence<TData = Awaited<ReturnType<typeof mediaControllerEvidence>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mediaControllerEvidence>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof mediaControllerEvidence>>,
+          TError,
+          Awaited<ReturnType<typeof mediaControllerEvidence>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMediaControllerEvidence<TData = Awaited<ReturnType<typeof mediaControllerEvidence>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mediaControllerEvidence>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useMediaControllerEvidence<TData = Awaited<ReturnType<typeof mediaControllerEvidence>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mediaControllerEvidence>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMediaControllerEvidenceQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const mediaControllerGetPresignedUrl = (
     mediaControllerGetPresignedUrlBody: MediaControllerGetPresignedUrlBody, options?: AxiosRequestConfig
  ): Promise<AxiosResponse<void>> => {
@@ -21888,36 +22252,39 @@ export function useBuyerOrderControllerFindOne<TData = Awaited<ReturnType<typeof
 
 
 export const buyerOrderControllerCancel = (
-    id: number, options?: AxiosRequestConfig
+    id: number,
+    buyerOrderControllerCancelBody: BuyerOrderControllerCancelBody, options?: AxiosRequestConfig
  ): Promise<AxiosResponse<BuyerOrderControllerCancel200>> => {
 
 
     return axios.default.post(
       `/buyer/orders/${id}/cancel`,
-      undefined,options
+      buyerOrderControllerCancelBody,options
     );
   }
 
 
 
 
-export const getBuyerOrderControllerCancelQueryKey = (id: number,) => {
+export const getBuyerOrderControllerCancelQueryKey = (id: number,
+    buyerOrderControllerCancelBody?: BuyerOrderControllerCancelBody,) => {
     return [
-    'POST', `/buyer/orders/${id}/cancel`
+    'POST', `/buyer/orders/${id}/cancel`, buyerOrderControllerCancelBody
     ] as const;
     }
 
 
-export const getBuyerOrderControllerCancelQueryOptions = <TData = Awaited<ReturnType<typeof buyerOrderControllerCancel>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerCancel>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getBuyerOrderControllerCancelQueryOptions = <TData = Awaited<ReturnType<typeof buyerOrderControllerCancel>>, TError = AxiosError<unknown>>(id: number,
+    buyerOrderControllerCancelBody: BuyerOrderControllerCancelBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerCancel>>, TError, TData>>, axios?: AxiosRequestConfig}
 ) => {
 
 const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBuyerOrderControllerCancelQueryKey(id);
+  const queryKey =  queryOptions?.queryKey ?? getBuyerOrderControllerCancelQueryKey(id,buyerOrderControllerCancelBody);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof buyerOrderControllerCancel>>> = ({ signal }) => buyerOrderControllerCancel(id, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof buyerOrderControllerCancel>>> = ({ signal }) => buyerOrderControllerCancel(id,buyerOrderControllerCancelBody, { signal, ...axiosOptions });
 
 
 
@@ -21931,7 +22298,8 @@ export type BuyerOrderControllerCancelQueryError = AxiosError<unknown>
 
 
 export function useBuyerOrderControllerCancel<TData = Awaited<ReturnType<typeof buyerOrderControllerCancel>>, TError = AxiosError<unknown>>(
- id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerCancel>>, TError, TData>> & Pick<
+ id: number,
+    buyerOrderControllerCancelBody: BuyerOrderControllerCancelBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerCancel>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof buyerOrderControllerCancel>>,
           TError,
@@ -21941,7 +22309,8 @@ export function useBuyerOrderControllerCancel<TData = Awaited<ReturnType<typeof 
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useBuyerOrderControllerCancel<TData = Awaited<ReturnType<typeof buyerOrderControllerCancel>>, TError = AxiosError<unknown>>(
- id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerCancel>>, TError, TData>> & Pick<
+ id: number,
+    buyerOrderControllerCancelBody: BuyerOrderControllerCancelBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerCancel>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof buyerOrderControllerCancel>>,
           TError,
@@ -21951,16 +22320,18 @@ export function useBuyerOrderControllerCancel<TData = Awaited<ReturnType<typeof 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useBuyerOrderControllerCancel<TData = Awaited<ReturnType<typeof buyerOrderControllerCancel>>, TError = AxiosError<unknown>>(
- id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerCancel>>, TError, TData>>, axios?: AxiosRequestConfig}
+ id: number,
+    buyerOrderControllerCancelBody: BuyerOrderControllerCancelBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerCancel>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
 export function useBuyerOrderControllerCancel<TData = Awaited<ReturnType<typeof buyerOrderControllerCancel>>, TError = AxiosError<unknown>>(
- id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerCancel>>, TError, TData>>, axios?: AxiosRequestConfig}
+ id: number,
+    buyerOrderControllerCancelBody: BuyerOrderControllerCancelBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerOrderControllerCancel>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBuyerOrderControllerCancelQueryOptions(id,options)
+  const queryOptions = getBuyerOrderControllerCancelQueryOptions(id,buyerOrderControllerCancelBody,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -30905,6 +31276,783 @@ export function useManageCuratorControllerSuspend<TData = Awaited<ReturnType<typ
 
 
 
+export const automationControllerOverview = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/seller/automation`,options
+    );
+  }
+
+
+
+
+export const getAutomationControllerOverviewQueryKey = () => {
+    return [
+    `/seller/automation`
+    ] as const;
+    }
+
+
+export const getAutomationControllerOverviewQueryOptions = <TData = Awaited<ReturnType<typeof automationControllerOverview>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof automationControllerOverview>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAutomationControllerOverviewQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof automationControllerOverview>>> = ({ signal }) => automationControllerOverview({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof automationControllerOverview>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AutomationControllerOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof automationControllerOverview>>>
+export type AutomationControllerOverviewQueryError = AxiosError<unknown>
+
+
+export function useAutomationControllerOverview<TData = Awaited<ReturnType<typeof automationControllerOverview>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof automationControllerOverview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof automationControllerOverview>>,
+          TError,
+          Awaited<ReturnType<typeof automationControllerOverview>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAutomationControllerOverview<TData = Awaited<ReturnType<typeof automationControllerOverview>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof automationControllerOverview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof automationControllerOverview>>,
+          TError,
+          Awaited<ReturnType<typeof automationControllerOverview>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAutomationControllerOverview<TData = Awaited<ReturnType<typeof automationControllerOverview>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof automationControllerOverview>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useAutomationControllerOverview<TData = Awaited<ReturnType<typeof automationControllerOverview>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof automationControllerOverview>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAutomationControllerOverviewQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const automationControllerUpdate = (
+    updateAutomationDto: UpdateAutomationDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.put(
+      `/seller/automation`,
+      updateAutomationDto,options
+    );
+  }
+
+
+
+
+export const getAutomationControllerUpdateQueryKey = (updateAutomationDto?: UpdateAutomationDto,) => {
+    return [
+    'PUT', `/seller/automation`, updateAutomationDto
+    ] as const;
+    }
+
+
+export const getAutomationControllerUpdateQueryOptions = <TData = Awaited<ReturnType<typeof automationControllerUpdate>>, TError = AxiosError<unknown>>(updateAutomationDto: UpdateAutomationDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof automationControllerUpdate>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAutomationControllerUpdateQueryKey(updateAutomationDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof automationControllerUpdate>>> = ({ signal }) => automationControllerUpdate(updateAutomationDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof automationControllerUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AutomationControllerUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof automationControllerUpdate>>>
+export type AutomationControllerUpdateQueryError = AxiosError<unknown>
+
+
+export function useAutomationControllerUpdate<TData = Awaited<ReturnType<typeof automationControllerUpdate>>, TError = AxiosError<unknown>>(
+ updateAutomationDto: UpdateAutomationDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof automationControllerUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof automationControllerUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof automationControllerUpdate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAutomationControllerUpdate<TData = Awaited<ReturnType<typeof automationControllerUpdate>>, TError = AxiosError<unknown>>(
+ updateAutomationDto: UpdateAutomationDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof automationControllerUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof automationControllerUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof automationControllerUpdate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAutomationControllerUpdate<TData = Awaited<ReturnType<typeof automationControllerUpdate>>, TError = AxiosError<unknown>>(
+ updateAutomationDto: UpdateAutomationDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof automationControllerUpdate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useAutomationControllerUpdate<TData = Awaited<ReturnType<typeof automationControllerUpdate>>, TError = AxiosError<unknown>>(
+ updateAutomationDto: UpdateAutomationDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof automationControllerUpdate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAutomationControllerUpdateQueryOptions(updateAutomationDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const automationControllerRun = (
+    rule: string, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/seller/automation/run/${rule}`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getAutomationControllerRunQueryKey = (rule: string,) => {
+    return [
+    'POST', `/seller/automation/run/${rule}`
+    ] as const;
+    }
+
+
+export const getAutomationControllerRunQueryOptions = <TData = Awaited<ReturnType<typeof automationControllerRun>>, TError = AxiosError<unknown>>(rule: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof automationControllerRun>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAutomationControllerRunQueryKey(rule);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof automationControllerRun>>> = ({ signal }) => automationControllerRun(rule, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: rule !== null && rule !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof automationControllerRun>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AutomationControllerRunQueryResult = NonNullable<Awaited<ReturnType<typeof automationControllerRun>>>
+export type AutomationControllerRunQueryError = AxiosError<unknown>
+
+
+export function useAutomationControllerRun<TData = Awaited<ReturnType<typeof automationControllerRun>>, TError = AxiosError<unknown>>(
+ rule: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof automationControllerRun>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof automationControllerRun>>,
+          TError,
+          Awaited<ReturnType<typeof automationControllerRun>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAutomationControllerRun<TData = Awaited<ReturnType<typeof automationControllerRun>>, TError = AxiosError<unknown>>(
+ rule: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof automationControllerRun>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof automationControllerRun>>,
+          TError,
+          Awaited<ReturnType<typeof automationControllerRun>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAutomationControllerRun<TData = Awaited<ReturnType<typeof automationControllerRun>>, TError = AxiosError<unknown>>(
+ rule: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof automationControllerRun>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useAutomationControllerRun<TData = Awaited<ReturnType<typeof automationControllerRun>>, TError = AxiosError<unknown>>(
+ rule: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof automationControllerRun>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAutomationControllerRunQueryOptions(rule,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const areaControllerList = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<AreaControllerList200Item[]>> => {
+
+
+    return axios.default.get(
+      `/areas`,options
+    );
+  }
+
+
+
+
+export const getAreaControllerListQueryKey = () => {
+    return [
+    `/areas`
+    ] as const;
+    }
+
+
+export const getAreaControllerListQueryOptions = <TData = Awaited<ReturnType<typeof areaControllerList>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof areaControllerList>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAreaControllerListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof areaControllerList>>> = ({ signal }) => areaControllerList({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof areaControllerList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AreaControllerListQueryResult = NonNullable<Awaited<ReturnType<typeof areaControllerList>>>
+export type AreaControllerListQueryError = AxiosError<unknown>
+
+
+export function useAreaControllerList<TData = Awaited<ReturnType<typeof areaControllerList>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof areaControllerList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof areaControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof areaControllerList>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAreaControllerList<TData = Awaited<ReturnType<typeof areaControllerList>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof areaControllerList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof areaControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof areaControllerList>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAreaControllerList<TData = Awaited<ReturnType<typeof areaControllerList>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof areaControllerList>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useAreaControllerList<TData = Awaited<ReturnType<typeof areaControllerList>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof areaControllerList>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAreaControllerListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const shippingWebhookControllerSim = (
+    shippingWebhookControllerSimBody: ShippingWebhookControllerSimBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ShippingWebhookControllerSim200>> => {
+
+
+    return axios.default.post(
+      `/shipping/webhooks/sim`,
+      shippingWebhookControllerSimBody,options
+    );
+  }
+
+
+
+
+export const getShippingWebhookControllerSimQueryKey = (shippingWebhookControllerSimBody?: ShippingWebhookControllerSimBody,) => {
+    return [
+    'POST', `/shipping/webhooks/sim`, shippingWebhookControllerSimBody
+    ] as const;
+    }
+
+
+export const getShippingWebhookControllerSimQueryOptions = <TData = Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError = AxiosError<unknown>>(shippingWebhookControllerSimBody: ShippingWebhookControllerSimBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getShippingWebhookControllerSimQueryKey(shippingWebhookControllerSimBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof shippingWebhookControllerSim>>> = ({ signal }) => shippingWebhookControllerSim(shippingWebhookControllerSimBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShippingWebhookControllerSimQueryResult = NonNullable<Awaited<ReturnType<typeof shippingWebhookControllerSim>>>
+export type ShippingWebhookControllerSimQueryError = AxiosError<unknown>
+
+
+export function useShippingWebhookControllerSim<TData = Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError = AxiosError<unknown>>(
+ shippingWebhookControllerSimBody: ShippingWebhookControllerSimBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shippingWebhookControllerSim>>,
+          TError,
+          Awaited<ReturnType<typeof shippingWebhookControllerSim>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useShippingWebhookControllerSim<TData = Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError = AxiosError<unknown>>(
+ shippingWebhookControllerSimBody: ShippingWebhookControllerSimBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shippingWebhookControllerSim>>,
+          TError,
+          Awaited<ReturnType<typeof shippingWebhookControllerSim>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useShippingWebhookControllerSim<TData = Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError = AxiosError<unknown>>(
+ shippingWebhookControllerSimBody: ShippingWebhookControllerSimBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useShippingWebhookControllerSim<TData = Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError = AxiosError<unknown>>(
+ shippingWebhookControllerSimBody: ShippingWebhookControllerSimBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getShippingWebhookControllerSimQueryOptions(shippingWebhookControllerSimBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerShipmentControllerFind = (
+    orderId: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<SellerShipmentControllerFind200>> => {
+
+
+    return axios.default.get(
+      `/seller/orders/${orderId}/shipment`,options
+    );
+  }
+
+
+
+
+export const getSellerShipmentControllerFindQueryKey = (orderId: number,) => {
+    return [
+    `/seller/orders/${orderId}/shipment`
+    ] as const;
+    }
+
+
+export const getSellerShipmentControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError = AxiosError<unknown>>(orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerShipmentControllerFindQueryKey(orderId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerShipmentControllerFind>>> = ({ signal }) => sellerShipmentControllerFind(orderId, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: orderId !== null && orderId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerShipmentControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof sellerShipmentControllerFind>>>
+export type SellerShipmentControllerFindQueryError = AxiosError<unknown>
+
+
+export function useSellerShipmentControllerFind<TData = Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError = AxiosError<unknown>>(
+ orderId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerShipmentControllerFind>>,
+          TError,
+          Awaited<ReturnType<typeof sellerShipmentControllerFind>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerShipmentControllerFind<TData = Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError = AxiosError<unknown>>(
+ orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerShipmentControllerFind>>,
+          TError,
+          Awaited<ReturnType<typeof sellerShipmentControllerFind>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerShipmentControllerFind<TData = Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError = AxiosError<unknown>>(
+ orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerShipmentControllerFind<TData = Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError = AxiosError<unknown>>(
+ orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerShipmentControllerFindQueryOptions(orderId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerShipmentControllerCreate = (
+    orderId: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<SellerShipmentControllerCreate200>> => {
+
+
+    return axios.default.post(
+      `/seller/orders/${orderId}/shipment`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getSellerShipmentControllerCreateQueryKey = (orderId: number,) => {
+    return [
+    'POST', `/seller/orders/${orderId}/shipment`
+    ] as const;
+    }
+
+
+export const getSellerShipmentControllerCreateQueryOptions = <TData = Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError = AxiosError<unknown>>(orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerShipmentControllerCreateQueryKey(orderId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerShipmentControllerCreate>>> = ({ signal }) => sellerShipmentControllerCreate(orderId, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: orderId !== null && orderId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerShipmentControllerCreateQueryResult = NonNullable<Awaited<ReturnType<typeof sellerShipmentControllerCreate>>>
+export type SellerShipmentControllerCreateQueryError = AxiosError<unknown>
+
+
+export function useSellerShipmentControllerCreate<TData = Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError = AxiosError<unknown>>(
+ orderId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerShipmentControllerCreate>>,
+          TError,
+          Awaited<ReturnType<typeof sellerShipmentControllerCreate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerShipmentControllerCreate<TData = Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError = AxiosError<unknown>>(
+ orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerShipmentControllerCreate>>,
+          TError,
+          Awaited<ReturnType<typeof sellerShipmentControllerCreate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerShipmentControllerCreate<TData = Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError = AxiosError<unknown>>(
+ orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerShipmentControllerCreate<TData = Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError = AxiosError<unknown>>(
+ orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerShipmentControllerCreateQueryOptions(orderId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerShipmentControllerCancel = (
+    orderId: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<SellerShipmentControllerCancel200>> => {
+
+
+    return axios.default.delete(
+      `/seller/orders/${orderId}/shipment`,options
+    );
+  }
+
+
+
+
+export const getSellerShipmentControllerCancelQueryKey = (orderId: number,) => {
+    return [
+    'DELETE', `/seller/orders/${orderId}/shipment`
+    ] as const;
+    }
+
+
+export const getSellerShipmentControllerCancelQueryOptions = <TData = Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError = AxiosError<unknown>>(orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerShipmentControllerCancelQueryKey(orderId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerShipmentControllerCancel>>> = ({ signal }) => sellerShipmentControllerCancel(orderId, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: orderId !== null && orderId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerShipmentControllerCancelQueryResult = NonNullable<Awaited<ReturnType<typeof sellerShipmentControllerCancel>>>
+export type SellerShipmentControllerCancelQueryError = AxiosError<unknown>
+
+
+export function useSellerShipmentControllerCancel<TData = Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError = AxiosError<unknown>>(
+ orderId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerShipmentControllerCancel>>,
+          TError,
+          Awaited<ReturnType<typeof sellerShipmentControllerCancel>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerShipmentControllerCancel<TData = Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError = AxiosError<unknown>>(
+ orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerShipmentControllerCancel>>,
+          TError,
+          Awaited<ReturnType<typeof sellerShipmentControllerCancel>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerShipmentControllerCancel<TData = Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError = AxiosError<unknown>>(
+ orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerShipmentControllerCancel<TData = Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError = AxiosError<unknown>>(
+ orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerShipmentControllerCancelQueryOptions(orderId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerShipmentControllerSimulate = (
+    orderId: number,
+    sellerShipmentControllerSimulateBody: SellerShipmentControllerSimulateBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<SellerShipmentControllerSimulate200>> => {
+
+
+    return axios.default.post(
+      `/seller/orders/${orderId}/shipment/simulate`,
+      sellerShipmentControllerSimulateBody,options
+    );
+  }
+
+
+
+
+export const getSellerShipmentControllerSimulateQueryKey = (orderId: number,
+    sellerShipmentControllerSimulateBody?: SellerShipmentControllerSimulateBody,) => {
+    return [
+    'POST', `/seller/orders/${orderId}/shipment/simulate`, sellerShipmentControllerSimulateBody
+    ] as const;
+    }
+
+
+export const getSellerShipmentControllerSimulateQueryOptions = <TData = Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError = AxiosError<unknown>>(orderId: number,
+    sellerShipmentControllerSimulateBody: SellerShipmentControllerSimulateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerShipmentControllerSimulateQueryKey(orderId,sellerShipmentControllerSimulateBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>> = ({ signal }) => sellerShipmentControllerSimulate(orderId,sellerShipmentControllerSimulateBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: orderId !== null && orderId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerShipmentControllerSimulateQueryResult = NonNullable<Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>>
+export type SellerShipmentControllerSimulateQueryError = AxiosError<unknown>
+
+
+export function useSellerShipmentControllerSimulate<TData = Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError = AxiosError<unknown>>(
+ orderId: number,
+    sellerShipmentControllerSimulateBody: SellerShipmentControllerSimulateBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>,
+          TError,
+          Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerShipmentControllerSimulate<TData = Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError = AxiosError<unknown>>(
+ orderId: number,
+    sellerShipmentControllerSimulateBody: SellerShipmentControllerSimulateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>,
+          TError,
+          Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerShipmentControllerSimulate<TData = Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError = AxiosError<unknown>>(
+ orderId: number,
+    sellerShipmentControllerSimulateBody: SellerShipmentControllerSimulateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerShipmentControllerSimulate<TData = Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError = AxiosError<unknown>>(
+ orderId: number,
+    sellerShipmentControllerSimulateBody: SellerShipmentControllerSimulateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerShipmentControllerSimulateQueryOptions(orderId,sellerShipmentControllerSimulateBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const studioControllerCapabilities = (
      options?: AxiosRequestConfig
  ): Promise<AxiosResponse<StudioCapabilitiesResponse>> => {
@@ -34164,526 +35312,6 @@ export function useAuditControllerList<TData = Awaited<ReturnType<typeof auditCo
 
 
 
-export const areaControllerList = (
-     options?: AxiosRequestConfig
- ): Promise<AxiosResponse<AreaControllerList200Item[]>> => {
-
-
-    return axios.default.get(
-      `/areas`,options
-    );
-  }
-
-
-
-
-export const getAreaControllerListQueryKey = () => {
-    return [
-    `/areas`
-    ] as const;
-    }
-
-
-export const getAreaControllerListQueryOptions = <TData = Awaited<ReturnType<typeof areaControllerList>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof areaControllerList>>, TError, TData>>, axios?: AxiosRequestConfig}
-) => {
-
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAreaControllerListQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof areaControllerList>>> = ({ signal }) => areaControllerList({ signal, ...axiosOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof areaControllerList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AreaControllerListQueryResult = NonNullable<Awaited<ReturnType<typeof areaControllerList>>>
-export type AreaControllerListQueryError = AxiosError<unknown>
-
-
-export function useAreaControllerList<TData = Awaited<ReturnType<typeof areaControllerList>>, TError = AxiosError<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof areaControllerList>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof areaControllerList>>,
-          TError,
-          Awaited<ReturnType<typeof areaControllerList>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAreaControllerList<TData = Awaited<ReturnType<typeof areaControllerList>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof areaControllerList>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof areaControllerList>>,
-          TError,
-          Awaited<ReturnType<typeof areaControllerList>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAreaControllerList<TData = Awaited<ReturnType<typeof areaControllerList>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof areaControllerList>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
-export function useAreaControllerList<TData = Awaited<ReturnType<typeof areaControllerList>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof areaControllerList>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getAreaControllerListQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-export const shippingWebhookControllerSim = (
-    shippingWebhookControllerSimBody: ShippingWebhookControllerSimBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<ShippingWebhookControllerSim200>> => {
-
-
-    return axios.default.post(
-      `/shipping/webhooks/sim`,
-      shippingWebhookControllerSimBody,options
-    );
-  }
-
-
-
-
-export const getShippingWebhookControllerSimQueryKey = (shippingWebhookControllerSimBody?: ShippingWebhookControllerSimBody,) => {
-    return [
-    'POST', `/shipping/webhooks/sim`, shippingWebhookControllerSimBody
-    ] as const;
-    }
-
-
-export const getShippingWebhookControllerSimQueryOptions = <TData = Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError = AxiosError<unknown>>(shippingWebhookControllerSimBody: ShippingWebhookControllerSimBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError, TData>>, axios?: AxiosRequestConfig}
-) => {
-
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getShippingWebhookControllerSimQueryKey(shippingWebhookControllerSimBody);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof shippingWebhookControllerSim>>> = ({ signal }) => shippingWebhookControllerSim(shippingWebhookControllerSimBody, { signal, ...axiosOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ShippingWebhookControllerSimQueryResult = NonNullable<Awaited<ReturnType<typeof shippingWebhookControllerSim>>>
-export type ShippingWebhookControllerSimQueryError = AxiosError<unknown>
-
-
-export function useShippingWebhookControllerSim<TData = Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError = AxiosError<unknown>>(
- shippingWebhookControllerSimBody: ShippingWebhookControllerSimBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof shippingWebhookControllerSim>>,
-          TError,
-          Awaited<ReturnType<typeof shippingWebhookControllerSim>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useShippingWebhookControllerSim<TData = Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError = AxiosError<unknown>>(
- shippingWebhookControllerSimBody: ShippingWebhookControllerSimBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof shippingWebhookControllerSim>>,
-          TError,
-          Awaited<ReturnType<typeof shippingWebhookControllerSim>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useShippingWebhookControllerSim<TData = Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError = AxiosError<unknown>>(
- shippingWebhookControllerSimBody: ShippingWebhookControllerSimBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
-export function useShippingWebhookControllerSim<TData = Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError = AxiosError<unknown>>(
- shippingWebhookControllerSimBody: ShippingWebhookControllerSimBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shippingWebhookControllerSim>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getShippingWebhookControllerSimQueryOptions(shippingWebhookControllerSimBody,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-export const sellerShipmentControllerFind = (
-    orderId: number, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<SellerShipmentControllerFind200>> => {
-
-
-    return axios.default.get(
-      `/seller/orders/${orderId}/shipment`,options
-    );
-  }
-
-
-
-
-export const getSellerShipmentControllerFindQueryKey = (orderId: number,) => {
-    return [
-    `/seller/orders/${orderId}/shipment`
-    ] as const;
-    }
-
-
-export const getSellerShipmentControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError = AxiosError<unknown>>(orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
-) => {
-
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSellerShipmentControllerFindQueryKey(orderId);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerShipmentControllerFind>>> = ({ signal }) => sellerShipmentControllerFind(orderId, { signal, ...axiosOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: orderId !== null && orderId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type SellerShipmentControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof sellerShipmentControllerFind>>>
-export type SellerShipmentControllerFindQueryError = AxiosError<unknown>
-
-
-export function useSellerShipmentControllerFind<TData = Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError = AxiosError<unknown>>(
- orderId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof sellerShipmentControllerFind>>,
-          TError,
-          Awaited<ReturnType<typeof sellerShipmentControllerFind>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSellerShipmentControllerFind<TData = Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError = AxiosError<unknown>>(
- orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof sellerShipmentControllerFind>>,
-          TError,
-          Awaited<ReturnType<typeof sellerShipmentControllerFind>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSellerShipmentControllerFind<TData = Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError = AxiosError<unknown>>(
- orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
-export function useSellerShipmentControllerFind<TData = Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError = AxiosError<unknown>>(
- orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getSellerShipmentControllerFindQueryOptions(orderId,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-export const sellerShipmentControllerCreate = (
-    orderId: number, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<SellerShipmentControllerCreate200>> => {
-
-
-    return axios.default.post(
-      `/seller/orders/${orderId}/shipment`,
-      undefined,options
-    );
-  }
-
-
-
-
-export const getSellerShipmentControllerCreateQueryKey = (orderId: number,) => {
-    return [
-    'POST', `/seller/orders/${orderId}/shipment`
-    ] as const;
-    }
-
-
-export const getSellerShipmentControllerCreateQueryOptions = <TData = Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError = AxiosError<unknown>>(orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
-) => {
-
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSellerShipmentControllerCreateQueryKey(orderId);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerShipmentControllerCreate>>> = ({ signal }) => sellerShipmentControllerCreate(orderId, { signal, ...axiosOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: orderId !== null && orderId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type SellerShipmentControllerCreateQueryResult = NonNullable<Awaited<ReturnType<typeof sellerShipmentControllerCreate>>>
-export type SellerShipmentControllerCreateQueryError = AxiosError<unknown>
-
-
-export function useSellerShipmentControllerCreate<TData = Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError = AxiosError<unknown>>(
- orderId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof sellerShipmentControllerCreate>>,
-          TError,
-          Awaited<ReturnType<typeof sellerShipmentControllerCreate>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSellerShipmentControllerCreate<TData = Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError = AxiosError<unknown>>(
- orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof sellerShipmentControllerCreate>>,
-          TError,
-          Awaited<ReturnType<typeof sellerShipmentControllerCreate>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSellerShipmentControllerCreate<TData = Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError = AxiosError<unknown>>(
- orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
-export function useSellerShipmentControllerCreate<TData = Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError = AxiosError<unknown>>(
- orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCreate>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getSellerShipmentControllerCreateQueryOptions(orderId,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-export const sellerShipmentControllerCancel = (
-    orderId: number, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<SellerShipmentControllerCancel200>> => {
-
-
-    return axios.default.delete(
-      `/seller/orders/${orderId}/shipment`,options
-    );
-  }
-
-
-
-
-export const getSellerShipmentControllerCancelQueryKey = (orderId: number,) => {
-    return [
-    'DELETE', `/seller/orders/${orderId}/shipment`
-    ] as const;
-    }
-
-
-export const getSellerShipmentControllerCancelQueryOptions = <TData = Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError = AxiosError<unknown>>(orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError, TData>>, axios?: AxiosRequestConfig}
-) => {
-
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSellerShipmentControllerCancelQueryKey(orderId);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerShipmentControllerCancel>>> = ({ signal }) => sellerShipmentControllerCancel(orderId, { signal, ...axiosOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: orderId !== null && orderId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type SellerShipmentControllerCancelQueryResult = NonNullable<Awaited<ReturnType<typeof sellerShipmentControllerCancel>>>
-export type SellerShipmentControllerCancelQueryError = AxiosError<unknown>
-
-
-export function useSellerShipmentControllerCancel<TData = Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError = AxiosError<unknown>>(
- orderId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof sellerShipmentControllerCancel>>,
-          TError,
-          Awaited<ReturnType<typeof sellerShipmentControllerCancel>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSellerShipmentControllerCancel<TData = Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError = AxiosError<unknown>>(
- orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof sellerShipmentControllerCancel>>,
-          TError,
-          Awaited<ReturnType<typeof sellerShipmentControllerCancel>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSellerShipmentControllerCancel<TData = Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError = AxiosError<unknown>>(
- orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
-export function useSellerShipmentControllerCancel<TData = Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError = AxiosError<unknown>>(
- orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerCancel>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getSellerShipmentControllerCancelQueryOptions(orderId,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-export const sellerShipmentControllerSimulate = (
-    orderId: number,
-    sellerShipmentControllerSimulateBody: SellerShipmentControllerSimulateBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<SellerShipmentControllerSimulate200>> => {
-
-
-    return axios.default.post(
-      `/seller/orders/${orderId}/shipment/simulate`,
-      sellerShipmentControllerSimulateBody,options
-    );
-  }
-
-
-
-
-export const getSellerShipmentControllerSimulateQueryKey = (orderId: number,
-    sellerShipmentControllerSimulateBody?: SellerShipmentControllerSimulateBody,) => {
-    return [
-    'POST', `/seller/orders/${orderId}/shipment/simulate`, sellerShipmentControllerSimulateBody
-    ] as const;
-    }
-
-
-export const getSellerShipmentControllerSimulateQueryOptions = <TData = Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError = AxiosError<unknown>>(orderId: number,
-    sellerShipmentControllerSimulateBody: SellerShipmentControllerSimulateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError, TData>>, axios?: AxiosRequestConfig}
-) => {
-
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSellerShipmentControllerSimulateQueryKey(orderId,sellerShipmentControllerSimulateBody);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>> = ({ signal }) => sellerShipmentControllerSimulate(orderId,sellerShipmentControllerSimulateBody, { signal, ...axiosOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: orderId !== null && orderId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type SellerShipmentControllerSimulateQueryResult = NonNullable<Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>>
-export type SellerShipmentControllerSimulateQueryError = AxiosError<unknown>
-
-
-export function useSellerShipmentControllerSimulate<TData = Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError = AxiosError<unknown>>(
- orderId: number,
-    sellerShipmentControllerSimulateBody: SellerShipmentControllerSimulateBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>,
-          TError,
-          Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSellerShipmentControllerSimulate<TData = Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError = AxiosError<unknown>>(
- orderId: number,
-    sellerShipmentControllerSimulateBody: SellerShipmentControllerSimulateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>,
-          TError,
-          Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSellerShipmentControllerSimulate<TData = Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError = AxiosError<unknown>>(
- orderId: number,
-    sellerShipmentControllerSimulateBody: SellerShipmentControllerSimulateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
-export function useSellerShipmentControllerSimulate<TData = Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError = AxiosError<unknown>>(
- orderId: number,
-    sellerShipmentControllerSimulateBody: SellerShipmentControllerSimulateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerShipmentControllerSimulate>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getSellerShipmentControllerSimulateQueryOptions(orderId,sellerShipmentControllerSimulateBody,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
 export const fulfillmentControllerBulk = (
     fulfillmentControllerBulkBody: FulfillmentControllerBulkBody, options?: AxiosRequestConfig
  ): Promise<AxiosResponse<FulfillmentControllerBulk200>> => {
@@ -34931,6 +35559,100 @@ export function useFulfillmentControllerMetrics<TData = Awaited<ReturnType<typeo
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getFulfillmentControllerMetricsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const orderVerifyControllerVerify = (
+    id: number,
+    params: OrderVerifyControllerVerifyParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/public/orders/${id}/verify`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getOrderVerifyControllerVerifyQueryKey = (id: number,
+    params?: OrderVerifyControllerVerifyParams,) => {
+    return [
+    `/public/orders/${id}/verify`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getOrderVerifyControllerVerifyQueryOptions = <TData = Awaited<ReturnType<typeof orderVerifyControllerVerify>>, TError = AxiosError<unknown>>(id: number,
+    params: OrderVerifyControllerVerifyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orderVerifyControllerVerify>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrderVerifyControllerVerifyQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof orderVerifyControllerVerify>>> = ({ signal }) => orderVerifyControllerVerify(id,params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof orderVerifyControllerVerify>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OrderVerifyControllerVerifyQueryResult = NonNullable<Awaited<ReturnType<typeof orderVerifyControllerVerify>>>
+export type OrderVerifyControllerVerifyQueryError = AxiosError<unknown>
+
+
+export function useOrderVerifyControllerVerify<TData = Awaited<ReturnType<typeof orderVerifyControllerVerify>>, TError = AxiosError<unknown>>(
+ id: number,
+    params: OrderVerifyControllerVerifyParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof orderVerifyControllerVerify>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orderVerifyControllerVerify>>,
+          TError,
+          Awaited<ReturnType<typeof orderVerifyControllerVerify>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOrderVerifyControllerVerify<TData = Awaited<ReturnType<typeof orderVerifyControllerVerify>>, TError = AxiosError<unknown>>(
+ id: number,
+    params: OrderVerifyControllerVerifyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orderVerifyControllerVerify>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orderVerifyControllerVerify>>,
+          TError,
+          Awaited<ReturnType<typeof orderVerifyControllerVerify>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOrderVerifyControllerVerify<TData = Awaited<ReturnType<typeof orderVerifyControllerVerify>>, TError = AxiosError<unknown>>(
+ id: number,
+    params: OrderVerifyControllerVerifyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orderVerifyControllerVerify>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useOrderVerifyControllerVerify<TData = Awaited<ReturnType<typeof orderVerifyControllerVerify>>, TError = AxiosError<unknown>>(
+ id: number,
+    params: OrderVerifyControllerVerifyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orderVerifyControllerVerify>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOrderVerifyControllerVerifyQueryOptions(id,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -37740,6 +38462,92 @@ export function useSellerReturnsControllerDetail<TData = Awaited<ReturnType<type
 
 
 
+export const sellerReturnsControllerOpenChat = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<SellerReturnsControllerOpenChat200>> => {
+
+
+    return axios.default.post(
+      `/seller/returns/${id}/chat`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getSellerReturnsControllerOpenChatQueryKey = (id: number,) => {
+    return [
+    'POST', `/seller/returns/${id}/chat`
+    ] as const;
+    }
+
+
+export const getSellerReturnsControllerOpenChatQueryOptions = <TData = Awaited<ReturnType<typeof sellerReturnsControllerOpenChat>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerReturnsControllerOpenChat>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerReturnsControllerOpenChatQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerReturnsControllerOpenChat>>> = ({ signal }) => sellerReturnsControllerOpenChat(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerReturnsControllerOpenChat>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerReturnsControllerOpenChatQueryResult = NonNullable<Awaited<ReturnType<typeof sellerReturnsControllerOpenChat>>>
+export type SellerReturnsControllerOpenChatQueryError = AxiosError<unknown>
+
+
+export function useSellerReturnsControllerOpenChat<TData = Awaited<ReturnType<typeof sellerReturnsControllerOpenChat>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerReturnsControllerOpenChat>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerReturnsControllerOpenChat>>,
+          TError,
+          Awaited<ReturnType<typeof sellerReturnsControllerOpenChat>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerReturnsControllerOpenChat<TData = Awaited<ReturnType<typeof sellerReturnsControllerOpenChat>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerReturnsControllerOpenChat>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerReturnsControllerOpenChat>>,
+          TError,
+          Awaited<ReturnType<typeof sellerReturnsControllerOpenChat>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerReturnsControllerOpenChat<TData = Awaited<ReturnType<typeof sellerReturnsControllerOpenChat>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerReturnsControllerOpenChat>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerReturnsControllerOpenChat<TData = Awaited<ReturnType<typeof sellerReturnsControllerOpenChat>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerReturnsControllerOpenChat>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerReturnsControllerOpenChatQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const sellerReturnsControllerApprove = (
     id: number,
     sellerReturnsControllerApproveBody: SellerReturnsControllerApproveBody, options?: AxiosRequestConfig
@@ -38007,6 +38815,356 @@ export function useSellerReturnsControllerReceive<TData = Awaited<ReturnType<typ
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getSellerReturnsControllerReceiveQueryOptions(id,sellerReturnsControllerReceiveBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const manageReturnsControllerList = (
+    params?: ManageReturnsControllerListParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/manage/returns`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getManageReturnsControllerListQueryKey = (params?: ManageReturnsControllerListParams,) => {
+    return [
+    `/manage/returns`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getManageReturnsControllerListQueryOptions = <TData = Awaited<ReturnType<typeof manageReturnsControllerList>>, TError = AxiosError<unknown>>(params?: ManageReturnsControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerList>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageReturnsControllerListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageReturnsControllerList>>> = ({ signal }) => manageReturnsControllerList(params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageReturnsControllerListQueryResult = NonNullable<Awaited<ReturnType<typeof manageReturnsControllerList>>>
+export type ManageReturnsControllerListQueryError = AxiosError<unknown>
+
+
+export function useManageReturnsControllerList<TData = Awaited<ReturnType<typeof manageReturnsControllerList>>, TError = AxiosError<unknown>>(
+ params: undefined |  ManageReturnsControllerListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageReturnsControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof manageReturnsControllerList>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageReturnsControllerList<TData = Awaited<ReturnType<typeof manageReturnsControllerList>>, TError = AxiosError<unknown>>(
+ params?: ManageReturnsControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageReturnsControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof manageReturnsControllerList>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageReturnsControllerList<TData = Awaited<ReturnType<typeof manageReturnsControllerList>>, TError = AxiosError<unknown>>(
+ params?: ManageReturnsControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerList>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageReturnsControllerList<TData = Awaited<ReturnType<typeof manageReturnsControllerList>>, TError = AxiosError<unknown>>(
+ params?: ManageReturnsControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerList>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageReturnsControllerListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const manageReturnsControllerDetail = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/manage/returns/${id}`,options
+    );
+  }
+
+
+
+
+export const getManageReturnsControllerDetailQueryKey = (id: number,) => {
+    return [
+    `/manage/returns/${id}`
+    ] as const;
+    }
+
+
+export const getManageReturnsControllerDetailQueryOptions = <TData = Awaited<ReturnType<typeof manageReturnsControllerDetail>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerDetail>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageReturnsControllerDetailQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageReturnsControllerDetail>>> = ({ signal }) => manageReturnsControllerDetail(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerDetail>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageReturnsControllerDetailQueryResult = NonNullable<Awaited<ReturnType<typeof manageReturnsControllerDetail>>>
+export type ManageReturnsControllerDetailQueryError = AxiosError<unknown>
+
+
+export function useManageReturnsControllerDetail<TData = Awaited<ReturnType<typeof manageReturnsControllerDetail>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerDetail>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageReturnsControllerDetail>>,
+          TError,
+          Awaited<ReturnType<typeof manageReturnsControllerDetail>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageReturnsControllerDetail<TData = Awaited<ReturnType<typeof manageReturnsControllerDetail>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerDetail>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageReturnsControllerDetail>>,
+          TError,
+          Awaited<ReturnType<typeof manageReturnsControllerDetail>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageReturnsControllerDetail<TData = Awaited<ReturnType<typeof manageReturnsControllerDetail>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerDetail>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageReturnsControllerDetail<TData = Awaited<ReturnType<typeof manageReturnsControllerDetail>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerDetail>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageReturnsControllerDetailQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const manageReturnsControllerCaseFile = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ManageReturnsControllerCaseFile200>> => {
+
+
+    return axios.default.get(
+      `/manage/returns/${id}/case`,options
+    );
+  }
+
+
+
+
+export const getManageReturnsControllerCaseFileQueryKey = (id: number,) => {
+    return [
+    `/manage/returns/${id}/case`
+    ] as const;
+    }
+
+
+export const getManageReturnsControllerCaseFileQueryOptions = <TData = Awaited<ReturnType<typeof manageReturnsControllerCaseFile>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerCaseFile>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageReturnsControllerCaseFileQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageReturnsControllerCaseFile>>> = ({ signal }) => manageReturnsControllerCaseFile(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerCaseFile>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageReturnsControllerCaseFileQueryResult = NonNullable<Awaited<ReturnType<typeof manageReturnsControllerCaseFile>>>
+export type ManageReturnsControllerCaseFileQueryError = AxiosError<unknown>
+
+
+export function useManageReturnsControllerCaseFile<TData = Awaited<ReturnType<typeof manageReturnsControllerCaseFile>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerCaseFile>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageReturnsControllerCaseFile>>,
+          TError,
+          Awaited<ReturnType<typeof manageReturnsControllerCaseFile>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageReturnsControllerCaseFile<TData = Awaited<ReturnType<typeof manageReturnsControllerCaseFile>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerCaseFile>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageReturnsControllerCaseFile>>,
+          TError,
+          Awaited<ReturnType<typeof manageReturnsControllerCaseFile>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageReturnsControllerCaseFile<TData = Awaited<ReturnType<typeof manageReturnsControllerCaseFile>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerCaseFile>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageReturnsControllerCaseFile<TData = Awaited<ReturnType<typeof manageReturnsControllerCaseFile>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerCaseFile>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageReturnsControllerCaseFileQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const manageReturnsControllerResolve = (
+    id: number,
+    manageReturnsControllerResolveBody: ManageReturnsControllerResolveBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/manage/returns/${id}/resolve`,
+      manageReturnsControllerResolveBody,options
+    );
+  }
+
+
+
+
+export const getManageReturnsControllerResolveQueryKey = (id: number,
+    manageReturnsControllerResolveBody?: ManageReturnsControllerResolveBody,) => {
+    return [
+    'POST', `/manage/returns/${id}/resolve`, manageReturnsControllerResolveBody
+    ] as const;
+    }
+
+
+export const getManageReturnsControllerResolveQueryOptions = <TData = Awaited<ReturnType<typeof manageReturnsControllerResolve>>, TError = AxiosError<unknown>>(id: number,
+    manageReturnsControllerResolveBody: ManageReturnsControllerResolveBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerResolve>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageReturnsControllerResolveQueryKey(id,manageReturnsControllerResolveBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageReturnsControllerResolve>>> = ({ signal }) => manageReturnsControllerResolve(id,manageReturnsControllerResolveBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerResolve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageReturnsControllerResolveQueryResult = NonNullable<Awaited<ReturnType<typeof manageReturnsControllerResolve>>>
+export type ManageReturnsControllerResolveQueryError = AxiosError<unknown>
+
+
+export function useManageReturnsControllerResolve<TData = Awaited<ReturnType<typeof manageReturnsControllerResolve>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageReturnsControllerResolveBody: ManageReturnsControllerResolveBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerResolve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageReturnsControllerResolve>>,
+          TError,
+          Awaited<ReturnType<typeof manageReturnsControllerResolve>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageReturnsControllerResolve<TData = Awaited<ReturnType<typeof manageReturnsControllerResolve>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageReturnsControllerResolveBody: ManageReturnsControllerResolveBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerResolve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageReturnsControllerResolve>>,
+          TError,
+          Awaited<ReturnType<typeof manageReturnsControllerResolve>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageReturnsControllerResolve<TData = Awaited<ReturnType<typeof manageReturnsControllerResolve>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageReturnsControllerResolveBody: ManageReturnsControllerResolveBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerResolve>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageReturnsControllerResolve<TData = Awaited<ReturnType<typeof manageReturnsControllerResolve>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageReturnsControllerResolveBody: ManageReturnsControllerResolveBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerResolve>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageReturnsControllerResolveQueryOptions(id,manageReturnsControllerResolveBody,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

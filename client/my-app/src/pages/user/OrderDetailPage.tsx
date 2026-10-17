@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BuyerCancelDialog } from '../../components/orders/BuyerCancelDialog';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -6,7 +7,6 @@ import { ArrowLeft, MessageCircle, Store, X } from 'lucide-react';
 import clsx from 'clsx';
 import { errorMessage } from '../../auth/AuthContext';
 import {
-  buyerOrderControllerCancel,
   buyerOrderControllerConfirmReceived,
   useBuyerOrderControllerFindOne,
 } from '../../api/hooks';
@@ -34,15 +34,6 @@ export function OrderDetailPage() {
   });
   const [confirming, setConfirming] = useState(false);
 
-  const cancelMutation = useMutation({
-    mutationFn: () => buyerOrderControllerCancel(orderId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/buyer/orders'] });
-      setConfirming(false);
-      toast.success('Đã hủy đơn hàng');
-    },
-    onError: (err) => toast.error(errorMessage(err)),
-  });
 
   const confirmReceivedMutation = useMutation({
     mutationFn: () => buyerOrderControllerConfirmReceived(orderId),
@@ -248,33 +239,7 @@ export function OrderDetailPage() {
           )}
 
           {confirming && (
-            <Dialog
-              open
-              title="Hủy đơn hàng"
-              onClose={() => setConfirming(false)}
-            >
-              <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-                Bạn chắc chắn muốn hủy đơn{' '}
-                <span className="tnum font-semibold text-ink">#{order.id}</span>?
-                Số lượng tồn kho sẽ được hoàn lại.
-              </p>
-              <div className="mt-8 flex gap-3">
-                <Button
-                  variant="ghost"
-                  wide
-                  onClick={() => setConfirming(false)}
-                >
-                  Không, giữ đơn
-                </Button>
-                <Button
-                  wide
-                  loading={cancelMutation.isPending}
-                  onClick={() => cancelMutation.mutate()}
-                >
-                  Xác nhận hủy
-                </Button>
-              </div>
-            </Dialog>
+            <BuyerCancelDialog orderId={order.id} paidOnline={order.paymentMethod !== 'COD'} onClose={() => setConfirming(false)} />
           )}
         </>
       ) : null}

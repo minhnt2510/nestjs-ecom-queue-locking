@@ -1,7 +1,9 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { OrderStatus } from '../../../generated/prisma/client.js';
 import { autoCancelReason, DEFAULT_SLA } from '../../shared/orders/order-sla.js';
+import { buyerCancelText, type BuyerCancelReason } from '../../shared/orders/cancel-reasons.js';
 import { MessageService } from '../../shared/messages/index.js';
+import { CartRepository } from '../../shared/repositories/cart.repository.js';
 import { OrderRepository } from '../../shared/repositories/order.repository.js';
 import { UserRepository } from '../../shared/repositories/user.repository.js';
 import { MailService } from '../../shared/services/mail.service.js';
@@ -62,6 +64,7 @@ export class OrderService {
     private readonly notificationService: NotificationService,
     private readonly paymentService: PaymentService,
     private readonly riskService: RiskService,
+    private readonly cartRepository: CartRepository,
   ) {}
 
   async findAll(userId: number, status?: string) {
@@ -148,6 +151,16 @@ export class OrderService {
     return updated;
   }
 
+  /** Tự động hoá: hệ thống xác nhận đơn thay shop (ghi người thao tác SYSTEM; đơn đã đổi trạng thái thì báo Conflict). */
+  async autoConfirmBySystem(orderId: number, note: string) {
+    const updated = await this.orderRepository.updateStatus(orderId, 'PENDING_PICKUP', 0, 'SYSTEM', undefined, note, {
+      system: true,
+      expectedFrom: 'PENDING_CONFIRMATION',
+    });
+    await this.afterStatusChange(updated, 'PENDING_PICKUP');
+    return updated;
+  }
+
   private async afterStatusChange(
     updated: Awaited<ReturnType<OrderRepository['updateStatus']>> | null | undefined,
     status: string,
@@ -182,6 +195,10 @@ export class OrderService {
   }
 
   async create(dto: CreateOrderDto, userId: number) {
+    // Chống tự mua để đẩy lượt bán/đánh giá
+    if (await this.cartRepository.hasOwnShopItems(userId, dto.cartItemIds)) {
+      throw new BadRequestException('Bạn không thể mua sản phẩm của chính gian hàng mình.');
+    }
     const { orders, replayed } = await this.orderRepository.createOrder(
       userId,
       dto.cartItemIds,
@@ -209,11 +226,26 @@ export class OrderService {
     return { orders };
   }
 
-  async cancel(id: number, userId: number) {
-    const cancelled = await this.orderRepository.cancelOrder(id, userId);
+  async cancel(id: number, userId: number, dto: { reasonCode: BuyerCancelReason; note?: string }) {
+    const reasonText = buyerCancelText(dto.reasonCode, dto.note);
+    const cancelled = await this.orderRepository.cancelOrder(id, userId, reasonText);
     if (cancelled) {
       this.riskService.evaluateOrderSafely(id);
-      await this.paymentService.requireRefundForOrder(id, 'Người mua đã hủy đơn hàng.');
+      await this.paymentService.requireRefundForOrder(id, `Người mua đã hủy đơn hàng: ${reasonText}.`);
+      // Báo cho shop biết khách hủy và vì sao (trước đây shop không nhận được thông báo nào).
+      try {
+        for (const sellerId of await this.orderRepository.getSellerIds(id)) {
+          void this.notificationService.notifyShop(sellerId, {
+            type: 'ORDER',
+            title: `Khách đã hủy đơn #${id}`,
+            message: `Lý do: ${reasonText}`,
+            referenceId: id,
+            referenceType: 'ORDER',
+          });
+        }
+      } catch {
+        // Lỗi gửi thông báo không làm hỏng việc hủy đơn.
+      }
     }
     return cancelled;
   }

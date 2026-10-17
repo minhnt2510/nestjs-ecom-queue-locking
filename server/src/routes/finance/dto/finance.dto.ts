@@ -59,6 +59,10 @@ const financeSummaryResponseSchema = z.object({
   pendingWithdrawal: z.number(),
   /** Số dư còn được phép yêu cầu rút = balance − pendingWithdrawal. */
   available: z.number(),
+  /** Doanh thu đơn còn trong hạn đổi trả / đang trả hàng: tạm giữ, chưa được rút (tự mở khoá khi hết hạn). */
+  held: z.number(),
+  heldOrders: z.number(),
+  nextReleaseAt: z.string().nullable(),
   totalRevenue: z.number(),
   totalWithdrawn: z.number(),
 });

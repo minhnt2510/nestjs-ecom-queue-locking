@@ -48,6 +48,27 @@ export class CartRepository extends BaseRepository {
     });
   }
 
+  /** Shop của người dùng: chính họ (chủ shop) + shop cha nếu là tài khoản con. */
+  private async ownShopIds(userId: number) {
+    const u = await this.prisma.user.findUnique({ where: { id: userId }, select: { parentSellerId: true } });
+    return [userId, ...(u?.parentSellerId ? [u.parentSellerId] : [])];
+  }
+
+  /** Chống tự mua: SKU thuộc shop của chính người dùng? */
+  async isOwnShopSku(userId: number, skuId: number) {
+    const shopIds = await this.ownShopIds(userId);
+    return (await this.prisma.sKU.count({ where: { id: skuId, product: { createdById: { in: shopIds } } } })) > 0;
+  }
+
+  /** Chống tự mua: giỏ (hoặc các dòng được chọn) có sản phẩm của shop mình? */
+  async hasOwnShopItems(userId: number, cartItemIds?: number[]) {
+    const shopIds = await this.ownShopIds(userId);
+    const count = await this.prisma.cartItem.count({
+      where: { userId, ...(cartItemIds?.length ? { id: { in: cartItemIds } } : {}), sku: { product: { createdById: { in: shopIds } } } },
+    });
+    return count > 0;
+  }
+
   async findSkuById(skuId: number) {
     return this.prisma.sKU.findFirst({
       where: { id: skuId, deletedAt: null, product: { deletedAt: null } },

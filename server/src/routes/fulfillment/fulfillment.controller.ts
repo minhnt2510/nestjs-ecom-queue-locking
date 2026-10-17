@@ -1,4 +1,6 @@
-import { Body, Controller, Get, HttpCode, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseIntPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { IsPublic } from '../../shared/decorators/is-public.decorator.js';
+import { RateLimit, RateLimitGuard } from '../../shared/guards/rate-limit.guard.js';
 import { ApiTags } from '@nestjs/swagger';
 import { PERMISSIONS } from '../../shared/constants/role.constants.js';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator.js';
@@ -44,5 +46,20 @@ export class FulfillmentController {
   @ApiZodOkResponse(OperationMetricsDto)
   metrics(@Query() query: OperationMetricsQueryDto, @CurrentUser() user: AuthUser) {
     return this.fulfillment.metrics(query.days, user.shopId, user.roleName);
+  }
+}
+
+/** Công khai: quét QR trên nhãn vận đơn để xác minh đơn hàng (che thông tin cá nhân người nhận). */
+@ApiTags('order-verify')
+@Controller('public/orders')
+@UseGuards(RateLimitGuard)
+export class OrderVerifyController {
+  constructor(private readonly fulfillment: FulfillmentService) {}
+
+  @IsPublic()
+  @Get(':id/verify')
+  @RateLimit({ limit: 30, windowSec: 60 })
+  verify(@Param('id', ParseIntPipe) id: number, @Query('c') code: string) {
+    return this.fulfillment.verify(id, code ?? '');
   }
 }

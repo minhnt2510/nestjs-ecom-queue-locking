@@ -86,6 +86,9 @@ export class CartService {
     if (!sku) {
       throw new NotFoundException(this.messageService.t('skuNotFound'));
     }
+    if (await this.cartRepository.isOwnShopSku(userId, dto.skuId)) {
+      throw new BadRequestException('Bạn không thể mua sản phẩm của chính gian hàng mình.');
+    }
 
     const existing = await this.cartRepository.findBySku(userId, dto.skuId);
     if (existing) {

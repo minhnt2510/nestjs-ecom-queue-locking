@@ -5,5 +5,6 @@ import { PromotionService } from './promotion.service.js';
 @Module({
   controllers: [PromotionController, PublicPromotionController],
   providers: [PromotionService],
+  exports: [PromotionService],
 })
 export class PromotionModule {}

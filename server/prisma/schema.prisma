@@ -234,6 +234,7 @@ model User {
   sellerPosts        SellerPost[]    @relation("SellerPosts")
   stockSubscriptions StockSubscription[] // GĐ5.9
   curatorProfile     CuratorProfile?     // Curator: hồ sơ người tuyển chọn sản phẩm
+  shopAutomation     ShopAutomation?     // Tự động hoá của shop
 }
 
 model UserTranslation {
@@ -1943,4 +1944,59 @@ model CuratorShowcaseItem {
 
   @@unique([curatorId, productId])
   @@index([productId])
+}
+
+// ── Tự động hoá cho người bán: cấu hình quy tắc của shop + nhật ký hệ thống tự làm ──
+enum AutomationRule {
+  AUTO_CONFIRM
+  MARKDOWN
+  LOW_STOCK
+}
+
+enum AutomationLogStatus {
+  SUCCESS
+  SKIPPED
+  FAILED
+}
+
+model ShopAutomation {
+  shopId Int @id
+
+  /// Quy tắc 1: tự xác nhận đơn mới đủ điều kiện
+  autoConfirmEnabled        Boolean @default(false)
+  autoConfirmMaxAmount      Int? // null = không giới hạn giá trị đơn
+  autoConfirmSkipRisky      Boolean @default(true) // bỏ qua khách đang bị gắn cờ rủi ro COD
+  autoConfirmCreateShipment Boolean @default(false) // xác nhận xong tạo vận đơn luôn
+
+  /// Quy tắc 2: xả hàng tồn lâu bằng khuyến mãi giảm giá tự động
+  markdownEnabled      Boolean   @default(false)
+  markdownIdleDays     Int       @default(30)
+  markdownPercent      Int       @default(15)
+  markdownDurationDays Int       @default(7)
+  markdownLastRunAt    DateTime?
+
+  /// Quy tắc 3: báo cáo sắp hết hàng mỗi ngày
+  lowStockEnabled   Boolean   @default(false)
+  lowStockLastRunAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  shop User @relation(fields: [shopId], references: [id])
+}
+
+model AutomationLog {
+  id        Int                 @id @default(autoincrement())
+  shopId    Int
+  rule      AutomationRule
+  status    AutomationLogStatus
+  message   String
+  refType   String? // ORDER / PROMOTION / SKU
+  refId     Int?
+  details   Json?
+  /// Chống ghi trùng cùng một sự kiện (vd. cùng một đơn bị bỏ qua nhiều lượt quét)
+  dedupeKey String?             @unique
+  createdAt DateTime            @default(now())
+
+  @@index([shopId, createdAt])
 }

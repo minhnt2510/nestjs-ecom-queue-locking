@@ -36,6 +36,12 @@ const printRequestSchema = z.object({ orderIds }).strict();
 
 const printOrderSchema = z.object({
   id: z.number(),
+  /** Người gửi: shop và địa chỉ lấy hàng */
+  sender: z.object({ shopName: z.string(), phone: z.string().nullable(), address: z.string().nullable(), provinceCode: z.string().nullable() }),
+  subtotal: z.number(),
+  shippingFee: z.number(),
+  /** Mã xác minh in trong QR (HMAC của máy chủ) */
+  verifyCode: z.string(),
   status: z.string(),
   createdAt: z.coerce.string(),
   paymentMethod: z.string(),
@@ -54,7 +60,7 @@ const printOrderSchema = z.object({
       toProvinceCode: z.string().nullable(),
     })
     .nullable(),
-  items: z.array(z.object({ skuId: z.number(), productName: z.string(), skuValue: z.string(), quantity: z.number() })),
+  items: z.array(z.object({ skuId: z.number(), productName: z.string(), skuValue: z.string(), quantity: z.number(), price: z.number(), sellerSku: z.string().nullable() })),
 });
 
 const printResponseSchema = z.object({

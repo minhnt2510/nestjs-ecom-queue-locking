@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BuyerCancelDialog } from '../../components/orders/BuyerCancelDialog';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -6,7 +7,6 @@ import { MessageCircle, Store, X } from 'lucide-react';
 import clsx from 'clsx';
 import { errorMessage } from '../../auth/AuthContext';
 import {
-  buyerOrderControllerCancel,
   useBuyerOrderControllerFindAll,
 } from '../../api/hooks';
 import type { BuyerOrderControllerFindAll200Item } from '../../api/hooks';
@@ -33,15 +33,6 @@ export function OrdersPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [cancelling, setCancelling] = useState<Order | null>(null);
 
-  const cancelMutation = useMutation({
-    mutationFn: (id: number) => buyerOrderControllerCancel(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/buyer/orders'] });
-      setCancelling(null);
-      toast.success('Đã hủy đơn hàng');
-    },
-    onError: (err) => toast.error(errorMessage(err)),
-  });
 
   const raw = ordersQuery.data;
   const orders: Order[] = Array.isArray(raw)
@@ -251,29 +242,7 @@ export function OrdersPage() {
       </div>
 
       {cancelling && (
-        <Dialog open title="Hủy đơn hàng" onClose={() => setCancelling(null)}>
-          <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-            Bạn chắc chắn muốn hủy đơn{' '}
-            <span className="tnum font-semibold text-ink">#{cancelling.id}</span>?
-            Số lượng tồn kho sẽ được hoàn lại.
-          </p>
-          <div className="mt-8 flex gap-3">
-            <Button
-              variant="ghost"
-              wide
-              onClick={() => setCancelling(null)}
-            >
-              Không, giữ đơn
-            </Button>
-            <Button
-              wide
-              loading={cancelMutation.isPending}
-              onClick={() => cancelMutation.mutate(cancelling.id)}
-            >
-              Xác nhận hủy
-            </Button>
-          </div>
-        </Dialog>
+        <BuyerCancelDialog orderId={cancelling.id} paidOnline={cancelling.paymentMethod !== 'COD'} onClose={() => setCancelling(null)} />
       )}
     </div>
   );

@@ -1,5 +1,7 @@
 import type { FulfillmentControllerPrint200 } from '../../api/hooks';
+import { code128Svg } from '../../lib/barcode';
 import { formatDateTime, formatVND } from '../../lib/format';
+import { qrSvg } from '../../lib/qr';
 
 type Area = { code: string; name: string };
 
@@ -11,34 +13,112 @@ const BASE_CSS = `body{font-family:Arial,sans-serif;margin:16px;color:#000}
 .bar{margin-bottom:12px;font-size:13px}`;
 
 /**
- * GĐ4.2: nhãn của nhiều đơn trong một trang in (mỗi nhãn một trang giấy) — chọn "Lưu dưới dạng PDF"
- * trong hộp in để được một file PDF. Đơn chưa có mã vận đơn vẫn in, ghi "Shop tự giao".
+ * GĐ4.2: nhãn vận đơn khổ A6 (100 × 150 mm), mỗi đơn một trang — chọn "Lưu dưới dạng PDF" trong hộp in để lấy file.
+ * Gồm: mã vạch Code 128 của mã vận đơn, tuyến giao, người gửi / người nhận, nội dung hàng, tiền thu hộ,
+ * và mã QR xác minh (quét để đối chiếu kiện hàng với đơn trên hệ thống). Đơn chưa có vận đơn in mã "DH" + số đơn.
  */
 export function printLabels(data: FulfillmentControllerPrint200, areas: Area[]) {
-  const area = (c?: string | null) => areas.find((a) => a.code === c)?.name ?? c ?? '';
+  const area = (c?: string | null) => areas.find((a) => a.code === c)?.name ?? c ?? '—';
+  const printedAt = formatDateTime(new Date().toISOString());
+  const origin = window.location.origin;
   const labels = data.orders
     .map((o) => {
       const s = o.shipment;
+      const code = s?.trackingCode ?? `DH${String(o.id).padStart(8, '0')}`;
+      const carrier = s?.trackingCode ? 'Hãng vận chuyển mô phỏng (SIM)' : 'Shop tự giao';
       const cod = s ? s.codAmount : o.paymentMethod === 'COD' ? o.totalAmount : 0;
+      const fromProvince = s?.fromProvinceCode ?? o.sender.provinceCode;
+      const toProvince = s?.toProvinceCode ?? o.shippingProvinceCode;
+      const qty = o.items.reduce((n, i) => n + i.quantity, 0);
+      const shown = o.items.slice(0, 6);
+      const verifyUrl = `${origin}/verify/order/${o.id}?c=${encodeURIComponent(o.verifyCode)}`;
+      const rows = shown
+        .map(
+          (i, idx) => `<tr><td class="c">${idx + 1}</td><td>${esc(i.productName)}<div class="muted">${esc(i.skuValue)}${i.sellerSku ? ` · SKU ${esc(i.sellerSku)}` : ''}</div></td><td class="c b">${i.quantity}</td></tr>`,
+        )
+        .join('');
+      const more = o.items.length > shown.length ? `<tr><td colspan="3" class="muted">… và ${o.items.length - shown.length} dòng hàng khác</td></tr>` : '';
       return `<section class="label">
-<div class="head"><small>${s?.trackingCode ? 'Hãng vận chuyển mô phỏng (SIM)' : 'Shop tự giao'}</small>
-<h1>${esc(s?.trackingCode ?? `ĐƠN #${o.id}`)}</h1></div>
-<div class="row"><small>Đơn hàng</small><div class="big">#${o.id}</div><small>${esc(formatDateTime(o.createdAt))}</small></div>
-<div class="row"><small>Người nhận</small><div class="big">${esc(o.shippingName)} — ${esc(o.shippingPhone)}</div>
-<div>${esc(o.shippingAddress)}</div><div><b>${esc(area(s?.toProvinceCode ?? o.shippingProvinceCode))}</b></div></div>
-${s ? `<div class="row"><small>Lấy hàng tại</small> ${esc(area(s.fromProvinceCode))} &nbsp; <small>Khối lượng</small> ${s.weightGram} g</div>` : ''}
-<div class="row"><small>Hàng</small>${o.items.map((i) => `<div>${esc(i.productName)} — ${esc(i.skuValue)} × ${i.quantity}</div>`).join('')}</div>
-<div class="row"><small>Thu hộ (COD)</small> <span class="big">${esc(formatVND(cod))}</span></div>
+  <header class="top">
+    <div class="brand"><div class="logo">sàn<span>.</span></div><div class="muted">${esc(carrier)}</div></div>
+    <div class="track">
+      <div class="barcode">${code128Svg(code, { height: 46, module: 2, quiet: 4 })}</div>
+      <div class="code">${esc(code)}</div>
+    </div>
+  </header>
+  <div class="route">
+    <div class="sort"><span>${esc(area(fromProvince))}</span><b>→</b><span class="to">${esc(area(toProvince))}</span></div>
+    <div class="cod ${cod > 0 ? '' : 'paid'}"><div class="muted">${cod > 0 ? 'THU HỘ (COD)' : 'ĐÃ THANH TOÁN'}</div><div class="amount">${cod > 0 ? esc(formatVND(cod)) : 'KHÔNG THU TIỀN'}</div></div>
+  </div>
+  <div class="parties">
+    <div class="party"><div class="tag">TỪ · NGƯỜI GỬI</div>
+      <div class="name">${esc(o.sender.shopName)}</div>
+      <div>${esc(o.sender.phone ?? '')}</div>
+      <div class="addr">${esc(o.sender.address ?? 'Chưa khai báo địa chỉ lấy hàng')}</div>
+      <div class="b">${esc(area(o.sender.provinceCode))}</div>
+    </div>
+    <div class="party to"><div class="tag">ĐẾN · NGƯỜI NHẬN</div>
+      <div class="name big">${esc(o.shippingName ?? '')}</div>
+      <div class="b">${esc(o.shippingPhone ?? '')}</div>
+      <div class="addr">${esc(o.shippingAddress ?? '')}</div>
+      <div class="b">${esc(area(o.shippingProvinceCode))}</div>
+    </div>
+  </div>
+  <table class="items"><thead><tr><th class="c">#</th><th>Nội dung hàng (${o.items.length} dòng · ${qty} món)</th><th class="c">SL</th></tr></thead><tbody>${rows}${more}</tbody></table>
+  <div class="meta">
+    <div><span class="muted">Mã đơn</span> <b>#${o.id}</b></div>
+    <div><span class="muted">Ngày đặt</span> ${esc(formatDateTime(o.createdAt))}</div>
+    <div><span class="muted">Thanh toán</span> ${o.paymentMethod === 'COD' ? 'Tiền mặt khi nhận (COD)' : esc(o.paymentMethod)}</div>
+    ${s ? `<div><span class="muted">Khối lượng</span> ${s.weightGram} g</div>` : ''}
+    <div><span class="muted">Tiền hàng</span> ${esc(formatVND(o.subtotal))} · <span class="muted">Phí ship</span> ${esc(formatVND(o.shippingFee))}</div>
+  </div>
+  <footer class="bottom">
+    <div class="qr">${qrSvg(verifyUrl, { size: 92, margin: 2, ecc: 'M' })}<div class="muted">Quét để xác minh</div><div class="vcode">${esc(o.verifyCode)}</div></div>
+    <div class="notes">
+      <div>• Được đồng kiểm: cho xem hàng, không cho thử.</div>
+      <div>• Đối chiếu sản phẩm và số lượng trước khi ký nhận.</div>
+      <div class="sign">Chữ ký người nhận<br/><span class="muted">(Ghi rõ họ tên)</span></div>
+    </div>
+  </footer>
+  <div class="printed muted">In lúc ${esc(printedAt)}</div>
 </section>`;
     })
     .join('');
   openPrint(
     `Nhãn ${data.orders.length} đơn`,
     `${BASE_CSS}
-.label{border:2px solid #000;padding:12px;max-width:420px;margin:0 auto 16px;page-break-after:always;break-after:page}
+@page{size:100mm 150mm;margin:3mm}
+body{margin:0;background:#eee}
+@media print{body{background:#fff}}
+.bar{padding:8px;text-align:center}
+.label{box-sizing:border-box;width:94mm;min-height:142mm;margin:4mm auto;background:#fff;border:1.5px solid #000;font-size:9.5pt;line-height:1.25;display:flex;flex-direction:column;page-break-after:always;break-after:page}
+@media print{.label{margin:0 auto;border-width:1.5px}}
 .label:last-child{page-break-after:auto;break-after:auto}
-h1{font-size:22px;margin:2px 0;font-family:monospace;letter-spacing:2px}
-.row{border-top:1px dashed #000;padding:6px 0}.big{font-size:17px;font-weight:bold}small{color:#333}`,
+.muted{color:#444;font-size:7.5pt}
+.b{font-weight:bold}.c{text-align:center}.big{font-size:12pt}
+.top{display:flex;align-items:center;gap:6px;padding:4px 6px;border-bottom:1.5px solid #000}
+.brand{width:28mm}.logo{font-size:17pt;font-weight:900;letter-spacing:-.5px}.logo span{color:#000}
+.track{flex:1;text-align:center}.barcode svg{width:100%;height:12mm}
+.code{font-family:'Courier New',monospace;font-weight:bold;font-size:12pt;letter-spacing:2px}
+.route{display:flex;border-bottom:1.5px solid #000}
+.sort{flex:1;display:flex;align-items:center;gap:6px;padding:4px 6px;font-weight:bold;font-size:10pt}
+.sort .to{font-size:13pt}
+.cod{width:36mm;border-left:1.5px solid #000;padding:3px 6px;text-align:center;background:#000;color:#fff}
+.cod .muted{color:#ddd}.cod .amount{font-size:13pt;font-weight:900}
+.cod.paid{background:#fff;color:#000}.cod.paid .muted{color:#444}.cod.paid .amount{font-size:10pt}
+.parties{display:flex;border-bottom:1.5px solid #000}
+.party{flex:1;padding:4px 6px}.party.to{border-left:1px dashed #000}
+.tag{font-size:7pt;font-weight:bold;letter-spacing:.5px;background:#000;color:#fff;display:inline-block;padding:1px 4px;margin-bottom:2px}
+.name{font-weight:bold}.addr{font-size:8.5pt}
+.items{width:100%;border-collapse:collapse;font-size:8.5pt}
+.items th{border-bottom:1px solid #000;font-size:7.5pt;text-align:left;padding:2px 4px}
+.items td{border-bottom:1px dotted #999;padding:2px 4px;vertical-align:top}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:1px 8px;padding:4px 6px;border-top:1.5px solid #000;font-size:8pt;margin-top:auto}
+.bottom{display:flex;gap:6px;padding:4px 6px;border-top:1.5px solid #000}
+.qr{text-align:center;width:26mm}.qr svg{width:24mm;height:24mm}.vcode{font-family:'Courier New',monospace;font-size:7pt}
+.notes{flex:1;font-size:8pt;display:flex;flex-direction:column;gap:2px}
+.sign{margin-top:auto;border:1px solid #000;height:15mm;padding:2px 4px;font-size:7.5pt}
+.printed{text-align:right;padding:0 6px 2px}`,
     labels,
     data.missing,
   );

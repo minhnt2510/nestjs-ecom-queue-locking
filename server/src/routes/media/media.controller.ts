@@ -15,7 +15,7 @@ import { memoryStorage } from 'multer';
 import { IsPublic } from '../../shared/decorators/is-public.decorator.js';
 import { ApiZodBody } from '../../shared/swagger/api-zod.decorators.js';
 import { GetPresignedUrlDto } from './dto/media.dto.js';
-import { MediaService } from './media.service.js';
+import { EVIDENCE_MAX_VIDEO, MediaService } from './media.service.js';
 
 const multerOptions = {
   storage: memoryStorage(),
@@ -41,6 +41,14 @@ export class MediaController {
   @UseInterceptors(FilesInterceptor('files', 10, multerOptions))
   uploads(@UploadedFiles() files?: Express.Multer.File[]) {
     return this.mediaService.uploadFiles(files);
+  }
+
+  /** Ảnh/video bằng chứng cho trả hàng, khiếu nại — cần đăng nhập, tối đa 6 file */
+  @Post('evidence')
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(FilesInterceptor('files', 6, { storage: memoryStorage(), limits: { fileSize: EVIDENCE_MAX_VIDEO } }))
+  evidence(@UploadedFiles() files?: Express.Multer.File[]) {
+    return this.mediaService.uploadEvidence(files);
   }
 
   @Post('presigned-url')

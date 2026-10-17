@@ -22,6 +22,20 @@ const ALLOWED_MIMETYPES = [
   'image/svg+xml',
 ];
 
+/** Bằng chứng (trả hàng, khiếu nại): ảnh tối đa 5 MB, video tối đa 30 MB. */
+export const EVIDENCE_MAX_VIDEO = 30 * 1024 * 1024;
+const EVIDENCE_IMAGE_TYPES: Record<string, string[]> = {
+  'image/jpeg': ['.jpg', '.jpeg'],
+  'image/png': ['.png'],
+  'image/webp': ['.webp'],
+  'image/heic': ['.heic'],
+};
+const EVIDENCE_VIDEO_TYPES: Record<string, string[]> = {
+  'video/mp4': ['.mp4'],
+  'video/webm': ['.webm'],
+  'video/quicktime': ['.mov'],
+};
+
 @Injectable()
 export class MediaService {
   constructor(
@@ -63,6 +77,37 @@ export class MediaService {
     const results: { url: string; key: string }[] = [];
     for (const file of files) {
       results.push(await this.uploadFile(file));
+    }
+    return { files: results };
+  }
+
+  /** Upload ảnh/video làm bằng chứng (cần đăng nhập). Không nhận SVG để tránh nhúng script. */
+  async uploadEvidence(files?: Express.Multer.File[]) {
+    if (!files || files.length === 0) throw new BadRequestException(this.messageService.t('fileRequired'));
+    const results: { url: string; key: string; kind: 'image' | 'video' }[] = [];
+    for (const file of files) {
+      const ext = extname(file.originalname).toLowerCase();
+      const img = EVIDENCE_IMAGE_TYPES[file.mimetype];
+      const vid = EVIDENCE_VIDEO_TYPES[file.mimetype];
+      if (!(img?.includes(ext) || vid?.includes(ext))) {
+        throw new BadRequestException(`"${file.originalname}": chỉ nhận ảnh JPG/PNG/WEBP/HEIC hoặc video MP4/WEBM/MOV.`);
+      }
+      const limit = vid ? EVIDENCE_MAX_VIDEO : MAX_FILE_SIZE;
+      if (file.size > limit) {
+        throw new BadRequestException(`"${file.originalname}" quá lớn (tối đa ${limit / 1024 / 1024} MB cho ${vid ? 'video' : 'ảnh'}).`);
+      }
+      const key = `evidence/${this.generateKey(file.originalname)}`;
+      let url: string;
+      if (this.s3Service.isConfigured) {
+        await this.s3Service.upload(key, file.buffer, file.mimetype);
+        url = `https://${this.s3Service.bucketName}.s3.${this.configService.get('AWS_REGION')}.amazonaws.com/${key}`;
+      } else {
+        const filePath = join(process.cwd(), 'uploads', key);
+        await mkdir(dirname(filePath), { recursive: true });
+        await writeFile(filePath, file.buffer);
+        url = `/uploads/${key}`;
+      }
+      results.push({ url, key, kind: vid ? 'video' : 'image' });
     }
     return { files: results };
   }

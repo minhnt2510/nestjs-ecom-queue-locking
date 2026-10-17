@@ -17,11 +17,13 @@ import {
 } from '../../api/hooks';
 import { notificationLink, useNotificationConnection, useNotificationRealtime } from '../../lib/notification';
 import { useAuth } from '../../auth/AuthContext';
+import { getRoleName } from '../../auth/roles';
 import { Dropdown } from '../ui/Dropdown';
 import clsx from 'clsx';
 
 export function NotificationDropdown() {
-  const { status } = useAuth();
+  const { status, user } = useAuth();
+  const role = getRoleName(user?.role?.name);
   const authenticated = status === 'authenticated';
   const queryClient = useQueryClient();
 
@@ -158,7 +160,7 @@ export function NotificationDropdown() {
               notifications.map((n) => {
                 const iconMeta = getNotificationIcon(n.type, n.title);
                 const IconComponent = iconMeta.icon;
-                const link = notificationLink(n.type, n.referenceId, n.referenceType);
+                const link = notificationLink(n.type, n.referenceId, n.referenceType, role);
 
                 return (
                   <Link

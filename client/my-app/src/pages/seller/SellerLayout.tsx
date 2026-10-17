@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import clsx from "clsx";
-import {
+import { Bot,
   BadgePercent,
   Megaphone,
   Undo2,
@@ -24,6 +24,7 @@ import {
 import { SellerHeader } from "./SellerHeader";
 import { useAuth } from "../../auth/AuthContext";
 import { tokenStore } from "../../api/token";
+import { useChatInbox } from "../../lib/useChatInbox";
 
 const LINKS = [
   { to: "/seller", label: "Tổng quan", icon: LayoutDashboard, end: true },
@@ -39,6 +40,7 @@ const LINKS = [
   { to: "/seller/returns", label: "Trả hàng", icon: Undo2, end: false },
   { to: "/seller/customers", label: "Khách hàng", icon: Users, end: false },
   { to: "/seller/performance", label: "Hiệu quả", icon: TrendingUp, end: false },
+  { to: "/seller/automation", label: "Tự động hoá", icon: Bot, end: false },
   {
     to: "/seller/promotions",
     label: "Khuyến mãi",
@@ -71,6 +73,11 @@ export function SellerLayout() {
   } catch {
     /* An invalid session must not expose owner-only navigation. */
   }
+  const { unread: chatUnread } = useChatInbox({
+    enabled: Boolean(user),
+    myId: user ? ((user as { parentSellerId?: number | null }).parentSellerId ?? user.id) : 0,
+    chatPath: "/seller/chat",
+  });
   return (
     <div className="flex min-h-svh flex-col bg-paper" style={{ zoom: 1.25 }}>
       <SellerHeader />
@@ -115,6 +122,14 @@ export function SellerLayout() {
                 >
                   <Icon size={15} aria-hidden />
                   {label}
+                  {to === "/seller/chat" && chatUnread > 0 && (
+                    <span
+                      className="ml-auto min-w-[18px] rounded-full bg-error ring-1 ring-white px-1.5 text-center text-[10px] font-bold leading-[18px] text-white"
+                      aria-label={`${chatUnread} tin chưa đọc`}
+                    >
+                      {chatUnread > 99 ? "99+" : chatUnread}
+                    </span>
+                  )}
                 </NavLink>
               ))}
             </nav>

@@ -715,7 +715,7 @@ export class OrderRepository extends BaseRepository {
     });
   }
 
-  async cancelOrder(id: number, userId: number) {
+  async cancelOrder(id: number, userId: number, reason?: string) {
     return this.prisma.$transaction(async (tx) => {
       const order = await tx.order.findFirst({
         where: { id, userId, deletedAt: null },
@@ -730,6 +730,10 @@ export class OrderRepository extends BaseRepository {
         order.status !== 'PENDING_PICKUP'
       ) {
         throw new BadRequestException(this.messageService.t('cannotCancelOrder'));
+      }
+      // Shop đã tạo vận đơn (hàng đang chờ hãng lấy) → người mua không tự hủy được, tránh vận đơn mồ côi.
+      if (order.status === 'PENDING_PICKUP' && order.shipment && order.shipment.status !== 'CANCELLED') {
+        throw new BadRequestException('Shop đã tạo vận đơn cho đơn này. Vui lòng liên hệ shop qua Chat để hủy.');
       }
 
       // Claim theo trạng thái vừa đọc để seller/buyer hủy đồng thời không hoàn kho hai lần.
@@ -747,6 +751,7 @@ export class OrderRepository extends BaseRepository {
           newStatus: 'CANCELLED',
           actorType: ActorType.BUYER,
           actorId: userId,
+          reason: reason ?? null,
           note: 'Người mua hủy đơn',
         },
       });

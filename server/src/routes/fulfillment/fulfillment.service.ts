@@ -1,4 +1,7 @@
-import { ConflictException, HttpException, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { ConflictException, HttpException, Injectable, Logger, NotFoundException, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '../../shared/config/config.service.js';
+import { checkOrderVerifyCode, orderVerifyCode } from '../../shared/orders/order-verify.js';
+import { PrismaService } from '../../shared/services/prisma.service.js';
 import { JobRunnerService } from '../../shared/jobs/job-runner.service.js';
 import { operationMetrics } from '../../shared/orders/order-sla.js';
 import { OrderRepository } from '../../shared/repositories/order.repository.js';
@@ -28,7 +31,13 @@ export class FulfillmentService implements OnModuleInit {
     private readonly orderRepository: OrderRepository,
     private readonly shipments: ShipmentService,
     private readonly jobs: JobRunnerService,
+    private readonly prisma: PrismaService,
+    private readonly config: ConfigService,
   ) {}
+
+  private get verifySecret() {
+    return this.config.get('JWT_SECRET');
+  }
 
   onModuleInit() {
     this.jobs.registerRecurring('order:auto-cancel-unconfirmed', 10 * 60_000, async () => {
@@ -78,9 +87,31 @@ export class FulfillmentService implements OnModuleInit {
         pick.set(s.skuId, row);
       }
     }
+    // Người gửi (shop) và mã SKU của shop để in nhãn đầy đủ
+    const shopIds = [...new Set(orders.map((o) => o.createdById).filter((x): x is number => x != null))];
+    const shops = await this.prisma.user.findMany({
+      where: { id: { in: shopIds } },
+      select: { id: true, name: true, shopName: true, phoneNumber: true, address: true, shopSetting: { select: { pickupAddress: true, pickupProvinceCode: true } } },
+    });
+    const shopById = new Map(shops.map((s) => [s.id, s]));
+    const skuIds = [...new Set(orders.flatMap((o) => o.snapshots.map((s) => s.skuId)))];
+    const skus = await this.prisma.sKU.findMany({ where: { id: { in: skuIds } }, select: { id: true, sellerSku: true } });
+    const sellerSkuById = new Map(skus.map((k) => [k.id, k.sellerSku]));
     return {
       orders: orders.map((o) => ({
         id: o.id,
+        sender: (() => {
+          const s = o.createdById != null ? shopById.get(o.createdById) : undefined;
+          return {
+            shopName: s?.shopName ?? s?.name ?? 'Gian hàng',
+            phone: s?.phoneNumber ?? null,
+            address: s?.shopSetting?.pickupAddress ?? s?.address ?? null,
+            provinceCode: s?.shopSetting?.pickupProvinceCode ?? null,
+          };
+        })(),
+        subtotal: Math.round(o.snapshots.reduce((sum, s) => sum + s.price * s.quantity, 0)),
+        shippingFee: o.shippingFee ?? 0,
+        verifyCode: orderVerifyCode(o.id, this.verifySecret),
         status: o.status,
         createdAt: o.createdAt,
         paymentMethod: o.paymentMethod,
@@ -100,10 +131,61 @@ export class FulfillmentService implements OnModuleInit {
                 toProvinceCode: o.shipment.toProvinceCode,
               }
             : null,
-        items: o.snapshots.map((s) => ({ skuId: s.skuId, productName: s.productName, skuValue: s.skuValue, quantity: s.quantity })),
+        items: o.snapshots.map((s) => ({
+          skuId: s.skuId,
+          productName: s.productName,
+          skuValue: s.skuValue,
+          quantity: s.quantity,
+          price: Math.round(s.price),
+          sellerSku: sellerSkuById.get(s.skuId) ?? null,
+        })),
       })),
       pickList: [...pick.values()].sort((a, b) => a.productName.localeCompare(b.productName, 'vi') || a.skuValue.localeCompare(b.skuValue, 'vi')),
       missing,
+    };
+  }
+
+  /**
+   * Quét QR trên nhãn: xác minh nhãn do sàn phát hành và đối chiếu với kiện hàng thực nhận.
+   * Công khai (người nhận/shipper không cần đăng nhập) nên CHE thông tin cá nhân người nhận.
+   */
+  async verify(orderId: number, code: string) {
+    if (!checkOrderVerifyCode(orderId, code, this.verifySecret)) {
+      return { valid: false as const };
+    }
+    const o = await this.prisma.order.findFirst({
+      where: { id: orderId, deletedAt: null },
+      select: {
+        id: true,
+        status: true,
+        createdAt: true,
+        paymentMethod: true,
+        shippingName: true,
+        shippingPhone: true,
+        shippingProvinceCode: true,
+        createdBy: { select: { shopName: true, name: true } },
+        snapshots: { select: { productName: true, skuValue: true, quantity: true } },
+        shipment: { select: { trackingCode: true, status: true, codAmount: true } },
+        history: { where: { newStatus: 'DELIVERED' }, orderBy: { createdAt: 'desc' }, take: 1, select: { createdAt: true } },
+      },
+    });
+    if (!o) throw new NotFoundException('Không tìm thấy đơn hàng.');
+    const mask = (s: string | null) => (s ? s.trim().split(/\s+/).map((w) => w[0] + '*'.repeat(Math.max(1, w.length - 1))).join(' ') : null);
+    return {
+      valid: true as const,
+      orderId: o.id,
+      status: o.status,
+      createdAt: o.createdAt.toISOString(),
+      deliveredAt: o.history[0]?.createdAt.toISOString() ?? null,
+      paymentMethod: o.paymentMethod,
+      shopName: o.createdBy?.shopName ?? o.createdBy?.name ?? null,
+      receiverName: mask(o.shippingName),
+      receiverPhone: o.shippingPhone ? `******${o.shippingPhone.slice(-3)}` : null,
+      provinceCode: o.shippingProvinceCode,
+      trackingCode: o.shipment?.trackingCode ?? null,
+      shipmentStatus: o.shipment?.status ?? null,
+      items: o.snapshots.map((s) => ({ productName: s.productName, skuValue: s.skuValue, quantity: s.quantity })),
+      itemCount: o.snapshots.reduce((n, s) => n + s.quantity, 0),
     };
   }
 

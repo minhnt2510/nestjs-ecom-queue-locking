@@ -9,6 +9,8 @@ import {
   sellerShipmentControllerSimulate,
 } from '../../api/hooks';
 import type { SellerShipmentControllerSimulateBody } from '../../api/hooks';
+import { fulfillmentControllerPrint } from '../../api/hooks';
+import { printLabels } from './printOrders';
 import { formatVND, shipmentStatusLabel } from '../../lib/format';
 import { Button } from '../ui/Button';
 import { ShipmentTracking, type ShipmentView } from '../ShipmentTracking';
@@ -112,21 +114,14 @@ export function ShipmentPanel({ order }: { order: ShipmentPanelOrder }) {
     onError,
   });
 
-  const printLabel = () => {
-    if (!shipment?.trackingCode) return;
-    const w = window.open('', '_blank', 'width=480,height=640');
-    if (!w) return;
-    const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-    w.document.write(`<!doctype html><meta charset="utf-8"><title>Nhãn ${esc(shipment.trackingCode)}</title>
-<style>body{font-family:Arial,sans-serif;margin:16px}.box{border:2px solid #000;padding:12px}h1{font-size:22px;margin:0 0 4px;font-family:monospace;letter-spacing:2px}
-.row{border-top:1px dashed #000;padding:8px 0}.big{font-size:18px;font-weight:bold}small{color:#333}</style>
-<div class="box"><small>Hãng vận chuyển mô phỏng (SIM)</small><h1>${esc(shipment.trackingCode)}</h1>
-<div class="row"><small>Đơn hàng</small><div class="big">#${order.id}</div></div>
-<div class="row"><small>Người nhận</small><div class="big">${esc(order.shippingName)} — ${esc(order.shippingPhone)}</div><div>${esc(order.shippingAddress)}</div><div><b>${esc(areaName(shipment.toProvinceCode))}</b></div></div>
-<div class="row"><small>Lấy hàng tại</small><div>${esc(areaName(shipment.fromProvinceCode))}</div></div>
-<div class="row"><small>Khối lượng</small> ${shipment.weightGram} g &nbsp; <small>Thu hộ (COD)</small> <span class="big">${esc(formatVND(shipment.codAmount))}</span></div></div>
-<script>window.onload=()=>window.print()</script>`);
-    w.document.close();
+  // Dùng chung mẫu nhãn A6 (mã vạch, người gửi/nhận, nội dung hàng, QR xác minh) với "In nhãn" hàng loạt.
+  const printLabel = async () => {
+    try {
+      const d = (await fulfillmentControllerPrint({ orderIds: [order.id] })).data;
+      printLabels(d, areas);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
   };
 
   if (!shipment) {

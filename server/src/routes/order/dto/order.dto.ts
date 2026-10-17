@@ -1,5 +1,6 @@
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
+import { BUYER_CANCEL_REASON_CODES } from '../../../shared/orders/cancel-reasons.js';
 
 const createOrderSchema = z
   .object({
@@ -199,3 +200,13 @@ const manageOrderListResponseSchema = z.object({
 export class CreateOrderResponseDto extends createZodDto(createOrderResponseSchema) {}
 export class ManageOrderQueryDto extends createZodDto(manageOrderQuerySchema) {}
 export class ManageOrderListResponseDto extends createZodDto(manageOrderListResponseSchema) {}
+
+/** Người mua hủy đơn: chọn lý do trong danh sách; "Khác" phải ghi rõ. */
+export const buyerCancelOrderSchema = z
+  .object({
+    reasonCode: z.enum(BUYER_CANCEL_REASON_CODES),
+    note: z.string().trim().max(300).optional(),
+  })
+  .strict()
+  .refine((d) => d.reasonCode !== 'OTHER' || (d.note?.trim().length ?? 0) >= 5, { path: ['note'], message: 'Ghi rõ lý do (tối thiểu 5 ký tự)' });
+export class BuyerCancelOrderDto extends createZodDto(buyerCancelOrderSchema) {}

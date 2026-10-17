@@ -16,11 +16,11 @@ import {
   Phone,
   Truck,
 } from "lucide-react";
-import { useChatControllerFindAll, useWishlistControllerFindAll } from "../api/hooks";
+import { useWishlistControllerFindAll } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
 import { useRoleAccess } from "../auth/useRoleAccess";
 import { useCart } from "../lib/useCart";
-import { useChatConnection, useChatRealtime } from "../lib/socket";
+import { useChatInbox } from "../lib/useChatInbox";
 import { AppFooter } from "./AppFooter";
 import { Dropdown, DropdownItem } from "./ui/Dropdown";
 import { imageUrl } from "../lib/format";
@@ -44,14 +44,13 @@ export function AppShell() {
   });
   const wishlistCount = wishlistQuery.data?.length ?? 0;
 
-  // socket chat: giữ kết nối + cập nhật badge chưa đọc realtime
-  useChatConnection(authenticated);
-  useChatRealtime();
-  const chatQuery = useChatControllerFindAll({
-    query: { select: (res) => res.data, enabled: authenticated },
+  // socket chat: giữ kết nối + badge chưa đọc realtime + toast tin nhắn mới
+  const myId = user ? ((user as { parentSellerId?: number | null }).parentSellerId ?? user.id) : 0;
+  const { unread: chatUnread } = useChatInbox({
+    enabled: authenticated,
+    myId,
+    chatPath: isSeller ? "/seller/chat" : "/chat",
   });
-  const chatUnread =
-    chatQuery.data?.reduce((sum, c) => sum + (c.unreadCount ?? 0), 0) ?? 0;
 
   const [showShopDropdown, setShowShopDropdown] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
@@ -124,10 +123,11 @@ export function AppShell() {
         {/* top strip — unified announcement & utility bar (ẩn khi lướt xuống, hiện khi lướt lên) */}
         <div
           className={clsx(
-            "hidden border-white/10 md:block transition-all duration-300 ease-in-out overflow-hidden",
+            "hidden border-white/10 md:block transition-all duration-300 ease-in-out",
+            // Chỉ cắt nội dung khi thanh đang thu gọn; lúc hiện phải cho tràn để dropdown Thông báo / Ngôn ngữ xổ xuống được.
             showTopBar
-              ? "max-h-8 opacity-100 border-b"
-              : "max-h-0 opacity-0 pointer-events-none border-b-0",
+              ? "max-h-8 opacity-100 border-b overflow-visible"
+              : "max-h-0 opacity-0 pointer-events-none border-b-0 overflow-hidden",
           )}
           style={{ background: 'var(--accent-strong)' }}
         >

@@ -4,6 +4,7 @@ import { MessageService } from '../../shared/messages/index.js';
 import { WalletRepository } from '../../shared/repositories/wallet.repository.js';
 import { PrismaService } from '../../shared/services/prisma.service.js';
 import { NotificationService } from '../notification/notification.service.js';
+import { OPEN_STATUSES, RETURN_WINDOW_DAYS } from '../returns/returns.core.js';
 import { CreateWithdrawalDto, ReviewWithdrawalDto } from './dto/finance.dto.js';
 
 /** Phí nền tảng cố định 5% trên doanh thu. */
@@ -20,18 +21,71 @@ export class FinanceService {
 
   private round2 = (n: number) => Math.round(n * 100) / 100;
 
+  /**
+   * Tạm giữ doanh thu (hệ thống tự động): doanh thu của đơn đã giao nhưng còn trong thời hạn đổi trả
+   * (RETURN_WINDOW_DAYS ngày) hoặc đang có yêu cầu trả hàng thì chưa cho rút. Hết hạn, tiền tự mở khoá —
+   * không cần tác vụ nào chạy, nên không thể "quên" mở khoá. Tránh trường hợp shop rút hết tiền rồi
+   * khách mới trả hàng làm ví âm.
+   */
+  private async heldRevenue(shopId: number, walletId: number, db: Prisma.TransactionClient = this.prisma) {
+    const now = Date.now();
+    const cutoff = new Date(now - RETURN_WINDOW_DAYS * 86_400_000);
+    const [recent, openReturns] = await Promise.all([
+      // Thời điểm giao = lần chuyển sang DELIVERED gần nhất trong lịch sử đơn (giống cách tính hạn trả hàng)
+      db.order.findMany({
+        where: { createdById: shopId, status: 'DELIVERED', deletedAt: null, history: { some: { newStatus: 'DELIVERED', createdAt: { gt: cutoff } } } },
+        select: { id: true, history: { where: { newStatus: 'DELIVERED' }, orderBy: { createdAt: 'desc' }, take: 1, select: { createdAt: true } } },
+      }),
+      db.returnRequest.findMany({ where: { shopId, status: { in: [...OPEN_STATUSES] } }, select: { orderId: true } }),
+    ]);
+    const openIds = new Set(openReturns.map((r) => r.orderId));
+    const openDelivered = openIds.size
+      ? await db.order.findMany({ where: { id: { in: [...openIds] }, status: 'DELIVERED', deletedAt: null }, select: { id: true } })
+      : [];
+    const ids = [...new Set([...recent.map((o) => o.id), ...openDelivered.map((o) => o.id)])];
+    if (!ids.length) return { held: 0, heldOrders: 0, nextReleaseAt: null as string | null };
+
+    const revenues = await db.walletTransaction.findMany({
+      where: { walletId, type: 'REVENUE', referenceType: 'ORDER', referenceId: { in: ids } },
+      select: { referenceId: true, amount: true },
+    });
+    if (!revenues.length) return { held: 0, heldOrders: 0, nextReleaseAt: null as string | null };
+    const credited = new Set(revenues.map((r) => r.referenceId));
+    // Trả hàng một phần đã trừ ví → không giữ phần đó lần nữa
+    const returns = await db.returnRequest.findMany({ where: { orderId: { in: [...credited] as number[] } }, select: { id: true } });
+    const partial = returns.length
+      ? await db.walletTransaction.aggregate({
+          where: { walletId, referenceType: 'RETURN', referenceId: { in: returns.map((r) => r.id) } },
+          _sum: { amount: true },
+        })
+      : { _sum: { amount: 0 } };
+    const held = Math.max(0, this.round2(revenues.reduce((s, r) => s + r.amount, 0) + (partial._sum.amount ?? 0)));
+    const releases = recent
+      .filter((o) => credited.has(o.id) && !openIds.has(o.id) && o.history[0])
+      .map((o) => o.history[0].createdAt.getTime() + RETURN_WINDOW_DAYS * 86_400_000);
+    return {
+      held,
+      heldOrders: credited.size,
+      nextReleaseAt: releases.length ? new Date(Math.min(...releases)).toISOString() : null,
+    };
+  }
+
   async summary(userId: number) {
     const wallet = await this.walletRepository.getOrCreate(userId);
-    const [totalRevenue, totalWithdrawn, pendingWithdrawal] = await Promise.all([
+    const [totalRevenue, totalWithdrawn, pendingWithdrawal, hold] = await Promise.all([
       this.walletRepository.sumAmount(wallet.id, 'REVENUE'),
       this.walletRepository.sumAmount(wallet.id, 'WITHDRAW'),
       this.walletRepository.pendingWithdrawalSum(wallet.id),
+      this.heldRevenue(userId, wallet.id),
     ]);
     // WITHDRAW lưu âm → đổi dấu cho số dương
     return {
       balance: wallet.balance,
       pendingWithdrawal,
-      available: Math.max(0, this.round2(wallet.balance - pendingWithdrawal)),
+      available: Math.max(0, this.round2(wallet.balance - pendingWithdrawal - hold.held)),
+      held: hold.held,
+      heldOrders: hold.heldOrders,
+      nextReleaseAt: hold.nextReleaseAt,
       totalRevenue,
       totalWithdrawn: -totalWithdrawn,
     };
@@ -60,6 +114,12 @@ export class FinanceService {
       }
       if (dto.amount > this.round2(wallet.balance - pending)) {
         throw new BadRequestException(this.messageService.t('withdrawalExceedsAvailable'));
+      }
+      const { held } = await this.heldRevenue(userId, wallet.id, tx);
+      if (held > 0 && dto.amount > this.round2(wallet.balance - pending - held)) {
+        throw new BadRequestException(
+          `Số tiền rút vượt số dư khả dụng: ${held.toLocaleString('vi-VN')}đ doanh thu đang tạm giữ trong thời hạn đổi trả ${RETURN_WINDOW_DAYS} ngày.`,
+        );
       }
       return this.walletRepository.createWithdrawal(
         {

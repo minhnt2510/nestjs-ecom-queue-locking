@@ -3,6 +3,7 @@ import { ActorType, Prisma, PaymentIntentStatus } from '../../../generated/prism
 import { ConfigService } from '../../shared/config/config.service.js';
 import { MailService } from '../../shared/services/mail.service.js';
 import { MessageService } from '../../shared/messages/index.js';
+import { CartRepository } from '../../shared/repositories/cart.repository.js';
 import { PromotionRepository } from '../../shared/repositories/promotion.repository.js';
 import { PrismaService } from '../../shared/services/prisma.service.js';
 import { lockCheckout } from '../../shared/utils/checkout-lock.js';
@@ -49,6 +50,7 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
     private readonly jobs: JobRunnerService,
     private readonly pricing: PricingService,
     private readonly shipping: ShippingService,
+    private readonly cartRepository: CartRepository,
   ) {}
 
   onModuleInit() {
@@ -63,6 +65,10 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
   }
 
   async createVnpay(dto: CreateVnpayPaymentDto, userId: number, ipAddress: string) {
+    // Chống tự mua để đẩy lượt bán/đánh giá
+    if (await this.cartRepository.hasOwnShopItems(userId, dto.cartItemIds)) {
+      throw new BadRequestException('Bạn không thể mua sản phẩm của chính gian hàng mình.');
+    }
     const pending = await this.prisma.paymentIntent.findFirst({
       where: { userId, status: 'PENDING', expiresAt: { gt: new Date() } },
       include: PAYMENT_INCLUDE,

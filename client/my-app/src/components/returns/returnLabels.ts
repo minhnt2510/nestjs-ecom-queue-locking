@@ -1,3 +1,11 @@
+/** Khớp server (returns.core.ts): shop có ngần này giờ để phản hồi yêu cầu trả hàng. */
+export const SHOP_RESPONSE_HOURS = 48;
+
+/** Shop đã quá hạn phản hồi → người mua được khiếu nại lên sàn. */
+export function isShopOverdue(createdAt: string, now = Date.now()) {
+  return now - new Date(createdAt).getTime() > SHOP_RESPONSE_HOURS * 3_600_000;
+}
+
 export const RETURN_STATUS: Record<string, { text: string; cls: string }> = {
   REQUESTED: { text: 'Chờ shop xử lý', cls: 'bg-yellow-50 text-yellow-700' },
   APPROVED: { text: 'Đã duyệt · chờ gửi hàng', cls: 'bg-blue-50 text-blue-700' },

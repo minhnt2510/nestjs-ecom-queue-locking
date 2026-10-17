@@ -6,7 +6,9 @@ import {
   Query,
   Req,
   Res,
+  UseGuards,
 } from '@nestjs/common';
+import { RateLimit, RateLimitGuard } from '../../shared/guards/rate-limit.guard.js';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { ZodSerializerDto } from 'nestjs-zod';
@@ -44,6 +46,7 @@ import {
 
 @ApiTags('auth')
 @Controller('auth')
+@UseGuards(RateLimitGuard)
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
@@ -54,6 +57,7 @@ export class AuthController {
 
   @IsPublic()
   @Post('login')
+  @RateLimit({ limit: 10, windowSec: 300, byEmail: true })
   @ApiZodBody(LoginDto)
   @ApiZodOkResponse(AuthResponseDto)
   @ZodSerializerDto(AuthResponseDto)
@@ -67,6 +71,7 @@ export class AuthController {
 
   @IsPublic()
   @Post('register')
+  @RateLimit({ limit: 5, windowSec: 600 })
   @ApiZodBody(RegisterDto)
   @ApiZodOkResponse(AuthResponseDto)
   @ZodSerializerDto(AuthResponseDto)
@@ -76,6 +81,7 @@ export class AuthController {
 
   @IsPublic()
   @Post('register-seller')
+  @RateLimit({ limit: 5, windowSec: 600 })
   @ApiZodBody(RegisterSellerDto)
   @ApiZodOkResponse(RegisterSellerResponseDto)
   @ZodSerializerDto(RegisterSellerResponseDto)
@@ -101,6 +107,7 @@ export class AuthController {
 
   @IsPublic()
   @Post('send-otp')
+  @RateLimit({ limit: 5, windowSec: 600, byEmail: true })
   @ApiZodBody(SendOtpDto)
   sendOtp(@Body() dto: SendOtpDto) {
     return this.otpService.sendOtp(dto.email, dto.type);
@@ -108,6 +115,7 @@ export class AuthController {
 
   @IsPublic()
   @Post('verify-otp')
+  @RateLimit({ limit: 10, windowSec: 600, byEmail: true })
   @ApiZodBody(VerifyOtpDto)
   verifyOtp(@Body() dto: VerifyOtpDto) {
     return this.otpService.verifyOtp(dto.email, dto.code, dto.type);
@@ -115,6 +123,7 @@ export class AuthController {
 
   @IsPublic()
   @Post('forgot-password')
+  @RateLimit({ limit: 5, windowSec: 600, byEmail: true })
   @ApiZodBody(ForgotPasswordDto)
   forgotPassword(@Body() dto: ForgotPasswordDto) {
     return this.otpService.sendOtp(dto.email, 'PASSWORD_RESET');
@@ -122,6 +131,7 @@ export class AuthController {
 
   @IsPublic()
   @Post('reset-password')
+  @RateLimit({ limit: 10, windowSec: 600 })
   @ApiZodBody(ResetPasswordDto)
   @ApiOkResponse({ description: 'Đặt lại mật khẩu thành công' })
   resetPassword(@Body() dto: ResetPasswordDto) {
@@ -129,6 +139,7 @@ export class AuthController {
   }
 
   @Post('change-password')
+  @RateLimit({ limit: 10, windowSec: 600 })
   @ApiZodBody(ChangePasswordDto)
   @ApiOkResponse({ description: 'Đổi mật khẩu khi đã đăng nhập' })
   changePassword(@CurrentUser() user: AuthUser, @Body() dto: ChangePasswordDto) {

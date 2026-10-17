@@ -741,18 +741,39 @@ export function ChatPage() {
     createMutation.mutate({ sellerId, productId: productId ?? undefined });
   }, [sellerId, activeId, productId, createMutation]);
 
-  // Đánh dấu đã đọc khi mở hội thoại + khi có tin mới trong lúc mở
+  // Đánh dấu đã đọc khi mở hội thoại + khi có tin mới trong lúc mở —
+  // CHỈ khi người dùng thực sự đang nhìn trang (tab hiển thị và cửa sổ đang focus).
+  // Trước đây tab để mở ở nền vẫn tự đánh dấu đã đọc → badge tin nhắn ở tab khác về 0.
   useEffect(() => {
     if (!activeId) return;
-    chatControllerMarkRead(activeId).catch(() => {});
+    let pending = false;
+    const isWatching = () => document.visibilityState === 'visible' && document.hasFocus();
+    const markRead = () => {
+      if (!isWatching()) {
+        pending = true;
+        return;
+      }
+      pending = false;
+      chatControllerMarkRead(activeId)
+        .then(() => queryClient.invalidateQueries({ queryKey: ['/chat/conversations'] }))
+        .catch(() => {});
+    };
+    const resume = () => {
+      if (pending) markRead();
+    };
+    markRead();
     const off = onChatMessage((payload) => {
       const p = payload as { conversationId?: number };
-      if (p.conversationId === activeId) {
-        chatControllerMarkRead(activeId).catch(() => {});
-      }
+      if (p.conversationId === activeId) markRead();
     });
-    return off;
-  }, [activeId]);
+    window.addEventListener('focus', resume);
+    document.addEventListener('visibilitychange', resume);
+    return () => {
+      off();
+      window.removeEventListener('focus', resume);
+      document.removeEventListener('visibilitychange', resume);
+    };
+  }, [activeId, queryClient]);
 
   // Cuộn xuống tin mới nhất
   useEffect(() => {

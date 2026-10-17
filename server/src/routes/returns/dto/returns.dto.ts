@@ -10,10 +10,16 @@ export const createReturnSchema = z
     items: z.array(z.object({ snapshotId: z.number().int().positive(), quantity: z.number().int().positive() }).strict()).min(1).max(50),
     reason: reasonEnum,
     note: z.string().trim().max(1000).optional(),
-    images: z.array(z.string().url()).max(6).optional(),
+    /** Ảnh/video bằng chứng: URL đầy đủ (S3) hoặc đường dẫn file đã tải lên máy chủ (/uploads/...) */
+    images: z
+      .array(z.string().max(500).refine((v) => /^https?:\/\//.test(v) || v.startsWith('/uploads/'), 'Tệp bằng chứng không hợp lệ'))
+      .max(6)
+      .optional(),
   })
   .strict()
-  .refine((d) => d.reason !== 'OTHER' || !!d.note?.trim(), { path: ['note'], message: 'Mô tả lý do khi chọn "Khác"' });
+  .refine((d) => d.reason !== 'OTHER' || !!d.note?.trim(), { path: ['note'], message: 'Mô tả lý do khi chọn "Khác"' })
+  // Hàng lỗi / sai / thiếu phải có ít nhất 1 ảnh hoặc video để shop và sàn xác minh; đổi ý thì không bắt buộc.
+  .refine((d) => d.reason === 'CHANGED_MIND' || (d.images?.length ?? 0) > 0, { path: ['images'], message: 'Cần ít nhất 1 ảnh hoặc video chứng minh tình trạng hàng' });
 export class CreateReturnDto extends createZodDto(createReturnSchema) {}
 
 export const disputeSchema = z.object({ note: z.string().trim().min(10).max(1000) }).strict();
@@ -81,6 +87,8 @@ export const eligibilitySchema = z.object({
   deadlineAt: z.coerce.string().nullable(),
   canRequest: z.boolean(),
   openRequest: z.object({ id: z.number(), status: statusEnum }).nullable(),
+  /** Lý do không được gửi yêu cầu mới (đã bị từ chối / sàn đã kết luận) */
+  blockedReason: z.string().nullable(),
   lines: z.array(
     z.object({
       snapshotId: z.number(),
@@ -94,3 +102,30 @@ export const eligibilitySchema = z.object({
   ),
 });
 export class ReturnEligibilityDto extends createZodDto(eligibilitySchema) {}
+
+const messageSchema = z.object({ id: z.number(), fromUserId: z.number(), content: z.string(), imageUrl: z.string().nullable(), createdAt: z.coerce.string() });
+const tallySchema = z.object({ total: z.number(), rejected: z.number(), disputed: z.number(), refunded: z.number() });
+const returnCaseSchema = z.object({
+  ret: returnSchema,
+  order: z.object({
+    id: z.number(), status: z.string(), createdAt: z.coerce.string(), deliveredAt: z.coerce.string().nullable(), paymentMethod: z.string(),
+    itemsSubtotal: z.number(), discount: z.number(), shippingFee: z.number(), totalAmount: z.number(),
+    shippingName: z.string().nullable(), shippingPhone: z.string().nullable(), shippingAddress: z.string().nullable(),
+    shipment: z
+      .object({
+        trackingCode: z.string().nullable(), status: z.string(), provider: z.string(),
+        events: z.array(z.object({ status: z.string(), note: z.string().nullable(), occurredAt: z.coerce.string() })),
+      })
+      .nullable(),
+  }),
+  buyer: z.object({ id: z.number(), name: z.string(), email: z.string(), phoneNumber: z.string(), createdAt: z.coerce.string(), orders: z.number(), returns: tallySchema }),
+  shop: z.object({ id: z.number(), name: z.string(), email: z.string(), phoneNumber: z.string(), returns: tallySchema }),
+  messages: z.array(messageSchema),
+  earlierMessages: z.array(messageSchema),
+  messagesFrom: z.coerce.string(),
+  messagesTo: z.coerce.string().nullable(),
+});
+export class ReturnCaseDto extends createZodDto(returnCaseSchema) {}
+
+const returnChatSchema = z.object({ conversationId: z.number(), returnId: z.number(), orderId: z.number() });
+export class ReturnChatDto extends createZodDto(returnChatSchema) {}

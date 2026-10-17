@@ -18,6 +18,7 @@ import {
   ApiZodOkResponse,
 } from '../../shared/swagger/api-zod.decorators.js';
 import {
+  BuyerCancelOrderDto,
   CreateOrderDto,
   CreateOrderResponseDto,
   ManageOrderListResponseDto,
@@ -57,9 +58,10 @@ export class BuyerOrderController {
 
   @Post(':id/cancel')
   @RequirePermissions(PERMISSIONS.order.cancel)
+  @ApiZodBody(BuyerCancelOrderDto)
   @ApiZodOkResponse(OrderResponseDto)
-  cancel(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
-    return this.orderService.cancel(id, user.sub);
+  cancel(@Param('id', ParseIntPipe) id: number, @Body() dto: BuyerCancelOrderDto, @CurrentUser() user: AuthUser) {
+    return this.orderService.cancel(id, user.sub, dto);
   }
 
   @Post(':id/confirm-received')

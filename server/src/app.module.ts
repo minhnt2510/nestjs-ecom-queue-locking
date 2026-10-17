@@ -31,6 +31,7 @@ import { PaymentModule } from './routes/payment/payment.module.js';
 import { AiModule } from './routes/ai/ai.module.js';
 import { SellerSocialModule } from './routes/seller-social/seller-social.module.js';
 import { CuratorModule } from './routes/curator/curator.module.js';
+import { AutomationModule } from './routes/automation/automation.module.js';
 import { RiskModule } from './routes/risk/risk.module.js';
 import { StudioModule } from './routes/studio/studio.module.js';
 import { InsightsModule } from './routes/insights/insights.controller.js';
@@ -76,6 +77,7 @@ import { CatalogModule } from './routes/catalog/catalog.module.js';
     AiModule,
     SellerSocialModule,
     CuratorModule,
+    AutomationModule,
     RiskModule,
     StudioModule,
     InsightsModule,

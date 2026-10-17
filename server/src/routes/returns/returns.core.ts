@@ -3,6 +3,14 @@
  */
 
 export const RETURN_WINDOW_DAYS = 7;
+/** Shop có ngần này giờ để phản hồi; quá hạn → người mua được quyền khiếu nại lên sàn (không tự chuyển). */
+export const SHOP_RESPONSE_HOURS = 48;
+/** Khoảng quét để gửi thông báo quá hạn (mỗi yêu cầu chỉ gửi một lần, chống trùng bằng dedupeKey). */
+export const OVERDUE_NOTICE_WINDOW_HOURS = 72;
+
+export function isShopOverdue(createdAt: Date, now = new Date()) {
+  return now.getTime() - createdAt.getTime() > SHOP_RESPONSE_HOURS * 3_600_000;
+}
 
 /** Trạng thái còn "mở": chặn tạo yêu cầu mới chồng lên cùng đơn. */
 export const OPEN_STATUSES = ['REQUESTED', 'APPROVED', 'SHIPPING_BACK', 'RECEIVED', 'DISPUTED'] as const;
@@ -11,7 +19,8 @@ export const HOLDING_STATUSES = ['REQUESTED', 'APPROVED', 'SHIPPING_BACK', 'RECE
 
 /** Luồng trạng thái hợp lệ. */
 export const RETURN_FLOW: Record<string, string[]> = {
-  REQUESTED: ['APPROVED', 'REJECTED', 'CANCELLED'],
+  // DISPUTED từ REQUESTED: người mua khiếu nại khi shop quá hạn phản hồi
+  REQUESTED: ['APPROVED', 'REJECTED', 'CANCELLED', 'DISPUTED'],
   APPROVED: ['SHIPPING_BACK', 'CANCELLED'],
   SHIPPING_BACK: ['RECEIVED'],
   RECEIVED: ['REFUNDED'],

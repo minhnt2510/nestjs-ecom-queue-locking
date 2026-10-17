@@ -3787,6 +3787,20 @@
         ]
       }
     },
+    "/media/evidence": {
+      "post": {
+        "operationId": "MediaController_evidence",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "media"
+        ]
+      }
+    },
     "/media/presigned-url": {
       "post": {
         "operationId": "MediaController_getPresignedUrl",
@@ -15000,6 +15014,40 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reasonCode": {
+                    "type": "string",
+                    "enum": [
+                      "CHANGE_ADDRESS",
+                      "CHANGE_ITEMS",
+                      "CHANGE_PAYMENT",
+                      "ADD_VOUCHER",
+                      "DUPLICATE_ORDER",
+                      "FOUND_CHEAPER",
+                      "SLOW_SHOP",
+                      "NO_LONGER_NEEDED",
+                      "OTHER"
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "reasonCode"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -18897,6 +18945,22 @@
                     "available": {
                       "type": "number"
                     },
+                    "held": {
+                      "type": "number"
+                    },
+                    "heldOrders": {
+                      "type": "number"
+                    },
+                    "nextReleaseAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "totalRevenue": {
                       "type": "number"
                     },
@@ -18908,6 +18972,9 @@
                     "balance",
                     "pendingWithdrawal",
                     "available",
+                    "held",
+                    "heldOrders",
+                    "nextReleaseAt",
                     "totalRevenue",
                     "totalWithdrawn"
                   ],
@@ -28765,6 +28832,982 @@
         ]
       }
     },
+    "/seller/automation": {
+      "get": {
+        "operationId": "AutomationController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "seller-automation"
+        ]
+      },
+      "put": {
+        "operationId": "AutomationController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAutomationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "seller-automation"
+        ]
+      }
+    },
+    "/seller/automation/run/{rule}": {
+      "post": {
+        "operationId": "AutomationController_run",
+        "parameters": [
+          {
+            "name": "rule",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "seller-automation"
+        ]
+      }
+    },
+    "/areas": {
+      "get": {
+        "operationId": "AreaController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "region": {
+                        "type": "string",
+                        "enum": [
+                          "NORTH",
+                          "CENTRAL",
+                          "SOUTH"
+                        ]
+                      },
+                      "isCity": {
+                        "type": "boolean"
+                      },
+                      "sortOrder": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "name",
+                      "region",
+                      "isCity",
+                      "sortOrder"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "areas"
+        ]
+      }
+    },
+    "/shipping/webhooks/sim": {
+      "post": {
+        "operationId": "ShippingWebhookController_sim",
+        "parameters": [
+          {
+            "name": "x-sim-signature",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "trackingCode": {
+                    "type": "string",
+                    "minLength": 4,
+                    "maxLength": 40
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "CREATED",
+                      "PICKING",
+                      "IN_TRANSIT",
+                      "DELIVERED",
+                      "FAILED",
+                      "RETURNING",
+                      "RETURNED",
+                      "CANCELLED"
+                    ]
+                  },
+                  "eventKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "occurredAt": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "trackingCode",
+                  "status",
+                  "eventKey"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "duplicate": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "CREATED",
+                        "PICKING",
+                        "IN_TRANSIT",
+                        "DELIVERED",
+                        "FAILED",
+                        "RETURNING",
+                        "RETURNED",
+                        "CANCELLED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "duplicate",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "shipping-webhooks"
+        ]
+      }
+    },
+    "/seller/orders/{orderId}/shipment": {
+      "get": {
+        "operationId": "SellerShipmentController_find",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "orderId": {
+                          "type": "number"
+                        },
+                        "shopId": {
+                          "type": "number"
+                        },
+                        "provider": {
+                          "type": "string",
+                          "enum": [
+                            "SELF",
+                            "SIM"
+                          ]
+                        },
+                        "trackingCode": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "CREATED",
+                            "PICKING",
+                            "IN_TRANSIT",
+                            "DELIVERED",
+                            "FAILED",
+                            "RETURNING",
+                            "RETURNED",
+                            "CANCELLED"
+                          ]
+                        },
+                        "fee": {
+                          "type": "number"
+                        },
+                        "codAmount": {
+                          "type": "number"
+                        },
+                        "weightGram": {
+                          "type": "number"
+                        },
+                        "fromProvinceCode": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "toProvinceCode": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lastError": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "type": "string"
+                        },
+                        "events": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "number"
+                              },
+                              "eventKey": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "CREATED",
+                                  "PICKING",
+                                  "IN_TRANSIT",
+                                  "DELIVERED",
+                                  "FAILED",
+                                  "RETURNING",
+                                  "RETURNED",
+                                  "CANCELLED"
+                                ]
+                              },
+                              "note": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "occurredAt": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "eventKey",
+                              "status",
+                              "note",
+                              "occurredAt"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "orderId",
+                        "shopId",
+                        "provider",
+                        "trackingCode",
+                        "status",
+                        "fee",
+                        "codAmount",
+                        "weightGram",
+                        "fromProvinceCode",
+                        "toProvinceCode",
+                        "lastError",
+                        "createdAt",
+                        "updatedAt",
+                        "events"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "seller-shipments"
+        ]
+      },
+      "post": {
+        "operationId": "SellerShipmentController_create",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "orderId": {
+                      "type": "number"
+                    },
+                    "shopId": {
+                      "type": "number"
+                    },
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "SELF",
+                        "SIM"
+                      ]
+                    },
+                    "trackingCode": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "CREATED",
+                        "PICKING",
+                        "IN_TRANSIT",
+                        "DELIVERED",
+                        "FAILED",
+                        "RETURNING",
+                        "RETURNED",
+                        "CANCELLED"
+                      ]
+                    },
+                    "fee": {
+                      "type": "number"
+                    },
+                    "codAmount": {
+                      "type": "number"
+                    },
+                    "weightGram": {
+                      "type": "number"
+                    },
+                    "fromProvinceCode": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "toProvinceCode": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "lastError": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "eventKey": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "CREATED",
+                              "PICKING",
+                              "IN_TRANSIT",
+                              "DELIVERED",
+                              "FAILED",
+                              "RETURNING",
+                              "RETURNED",
+                              "CANCELLED"
+                            ]
+                          },
+                          "note": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "occurredAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "eventKey",
+                          "status",
+                          "note",
+                          "occurredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "orderId",
+                    "shopId",
+                    "provider",
+                    "trackingCode",
+                    "status",
+                    "fee",
+                    "codAmount",
+                    "weightGram",
+                    "fromProvinceCode",
+                    "toProvinceCode",
+                    "lastError",
+                    "createdAt",
+                    "updatedAt",
+                    "events"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "seller-shipments"
+        ]
+      },
+      "delete": {
+        "operationId": "SellerShipmentController_cancel",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "orderId": {
+                      "type": "number"
+                    },
+                    "shopId": {
+                      "type": "number"
+                    },
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "SELF",
+                        "SIM"
+                      ]
+                    },
+                    "trackingCode": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "CREATED",
+                        "PICKING",
+                        "IN_TRANSIT",
+                        "DELIVERED",
+                        "FAILED",
+                        "RETURNING",
+                        "RETURNED",
+                        "CANCELLED"
+                      ]
+                    },
+                    "fee": {
+                      "type": "number"
+                    },
+                    "codAmount": {
+                      "type": "number"
+                    },
+                    "weightGram": {
+                      "type": "number"
+                    },
+                    "fromProvinceCode": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "toProvinceCode": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "lastError": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "eventKey": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "CREATED",
+                              "PICKING",
+                              "IN_TRANSIT",
+                              "DELIVERED",
+                              "FAILED",
+                              "RETURNING",
+                              "RETURNED",
+                              "CANCELLED"
+                            ]
+                          },
+                          "note": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "occurredAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "eventKey",
+                          "status",
+                          "note",
+                          "occurredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "orderId",
+                    "shopId",
+                    "provider",
+                    "trackingCode",
+                    "status",
+                    "fee",
+                    "codAmount",
+                    "weightGram",
+                    "fromProvinceCode",
+                    "toProvinceCode",
+                    "lastError",
+                    "createdAt",
+                    "updatedAt",
+                    "events"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "seller-shipments"
+        ]
+      }
+    },
+    "/seller/orders/{orderId}/shipment/simulate": {
+      "post": {
+        "operationId": "SellerShipmentController_simulate",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "PICKING",
+                      "IN_TRANSIT",
+                      "DELIVERED",
+                      "FAILED",
+                      "RETURNING",
+                      "RETURNED"
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "orderId": {
+                      "type": "number"
+                    },
+                    "shopId": {
+                      "type": "number"
+                    },
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "SELF",
+                        "SIM"
+                      ]
+                    },
+                    "trackingCode": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "CREATED",
+                        "PICKING",
+                        "IN_TRANSIT",
+                        "DELIVERED",
+                        "FAILED",
+                        "RETURNING",
+                        "RETURNED",
+                        "CANCELLED"
+                      ]
+                    },
+                    "fee": {
+                      "type": "number"
+                    },
+                    "codAmount": {
+                      "type": "number"
+                    },
+                    "weightGram": {
+                      "type": "number"
+                    },
+                    "fromProvinceCode": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "toProvinceCode": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "lastError": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "eventKey": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "CREATED",
+                              "PICKING",
+                              "IN_TRANSIT",
+                              "DELIVERED",
+                              "FAILED",
+                              "RETURNING",
+                              "RETURNED",
+                              "CANCELLED"
+                            ]
+                          },
+                          "note": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "occurredAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "eventKey",
+                          "status",
+                          "note",
+                          "occurredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "orderId",
+                    "shopId",
+                    "provider",
+                    "trackingCode",
+                    "status",
+                    "fee",
+                    "codAmount",
+                    "weightGram",
+                    "fromProvinceCode",
+                    "toProvinceCode",
+                    "lastError",
+                    "createdAt",
+                    "updatedAt",
+                    "events"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "seller-shipments"
+        ]
+      }
+    },
     "/seller/studio/capabilities": {
       "get": {
         "operationId": "StudioController_capabilities",
@@ -33495,923 +34538,6 @@
         ]
       }
     },
-    "/areas": {
-      "get": {
-        "operationId": "AreaController_list",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "code": {
-                        "type": "string"
-                      },
-                      "name": {
-                        "type": "string"
-                      },
-                      "region": {
-                        "type": "string",
-                        "enum": [
-                          "NORTH",
-                          "CENTRAL",
-                          "SOUTH"
-                        ]
-                      },
-                      "isCity": {
-                        "type": "boolean"
-                      },
-                      "sortOrder": {
-                        "type": "number"
-                      }
-                    },
-                    "required": [
-                      "code",
-                      "name",
-                      "region",
-                      "isCity",
-                      "sortOrder"
-                    ],
-                    "additionalProperties": false
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "areas"
-        ]
-      }
-    },
-    "/shipping/webhooks/sim": {
-      "post": {
-        "operationId": "ShippingWebhookController_sim",
-        "parameters": [
-          {
-            "name": "x-sim-signature",
-            "required": true,
-            "in": "header",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "trackingCode": {
-                    "type": "string",
-                    "minLength": 4,
-                    "maxLength": 40
-                  },
-                  "status": {
-                    "type": "string",
-                    "enum": [
-                      "CREATED",
-                      "PICKING",
-                      "IN_TRANSIT",
-                      "DELIVERED",
-                      "FAILED",
-                      "RETURNING",
-                      "RETURNED",
-                      "CANCELLED"
-                    ]
-                  },
-                  "eventKey": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  },
-                  "occurredAt": {
-                    "type": "string"
-                  },
-                  "note": {
-                    "type": "string",
-                    "maxLength": 300
-                  }
-                },
-                "required": [
-                  "trackingCode",
-                  "status",
-                  "eventKey"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "duplicate": {
-                      "type": "boolean"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "CREATED",
-                        "PICKING",
-                        "IN_TRANSIT",
-                        "DELIVERED",
-                        "FAILED",
-                        "RETURNING",
-                        "RETURNED",
-                        "CANCELLED"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "duplicate",
-                    "status"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "shipping-webhooks"
-        ]
-      }
-    },
-    "/seller/orders/{orderId}/shipment": {
-      "get": {
-        "operationId": "SellerShipmentController_find",
-        "parameters": [
-          {
-            "name": "orderId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "number"
-                        },
-                        "orderId": {
-                          "type": "number"
-                        },
-                        "shopId": {
-                          "type": "number"
-                        },
-                        "provider": {
-                          "type": "string",
-                          "enum": [
-                            "SELF",
-                            "SIM"
-                          ]
-                        },
-                        "trackingCode": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "CREATED",
-                            "PICKING",
-                            "IN_TRANSIT",
-                            "DELIVERED",
-                            "FAILED",
-                            "RETURNING",
-                            "RETURNED",
-                            "CANCELLED"
-                          ]
-                        },
-                        "fee": {
-                          "type": "number"
-                        },
-                        "codAmount": {
-                          "type": "number"
-                        },
-                        "weightGram": {
-                          "type": "number"
-                        },
-                        "fromProvinceCode": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "toProvinceCode": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "lastError": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "createdAt": {
-                          "type": "string"
-                        },
-                        "updatedAt": {
-                          "type": "string"
-                        },
-                        "events": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "number"
-                              },
-                              "eventKey": {
-                                "type": "string"
-                              },
-                              "status": {
-                                "type": "string",
-                                "enum": [
-                                  "CREATED",
-                                  "PICKING",
-                                  "IN_TRANSIT",
-                                  "DELIVERED",
-                                  "FAILED",
-                                  "RETURNING",
-                                  "RETURNED",
-                                  "CANCELLED"
-                                ]
-                              },
-                              "note": {
-                                "anyOf": [
-                                  {
-                                    "type": "string"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ]
-                              },
-                              "occurredAt": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "id",
-                              "eventKey",
-                              "status",
-                              "note",
-                              "occurredAt"
-                            ],
-                            "additionalProperties": false
-                          }
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "orderId",
-                        "shopId",
-                        "provider",
-                        "trackingCode",
-                        "status",
-                        "fee",
-                        "codAmount",
-                        "weightGram",
-                        "fromProvinceCode",
-                        "toProvinceCode",
-                        "lastError",
-                        "createdAt",
-                        "updatedAt",
-                        "events"
-                      ],
-                      "additionalProperties": false
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "seller-shipments"
-        ]
-      },
-      "post": {
-        "operationId": "SellerShipmentController_create",
-        "parameters": [
-          {
-            "name": "orderId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "number"
-                    },
-                    "orderId": {
-                      "type": "number"
-                    },
-                    "shopId": {
-                      "type": "number"
-                    },
-                    "provider": {
-                      "type": "string",
-                      "enum": [
-                        "SELF",
-                        "SIM"
-                      ]
-                    },
-                    "trackingCode": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "CREATED",
-                        "PICKING",
-                        "IN_TRANSIT",
-                        "DELIVERED",
-                        "FAILED",
-                        "RETURNING",
-                        "RETURNED",
-                        "CANCELLED"
-                      ]
-                    },
-                    "fee": {
-                      "type": "number"
-                    },
-                    "codAmount": {
-                      "type": "number"
-                    },
-                    "weightGram": {
-                      "type": "number"
-                    },
-                    "fromProvinceCode": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "toProvinceCode": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "lastError": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "createdAt": {
-                      "type": "string"
-                    },
-                    "updatedAt": {
-                      "type": "string"
-                    },
-                    "events": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "number"
-                          },
-                          "eventKey": {
-                            "type": "string"
-                          },
-                          "status": {
-                            "type": "string",
-                            "enum": [
-                              "CREATED",
-                              "PICKING",
-                              "IN_TRANSIT",
-                              "DELIVERED",
-                              "FAILED",
-                              "RETURNING",
-                              "RETURNED",
-                              "CANCELLED"
-                            ]
-                          },
-                          "note": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
-                          "occurredAt": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "eventKey",
-                          "status",
-                          "note",
-                          "occurredAt"
-                        ],
-                        "additionalProperties": false
-                      }
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "orderId",
-                    "shopId",
-                    "provider",
-                    "trackingCode",
-                    "status",
-                    "fee",
-                    "codAmount",
-                    "weightGram",
-                    "fromProvinceCode",
-                    "toProvinceCode",
-                    "lastError",
-                    "createdAt",
-                    "updatedAt",
-                    "events"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "seller-shipments"
-        ]
-      },
-      "delete": {
-        "operationId": "SellerShipmentController_cancel",
-        "parameters": [
-          {
-            "name": "orderId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "number"
-                    },
-                    "orderId": {
-                      "type": "number"
-                    },
-                    "shopId": {
-                      "type": "number"
-                    },
-                    "provider": {
-                      "type": "string",
-                      "enum": [
-                        "SELF",
-                        "SIM"
-                      ]
-                    },
-                    "trackingCode": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "CREATED",
-                        "PICKING",
-                        "IN_TRANSIT",
-                        "DELIVERED",
-                        "FAILED",
-                        "RETURNING",
-                        "RETURNED",
-                        "CANCELLED"
-                      ]
-                    },
-                    "fee": {
-                      "type": "number"
-                    },
-                    "codAmount": {
-                      "type": "number"
-                    },
-                    "weightGram": {
-                      "type": "number"
-                    },
-                    "fromProvinceCode": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "toProvinceCode": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "lastError": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "createdAt": {
-                      "type": "string"
-                    },
-                    "updatedAt": {
-                      "type": "string"
-                    },
-                    "events": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "number"
-                          },
-                          "eventKey": {
-                            "type": "string"
-                          },
-                          "status": {
-                            "type": "string",
-                            "enum": [
-                              "CREATED",
-                              "PICKING",
-                              "IN_TRANSIT",
-                              "DELIVERED",
-                              "FAILED",
-                              "RETURNING",
-                              "RETURNED",
-                              "CANCELLED"
-                            ]
-                          },
-                          "note": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
-                          "occurredAt": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "eventKey",
-                          "status",
-                          "note",
-                          "occurredAt"
-                        ],
-                        "additionalProperties": false
-                      }
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "orderId",
-                    "shopId",
-                    "provider",
-                    "trackingCode",
-                    "status",
-                    "fee",
-                    "codAmount",
-                    "weightGram",
-                    "fromProvinceCode",
-                    "toProvinceCode",
-                    "lastError",
-                    "createdAt",
-                    "updatedAt",
-                    "events"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "seller-shipments"
-        ]
-      }
-    },
-    "/seller/orders/{orderId}/shipment/simulate": {
-      "post": {
-        "operationId": "SellerShipmentController_simulate",
-        "parameters": [
-          {
-            "name": "orderId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "status": {
-                    "type": "string",
-                    "enum": [
-                      "PICKING",
-                      "IN_TRANSIT",
-                      "DELIVERED",
-                      "FAILED",
-                      "RETURNING",
-                      "RETURNED"
-                    ]
-                  },
-                  "note": {
-                    "type": "string",
-                    "maxLength": 300
-                  }
-                },
-                "required": [
-                  "status"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "number"
-                    },
-                    "orderId": {
-                      "type": "number"
-                    },
-                    "shopId": {
-                      "type": "number"
-                    },
-                    "provider": {
-                      "type": "string",
-                      "enum": [
-                        "SELF",
-                        "SIM"
-                      ]
-                    },
-                    "trackingCode": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "CREATED",
-                        "PICKING",
-                        "IN_TRANSIT",
-                        "DELIVERED",
-                        "FAILED",
-                        "RETURNING",
-                        "RETURNED",
-                        "CANCELLED"
-                      ]
-                    },
-                    "fee": {
-                      "type": "number"
-                    },
-                    "codAmount": {
-                      "type": "number"
-                    },
-                    "weightGram": {
-                      "type": "number"
-                    },
-                    "fromProvinceCode": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "toProvinceCode": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "lastError": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "createdAt": {
-                      "type": "string"
-                    },
-                    "updatedAt": {
-                      "type": "string"
-                    },
-                    "events": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "number"
-                          },
-                          "eventKey": {
-                            "type": "string"
-                          },
-                          "status": {
-                            "type": "string",
-                            "enum": [
-                              "CREATED",
-                              "PICKING",
-                              "IN_TRANSIT",
-                              "DELIVERED",
-                              "FAILED",
-                              "RETURNING",
-                              "RETURNED",
-                              "CANCELLED"
-                            ]
-                          },
-                          "note": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
-                          "occurredAt": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "eventKey",
-                          "status",
-                          "note",
-                          "occurredAt"
-                        ],
-                        "additionalProperties": false
-                      }
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "orderId",
-                    "shopId",
-                    "provider",
-                    "trackingCode",
-                    "status",
-                    "fee",
-                    "codAmount",
-                    "weightGram",
-                    "fromProvinceCode",
-                    "toProvinceCode",
-                    "lastError",
-                    "createdAt",
-                    "updatedAt",
-                    "events"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "seller-shipments"
-        ]
-      }
-    },
     "/seller/fulfillment/bulk": {
       "post": {
         "operationId": "FulfillmentController_bulk",
@@ -34583,6 +34709,60 @@
                           "id": {
                             "type": "number"
                           },
+                          "sender": {
+                            "type": "object",
+                            "properties": {
+                              "shopName": {
+                                "type": "string"
+                              },
+                              "phone": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "address": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "provinceCode": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "shopName",
+                              "phone",
+                              "address",
+                              "provinceCode"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "subtotal": {
+                            "type": "number"
+                          },
+                          "shippingFee": {
+                            "type": "number"
+                          },
+                          "verifyCode": {
+                            "type": "string"
+                          },
                           "status": {
                             "type": "string"
                           },
@@ -34711,13 +34891,28 @@
                                 },
                                 "quantity": {
                                   "type": "number"
+                                },
+                                "price": {
+                                  "type": "number"
+                                },
+                                "sellerSku": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
                                 "skuId",
                                 "productName",
                                 "skuValue",
-                                "quantity"
+                                "quantity",
+                                "price",
+                                "sellerSku"
                               ],
                               "additionalProperties": false
                             }
@@ -34725,6 +34920,10 @@
                         },
                         "required": [
                           "id",
+                          "sender",
+                          "subtotal",
+                          "shippingFee",
+                          "verifyCode",
                           "status",
                           "createdAt",
                           "paymentMethod",
@@ -34887,6 +35086,37 @@
         },
         "tags": [
           "seller-fulfillment"
+        ]
+      }
+    },
+    "/public/orders/{id}/verify": {
+      "get": {
+        "operationId": "OrderVerifyController_verify",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "c",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "order-verify"
         ]
       }
     },
@@ -39688,6 +39918,16 @@
                         }
                       ]
                     },
+                    "blockedReason": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "lines": {
                       "type": "array",
                       "items": {
@@ -39734,6 +39974,7 @@
                     "deadlineAt",
                     "canRequest",
                     "openRequest",
+                    "blockedReason",
                     "lines"
                   ],
                   "additionalProperties": false
@@ -40080,7 +40321,7 @@
                     "type": "array",
                     "items": {
                       "type": "string",
-                      "format": "uri"
+                      "maxLength": 500
                     }
                   }
                 },
@@ -41795,6 +42036,53 @@
         ]
       }
     },
+    "/seller/returns/{id}/chat": {
+      "post": {
+        "operationId": "SellerReturnsController_openChat",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "conversationId": {
+                      "type": "number"
+                    },
+                    "returnId": {
+                      "type": "number"
+                    },
+                    "orderId": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "conversationId",
+                    "returnId",
+                    "orderId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "seller-returns"
+        ]
+      }
+    },
     "/seller/returns/{id}/approve": {
       "post": {
         "operationId": "SellerReturnsController_approve",
@@ -42712,6 +43000,755 @@
         },
         "tags": [
           "seller-returns"
+        ]
+      }
+    },
+    "/manage/returns": {
+      "get": {
+        "operationId": "ManageReturnsController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "REQUESTED",
+                "APPROVED",
+                "REJECTED",
+                "SHIPPING_BACK",
+                "RECEIVED",
+                "REFUNDED",
+                "DISPUTED",
+                "CANCELLED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "manage-returns"
+        ]
+      }
+    },
+    "/manage/returns/{id}": {
+      "get": {
+        "operationId": "ManageReturnsController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "manage-returns"
+        ]
+      }
+    },
+    "/manage/returns/{id}/case": {
+      "get": {
+        "operationId": "ManageReturnsController_caseFile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ret": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "orderId": {
+                          "type": "number"
+                        },
+                        "buyerId": {
+                          "type": "number"
+                        },
+                        "shopId": {
+                          "type": "number"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "REQUESTED",
+                            "APPROVED",
+                            "REJECTED",
+                            "SHIPPING_BACK",
+                            "RECEIVED",
+                            "REFUNDED",
+                            "DISPUTED",
+                            "CANCELLED"
+                          ]
+                        },
+                        "reason": {
+                          "type": "string",
+                          "enum": [
+                            "DAMAGED",
+                            "WRONG_ITEM",
+                            "NOT_AS_DESCRIBED",
+                            "MISSING_PART",
+                            "CHANGED_MIND",
+                            "OTHER"
+                          ]
+                        },
+                        "note": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "images": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "refundAmount": {
+                          "type": "number"
+                        },
+                        "sellerNote": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "returnTrackingCode": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "disputeNote": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "resolution": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "deadlineAt": {
+                          "type": "string"
+                        },
+                        "approvedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "receivedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "refundedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "type": "string"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "number"
+                              },
+                              "snapshotId": {
+                                "type": "number"
+                              },
+                              "skuId": {
+                                "type": "number"
+                              },
+                              "quantity": {
+                                "type": "number"
+                              },
+                              "refund": {
+                                "type": "number"
+                              },
+                              "disposition": {
+                                "type": "string",
+                                "enum": [
+                                  "PENDING",
+                                  "RESTOCK",
+                                  "DISCARD"
+                                ]
+                              },
+                              "productName": {
+                                "type": "string"
+                              },
+                              "skuValue": {
+                                "type": "string"
+                              },
+                              "unitPrice": {
+                                "type": "number"
+                              },
+                              "image": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "snapshotId",
+                              "skuId",
+                              "quantity",
+                              "refund",
+                              "disposition"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "refunds": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "number"
+                              },
+                              "amount": {
+                                "type": "number"
+                              },
+                              "method": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "createdAt": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "amount",
+                              "method",
+                              "status",
+                              "createdAt"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "orderId",
+                        "buyerId",
+                        "shopId",
+                        "status",
+                        "reason",
+                        "note",
+                        "images",
+                        "refundAmount",
+                        "sellerNote",
+                        "returnTrackingCode",
+                        "disputeNote",
+                        "resolution",
+                        "deadlineAt",
+                        "approvedAt",
+                        "receivedAt",
+                        "refundedAt",
+                        "createdAt",
+                        "updatedAt",
+                        "items",
+                        "refunds"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "order": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "deliveredAt": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "paymentMethod": {
+                          "type": "string"
+                        },
+                        "itemsSubtotal": {
+                          "type": "number"
+                        },
+                        "discount": {
+                          "type": "number"
+                        },
+                        "shippingFee": {
+                          "type": "number"
+                        },
+                        "totalAmount": {
+                          "type": "number"
+                        },
+                        "shippingName": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "shippingPhone": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "shippingAddress": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "shipment": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "trackingCode": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "status": {
+                                  "type": "string"
+                                },
+                                "provider": {
+                                  "type": "string"
+                                },
+                                "events": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "status": {
+                                        "type": "string"
+                                      },
+                                      "note": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "occurredAt": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "status",
+                                      "note",
+                                      "occurredAt"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "trackingCode",
+                                "status",
+                                "provider",
+                                "events"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "status",
+                        "createdAt",
+                        "deliveredAt",
+                        "paymentMethod",
+                        "itemsSubtotal",
+                        "discount",
+                        "shippingFee",
+                        "totalAmount",
+                        "shippingName",
+                        "shippingPhone",
+                        "shippingAddress",
+                        "shipment"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "buyer": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "phoneNumber": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "orders": {
+                          "type": "number"
+                        },
+                        "returns": {
+                          "type": "object",
+                          "properties": {
+                            "total": {
+                              "type": "number"
+                            },
+                            "rejected": {
+                              "type": "number"
+                            },
+                            "disputed": {
+                              "type": "number"
+                            },
+                            "refunded": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "rejected",
+                            "disputed",
+                            "refunded"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "email",
+                        "phoneNumber",
+                        "createdAt",
+                        "orders",
+                        "returns"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "shop": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "phoneNumber": {
+                          "type": "string"
+                        },
+                        "returns": {
+                          "type": "object",
+                          "properties": {
+                            "total": {
+                              "type": "number"
+                            },
+                            "rejected": {
+                              "type": "number"
+                            },
+                            "disputed": {
+                              "type": "number"
+                            },
+                            "refunded": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "rejected",
+                            "disputed",
+                            "refunded"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "email",
+                        "phoneNumber",
+                        "returns"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "fromUserId": {
+                            "type": "number"
+                          },
+                          "content": {
+                            "type": "string"
+                          },
+                          "imageUrl": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "fromUserId",
+                          "content",
+                          "imageUrl",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "earlierMessages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "fromUserId": {
+                            "type": "number"
+                          },
+                          "content": {
+                            "type": "string"
+                          },
+                          "imageUrl": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "fromUserId",
+                          "content",
+                          "imageUrl",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "messagesFrom": {
+                      "type": "string"
+                    },
+                    "messagesTo": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ret",
+                    "order",
+                    "buyer",
+                    "shop",
+                    "messages",
+                    "earlierMessages",
+                    "messagesFrom",
+                    "messagesTo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "manage-returns"
+        ]
+      }
+    },
+    "/manage/returns/{id}/resolve": {
+      "post": {
+        "operationId": "ManageReturnsController_resolve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "APPROVE_RETURN",
+                      "REJECT"
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "decision",
+                  "note"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "manage-returns"
         ]
       }
     },
@@ -44896,6 +45933,72 @@
         "required": [
           "reason"
         ]
+      },
+      "UpdateAutomationDto": {
+        "type": "object",
+        "properties": {
+          "autoConfirmEnabled": {
+            "type": "boolean",
+            "x-nestjs_zod-uses-3-point-1-syntax": true,
+            "x-nestjs_zod-parent-additional-properties": false
+          },
+          "autoConfirmMaxAmount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-nestjs_zod-uses-3-point-1-syntax": true,
+            "x-nestjs_zod-empty-type": true,
+            "x-nestjs_zod-parent-additional-properties": false
+          },
+          "autoConfirmSkipRisky": {
+            "type": "boolean",
+            "x-nestjs_zod-uses-3-point-1-syntax": true,
+            "x-nestjs_zod-parent-additional-properties": false
+          },
+          "autoConfirmCreateShipment": {
+            "type": "boolean",
+            "x-nestjs_zod-uses-3-point-1-syntax": true,
+            "x-nestjs_zod-parent-additional-properties": false
+          },
+          "markdownEnabled": {
+            "type": "boolean",
+            "x-nestjs_zod-uses-3-point-1-syntax": true,
+            "x-nestjs_zod-parent-additional-properties": false
+          },
+          "markdownIdleDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365,
+            "x-nestjs_zod-uses-3-point-1-syntax": true,
+            "x-nestjs_zod-parent-additional-properties": false
+          },
+          "markdownPercent": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 70,
+            "x-nestjs_zod-uses-3-point-1-syntax": true,
+            "x-nestjs_zod-parent-additional-properties": false
+          },
+          "markdownDurationDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "x-nestjs_zod-uses-3-point-1-syntax": true,
+            "x-nestjs_zod-parent-additional-properties": false
+          },
+          "lowStockEnabled": {
+            "type": "boolean",
+            "x-nestjs_zod-uses-3-point-1-syntax": true,
+            "x-nestjs_zod-parent-additional-properties": false
+          }
+        }
       },
       "StudioCapabilitiesResponse": {
         "type": "object",

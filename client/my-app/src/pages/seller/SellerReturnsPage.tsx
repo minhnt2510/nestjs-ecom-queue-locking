@@ -1,19 +1,23 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { EvidenceGallery } from '../../components/returns/EvidenceGallery';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowRight, MessageCircle } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import clsx from 'clsx';
 import { errorMessage } from '../../auth/AuthContext';
 import {
   sellerReturnsControllerApprove,
+  sellerReturnsControllerDetail,
   sellerReturnsControllerList,
+  sellerReturnsControllerOpenChat,
   sellerReturnsControllerReceive,
   sellerReturnsControllerReject,
 } from '../../api/hooks';
 import type { SellerReturnsControllerList200Item, SellerReturnsControllerListParams } from '../../api/hooks';
 import { Button } from '../../components/ui/Button';
 import { Dialog } from '../../components/ui/Dialog';
-import { RETURN_REASON, RETURN_STATUS } from '../../components/returns/returnLabels';
+import { RETURN_REASON, RETURN_STATUS, SHOP_RESPONSE_HOURS } from '../../components/returns/returnLabels';
 import { formatVND } from '../../lib/format';
 
 type Status = NonNullable<SellerReturnsControllerListParams['status']>;
@@ -33,6 +37,18 @@ const TABS: Array<[Status | undefined, string]> = [
 export function SellerReturnsPage() {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<Status | undefined>('REQUESTED');
+  // ?focus=<id> (mở từ thông báo): chuyển sang đúng tab trạng thái của yêu cầu, cuộn tới và làm nổi nó
+  const [params] = useSearchParams();
+  const focusId = Number(params.get('focus')) || null;
+  useEffect(() => {
+    if (!focusId) return;
+    sellerReturnsControllerDetail(focusId)
+      .then((res) => {
+        const st = res.data.status as Status;
+        setStatus(TABS.some(([k]) => k === st) ? st : undefined);
+      })
+      .catch(() => setStatus(undefined));
+  }, [focusId]);
   const [rejectFor, setRejectFor] = useState<Ret | null>(null);
   const [receiveFor, setReceiveFor] = useState<Ret | null>(null);
   const list = useQuery({
@@ -40,6 +56,21 @@ export function SellerReturnsPage() {
     queryFn: () => sellerReturnsControllerList(status ? { status } : undefined).then((r) => r.data),
   });
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ['/seller/returns'] });
+  useEffect(() => {
+    if (focusId && list.data?.some((r) => r.id === focusId)) {
+      document.getElementById(`return-${focusId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [focusId, list.data]);
+  const navigate = useNavigate();
+  // Nhắn riêng người mua để hỏi thêm thông tin (ảnh/video chưa đủ để kết luận)
+  const openChat = useMutation({
+    mutationFn: (r: SellerReturnsControllerList200Item) => sellerReturnsControllerOpenChat(r.id).then((res) => res.data),
+    onSuccess: async (data) => {
+      await queryClient.invalidateQueries({ queryKey: ['/chat/conversations'] });
+      navigate(`/seller/chat?conversationId=${data.conversationId}`);
+    },
+    onError: (err) => toast.error(errorMessage(err)),
+  });
   const approve = useMutation({
     mutationFn: (id: number) => sellerReturnsControllerApprove(id, {}),
     onSuccess: () => {
@@ -64,7 +95,11 @@ export function SellerReturnsPage() {
       </div>
       <div className="space-y-3">
         {list.data?.map((r) => (
-          <article key={r.id} className="rounded-xl bg-white p-4 shadow-[var(--shadow-card)]">
+          <article
+            key={r.id}
+            id={`return-${r.id}`}
+            className={clsx('rounded-xl bg-white p-4 shadow-[var(--shadow-card)]', r.id === focusId && 'ring-2 ring-accent')}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-sm">
                 <span className="font-semibold text-ink">Yêu cầu #{r.id}</span>
@@ -77,6 +112,13 @@ export function SellerReturnsPage() {
               <span className={clsx('rounded-full px-2.5 py-0.5 text-xs font-medium', RETURN_STATUS[r.status].cls)}>{RETURN_STATUS[r.status].text}</span>
             </div>
             {r.note && <p className="mt-1 text-sm text-ink">“{r.note}”</p>}
+            {sellerNextStep(r) && (
+              <p className="mt-2 flex items-start gap-1.5 rounded-md bg-paper-emit/60 px-2.5 py-1.5 text-xs text-ink">
+                <ArrowRight size={13} className="mt-0.5 shrink-0" aria-hidden />
+                <span>{sellerNextStep(r)}</span>
+              </p>
+            )}
+            <EvidenceGallery items={r.images ?? []} />
             {r.refunds.some((refund) => refund.status === 'PENDING') && (
               <p className="mt-1 text-sm text-amber-700">Khoản hoàn đang chờ chuyển cho người mua.</p>
             )}
@@ -95,6 +137,15 @@ export function SellerReturnsPage() {
                 {r.sellerNote && <span className="text-ink-soft"> · ghi chú: {r.sellerNote}</span>}
               </span>
               <span className="flex gap-2">
+                <Button
+                  variant="ghost"
+                  className="btn--sm"
+                  loading={openChat.isPending && openChat.variables?.id === r.id}
+                  onClick={() => openChat.mutate(r)}
+                  title="Nhắn riêng người mua để hỏi thêm thông tin"
+                >
+                  <MessageCircle className="h-4 w-4" /> Nhắn khách
+                </Button>
                 {r.status === 'REQUESTED' && (
                   <>
                     <Button className="btn--sm" loading={approve.isPending} onClick={() => approve.mutate(r.id)}>
@@ -182,4 +233,22 @@ function ReceiveDialog({ ret, onClose, onDone }: { ret: Ret; onClose: () => void
       </div>
     </Dialog>
   );
+}
+
+/** Việc shop cần làm tiếp theo với yêu cầu (hiện ngay trên thẻ). */
+function sellerNextStep(r: Ret): string | null {
+  switch (r.status) {
+    case 'REQUESTED': {
+      const due = new Date(new Date(r.createdAt).getTime() + SHOP_RESPONSE_HOURS * 3_600_000);
+      return `Xem minh chứng (nhắn khách nếu cần), rồi Đồng ý hoặc Từ chối trước ${due.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}${due.getTime() < Date.now() ? ' (đã quá hạn)' : ''} — quá hạn, người mua có thể khiếu nại lên sàn.`;
+    }
+    case 'APPROVED':
+      return `Đang chờ người mua gửi hàng về với mã ${r.returnTrackingCode ?? ''}.`;
+    case 'SHIPPING_BACK':
+      return `Người mua đã gửi hàng (mã ${r.returnTrackingCode ?? ''}). Khi nhận được kiện, kiểm tra hàng rồi bấm "Đã nhận hàng" và chọn nhập lại kho / loại bỏ từng dòng.`;
+    case 'DISPUTED':
+      return 'Sàn đang phân xử yêu cầu này.';
+    default:
+      return null;
+  }
 }

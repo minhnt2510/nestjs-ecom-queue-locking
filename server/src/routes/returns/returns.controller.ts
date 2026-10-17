@@ -5,6 +5,7 @@ import { CurrentUser } from '../../shared/decorators/current-user.decorator.js';
 import { RequirePermissions } from '../../shared/decorators/require-permissions.decorator.js';
 import type { AuthUser } from '../../shared/guards/auth.guard.js';
 import { SellerRoleGuard } from '../../shared/guards/seller-role.guard.js';
+import { AdminManagementGuard } from '../auth/guards/admin-management.guard.js';
 import { ApiZodBody, ApiZodOkResponse } from '../../shared/swagger/api-zod.decorators.js';
 import {
   ApproveReturnDto,
@@ -12,6 +13,9 @@ import {
   DisputeReturnDto,
   ReceiveReturnDto,
   RejectReturnDto,
+  ResolveDisputeDto,
+  ReturnChatDto,
+  ReturnCaseDto,
   ReturnDto,
   ReturnEligibilityDto,
   ReturnListQueryDto,
@@ -84,6 +88,14 @@ export class SellerReturnsController {
     return this.returns.detailForShop(id, user.shopId);
   }
 
+  /** Shop mở hội thoại với người mua của yêu cầu trả hàng (để hỏi thêm thông tin trước khi duyệt/từ chối) */
+  @Post(':id/chat')
+  @RequirePermissions(PERMISSIONS.order.manage)
+  @ApiZodOkResponse(ReturnChatDto)
+  openChat(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
+    return this.returns.openChatForShop(id, user.shopId);
+  }
+
   @Post(':id/approve')
   @RequirePermissions(PERMISSIONS.order.updateStatus)
   @ApiZodBody(ApproveReturnDto)
@@ -106,5 +118,36 @@ export class SellerReturnsController {
   @ApiZodOkResponse(ReturnDto)
   receive(@Param('id', ParseIntPipe) id: number, @Body() dto: ReceiveReturnDto, @CurrentUser() user: AuthUser) {
     return this.returns.receive(id, user.shopId, user.sub, dto.items);
+  }
+}
+
+/** Sàn phân xử khiếu nại trả hàng (người mua khiếu nại sau khi shop từ chối, hoặc hệ thống tự chuyển khi shop quá hạn phản hồi). */
+@ApiTags('manage-returns')
+@Controller('manage/returns')
+@UseGuards(AdminManagementGuard)
+export class ManageReturnsController {
+  constructor(private readonly returns: ReturnsService) {}
+
+  @Get()
+  list(@Query() q: ReturnListQueryDto) {
+    return this.returns.listForAdmin(q.status);
+  }
+
+  @Get(':id')
+  detail(@Param('id', ParseIntPipe) id: number) {
+    return this.returns.detailForAdmin(id);
+  }
+
+  /** Hồ sơ phân xử đầy đủ (trang chi tiết khiếu nại) */
+  @Get(':id/case')
+  @ApiZodOkResponse(ReturnCaseDto)
+  caseFile(@Param('id', ParseIntPipe) id: number) {
+    return this.returns.caseForAdmin(id);
+  }
+
+  @Post(':id/resolve')
+  @ApiZodBody(ResolveDisputeDto)
+  resolve(@Param('id', ParseIntPipe) id: number, @Body() dto: ResolveDisputeDto, @CurrentUser() admin: AuthUser) {
+    return this.returns.resolveDispute(id, dto.decision, admin.sub, dto.note);
   }
 }
