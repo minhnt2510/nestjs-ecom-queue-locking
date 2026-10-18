@@ -209,6 +209,8 @@ const productResponseSchema = z.object({
         .object({
           logo: z.string().nullable().optional(),
           vacationMode: z.boolean().optional(),
+          pickupAddress: z.string().nullable().optional(),
+          pickupProvinceCode: z.string().nullable().optional(),
         })
         .nullable()
         .optional(),

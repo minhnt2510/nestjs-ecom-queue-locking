@@ -2,7 +2,7 @@
 import { ShopPageBlocks } from '../../components/shop/ShopPageBlocks';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { MessageCircle, Store, Users, Clock, Rss } from 'lucide-react';
+import { MessageCircle, Store, Users, Clock, Rss, MapPin } from 'lucide-react';
 import {
   useShopsControllerGetShop,
   useProductControllerFindAll,
@@ -84,9 +84,14 @@ export function ShopFrontPage() {
               </div>
               <div className="text-center sm:text-left">
                 <h1 className="text-2xl font-bold text-white drop-shadow-md">{(shop as any).shopName}</h1>
-                <p className="text-white/80 text-sm mt-1">
-                  {(shop.shopSetting as any)?.vacationMode ? '🔴 Đang tạm nghỉ' : '🟢 Đang hoạt động'}
-                </p>
+                <div className="mt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-xs text-white/90">
+                  <span>{(shop.shopSetting as any)?.vacationMode ? '🔴 Đang tạm nghỉ' : '🟢 Đang hoạt động'}</span>
+                  <span>•</span>
+                  <span className="flex items-center gap-1 font-semibold text-accent-light">
+                    <MapPin size={13} className="text-gold" />
+                    {(shop.shopSetting as any)?.pickupAddress || (shop.shopSetting as any)?.pickupProvinceCode || 'TP. Hồ Chí Minh'}
+                  </span>
+                </div>
                 <div className="mt-4 flex flex-wrap gap-2 justify-center sm:justify-start items-center">
                   <FollowButton sellerId={sellerId} size="md" showCount />
                   {status === 'authenticated' && (

@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Star, Store } from 'lucide-react';
+import { MapPin, Star, Store } from 'lucide-react';
 import type { ProductControllerFindAll200DataItem } from '../api/hooks';
 import { discountPercent, formatVND, pickName } from '../lib/format';
 import { ProductImage } from './ProductImage';
@@ -155,6 +155,24 @@ export function ProductCard({
             )}
             <span className="text-[10px] text-ink-soft tnum">
               Đã bán {product.skus.reduce((a, s) => a + Math.max(0, 100 - s.stock), 0)}
+            </span>
+          </div>
+
+          {/* Shop Location / Origin */}
+          <div className="mt-2 pt-1.5 border-t border-line/50 flex items-center justify-between text-[10px] text-ink-soft">
+            <span className="flex items-center gap-1 truncate text-ink-soft/90">
+              <MapPin size={11} className="text-accent shrink-0" />
+              <span className="truncate">
+                {(product as any).createdBy?.shopSetting?.pickupAddress
+                  ? (product as any).createdBy.shopSetting.pickupAddress.split(',').pop()?.trim()
+                  : (product as any).createdBy?.shopSetting?.pickupProvinceCode === 'HA_NOI'
+                    ? 'Hà Nội'
+                    : (product as any).createdBy?.shopSetting?.pickupProvinceCode === 'DA_NANG'
+                      ? 'Đà Nẵng'
+                      : (product as any).createdBy?.shopSetting?.pickupProvinceCode === 'LAM_DONG'
+                        ? 'Lâm Đồng'
+                        : 'TP. Hồ Chí Minh'}
+              </span>
             </span>
           </div>
         </div>

@@ -26,6 +26,8 @@ export const getProductIncludes = () => ({
         select: {
           logo: true,
           vacationMode: true,
+          pickupAddress: true,
+          pickupProvinceCode: true,
         },
       },
     },

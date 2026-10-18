@@ -34,6 +34,8 @@ export class ShopsController {
             banner: true,
             description: true,
             vacationMode: true,
+            pickupAddress: true,
+            pickupProvinceCode: true,
           },
         },
         _count: {
@@ -80,6 +82,8 @@ export class ShopsController {
             banner: true,
             description: true,
             vacationMode: true,
+            pickupAddress: true,
+            pickupProvinceCode: true,
           },
         },
         _count: {

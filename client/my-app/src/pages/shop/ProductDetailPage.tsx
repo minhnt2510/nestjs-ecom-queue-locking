@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { postRefFor, rememberPostRef } from '../../lib/postRef';
 import { curatorRefFor, rememberCuratorRef } from '../../api/curator';
-import { ArrowRight, MessageCircle, Minus, Plus, ShoppingCart, Sparkles, Store, Zap } from 'lucide-react';
+import { ArrowRight, MapPin, MessageCircle, Minus, Plus, ShoppingCart, Sparkles, Store, Zap } from 'lucide-react';
 import {
   useProductControllerFindAll,
   useProductControllerFindById,
@@ -475,8 +475,13 @@ export function ProductDetailPage() {
               <Link to={`/shop/${shop.id}`} className="text-lg font-bold text-ink hover:text-accent transition-colors">
                 {(shop as any).shopName}
               </Link>
-              <div className="mt-1 flex items-center justify-center sm:justify-start gap-2 text-sm text-ink-soft">
-                <span>{(shop.shopSetting as any)?.vacationMode ? 'Đang tạm nghỉ' : 'Đang hoạt động'}</span>
+              <div className="mt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-xs text-ink-soft">
+                <span>{(shop.shopSetting as any)?.vacationMode ? '🔴 Đang tạm nghỉ' : '🟢 Đang hoạt động'}</span>
+                <span>•</span>
+                <span className="flex items-center gap-1 font-semibold text-ink">
+                  <MapPin size={13} className="text-accent" />
+                  {(shop.shopSetting as any)?.pickupAddress || (shop.shopSetting as any)?.pickupProvinceCode || 'TP. Hồ Chí Minh'}
+                </span>
               </div>
             </div>
             <div className="flex items-center gap-3 w-full sm:w-auto">

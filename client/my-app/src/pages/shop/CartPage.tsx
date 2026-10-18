@@ -741,6 +741,18 @@ export function CartPage() {
                         <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-bold text-accent">
                           Shop
                         </span>
+                        {(() => {
+                          const sq = quote?.shipping?.shops?.find((s) => s.shopId === group.shopId);
+                          const fromArea = areas.find((a) => a.code === sq?.fromProvinceCode);
+                          if (!fromArea && !sq?.fromProvinceCode) return null;
+                          return (
+                            <span className="inline-flex items-center gap-1 rounded bg-paper-emit px-2 py-0.5 text-[10px] font-medium text-ink-soft border border-line">
+                              <MapPin size={10} className="text-accent" />
+                              Kho: {fromArea?.name || sq?.fromProvinceCode}
+                              {sq?.fee ? ` · Ship: ${formatVND(sq.fee)}` : ''}
+                            </span>
+                          );
+                        })()}
                       </div>
                     </div>
                     <div className="flex items-center gap-3 text-xs">
@@ -1099,11 +1111,47 @@ export function CartPage() {
                     </div>
                   )}
                   {(quote.totals.shippingFee > 0 || quote.shipping?.missingProvince) && (
-                    <div className="flex items-baseline justify-between gap-4">
-                      <dt className="flex items-center gap-1 text-sm text-ink-soft"><Truck size={13} aria-hidden /> Phí vận chuyển</dt>
-                      <dd className="tnum text-sm text-ink">
-                        {quote.shipping?.missingProvince ? <span className="text-xs text-ink-soft">Chọn tỉnh/thành để tính</span> : formatVND(quote.totals.shippingFee)}
-                      </dd>
+                    <div className="border-t border-dashed border-line pt-2 mt-2">
+                      <div className="flex items-baseline justify-between gap-4">
+                        <dt className="flex items-center gap-1 text-sm font-semibold text-ink">
+                          <Truck size={14} className="text-accent" aria-hidden /> Phí vận chuyển ({quote.shipping?.shops?.length || 0} kiện)
+                        </dt>
+                        <dd className="tnum text-sm font-bold text-ink">
+                          {quote.shipping?.missingProvince ? (
+                            <span className="text-xs font-normal text-error">Chọn tỉnh/thành để tính</span>
+                          ) : (
+                            formatVND(quote.totals.shippingFee)
+                          )}
+                        </dd>
+                      </div>
+
+                      {/* Phân rã phí ship từng shop */}
+                      {quote.shipping?.shops && quote.shipping.shops.length > 0 && !quote.shipping.missingProvince && (
+                        <div className="mt-1.5 space-y-1 rounded bg-paper-emit/80 p-2 text-[11px]">
+                          {quote.shipping.shops.map((sq) => {
+                            const group = groups.find((g) => g.shopId === sq.shopId);
+                            const fromArea = areas.find((a) => a.code === sq.fromProvinceCode);
+                            const shopQuote = quote.shops.find((s) => s.shopId === sq.shopId);
+                            const shipDiscount = shopQuote?.shippingDiscount ?? 0;
+                            const zoneLabel = sq.zone === 'SAME_PROVINCE' ? 'Cùng tỉnh' : sq.zone === 'SAME_REGION' ? 'Cùng miền' : 'Khác miền';
+
+                            return (
+                              <div key={sq.shopId} className="flex items-center justify-between text-ink-soft">
+                                <span className="truncate pr-1.5">
+                                  • <strong className="text-ink font-medium">{group?.shopName || `Shop #${sq.shopId}`}</strong>:
+                                  <span className="text-[10px] text-ink-soft ml-1">({fromArea?.name || sq.fromProvinceCode} · {zoneLabel})</span>
+                                </span>
+                                <span className="tnum shrink-0 font-semibold text-ink">
+                                  {formatVND(sq.fee)}
+                                  {shipDiscount > 0 && (
+                                    <span className="ml-1 text-emerald-600 font-bold">(-{formatVND(shipDiscount)})</span>
+                                  )}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   )}
                   {quote.totals.shippingDiscount > 0 && (
