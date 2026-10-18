@@ -6,15 +6,20 @@ import { formatVND } from '../../lib/format';
 /** Tủ hàng công khai của một curator; link sản phẩm mang ref=curator:<id> để quy kết đơn. */
 export function CuratorShowcasePage() {
   const id = Number(useParams<{ id: string }>().id);
-  const { data, isLoading, isError } = usePublicCurator(id);
+  const { data, isLoading, isError, refetch } = usePublicCurator(id);
 
-  if (isLoading) return <div className="mx-auto max-w-6xl px-4 py-16 text-center text-sm text-ink-soft">Đang tải…</div>;
+  if (isLoading) return <div className="mx-auto max-w-6xl px-4 py-16 text-center text-sm text-ink-soft">Đang tải tủ hàng…</div>;
   if (isError || !data) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <p className="text-base font-bold text-ink">Không tìm thấy tủ hàng</p>
-        <p className="mt-1 text-sm text-ink-soft">Curator không tồn tại hoặc chưa được duyệt.</p>
-        <Link to="/curators" className="btn btn--soft mt-5 inline-flex">Xem các curator khác</Link>
+        <p className="mt-1 text-sm text-ink-soft">Curator không tồn tại hoặc chưa được duyệt trên sàn.</p>
+        <div className="mt-5 flex justify-center gap-3">
+          <button type="button" onClick={() => refetch()} className="btn btn--primary inline-flex text-xs">
+            Thử tải lại
+          </button>
+          <Link to="/curators" className="btn btn--soft inline-flex text-xs">Xem các curator khác</Link>
+        </div>
       </div>
     );
   }

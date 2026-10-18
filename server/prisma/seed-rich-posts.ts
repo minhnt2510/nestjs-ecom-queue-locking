@@ -170,9 +170,14 @@ async function main() {
     },
   ];
 
+  await prisma.sellerPost.deleteMany();
   for (const post of richPosts) {
     await prisma.sellerPost.create({
-      data: post,
+      data: {
+        ...post,
+        publishedAt: new Date(),
+        productIds: post.productId ? [post.productId] : [],
+      },
     });
   }
 

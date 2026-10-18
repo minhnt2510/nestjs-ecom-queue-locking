@@ -189,7 +189,7 @@ export function usePublicCurator(id: number) {
     queryKey: ['/curators', id],
     queryFn: async () => (await curatorControllerGetPublic(id)).data as unknown as PublicCurator,
     enabled: Number.isFinite(id) && id > 0,
-    retry: false,
+    retry: 1,
   });
 }
 

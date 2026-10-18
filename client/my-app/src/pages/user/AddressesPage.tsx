@@ -36,7 +36,12 @@ export function AddressesPage() {
     queryKey: ['/addresses'],
     queryFn: async () => (await addressControllerFindAll()).data,
   });
-  const addresses = addressesQuery.data ?? [];
+  const rawAddresses = addressesQuery.data;
+  const addresses: any[] = Array.isArray(rawAddresses)
+    ? rawAddresses
+    : Array.isArray((rawAddresses as any)?.data)
+    ? (rawAddresses as any).data
+    : [];
   const { data: areas = [] } = useQuery({
     queryKey: ['/areas'],
     queryFn: async () => (await areaControllerList()).data,

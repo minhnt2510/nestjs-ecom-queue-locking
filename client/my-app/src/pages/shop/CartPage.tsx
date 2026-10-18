@@ -1133,7 +1133,14 @@ export function CartPage() {
                             const fromArea = areas.find((a) => a.code === sq.fromProvinceCode);
                             const shopQuote = quote.shops.find((s) => s.shopId === sq.shopId);
                             const shipDiscount = shopQuote?.shippingDiscount ?? 0;
-                            const zoneLabel = sq.zone === 'SAME_PROVINCE' ? 'Cùng tỉnh' : sq.zone === 'SAME_REGION' ? 'Cùng miền' : 'Khác miền';
+                            const zoneLabel =
+                              sq.zone === 'SAME_PROVINCE'
+                                ? 'Cùng tỉnh'
+                                : sq.zone === 'SAME_REGION'
+                                ? 'Cùng miền'
+                                : sq.zone === 'NEAR_REGION'
+                                ? 'Cận miền'
+                                : 'Xuyên miền';
 
                             return (
                               <div key={sq.shopId} className="flex items-center justify-between text-ink-soft">

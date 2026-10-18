@@ -27,15 +27,24 @@ async function main() {
     }
   }
 
-  // Also check CuratorProfile bio
+  // Also check CuratorProfile bio & niche
   const profiles = await prisma.curatorProfile.findMany();
   for (const p of profiles) {
+    const updateData: any = {};
     if (p.bio && (p.bio.includes('?') || p.bio.includes(''))) {
       console.log(`Corrupted bio in profile #${p.id}: ${p.bio}`);
+      updateData.bio = 'Chuyên gia phong cách sống và thẩm mỹ thủ công đương đại. Tuyển chọn các tác phẩm tinh hoa từ các xưởng thủ công Việt Nam.';
+    }
+    if (p.niche && p.niche.includes('?')) {
+      console.log(`Corrupted niche in profile #${p.id}: ${p.niche}`);
+      updateData.niche = 'Gốm & Lụa Việt Nam';
+    }
+    if (Object.keys(updateData).length > 0) {
       await prisma.curatorProfile.update({
         where: { id: p.id },
-        data: { bio: 'Chuyên gia phong cách sống và thẩm mỹ thủ công đương đại. Tuyển chọn các tác phẩm tinh hoa từ các xưởng thủ công Việt Nam.' },
+        data: updateData,
       });
+      console.log(`Updated profile #${p.id} with:`, updateData);
     }
   }
 
