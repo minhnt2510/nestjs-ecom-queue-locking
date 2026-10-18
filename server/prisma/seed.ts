@@ -115,38 +115,12 @@ async function main() {
   console.log('🏛️ Bắt đầu khởi tạo dữ liệu Luxury Marketplace...');
 
   // Xóa sạch dữ liệu cũ theo đúng thứ tự ràng buộc
-  await prisma.sellerPost.deleteMany();
-  await prisma.sellerFollow.deleteMany();
-  await prisma.cartItem.deleteMany();
-  await prisma.orderHistory.deleteMany();
-  await prisma.productSKUSnapshot.deleteMany();
-  await prisma.order.deleteMany();
-  await prisma.paymentIntentItem.deleteMany();
-  await prisma.paymentIntent.deleteMany();
-  await prisma.productView.deleteMany();
-  await prisma.review.deleteMany();
-  await prisma.wishlistItem.deleteMany();
-  await prisma.sKU.deleteMany();
-  await prisma.variantOption.deleteMany();
-  await prisma.variant.deleteMany();
-  await prisma.productsCategory.deleteMany();
-  await prisma.productTranslation.deleteMany();
-  await prisma.product.deleteMany();
-  await prisma.categoryTranslation.deleteMany();
-  await prisma.category.deleteMany();
-  await prisma.brandTranslation.deleteMany();
-  await prisma.brand.deleteMany();
-  await prisma.userAddress.deleteMany();
-  await prisma.wallet.deleteMany();
-  await prisma.refreshToken.deleteMany();
-  await prisma.device.deleteMany();
-  await prisma.notification.deleteMany();
-  await prisma.shopSetting.deleteMany();
-  await prisma.user.deleteMany();
-  await prisma.permissionsRole.deleteMany();
-  await prisma.role.deleteMany();
-  await prisma.permission.deleteMany();
-  await prisma.language.deleteMany();
+  await prisma.$executeRawUnsafe(`
+    TRUNCATE TABLE 
+      "User", "Role", "Permission", "Language", "Product", "Category", "Brand", 
+      "Order", "ParentOrder", "Promotion", "Wallet", "PaymentIntent" 
+    CASCADE;
+  `);
 
   // ── Permissions & Roles ──────────────────────────────────────────────────
   console.log('  → Thiết lập quyền & vai trò...');

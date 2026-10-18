@@ -5,41 +5,41 @@
 ALTER TYPE "PromotionType" ADD VALUE IF NOT EXISTS 'COMBO';
 
 -- CreateEnum
-CREATE TYPE "PromotionDiscountType" AS ENUM ('PERCENT', 'AMOUNT', 'FREESHIP');
-CREATE TYPE "PromotionAudience" AS ENUM ('ALL', 'FOLLOWERS', 'NEW_BUYERS', 'RETURNING');
-CREATE TYPE "ComboType" AS ENUM ('BUY_X_GET_Y', 'MULTI_BUY', 'BUNDLE_PRICE');
-CREATE TYPE "RedemptionStatus" AS ENUM ('RESERVED', 'USED', 'RELEASED');
+DO $$ BEGIN CREATE TYPE "PromotionDiscountType" AS ENUM ('PERCENT', 'AMOUNT', 'FREESHIP'); EXCEPTION WHEN duplicate_object THEN null; END $$;
+DO $$ BEGIN CREATE TYPE "PromotionAudience" AS ENUM ('ALL', 'FOLLOWERS', 'NEW_BUYERS', 'RETURNING'); EXCEPTION WHEN duplicate_object THEN null; END $$;
+DO $$ BEGIN CREATE TYPE "ComboType" AS ENUM ('BUY_X_GET_Y', 'MULTI_BUY', 'BUNDLE_PRICE'); EXCEPTION WHEN duplicate_object THEN null; END $$;
+DO $$ BEGIN CREATE TYPE "RedemptionStatus" AS ENUM ('RESERVED', 'USED', 'RELEASED'); EXCEPTION WHEN duplicate_object THEN null; END $$;
 
 -- AlterTable Promotion
 ALTER TABLE "Promotion" ALTER COLUMN "discountPercent" SET DEFAULT 0;
 ALTER TABLE "Promotion"
-  ADD COLUMN "discountType" "PromotionDiscountType" NOT NULL DEFAULT 'PERCENT',
-  ADD COLUMN "discountAmount" INTEGER,
-  ADD COLUMN "maxDiscount" INTEGER,
-  ADD COLUMN "minOrderValue" INTEGER NOT NULL DEFAULT 0,
-  ADD COLUMN "perUserLimit" INTEGER,
-  ADD COLUMN "audience" "PromotionAudience" NOT NULL DEFAULT 'ALL',
-  ADD COLUMN "comboType" "ComboType",
-  ADD COLUMN "comboBuyQty" INTEGER,
-  ADD COLUMN "comboGetQty" INTEGER,
-  ADD COLUMN "comboPercent" DOUBLE PRECISION,
-  ADD COLUMN "comboPrice" INTEGER;
+  ADD COLUMN IF NOT EXISTS "discountType" "PromotionDiscountType" NOT NULL DEFAULT 'PERCENT',
+  ADD COLUMN IF NOT EXISTS "discountAmount" INTEGER,
+  ADD COLUMN IF NOT EXISTS "maxDiscount" INTEGER,
+  ADD COLUMN IF NOT EXISTS "minOrderValue" INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS "perUserLimit" INTEGER,
+  ADD COLUMN IF NOT EXISTS "audience" "PromotionAudience" NOT NULL DEFAULT 'ALL',
+  ADD COLUMN IF NOT EXISTS "comboType" "ComboType",
+  ADD COLUMN IF NOT EXISTS "comboBuyQty" INTEGER,
+  ADD COLUMN IF NOT EXISTS "comboGetQty" INTEGER,
+  ADD COLUMN IF NOT EXISTS "comboPercent" DOUBLE PRECISION,
+  ADD COLUMN IF NOT EXISTS "comboPrice" INTEGER;
 
 -- AlterTable Order
 ALTER TABLE "Order"
-  ADD COLUMN "itemsSubtotal" INTEGER NOT NULL DEFAULT 0,
-  ADD COLUMN "productDiscount" INTEGER NOT NULL DEFAULT 0,
-  ADD COLUMN "comboDiscount" INTEGER NOT NULL DEFAULT 0,
-  ADD COLUMN "voucherDiscount" INTEGER NOT NULL DEFAULT 0,
-  ADD COLUMN "shippingFee" INTEGER NOT NULL DEFAULT 0,
-  ADD COLUMN "shippingDiscount" INTEGER NOT NULL DEFAULT 0,
-  ADD COLUMN "totalAmount" INTEGER NOT NULL DEFAULT 0;
+  ADD COLUMN IF NOT EXISTS "itemsSubtotal" INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS "productDiscount" INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS "comboDiscount" INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS "voucherDiscount" INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS "shippingFee" INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS "shippingDiscount" INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS "totalAmount" INTEGER NOT NULL DEFAULT 0;
 
 -- AlterTable PaymentIntent
-ALTER TABLE "PaymentIntent" ADD COLUMN "pricing" JSONB;
+ALTER TABLE "PaymentIntent" ADD COLUMN IF NOT EXISTS "pricing" JSONB;
 
 -- CreateTable FlashSaleItem
-CREATE TABLE "FlashSaleItem" (
+CREATE TABLE IF NOT EXISTS "FlashSaleItem" (
     "id" SERIAL NOT NULL,
     "promotionId" INTEGER NOT NULL,
     "skuId" INTEGER NOT NULL,
@@ -54,7 +54,7 @@ CREATE TABLE "FlashSaleItem" (
 );
 
 -- CreateTable PromotionRedemption
-CREATE TABLE "PromotionRedemption" (
+CREATE TABLE IF NOT EXISTS "PromotionRedemption" (
     "id" SERIAL NOT NULL,
     "promotionId" INTEGER NOT NULL,
     "userId" INTEGER NOT NULL,
@@ -72,17 +72,26 @@ CREATE TABLE "PromotionRedemption" (
 );
 
 -- CreateIndex
-CREATE UNIQUE INDEX "FlashSaleItem_promotionId_skuId_key" ON "FlashSaleItem"("promotionId", "skuId");
-CREATE INDEX "FlashSaleItem_skuId_idx" ON "FlashSaleItem"("skuId");
-CREATE INDEX "PromotionRedemption_promotionId_userId_status_idx" ON "PromotionRedemption"("promotionId", "userId", "status");
-CREATE INDEX "PromotionRedemption_flashSaleItemId_userId_status_idx" ON "PromotionRedemption"("flashSaleItemId", "userId", "status");
-CREATE INDEX "PromotionRedemption_orderId_idx" ON "PromotionRedemption"("orderId");
-CREATE INDEX "PromotionRedemption_paymentIntentId_idx" ON "PromotionRedemption"("paymentIntentId");
+CREATE UNIQUE INDEX IF NOT EXISTS "FlashSaleItem_promotionId_skuId_key" ON "FlashSaleItem"("promotionId", "skuId");
+CREATE INDEX IF NOT EXISTS "FlashSaleItem_skuId_idx" ON "FlashSaleItem"("skuId");
+CREATE INDEX IF NOT EXISTS "PromotionRedemption_promotionId_userId_status_idx" ON "PromotionRedemption"("promotionId", "userId", "status");
+CREATE INDEX IF NOT EXISTS "PromotionRedemption_flashSaleItemId_userId_status_idx" ON "PromotionRedemption"("flashSaleItemId", "userId", "status");
+CREATE INDEX IF NOT EXISTS "PromotionRedemption_orderId_idx" ON "PromotionRedemption"("orderId");
+CREATE INDEX IF NOT EXISTS "PromotionRedemption_paymentIntentId_idx" ON "PromotionRedemption"("paymentIntentId");
 
 -- AddForeignKey
-ALTER TABLE "FlashSaleItem" ADD CONSTRAINT "FlashSaleItem_promotionId_fkey" FOREIGN KEY ("promotionId") REFERENCES "Promotion"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-ALTER TABLE "FlashSaleItem" ADD CONSTRAINT "FlashSaleItem_skuId_fkey" FOREIGN KEY ("skuId") REFERENCES "SKU"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-ALTER TABLE "PromotionRedemption" ADD CONSTRAINT "PromotionRedemption_promotionId_fkey" FOREIGN KEY ("promotionId") REFERENCES "Promotion"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+DO $$ BEGIN
+  ALTER TABLE "FlashSaleItem" ADD CONSTRAINT "FlashSaleItem_promotionId_fkey" FOREIGN KEY ("promotionId") REFERENCES "Promotion"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
+DO $$ BEGIN
+  ALTER TABLE "FlashSaleItem" ADD CONSTRAINT "FlashSaleItem_skuId_fkey" FOREIGN KEY ("skuId") REFERENCES "SKU"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
+DO $$ BEGIN
+  ALTER TABLE "PromotionRedemption" ADD CONSTRAINT "PromotionRedemption_promotionId_fkey" FOREIGN KEY ("promotionId") REFERENCES "Promotion"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
 
 -- Backfill tổng tiền cho đơn cũ từ snapshot (giá đã giảm + tiền giảm ghi trên dòng).
 UPDATE "Order" o SET
