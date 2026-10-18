@@ -73,7 +73,7 @@ function ShopVouchers({
   onAdd: (code: string) => void;
   onRemove: (code: string) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   if (!quote) return null;
   const shop = quote.shops.find((s) => s.shopId === shopId);
   const offers = quote.offers.filter((o) => o.shopId === shopId);
@@ -397,6 +397,20 @@ export function CartPage() {
     );
   }
 
+  // Tự động nhận diện mã tỉnh/thành nếu dữ liệu địa chỉ cũ chưa có provinceCode
+  const resolveProvinceCode = (addr: { provinceCode?: string | null; province?: string | null; detail?: string | null; address?: string | null }) => {
+    if (addr.provinceCode) return addr.provinceCode;
+    const text = `${addr.province ?? ''} ${addr.detail ?? ''} ${addr.address ?? ''}`.toLowerCase();
+    if (!text.trim()) return '';
+    const match = areas.find((a) => text.includes(a.name.toLowerCase()) || a.name.toLowerCase().includes(text.trim()));
+    if (match) return match.code;
+    if (text.includes('hồ chí minh') || text.includes('hcm') || text.includes('sài gòn')) return 'HO_CHI_MINH';
+    if (text.includes('hà nội') || text.includes('hn')) return 'HA_NOI';
+    if (text.includes('đà nẵng')) return 'DA_NANG';
+    if (text.includes('lâm đồng') || text.includes('đà lạt')) return 'LAM_DONG';
+    return '';
+  };
+
   // Điền sẵn thông tin nhận hàng một lần cho mỗi tài khoản: địa chỉ người này dùng lần trước,
   // nếu chưa có thì địa chỉ mặc định trong sổ địa chỉ. Không bao giờ lấy dữ liệu của tài khoản khác.
   useEffect(() => {
@@ -419,17 +433,30 @@ export function CartPage() {
       setShippingName(saved.name || user.name || '');
       setShippingPhone(saved.phone || user.phoneNumber || '');
       setShippingAddress(saved.address);
-      setShippingProvinceCode(saved.provinceCode || '');
+      const code = saved.provinceCode || resolveProvinceCode({ address: saved.address });
+      setShippingProvinceCode(code);
     } else if (defaultAddr) {
       setShippingName(defaultAddr.fullName);
       setShippingPhone(defaultAddr.phone);
       setShippingAddress(`${defaultAddr.detail}, ${defaultAddr.ward}, ${defaultAddr.district}, ${defaultAddr.province}`);
-      setShippingProvinceCode(defaultAddr.provinceCode || '');
+      const code = defaultAddr.provinceCode || resolveProvinceCode(defaultAddr);
+      setShippingProvinceCode(code);
     } else {
       setShippingName(user.name || '');
       setShippingPhone(user.phoneNumber || '');
     }
-  }, [user, addresses, addressesRes]);
+  }, [user, addresses, addressesRes, areas]);
+
+  // Nếu đã có địa chỉ giao hàng mà mã tỉnh chưa có, tự động dò tìm theo danh sách tỉnh/thành
+  useEffect(() => {
+    if (!shippingProvinceCode && shippingAddress && areas.length > 0) {
+      const code = resolveProvinceCode({ address: shippingAddress });
+      if (code) {
+        setShippingProvinceCode(code);
+        setShippingError(null);
+      }
+    }
+  }, [shippingAddress, shippingProvinceCode, areas]);
 
   useEffect(() => {
     if (!user || prefilledFor.current !== user.id || !shippingAddress) return;
@@ -670,8 +697,16 @@ export function CartPage() {
           </Link>
         </div>
       ) : (
-        <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_320px]">
+        <div className="mt-4 grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_360px]">
           <div className="flex flex-col gap-4">
+            {/* AI Cart Optimizer */}
+            {authenticated && items.length > 0 && (
+              <CartAiOptimizer
+                selectedIds={Array.from(selected)}
+                onApplyVoucher={(code) => addCode(code)}
+              />
+            )}
+
             {groups.map((group) => {
               const groupIds = group.items.map((i) => i.id);
               const groupAll = groupIds.every((id) => selected.has(id));
@@ -872,33 +907,31 @@ export function CartPage() {
             </label>
           </div>
 
-          <aside className="rounded-lg bg-white p-5 shadow-[var(--shadow-card)] lg:sticky lg:top-32">
-            {/* AI Cart Optimizer */}
-            <CartAiOptimizer
-              selectedIds={Array.from(selected)}
-              onApplyVoucher={(code) => addCode(code)}
-            />
-
+          <aside className="rounded-lg bg-white p-5 shadow-[var(--shadow-card)] lg:sticky lg:top-24">
             <h2 className="text-sm font-bold text-ink">Tóm tắt đơn hàng</h2>
 
             {/* thông tin giao hàng */}
             {authenticated && items.length > 0 && (
-              <div className="mt-4 border-t border-line pt-4">
+              <div className="mt-3.5 border-t border-line pt-3.5">
                 <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-soft">
                   <MapPin size={13} aria-hidden />
                   Thông tin giao hàng
                 </p>
                 {addresses.length > 0 && (
-                  <div className="mt-2.5 mb-3">
+                  <div className="mt-2.5 mb-2.5">
                     <select
-                      className="input w-full cursor-pointer text-sm font-medium text-ink bg-paper-emit border-line"
+                      className="input w-full cursor-pointer text-xs font-medium text-ink bg-paper-emit border-line"
                       onChange={(e) => {
                         const addr = addresses.find(a => a.id.toString() === e.target.value);
                         if (addr) {
                           setShippingName(addr.fullName);
                           setShippingPhone(addr.phone);
                           setShippingAddress(`${addr.detail}, ${addr.ward}, ${addr.district}, ${addr.province}`);
-                          if (addr.provinceCode) setShippingProvinceCode(addr.provinceCode);
+                          const pCode = addr.provinceCode || resolveProvinceCode(addr);
+                          if (pCode) {
+                            setShippingProvinceCode(pCode);
+                            setShippingError(null);
+                          }
                         }
                       }}
                       defaultValue=""
@@ -912,16 +945,16 @@ export function CartPage() {
                     </select>
                   </div>
                 )}
-                <div className="mt-2.5 flex flex-col gap-2.5">
+                <div className="mt-2 flex flex-col gap-2">
                   <input
-                    className="input"
+                    className="input text-xs"
                     placeholder="Tên người nhận *"
                     value={shippingName}
                     onChange={(e) => setShippingName(e.target.value)}
                     aria-label="Tên người nhận"
                   />
                   <input
-                    className="input"
+                    className="input text-xs"
                     placeholder="Số điện thoại *"
                     type="tel"
                     value={shippingPhone}
@@ -929,9 +962,12 @@ export function CartPage() {
                     aria-label="Số điện thoại người nhận"
                   />
                   <select
-                    className="input w-full cursor-pointer"
+                    className="input w-full cursor-pointer text-xs"
                     value={shippingProvinceCode}
-                    onChange={(e) => setShippingProvinceCode(e.target.value)}
+                    onChange={(e) => {
+                      setShippingProvinceCode(e.target.value);
+                      setShippingError(null);
+                    }}
                     aria-label="Tỉnh/thành nhận hàng"
                   >
                     <option value="">-- Tỉnh/thành nhận hàng * --</option>
@@ -940,7 +976,7 @@ export function CartPage() {
                     ))}
                   </select>
                   <textarea
-                    className="input min-h-16 w-full resize-y"
+                    className="input min-h-14 w-full resize-y text-xs"
                     placeholder="Địa chỉ nhận hàng *"
                     value={shippingAddress}
                     onChange={(e) => setShippingAddress(e.target.value)}
@@ -961,13 +997,13 @@ export function CartPage() {
             )}
 
             {authenticated && items.length > 0 && (
-              <div className="mt-4 border-t border-line pt-4">
+              <div className="mt-3.5 border-t border-line pt-3.5">
                 <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-soft">
                   <BadgePercent size={13} aria-hidden />
                   Mã giảm giá
                 </p>
                 <form
-                  className="mt-2.5 flex items-stretch gap-2"
+                  className="mt-2 flex items-stretch gap-2"
                   onSubmit={(e) => {
                     e.preventDefault();
                     addCode(voucherInput);
@@ -975,8 +1011,8 @@ export function CartPage() {
                   }}
                 >
                   <input
-                    className="input tnum"
-                    placeholder="Nhập mã (vd: SALE20)"
+                    className="input tnum text-xs"
+                    placeholder="Nhập mã (vd: LUAVIP10)"
                     value={voucherInput}
                     onChange={(e) => setVoucherInput(e.target.value.toUpperCase())}
                     maxLength={20}
@@ -986,6 +1022,37 @@ export function CartPage() {
                     <span className="btn-label">Áp dụng</span>
                   </button>
                 </form>
+
+                {/* Gợi ý voucher có sẵn từ các shop trong giỏ */}
+                {quote?.offers && quote.offers.length > 0 && (
+                  <div className="mt-2.5">
+                    <span className="text-[11px] text-ink-soft block mb-1.5 font-medium">Mã có sẵn từ các shop:</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {quote.offers.map((o) => {
+                        const using = voucherCodes.includes(o.code);
+                        return (
+                          <button
+                            key={o.promotionId}
+                            type="button"
+                            onClick={() => (using ? removeCode(o.code) : addCode(o.code))}
+                            className={clsx(
+                              'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border transition-all',
+                              using
+                                ? 'bg-accent text-white border-accent shadow-xs'
+                                : 'bg-paper text-ink border-line hover:border-accent hover:text-accent'
+                            )}
+                            title={offerText(o)}
+                          >
+                            <BadgePercent size={11} />
+                            <span>{o.code}</span>
+                            {using && <X size={10} />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 {orphanErrors.map((e) => (
                   <p key={e.code} className="mt-1.5 flex items-center gap-1.5 text-xs text-error">
                     <span className="tnum font-bold">{e.code}</span> {e.reason}
@@ -994,8 +1061,8 @@ export function CartPage() {
                     </button>
                   </p>
                 ))}
-                <p className="mt-1.5 text-xs text-ink-soft">
-                  Mỗi shop dùng được 1 voucher giảm giá và 1 voucher freeship. Chọn voucher ngay dưới từng shop.
+                <p className="mt-1.5 text-[11px] text-ink-soft">
+                  Mỗi shop dùng được 1 voucher giảm giá và 1 voucher freeship.
                 </p>
               </div>
             )}

@@ -194,6 +194,8 @@ async function main() {
       banner: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1200&q=85',
       logo: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=400&q=80',
       description: 'Xưởng may đo lụa tơ tằm thủ công, áo dài cách tân và váy đầm thiết kế thanh lịch, gìn giữ nét duyên dáng Việt Nam.',
+      pickupProvinceCode: 'HA_NOI',
+      pickupAddress: 'Số 12 Phố Tràng Tiền, Quận Hoàn Kiếm, Hà Nội',
     },
     {
       email: 'heritage@oxford.com',
@@ -204,6 +206,8 @@ async function main() {
       banner: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=1200&q=85',
       logo: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=400&q=80',
       description: 'Chế tác đồ da mộc thủ công từ da thảo mộc cao cấp. Từng đường kim mũi chỉ khâu tay tinh tế, bền bỉ theo năm tháng.',
+      pickupProvinceCode: 'HA_NOI',
+      pickupAddress: 'Số 88 Hàng Gai, Quận Hoàn Kiếm, Hà Nội',
     },
     {
       email: 'chrono@heritage.com',
@@ -214,6 +218,8 @@ async function main() {
       banner: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1200&q=85',
       logo: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=400&q=80',
       description: 'Trang sức bạc 925 thủ công và đá ngọc tự nhiên, thiết kế tối giản, tinh tế cho người yêu phong cách thanh lịch.',
+      pickupProvinceCode: 'DA_NANG',
+      pickupAddress: 'Số 15 Lê Duẩn, Quận Hải Châu, Đà Nẵng',
     },
     {
       email: 'larome@perfume.com',
@@ -224,6 +230,8 @@ async function main() {
       banner: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=1200&q=85',
       logo: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=400&q=80',
       description: 'Tuyển chọn các dòng trà sen Tây Hồ ướp bông gạo, Shan Tuyết cổ thụ Hà Giang và trà thảo mộc tự nhiên thơm ngọt thanh tao.',
+      pickupProvinceCode: 'LAM_DONG',
+      pickupAddress: 'Đồi Chè Cầu Đất, TP. Đà Lạt, Lâm Đồng',
     },
     {
       email: 'nordic@living.com',
@@ -234,12 +242,14 @@ async function main() {
       banner: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&q=85',
       logo: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=400&q=80',
       description: 'Sản phẩm gốm mộc vuốt tay thủ công men hỏa biến, mang vẻ đẹp tự nhiên, mộc mạc và ấm áp cho không gian sống.',
+      pickupProvinceCode: 'HO_CHI_MINH',
+      pickupAddress: 'Số 42 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
     },
   ];
 
   const createdSellers: any[] = [];
   for (const s of luxurySellers) {
-    const { banner, description, logo, ...userData } = s;
+    const { banner, description, logo, pickupProvinceCode, pickupAddress, ...userData } = s;
     const seller = await prisma.user.create({
       data: {
         ...userData,
@@ -248,7 +258,14 @@ async function main() {
         status: 'ACTIVE',
         avatar: userData.avatar,
         shopSetting: {
-          create: { banner, description, logo, vacationMode: false },
+          create: {
+            banner,
+            description,
+            logo,
+            vacationMode: false,
+            pickupProvinceCode,
+            pickupAddress,
+          },
         },
       },
     });
@@ -607,6 +624,7 @@ async function main() {
       fullName: 'Nguyễn Tấn Minh',
       phone: '0901234567',
       province: 'Hồ Chí Minh',
+      provinceCode: 'HO_CHI_MINH',
       district: 'Quận 1',
       ward: 'Phường Bến Nghé',
       detail: 'Penthouse 18, Tòa nhà Saigon Landmark, Đường Lê Lợi',
