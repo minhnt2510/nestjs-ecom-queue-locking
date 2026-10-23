@@ -35,6 +35,8 @@ jobs:
     env:
       # Database chỉ dùng trong lần chạy CI, xóa khi job kết thúc.
       DATABASE_URL: postgresql://ci:ci@localhost:5432/vendaria_ci
+      # Prisma client sinh ra rất lớn: tsc cần hơn 2 GB heap mặc định của Node.
+      NODE_OPTIONS: --max-old-space-size=4096
     steps:
       - uses: actions/checkout@v4
 

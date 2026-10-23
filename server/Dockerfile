@@ -14,8 +14,9 @@ COPY prisma ./prisma
 RUN DATABASE_URL=$BUILD_DATABASE_URL npm ci
 
 COPY . .
+# Prisma client sinh ra rất lớn: tsc cần hơn 2 GB heap mặc định của Node.
 RUN DATABASE_URL=$BUILD_DATABASE_URL npx prisma generate \
-  && DATABASE_URL=$BUILD_DATABASE_URL npm run build \
+  && DATABASE_URL=$BUILD_DATABASE_URL NODE_OPTIONS=--max-old-space-size=4096 npm run build \
   && mkdir -p uploads private-storage
 
 ENV NODE_ENV=production
