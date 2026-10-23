@@ -94,12 +94,7 @@ import { VoucherPage } from './pages/events/VoucherPage';
 import { CouponPage } from './pages/events/CouponPage';
 import { FreeshipPage } from './pages/events/FreeshipPage';
 import { OutletPage } from './pages/events/OutletPage';
-import { TopupPage } from './pages/events/TopupPage';
 import { Deal1KPage } from './pages/events/Deal1KPage';
-import { ShopVideoPage } from './pages/events/ShopVideoPage';
-import { ShopLivePage } from './pages/events/ShopLivePage';
-import { InternationalPage } from './pages/events/InternationalPage';
-import { LoyaltyPage } from './pages/events/LoyaltyPage';
 import { FlashSalePage } from './pages/events/FlashSalePage';
 import { ZeroFeePage } from './pages/events/ZeroFeePage';
 import { BogoPage } from './pages/events/BogoPage';
@@ -141,12 +136,7 @@ const router = createBrowserRouter([
           { path: 'events/coupon', element: <CouponPage /> },
           { path: 'events/freeship', element: <FreeshipPage /> },
           { path: 'events/outlet', element: <OutletPage /> },
-          { path: 'events/topup', element: <TopupPage /> },
           { path: 'events/deal-1k', element: <Deal1KPage /> },
-          { path: 'events/video', element: <ShopVideoPage /> },
-          { path: 'events/live', element: <ShopLivePage /> },
-          { path: 'events/international', element: <InternationalPage /> },
-          { path: 'events/loyalty', element: <LoyaltyPage /> },
           { path: 'events/flash-sale', element: <FlashSalePage /> },
           { path: 'events/zero-fee', element: <ZeroFeePage /> },
           { path: 'events/bogo', element: <BogoPage /> },

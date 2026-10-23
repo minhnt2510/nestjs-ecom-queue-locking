@@ -6517,6 +6517,26 @@
                                           },
                                           "vacationMode": {
                                             "type": "boolean"
+                                          },
+                                          "pickupAddress": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "pickupProvinceCode": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
                                           }
                                         },
                                         "additionalProperties": false
@@ -6554,6 +6574,9 @@
                               "count"
                             ],
                             "additionalProperties": false
+                          },
+                          "soldCount": {
+                            "type": "number"
                           }
                         },
                         "required": [
@@ -7168,6 +7191,26 @@
                                     },
                                     "vacationMode": {
                                       "type": "boolean"
+                                    },
+                                    "pickupAddress": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "pickupProvinceCode": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
                                     }
                                   },
                                   "additionalProperties": false
@@ -7205,6 +7248,9 @@
                         "count"
                       ],
                       "additionalProperties": false
+                    },
+                    "soldCount": {
+                      "type": "number"
                     }
                   },
                   "required": [
@@ -7793,6 +7839,26 @@
                                       },
                                       "vacationMode": {
                                         "type": "boolean"
+                                      },
+                                      "pickupAddress": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "pickupProvinceCode": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
                                       }
                                     },
                                     "additionalProperties": false
@@ -7830,6 +7896,9 @@
                           "count"
                         ],
                         "additionalProperties": false
+                      },
+                      "soldCount": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -7873,12 +7942,14 @@
                 "type": "object",
                 "properties": {
                   "basePrice": {
-                    "type": "number",
-                    "exclusiveMinimum": 0
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
                   },
                   "virtualPrice": {
-                    "type": "number",
-                    "exclusiveMinimum": 0
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
                   },
                   "brandId": {
                     "type": "integer",
@@ -7986,8 +8057,9 @@
                           "minLength": 1
                         },
                         "price": {
-                          "type": "number",
-                          "exclusiveMinimum": 0
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
                         },
                         "stock": {
                           "type": "integer",
@@ -8685,6 +8757,26 @@
                                     },
                                     "vacationMode": {
                                       "type": "boolean"
+                                    },
+                                    "pickupAddress": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "pickupProvinceCode": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
                                     }
                                   },
                                   "additionalProperties": false
@@ -8722,6 +8814,9 @@
                         "count"
                       ],
                       "additionalProperties": false
+                    },
+                    "soldCount": {
+                      "type": "number"
                     }
                   },
                   "required": [
@@ -9317,6 +9412,26 @@
                                     },
                                     "vacationMode": {
                                       "type": "boolean"
+                                    },
+                                    "pickupAddress": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "pickupProvinceCode": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
                                     }
                                   },
                                   "additionalProperties": false
@@ -9354,6 +9469,9 @@
                         "count"
                       ],
                       "additionalProperties": false
+                    },
+                    "soldCount": {
+                      "type": "number"
                     }
                   },
                   "required": [
@@ -9405,12 +9523,14 @@
                 "type": "object",
                 "properties": {
                   "basePrice": {
-                    "type": "number",
-                    "exclusiveMinimum": 0
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
                   },
                   "virtualPrice": {
-                    "type": "number",
-                    "exclusiveMinimum": 0
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
                   },
                   "brandId": {
                     "type": "integer",
@@ -9514,8 +9634,9 @@
                           "minLength": 1
                         },
                         "price": {
-                          "type": "number",
-                          "exclusiveMinimum": 0
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
                         },
                         "stock": {
                           "type": "integer",
@@ -10212,6 +10333,26 @@
                                     },
                                     "vacationMode": {
                                       "type": "boolean"
+                                    },
+                                    "pickupAddress": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "pickupProvinceCode": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
                                     }
                                   },
                                   "additionalProperties": false
@@ -10249,6 +10390,9 @@
                         "count"
                       ],
                       "additionalProperties": false
+                    },
+                    "soldCount": {
+                      "type": "number"
                     }
                   },
                   "required": [
@@ -10865,6 +11009,26 @@
                                     },
                                     "vacationMode": {
                                       "type": "boolean"
+                                    },
+                                    "pickupAddress": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "pickupProvinceCode": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
                                     }
                                   },
                                   "additionalProperties": false
@@ -10902,6 +11066,9 @@
                         "count"
                       ],
                       "additionalProperties": false
+                    },
+                    "soldCount": {
+                      "type": "number"
                     }
                   },
                   "required": [
@@ -11530,6 +11697,26 @@
                                     },
                                     "vacationMode": {
                                       "type": "boolean"
+                                    },
+                                    "pickupAddress": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "pickupProvinceCode": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
                                     }
                                   },
                                   "additionalProperties": false
@@ -11567,6 +11754,9 @@
                         "count"
                       ],
                       "additionalProperties": false
+                    },
+                    "soldCount": {
+                      "type": "number"
                     }
                   },
                   "required": [
@@ -13255,6 +13445,7 @@
                                 "enum": [
                                   "SAME_PROVINCE",
                                   "SAME_REGION",
+                                  "NEAR_REGION",
                                   "CROSS_REGION"
                                 ]
                               },
@@ -19118,8 +19309,9 @@
                 "type": "object",
                 "properties": {
                   "amount": {
-                    "type": "number",
-                    "exclusiveMinimum": 0
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
                   },
                   "bankName": {
                     "type": "string",
@@ -20891,66 +21083,6 @@
         ]
       }
     },
-    "/ai/negotiate/buyer-suggest": {
-      "post": {
-        "operationId": "AiController_suggestBuyerNegotiation",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BuyerNegotiateSuggestDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "AI Smart Negotiation: Đề xuất mức giá và soạn tin nhắn mặc cả cho người mua",
-        "tags": [
-          "ai"
-        ]
-      }
-    },
-    "/ai/negotiate/seller-analyze": {
-      "post": {
-        "operationId": "AiController_analyzeSellerNegotiation",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SellerNegotiateAnalyzeDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "AI Seller Deal Advisor: Phân tích lời mặc cả và đề xuất phản hồi cho người bán",
-        "tags": [
-          "ai"
-        ]
-      }
-    },
     "/products/{productId}/reviews": {
       "get": {
         "operationId": "ReviewController_findByProduct",
@@ -22330,6 +22462,26 @@
                                           },
                                           "vacationMode": {
                                             "type": "boolean"
+                                          },
+                                          "pickupAddress": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "pickupProvinceCode": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
                                           }
                                         },
                                         "additionalProperties": false
@@ -22367,6 +22519,9 @@
                               "count"
                             ],
                             "additionalProperties": false
+                          },
+                          "soldCount": {
+                            "type": "number"
                           }
                         },
                         "required": [
@@ -22988,6 +23143,26 @@
                                         },
                                         "vacationMode": {
                                           "type": "boolean"
+                                        },
+                                        "pickupAddress": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "pickupProvinceCode": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
                                         }
                                       },
                                       "additionalProperties": false
@@ -23025,6 +23200,9 @@
                             "count"
                           ],
                           "additionalProperties": false
+                        },
+                        "soldCount": {
+                          "type": "number"
                         }
                       },
                       "required": [
@@ -27283,7 +27461,29 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "id",
+                    "productCount",
+                    "followersCount",
+                    "soldCount"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "productCount": {
+                      "type": "number"
+                    },
+                    "followersCount": {
+                      "type": "number"
+                    },
+                    "soldCount": {
+                      "type": "number",
+                      "description": "Đã bán: đơn đã giao trừ phần đã hoàn trả"
+                    }
+                  }
                 }
               }
             }
@@ -40212,6 +40412,36 @@
                             "status": {
                               "type": "string"
                             },
+                            "note": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "reference": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "paidAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "createdAt": {
                               "type": "string"
                             }
@@ -40221,6 +40451,9 @@
                             "amount",
                             "method",
                             "status",
+                            "note",
+                            "reference",
+                            "paidAt",
                             "createdAt"
                           ],
                           "additionalProperties": false
@@ -40553,6 +40786,36 @@
                           "status": {
                             "type": "string"
                           },
+                          "note": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reference": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "paidAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "createdAt": {
                             "type": "string"
                           }
@@ -40562,6 +40825,9 @@
                           "amount",
                           "method",
                           "status",
+                          "note",
+                          "reference",
+                          "paidAt",
                           "createdAt"
                         ],
                         "additionalProperties": false
@@ -40833,6 +41099,36 @@
                           "status": {
                             "type": "string"
                           },
+                          "note": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reference": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "paidAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "createdAt": {
                             "type": "string"
                           }
@@ -40842,6 +41138,9 @@
                           "amount",
                           "method",
                           "status",
+                          "note",
+                          "reference",
+                          "paidAt",
                           "createdAt"
                         ],
                         "additionalProperties": false
@@ -41113,6 +41412,36 @@
                           "status": {
                             "type": "string"
                           },
+                          "note": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reference": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "paidAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "createdAt": {
                             "type": "string"
                           }
@@ -41122,6 +41451,9 @@
                           "amount",
                           "method",
                           "status",
+                          "note",
+                          "reference",
+                          "paidAt",
                           "createdAt"
                         ],
                         "additionalProperties": false
@@ -41414,6 +41746,36 @@
                           "status": {
                             "type": "string"
                           },
+                          "note": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reference": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "paidAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "createdAt": {
                             "type": "string"
                           }
@@ -41423,6 +41785,9 @@
                           "amount",
                           "method",
                           "status",
+                          "note",
+                          "reference",
+                          "paidAt",
                           "createdAt"
                         ],
                         "additionalProperties": false
@@ -41706,6 +42071,36 @@
                             "status": {
                               "type": "string"
                             },
+                            "note": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "reference": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "paidAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "createdAt": {
                               "type": "string"
                             }
@@ -41715,6 +42110,9 @@
                             "amount",
                             "method",
                             "status",
+                            "note",
+                            "reference",
+                            "paidAt",
                             "createdAt"
                           ],
                           "additionalProperties": false
@@ -41987,6 +42385,36 @@
                           "status": {
                             "type": "string"
                           },
+                          "note": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reference": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "paidAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "createdAt": {
                             "type": "string"
                           }
@@ -41996,6 +42424,9 @@
                           "amount",
                           "method",
                           "status",
+                          "note",
+                          "reference",
+                          "paidAt",
                           "createdAt"
                         ],
                         "additionalProperties": false
@@ -42331,6 +42762,36 @@
                           "status": {
                             "type": "string"
                           },
+                          "note": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reference": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "paidAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "createdAt": {
                             "type": "string"
                           }
@@ -42340,6 +42801,9 @@
                           "amount",
                           "method",
                           "status",
+                          "note",
+                          "reference",
+                          "paidAt",
                           "createdAt"
                         ],
                         "additionalProperties": false
@@ -42632,6 +43096,36 @@
                           "status": {
                             "type": "string"
                           },
+                          "note": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reference": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "paidAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "createdAt": {
                             "type": "string"
                           }
@@ -42641,6 +43135,9 @@
                           "amount",
                           "method",
                           "status",
+                          "note",
+                          "reference",
+                          "paidAt",
                           "createdAt"
                         ],
                         "additionalProperties": false
@@ -42954,6 +43451,36 @@
                           "status": {
                             "type": "string"
                           },
+                          "note": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reference": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "paidAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "createdAt": {
                             "type": "string"
                           }
@@ -42963,6 +43490,355 @@
                           "amount",
                           "method",
                           "status",
+                          "note",
+                          "reference",
+                          "paidAt",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "orderId",
+                    "buyerId",
+                    "shopId",
+                    "status",
+                    "reason",
+                    "note",
+                    "images",
+                    "refundAmount",
+                    "sellerNote",
+                    "returnTrackingCode",
+                    "disputeNote",
+                    "resolution",
+                    "deadlineAt",
+                    "approvedAt",
+                    "receivedAt",
+                    "refundedAt",
+                    "createdAt",
+                    "updatedAt",
+                    "items",
+                    "refunds"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "seller-returns"
+        ]
+      }
+    },
+    "/seller/returns/{id}/refunds/{refundId}/mark-paid": {
+      "post": {
+        "operationId": "SellerReturnsController_markRefundPaid",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "refundId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reference": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 100
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "reference"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "orderId": {
+                      "type": "number"
+                    },
+                    "buyerId": {
+                      "type": "number"
+                    },
+                    "shopId": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "REQUESTED",
+                        "APPROVED",
+                        "REJECTED",
+                        "SHIPPING_BACK",
+                        "RECEIVED",
+                        "REFUNDED",
+                        "DISPUTED",
+                        "CANCELLED"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "DAMAGED",
+                        "WRONG_ITEM",
+                        "NOT_AS_DESCRIBED",
+                        "MISSING_PART",
+                        "CHANGED_MIND",
+                        "OTHER"
+                      ]
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "images": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "refundAmount": {
+                      "type": "number"
+                    },
+                    "sellerNote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "returnTrackingCode": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "disputeNote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "resolution": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "deadlineAt": {
+                      "type": "string"
+                    },
+                    "approvedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "receivedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "refundedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "snapshotId": {
+                            "type": "number"
+                          },
+                          "skuId": {
+                            "type": "number"
+                          },
+                          "quantity": {
+                            "type": "number"
+                          },
+                          "refund": {
+                            "type": "number"
+                          },
+                          "disposition": {
+                            "type": "string",
+                            "enum": [
+                              "PENDING",
+                              "RESTOCK",
+                              "DISCARD"
+                            ]
+                          },
+                          "productName": {
+                            "type": "string"
+                          },
+                          "skuValue": {
+                            "type": "string"
+                          },
+                          "unitPrice": {
+                            "type": "number"
+                          },
+                          "image": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "snapshotId",
+                          "skuId",
+                          "quantity",
+                          "refund",
+                          "disposition"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "refunds": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "amount": {
+                            "type": "number"
+                          },
+                          "method": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "note": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reference": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "paidAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "amount",
+                          "method",
+                          "status",
+                          "note",
+                          "reference",
+                          "paidAt",
                           "createdAt"
                         ],
                         "additionalProperties": false
@@ -43293,6 +44169,36 @@
                               "status": {
                                 "type": "string"
                               },
+                              "note": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "reference": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "paidAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "createdAt": {
                                 "type": "string"
                               }
@@ -43302,6 +44208,9 @@
                               "amount",
                               "method",
                               "status",
+                              "note",
+                              "reference",
+                              "paidAt",
                               "createdAt"
                             ],
                             "additionalProperties": false
@@ -43745,6 +44654,352 @@
         "responses": {
           "201": {
             "description": ""
+          }
+        },
+        "tags": [
+          "manage-returns"
+        ]
+      }
+    },
+    "/manage/returns/{id}/refunds/{refundId}/mark-paid": {
+      "post": {
+        "operationId": "ManageReturnsController_markRefundPaid",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "refundId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reference": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 100
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "reference"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "orderId": {
+                      "type": "number"
+                    },
+                    "buyerId": {
+                      "type": "number"
+                    },
+                    "shopId": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "REQUESTED",
+                        "APPROVED",
+                        "REJECTED",
+                        "SHIPPING_BACK",
+                        "RECEIVED",
+                        "REFUNDED",
+                        "DISPUTED",
+                        "CANCELLED"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "DAMAGED",
+                        "WRONG_ITEM",
+                        "NOT_AS_DESCRIBED",
+                        "MISSING_PART",
+                        "CHANGED_MIND",
+                        "OTHER"
+                      ]
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "images": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "refundAmount": {
+                      "type": "number"
+                    },
+                    "sellerNote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "returnTrackingCode": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "disputeNote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "resolution": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "deadlineAt": {
+                      "type": "string"
+                    },
+                    "approvedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "receivedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "refundedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "snapshotId": {
+                            "type": "number"
+                          },
+                          "skuId": {
+                            "type": "number"
+                          },
+                          "quantity": {
+                            "type": "number"
+                          },
+                          "refund": {
+                            "type": "number"
+                          },
+                          "disposition": {
+                            "type": "string",
+                            "enum": [
+                              "PENDING",
+                              "RESTOCK",
+                              "DISCARD"
+                            ]
+                          },
+                          "productName": {
+                            "type": "string"
+                          },
+                          "skuValue": {
+                            "type": "string"
+                          },
+                          "unitPrice": {
+                            "type": "number"
+                          },
+                          "image": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "snapshotId",
+                          "skuId",
+                          "quantity",
+                          "refund",
+                          "disposition"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "refunds": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "amount": {
+                            "type": "number"
+                          },
+                          "method": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "note": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reference": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "paidAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "amount",
+                          "method",
+                          "status",
+                          "note",
+                          "reference",
+                          "paidAt",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "orderId",
+                    "buyerId",
+                    "shopId",
+                    "status",
+                    "reason",
+                    "note",
+                    "images",
+                    "refundAmount",
+                    "sellerNote",
+                    "returnTrackingCode",
+                    "disputeNote",
+                    "resolution",
+                    "deadlineAt",
+                    "approvedAt",
+                    "receivedAt",
+                    "refundedAt",
+                    "createdAt",
+                    "updatedAt",
+                    "items",
+                    "refunds"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -45576,96 +46831,6 @@
         "required": [
           "shopName",
           "categories"
-        ]
-      },
-      "BuyerNegotiateSuggestDto": {
-        "type": "object",
-        "properties": {
-          "productId": {
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "maximum": 9007199254740991,
-            "x-nestjs_zod-uses-3-point-1-syntax": true,
-            "x-nestjs_zod-parent-additional-properties": false
-          },
-          "skuId": {
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "maximum": 9007199254740991,
-            "x-nestjs_zod-uses-3-point-1-syntax": true,
-            "x-nestjs_zod-parent-additional-properties": false
-          },
-          "desiredPrice": {
-            "type": "number",
-            "exclusiveMinimum": 0,
-            "x-nestjs_zod-uses-3-point-1-syntax": true,
-            "x-nestjs_zod-parent-additional-properties": false
-          },
-          "tone": {
-            "default": "polite",
-            "type": "string",
-            "enum": [
-              "polite",
-              "friendly",
-              "fast_buyer"
-            ],
-            "x-nestjs_zod-uses-3-point-1-syntax": true,
-            "x-nestjs_zod-parent-additional-properties": false
-          },
-          "engine": {
-            "default": "ckey",
-            "type": "string",
-            "enum": [
-              "ckey",
-              "groq",
-              "openai",
-              "gemini"
-            ],
-            "x-nestjs_zod-uses-3-point-1-syntax": true,
-            "x-nestjs_zod-parent-additional-properties": false
-          }
-        },
-        "required": [
-          "productId"
-        ]
-      },
-      "SellerNegotiateAnalyzeDto": {
-        "type": "object",
-        "properties": {
-          "productId": {
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "maximum": 9007199254740991,
-            "x-nestjs_zod-uses-3-point-1-syntax": true,
-            "x-nestjs_zod-parent-additional-properties": false
-          },
-          "buyerOfferedPrice": {
-            "type": "number",
-            "exclusiveMinimum": 0,
-            "x-nestjs_zod-uses-3-point-1-syntax": true,
-            "x-nestjs_zod-parent-additional-properties": false
-          },
-          "buyerMessage": {
-            "type": "string",
-            "x-nestjs_zod-uses-3-point-1-syntax": true,
-            "x-nestjs_zod-parent-additional-properties": false
-          },
-          "engine": {
-            "default": "ckey",
-            "type": "string",
-            "enum": [
-              "ckey",
-              "groq",
-              "openai",
-              "gemini"
-            ],
-            "x-nestjs_zod-uses-3-point-1-syntax": true,
-            "x-nestjs_zod-parent-additional-properties": false
-          }
-        },
-        "required": [
-          "productId",
-          "buyerOfferedPrice"
         ]
       },
       "CreateSellerPostDto": {

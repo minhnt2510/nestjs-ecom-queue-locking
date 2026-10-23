@@ -1,25 +1,57 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { MessageService } from '../../shared/messages/index.js';
 import { WalletRepository } from '../../shared/repositories/wallet.repository.js';
+import { JobRunnerService } from '../../shared/jobs/job-runner.service.js';
 import { PrismaService } from '../../shared/services/prisma.service.js';
+import { lineAmount, orderMerchandiseTotal, platformFee, PLATFORM_FEE_PERCENT, sellerNet, toDong } from '../../shared/utils/money.js';
 import { NotificationService } from '../notification/notification.service.js';
 import { OPEN_STATUSES, RETURN_WINDOW_DAYS } from '../returns/returns.core.js';
 import { CreateWithdrawalDto, ReviewWithdrawalDto } from './dto/finance.dto.js';
 
-/** Phí nền tảng cố định 5% trên doanh thu. */
-const FEE_PERCENT = 0.05;
+/** Đơn giao trong khoảng này mà chưa có doanh thu trong ví thì job đối soát ghi bù. */
+const CREDIT_SWEEP_DAYS = 30;
 
 @Injectable()
-export class FinanceService {
+export class FinanceService implements OnModuleInit {
+  private readonly logger = new Logger(FinanceService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly walletRepository: WalletRepository,
     private readonly messageService: MessageService,
     private readonly notificationService: NotificationService,
+    private readonly jobs: JobRunnerService,
   ) {}
 
-  private round2 = (n: number) => Math.round(n * 100) / 100;
+  onModuleInit() {
+    // Ghi doanh thu chạy ngay khi đơn chuyển Đã giao; nếu bước đó lỗi (tiến trình dừng, DB bận…)
+    // job này tìm đơn đã giao mà ví chưa có doanh thu và ghi bù. creditOrderRevenue chống ghi trùng.
+    this.jobs.registerRecurring('finance:credit-missing', 5 * 60_000, () => this.creditMissingRevenue());
+  }
+
+  async creditMissingRevenue() {
+    const since = new Date(Date.now() - CREDIT_SWEEP_DAYS * 86_400_000);
+    const delivered = await this.prisma.order.findMany({
+      where: { status: 'DELIVERED', deletedAt: null, history: { some: { newStatus: 'DELIVERED', createdAt: { gt: since } } } },
+      select: { id: true },
+    });
+    if (!delivered.length) return;
+    const credited = await this.prisma.walletTransaction.findMany({
+      where: { type: 'REVENUE', referenceType: 'ORDER', referenceId: { in: delivered.map((o) => o.id) } },
+      select: { referenceId: true },
+    });
+    const done = new Set(credited.map((t) => t.referenceId));
+    for (const o of delivered) {
+      if (done.has(o.id)) continue;
+      try {
+        await this.creditOrderRevenue(o.id);
+        this.logger.warn(`Ghi bù doanh thu đơn #${o.id}`);
+      } catch (e) {
+        this.logger.error(`Ghi bù doanh thu đơn #${o.id} lỗi: ${(e as Error).message}`);
+      }
+    }
+  }
 
   /**
    * Tạm giữ doanh thu (hệ thống tự động): doanh thu của đơn đã giao nhưng còn trong thời hạn đổi trả
@@ -58,8 +90,8 @@ export class FinanceService {
           where: { walletId, referenceType: 'RETURN', referenceId: { in: returns.map((r) => r.id) } },
           _sum: { amount: true },
         })
-      : { _sum: { amount: 0 } };
-    const held = Math.max(0, this.round2(revenues.reduce((s, r) => s + r.amount, 0) + (partial._sum.amount ?? 0)));
+      : { _sum: { amount: 0n } };
+    const held = Math.max(0, revenues.reduce((s, r) => s + toDong(r.amount), 0) + toDong(partial._sum.amount));
     const releases = recent
       .filter((o) => credited.has(o.id) && !openIds.has(o.id) && o.history[0])
       .map((o) => o.history[0].createdAt.getTime() + RETURN_WINDOW_DAYS * 86_400_000);
@@ -82,7 +114,7 @@ export class FinanceService {
     return {
       balance: wallet.balance,
       pendingWithdrawal,
-      available: Math.max(0, this.round2(wallet.balance - pendingWithdrawal - hold.held)),
+      available: Math.max(0, wallet.balance - pendingWithdrawal - hold.held),
       held: hold.held,
       heldOrders: hold.heldOrders,
       nextReleaseAt: hold.nextReleaseAt,
@@ -102,7 +134,7 @@ export class FinanceService {
   }
 
   async createWithdrawal(userId: number, dto: CreateWithdrawalDto) {
-    if (dto.amount <= 0) {
+    if (!Number.isSafeInteger(dto.amount) || dto.amount <= 0) {
       throw new BadRequestException(this.messageService.t('invalidWithdrawalAmount'));
     }
     // Khóa ví để hai yêu cầu đồng thời không cùng vượt qua kiểm tra số dư (Đ1.7).
@@ -112,11 +144,11 @@ export class FinanceService {
       if (dto.amount > wallet.balance) {
         throw new BadRequestException(this.messageService.t('insufficientBalance'));
       }
-      if (dto.amount > this.round2(wallet.balance - pending)) {
+      if (dto.amount > wallet.balance - pending) {
         throw new BadRequestException(this.messageService.t('withdrawalExceedsAvailable'));
       }
       const { held } = await this.heldRevenue(userId, wallet.id, tx);
-      if (held > 0 && dto.amount > this.round2(wallet.balance - pending - held)) {
+      if (held > 0 && dto.amount > wallet.balance - pending - held) {
         throw new BadRequestException(
           `Số tiền rút vượt số dư khả dụng: ${held.toLocaleString('vi-VN')}đ doanh thu đang tạm giữ trong thời hạn đổi trả ${RETURN_WINDOW_DAYS} ngày.`,
         );
@@ -181,7 +213,7 @@ export class FinanceService {
         if (withdrawal.amount > wallet.balance) {
           throw new BadRequestException(this.messageService.t('insufficientBalance'));
         }
-        const balanceAfter = this.round2(wallet.balance - withdrawal.amount);
+        const balanceAfter = wallet.balance - withdrawal.amount;
         await tx.wallet.update({
           where: { id: wallet.id },
           data: { balance: balanceAfter },
@@ -236,9 +268,10 @@ export class FinanceService {
         });
         if (existing) continue;
 
-        const net = this.round2((await this.sellerGross(tx, orderId, sellerId)) * (1 - FEE_PERCENT));
+        const gross = await this.sellerGross(tx, orderId, sellerId);
+        const net = sellerNet(gross);
         if (net <= 0) continue;
-        const balanceAfter = this.round2(wallet.balance + net);
+        const balanceAfter = wallet.balance + net;
         await tx.wallet.update({
           where: { id: wallet.id },
           data: { balance: balanceAfter },
@@ -251,7 +284,7 @@ export class FinanceService {
             balanceAfter,
             referenceType: 'ORDER',
             referenceId: orderId,
-            note: `Doanh thu đơn #${orderId} (phí ${FEE_PERCENT * 100}%)`,
+            note: `Doanh thu đơn #${orderId}: ${gross.toLocaleString('vi-VN')}đ − phí sàn ${PLATFORM_FEE_PERCENT}% ${platformFee(gross).toLocaleString('vi-VN')}đ`,
           },
         });
 
@@ -275,15 +308,11 @@ export class FinanceService {
         if (!existingWallet) continue;
         const wallet = await this.walletRepository.lockForUpdate(sellerId, tx);
 
-        // Idempotency: bỏ qua nếu đã hoàn doanh thu đơn này cho seller
-        const existing = await tx.walletTransaction.findFirst({
-          where: { walletId: wallet.id, referenceType: 'ORDER', referenceId: orderId, type: 'REFUND' },
-        });
-        if (existing) continue;
-
-        const refund = this.round2((await this.sellerGross(tx, orderId, sellerId)) * (1 - FEE_PERCENT));
+        // Hoàn đúng phần doanh thu đơn này còn trong ví (đã trừ các lần trả hàng một phần trước đó).
+        // Gọi lặp: phần còn lại = 0 → bỏ qua, nên không trừ hai lần.
+        const refund = await this.walletRepository.orderRevenueRemaining(wallet.id, orderId, tx);
         if (refund <= 0) continue;
-        const balanceAfter = this.round2(wallet.balance - refund);
+        const balanceAfter = wallet.balance - refund;
         await tx.wallet.update({
           where: { id: wallet.id },
           data: { balance: balanceAfter },
@@ -326,11 +355,20 @@ export class FinanceService {
     ];
   }
 
+  /**
+   * Doanh thu của shop trong đơn = tiền hàng sau mọi giảm giá, không gồm phí ship.
+   * Đơn thuộc một shop (mọi đơn mới): lấy từ tổng tiền của đơn. Đơn cũ nhiều shop: cộng thành tiền từng dòng.
+   */
   private async sellerGross(tx: Prisma.TransactionClient, orderId: number, sellerId: number) {
+    const order = await tx.order.findUniqueOrThrow({
+      where: { id: orderId },
+      select: { createdById: true, totalAmount: true, shippingFee: true, shippingDiscount: true },
+    });
+    if (order.createdById === sellerId && order.totalAmount > 0) return orderMerchandiseTotal(order);
     const rows = await tx.productSKUSnapshot.findMany({
       where: { orderId, sku: { product: { createdById: sellerId } } },
-      select: { price: true, quantity: true },
+      select: { price: true, quantity: true, lineTotal: true },
     });
-    return rows.reduce((sum, r) => sum + r.price * r.quantity, 0);
+    return rows.reduce((sum, r) => sum + lineAmount(r), 0);
   }
 }

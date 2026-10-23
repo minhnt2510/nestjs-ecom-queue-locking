@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 const createWithdrawalSchema = z
   .object({
-    amount: z.number().positive(),
+    amount: z.number().int('Số tiền rút phải là số nguyên đồng').positive(),
     bankName: z.string().max(100),
     bankAccount: z.string().max(50),
     bankHolder: z.string().max(100),

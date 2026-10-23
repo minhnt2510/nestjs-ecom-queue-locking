@@ -17,6 +17,7 @@ import { Dialog } from '../ui/Dialog';
 import { formatVND } from '../../lib/format';
 import { isShopOverdue, RETURN_REASON, RETURN_STATUS, SHOP_RESPONSE_HOURS } from './returnLabels';
 import { EvidenceGallery } from './EvidenceGallery';
+import { RefundStatus } from './RefundStatus';
 import { isVideo, mediaSrc, uploadEvidence } from '../../lib/media';
 import { ArrowRight, ImagePlus, MessageCircle, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -98,9 +99,7 @@ export function BuyerReturnPanel({ orderId }: { orderId: number }) {
               <EvidenceGallery items={r.images ?? []} size={48} />
               {r.sellerNote && <div className="mt-1 text-xs text-ink">Shop: {r.sellerNote}</div>}
               {r.resolution && <div className="mt-1 text-xs text-ink">Sàn kết luận: {r.resolution}</div>}
-              {r.refunds.some((refund) => refund.status === 'PENDING') && (
-                <p className="mt-1 text-xs text-amber-700">Khoản hoàn đang chờ chuyển cho bạn.</p>
-              )}
+              <RefundStatus refunds={r.refunds} />
               <NextStep r={r} />
               <div className="mt-2 flex flex-wrap gap-2">
                 {r.status === 'APPROVED' && (
@@ -337,7 +336,7 @@ function NextStep({
       break;
     case 'RECEIVED':
     case 'REFUNDED':
-      body = <>Shop đã nhận hàng trả. Khoản hoàn <b>{formatVND(r.refundAmount)}</b> đang được sàn xử lý chuyển về cho bạn.</>;
+      body = <>Shop đã nhận hàng trả. Khoản hoàn <b>{formatVND(r.refundAmount)}</b> được chuyển về cho bạn: đơn COD do shop chuyển khoản, đơn VNPAY do sàn hoàn qua cổng. Mã giao dịch hiện ở trên khi đã chuyển.</>;
       break;
     case 'REJECTED':
       body = r.resolution ? <>Sàn đã xem xét và giữ quyết định từ chối.</> : <>Nếu không đồng ý với lý do của shop, bấm <b>"Khiếu nại lên sàn"</b> để sàn phân xử.</>;

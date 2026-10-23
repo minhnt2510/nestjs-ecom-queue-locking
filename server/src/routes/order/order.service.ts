@@ -16,6 +16,7 @@ import {
   ManageOrderQueryDto,
   UpdateOrderStatusDto,
 } from './dto/order.dto.js';
+import { lineAmount } from '../../shared/utils/money.js';
 
 interface OrderWithSnapshots {
   id: number;
@@ -322,10 +323,7 @@ export class OrderService {
           quantity: s.quantity,
           price: s.price,
         })),
-        total: order.snapshots.reduce(
-          (sum, s) => sum + s.price * s.quantity,
-          0,
-        ),
+        total: order.snapshots.reduce((sum, s) => sum + lineAmount(s), 0),
       });
     } catch {
       // Lỗi email không được làm hỏng luồng tạo đơn

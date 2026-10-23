@@ -6,6 +6,7 @@ import { PrismaService } from '../../shared/services/prisma.service.js';
 import { CatalogAutomationService } from './catalog-automation.service.js';
 import { completeness, previewChanges, type SkuChange, type SkuCurrent } from './catalog.core.js';
 import type { CatalogBulkProductDto } from './dto/catalog.dto.js';
+import { syncProductDisplayPrice } from '../../shared/utils/product-price.js';
 
 const MAX_ROWS = 5000;
 
@@ -166,6 +167,12 @@ export class CatalogService {
             });
           }
           applied++;
+        }
+        // Giá SKU đổi → cập nhật giá hiển thị của sản phẩm trong cùng giao dịch
+        const priced = rows.filter((r) => r.diff.some((d) => d.field === 'price')).map((r) => r.skuId);
+        if (priced.length) {
+          const skus = await tx.sKU.findMany({ where: { id: { in: priced } }, select: { productId: true } });
+          await syncProductDisplayPrice(tx, skus.map((k) => k.productId));
         }
         return { applied, rows };
       },

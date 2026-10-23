@@ -31,6 +31,15 @@ export class ApproveReturnDto extends createZodDto(approveSchema) {}
 export const rejectSchema = z.object({ reason: z.string().trim().min(5).max(300) }).strict();
 export class RejectReturnDto extends createZodDto(rejectSchema) {}
 
+/** Đánh dấu đã chuyển tiền hoàn: shop (COD, chuyển khoản tay) hoặc sàn (VNPAY, hoàn qua cổng). */
+export const markRefundPaidSchema = z
+  .object({
+    reference: z.string().trim().min(3, 'Nhập mã giao dịch chuyển khoản').max(100),
+    note: z.string().trim().max(300).optional(),
+  })
+  .strict();
+export class MarkRefundPaidDto extends createZodDto(markRefundPaidSchema) {}
+
 export const receiveSchema = z
   .object({ items: z.array(z.object({ itemId: z.number().int().positive(), disposition: z.enum(['RESTOCK', 'DISCARD']) }).strict()).min(1) })
   .strict();
@@ -77,7 +86,18 @@ export const returnSchema = z.object({
   createdAt: z.coerce.string(),
   updatedAt: z.coerce.string(),
   items: z.array(itemSchema),
-  refunds: z.array(z.object({ id: z.number(), amount: z.number(), method: z.string(), status: z.string(), createdAt: z.coerce.string() })),
+  refunds: z.array(
+    z.object({
+      id: z.number(),
+      amount: z.number(),
+      method: z.string(),
+      status: z.string(),
+      note: z.string().nullable(),
+      reference: z.string().nullable(),
+      paidAt: z.coerce.string().nullable(),
+      createdAt: z.coerce.string(),
+    }),
+  ),
 });
 export class ReturnDto extends createZodDto(returnSchema) {}
 

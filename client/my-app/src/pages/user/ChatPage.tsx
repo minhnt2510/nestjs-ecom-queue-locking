@@ -22,7 +22,6 @@ import {
   type ChatControllerMessages200DataItem,
   type ChatControllerSendBody,
 } from '../../api/hooks';
-import { analyzeSellerNegotiation, type SellerNegotiateAnalyzeResult } from '../../api/ai';
 import { errorMessage, useAuth } from '../../auth/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { useChatConnection, useChatRealtime, onChatMessage } from '../../lib/socket';
@@ -78,12 +77,6 @@ function MessageBubble({
 }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [analyzing, setAnalyzing] = useState(false);
-  const [accepting, setAccepting] = useState(false);
-  const [countering, setCountering] = useState(false);
-  const [showCounterInput, setShowCounterInput] = useState(false);
-  const [counterPriceInput, setCounterPriceInput] = useState<string>('');
-  const [dealResult, setDealResult] = useState<SellerNegotiateAnalyzeResult | null>(null);
   const [addingToCart, setAddingToCart] = useState(false);
 
   const copyVoucher = async () => {
@@ -126,209 +119,18 @@ function MessageBubble({
     }
   };
 
-  // Trích xuất thông tin deal từ nội dung tin nhắn
-  const parseDealInfo = (content: string | null) => {
-    if (!content) return null;
-    const priceMatch = content.match(/(?:Mua với giá|giá):\s*(?:₫|đ)?\s*([\d\.,]+)/i);
-    const savingMatch = content.match(/Tiết kiệm\s*(?:₫|đ)?\s*([\d\.,]+)/i);
-    if (!priceMatch || !priceMatch[1]) return null;
-
-    const offeredPrice = parseInt(priceMatch[1].replace(/[\.,]/g, ''), 10) || 0;
-    const savingAmount = savingMatch && savingMatch[1] ? parseInt(savingMatch[1].replace(/[\.,]/g, ''), 10) : 0;
-    return { offeredPrice, savingAmount };
-  };
-
-  const dealInfo = parseDealInfo(message.content);
-  const isDeal = Boolean(
-    message.content &&
-      (message.content.includes('[ĐỀ XUẤT GIÁ AI]') ||
-        message.content.includes('[THỎA THUẬN GIÁ AI]')),
-  );
-  const isCounterOffer = Boolean(message.content && message.content.includes('[ĐỐI ỨNG GIÁ TỪ SHOP]'));
-
-  // Trích xuất giá đối ứng nếu có
-  const counterMatch = message.content?.match(/(?:Mức giá đề xuất|giá đối ứng):\s*(?:₫|đ)?\s*([\d\.,]+)/i);
-  const counterPriceValue = counterMatch && counterMatch[1] ? parseInt(counterMatch[1].replace(/[\.,]/g, ''), 10) : 0;
-
-  const handleAnalyzeDeal = async () => {
-    if (!message.content) return;
-    const offeredPrice = dealInfo?.offeredPrice || 100000;
-    const prodId = message.productId || activeProductId || 1;
-
-    setAnalyzing(true);
-    try {
-      const res = await analyzeSellerNegotiation({
-        productId: prodId,
-        buyerOfferedPrice: offeredPrice,
-        buyerMessage: message.content,
-        engine: 'ckey',
-      });
-      setDealResult(res.data);
-      if (res.data.counterPrice) {
-        setCounterPriceInput(String(res.data.counterPrice));
-      }
-      toast.success('AI đã hoàn tất phân tích deal!');
-    } catch (err) {
-      console.error('Failed to analyze deal', err);
-      toast.error('Không thể phân tích deal lúc này.');
-    } finally {
-      setAnalyzing(false);
-    }
-  };
-
-  // Seller chấp nhận deal và tạo Voucher tự động cho Buyer
-  const handleAcceptAndIssueVoucher = async () => {
-    if (!conversationId) return;
-    const offeredPrice = dealInfo?.offeredPrice || 0;
-    const saving = dealInfo?.savingAmount || 0;
-    const prodId = message.productId || activeProductId;
-
-    if (!offeredPrice) {
-      toast.error('Không xác định được mức giá đề xuất trong tin nhắn.');
-      return;
-    }
-
-    setAccepting(true);
-    try {
-      // 1. Tính % giảm giá tương ứng
-      const originalEst = offeredPrice + saving;
-      let discountPercent = saving > 0 && originalEst > 0
-        ? Math.round((saving / originalEst) * 100)
-        : 5;
-      discountPercent = Math.min(90, Math.max(1, discountPercent));
-
-      // 2. Tạo mã voucher độc quyền có hạn 48h
-      const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
-      const voucherCode = `DEAL${Math.round(offeredPrice / 1000)}K${randomSuffix}`.replace(/[^A-Z0-9]/g, '').slice(0, 20);
-
-      const now = new Date();
-      const endAt = new Date(Date.now() + 48 * 60 * 60 * 1000);
-
-      await promotionControllerCreate({
-        name: `Deal AI giá ${formatVND(offeredPrice)}`.slice(0, 100),
-        type: 'VOUCHER',
-        discountPercent,
-        code: voucherCode,
-        maxUses: 1,
-        startAt: now.toISOString(),
-        endAt: endAt.toISOString(),
-      });
-
-      // 3. Gửi tin nhắn xác nhận kèm voucherCode vào hội thoại
-      const acceptMessage = `🎉 [CHẤP NHẬN DEAL] Shop đồng ý mức giá ${formatVND(offeredPrice)} của bạn!\nShop đã phát hành riêng cho bạn mã giảm giá ${voucherCode} (giảm ${discountPercent}%). Bạn hãy bấm "Áp dụng & Mua ngay" bên dưới để chốt đơn nhé! (Mã chỉ dùng 1 lần, hiệu lực 48h).`;
-
-      await chatControllerSend(conversationId, {
-        content: acceptMessage,
-        voucherCode,
-        productId: prodId || undefined,
-      });
-
-      queryClient.invalidateQueries({ queryKey: [`/chat/conversations/${conversationId}/messages`] });
-      toast.success(`Đã chấp nhận deal! Đã cấp mã voucher ${voucherCode} cho khách hàng.`);
-    } catch (err: any) {
-      console.error('Failed to accept deal & issue voucher', err);
-      console.error('Backend error detail:', err?.response?.data);
-      const rawMsg = err?.response?.data?.message;
-      const errorText = Array.isArray(rawMsg)
-        ? rawMsg.join(', ')
-        : typeof rawMsg === 'string'
-        ? rawMsg
-        : 'Không thể tạo mã giảm giá lúc này. Vui lòng thử lại sau.';
-      toast.error(errorText);
-    } finally {
-      setAccepting(false);
-    }
-  };
-
-  // Seller gửi giá đối ứng (Counter-Offer)
-  const handleSendCounterOffer = async () => {
-    if (!conversationId) return;
-    const targetPrice = parseInt(counterPriceInput.replace(/[\.,]/g, ''), 10);
-    if (!targetPrice || targetPrice <= 0) {
-      toast.error('Vui lòng nhập mức giá đối ứng hợp lệ.');
-      return;
-    }
-
-    const prodId = message.productId || activeProductId;
-    setCountering(true);
-    try {
-      const counterMessage = `⚖️ [ĐỐI ỨNG GIÁ TỪ SHOP] Shop đề xuất mức giá: ${formatVND(targetPrice)}\n${
-        dealResult?.suggestedReplies.counter ||
-        `Shop chỉ có thể hỗ trợ bạn mức giá ${formatVND(targetPrice)}. Nếu bạn đồng ý mức giá này, hãy bấm "Đồng ý giá đối ứng" để Shop cấp mã giảm giá chốt đơn nhé!`
-      }`;
-
-      await chatControllerSend(conversationId, {
-        content: counterMessage,
-        productId: prodId || undefined,
-      });
-
-      queryClient.invalidateQueries({ queryKey: [`/chat/conversations/${conversationId}/messages`] });
-      setShowCounterInput(false);
-      toast.success('Đã gửi đề xuất đối ứng giá tới khách hàng!');
-    } catch (err: any) {
-      console.error('Failed to send counter offer', err);
-      toast.error('Không thể gửi đề xuất đối ứng.');
-    } finally {
-      setCountering(false);
-    }
-  };
-
-  // Buyer đồng ý với giá đối ứng từ Shop
-  const handleBuyerAcceptCounter = async () => {
-    if (!conversationId || !counterPriceValue) return;
-    try {
-      const buyerReply = `🤝 Dạ em đồng ý với mức giá đối ứng ${formatVND(counterPriceValue)} của Shop ạ! Shop cấp mã giảm giá giúp em để em chốt đơn ngay nhé. ❤️`;
-      await chatControllerSend(conversationId, {
-        content: buyerReply,
-        productId: message.productId || activeProductId || undefined,
-      });
-      queryClient.invalidateQueries({ queryKey: [`/chat/conversations/${conversationId}/messages`] });
-      toast.success('Đã gửi phản hồi đồng ý tới Shop. Vui lòng đợi Shop gửi mã giảm giá!');
-    } catch (err) {
-      toast.error('Không thể gửi phản hồi.');
-    }
-  };
-
   return (
     <div className={clsx('flex flex-col', mine ? 'items-end' : 'items-start')}>
       <div
         className={clsx(
           'max-w-[85%] rounded-lg px-3.5 py-2.5 text-sm leading-relaxed shadow-sm sm:max-w-[75%]',
-          isDeal
-            ? 'border border-gold/40 bg-gold-soft/30 text-ink shadow-xs'
-            : isCounterOffer
-            ? 'border border-accent/20 bg-accent-soft/30 text-ink shadow-xs'
-            : message.voucherCode
+          message.voucherCode
             ? 'border border-emerald-300 bg-emerald-50/70 text-ink shadow-xs'
             : mine
             ? 'rounded-br-sm bg-accent text-white'
             : 'rounded-bl-sm bg-white text-ink border border-line',
         )}
       >
-        {isDeal && (
-          <div className="mb-2 flex items-center justify-between border-b border-gold/20 pb-1.5 text-xs font-bold text-ink">
-            <span className="flex items-center gap-1.5 font-serif">
-              <Sparkles size={14} className="text-gold" />
-              Đề xuất Mặc cả Giá Thông minh (AI)
-            </span>
-            <span className="rounded-full border border-gold/30 bg-gold-soft px-2 py-0.5 text-[10px] font-bold uppercase text-gold-strong">
-              Deal Proposal
-            </span>
-          </div>
-        )}
-
-        {isCounterOffer && (
-          <div className="mb-2 flex items-center justify-between border-b border-accent/15 pb-1.5 text-xs font-bold text-ink">
-            <span className="flex items-center gap-1.5 font-serif">
-              <Tag size={14} className="text-accent" />
-              Đề xuất Giá Đối ứng từ Shop
-            </span>
-            <span className="rounded-full border border-accent/20 bg-accent-soft px-2 py-0.5 text-[10px] font-bold uppercase text-accent">
-              Counter-Offer
-            </span>
-          </div>
-        )}
-
         {message.content && <p className="whitespace-pre-wrap break-words">{message.content}</p>}
 
         {message.imageUrl && (
@@ -393,11 +195,7 @@ function MessageBubble({
             to={isSeller ? `/seller/products/${message.productId}/edit` : `/products/${message.productId}`}
             className={clsx(
               'mt-1.5 flex items-center gap-2 rounded-md border px-3 py-2 text-xs font-semibold transition-colors',
-              isDeal
-                ? 'border-gold/30 bg-white/80 text-ink hover:bg-white'
-                : isCounterOffer
-                ? 'border-accent/20 bg-white/80 text-ink hover:bg-white'
-                : mine
+              mine
                 ? 'border-white/50 hover:bg-white/10'
                 : 'border-line text-accent hover:bg-accent-soft/50',
             )}
@@ -408,190 +206,6 @@ function MessageBubble({
           </Link>
         )}
 
-        {/* Khối hành động dành cho Buyer khi nhận Counter-Offer */}
-        {isCounterOffer && !mine && counterPriceValue > 0 && (
-          <div className="mt-3 rounded-lg border border-line bg-white p-3 text-ink shadow-xs">
-            <p className="text-xs font-semibold text-ink">
-              Shop đề xuất giá mới: <span className="font-bold text-accent">{formatVND(counterPriceValue)}</span>
-            </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-ink-soft">
-              Nếu bạn thấy mức giá này hợp lý, hãy bấm xác nhận để Shop tạo mã giảm giá riêng cho bạn:
-            </p>
-            <div className="mt-2.5 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleBuyerAcceptCounter}
-                className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-accent-strong active:scale-95"
-              >
-                <CheckCircle2 size={13} />
-                Đồng ý giá đối ứng & Nhận Voucher
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Khối AI Seller Deal Advisor dành cho SELLER khi nhận deal */}
-        {isDeal && !mine && (
-          <div className="mt-3 rounded-lg border border-line bg-paper-emit p-3 text-ink shadow-xs">
-            <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-xs font-bold text-ink">
-                <Bot size={15} className="text-gold" />
-                AI Seller Deal Advisor
-              </span>
-              {!dealResult && (
-                <button
-                  type="button"
-                  disabled={analyzing}
-                  onClick={handleAnalyzeDeal}
-                  className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-accent-strong active:scale-[0.98] disabled:opacity-50"
-                >
-                  {analyzing ? (
-                    <>
-                      <Loader2 size={13} className="animate-spin" />
-                      Đang thẩm định…
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles size={13} />
-                      AI Phân tích Deal này
-                    </>
-                  )}
-                </button>
-              )}
-            </div>
-
-            {dealResult && (
-              <div className="mt-2.5 space-y-2.5">
-                <div className="flex items-center justify-between border-b border-line pb-2">
-                  <span
-                    className={clsx(
-                      'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold',
-                      dealResult.verdict === 'ACCEPT'
-                        ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
-                        : dealResult.verdict === 'COUNTER_OFFER'
-                        ? 'border border-gold/30 bg-gold-soft text-gold-strong'
-                        : 'border border-rose-200 bg-rose-50 text-rose-800',
-                    )}
-                  >
-                    {dealResult.verdict === 'ACCEPT' && <CheckCircle2 size={13} />}
-                    {dealResult.verdict === 'COUNTER_OFFER' && <Sparkles size={13} />}
-                    {dealResult.verdict === 'DECLINE' && <XCircle size={13} />}
-                    {dealResult.verdict === 'ACCEPT'
-                      ? 'AI Khuyên: NÊN ĐỒNG Ý BÁN'
-                      : dealResult.verdict === 'COUNTER_OFFER'
-                      ? `AI Khuyên: NÊN ĐỐI ỨNG (${dealResult.counterPrice ? formatVND(dealResult.counterPrice) : 'giá nhẹ'})`
-                      : 'AI Khuyên: NÊN TỪ CHỐI KHÉO'}
-                  </span>
-                  <span className="text-[11px] font-bold text-ink-soft">
-                    Điểm Deal: <span className="text-accent">{dealResult.dealScore}/100</span>
-                  </span>
-                </div>
-
-                <p className="text-xs leading-relaxed text-ink">
-                  {dealResult.analysis}
-                </p>
-              </div>
-            )}
-
-            {/* HÀNH ĐỘNG THỰC THI DEAL THỰC TẾ CHO SELLER */}
-            <div className="mt-3 space-y-2 border-t border-line pt-2.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">
-                Thực thi Deal ngay:
-              </p>
-              <div className="flex flex-wrap items-center gap-2">
-                {/* 1. Nút Chấp nhận deal & tạo voucher */}
-                <button
-                  type="button"
-                  disabled={accepting}
-                  onClick={handleAcceptAndIssueVoucher}
-                  className="flex items-center gap-1.5 rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-emerald-800 active:scale-95 disabled:opacity-50"
-                >
-                  {accepting ? (
-                    <>
-                      <Loader2 size={13} className="animate-spin" />
-                      Đang tạo Voucher…
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle2 size={13} />
-                      🎉 Đồng ý & Cấp Voucher cho Khách
-                    </>
-                  )}
-                </button>
-
-                {/* 2. Nút Đưa ra giá đối ứng */}
-                <button
-                  type="button"
-                  onClick={() => setShowCounterInput(!showCounterInput)}
-                  className="flex items-center gap-1 rounded-md border border-line bg-white px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-paper-emit"
-                >
-                  <Tag size={13} />
-                  Đối ứng giá khác
-                </button>
-              </div>
-
-              {/* Form nhập giá đối ứng */}
-              {showCounterInput && (
-                <div className="mt-2 space-y-2 rounded-md border border-line bg-white p-2.5">
-                  <label className="block text-[11px] font-semibold text-ink">
-                    Nhập mức giá bạn muốn đối ứng (VNĐ):
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="number"
-                      className="input flex-1 py-1 text-xs"
-                      placeholder="VD: 21500000"
-                      value={counterPriceInput}
-                      onChange={(e) => setCounterPriceInput(e.target.value)}
-                    />
-                    <button
-                      type="button"
-                      disabled={countering}
-                      onClick={handleSendCounterOffer}
-                      className="rounded-md bg-accent px-3 py-1 text-xs font-bold text-white hover:bg-accent-strong disabled:opacity-50"
-                    >
-                      {countering ? 'Đang gửi…' : 'Gửi đối ứng'}
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Gợi ý câu trả lời chat nhanh */}
-              {dealResult?.suggestedReplies && onQuickReply && (
-                <div className="space-y-1.5 pt-1">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-ink-soft">
-                    Hoặc chọn câu trả lời nhanh:
-                  </p>
-                  <div className="flex flex-col gap-1">
-                    <button
-                      type="button"
-                      onClick={() => onQuickReply(dealResult.suggestedReplies.accept)}
-                      className="truncate text-left text-[11px] text-emerald-700 hover:underline"
-                    >
-                      • "{dealResult.suggestedReplies.accept}"
-                    </button>
-                    {dealResult.suggestedReplies.counter && (
-                      <button
-                        type="button"
-                        onClick={() => onQuickReply(dealResult.suggestedReplies.counter)}
-                        className="truncate text-left text-[11px] text-gold-strong hover:underline"
-                      >
-                        • "{dealResult.suggestedReplies.counter}"
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => onQuickReply(dealResult.suggestedReplies.decline)}
-                      className="truncate text-left text-[11px] text-rose-700 hover:underline"
-                    >
-                      • "{dealResult.suggestedReplies.decline}"
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
       </div>
       <div className="mt-1 flex items-center gap-2 px-1 text-[11px] text-ink-soft">
         <span>{timeLabel(message.createdAt)}</span>

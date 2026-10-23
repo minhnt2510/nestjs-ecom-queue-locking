@@ -4,12 +4,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { toast } from 'sonner';
 import { Bot, Check, X } from 'lucide-react';
-import { manageReturnsControllerDetail, manageReturnsControllerList, manageReturnsControllerResolve } from '../../api/hooks';
+import { manageReturnsControllerDetail, manageReturnsControllerList, manageReturnsControllerMarkRefundPaid, manageReturnsControllerResolve } from '../../api/hooks';
 import { errorMessage } from '../../auth/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { Dialog } from '../../components/ui/Dialog';
 import { RETURN_REASON, RETURN_STATUS } from '../../components/returns/returnLabels';
 import { EvidenceGallery } from '../../components/returns/EvidenceGallery';
+import { RefundStatus, type RefundRow } from '../../components/returns/RefundStatus';
 import { formatDateTime, formatVND } from '../../lib/format';
 
 interface ReturnItemRow { id: number; productName: string; skuValue: string; quantity: number; refund: number; image: string | null }
@@ -17,6 +18,7 @@ interface ReturnRow {
   id: number; orderId: number; buyerId: number; shopId: number; status: string; reason: string; note: string | null; images: string[];
   refundAmount: number; sellerNote: string | null; disputeNote: string | null; resolution: string | null; createdAt: string; updatedAt: string;
   items: ReturnItemRow[];
+  refunds: RefundRow[];
 }
 
 const FILTERS = [
@@ -24,6 +26,7 @@ const FILTERS = [
   { value: 'REQUESTED', label: 'Chờ shop' },
   { value: 'APPROVED', label: 'Đã duyệt' },
   { value: 'REJECTED', label: 'Từ chối' },
+  { value: 'REFUND_PENDING', label: 'Chờ sàn hoàn VNPAY' },
   { value: 'REFUNDED', label: 'Đã xử lý' },
   { value: '', label: 'Tất cả' },
 ];
@@ -65,9 +68,16 @@ export function ResolveDialog({ item, decision, onClose }: { item: Pick<ReturnRo
 /** Admin: phân xử khiếu nại trả hàng (người mua khiếu nại khi shop từ chối hoặc quá hạn phản hồi) */
 export function AdminReturnsPage() {
   const [status, setStatus] = useState('DISPUTED');
+  const queryClient = useQueryClient();
+  // "Chờ sàn hoàn VNPAY": yêu cầu đã xử lý trả hàng còn khoản hoàn VNPAY chưa chuyển
+  const pendingVnpay = status === 'REFUND_PENDING';
   const { data = [], isLoading } = useQuery({
     queryKey: ['/manage/returns', status],
-    queryFn: async () => (await manageReturnsControllerList(status ? { status: status as never } : ({} as never))).data as unknown as ReturnRow[],
+    queryFn: async () => {
+      const apiStatus = pendingVnpay ? 'REFUNDED' : status;
+      const rows = (await manageReturnsControllerList(apiStatus ? { status: apiStatus as never } : ({} as never))).data as unknown as ReturnRow[];
+      return pendingVnpay ? rows.filter((r) => r.refunds.some((f) => f.method === 'VNPAY' && f.status === 'PENDING')) : rows;
+    },
   });
   // ?focus=<id> (mở từ thông báo): chọn đúng bộ lọc trạng thái, cuộn tới và làm nổi yêu cầu
   const [params] = useSearchParams();
@@ -144,6 +154,12 @@ export function AdminReturnsPage() {
                       </ul>
                       <EvidenceGallery items={r.images} size={56} />
                       <p className="tnum mt-2 text-sm font-semibold text-ink">Tổng hoàn: {formatVND(r.refundAmount)}</p>
+                      <RefundStatus
+                        refunds={r.refunds}
+                        canMark={(f) => f.method === 'VNPAY'}
+                        onMark={(refundId, body) => manageReturnsControllerMarkRefundPaid(r.id, refundId, body)}
+                        onDone={() => queryClient.invalidateQueries({ queryKey: ['/manage/returns'] })}
+                      />
                     </div>
                     <div className="flex shrink-0 flex-col gap-2">
                       <Link to={`/admin/returns/${r.id}`} className="btn btn--ghost btn--sm inline-flex items-center justify-center gap-1">Xem hồ sơ chi tiết</Link>

@@ -1,0 +1,41 @@
+# CD: khi CI trên nhánh main thành công (hoặc bấm chạy tay trong tab Actions), SSH vào máy chủ,
+# lấy đúng commit vừa kiểm tra và build/chạy lại bằng docker compose.
+# Cần các secret: DEPLOY_HOST (IP máy chủ), DEPLOY_USER (vd: ubuntu), DEPLOY_SSH_KEY (khóa riêng SSH).
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deploy lên máy chủ
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          envs: DEPLOY_SHA
+          command_timeout: 30m
+          script: |
+            set -euo pipefail
+            cd ~/vendaria
+            git fetch --prune origin
+            git checkout --force "$DEPLOY_SHA"
+            cd deploy
+            docker compose up -d --build --remove-orphans
+            docker image prune -f
+            docker compose ps

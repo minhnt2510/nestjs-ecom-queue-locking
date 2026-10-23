@@ -40,6 +40,20 @@ export interface SnapshotLine {
   quantity: number;
   /** Đơn giá thực trả (đã trừ giảm giá sản phẩm/flash sale/combo/voucher phân bổ vào dòng) */
   price: number;
+  /** Thành tiền thực trả của cả dòng (đồng). 0 = dữ liệu cũ, tính theo đơn giá. */
+  lineTotal?: number;
+}
+
+/**
+ * Tiền hoàn cho `qty` sản phẩm của một dòng, khi `already` sản phẩm của dòng đã nằm trong yêu cầu khác.
+ * Chia theo thành tiền dòng và tính lũy kế, nên trả hết dòng (dù qua nhiều lần) hoàn đúng bằng số đã trả.
+ */
+export function lineRefund(s: SnapshotLine, qty: number, already = 0): number {
+  if (s.lineTotal && s.lineTotal > 0) {
+    const upTo = (n: number) => Math.floor((s.lineTotal! * n) / s.quantity);
+    return upTo(already + qty) - upTo(already);
+  }
+  return Math.round(s.price * qty);
 }
 
 export interface RequestedLine {
@@ -84,7 +98,7 @@ export function buildReturnLines(
     const left = s.quantity - (held.get(s.id) ?? 0);
     if (!Number.isInteger(r.quantity) || r.quantity < 1) errors.push(`Số lượng trả của dòng #${s.id} phải từ 1.`);
     else if (r.quantity > left) errors.push(`Dòng #${s.id} chỉ còn trả được ${Math.max(0, left)} sản phẩm.`);
-    else lines.push({ snapshotId: s.id, skuId: s.skuId, quantity: r.quantity, refund: Math.round(s.price * r.quantity) });
+    else lines.push({ snapshotId: s.id, skuId: s.skuId, quantity: r.quantity, refund: lineRefund(s, r.quantity, held.get(s.id) ?? 0) });
   }
   let total = lines.reduce((sum, l) => sum + l.refund, 0);
   if (total > maxRefund && lines.length) {

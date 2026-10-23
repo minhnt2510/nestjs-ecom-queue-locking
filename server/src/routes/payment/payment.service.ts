@@ -17,6 +17,7 @@ import { ShippingService } from '../../shared/shipping/shipping.service.js';
 import { NotificationService } from '../notification/notification.service.js';
 import { CreateVnpayPaymentDto } from './dto/payment.dto.js';
 import { VnpayPaymentProvider } from './vnpay-payment.provider.js';
+import { lineAmount } from '../../shared/utils/money.js';
 
 const PAYMENT_INCLUDE = {
   items: true,
@@ -261,7 +262,8 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
       const priced = pricedByKey.get(item.id)!;
       return {
         productName: item.sku.product.translations[0]?.name ?? '',
-        price: priced.finalUnitPrice,
+        price: Math.round(priced.finalUnitPrice),
+        lineTotal: priced.lineTotal,
         discountAmount: priced.basePrice * priced.quantity - priced.lineTotal,
         images: item.sku.images as Prisma.InputJsonValue,
         skuValue: item.sku.value,
@@ -375,7 +377,7 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
       for (const [shopId, shopItems] of itemsByShop.entries()) {
         const sq = pricedShops.find((p) => p.shopId === (shopId ?? 0));
         const shopCodes = [sq?.voucher?.code, sq?.freeship?.code].filter(Boolean).join(',');
-        const net = Math.round(shopItems.reduce((sum, item) => sum + item.price * item.quantity, 0));
+        const net = shopItems.reduce((sum, item) => sum + lineAmount(item), 0);
         const order = await tx.order.create({
           data: {
             userId: intent.userId,
@@ -384,7 +386,7 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
             paymentMethod: 'VNPAY',
             voucherCode: sq ? shopCodes || null : intent.voucherCode,
             // Giao dịch tạo trước GĐ2 không có pricing: tính lại tổng từ dòng hàng.
-            itemsSubtotal: sq?.itemsSubtotal ?? Math.round(shopItems.reduce((sum, item) => sum + item.price * item.quantity + item.discountAmount, 0)),
+            itemsSubtotal: sq?.itemsSubtotal ?? shopItems.reduce((sum, item) => sum + lineAmount(item) + item.discountAmount, 0),
             productDiscount: sq?.productDiscount ?? Math.round(shopItems.reduce((sum, item) => sum + item.discountAmount, 0)),
             comboDiscount: sq?.comboDiscount ?? 0,
             voucherDiscount: sq?.voucherDiscount ?? 0,
@@ -403,6 +405,7 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
               create: shopItems.map((item) => ({
                 productName: item.productName,
                 price: item.price,
+                lineTotal: lineAmount(item),
                 discountAmount: item.discountAmount,
                 images: item.images as Prisma.InputJsonValue,
                 skuValue: item.skuValue,
@@ -455,7 +458,7 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
   private async afterPayment(
     orders: Array<{ id: number; sellerId: number | null }>,
     userId: number,
-    items: Array<{ productName: string; price: number; quantity: number; skuId: number; skuValue: string }>,
+    items: Array<{ productName: string; price: number; quantity: number; lineTotal?: number; skuId: number; skuValue: string }>,
   ) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -466,7 +469,7 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
         name: user.name,
         orderId: orders[0].id,
         items,
-        total: items.reduce((sum, item) => sum + item.price * item.quantity, 0),
+        total: items.reduce((sum, item) => sum + lineAmount(item), 0),
       });
     }
     for (const order of orders) {

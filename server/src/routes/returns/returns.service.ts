@@ -5,13 +5,12 @@ import { InventoryService } from '../../shared/inventory/inventory.service.js';
 import { JobRunnerService } from '../../shared/jobs/job-runner.service.js';
 import { WalletRepository } from '../../shared/repositories/wallet.repository.js';
 import { PrismaService } from '../../shared/services/prisma.service.js';
+import { sellerNet } from '../../shared/utils/money.js';
 import { NotificationService } from '../notification/notification.service.js';
 import { buildReturnLines, canMove, HOLDING_STATUSES, OPEN_STATUSES, isShopOverdue, OVERDUE_NOTICE_WINDOW_HOURS, RETURN_WINDOW_DAYS, SHOP_RESPONSE_HOURS, withinWindow } from './returns.core.js';
 
 type Tx = Prisma.TransactionClient;
 
-/** Phí sàn trên doanh thu (khớp FinanceService): hoàn cho người mua bao nhiêu thì trừ doanh thu ròng tương ứng. */
-const FEE_PERCENT = 0.05;
 
 export interface CreateReturnInput {
   orderId: number;
@@ -98,7 +97,7 @@ export class ReturnsService implements OnModuleInit {
       const held = await this.heldQuantities(tx, dto.orderId);
       const maxRefund = Math.max(0, order.totalAmount - order.shippingFee + order.shippingDiscount);
       const { lines, total, errors } = buildReturnLines(
-        order.snapshots.map((s) => ({ id: s.id, skuId: s.skuId, quantity: s.quantity, price: s.price })),
+        order.snapshots.map((s) => ({ id: s.id, skuId: s.skuId, quantity: s.quantity, price: s.price, lineTotal: s.lineTotal })),
         dto.items,
         held,
         maxRefund,
@@ -405,6 +404,34 @@ export class ReturnsService implements OnModuleInit {
     return this.withDetail(id);
   }
 
+  /**
+   * Đánh dấu một khoản hoàn đã chuyển cho người mua, kèm mã giao dịch để đối soát.
+   * COD: shop tự chuyển khoản nên shop đánh dấu. VNPAY: sàn hoàn qua cổng nên sàn (admin) đánh dấu.
+   * Chỉ chuyển PENDING → COMPLETED một lần (cập nhật có điều kiện), không đụng tới ví vì ví đã trừ khi nhận hàng.
+   */
+  async markRefundPaid(id: number, refundId: number, by: { kind: 'SHOP'; shopId: number } | { kind: 'ADMIN' }, actorId: number, reference: string, note?: string) {
+    const r = await this.mustGet(id, by.kind === 'SHOP' ? { shopId: by.shopId } : {});
+    const refund = r.refunds.find((x) => x.id === refundId);
+    if (!refund) throw new NotFoundException('Không tìm thấy khoản hoàn của yêu cầu này.');
+    const expected = by.kind === 'SHOP' ? 'COD_TRANSFER' : 'VNPAY';
+    if (refund.method !== expected) {
+      throw new BadRequestException(
+        refund.method === 'VNPAY' ? 'Đơn thanh toán VNPAY do sàn hoàn qua cổng, shop không đánh dấu được.' : 'Đơn COD do shop chuyển khoản hoàn, sàn không đánh dấu thay.',
+      );
+    }
+    if (refund.status !== 'PENDING') throw new ConflictException('Khoản hoàn này đã được đánh dấu chuyển tiền.');
+    const ref = reference.trim();
+    const set = await this.prisma.refundRecord.updateMany({
+      where: { id: refundId, returnId: id, status: 'PENDING' },
+      data: { status: 'COMPLETED', reference: ref, paidAt: new Date(), paidById: actorId, ...(note?.trim() ? { note: `${refund.note ?? ''}${refund.note ? ' · ' : ''}${note.trim()}` } : {}) },
+    });
+    if (set.count !== 1) throw new ConflictException('Khoản hoàn vừa được cập nhật, vui lòng tải lại.');
+    const who = by.kind === 'SHOP' ? 'Shop' : 'Sàn';
+    await this.notifyBuyer(r.buyerId, 'Đã chuyển tiền hoàn', `Yêu cầu #${r.id}: ${who} đã chuyển ${refund.amount.toLocaleString('vi-VN')}đ cho bạn, mã giao dịch ${ref}.`, r.id);
+    if (by.kind === 'ADMIN') await this.notifyShop(r.shopId, 'Sàn đã hoàn tiền cho người mua', `Yêu cầu #${r.id} (đơn #${r.orderId}): ${refund.amount.toLocaleString('vi-VN')}đ, mã ${ref}.`, r.id);
+    return this.withDetail(id);
+  }
+
   // ===================== nội bộ =====================
 
   private async refund(tx: Tx, r: { id: number; orderId: number; shopId: number; status: string; refundAmount: number }, actorId: number) {
@@ -421,13 +448,15 @@ export class ReturnsService implements OnModuleInit {
         createdById: actorId,
       },
     });
-    // Trừ doanh thu ròng đã ghi cho shop (idempotent theo yêu cầu trả).
-    const net = Math.round(r.refundAmount * (1 - FEE_PERCENT) * 100) / 100;
-    if (net > 0) {
-      const wallet = await this.wallets.lockForUpdate(r.shopId, tx);
-      const exists = await tx.walletTransaction.findFirst({ where: { walletId: wallet.id, referenceType: 'RETURN', referenceId: r.id } });
-      if (!exists) {
-        const balanceAfter = Math.round((wallet.balance - net) * 100) / 100;
+    // Trừ phần shop đã thực nhận của khoản hoàn (khoản hoàn − phí sàn tương ứng), idempotent theo yêu cầu trả,
+    // và không bao giờ trừ quá phần doanh thu của đơn còn trong ví.
+    const wallet = await this.wallets.lockForUpdate(r.shopId, tx);
+    const exists = await tx.walletTransaction.findFirst({ where: { walletId: wallet.id, referenceType: 'RETURN', referenceId: r.id } });
+    if (!exists) {
+      const remaining = await this.wallets.orderRevenueRemaining(wallet.id, r.orderId, tx);
+      const net = Math.min(sellerNet(r.refundAmount), remaining);
+      if (net > 0) {
+        const balanceAfter = wallet.balance - net;
         await tx.wallet.update({ where: { id: wallet.id }, data: { balance: balanceAfter } });
         await tx.walletTransaction.create({
           data: { walletId: wallet.id, type: 'REFUND', amount: -net, balanceAfter, referenceType: 'RETURN', referenceId: r.id, note: `Hoàn trả hàng #${r.id} của đơn #${r.orderId}` },
@@ -477,7 +506,7 @@ export class ReturnsService implements OnModuleInit {
         totalAmount: true,
         shippingFee: true,
         shippingDiscount: true,
-        snapshots: { select: { id: true, skuId: true, quantity: true, price: true, productName: true, skuValue: true, sku: { select: { product: { select: { createdById: true } } } } } },
+        snapshots: { select: { id: true, skuId: true, quantity: true, price: true, lineTotal: true, productName: true, skuValue: true, sku: { select: { product: { select: { createdById: true } } } } } },
         history: { where: { newStatus: 'DELIVERED' }, select: { createdAt: true }, orderBy: { createdAt: 'desc' }, take: 1 },
       },
     });

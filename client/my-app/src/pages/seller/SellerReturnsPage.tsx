@@ -10,6 +10,7 @@ import {
   sellerReturnsControllerApprove,
   sellerReturnsControllerDetail,
   sellerReturnsControllerList,
+  sellerReturnsControllerMarkRefundPaid,
   sellerReturnsControllerOpenChat,
   sellerReturnsControllerReceive,
   sellerReturnsControllerReject,
@@ -18,6 +19,7 @@ import type { SellerReturnsControllerList200Item, SellerReturnsControllerListPar
 import { Button } from '../../components/ui/Button';
 import { Dialog } from '../../components/ui/Dialog';
 import { RETURN_REASON, RETURN_STATUS, SHOP_RESPONSE_HOURS } from '../../components/returns/returnLabels';
+import { RefundStatus } from '../../components/returns/RefundStatus';
 import { formatVND } from '../../lib/format';
 
 type Status = NonNullable<SellerReturnsControllerListParams['status']>;
@@ -119,9 +121,12 @@ export function SellerReturnsPage() {
               </p>
             )}
             <EvidenceGallery items={r.images ?? []} />
-            {r.refunds.some((refund) => refund.status === 'PENDING') && (
-              <p className="mt-1 text-sm text-amber-700">Khoản hoàn đang chờ chuyển cho người mua.</p>
-            )}
+            <RefundStatus
+              refunds={r.refunds}
+              canMark={(refund) => refund.method === 'COD_TRANSFER'}
+              onMark={(refundId, body) => sellerReturnsControllerMarkRefundPaid(r.id, refundId, body)}
+              onDone={refresh}
+            />
             <ul className="mt-2 text-sm text-ink-soft">
               {r.items.map((i) => (
                 <li key={i.id}>

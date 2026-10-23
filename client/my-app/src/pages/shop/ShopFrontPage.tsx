@@ -2,7 +2,7 @@
 import { ShopPageBlocks } from '../../components/shop/ShopPageBlocks';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { MessageCircle, Store, Users, Clock, Rss, MapPin } from 'lucide-react';
+import { MessageCircle, Store, Users, Clock, Rss, MapPin, ShoppingBag } from 'lucide-react';
 import {
   useShopsControllerGetShop,
   useProductControllerFindAll,
@@ -58,7 +58,7 @@ export function ShopFrontPage() {
   if (!shop) return <div className="p-8 text-center">Đang tải thông tin shop...</div>;
 
   const joinedDate = shop.createdAt ? new Date(shop.createdAt as string).toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' }) : 'Vài tháng trước';
-  const followersCount = (shop as any)._count?.sellerFollowers ?? 0;
+  const followersCount = shop.followersCount ?? 0;
 
   return (
     <div className="bg-paper min-h-screen pb-12">
@@ -108,7 +108,7 @@ export function ShopFrontPage() {
             </div>
 
             {/* Shop Stats */}
-            <div className="relative z-10 hidden md:grid grid-cols-2 lg:grid-cols-4 gap-6 ml-auto pl-8 border-l border-white/20 text-sm">
+            <div className="relative z-10 hidden md:grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 ml-auto pl-8 border-l border-white/20 text-sm">
               <div className="flex items-center gap-3">
                 <Store className="text-white/70" size={20} />
                 <div>
@@ -121,6 +121,13 @@ export function ShopFrontPage() {
                 <div>
                   <div className="text-white/70">Người theo dõi:</div>
                   <div className="font-semibold text-accent-light">{followersCount}</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <ShoppingBag className="text-white/70" size={20} />
+                <div>
+                  <div className="text-white/70">Đã bán:</div>
+                  <div className="font-semibold text-accent-light">{(shop.soldCount ?? 0).toLocaleString('vi-VN')}</div>
                 </div>
               </div>
               <div className="flex items-center gap-3">

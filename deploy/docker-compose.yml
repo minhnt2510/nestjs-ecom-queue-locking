@@ -1,0 +1,65 @@
+# Chạy toàn bộ Vendaria trên một máy chủ: database, backend, frontend + HTTPS.
+#   cd deploy && docker compose up -d --build
+# Biến WEB_DOMAIN, API_DOMAIN, POSTGRES_PASSWORD lấy từ deploy/.env; biến của backend lấy từ deploy/server.env.
+name: vendaria
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vendaria
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Thiếu POSTGRES_PASSWORD trong deploy/.env}
+      POSTGRES_DB: vendaria
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vendaria -d vendaria"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # Không mở cổng ra ngoài: chỉ backend trong mạng nội bộ của compose kết nối được.
+
+  server:
+    build: ../server
+    restart: unless-stopped
+    env_file: server.env
+    environment:
+      DATABASE_URL: postgresql://vendaria:${POSTGRES_PASSWORD}@db:5432/vendaria
+      NODE_ENV: production
+      PORT: 3000
+      FRONTEND_URL: https://${WEB_DOMAIN:?Thiếu WEB_DOMAIN trong deploy/.env}
+    volumes:
+      # Ảnh upload và file Studio phải nằm ngoài container để không mất khi deploy lại.
+      - uploads:/app/uploads
+      - private_storage:/app/private-storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ../client/my-app
+      args:
+        VITE_API_URL: https://${API_DOMAIN:?Thiếu API_DOMAIN trong deploy/.env}
+    restart: unless-stopped
+    environment:
+      WEB_DOMAIN: ${WEB_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - server
+
+volumes:
+  db_data:
+  uploads:
+  private_storage:
+  caddy_data:
+  caddy_config:

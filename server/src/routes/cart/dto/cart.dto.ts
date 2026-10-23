@@ -153,7 +153,7 @@ const cartQuoteResponseSchema = z.object({
         shopId: z.number(),
         fromProvinceCode: z.string().nullable(),
         toProvinceCode: z.string(),
-        zone: z.enum(['SAME_PROVINCE', 'SAME_REGION', 'CROSS_REGION']),
+        zone: z.enum(['SAME_PROVINCE', 'SAME_REGION', 'NEAR_REGION', 'CROSS_REGION']),
         weightGram: z.number(),
         fee: z.number(),
       }),

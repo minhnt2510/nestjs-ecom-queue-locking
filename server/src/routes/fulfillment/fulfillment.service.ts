@@ -8,6 +8,7 @@ import { OrderRepository } from '../../shared/repositories/order.repository.js';
 import { OrderService } from '../order/order.service.js';
 import { ShipmentService } from '../shipping/shipment.service.js';
 import type { BulkOrderActionDto } from './dto/fulfillment.dto.js';
+import { lineAmount } from '../../shared/utils/money.js';
 
 const errorText = (err: unknown) => {
   if (err instanceof HttpException) {
@@ -109,7 +110,7 @@ export class FulfillmentService implements OnModuleInit {
             provinceCode: s?.shopSetting?.pickupProvinceCode ?? null,
           };
         })(),
-        subtotal: Math.round(o.snapshots.reduce((sum, s) => sum + s.price * s.quantity, 0)),
+        subtotal: o.snapshots.reduce((sum, s) => sum + lineAmount(s), 0),
         shippingFee: o.shippingFee ?? 0,
         verifyCode: orderVerifyCode(o.id, this.verifySecret),
         status: o.status,

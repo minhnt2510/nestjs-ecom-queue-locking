@@ -1,0 +1,81 @@
+# CI cho Vendaria: mỗi lần push / mở pull request, kiểm tra backend và frontend build được,
+# toàn bộ migration chạy được trên database trống, và unit test đều qua.
+name: CI
+
+on:
+  push:
+    branches: [main, gia-phu, NguyenTanMinh]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: Backend (NestJS + Prisma)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: vendaria_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d vendaria_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Database chỉ dùng trong lần chạy CI, xóa khi job kết thúc.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/vendaria_ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Cài thư viện
+        run: npm ci
+
+      - name: Sinh Prisma client
+        run: npx prisma generate
+
+      - name: Chạy toàn bộ migration trên database trống
+        run: npx prisma migrate deploy
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit test
+        run: npm test -- --ci
+
+  client:
+    name: Frontend (React + Vite)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client/my-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/my-app/package-lock.json
+
+      - name: Cài thư viện
+        run: npm ci
+
+      - name: Type-check và build
+        run: npm run build
