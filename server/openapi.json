@@ -19837,9 +19837,368 @@
         ]
       }
     },
+    "/manage/finance/reconciliation": {
+      "get": {
+        "operationId": "ManageReconciliationController_reconciliation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "generatedAt": {
+                      "type": "string"
+                    },
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "problems": {
+                      "type": "number"
+                    },
+                    "todos": {
+                      "type": "number"
+                    },
+                    "checks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "severity": {
+                            "type": "string",
+                            "enum": [
+                              "ERROR",
+                              "TODO"
+                            ]
+                          },
+                          "count": {
+                            "type": "number"
+                          },
+                          "amount": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string"
+                                },
+                                "detail": {
+                                  "type": "string"
+                                },
+                                "link": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "detail",
+                                "link"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "title",
+                          "description",
+                          "severity",
+                          "count",
+                          "amount",
+                          "items"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "generatedAt",
+                    "ok",
+                    "problems",
+                    "todos",
+                    "checks"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "manage finance"
+        ]
+      }
+    },
     "/buyer/payments/vnpay": {
       "post": {
         "operationId": "BuyerPaymentController_createVnpay",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "cartItemIds": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "voucherCode": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9]{4,20}$"
+                  },
+                  "voucherCodes": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9]{4,20}$"
+                    }
+                  },
+                  "expectedTotal": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "shippingName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "shippingPhone": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 20
+                  },
+                  "shippingAddress": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 500
+                  },
+                  "shippingProvinceCode": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "cartItemIds",
+                  "shippingName",
+                  "shippingPhone",
+                  "shippingAddress"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number"
+                    },
+                    "expiresAt": {
+                      "type": "string"
+                    },
+                    "checkoutUrl": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "qrDataUrl": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "transferContent": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "receivingAccountNo": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "receivingAccountName": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "receivingBankBin": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "orderId": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "orderIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "failureReason": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "productName": {
+                            "type": "string"
+                          },
+                          "price": {
+                            "type": "number"
+                          },
+                          "discountAmount": {
+                            "type": "number"
+                          },
+                          "images": {},
+                          "skuValue": {
+                            "type": "string"
+                          },
+                          "quantity": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "productName",
+                          "price",
+                          "discountAmount",
+                          "images",
+                          "skuValue",
+                          "quantity"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "amount",
+                    "expiresAt",
+                    "checkoutUrl",
+                    "qrDataUrl",
+                    "transferContent",
+                    "receivingAccountNo",
+                    "receivingAccountName",
+                    "receivingBankBin",
+                    "orderId",
+                    "failureReason",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/buyer/payments/vietqr": {
+      "post": {
+        "operationId": "BuyerPaymentController_createVietqr",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -20656,6 +21015,20 @@
         ]
       }
     },
+    "/webhooks/sepay": {
+      "post": {
+        "operationId": "SepayWebhookController_receive",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "SePay webhook"
+        ]
+      }
+    },
     "/manage/payments": {
       "get": {
         "operationId": "ManagePaymentController_findAll",
@@ -21080,6 +21453,95 @@
         "summary": "AI tạo thông điệp thương hiệu và giới thiệu gian hàng",
         "tags": [
           "ai"
+        ]
+      }
+    },
+    "/products/{productId}/reviews/summary": {
+      "get": {
+        "operationId": "ReviewController_summary",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "READY",
+                        "UPDATING",
+                        "PENDING",
+                        "NOT_ENOUGH"
+                      ]
+                    },
+                    "reviewCount": {
+                      "type": "number"
+                    },
+                    "averageRating": {
+                      "type": "number"
+                    },
+                    "summary": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "pros": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "cons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "updatedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "reviewCount",
+                    "averageRating",
+                    "summary",
+                    "pros",
+                    "cons",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reviews"
         ]
       }
     },
@@ -40085,6 +40547,12 @@
                     "canRequest": {
                       "type": "boolean"
                     },
+                    "canReportNotReceived": {
+                      "type": "boolean"
+                    },
+                    "notReceivedRefund": {
+                      "type": "number"
+                    },
                     "openRequest": {
                       "anyOf": [
                         {
@@ -40173,6 +40641,8 @@
                     "deliveredAt",
                     "deadlineAt",
                     "canRequest",
+                    "canReportNotReceived",
+                    "notReceivedRefund",
                     "openRequest",
                     "blockedReason",
                     "lines"
@@ -40235,6 +40705,7 @@
                           "NOT_AS_DESCRIBED",
                           "MISSING_PART",
                           "CHANGED_MIND",
+                          "NOT_RECEIVED",
                           "OTHER"
                         ]
                       },
@@ -40542,6 +41013,7 @@
                       "NOT_AS_DESCRIBED",
                       "MISSING_PART",
                       "CHANGED_MIND",
+                      "NOT_RECEIVED",
                       "OTHER"
                     ]
                   },
@@ -40609,6 +41081,7 @@
                         "NOT_AS_DESCRIBED",
                         "MISSING_PART",
                         "CHANGED_MIND",
+                        "NOT_RECEIVED",
                         "OTHER"
                       ]
                     },
@@ -40922,6 +41395,7 @@
                         "NOT_AS_DESCRIBED",
                         "MISSING_PART",
                         "CHANGED_MIND",
+                        "NOT_RECEIVED",
                         "OTHER"
                       ]
                     },
@@ -41235,6 +41709,7 @@
                         "NOT_AS_DESCRIBED",
                         "MISSING_PART",
                         "CHANGED_MIND",
+                        "NOT_RECEIVED",
                         "OTHER"
                       ]
                     },
@@ -41569,6 +42044,7 @@
                         "NOT_AS_DESCRIBED",
                         "MISSING_PART",
                         "CHANGED_MIND",
+                        "NOT_RECEIVED",
                         "OTHER"
                       ]
                     },
@@ -41894,6 +42370,7 @@
                           "NOT_AS_DESCRIBED",
                           "MISSING_PART",
                           "CHANGED_MIND",
+                          "NOT_RECEIVED",
                           "OTHER"
                         ]
                       },
@@ -42208,6 +42685,7 @@
                         "NOT_AS_DESCRIBED",
                         "MISSING_PART",
                         "CHANGED_MIND",
+                        "NOT_RECEIVED",
                         "OTHER"
                       ]
                     },
@@ -42585,6 +43063,7 @@
                         "NOT_AS_DESCRIBED",
                         "MISSING_PART",
                         "CHANGED_MIND",
+                        "NOT_RECEIVED",
                         "OTHER"
                       ]
                     },
@@ -42919,6 +43398,7 @@
                         "NOT_AS_DESCRIBED",
                         "MISSING_PART",
                         "CHANGED_MIND",
+                        "NOT_RECEIVED",
                         "OTHER"
                       ]
                     },
@@ -43274,6 +43754,7 @@
                         "NOT_AS_DESCRIBED",
                         "MISSING_PART",
                         "CHANGED_MIND",
+                        "NOT_RECEIVED",
                         "OTHER"
                       ]
                     },
@@ -43620,6 +44101,7 @@
                         "NOT_AS_DESCRIBED",
                         "MISSING_PART",
                         "CHANGED_MIND",
+                        "NOT_RECEIVED",
                         "OTHER"
                       ]
                     },
@@ -43992,6 +44474,7 @@
                             "NOT_AS_DESCRIBED",
                             "MISSING_PART",
                             "CHANGED_MIND",
+                            "NOT_RECEIVED",
                             "OTHER"
                           ]
                         },
@@ -44609,6 +45092,120 @@
         ]
       }
     },
+    "/manage/returns/{id}/ai-review": {
+      "post": {
+        "operationId": "ManageReturnsController_aiReview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "AI",
+                        "RULES"
+                      ]
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "suggestion": {
+                      "type": "string",
+                      "enum": [
+                        "APPROVE_RETURN",
+                        "REJECT",
+                        "UNCLEAR"
+                      ]
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "conflicts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "checks": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "signals": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "leaning": {
+                            "type": "string",
+                            "enum": [
+                              "BUYER",
+                              "SHOP",
+                              "NEUTRAL"
+                            ]
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "leaning",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "generatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "model",
+                    "suggestion",
+                    "summary",
+                    "conflicts",
+                    "reasons",
+                    "checks",
+                    "signals",
+                    "generatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "manage-returns"
+        ]
+      }
+    },
     "/manage/returns/{id}/resolve": {
       "post": {
         "operationId": "ManageReturnsController_resolve",
@@ -44748,6 +45345,7 @@
                         "NOT_AS_DESCRIBED",
                         "MISSING_PART",
                         "CHANGED_MIND",
+                        "NOT_RECEIVED",
                         "OTHER"
                       ]
                     },
