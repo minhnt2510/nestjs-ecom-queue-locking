@@ -66,6 +66,7 @@ import { AdminOrdersPage } from './pages/admin/AdminOrdersPage';
 import { AdminCatalogPage } from './pages/admin/AdminCatalogPage';
 import { AdminWithdrawalsPage } from './pages/admin/AdminWithdrawalsPage';
 import { AdminPaymentsPage } from './pages/admin/AdminPaymentsPage';
+import { AdminReconciliationPage } from './pages/admin/AdminReconciliationPage';
 import { AdminModerationPage } from './pages/admin/AdminModerationPage';
 import { AdminCampaignsPage } from './pages/admin/AdminCampaignsPage';
 import { AdminShopsPage } from './pages/admin/AdminShopsPage';
@@ -172,6 +173,7 @@ const router = createBrowserRouter([
                       { path: 'catalog', element: <AdminCatalogPage /> },
                       { path: 'withdrawals', element: <AdminWithdrawalsPage /> },
                       { path: 'payments', element: <AdminPaymentsPage /> },
+                      { path: 'reconciliation', element: <AdminReconciliationPage /> },
                       { path: 'moderation', element: <AdminModerationPage /> },
                       { path: 'campaigns', element: <AdminCampaignsPage /> },
                       { path: 'shops', element: <AdminShopsPage /> },
