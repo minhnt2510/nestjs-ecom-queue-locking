@@ -34,6 +34,32 @@ export function canMove(from: string, to: string) {
   return (RETURN_FLOW[from] ?? []).includes(to);
 }
 
+/**
+ * "Chưa nhận được hàng": không có hàng để gửi trả. Shop (hoặc sàn khi phân xử) đồng ý thì hoàn tiền
+ * ngay, bỏ qua bước cấp vận đơn chiều về / người mua gửi hàng / shop nhận hàng.
+ */
+export function isNoGoodsReason(reason: string) {
+  return reason === 'NOT_RECEIVED';
+}
+
+/**
+ * Yêu cầu "chưa nhận được hàng" luôn gồm toàn bộ đơn, nên chỉ hợp lệ khi chưa dòng nào nằm trong yêu cầu
+ * trả khác (đã trả một phần nghĩa là đã nhận hàng). Hoàn cả phí ship người mua đã trả.
+ */
+export function notReceivedRequest(
+  snapshots: Array<{ id: number; quantity: number }>,
+  held: Map<number, number>,
+  order: { totalAmount: number; shippingFee: number; shippingDiscount: number },
+): { items: RequestedLine[]; shippingRefund: number; error: string | null } {
+  const anyHeld = snapshots.some((s) => (held.get(s.id) ?? 0) > 0);
+  if (anyHeld) return { items: [], shippingRefund: 0, error: 'Đơn đã có sản phẩm được trả hàng nên không thể báo chưa nhận được hàng.' };
+  return {
+    items: snapshots.map((s) => ({ snapshotId: s.id, quantity: s.quantity })),
+    shippingRefund: Math.max(0, Math.min(order.totalAmount, order.shippingFee - order.shippingDiscount)),
+    error: null,
+  };
+}
+
 export interface SnapshotLine {
   id: number;
   skuId: number;

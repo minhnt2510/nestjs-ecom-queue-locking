@@ -17,11 +17,15 @@ export const RETURN_STATUS: Record<string, { text: string; cls: string }> = {
   CANCELLED: { text: 'Đã hủy', cls: 'bg-paper-emit text-ink-soft' },
 };
 
+/** Không có hàng để gửi trả: đồng ý là hoàn tiền luôn (khớp server returns.core.ts). */
+export const isNoGoodsReason = (reason: string) => reason === 'NOT_RECEIVED';
+
 export const RETURN_REASON: Record<string, string> = {
   DAMAGED: 'Hàng hỏng, vỡ',
   WRONG_ITEM: 'Giao sai sản phẩm',
   NOT_AS_DESCRIBED: 'Không đúng mô tả',
   MISSING_PART: 'Thiếu phụ kiện, chi tiết',
   CHANGED_MIND: 'Đổi ý (còn nguyên tem)',
+  NOT_RECEIVED: 'Chưa nhận được hàng',
   OTHER: 'Khác',
 };

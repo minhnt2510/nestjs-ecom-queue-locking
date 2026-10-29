@@ -15,7 +15,7 @@ import type { BuyerReturnsControllerCreateBody } from '../../api/hooks';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
 import { formatVND } from '../../lib/format';
-import { isShopOverdue, RETURN_REASON, RETURN_STATUS, SHOP_RESPONSE_HOURS } from './returnLabels';
+import { isNoGoodsReason, isShopOverdue, RETURN_REASON, RETURN_STATUS, SHOP_RESPONSE_HOURS } from './returnLabels';
 import { EvidenceGallery } from './EvidenceGallery';
 import { RefundStatus } from './RefundStatus';
 import { isVideo, mediaSrc, uploadEvidence } from '../../lib/media';
@@ -131,7 +131,7 @@ export function BuyerReturnPanel({ orderId }: { orderId: number }) {
         </ul>
       )}
 
-      {open && <CreateReturnDialog orderId={orderId} lines={e.lines} onClose={() => setOpen(false)} onDone={refresh} />}
+      {open && <CreateReturnDialog orderId={orderId} lines={e.lines} notReceived={e.canReportNotReceived ? e.notReceivedRefund : null} onClose={() => setOpen(false)} onDone={refresh} />}
 
       {disputeFor && (
         <Dialog open onClose={() => setDisputeFor(null)} title="Khiếu nại lên sàn">
@@ -153,11 +153,14 @@ export function BuyerReturnPanel({ orderId }: { orderId: number }) {
 function CreateReturnDialog({
   orderId,
   lines,
+  notReceived,
   onClose,
   onDone,
 }: {
   orderId: number;
   lines: Array<{ snapshotId: number; productName: string; skuValue: string; price: number; quantity: number; returnable: number }>;
+  /** Số tiền hoàn nếu báo chưa nhận được hàng; null = không báo được (đã trả một phần) */
+  notReceived: number | null;
   onClose: () => void;
   onDone: () => void;
 }) {
@@ -178,7 +181,8 @@ function CreateReturnDialog({
   // Bằng chứng: ảnh/video tình trạng hàng (bắt buộc trừ khi đổi ý)
   const [evidence, setEvidence] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
-  const needEvidence = reason !== 'CHANGED_MIND';
+  const noGoods = isNoGoodsReason(reason);
+  const needEvidence = reason !== 'CHANGED_MIND' && !noGoods;
   const MAX_EVIDENCE = 6;
   const onPickFiles = async (list: FileList | null) => {
     const files = Array.from(list ?? []).slice(0, MAX_EVIDENCE - evidence.length);
@@ -198,8 +202,11 @@ function CreateReturnDialog({
       setUploading(false);
     }
   };
-  const items = returnable.filter((l) => selected.has(l.snapshotId)).map((l) => ({ snapshotId: l.snapshotId, quantity: l.returnable }));
-  const total = items.reduce((s, i) => s + (lines.find((l) => l.snapshotId === i.snapshotId)?.price ?? 0) * i.quantity, 0);
+  // Chưa nhận được hàng: luôn cả đơn (server cũng tự lấy đủ dòng) và hoàn cả phí ship.
+  const items = noGoods
+    ? returnable.map((l) => ({ snapshotId: l.snapshotId, quantity: l.returnable }))
+    : returnable.filter((l) => selected.has(l.snapshotId)).map((l) => ({ snapshotId: l.snapshotId, quantity: l.returnable }));
+  const total = noGoods ? (notReceived ?? 0) : items.reduce((s, i) => s + (lines.find((l) => l.snapshotId === i.snapshotId)?.price ?? 0) * i.quantity, 0);
   const create = useMutation({
     mutationFn: () =>
       buyerReturnsControllerCreate({ orderId, items, reason, ...(note.trim() ? { note: note.trim() } : {}), ...(evidence.length ? { images: evidence } : {}) }),
@@ -214,7 +221,9 @@ function CreateReturnDialog({
     <Dialog open onClose={() => !create.isPending && onClose()} title="Yêu cầu trả hàng">
       <div className="space-y-4 text-sm">
         <p className="text-xs text-ink-soft">
-          Trả lại toàn bộ sản phẩm của đơn{multi ? ' — bỏ chọn sản phẩm bạn muốn giữ lại.' : '.'}
+          {noGoods
+            ? 'Đơn báo đã giao nhưng bạn chưa nhận được: không cần gửi trả. Shop kiểm tra với đơn vị vận chuyển rồi đồng ý hoàn cả đơn hoặc từ chối kèm lý do.'
+            : <>Trả lại toàn bộ sản phẩm của đơn{multi ? ' — bỏ chọn sản phẩm bạn muốn giữ lại.' : '.'}</>}
         </p>
         <table className="w-full text-sm">
           <thead className="text-left text-xs text-ink-soft">
@@ -226,10 +235,10 @@ function CreateReturnDialog({
           </thead>
           <tbody className="divide-y divide-paper-emit">
             {returnable.map((l) => (
-              <tr key={l.snapshotId} className={clsx(!selected.has(l.snapshotId) && 'opacity-50')}>
+              <tr key={l.snapshotId} className={clsx(!noGoods && !selected.has(l.snapshotId) && 'opacity-50')}>
                 <td className="py-2">
                   <label className={clsx('flex items-start gap-2', multi && 'cursor-pointer')}>
-                    {multi && (
+                    {multi && !noGoods && (
                       <input
                         type="checkbox"
                         className="mt-1"
@@ -255,7 +264,7 @@ function CreateReturnDialog({
           <span className="mb-1 block font-medium text-ink">Lý do</span>
           <select className="input w-full" value={reason} onChange={(ev) => setReason(ev.target.value as Reason)}>
             {Object.entries(RETURN_REASON).map(([k, v]) => (
-              <option key={k} value={k}>
+              <option key={k} value={k} disabled={isNoGoodsReason(k) && notReceived === null}>
                 {v}
               </option>
             ))}
@@ -263,7 +272,7 @@ function CreateReturnDialog({
         </label>
         <label className="block">
           <span className="mb-1 block font-medium text-ink">Mô tả {reason === 'OTHER' ? '(bắt buộc)' : '(tùy chọn)'}</span>
-          <textarea className="input w-full" rows={3} maxLength={1000} value={note} onChange={(ev) => setNote(ev.target.value)} placeholder="Mô tả tình trạng hàng: vỡ ở đâu, thiếu gì, khác mô tả thế nào…" />
+          <textarea className="input w-full" rows={3} maxLength={1000} value={note} onChange={(ev) => setNote(ev.target.value)} placeholder={noGoods ? 'Ví dụ: không có shipper gọi, hàng không có ở địa chỉ nhận, người nhận khác…' : 'Mô tả tình trạng hàng: vỡ ở đâu, thiếu gì, khác mô tả thế nào…'} />
         </label>
         <div>
           <span className="mb-1 block font-medium text-ink">
@@ -288,10 +297,10 @@ function CreateReturnDialog({
         </div>
         <div className="flex items-center justify-between">
           <span className="text-ink-soft">
-            Dự kiến hoàn: <b className="text-ink">{formatVND(Math.round(total))}</b> (không gồm phí ship)
+            Dự kiến hoàn: <b className="text-ink">{formatVND(Math.round(total))}</b> {noGoods ? '(cả đơn, gồm phí ship)' : '(không gồm phí ship)'}
           </span>
           <Button className="btn--sm" disabled={!items.length || (reason === 'OTHER' && !note.trim()) || (needEvidence && !evidence.length) || uploading} loading={create.isPending} onClick={() => create.mutate()}>
-            Gửi yêu cầu
+            {noGoods ? 'Báo chưa nhận được hàng' : 'Gửi yêu cầu'}
           </Button>
         </div>
       </div>

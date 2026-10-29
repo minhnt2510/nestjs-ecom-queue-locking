@@ -15,6 +15,7 @@ import {
   ReceiveReturnDto,
   RejectReturnDto,
   ResolveDisputeDto,
+  ReturnAiReviewDto,
   ReturnChatDto,
   ReturnCaseDto,
   ReturnDto,
@@ -158,6 +159,13 @@ export class ManageReturnsController {
   @ApiZodOkResponse(ReturnCaseDto)
   caseFile(@Param('id', ParseIntPipe) id: number) {
     return this.returns.caseForAdmin(id);
+  }
+
+  /** AI tóm tắt hồ sơ và đề xuất kết luận (chỉ tham khảo, admin vẫn tự bấm phân xử). */
+  @Post(':id/ai-review')
+  @ApiZodOkResponse(ReturnAiReviewDto)
+  aiReview(@Param('id', ParseIntPipe) id: number, @CurrentUser() admin: AuthUser) {
+    return this.returns.aiReviewForAdmin(id, admin.sub);
   }
 
   @Post(':id/resolve')
