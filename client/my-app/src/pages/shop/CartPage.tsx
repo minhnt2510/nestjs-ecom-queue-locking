@@ -333,7 +333,7 @@ export function CartPage() {
     setVoucherCodes((prev) => (prev.includes(code) ? prev : [...prev, code]));
   };
   const removeCode = (code: string) => setVoucherCodes((prev) => prev.filter((c) => c !== code));
-  const [paymentMethod, setPaymentMethod] = useState<'COD' | 'VNPAY'>('COD');
+  const [paymentMethod, setPaymentMethod] = useState<'COD' | 'VNPAY' | 'VIETQR'>('COD');
   // GĐ1.13: khóa chống đặt lặp cho một lần checkout; gửi lại cùng khóa thì server trả đơn đã tạo.
   const [checkoutKey, setCheckoutKey] = useState(newCheckoutKey);
 
@@ -579,8 +579,10 @@ export function CartPage() {
     },
   });
 
+  // Thanh toán trực tuyến: VNPAY (mở cổng) hoặc VietQR (chuyển khoản vào tài khoản sàn, SePay tự xác nhận).
+  // Hai cách cùng giữ hàng 15 phút và cùng trang theo dõi /payments/:id.
   const vnpayMutation = useMutation({
-    mutationFn: (cartItemIds: number[]) => axios.post<{ id: number }>('/buyer/payments/vnpay', {
+    mutationFn: ({ cartItemIds, provider }: { cartItemIds: number[]; provider: 'vnpay' | 'vietqr' }) => axios.post<{ id: number }>(`/buyer/payments/${provider}`, {
       cartItemIds,
       voucherCodes,
       expectedTotal: quote?.totals.total,
@@ -649,8 +651,8 @@ export function CartPage() {
     }
     setShippingError(null);
     const cartItemIds = selectedItems.map((item) => item.id);
-    if (paymentMethod === 'VNPAY') {
-      vnpayMutation.mutate(cartItemIds);
+    if (paymentMethod === 'VNPAY' || paymentMethod === 'VIETQR') {
+      vnpayMutation.mutate({ cartItemIds, provider: paymentMethod === 'VNPAY' ? 'vnpay' : 'vietqr' });
       return;
     }
     orderMutation.mutate(cartItemIds);
@@ -1208,6 +1210,10 @@ export function CartPage() {
                   <input type="radio" name="payment-method" value="VNPAY" checked={paymentMethod === 'VNPAY'} onChange={() => setPaymentMethod('VNPAY')} className="mt-0.5 accent-accent" />
                   <span><span className="block text-sm font-semibold text-ink">VNPAY</span><span className="mt-0.5 block text-xs text-ink-soft">Chọn quét QR hoặc phương thức được VNPAY hỗ trợ.</span></span>
                 </label>
+                <label className={clsx('mt-2 flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors', paymentMethod === 'VIETQR' ? 'border-accent bg-accent/5' : 'border-line hover:border-line-strong')}>
+                  <input type="radio" name="payment-method" value="VIETQR" checked={paymentMethod === 'VIETQR'} onChange={() => setPaymentMethod('VIETQR')} className="mt-0.5 accent-accent" />
+                  <span><span className="block text-sm font-semibold text-ink">Chuyển khoản ngân hàng (VietQR)</span><span className="mt-0.5 block text-xs text-ink-soft">Quét mã bằng app ngân hàng bất kỳ, đơn tự xác nhận khi tiền vào.</span></span>
+                </label>
               </fieldset>
             )}
             <Button
@@ -1217,7 +1223,7 @@ export function CartPage() {
               onClick={checkout}
               disabled={selectedItems.length === 0}
             >
-              {authenticated ? (paymentMethod === 'VNPAY' ? 'Tiếp tục thanh toán VNPAY' : 'Đặt hàng COD') : 'Đăng nhập để đặt hàng'}
+              {authenticated ? (paymentMethod === 'VNPAY' ? 'Tiếp tục thanh toán VNPAY' : paymentMethod === 'VIETQR' ? 'Lấy mã QR chuyển khoản' : 'Đặt hàng COD') : 'Đăng nhập để đặt hàng'}
             </Button>
             {!authenticated && (
               <p className="mt-3 text-center text-xs leading-relaxed text-ink-soft">
