@@ -353,6 +353,7 @@ model Product {
   skus         SKU[]
   categories   ProductsCategory[]
   reviews      Review[]
+  reviewSummary ProductReviewSummary?
   wishlistItems WishlistItem[]
   promotions   PromotionProduct[]
   conversations Conversation[]
@@ -801,6 +802,21 @@ model Review {
   product Product @relation(fields: [productId], references: [id])
   user    User    @relation(fields: [userId], references: [id])
 }
+/// Tóm tắt đánh giá của một sản phẩm do AI viết, lưu lại để không gọi AI mỗi lượt xem.
+/// Viết lại (qua job nền) khi số đánh giá khác `reviewCount`.
+model ProductReviewSummary {
+  productId     Int      @id
+  reviewCount   Int
+  averageRating Float
+  summary       String
+  pros          String[] @default([])
+  cons          String[] @default([])
+  model         String
+  updatedAt     DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
 
 model PaymentTransaction {
   id                 Int      @id @default(autoincrement())
@@ -1827,6 +1843,8 @@ enum ReturnReason {
   NOT_AS_DESCRIBED
   MISSING_PART
   CHANGED_MIND
+  /// Đơn báo đã giao nhưng người mua chưa nhận được hàng: hoàn tiền không cần gửi trả
+  NOT_RECEIVED
   OTHER
 }
 
