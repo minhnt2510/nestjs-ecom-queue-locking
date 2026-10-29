@@ -6,6 +6,7 @@ import { ChevronDown, Star } from 'lucide-react';
 import clsx from 'clsx';
 import {
   getReviewControllerFindByProductQueryKey,
+  getReviewControllerSummaryQueryKey,
   reviewControllerCreate,
   useBuyerOrderControllerFindAll,
   useReviewControllerFindByProduct,
@@ -18,6 +19,7 @@ import { errorMessage, useAuth } from '../auth/AuthContext';
 import { imageUrl } from "../lib/format";
 import { formatDate } from '../lib/format';
 import { Button } from './ui/Button';
+import { ReviewAiSummary } from './ReviewAiSummary';
 
 const PAGE_SIZE = 5;
 
@@ -87,6 +89,9 @@ export function ReviewSection({
     queryClient.invalidateQueries({
       queryKey: getReviewControllerFindByProductQueryKey(productId),
     });
+    queryClient.invalidateQueries({
+      queryKey: getReviewControllerSummaryQueryKey(productId),
+    });
   };
 
   const createMutation = useMutation({
@@ -119,6 +124,8 @@ export function ReviewSection({
           </span>
         )}
       </h2>
+
+      <ReviewAiSummary productId={productId} />
 
       <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-[240px_1fr]">
         {/* summary */}
