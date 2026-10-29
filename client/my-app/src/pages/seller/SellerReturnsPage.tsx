@@ -18,7 +18,7 @@ import {
 import type { SellerReturnsControllerList200Item, SellerReturnsControllerListParams } from '../../api/hooks';
 import { Button } from '../../components/ui/Button';
 import { Dialog } from '../../components/ui/Dialog';
-import { RETURN_REASON, RETURN_STATUS, SHOP_RESPONSE_HOURS } from '../../components/returns/returnLabels';
+import { isNoGoodsReason, RETURN_REASON, RETURN_STATUS, SHOP_RESPONSE_HOURS } from '../../components/returns/returnLabels';
 import { RefundStatus } from '../../components/returns/RefundStatus';
 import { formatVND } from '../../lib/format';
 
@@ -154,7 +154,7 @@ export function SellerReturnsPage() {
                 {r.status === 'REQUESTED' && (
                   <>
                     <Button className="btn--sm" loading={approve.isPending} onClick={() => approve.mutate(r.id)}>
-                      Đồng ý trả
+                      {isNoGoodsReason(r.reason) ? `Đồng ý hoàn ${formatVND(r.refundAmount)}` : 'Đồng ý trả'}
                     </Button>
                     <Button variant="ghost" className="btn--sm text-error" onClick={() => setRejectFor(r)}>
                       Từ chối
