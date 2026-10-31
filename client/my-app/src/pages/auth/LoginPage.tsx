@@ -231,32 +231,32 @@ export function LoginPage() {
           noValidate
         >
           <div className="field">
-            <div className="flex items-center justify-between">
-              <label className="field-label" htmlFor="otp-email-input">
-                Email tài khoản
-              </label>
+            <label className="field-label" htmlFor="otp-email-input">
+              Email tài khoản
+            </label>
+            <div className="flex gap-2 items-stretch">
+              <input
+                id="otp-email-input"
+                type="email"
+                className="input flex-1"
+                autoComplete="email"
+                placeholder="ban@mail.com"
+                aria-invalid={otpErrors.email ? true : undefined}
+                {...registerOtpLogin('email')}
+              />
               <button
                 type="button"
                 disabled={otpCooldown > 0 || sendingOtp}
                 onClick={handleSendOtp}
-                className="text-xs font-semibold text-accent hover:text-accent-strong disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
+                className="h-11 shrink-0 rounded-md border border-line-strong bg-white px-4 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 flex items-center justify-center whitespace-nowrap shadow-sm"
               >
                 {sendingOtp
                   ? 'Đang gửi mã...'
                   : otpCooldown > 0
-                  ? `Gửi lại sau (${otpCooldown}s)`
+                  ? `Gửi lại (${otpCooldown}s)`
                   : 'Nhận mã OTP'}
               </button>
             </div>
-            <input
-              id="otp-email-input"
-              type="email"
-              className="input"
-              autoComplete="email"
-              placeholder="ban@mail.com"
-              aria-invalid={otpErrors.email ? true : undefined}
-              {...registerOtpLogin('email')}
-            />
             {otpErrors.email && (
               <span className="field-error" role="alert">
                 <TriangleAlert size={14} aria-hidden />

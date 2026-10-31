@@ -135,28 +135,28 @@ export function ForgotPasswordPage() {
           </div>
 
           <div className="field">
-            <div className="flex items-center justify-between">
-              <label className="field-label" htmlFor="reset-otp-input">
-                Mã OTP (6 chữ số)
-              </label>
+            <label className="field-label" htmlFor="reset-otp-input">
+              Mã OTP (6 chữ số)
+            </label>
+            <div className="flex gap-2 items-stretch">
+              <input
+                id="reset-otp-input"
+                type="text"
+                autoComplete="one-time-code"
+                className="input flex-1"
+                placeholder="123456"
+                aria-invalid={resetErrors.code ? true : undefined}
+                {...registerReset('code')}
+              />
               <button
                 type="button"
                 disabled={countdown > 0}
                 onClick={onResendOtp}
-                className="text-xs font-semibold text-accent hover:text-accent-strong disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
+                className="h-11 shrink-0 rounded-md border border-line-strong bg-white px-4 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 flex items-center justify-center whitespace-nowrap shadow-sm"
               >
-                {countdown > 0 ? `Gửi lại sau (${countdown}s)` : 'Gửi lại mã'}
+                {countdown > 0 ? `Gửi lại (${countdown}s)` : 'Gửi lại mã'}
               </button>
             </div>
-            <input
-              id="reset-otp-input"
-              type="text"
-              autoComplete="one-time-code"
-              className="input"
-              placeholder="123456"
-              aria-invalid={resetErrors.code ? true : undefined}
-              {...registerReset('code')}
-            />
             {resetErrors.code && (
               <span className="field-error" role="alert">
                 <TriangleAlert size={14} aria-hidden />
