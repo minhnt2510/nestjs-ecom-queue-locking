@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
+import { TriangleAlert } from 'lucide-react';
 import { useAuth, errorMessage } from '../../auth/AuthContext';
 import { authControllerSendOtp } from '../../api/hooks';
 import { AuthHero } from '../../components/AuthHero';
@@ -229,29 +230,39 @@ export function LoginPage() {
           onSubmit={handleOtpLoginSubmit(onOtpSubmit)}
           noValidate
         >
-          <div className="flex gap-2 items-end">
-            <div className="flex-1">
-              <Field
-                label="Email tài khoản"
-                type="email"
-                autoComplete="email"
-                placeholder="ban@mail.com"
-                error={otpErrors.email?.message}
-                {...registerOtpLogin('email')}
-              />
+          <div className="field">
+            <div className="flex items-center justify-between">
+              <label className="field-label" htmlFor="otp-email-input">
+                Email tài khoản
+              </label>
+              <button
+                type="button"
+                disabled={otpCooldown > 0 || sendingOtp}
+                onClick={handleSendOtp}
+                className="text-xs font-semibold text-accent hover:text-accent-strong disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
+              >
+                {sendingOtp
+                  ? 'Đang gửi mã...'
+                  : otpCooldown > 0
+                  ? `Gửi lại sau (${otpCooldown}s)`
+                  : 'Nhận mã OTP'}
+              </button>
             </div>
-            <button
-              type="button"
-              disabled={otpCooldown > 0 || sendingOtp}
-              onClick={handleSendOtp}
-              className="mb-1 h-11 px-3 text-xs font-semibold rounded-md border border-line-strong bg-white hover:bg-surface text-ink disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
-            >
-              {sendingOtp
-                ? 'Đang gửi...'
-                : otpCooldown > 0
-                ? `Gửi lại (${otpCooldown}s)`
-                : 'Nhận mã OTP'}
-            </button>
+            <input
+              id="otp-email-input"
+              type="email"
+              className="input"
+              autoComplete="email"
+              placeholder="ban@mail.com"
+              aria-invalid={otpErrors.email ? true : undefined}
+              {...registerOtpLogin('email')}
+            />
+            {otpErrors.email && (
+              <span className="field-error" role="alert">
+                <TriangleAlert size={14} aria-hidden />
+                {otpErrors.email.message}
+              </span>
+            )}
           </div>
 
           <Field

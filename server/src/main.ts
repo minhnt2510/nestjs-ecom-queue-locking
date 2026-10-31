@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import http from 'node:http';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { SwaggerModule } from '@nestjs/swagger';
@@ -35,5 +36,22 @@ async function bootstrap() {
   SwaggerModule.setup('swagger', app, document);
 
   await app.listen(configService.get('PORT'));
+
+  // Bridge port 5000 cho Google OAuth callback nếu Google Console đăng ký callback theo cấu hình zchat
+  try {
+    const bridge = http.createServer((req, res) => {
+      const target = `http://localhost:3000${req.url}`;
+      res.writeHead(302, { Location: target });
+      res.end();
+    });
+    bridge.on('error', (err: any) => {
+      console.warn('OAuth port 5000 bridge not available:', err.message);
+    });
+    bridge.listen(5000, () => {
+      console.log('Google OAuth callback bridge running on http://localhost:5000');
+    });
+  } catch (err: any) {
+    console.warn('Could not start OAuth bridge on port 5000:', err.message);
+  }
 }
 void bootstrap();

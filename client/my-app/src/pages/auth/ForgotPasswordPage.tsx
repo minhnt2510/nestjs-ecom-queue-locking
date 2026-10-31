@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
+import { TriangleAlert } from 'lucide-react';
 import { authControllerForgotPassword, authControllerResetPassword } from '../../api/hooks';
 import { errorMessage } from '../../auth/AuthContext';
 import { AuthHero } from '../../components/AuthHero';
@@ -133,25 +134,35 @@ export function ForgotPasswordPage() {
             Email xác thực: <span className="font-semibold text-ink">{targetEmail}</span>
           </div>
 
-          <div className="flex gap-2 items-end">
-            <div className="flex-1">
-              <Field
-                label="Mã OTP (6 chữ số)"
-                type="text"
-                autoComplete="one-time-code"
-                placeholder="123456"
-                error={resetErrors.code?.message}
-                {...registerReset('code')}
-              />
+          <div className="field">
+            <div className="flex items-center justify-between">
+              <label className="field-label" htmlFor="reset-otp-input">
+                Mã OTP (6 chữ số)
+              </label>
+              <button
+                type="button"
+                disabled={countdown > 0}
+                onClick={onResendOtp}
+                className="text-xs font-semibold text-accent hover:text-accent-strong disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
+              >
+                {countdown > 0 ? `Gửi lại sau (${countdown}s)` : 'Gửi lại mã'}
+              </button>
             </div>
-            <button
-              type="button"
-              disabled={countdown > 0}
-              onClick={onResendOtp}
-              className="mb-1 h-11 px-3 text-xs font-semibold rounded-md border border-line-strong bg-white hover:bg-surface text-ink disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
-            >
-              {countdown > 0 ? `Gửi lại sau (${countdown}s)` : 'Gửi lại mã'}
-            </button>
+            <input
+              id="reset-otp-input"
+              type="text"
+              autoComplete="one-time-code"
+              className="input"
+              placeholder="123456"
+              aria-invalid={resetErrors.code ? true : undefined}
+              {...registerReset('code')}
+            />
+            {resetErrors.code && (
+              <span className="field-error" role="alert">
+                <TriangleAlert size={14} aria-hidden />
+                {resetErrors.code.message}
+              </span>
+            )}
           </div>
 
           <Field
