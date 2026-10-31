@@ -9,6 +9,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   authControllerLogin,
+  authControllerLoginWithOtp,
   authControllerRegister,
   authControllerLogout,
   cartControllerAddItem,
@@ -16,9 +17,12 @@ import {
 import { profileControllerGetProfile } from '../api/hooks';
 import { tokenStore } from '../api/token';
 import { clearGuestCart, loadGuestCart } from '../lib/guestCart';
-import type { AuthControllerLoginBody } from '../api/hooks';
-import type { AuthControllerRegisterBody } from '../api/hooks';
-import type { ProfileControllerGetProfile200 } from '../api/hooks';
+import type {
+  AuthControllerLoginBody,
+  AuthControllerLoginWithOtpBody,
+  AuthControllerRegisterBody,
+  ProfileControllerGetProfile200,
+} from '../api/hooks';
 import { Outlet } from 'react-router-dom';
 import { getRoleHome, getRoleName } from './roles';
 
@@ -31,6 +35,7 @@ interface AuthContextValue {
   status: AuthStatus;
   viewMode: ViewMode;
   login: (body: AuthControllerLoginBody) => Promise<void>;
+  loginWithOtp: (body: AuthControllerLoginWithOtpBody) => Promise<void>;
   register: (body: AuthControllerRegisterBody) => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -139,6 +144,37 @@ export function AuthProvider() {
     onError: (err) => toast.error(errorMessage(err)),
   });
 
+  const loginWithOtpMutation = useMutation({
+    mutationFn: async (body: AuthControllerLoginWithOtpBody) => {
+      const { data } = await authControllerLoginWithOtp(body);
+      await queryClient.cancelQueries({ queryKey: ['profile'], exact: true });
+      queryClient.removeQueries({ queryKey: ['profile'], exact: true });
+      tokenStore.setTokens(data.accessToken, data.refreshToken);
+      try {
+        const profile = await queryClient.fetchQuery({
+          queryKey: ['profile'],
+          queryFn: ({ signal }) => profileControllerGetProfile({ signal }),
+          staleTime: 0,
+          retry: false,
+        });
+        return profile.data;
+      } catch (error) {
+        tokenStore.clear();
+        queryClient.removeQueries({ queryKey: ['profile'], exact: true });
+        throw error;
+      }
+    },
+    onSuccess: (profile) => {
+      const from = (location.state as { from?: string } | null)?.from;
+      if (from && from !== '/login') {
+        navigate(from, { replace: true });
+        return;
+      }
+      navigate(getRoleHome(getRoleName(profile.role?.name)), { replace: true });
+    },
+    onError: (err) => toast.error(errorMessage(err)),
+  });
+
   const registerMutation = useMutation({
     mutationFn: (body: AuthControllerRegisterBody) =>
       authControllerRegister(body),
@@ -169,6 +205,9 @@ export function AuthProvider() {
     login: async (body) => {
       await loginMutation.mutateAsync(body);
     },
+    loginWithOtp: async (body) => {
+      await loginWithOtpMutation.mutateAsync(body);
+    },
     register: async (body) => {
       await registerMutation.mutateAsync(body);
     },
@@ -191,4 +230,3 @@ export function useAuth(): AuthContextValue {
   }
   return ctx;
 }
-

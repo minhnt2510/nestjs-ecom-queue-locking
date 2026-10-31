@@ -15,6 +15,7 @@ enum UserStatus {
 enum VerificationCodeType {
   REGISTER
   PASSWORD_RESET
+  LOGIN_OTP
 }
 
 enum OrderStatus {

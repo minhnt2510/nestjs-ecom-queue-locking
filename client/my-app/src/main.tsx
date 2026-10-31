@@ -22,6 +22,7 @@ import { I18nProvider } from './lib/i18n';
 import { AppShell } from './components/AppShell';
 import { AuthCallbackPage } from './pages/auth/AuthCallbackPage';
 import { LoginPage } from './pages/auth/LoginPage';
+import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { RegisterSellerPage } from './pages/auth/RegisterSellerPage';
 import { ProfilePage } from './pages/user/ProfilePage';
@@ -115,6 +116,7 @@ const router = createBrowserRouter([
     element: <AuthProvider />,
     children: [
       { path: '/login', element: <LoginPage /> },
+      { path: '/forgot-password', element: <ForgotPasswordPage /> },
       { path: '/register', element: <RegisterPage /> },
       { path: '/register-seller', element: <RegisterSellerPage /> },
       { path: '/auth/callback', element: <AuthCallbackPage /> },

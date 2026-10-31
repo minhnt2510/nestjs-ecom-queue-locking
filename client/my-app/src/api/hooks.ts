@@ -2673,6 +2673,40 @@ export type AuthControllerLogin200 = {
   user: AuthControllerLogin200User;
 };
 
+export type AuthControllerLoginWithOtpBody = {
+  /** @pattern ^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$ */
+  email: string;
+  /**
+     * @minLength 6
+     * @maxLength 6
+     */
+  code: string;
+  deviceToken?: string;
+};
+
+export type AuthControllerLoginWithOtp200User = {
+  id: number;
+  email: string;
+  name: string;
+  phoneNumber: string;
+  shopName: string | null;
+  avatar: string | null;
+  status: string;
+  roleId: number;
+  createdById: number | null;
+  updatedById: number | null;
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AuthControllerLoginWithOtp200 = {
+  accessToken: string;
+  refreshToken: string;
+  deviceToken?: string;
+  user: AuthControllerLoginWithOtp200User;
+};
+
 export type AuthControllerRegisterBody = {
   /** @pattern ^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$ */
   email: string;
@@ -2785,6 +2819,7 @@ export type AuthControllerSendOtpBodyType = typeof AuthControllerSendOtpBodyType
 export const AuthControllerSendOtpBodyType = {
   REGISTER: 'REGISTER',
   PASSWORD_RESET: 'PASSWORD_RESET',
+  LOGIN_OTP: 'LOGIN_OTP',
 } as const;
 
 export type AuthControllerSendOtpBody = {
@@ -2799,6 +2834,7 @@ export type AuthControllerVerifyOtpBodyType = typeof AuthControllerVerifyOtpBody
 export const AuthControllerVerifyOtpBodyType = {
   REGISTER: 'REGISTER',
   PASSWORD_RESET: 'PASSWORD_RESET',
+  LOGIN_OTP: 'LOGIN_OTP',
 } as const;
 
 export type AuthControllerVerifyOtpBody = {
@@ -14771,6 +14807,91 @@ export function useAppControllerGetHello<TData = Awaited<ReturnType<typeof appCo
 
 
 
+export const appControllerApiGoogleCallback = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/api/auth/google/callback`,options
+    );
+  }
+
+
+
+
+export const getAppControllerApiGoogleCallbackQueryKey = () => {
+    return [
+    `/api/auth/google/callback`
+    ] as const;
+    }
+
+
+export const getAppControllerApiGoogleCallbackQueryOptions = <TData = Awaited<ReturnType<typeof appControllerApiGoogleCallback>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof appControllerApiGoogleCallback>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAppControllerApiGoogleCallbackQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof appControllerApiGoogleCallback>>> = ({ signal }) => appControllerApiGoogleCallback({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof appControllerApiGoogleCallback>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AppControllerApiGoogleCallbackQueryResult = NonNullable<Awaited<ReturnType<typeof appControllerApiGoogleCallback>>>
+export type AppControllerApiGoogleCallbackQueryError = AxiosError<unknown>
+
+
+export function useAppControllerApiGoogleCallback<TData = Awaited<ReturnType<typeof appControllerApiGoogleCallback>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof appControllerApiGoogleCallback>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof appControllerApiGoogleCallback>>,
+          TError,
+          Awaited<ReturnType<typeof appControllerApiGoogleCallback>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAppControllerApiGoogleCallback<TData = Awaited<ReturnType<typeof appControllerApiGoogleCallback>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof appControllerApiGoogleCallback>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof appControllerApiGoogleCallback>>,
+          TError,
+          Awaited<ReturnType<typeof appControllerApiGoogleCallback>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAppControllerApiGoogleCallback<TData = Awaited<ReturnType<typeof appControllerApiGoogleCallback>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof appControllerApiGoogleCallback>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useAppControllerApiGoogleCallback<TData = Awaited<ReturnType<typeof appControllerApiGoogleCallback>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof appControllerApiGoogleCallback>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAppControllerApiGoogleCallbackQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const authControllerLogin = (
     authControllerLoginBody: AuthControllerLoginBody, options?: AxiosRequestConfig
  ): Promise<AxiosResponse<AuthControllerLogin200>> => {
@@ -14845,6 +14966,92 @@ export function useAuthControllerLogin<TData = Awaited<ReturnType<typeof authCon
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getAuthControllerLoginQueryOptions(authControllerLoginBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const authControllerLoginWithOtp = (
+    authControllerLoginWithOtpBody: AuthControllerLoginWithOtpBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<AuthControllerLoginWithOtp200>> => {
+
+
+    return axios.default.post(
+      `/auth/login-otp`,
+      authControllerLoginWithOtpBody,options
+    );
+  }
+
+
+
+
+export const getAuthControllerLoginWithOtpQueryKey = (authControllerLoginWithOtpBody?: AuthControllerLoginWithOtpBody,) => {
+    return [
+    'POST', `/auth/login-otp`, authControllerLoginWithOtpBody
+    ] as const;
+    }
+
+
+export const getAuthControllerLoginWithOtpQueryOptions = <TData = Awaited<ReturnType<typeof authControllerLoginWithOtp>>, TError = AxiosError<unknown>>(authControllerLoginWithOtpBody: AuthControllerLoginWithOtpBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerLoginWithOtp>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerLoginWithOtpQueryKey(authControllerLoginWithOtpBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerLoginWithOtp>>> = ({ signal }) => authControllerLoginWithOtp(authControllerLoginWithOtpBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerLoginWithOtp>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AuthControllerLoginWithOtpQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerLoginWithOtp>>>
+export type AuthControllerLoginWithOtpQueryError = AxiosError<unknown>
+
+
+export function useAuthControllerLoginWithOtp<TData = Awaited<ReturnType<typeof authControllerLoginWithOtp>>, TError = AxiosError<unknown>>(
+ authControllerLoginWithOtpBody: AuthControllerLoginWithOtpBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerLoginWithOtp>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerLoginWithOtp>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerLoginWithOtp>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerLoginWithOtp<TData = Awaited<ReturnType<typeof authControllerLoginWithOtp>>, TError = AxiosError<unknown>>(
+ authControllerLoginWithOtpBody: AuthControllerLoginWithOtpBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerLoginWithOtp>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerLoginWithOtp>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerLoginWithOtp>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerLoginWithOtp<TData = Awaited<ReturnType<typeof authControllerLoginWithOtp>>, TError = AxiosError<unknown>>(
+ authControllerLoginWithOtpBody: AuthControllerLoginWithOtpBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerLoginWithOtp>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useAuthControllerLoginWithOtp<TData = Awaited<ReturnType<typeof authControllerLoginWithOtp>>, TError = AxiosError<unknown>>(
+ authControllerLoginWithOtpBody: AuthControllerLoginWithOtpBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerLoginWithOtp>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAuthControllerLoginWithOtpQueryOptions(authControllerLoginWithOtpBody,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

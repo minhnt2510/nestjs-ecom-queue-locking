@@ -29,6 +29,7 @@ import {
   UpgradeSellerResponseDto,
 } from './dto/auth.dto.js';
 import {
+  EmailOtpLoginDto,
   ForgotPasswordDto,
   ResetPasswordDto,
   SendOtpDto,
@@ -64,6 +65,20 @@ export class AuthController {
   login(@Body() loginDto: LoginDto, @Req() req: Request) {
     return this.authService.login(
       loginDto,
+      req.ip ?? '',
+      req.headers['user-agent'] ?? '',
+    );
+  }
+
+  @IsPublic()
+  @Post('login-otp')
+  @RateLimit({ limit: 10, windowSec: 300, byEmail: true })
+  @ApiZodBody(EmailOtpLoginDto)
+  @ApiZodOkResponse(AuthResponseDto)
+  @ZodSerializerDto(AuthResponseDto)
+  loginWithOtp(@Body() dto: EmailOtpLoginDto, @Req() req: Request) {
+    return this.authService.loginWithOtp(
+      dto,
       req.ip ?? '',
       req.headers['user-agent'] ?? '',
     );
