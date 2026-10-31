@@ -248,7 +248,7 @@ export function LoginPage() {
                 type="button"
                 disabled={otpCooldown > 0 || sendingOtp}
                 onClick={handleSendOtp}
-                className="h-11 shrink-0 rounded-md border border-line-strong bg-white px-4 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 flex items-center justify-center whitespace-nowrap shadow-sm"
+                className="btn btn--ghost shrink-0 text-xs px-4"
               >
                 {sendingOtp
                   ? 'Đang gửi mã...'

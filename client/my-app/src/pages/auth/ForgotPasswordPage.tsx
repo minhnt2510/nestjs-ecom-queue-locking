@@ -152,7 +152,7 @@ export function ForgotPasswordPage() {
                 type="button"
                 disabled={countdown > 0}
                 onClick={onResendOtp}
-                className="h-11 shrink-0 rounded-md border border-line-strong bg-white px-4 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 flex items-center justify-center whitespace-nowrap shadow-sm"
+                className="btn btn--ghost shrink-0 text-xs px-4"
               >
                 {countdown > 0 ? `Gửi lại (${countdown}s)` : 'Gửi lại mã'}
               </button>
@@ -184,24 +184,17 @@ export function ForgotPasswordPage() {
           />
 
           <Button type="submit" wide loading={resetSubmitting} className="mt-1">
-            Lưu mật khẩu mới
+            Đổi mật khẩu & Đăng nhập
           </Button>
 
-          <div className="mt-3 flex justify-between items-center text-sm">
-            <button
-              type="button"
-              onClick={() => setStep('request')}
-              className="text-xs text-ink-soft hover:underline"
-            >
-              ← Thay đổi email
-            </button>
+          <p className="mt-4 text-center text-sm text-ink-soft">
             <Link
               to="/login"
               className="font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
             >
               Quay lại đăng nhập
             </Link>
-          </div>
+          </p>
         </form>
       )}
     </AuthHero>
