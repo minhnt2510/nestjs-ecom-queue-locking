@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, Query, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, Query, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { ApiTags } from '@nestjs/swagger';
 import { ApiZodBody, ApiZodOkResponse } from '../../shared/swagger/api-zod.decorators.js';
@@ -25,6 +25,15 @@ export class BuyerPaymentController {
     const rawIp = firstForwarded?.trim() || request.socket.remoteAddress || '127.0.0.1';
     const ipAddress = rawIp.replace(/^::ffff:/, '');
     return this.payments.createVnpay(dto, user.sub, ipAddress);
+  }
+
+  /** Chuyển khoản VietQR vào tài khoản của sàn; SePay xác nhận tự động khi tiền vào. */
+  @Post('vietqr')
+  @RequirePermissions(PERMISSIONS.order.create)
+  @ApiZodBody(CreateVnpayPaymentDto)
+  @ApiZodOkResponse(PaymentResponseDto)
+  createVietqr(@Body() dto: CreateVnpayPaymentDto, @CurrentUser() user: AuthUser) {
+    return this.payments.createVietqr(dto, user.sub);
   }
 
   @Get('vnpay/return')
@@ -89,6 +98,20 @@ export class VnpayWebhookController {
     // Merge body first so explicit form fields override query duplicates.
     const merged: Record<string, string | undefined> = { ...(query ?? {}), ...((body as Record<string, string | undefined>) ?? {}) };
     return this.payments.receiveVnpayIpn(merged);
+  }
+}
+
+/** SePay gọi khi tài khoản nhận tiền có biến động. Xác thực bằng header `Authorization: Apikey <SEPAY_API_KEY>`. */
+@ApiTags('SePay webhook')
+@Controller('webhooks/sepay')
+export class SepayWebhookController {
+  constructor(private readonly payments: PaymentService) {}
+
+  @Post()
+  @IsPublic()
+  @HttpCode(HttpStatus.OK)
+  receive(@Headers('authorization') authorization: string | undefined, @Body() body: Record<string, unknown> | undefined) {
+    return this.payments.receiveSepayWebhook(authorization, body ?? {});
   }
 }
 

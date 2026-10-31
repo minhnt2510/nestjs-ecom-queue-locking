@@ -3,11 +3,13 @@ import { NotificationModule } from '../notification/notification.module.js';
 import { FinanceController } from './finance.controller.js';
 import { FinanceService } from './finance.service.js';
 import { ManageWithdrawalController } from './manage-withdrawal.controller.js';
+import { ManageReconciliationController } from './manage-reconciliation.controller.js';
+import { ReconciliationService } from './reconciliation.service.js';
 
 @Module({
   imports: [NotificationModule],
-  controllers: [FinanceController, ManageWithdrawalController],
-  providers: [FinanceService],
+  controllers: [FinanceController, ManageWithdrawalController, ManageReconciliationController],
+  providers: [FinanceService, ReconciliationService],
   exports: [FinanceService],
 })
 export class FinanceModule {}

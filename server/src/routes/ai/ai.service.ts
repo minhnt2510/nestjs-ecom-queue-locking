@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import type { Prisma } from '../../../generated/prisma/client.js';
 import { ConfigService } from '../../shared/config/config.service.js';
 import { MessageService } from '../../shared/messages/index.js';
 import { AiGenerationLogRepository } from '../../shared/repositories/ai-generation-log.repository.js';
@@ -17,11 +18,8 @@ import {
   ShoppingAssistantDto,
   ShoppingAssistantResponseDto,
   SuggestPriceDto,
-  BuyerNegotiateSuggestDto,
-  BuyerNegotiateSuggestResponseDto,
-  SellerNegotiateAnalyzeDto,
-  SellerNegotiateAnalyzeResponseDto,
 } from './dto/ai.dto.js';
+import { mergeIntent, sanitizeAiIntent } from './shopping-intent.js';
 
 @Injectable()
 export class AiService {
@@ -139,6 +137,89 @@ export class AiService {
         'Dịch vụ AI chưa khả dụng; bằng chứng theo quy tắc vẫn có thể xem.',
       );
     return result;
+  }
+
+  /**
+   * Hỗ trợ admin phân xử khiếu nại trả hàng: AI đọc hồ sơ (đã che thông tin liên hệ) và tín hiệu theo luật,
+   * trả về tóm tắt, mâu thuẫn, đề xuất kèm lý do. Không trả lời hoặc trả sai định dạng → null để bên gọi
+   * dùng kết quả theo luật. Quyết định cuối luôn do admin bấm.
+   */
+  async reviewReturnDispute(
+    adminId: number,
+    caseFacts: Record<string, unknown>,
+  ): Promise<{
+    summary: string;
+    conflicts: string[];
+    reasons: string[];
+    checks: string[];
+    suggestion: 'APPROVE_RETURN' | 'REJECT' | 'UNCLEAR';
+    model: string;
+  } | null> {
+    const systemPrompt = `Bạn hỗ trợ quản trị viên sàn thương mại điện tử phân xử khiếu nại trả hàng giữa người mua và shop.
+Chỉ dùng dữ liệu được cung cấp, không suy đoán thêm sự kiện. Mục "signals" là tín hiệu do hệ thống tính theo luật, dùng để tham khảo.
+Bạn không nhìn thấy ảnh/video minh chứng, chỉ biết số lượng; nếu kết luận phụ thuộc vào ảnh thì ghi vào "checks".
+Trả về DUY NHẤT một JSON:
+{
+  "summary": "3-5 câu tóm tắt vụ việc, trung lập",
+  "conflicts": ["điểm hai bên nói khác nhau hoặc dữ liệu mâu thuẫn"],
+  "suggestion": "APPROVE_RETURN" | "REJECT" | "UNCLEAR",
+  "reasons": ["lý do cho đề xuất, dẫn đúng dữ kiện"],
+  "checks": ["việc admin nên tự kiểm tra trước khi quyết định"]
+}
+Chọn "UNCLEAR" khi dữ liệu không đủ. Viết tiếng Việt, ngắn gọn.`;
+    const { text, model } = await this.queryLlm(systemPrompt, JSON.stringify(caseFacts));
+    const result = this.extractJson(text);
+    const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim() !== '').slice(0, 8) : []);
+    const suggestion = ['APPROVE_RETURN', 'REJECT', 'UNCLEAR'].includes(result?.suggestion) ? result.suggestion : null;
+    if (!result || typeof result.summary !== 'string' || !result.summary.trim() || !suggestion) return null;
+    const review = {
+      summary: result.summary.trim(),
+      conflicts: list(result.conflicts),
+      reasons: list(result.reasons),
+      checks: list(result.checks),
+      suggestion: suggestion as 'APPROVE_RETURN' | 'REJECT' | 'UNCLEAR',
+      model,
+    };
+    await this.aiLogRepo.create({
+      userId: adminId,
+      type: 'RETURN_DISPUTE_REVIEW',
+      input: caseFacts as Prisma.InputJsonValue,
+      output: review as unknown as Prisma.InputJsonValue,
+      model,
+    });
+    return review;
+  }
+
+  /**
+   * Tóm tắt đánh giá sản phẩm cho người mua: một đoạn ngắn + ưu điểm + nhược điểm, chỉ từ nội dung đánh giá thật.
+   * AI không trả lời hoặc sai định dạng → null (bên gọi giữ bản cũ hoặc chỉ hiện số sao).
+   */
+  async summarizeProductReviews(
+    logUserId: number | null,
+    input: { productName: string; averageRating: number; reviews: Array<{ rating: number; content: string }> },
+  ): Promise<{ summary: string; pros: string[]; cons: string[]; model: string } | null> {
+    const systemPrompt = `Bạn tóm tắt đánh giá sản phẩm cho người mua trên sàn thương mại điện tử.
+Chỉ dựa trên nội dung các đánh giá được cung cấp, không bịa thêm tính năng hay số liệu. Nhận xét nào ít người nhắc thì nói "một số khách".
+Bỏ qua đánh giá vô nghĩa hoặc quảng cáo. Không nhắc tên người đánh giá.
+Trả về DUY NHẤT một JSON:
+{ "summary": "2-3 câu tổng quan khách hàng nói gì", "pros": ["ưu điểm, tối đa 4 ý, mỗi ý dưới 12 từ"], "cons": ["nhược điểm, tối đa 3 ý, có thể rỗng"] }
+Viết tiếng Việt.`;
+    const { text, model } = await this.queryLlm(systemPrompt, JSON.stringify(input));
+    const result = this.extractJson(text);
+    const list = (v: unknown, max: number) =>
+      Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim() !== '').map((x) => x.trim()).slice(0, max) : [];
+    if (!result || typeof result.summary !== 'string' || !result.summary.trim()) return null;
+    const out = { summary: result.summary.trim(), pros: list(result.pros, 4), cons: list(result.cons, 3), model };
+    if (logUserId) {
+      await this.aiLogRepo.create({
+        userId: logUserId,
+        type: 'REVIEW_SUMMARY',
+        input: { productName: input.productName, reviewCount: input.reviews.length } as Prisma.InputJsonValue,
+        output: out as unknown as Prisma.InputJsonValue,
+        model,
+      });
+    }
+    return out;
   }
 
   /**
@@ -598,6 +679,8 @@ export class AiService {
     keywords: string[];
     minPrice?: number;
     maxPrice?: number;
+    /** Câu hỏi có tên mặt hàng quen thuộc (điện thoại, áo thun…) hay không. */
+    matchedKnown: boolean;
   } {
     const text = message.toLowerCase();
 
@@ -720,6 +803,7 @@ export class AiService {
       }
     }
 
+    const matchedKnown = keywords.length > 0;
     // Nếu không khớp từ khóa chuyên biệt, lấy các từ có nghĩa
     if (keywords.length === 0) {
       const clean = text
@@ -735,7 +819,33 @@ export class AiService {
       }
     }
 
-    return { keywords, minPrice, maxPrice };
+    return { keywords, minPrice, maxPrice, matchedKnown };
+  }
+
+  /**
+   * AI hiểu ý câu hỏi mua sắm khi câu hỏi không nêu tên mặt hàng ("đồ đi biển", "quà sinh nhật cho mẹ"):
+   * trả về từ khóa sản phẩm cụ thể, danh mục có thật của sàn và khoảng giá. AI lỗi → null (tìm theo luật như cũ).
+   */
+  private async understandShoppingQuery(
+    message: string,
+    history?: Array<{ role: string; content: string }>,
+  ) {
+    const rows = await this.prisma.categoryTranslation.findMany({
+      where: { deletedAt: null, category: { deletedAt: null } },
+      select: { name: true },
+      distinct: ['name'],
+      take: 150,
+    });
+    const categories = rows.map((r) => r.name);
+    const systemPrompt = `Bạn phân tích câu hỏi mua sắm của khách trên một sàn thương mại điện tử Việt Nam để tìm sản phẩm trong kho.
+Danh mục có thật của sàn: ${JSON.stringify(categories)}.
+Trả về DUY NHẤT một JSON:
+{ "keywords": ["tên loại sản phẩm cụ thể bằng tiếng Việt như người bán hay đặt tên, 3-8 từ khóa, mỗi từ khóa 1-3 chữ"], "categories": ["chỉ chọn trong danh sách danh mục ở trên, có thể rỗng"], "minPrice": số đồng hoặc null, "maxPrice": số đồng hoặc null }
+Ví dụ: "đồ đi biển dưới 300k" → keywords ["kính râm","dép","đồ bơi","mũ"], maxPrice 300000.
+Không thêm giải thích.`;
+    const context = history?.length ? `Lịch sử gần đây:\n${history.slice(-4).map((h) => `${h.role === 'user' ? 'Khách' : 'AI'}: ${h.content.slice(0, 200)}`).join('\n')}\n---\n` : '';
+    const { text } = await this.queryLlm(systemPrompt, `${context}Khách hỏi: "${message.slice(0, 500)}"`);
+    return sanitizeAiIntent(this.extractJson(text), categories);
   }
 
   /**
@@ -747,6 +857,19 @@ export class AiService {
   ): Promise<ShoppingAssistantResponseDto> {
     // ─── BƯỚC 1: RAG Intent & Image Recognition ──────────────────────
     const intent = this.extractSearchIntent(dto.message);
+    // Câu hỏi không có tên mặt hàng quen thuộc: nhờ AI hiểu ý thành từ khóa + danh mục thật (lỗi thì giữ cách cũ)
+    let aiCategories: string[] = [];
+    if (dto.message?.trim() && !intent.matchedKnown) {
+      const understood = await this.understandShoppingQuery(dto.message, dto.history).catch((err: unknown) => {
+        this.logger.warn(`Không hiểu được câu hỏi mua sắm bằng AI: ${err instanceof Error ? err.message : String(err)}`);
+        return null;
+      });
+      const merged = mergeIntent(intent, understood);
+      intent.keywords = merged.keywords;
+      intent.minPrice = merged.minPrice;
+      intent.maxPrice = merged.maxPrice;
+      aiCategories = merged.categories;
+    }
 
     // Phân tích từ khóa từ tên file ảnh (nếu có)
     const detectKeywordsFromFileName = (name?: string): string[] => {
@@ -984,6 +1107,20 @@ Trả về JSON DUY NHẤT:
           },
         },
       );
+    }
+
+    for (const name of aiCategories) {
+      primaryConditions.push({
+        categories: {
+          some: {
+            category: {
+              translations: {
+                some: { name: { equals: name, mode: 'insensitive' } },
+              },
+            },
+          },
+        },
+      });
     }
 
     let matchedProducts = await this.prisma.product.findMany({
@@ -1404,292 +1541,6 @@ ${voucherSummary || 'Không có voucher'}`;
       output: response as any,
       model,
     });
-
-    return response;
-  }
-
-  /**
-   * 8. AI Đề xuất Mặc cả Thông minh cho Buyer (Smart Negotiation Assistant)
-   */
-  async suggestBuyerNegotiation(
-    dto: BuyerNegotiateSuggestDto,
-    userId?: number,
-  ): Promise<BuyerNegotiateSuggestResponseDto> {
-    const product = await this.prisma.product.findUnique({
-      where: { id: dto.productId },
-      include: {
-        skus: true,
-        translations: { take: 1 },
-      },
-    });
-
-    if (!product) {
-      throw new Error('Sản phẩm không tồn tại');
-    }
-
-    const sku = dto.skuId
-      ? product.skus.find((s) => s.id === dto.skuId)
-      : product.skus[0];
-
-    const currentPrice = sku?.price || 100000;
-    const stock = sku?.stock ?? 0;
-    const productName =
-      product.translations[0]?.name || `Sản phẩm #${product.id}`;
-
-    // Tính toán mức giá cơ bản (safe: -4%, balanced: -9%, aggressive: -16%)
-    const safeTarget = Math.max(
-      1000,
-      Math.round((currentPrice * 0.96) / 1000) * 1000,
-    );
-    const balancedTarget = Math.max(
-      1000,
-      Math.round((currentPrice * 0.91) / 1000) * 1000,
-    );
-    const aggressiveTarget = Math.max(
-      1000,
-      Math.round((currentPrice * 0.84) / 1000) * 1000,
-    );
-
-    const safeDiscount = Math.round(
-      ((currentPrice - safeTarget) / currentPrice) * 100,
-    );
-    const balancedDiscount = Math.round(
-      ((currentPrice - balancedTarget) / currentPrice) * 100,
-    );
-    const aggressiveDiscount = Math.round(
-      ((currentPrice - aggressiveTarget) / currentPrice) * 100,
-    );
-
-    const systemPrompt = `Bạn là Trợ lý Mặc cả Mua sắm Thông minh (AI Smart Negotiation Assistant) trên sàn thương mại điện tử.
-Nhiệm vụ của bạn:
-1. Đưa ra phân tích và lý do mặc cả cho 3 cấp độ:
-   - "safe": mức giá giảm nhẹ, tỷ lệ seller đồng ý rất cao (~95%), giữ lịch sự và tôn trọng.
-   - "balanced": mức giá tối ưu được khuyên dùng nhất (~75% tỷ lệ chốt), cân bằng giữa tiết kiệm và khả năng người bán chấp nhận.
-   - "aggressive": mức giá tiết kiệm tối đa (~45% tỷ lệ chốt), phù hợp khi hàng tồn kho nhiều hoặc mua số lượng lớn.
-2. Tự động soạn 3 mẫu tin nhắn mặc cả gửi người bán theo 3 phong cách (polite: lịch sự trang trọng, friendly: thân thiện dễ thương, fast_buyer: sành sỏi cam kết chốt đơn chuyển khoản ngay).
-
-Trả về định dạng JSON DUY NHẤT:
-{
-  "safeReasoning": "Lý do ngắn gọn cho mức giá an toàn (1 câu)",
-  "balancedReasoning": "Lý do ngắn gọn cho mức giá cân bằng (1 câu)",
-  "aggressiveReasoning": "Lý do ngắn gọn cho mức giá táo bạo (1 câu)",
-  "messages": {
-    "polite": "Dạ em chào Shop ạ, em rất thích sản phẩm...",
-    "friendly": "Chào Shop iu nha! Mình mê món này quá...",
-    "fast_buyer": "Shop ơi mình chốt luôn món này giá..."
-  }
-}`;
-
-    const userPrompt = `Sản phẩm: "${productName}". Giá hiện tại: ${currentPrice.toLocaleString('vi-VN')}đ. Tồn kho: ${stock} cái.
-Mức giá đề xuất: Safe: ${safeTarget.toLocaleString('vi-VN')}đ (-${safeDiscount}%), Balanced: ${balancedTarget.toLocaleString('vi-VN')}đ (-${balancedDiscount}%), Aggressive: ${aggressiveTarget.toLocaleString('vi-VN')}đ (-${aggressiveDiscount}%).
-${dto.desiredPrice ? `Người mua mong muốn mức giá khoảng: ${dto.desiredPrice.toLocaleString('vi-VN')}đ.` : ''}`;
-
-    const { text, model } = await this.queryLlm(
-      systemPrompt,
-      userPrompt,
-      dto.engine,
-    );
-    const parsed = this.extractJson(text);
-
-    const offers = [
-      {
-        tier: 'safe' as const,
-        label: 'An toàn (Dễ chốt nhất)',
-        targetPrice: safeTarget,
-        discountPercent: safeDiscount,
-        winRate: 95,
-        reasoning:
-          parsed?.safeReasoning ||
-          `Giảm nhẹ ${safeDiscount}% (${(currentPrice - safeTarget).toLocaleString('vi-VN')}đ), người bán gần như chắc chắn đồng ý ngay để có thêm đơn hàng.`,
-      },
-      {
-        tier: 'balanced' as const,
-        label: 'Cân bằng (Khuyên dùng)',
-        targetPrice: balancedTarget,
-        discountPercent: balancedDiscount,
-        winRate: 75,
-        reasoning:
-          parsed?.balancedReasoning ||
-          `Mức giá tối ưu tiết kiệm ${balancedDiscount}% (${(currentPrice - balancedTarget).toLocaleString('vi-VN')}đ) mà người bán vẫn giữ được lợi nhuận kỳ vọng.`,
-      },
-      {
-        tier: 'aggressive' as const,
-        label: 'Táo bạo (Tiết kiệm tối đa)',
-        targetPrice: aggressiveTarget,
-        discountPercent: aggressiveDiscount,
-        winRate: 45,
-        reasoning:
-          parsed?.aggressiveReasoning ||
-          `Mức giảm sâu ${aggressiveDiscount}% (${(currentPrice - aggressiveTarget).toLocaleString('vi-VN')}đ). Thích hợp khi tồn kho nhiều hoặc sẵn sàng chốt đơn ngay.`,
-      },
-    ];
-
-    const generatedMessages = {
-      polite:
-        parsed?.messages?.polite ||
-        `Dạ em chào Shop ạ! Em đang rất quan tâm đến sản phẩm "${productName}" của Shop. Nếu được Shop hỗ trợ giảm còn ${balancedTarget.toLocaleString('vi-VN')}đ thì em xin phép đặt mua ngay trong hôm nay ạ. Cảm ơn Shop nhiều!`,
-      friendly:
-        parsed?.messages?.friendly ||
-        `Chào Shop iu nha! Mình thích sản phẩm "${productName}" bên mình quá nè. Shop bớt cho mình chút lộc còn ${balancedTarget.toLocaleString('vi-VN')}đ được không ạ? Mình gửi feedback 5 sao kèm hình ảnh liền tay luôn nha!`,
-      fast_buyer:
-        parsed?.messages?.fast_buyer ||
-        `Shop ơi mình chốt nhanh sản phẩm "${productName}" giá ${balancedTarget.toLocaleString('vi-VN')}đ nhé. Đồng ý mình thanh toán ngay trong 1 nốt nhạc, không hoàn trả không bom hàng!`,
-    };
-
-    const response: BuyerNegotiateSuggestResponseDto = {
-      productName,
-      currentPrice,
-      stock,
-      offers,
-      generatedMessages,
-      modelUsed: model,
-    };
-
-    if (userId) {
-      await this.aiLogRepo.create({
-        userId,
-        type: 'BUYER_NEGOTIATE',
-        input: dto as any,
-        output: response as any,
-        model,
-      });
-    }
-
-    return response;
-  }
-
-  /**
-   * 9. AI Phân tích & Hỗ trợ Seller Phản hồi Mặc cả (Seller Deal Advisor)
-   */
-  async analyzeSellerNegotiation(
-    dto: SellerNegotiateAnalyzeDto,
-    userId?: number,
-  ): Promise<SellerNegotiateAnalyzeResponseDto> {
-    const product = await this.prisma.product.findUnique({
-      where: { id: dto.productId },
-      include: {
-        skus: true,
-        translations: { take: 1 },
-      },
-    });
-
-    if (!product) {
-      throw new Error('Sản phẩm không tồn tại');
-    }
-
-    const sku = product.skus[0];
-    const currentPrice = sku?.price || 100000;
-    const stock = sku?.stock ?? 0;
-    const productName =
-      product.translations[0]?.name || `Sản phẩm #${product.id}`;
-
-    const offeredPrice = dto.buyerOfferedPrice;
-    const discountPercent = Math.round(
-      ((currentPrice - offeredPrice) / currentPrice) * 100,
-    );
-
-    // Tính toán sơ bộ
-    let defaultVerdict: 'ACCEPT' | 'COUNTER_OFFER' | 'DECLINE' =
-      'COUNTER_OFFER';
-    let defaultScore = 70;
-    let defaultCounterPrice =
-      Math.round((currentPrice + offeredPrice) / 2 / 1000) * 1000;
-
-    if (discountPercent <= 5) {
-      defaultVerdict = 'ACCEPT';
-      defaultScore = 90;
-      defaultCounterPrice = offeredPrice;
-    } else if (discountPercent > 20) {
-      defaultVerdict = 'DECLINE';
-      defaultScore = 35;
-      defaultCounterPrice = Math.round((currentPrice * 0.92) / 1000) * 1000;
-    } else {
-      defaultVerdict = 'COUNTER_OFFER';
-      defaultScore = 65;
-    }
-
-    const systemPrompt = `Bạn là Chuyên gia Tối ưu Hóa Lợi Nhuận & Đàm Phán Bán Hàng (AI Seller Deal Advisor) cho chủ shop trên sàn thương mại điện tử.
-Nhiệm vụ của bạn:
-1. Đánh giá lời mặc cả từ khách hàng (${offeredPrice.toLocaleString('vi-VN')}đ so với giá niêm yết ${currentPrice.toLocaleString('vi-VN')}đ - giảm ${discountPercent}%).
-2. Quyết định phán quyết tối ưu ("ACCEPT": Nên đồng ý bán, "COUNTER_OFFER": Nên thương lượng lại mức giá ở giữa, "DECLINE": Nên từ chối vì giảm quá sâu).
-3. Đưa ra điểm dealScore (0-100), phân tích ngắn gọn lý do (2-3 câu).
-4. Đề xuất mức giá đối ứng counterPrice (nếu COUNTER_OFFER).
-5. Soạn sẵn 3 câu trả lời phản hồi 1-chạm (accept, counter, decline) bằng tiếng Việt thân thiện, giữ khách.
-
-Trả về định dạng JSON DUY NHẤT:
-{
-  "verdict": "ACCEPT" | "COUNTER_OFFER" | "DECLINE",
-  "dealScore": number,
-  "analysis": "Phân tích tác động đến lợi nhuận và gợi ý quyết định tối ưu",
-  "counterPrice": number,
-  "suggestedReplies": {
-    "accept": "Dạ Shop đồng ý với mức giá này ạ...",
-    "counter": "Dạ cảm ơn bạn, mức giá đó Shop khó bán quá, Shop xin phép để bạn giá...",
-    "decline": "Dạ rất tiếc Shop chưa thể bán mức giá này được ạ..."
-  }
-}`;
-
-    const userPrompt = `Sản phẩm: "${productName}". Giá niêm yết: ${currentPrice.toLocaleString('vi-VN')}đ. Tồn kho: ${stock} cái.
-Khách hàng đề xuất mua giá: ${offeredPrice.toLocaleString('vi-VN')}đ (Giảm ${discountPercent}%).
-${dto.buyerMessage ? `Lời nhắn của khách: "${dto.buyerMessage}"` : ''}`;
-
-    const { text, model } = await this.queryLlm(
-      systemPrompt,
-      userPrompt,
-      dto.engine,
-    );
-    const parsed = this.extractJson(text);
-
-    const verdict: 'ACCEPT' | 'COUNTER_OFFER' | 'DECLINE' = [
-      'ACCEPT',
-      'COUNTER_OFFER',
-      'DECLINE',
-    ].includes(parsed?.verdict)
-      ? parsed.verdict
-      : defaultVerdict;
-
-    const dealScore =
-      typeof parsed?.dealScore === 'number'
-        ? Math.min(100, Math.max(0, parsed.dealScore))
-        : defaultScore;
-
-    const counterPrice =
-      typeof parsed?.counterPrice === 'number' && parsed.counterPrice > 0
-        ? parsed.counterPrice
-        : defaultCounterPrice;
-
-    const suggestedReplies = {
-      accept:
-        parsed?.suggestedReplies?.accept ||
-        `Dạ Shop đồng ý chốt cho bạn sản phẩm "${productName}" với giá ưu đãi ${offeredPrice.toLocaleString('vi-VN')}đ ạ! Bạn hoàn tất đặt hàng sớm để Shop đóng gói gửi luôn trong ngày nhé!`,
-      counter:
-        parsed?.suggestedReplies?.counter ||
-        `Dạ cảm ơn bạn đã quan tâm đến "${productName}". Mức giá ${offeredPrice.toLocaleString('vi-VN')}đ thì Shop chưa hòa vốn được ạ. Shop xin phép hỗ trợ bạn mức giá tốt nhất là ${counterPrice.toLocaleString('vi-VN')}đ nhé, bạn ưng ý thì nhắn lại Shop tạo đơn ngay nha!`,
-      decline:
-        parsed?.suggestedReplies?.decline ||
-        `Dạ Shop rất tiếc chưa thể hỗ trợ bạn mức giá ${offeredPrice.toLocaleString('vi-VN')}đ được vì sản phẩm "${productName}" đã có giá cạnh tranh nhất sàn rồi ạ. Shop gửi tặng bạn voucher giảm 5% cho đơn hàng này nhé!`,
-    };
-
-    const response: SellerNegotiateAnalyzeResponseDto = {
-      verdict,
-      dealScore,
-      analysis:
-        parsed?.analysis ||
-        `Mức đề xuất ${offeredPrice.toLocaleString('vi-VN')}đ giảm ${discountPercent}% so với giá niêm yết. Với lượng tồn kho ${stock} sản phẩm, việc ${verdict === 'ACCEPT' ? 'chấp nhận chốt đơn' : verdict === 'COUNTER_OFFER' ? 'đối ứng mức giá ' + counterPrice.toLocaleString('vi-VN') + 'đ' : 'từ chối khéo'} sẽ giúp tối ưu doanh thu và thanh khoản tốt nhất.`,
-      counterPrice: verdict === 'COUNTER_OFFER' ? counterPrice : undefined,
-      suggestedReplies,
-      modelUsed: model,
-    };
-
-    if (userId) {
-      await this.aiLogRepo.create({
-        userId,
-        type: 'SELLER_NEGOTIATE',
-        input: dto as any,
-        output: response as any,
-        model,
-      });
-    }
 
     return response;
   }

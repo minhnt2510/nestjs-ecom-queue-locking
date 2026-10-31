@@ -21,10 +21,6 @@ import {
   ShoppingAssistantDto,
   ShoppingAssistantResponseDto,
   SuggestPriceDto,
-  BuyerNegotiateSuggestDto,
-  BuyerNegotiateSuggestResponseDto,
-  SellerNegotiateAnalyzeDto,
-  SellerNegotiateAnalyzeResponseDto,
 } from './dto/ai.dto.js';
 
 @ApiTags('ai')
@@ -104,25 +100,4 @@ export class AiController {
     return this.aiService.generateShopDescription(user.sub, dto);
   }
 
-  @Post('negotiate/buyer-suggest')
-  @IsPublic()
-  @ApiOperation({ summary: 'AI Smart Negotiation: Đề xuất mức giá và soạn tin nhắn mặc cả cho người mua' })
-  @ZodSerializerDto(BuyerNegotiateSuggestResponseDto)
-  suggestBuyerNegotiation(
-    @Body() dto: BuyerNegotiateSuggestDto,
-    @CurrentUser() user?: AuthUser,
-  ) {
-    return this.aiService.suggestBuyerNegotiation(dto, user?.sub);
-  }
-
-  @Post('negotiate/seller-analyze')
-  @IsPublic()
-  @ApiOperation({ summary: 'AI Seller Deal Advisor: Phân tích lời mặc cả và đề xuất phản hồi cho người bán' })
-  @ZodSerializerDto(SellerNegotiateAnalyzeResponseDto)
-  analyzeSellerNegotiation(
-    @Body() dto: SellerNegotiateAnalyzeDto,
-    @CurrentUser() user?: AuthUser,
-  ) {
-    return this.aiService.analyzeSellerNegotiation(dto, user?.sub);
-  }
 }

@@ -7,7 +7,8 @@ import { manageReturnsControllerCaseFile } from '../../api/hooks';
 import { Button } from '../../components/ui/Button';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { EvidenceGallery } from '../../components/returns/EvidenceGallery';
-import { RETURN_REASON, RETURN_STATUS, SHOP_RESPONSE_HOURS } from '../../components/returns/returnLabels';
+import { AiDisputeReview } from '../../components/returns/AiDisputeReview';
+import { isNoGoodsReason, RETURN_REASON, RETURN_STATUS, SHOP_RESPONSE_HOURS } from '../../components/returns/returnLabels';
 import { formatDateTime, formatVND, orderStatusLabel, shipmentStatusLabel } from '../../lib/format';
 import { mediaSrc } from '../../lib/media';
 import { ResolveDialog } from './AdminReturnsPage';
@@ -127,13 +128,13 @@ export function AdminReturnDetailPage() {
           </p>
           <p className="tnum mt-3 text-lg text-ink">
             Số tiền tranh chấp: <b className="text-accent">{formatVND(r.refundAmount)}</b>
-            <span className="text-sm text-ink-soft"> (không gồm phí ship)</span>
+            <span className="text-sm text-ink-soft"> {isNoGoodsReason(r.reason) ? '(chưa nhận được hàng, gồm phí ship)' : '(không gồm phí ship)'}</span>
           </p>
         </div>
         {r.status === 'DISPUTED' && (
           <div className="flex flex-col gap-2">
             <Button className="inline-flex items-center gap-1.5" onClick={() => setDialog('APPROVE_RETURN')}>
-              <Check size={16} /> Chấp nhận cho trả hàng
+              <Check size={16} /> {isNoGoodsReason(r.reason) ? 'Chấp nhận, hoàn tiền' : 'Chấp nhận cho trả hàng'}
             </Button>
             <Button variant="ghost" className="inline-flex items-center gap-1.5" onClick={() => setDialog('REJECT')}>
               <X size={16} /> Giữ quyết định từ chối
@@ -144,6 +145,7 @@ export function AdminReturnDetailPage() {
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-5">
+          <AiDisputeReview returnId={r.id} />
           <Card title="Nội dung tranh chấp">
             <div className="space-y-3">
               <Statement who={`Người mua yêu cầu · ${RETURN_REASON[r.reason] ?? r.reason}`} tone="buyer">

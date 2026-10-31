@@ -17,7 +17,6 @@ import { ProductImage } from '../../components/ProductImage';
 import { ReviewSection } from '../../components/ReviewSection';
 import { WishlistButton } from '../../components/WishlistButton';
 import { BackInStockButton } from '../../components/BackInStockButton';
-import { SmartNegotiationModal } from '../../components/SmartNegotiationModal';
 import {
   discountPercent,
   formatDateTime,
@@ -41,7 +40,6 @@ export function ProductDetailPage() {
   const { status, user } = useAuth();
   const isSeller = user?.roleId === 2;
   const { addItem, isPending: cartPending } = useCart();
-  const [showNegotiateModal, setShowNegotiateModal] = useState(false);
   const productQuery = useProductControllerFindById(Number(id), {
     query: { select: (res) => res.data },
   });
@@ -442,17 +440,6 @@ export function ProductDetailPage() {
                 </Button>
               </div>
               
-              <button
-                type="button"
-                onClick={() => setShowNegotiateModal(true)}
-                className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-100/70 px-4 py-3 text-sm font-bold text-amber-900 shadow-sm transition-all hover:border-amber-400 hover:from-amber-100 hover:to-orange-100 hover:shadow active:scale-[0.99]"
-              >
-                <Sparkles size={17} className="text-amber-600 animate-pulse" />
-                <span>🤝 AI Mặc cả thông minh</span>
-                <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-amber-800">
-                  1-Chạm không cần chat tay
-                </span>
-              </button>
             </>
           )}
 
@@ -567,19 +554,6 @@ export function ProductDetailPage() {
         </section>
       )}
 
-      {/* AI Smart Negotiation Modal */}
-      {product && (
-        <SmartNegotiationModal
-          isOpen={showNegotiateModal}
-          onClose={() => setShowNegotiateModal(false)}
-          productId={product.id}
-          productName={name}
-          originalPrice={price}
-          skuId={currentSku?.id}
-          shopId={sellerId ? Number(sellerId) : undefined}
-          stock={currentSku?.stock ?? 10}
-        />
-      )}
     </div>
   );
 }

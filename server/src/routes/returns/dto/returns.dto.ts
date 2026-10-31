@@ -1,7 +1,7 @@
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
-const reasonEnum = z.enum(['DAMAGED', 'WRONG_ITEM', 'NOT_AS_DESCRIBED', 'MISSING_PART', 'CHANGED_MIND', 'OTHER']);
+const reasonEnum = z.enum(['DAMAGED', 'WRONG_ITEM', 'NOT_AS_DESCRIBED', 'MISSING_PART', 'CHANGED_MIND', 'NOT_RECEIVED', 'OTHER']);
 const statusEnum = z.enum(['REQUESTED', 'APPROVED', 'REJECTED', 'SHIPPING_BACK', 'RECEIVED', 'REFUNDED', 'DISPUTED', 'CANCELLED']);
 
 export const createReturnSchema = z
@@ -18,8 +18,8 @@ export const createReturnSchema = z
   })
   .strict()
   .refine((d) => d.reason !== 'OTHER' || !!d.note?.trim(), { path: ['note'], message: 'Mô tả lý do khi chọn "Khác"' })
-  // Hàng lỗi / sai / thiếu phải có ít nhất 1 ảnh hoặc video để shop và sàn xác minh; đổi ý thì không bắt buộc.
-  .refine((d) => d.reason === 'CHANGED_MIND' || (d.images?.length ?? 0) > 0, { path: ['images'], message: 'Cần ít nhất 1 ảnh hoặc video chứng minh tình trạng hàng' });
+  // Hàng lỗi / sai / thiếu phải có ít nhất 1 ảnh hoặc video để shop và sàn xác minh; đổi ý hoặc chưa nhận được hàng thì không bắt buộc.
+  .refine((d) => d.reason === 'CHANGED_MIND' || d.reason === 'NOT_RECEIVED' || (d.images?.length ?? 0) > 0, { path: ['images'], message: 'Cần ít nhất 1 ảnh hoặc video chứng minh tình trạng hàng' });
 export class CreateReturnDto extends createZodDto(createReturnSchema) {}
 
 export const disputeSchema = z.object({ note: z.string().trim().min(10).max(1000) }).strict();
@@ -30,6 +30,15 @@ export class ApproveReturnDto extends createZodDto(approveSchema) {}
 
 export const rejectSchema = z.object({ reason: z.string().trim().min(5).max(300) }).strict();
 export class RejectReturnDto extends createZodDto(rejectSchema) {}
+
+/** Đánh dấu đã chuyển tiền hoàn: shop (COD, chuyển khoản tay) hoặc sàn (VNPAY, hoàn qua cổng). */
+export const markRefundPaidSchema = z
+  .object({
+    reference: z.string().trim().min(3, 'Nhập mã giao dịch chuyển khoản').max(100),
+    note: z.string().trim().max(300).optional(),
+  })
+  .strict();
+export class MarkRefundPaidDto extends createZodDto(markRefundPaidSchema) {}
 
 export const receiveSchema = z
   .object({ items: z.array(z.object({ itemId: z.number().int().positive(), disposition: z.enum(['RESTOCK', 'DISCARD']) }).strict()).min(1) })
@@ -77,7 +86,18 @@ export const returnSchema = z.object({
   createdAt: z.coerce.string(),
   updatedAt: z.coerce.string(),
   items: z.array(itemSchema),
-  refunds: z.array(z.object({ id: z.number(), amount: z.number(), method: z.string(), status: z.string(), createdAt: z.coerce.string() })),
+  refunds: z.array(
+    z.object({
+      id: z.number(),
+      amount: z.number(),
+      method: z.string(),
+      status: z.string(),
+      note: z.string().nullable(),
+      reference: z.string().nullable(),
+      paidAt: z.coerce.string().nullable(),
+      createdAt: z.coerce.string(),
+    }),
+  ),
 });
 export class ReturnDto extends createZodDto(returnSchema) {}
 
@@ -86,6 +106,10 @@ export const eligibilitySchema = z.object({
   deliveredAt: z.coerce.string().nullable(),
   deadlineAt: z.coerce.string().nullable(),
   canRequest: z.boolean(),
+  /** Báo "chưa nhận được hàng" được không: cả đơn, chưa dòng nào nằm trong yêu cầu trả khác */
+  canReportNotReceived: z.boolean(),
+  /** Số tiền hoàn khi báo chưa nhận được hàng (gồm phí ship người mua đã trả) */
+  notReceivedRefund: z.number(),
   openRequest: z.object({ id: z.number(), status: statusEnum }).nullable(),
   /** Lý do không được gửi yêu cầu mới (đã bị từ chối / sàn đã kết luận) */
   blockedReason: z.string().nullable(),
@@ -126,6 +150,20 @@ const returnCaseSchema = z.object({
   messagesTo: z.coerce.string().nullable(),
 });
 export class ReturnCaseDto extends createZodDto(returnCaseSchema) {}
+
+/** Kết quả AI hỗ trợ phân xử khiếu nại (hoặc tín hiệu theo luật khi AI không khả dụng). */
+const returnAiReviewSchema = z.object({
+  source: z.enum(['AI', 'RULES']),
+  model: z.string(),
+  suggestion: z.enum(['APPROVE_RETURN', 'REJECT', 'UNCLEAR']),
+  summary: z.string(),
+  conflicts: z.array(z.string()),
+  reasons: z.array(z.string()),
+  checks: z.array(z.string()),
+  signals: z.array(z.object({ key: z.string(), leaning: z.enum(['BUYER', 'SHOP', 'NEUTRAL']), text: z.string() })),
+  generatedAt: z.coerce.string(),
+});
+export class ReturnAiReviewDto extends createZodDto(returnAiReviewSchema) {}
 
 const returnChatSchema = z.object({ conversationId: z.number(), returnId: z.number(), orderId: z.number() });
 export class ReturnChatDto extends createZodDto(returnChatSchema) {}

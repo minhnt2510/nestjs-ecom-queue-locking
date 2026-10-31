@@ -154,7 +154,7 @@ export function ProductCard({
               <span />
             )}
             <span className="text-[10px] text-ink-soft tnum">
-              Đã bán {product.skus.reduce((a, s) => a + Math.max(0, 100 - s.stock), 0)}
+              Đã bán {(product.soldCount ?? 0).toLocaleString('vi-VN')}
             </span>
           </div>
 

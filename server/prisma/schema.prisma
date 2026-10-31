@@ -323,8 +323,8 @@ model Role {
 
 model Product {
   id           Int       @id @default(autoincrement())
-  basePrice    Float     @map("base_price")
-  virtualPrice Float     @map("virtual_price")
+  basePrice    Int       @map("base_price") // đồng
+  virtualPrice Int       @map("virtual_price") // đồng
   sku          String    @unique
   isPublic     Boolean   @default(true)
   brandId      Int
@@ -353,6 +353,7 @@ model Product {
   skus         SKU[]
   categories   ProductsCategory[]
   reviews      Review[]
+  reviewSummary ProductReviewSummary?
   wishlistItems WishlistItem[]
   promotions   PromotionProduct[]
   conversations Conversation[]
@@ -468,7 +469,7 @@ model VariantOption {
 model SKU {
   id          Int       @id @default(autoincrement())
   value       String
-  price       Float
+  price       Int // đồng
   stock       Int
   images      Json
   sellerSku         String? // mã SKU do seller đặt, unique trong shop (kiểm ở service)
@@ -554,8 +555,10 @@ model CartItem {
 model ProductSKUSnapshot {
   id             Int      @id @default(autoincrement())
   productName    String
-  price          Float
-  discountAmount Float    @default(0) // tổng tiền giảm so với sku.price
+  price          Int // đơn giá thực trả, làm tròn đến đồng (chỉ để hiển thị)
+  /// Thành tiền thực trả của dòng sau mọi giảm giá (đồng) — dùng cho doanh thu, hoàn tiền
+  lineTotal      Int      @default(0)
+  discountAmount Int      @default(0) // tổng tiền giảm so với sku.price
   images         Json
   skuValue       String
   quantity       Int      @default(1)
@@ -674,8 +677,9 @@ model PaymentIntentItem {
   id              Int           @id @default(autoincrement())
   paymentIntentId Int
   productName     String
-  price           Float
-  discountAmount  Float         @default(0)
+  price           Int
+  lineTotal       Int           @default(0)
+  discountAmount  Int           @default(0)
   images          Json
   skuValue        String
   quantity        Int
@@ -798,6 +802,21 @@ model Review {
   product Product @relation(fields: [productId], references: [id])
   user    User    @relation(fields: [userId], references: [id])
 }
+/// Tóm tắt đánh giá của một sản phẩm do AI viết, lưu lại để không gọi AI mỗi lượt xem.
+/// Viết lại (qua job nền) khi số đánh giá khác `reviewCount`.
+model ProductReviewSummary {
+  productId     Int      @id
+  reviewCount   Int
+  averageRating Float
+  summary       String
+  pros          String[] @default([])
+  cons          String[] @default([])
+  model         String
+  updatedAt     DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
 
 model PaymentTransaction {
   id                 Int      @id @default(autoincrement())
@@ -818,7 +837,7 @@ model PaymentTransaction {
 model Wallet {
   id        Int      @id @default(autoincrement())
   userId    Int      @unique
-  balance   Float    @default(0)
+  balance   BigInt   @default(0) // đồng
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -831,8 +850,8 @@ model WalletTransaction {
   id            Int      @id @default(autoincrement())
   walletId      Int
   type          WalletTransactionType
-  amount        Float // có dấu: REVENUE +, WITHDRAW/REFUND −
-  balanceAfter  Float
+  amount        BigInt // đồng, có dấu: REVENUE +, WITHDRAW/REFUND −
+  balanceAfter  BigInt
   referenceType String? // 'ORDER' | 'WITHDRAWAL'
   referenceId   Int?
   note          String?
@@ -847,7 +866,7 @@ model WithdrawalRequest {
   id           Int             @id @default(autoincrement())
   walletId     Int
   sellerId     Int
-  amount       Float
+  amount       BigInt // đồng
   bankName     String
   bankAccount  String
   bankHolder   String
@@ -1824,6 +1843,8 @@ enum ReturnReason {
   NOT_AS_DESCRIBED
   MISSING_PART
   CHANGED_MIND
+  /// Đơn báo đã giao nhưng người mua chưa nhận được hàng: hoàn tiền không cần gửi trả
+  NOT_RECEIVED
   OTHER
 }
 
@@ -1894,6 +1915,10 @@ model RefundRecord {
   note        String?
   createdById Int?
   createdAt   DateTime @default(now())
+  /// Mã giao dịch chuyển khoản / mã hoàn của cổng, ghi khi đánh dấu "Đã chuyển tiền hoàn"
+  reference   String?
+  paidAt      DateTime?
+  paidById    Int?
 
   request ReturnRequest? @relation(fields: [returnId], references: [id])
 

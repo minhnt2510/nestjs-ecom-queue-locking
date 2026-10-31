@@ -12,6 +12,10 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const configService = app.get(ConfigService);
   app.enableShutdownHooks();
+  // Chạy sau reverse proxy (Caddy, Cloudflare Tunnel): TRUST_PROXY = số tầng proxy, để req.ip là IP thật
+  // của người dùng (giới hạn đăng nhập theo IP, IP gửi VNPAY) thay vì IP của proxy.
+  const trustProxy = Number(process.env.TRUST_PROXY ?? 0);
+  if (trustProxy > 0) app.set('trust proxy', trustProxy);
   app.useStaticAssets(join(process.cwd(), 'uploads'), { prefix: '/uploads/' });
   // FRONTEND_URL là origin chính (dùng cho OAuth callback); CORS_ORIGINS bổ sung
   // các origin phục vụ bản build (vd: vite preview 4173, domain deploy).

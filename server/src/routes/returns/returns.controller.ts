@@ -11,9 +11,11 @@ import {
   ApproveReturnDto,
   CreateReturnDto,
   DisputeReturnDto,
+  MarkRefundPaidDto,
   ReceiveReturnDto,
   RejectReturnDto,
   ResolveDisputeDto,
+  ReturnAiReviewDto,
   ReturnChatDto,
   ReturnCaseDto,
   ReturnDto,
@@ -119,6 +121,20 @@ export class SellerReturnsController {
   receive(@Param('id', ParseIntPipe) id: number, @Body() dto: ReceiveReturnDto, @CurrentUser() user: AuthUser) {
     return this.returns.receive(id, user.shopId, user.sub, dto.items);
   }
+
+  /** Đơn COD: shop chuyển khoản hoàn cho người mua rồi ghi mã giao dịch. */
+  @Post(':id/refunds/:refundId/mark-paid')
+  @RequirePermissions(PERMISSIONS.order.updateStatus)
+  @ApiZodBody(MarkRefundPaidDto)
+  @ApiZodOkResponse(ReturnDto)
+  markRefundPaid(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('refundId', ParseIntPipe) refundId: number,
+    @Body() dto: MarkRefundPaidDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.returns.markRefundPaid(id, refundId, { kind: 'SHOP', shopId: user.shopId }, user.sub, dto.reference, dto.note);
+  }
 }
 
 /** Sàn phân xử khiếu nại trả hàng (người mua khiếu nại sau khi shop từ chối, hoặc hệ thống tự chuyển khi shop quá hạn phản hồi). */
@@ -145,9 +161,29 @@ export class ManageReturnsController {
     return this.returns.caseForAdmin(id);
   }
 
+  /** AI tóm tắt hồ sơ và đề xuất kết luận (chỉ tham khảo, admin vẫn tự bấm phân xử). */
+  @Post(':id/ai-review')
+  @ApiZodOkResponse(ReturnAiReviewDto)
+  aiReview(@Param('id', ParseIntPipe) id: number, @CurrentUser() admin: AuthUser) {
+    return this.returns.aiReviewForAdmin(id, admin.sub);
+  }
+
   @Post(':id/resolve')
   @ApiZodBody(ResolveDisputeDto)
   resolve(@Param('id', ParseIntPipe) id: number, @Body() dto: ResolveDisputeDto, @CurrentUser() admin: AuthUser) {
     return this.returns.resolveDispute(id, dto.decision, admin.sub, dto.note);
+  }
+
+  /** Đơn VNPAY: sàn hoàn qua cổng thanh toán rồi ghi mã hoàn. */
+  @Post(':id/refunds/:refundId/mark-paid')
+  @ApiZodBody(MarkRefundPaidDto)
+  @ApiZodOkResponse(ReturnDto)
+  markRefundPaid(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('refundId', ParseIntPipe) refundId: number,
+    @Body() dto: MarkRefundPaidDto,
+    @CurrentUser() admin: AuthUser,
+  ) {
+    return this.returns.markRefundPaid(id, refundId, { kind: 'ADMIN' }, admin.sub, dto.reference, dto.note);
   }
 }

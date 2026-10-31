@@ -6,6 +6,8 @@ import { getProductIncludes } from './product.includes.js';
 import { InventoryService } from '../inventory/inventory.service.js';
 import { AuditLogService } from '../audit/audit-log.service.js';
 import { PrismaService } from '../services/prisma.service.js';
+import { syncProductDisplayPrice } from '../utils/product-price.js';
+import { soldByProduct } from '../utils/sold-count.js';
 
 export interface ProductSkuInput {
   id?: number;
@@ -282,6 +284,7 @@ export class ProductRepository extends BaseRepository {
 
       const sku = generateSku(data.brandName, data.categoryName, product.id);
       await tx.product.update({ where: { id: product.id }, data: { sku } });
+      await syncProductDisplayPrice(tx, [product.id]);
 
       return this.findByIdWithTx(tx, product.id);
     });
@@ -343,6 +346,7 @@ export class ProductRepository extends BaseRepository {
       if (data.variants !== undefined) {
         await this.updateSkus(tx, id, data.variants, data.skus ?? [], data.updatedById);
       }
+      await syncProductDisplayPrice(tx, [id]);
 
       return this.findByIdWithTx(tx, id);
     });
@@ -614,15 +618,18 @@ export class ProductRepository extends BaseRepository {
   /** Gắn điểm đánh giá trung bình + số lượng cho từng sản phẩm (2 query, không N+1). */
   private async attachReviewSummary<T extends { id: number }>(
     rows: T[],
-  ): Promise<Array<T & { reviewSummary: { average: number; count: number } }>> {
+  ): Promise<Array<T & { reviewSummary: { average: number; count: number }; soldCount: number }>> {
     if (rows.length === 0) return [];
     const ids = rows.map((r) => r.id);
-    const groups = await this.prisma.review.groupBy({
-      by: ['productId'],
-      where: { productId: { in: ids } },
-      _avg: { rating: true },
-      _count: { _all: true },
-    });
+    const [groups, sold] = await Promise.all([
+      this.prisma.review.groupBy({
+        by: ['productId'],
+        where: { productId: { in: ids } },
+        _avg: { rating: true },
+        _count: { _all: true },
+      }),
+      soldByProduct(this.prisma, ids),
+    ]);
     const map = new Map(
       groups.map((g) => [
         g.productId,
@@ -632,6 +639,7 @@ export class ProductRepository extends BaseRepository {
     return rows.map((row) => ({
       ...row,
       reviewSummary: map.get(row.id) ?? { average: 0, count: 0 },
+      soldCount: sold.get(row.id) ?? 0,
     }));
   }
 }

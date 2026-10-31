@@ -211,64 +211,6 @@ export interface GenerateShopDescriptionDto {
   engine?: GenerateShopDescriptionDtoEngine;
 }
 
-export type BuyerNegotiateSuggestDtoTone = typeof BuyerNegotiateSuggestDtoTone[keyof typeof BuyerNegotiateSuggestDtoTone];
-
-
-export const BuyerNegotiateSuggestDtoTone = {
-  polite: 'polite',
-  friendly: 'friendly',
-  fast_buyer: 'fast_buyer',
-} as const;
-
-export type BuyerNegotiateSuggestDtoEngine = typeof BuyerNegotiateSuggestDtoEngine[keyof typeof BuyerNegotiateSuggestDtoEngine];
-
-
-export const BuyerNegotiateSuggestDtoEngine = {
-  ckey: 'ckey',
-  groq: 'groq',
-  openai: 'openai',
-  gemini: 'gemini',
-} as const;
-
-export interface BuyerNegotiateSuggestDto {
-  /**
-     * @maximum 9007199254740991
-     * @exclusiveMinimum 0
-     */
-  productId: number;
-  /**
-     * @maximum 9007199254740991
-     * @exclusiveMinimum 0
-     */
-  skuId?: number;
-  /** @exclusiveMinimum 0 */
-  desiredPrice?: number;
-  tone?: BuyerNegotiateSuggestDtoTone;
-  engine?: BuyerNegotiateSuggestDtoEngine;
-}
-
-export type SellerNegotiateAnalyzeDtoEngine = typeof SellerNegotiateAnalyzeDtoEngine[keyof typeof SellerNegotiateAnalyzeDtoEngine];
-
-
-export const SellerNegotiateAnalyzeDtoEngine = {
-  ckey: 'ckey',
-  groq: 'groq',
-  openai: 'openai',
-  gemini: 'gemini',
-} as const;
-
-export interface SellerNegotiateAnalyzeDto {
-  /**
-     * @maximum 9007199254740991
-     * @exclusiveMinimum 0
-     */
-  productId: number;
-  /** @exclusiveMinimum 0 */
-  buyerOfferedPrice: number;
-  buyerMessage?: string;
-  engine?: SellerNegotiateAnalyzeDtoEngine;
-}
-
 export type CreateSellerPostDtoType = typeof CreateSellerPostDtoType[keyof typeof CreateSellerPostDtoType];
 
 
@@ -4098,6 +4040,8 @@ export type ProductControllerFindAll200DataItemBrand = {
 export type ProductControllerFindAll200DataItemCreatedByShopSetting = {
   logo?: string | null;
   vacationMode?: boolean;
+  pickupAddress?: string | null;
+  pickupProvinceCode?: string | null;
 } | null;
 
 export type ProductControllerFindAll200DataItemCreatedBy = {
@@ -4135,6 +4079,7 @@ export type ProductControllerFindAll200DataItem = {
   brand: ProductControllerFindAll200DataItemBrand;
   createdBy?: ProductControllerFindAll200DataItemCreatedBy;
   reviewSummary?: ProductControllerFindAll200DataItemReviewSummary;
+  soldCount?: number;
 };
 
 export type ProductControllerFindAll200 = {
@@ -4262,6 +4207,8 @@ export type ProductControllerFindById200Brand = {
 export type ProductControllerFindById200CreatedByShopSetting = {
   logo?: string | null;
   vacationMode?: boolean;
+  pickupAddress?: string | null;
+  pickupProvinceCode?: string | null;
 } | null;
 
 export type ProductControllerFindById200CreatedBy = {
@@ -4299,6 +4246,7 @@ export type ProductControllerFindById200 = {
   brand: ProductControllerFindById200Brand;
   createdBy?: ProductControllerFindById200CreatedBy;
   reviewSummary?: ProductControllerFindById200ReviewSummary;
+  soldCount?: number;
 };
 
 export type ManageProductControllerFindAll200ItemModerationStatus = typeof ManageProductControllerFindAll200ItemModerationStatus[keyof typeof ManageProductControllerFindAll200ItemModerationStatus];
@@ -4419,6 +4367,8 @@ export type ManageProductControllerFindAll200ItemBrand = {
 export type ManageProductControllerFindAll200ItemCreatedByShopSetting = {
   logo?: string | null;
   vacationMode?: boolean;
+  pickupAddress?: string | null;
+  pickupProvinceCode?: string | null;
 } | null;
 
 export type ManageProductControllerFindAll200ItemCreatedBy = {
@@ -4456,6 +4406,7 @@ export type ManageProductControllerFindAll200Item = {
   brand: ManageProductControllerFindAll200ItemBrand;
   createdBy?: ManageProductControllerFindAll200ItemCreatedBy;
   reviewSummary?: ManageProductControllerFindAll200ItemReviewSummary;
+  soldCount?: number;
 };
 
 export type ManageProductControllerCreateBodyTranslationsItem = {
@@ -4497,7 +4448,10 @@ export type ManageProductControllerCreateBodySkusItemOptionRefsItem = {
 export type ManageProductControllerCreateBodySkusItem = {
   /** @minLength 1 */
   value: string;
-  /** @exclusiveMinimum 0 */
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
   price: number;
   /**
      * @minimum 0
@@ -4516,9 +4470,15 @@ export type ManageProductControllerCreateBodySkusItem = {
 };
 
 export type ManageProductControllerCreateBody = {
-  /** @exclusiveMinimum 0 */
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
   basePrice: number;
-  /** @exclusiveMinimum 0 */
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
   virtualPrice: number;
   /**
      * @maximum 9007199254740991
@@ -4658,6 +4618,8 @@ export type ManageProductControllerCreate200Brand = {
 export type ManageProductControllerCreate200CreatedByShopSetting = {
   logo?: string | null;
   vacationMode?: boolean;
+  pickupAddress?: string | null;
+  pickupProvinceCode?: string | null;
 } | null;
 
 export type ManageProductControllerCreate200CreatedBy = {
@@ -4695,6 +4657,7 @@ export type ManageProductControllerCreate200 = {
   brand: ManageProductControllerCreate200Brand;
   createdBy?: ManageProductControllerCreate200CreatedBy;
   reviewSummary?: ManageProductControllerCreate200ReviewSummary;
+  soldCount?: number;
 };
 
 export type ManageProductControllerFindOne200ModerationStatus = typeof ManageProductControllerFindOne200ModerationStatus[keyof typeof ManageProductControllerFindOne200ModerationStatus];
@@ -4815,6 +4778,8 @@ export type ManageProductControllerFindOne200Brand = {
 export type ManageProductControllerFindOne200CreatedByShopSetting = {
   logo?: string | null;
   vacationMode?: boolean;
+  pickupAddress?: string | null;
+  pickupProvinceCode?: string | null;
 } | null;
 
 export type ManageProductControllerFindOne200CreatedBy = {
@@ -4852,6 +4817,7 @@ export type ManageProductControllerFindOne200 = {
   brand: ManageProductControllerFindOne200Brand;
   createdBy?: ManageProductControllerFindOne200CreatedBy;
   reviewSummary?: ManageProductControllerFindOne200ReviewSummary;
+  soldCount?: number;
 };
 
 export type ManageProductControllerUpdateBodyTranslationsItem = {
@@ -4893,7 +4859,10 @@ export type ManageProductControllerUpdateBodySkusItemOptionRefsItem = {
 export type ManageProductControllerUpdateBodySkusItem = {
   /** @minLength 1 */
   value: string;
-  /** @exclusiveMinimum 0 */
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
   price: number;
   /**
      * @minimum 0
@@ -4922,9 +4891,15 @@ export type ManageProductControllerUpdateBodySkusItem = {
 };
 
 export type ManageProductControllerUpdateBody = {
-  /** @exclusiveMinimum 0 */
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
   basePrice?: number;
-  /** @exclusiveMinimum 0 */
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
   virtualPrice?: number;
   /**
      * @maximum 9007199254740991
@@ -5064,6 +5039,8 @@ export type ManageProductControllerUpdate200Brand = {
 export type ManageProductControllerUpdate200CreatedByShopSetting = {
   logo?: string | null;
   vacationMode?: boolean;
+  pickupAddress?: string | null;
+  pickupProvinceCode?: string | null;
 } | null;
 
 export type ManageProductControllerUpdate200CreatedBy = {
@@ -5101,6 +5078,7 @@ export type ManageProductControllerUpdate200 = {
   brand: ManageProductControllerUpdate200Brand;
   createdBy?: ManageProductControllerUpdate200CreatedBy;
   reviewSummary?: ManageProductControllerUpdate200ReviewSummary;
+  soldCount?: number;
 };
 
 export type ManageProductControllerGetTranslations200ModerationStatus = typeof ManageProductControllerGetTranslations200ModerationStatus[keyof typeof ManageProductControllerGetTranslations200ModerationStatus];
@@ -5221,6 +5199,8 @@ export type ManageProductControllerGetTranslations200Brand = {
 export type ManageProductControllerGetTranslations200CreatedByShopSetting = {
   logo?: string | null;
   vacationMode?: boolean;
+  pickupAddress?: string | null;
+  pickupProvinceCode?: string | null;
 } | null;
 
 export type ManageProductControllerGetTranslations200CreatedBy = {
@@ -5258,6 +5238,7 @@ export type ManageProductControllerGetTranslations200 = {
   brand: ManageProductControllerGetTranslations200Brand;
   createdBy?: ManageProductControllerGetTranslations200CreatedBy;
   reviewSummary?: ManageProductControllerGetTranslations200ReviewSummary;
+  soldCount?: number;
 };
 
 export type ManageProductControllerUpsertTranslationBody = {
@@ -5384,6 +5365,8 @@ export type ManageProductControllerUpsertTranslation200Brand = {
 export type ManageProductControllerUpsertTranslation200CreatedByShopSetting = {
   logo?: string | null;
   vacationMode?: boolean;
+  pickupAddress?: string | null;
+  pickupProvinceCode?: string | null;
 } | null;
 
 export type ManageProductControllerUpsertTranslation200CreatedBy = {
@@ -5421,6 +5404,7 @@ export type ManageProductControllerUpsertTranslation200 = {
   brand: ManageProductControllerUpsertTranslation200Brand;
   createdBy?: ManageProductControllerUpsertTranslation200CreatedBy;
   reviewSummary?: ManageProductControllerUpsertTranslation200ReviewSummary;
+  soldCount?: number;
 };
 
 export type ManageProductControllerModerateBodyStatus = typeof ManageProductControllerModerateBodyStatus[keyof typeof ManageProductControllerModerateBodyStatus];
@@ -5908,6 +5892,7 @@ export type CartControllerQuote200ShippingShopsItemZone = typeof CartControllerQ
 export const CartControllerQuote200ShippingShopsItemZone = {
   SAME_PROVINCE: 'SAME_PROVINCE',
   SAME_REGION: 'SAME_REGION',
+  NEAR_REGION: 'NEAR_REGION',
   CROSS_REGION: 'CROSS_REGION',
 } as const;
 
@@ -7430,7 +7415,10 @@ export type FinanceControllerTransactions200 = {
 };
 
 export type FinanceControllerCreateWithdrawalBody = {
-  /** @exclusiveMinimum 0 */
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
   amount: number;
   /** @maxLength 100 */
   bankName: string;
@@ -7542,6 +7530,38 @@ export type ManageWithdrawalControllerReview200 = {
   createdAt: string;
 };
 
+export type ManageReconciliationControllerReconciliation200ChecksItemSeverity = typeof ManageReconciliationControllerReconciliation200ChecksItemSeverity[keyof typeof ManageReconciliationControllerReconciliation200ChecksItemSeverity];
+
+
+export const ManageReconciliationControllerReconciliation200ChecksItemSeverity = {
+  ERROR: 'ERROR',
+  TODO: 'TODO',
+} as const;
+
+export type ManageReconciliationControllerReconciliation200ChecksItemItemsItem = {
+  label: string;
+  detail: string;
+  link: string | null;
+};
+
+export type ManageReconciliationControllerReconciliation200ChecksItem = {
+  key: string;
+  title: string;
+  description: string;
+  severity: ManageReconciliationControllerReconciliation200ChecksItemSeverity;
+  count: number;
+  amount: number | null;
+  items: ManageReconciliationControllerReconciliation200ChecksItemItemsItem[];
+};
+
+export type ManageReconciliationControllerReconciliation200 = {
+  generatedAt: string;
+  ok: boolean;
+  problems: number;
+  todos: number;
+  checks: ManageReconciliationControllerReconciliation200ChecksItem[];
+};
+
 export type BuyerPaymentControllerCreateVnpayBody = {
   /**
      * @minItems 1
@@ -7608,6 +7628,74 @@ export type BuyerPaymentControllerCreateVnpay200 = {
   orderIds?: number[];
   failureReason: string | null;
   items: BuyerPaymentControllerCreateVnpay200ItemsItem[];
+};
+
+export type BuyerPaymentControllerCreateVietqrBody = {
+  /**
+     * @minItems 1
+     * @items.maximum 9007199254740991
+     * @items.exclusiveMinimum 0
+     */
+  cartItemIds: number[];
+  /** @pattern ^[A-Z0-9]{4,20}$ */
+  voucherCode?: string;
+  /**
+     * @maxItems 20
+     * @items.pattern ^[A-Z0-9]{4,20}$
+     */
+  voucherCodes?: string[];
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  expectedTotal?: number;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  shippingName: string;
+  /**
+     * @minLength 8
+     * @maxLength 20
+     */
+  shippingPhone: string;
+  /**
+     * @minLength 5
+     * @maxLength 500
+     */
+  shippingAddress: string;
+  /**
+     * @minLength 2
+     * @maxLength 40
+     */
+  shippingProvinceCode?: string;
+};
+
+export type BuyerPaymentControllerCreateVietqr200ItemsItem = {
+  id: number;
+  productName: string;
+  price: number;
+  discountAmount: number;
+  images: unknown;
+  skuValue: string;
+  quantity: number;
+};
+
+export type BuyerPaymentControllerCreateVietqr200 = {
+  id: number;
+  status: string;
+  amount: number;
+  expiresAt: string;
+  checkoutUrl: string | null;
+  qrDataUrl: string | null;
+  transferContent: string | null;
+  receivingAccountNo: string | null;
+  receivingAccountName: string | null;
+  receivingBankBin: string | null;
+  orderId: number | null;
+  orderIds?: number[];
+  failureReason: string | null;
+  items: BuyerPaymentControllerCreateVietqr200ItemsItem[];
 };
 
 export type BuyerPaymentControllerHandleVnpayReturn200ItemsItem = {
@@ -7710,6 +7798,26 @@ rule: string;
 activeOnly: string;
 page: string;
 limit: string;
+};
+
+export type ReviewControllerSummary200Status = typeof ReviewControllerSummary200Status[keyof typeof ReviewControllerSummary200Status];
+
+
+export const ReviewControllerSummary200Status = {
+  READY: 'READY',
+  UPDATING: 'UPDATING',
+  PENDING: 'PENDING',
+  NOT_ENOUGH: 'NOT_ENOUGH',
+} as const;
+
+export type ReviewControllerSummary200 = {
+  status: ReviewControllerSummary200Status;
+  reviewCount: number;
+  averageRating: number;
+  summary: string | null;
+  pros: string[];
+  cons: string[];
+  updatedAt: string | null;
 };
 
 export type ReviewControllerFindByProductParams = {
@@ -8006,6 +8114,8 @@ export type WishlistControllerFindAll200ItemProductBrand = {
 export type WishlistControllerFindAll200ItemProductCreatedByShopSetting = {
   logo?: string | null;
   vacationMode?: boolean;
+  pickupAddress?: string | null;
+  pickupProvinceCode?: string | null;
 } | null;
 
 export type WishlistControllerFindAll200ItemProductCreatedBy = {
@@ -8043,6 +8153,7 @@ export type WishlistControllerFindAll200ItemProduct = {
   brand: WishlistControllerFindAll200ItemProductBrand;
   createdBy?: WishlistControllerFindAll200ItemProductCreatedBy;
   reviewSummary?: WishlistControllerFindAll200ItemProductReviewSummary;
+  soldCount?: number;
 };
 
 export type WishlistControllerFindAll200Item = {
@@ -8171,6 +8282,8 @@ export type WishlistControllerAdd200ProductBrand = {
 export type WishlistControllerAdd200ProductCreatedByShopSetting = {
   logo?: string | null;
   vacationMode?: boolean;
+  pickupAddress?: string | null;
+  pickupProvinceCode?: string | null;
 } | null;
 
 export type WishlistControllerAdd200ProductCreatedBy = {
@@ -8208,6 +8321,7 @@ export type WishlistControllerAdd200Product = {
   brand: WishlistControllerAdd200ProductBrand;
   createdBy?: WishlistControllerAdd200ProductCreatedBy;
   reviewSummary?: WishlistControllerAdd200ProductReviewSummary;
+  soldCount?: number;
 };
 
 export type WishlistControllerAdd200 = {
@@ -9284,7 +9398,14 @@ export type ShopsControllerSearchShops200Item = { [key: string]: unknown };
 
 export type ShopsControllerGetFeaturedShops200Item = { [key: string]: unknown };
 
-export type ShopsControllerGetShop200 = { [key: string]: unknown };
+export type ShopsControllerGetShop200 = {
+  id: number;
+  productCount: number;
+  followersCount: number;
+  /** Đã bán: đơn đã giao trừ phần đã hoàn trả */
+  soldCount: number;
+  [key: string]: unknown;
+ };
 
 export type SubAccountControllerFindAll200ItemRole = {
   id: number;
@@ -12735,6 +12856,8 @@ export type BuyerReturnsControllerEligibility200 = {
   deliveredAt: string | null;
   deadlineAt: string | null;
   canRequest: boolean;
+  canReportNotReceived: boolean;
+  notReceivedRefund: number;
   openRequest: BuyerReturnsControllerEligibility200OpenRequest;
   blockedReason: string | null;
   lines: BuyerReturnsControllerEligibility200LinesItem[];
@@ -12763,6 +12886,7 @@ export const BuyerReturnsControllerMine200ItemReason = {
   NOT_AS_DESCRIBED: 'NOT_AS_DESCRIBED',
   MISSING_PART: 'MISSING_PART',
   CHANGED_MIND: 'CHANGED_MIND',
+  NOT_RECEIVED: 'NOT_RECEIVED',
   OTHER: 'OTHER',
 } as const;
 
@@ -12793,6 +12917,9 @@ export type BuyerReturnsControllerMine200ItemRefundsItem = {
   amount: number;
   method: string;
   status: string;
+  note: string | null;
+  reference: string | null;
+  paidAt: string | null;
   createdAt: string;
 };
 
@@ -12842,6 +12969,7 @@ export const BuyerReturnsControllerCreateBodyReason = {
   NOT_AS_DESCRIBED: 'NOT_AS_DESCRIBED',
   MISSING_PART: 'MISSING_PART',
   CHANGED_MIND: 'CHANGED_MIND',
+  NOT_RECEIVED: 'NOT_RECEIVED',
   OTHER: 'OTHER',
 } as const;
 
@@ -12889,6 +13017,7 @@ export const BuyerReturnsControllerCreate200Reason = {
   NOT_AS_DESCRIBED: 'NOT_AS_DESCRIBED',
   MISSING_PART: 'MISSING_PART',
   CHANGED_MIND: 'CHANGED_MIND',
+  NOT_RECEIVED: 'NOT_RECEIVED',
   OTHER: 'OTHER',
 } as const;
 
@@ -12919,6 +13048,9 @@ export type BuyerReturnsControllerCreate200RefundsItem = {
   amount: number;
   method: string;
   status: string;
+  note: string | null;
+  reference: string | null;
+  paidAt: string | null;
   createdAt: string;
 };
 
@@ -12969,6 +13101,7 @@ export const BuyerReturnsControllerCancel200Reason = {
   NOT_AS_DESCRIBED: 'NOT_AS_DESCRIBED',
   MISSING_PART: 'MISSING_PART',
   CHANGED_MIND: 'CHANGED_MIND',
+  NOT_RECEIVED: 'NOT_RECEIVED',
   OTHER: 'OTHER',
 } as const;
 
@@ -12999,6 +13132,9 @@ export type BuyerReturnsControllerCancel200RefundsItem = {
   amount: number;
   method: string;
   status: string;
+  note: string | null;
+  reference: string | null;
+  paidAt: string | null;
   createdAt: string;
 };
 
@@ -13049,6 +13185,7 @@ export const BuyerReturnsControllerShipped200Reason = {
   NOT_AS_DESCRIBED: 'NOT_AS_DESCRIBED',
   MISSING_PART: 'MISSING_PART',
   CHANGED_MIND: 'CHANGED_MIND',
+  NOT_RECEIVED: 'NOT_RECEIVED',
   OTHER: 'OTHER',
 } as const;
 
@@ -13079,6 +13216,9 @@ export type BuyerReturnsControllerShipped200RefundsItem = {
   amount: number;
   method: string;
   status: string;
+  note: string | null;
+  reference: string | null;
+  paidAt: string | null;
   createdAt: string;
 };
 
@@ -13137,6 +13277,7 @@ export const BuyerReturnsControllerDispute200Reason = {
   NOT_AS_DESCRIBED: 'NOT_AS_DESCRIBED',
   MISSING_PART: 'MISSING_PART',
   CHANGED_MIND: 'CHANGED_MIND',
+  NOT_RECEIVED: 'NOT_RECEIVED',
   OTHER: 'OTHER',
 } as const;
 
@@ -13167,6 +13308,9 @@ export type BuyerReturnsControllerDispute200RefundsItem = {
   amount: number;
   method: string;
   status: string;
+  note: string | null;
+  reference: string | null;
+  paidAt: string | null;
   createdAt: string;
 };
 
@@ -13235,6 +13379,7 @@ export const SellerReturnsControllerList200ItemReason = {
   NOT_AS_DESCRIBED: 'NOT_AS_DESCRIBED',
   MISSING_PART: 'MISSING_PART',
   CHANGED_MIND: 'CHANGED_MIND',
+  NOT_RECEIVED: 'NOT_RECEIVED',
   OTHER: 'OTHER',
 } as const;
 
@@ -13265,6 +13410,9 @@ export type SellerReturnsControllerList200ItemRefundsItem = {
   amount: number;
   method: string;
   status: string;
+  note: string | null;
+  reference: string | null;
+  paidAt: string | null;
   createdAt: string;
 };
 
@@ -13315,6 +13463,7 @@ export const SellerReturnsControllerDetail200Reason = {
   NOT_AS_DESCRIBED: 'NOT_AS_DESCRIBED',
   MISSING_PART: 'MISSING_PART',
   CHANGED_MIND: 'CHANGED_MIND',
+  NOT_RECEIVED: 'NOT_RECEIVED',
   OTHER: 'OTHER',
 } as const;
 
@@ -13345,6 +13494,9 @@ export type SellerReturnsControllerDetail200RefundsItem = {
   amount: number;
   method: string;
   status: string;
+  note: string | null;
+  reference: string | null;
+  paidAt: string | null;
   createdAt: string;
 };
 
@@ -13406,6 +13558,7 @@ export const SellerReturnsControllerApprove200Reason = {
   NOT_AS_DESCRIBED: 'NOT_AS_DESCRIBED',
   MISSING_PART: 'MISSING_PART',
   CHANGED_MIND: 'CHANGED_MIND',
+  NOT_RECEIVED: 'NOT_RECEIVED',
   OTHER: 'OTHER',
 } as const;
 
@@ -13436,6 +13589,9 @@ export type SellerReturnsControllerApprove200RefundsItem = {
   amount: number;
   method: string;
   status: string;
+  note: string | null;
+  reference: string | null;
+  paidAt: string | null;
   createdAt: string;
 };
 
@@ -13494,6 +13650,7 @@ export const SellerReturnsControllerReject200Reason = {
   NOT_AS_DESCRIBED: 'NOT_AS_DESCRIBED',
   MISSING_PART: 'MISSING_PART',
   CHANGED_MIND: 'CHANGED_MIND',
+  NOT_RECEIVED: 'NOT_RECEIVED',
   OTHER: 'OTHER',
 } as const;
 
@@ -13524,6 +13681,9 @@ export type SellerReturnsControllerReject200RefundsItem = {
   amount: number;
   method: string;
   status: string;
+  note: string | null;
+  reference: string | null;
+  paidAt: string | null;
   createdAt: string;
 };
 
@@ -13596,6 +13756,7 @@ export const SellerReturnsControllerReceive200Reason = {
   NOT_AS_DESCRIBED: 'NOT_AS_DESCRIBED',
   MISSING_PART: 'MISSING_PART',
   CHANGED_MIND: 'CHANGED_MIND',
+  NOT_RECEIVED: 'NOT_RECEIVED',
   OTHER: 'OTHER',
 } as const;
 
@@ -13626,6 +13787,9 @@ export type SellerReturnsControllerReceive200RefundsItem = {
   amount: number;
   method: string;
   status: string;
+  note: string | null;
+  reference: string | null;
+  paidAt: string | null;
   createdAt: string;
 };
 
@@ -13651,6 +13815,100 @@ export type SellerReturnsControllerReceive200 = {
   updatedAt: string;
   items: SellerReturnsControllerReceive200ItemsItem[];
   refunds: SellerReturnsControllerReceive200RefundsItem[];
+};
+
+export type SellerReturnsControllerMarkRefundPaidBody = {
+  /**
+     * @minLength 3
+     * @maxLength 100
+     */
+  reference: string;
+  /** @maxLength 300 */
+  note?: string;
+};
+
+export type SellerReturnsControllerMarkRefundPaid200Status = typeof SellerReturnsControllerMarkRefundPaid200Status[keyof typeof SellerReturnsControllerMarkRefundPaid200Status];
+
+
+export const SellerReturnsControllerMarkRefundPaid200Status = {
+  REQUESTED: 'REQUESTED',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  SHIPPING_BACK: 'SHIPPING_BACK',
+  RECEIVED: 'RECEIVED',
+  REFUNDED: 'REFUNDED',
+  DISPUTED: 'DISPUTED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export type SellerReturnsControllerMarkRefundPaid200Reason = typeof SellerReturnsControllerMarkRefundPaid200Reason[keyof typeof SellerReturnsControllerMarkRefundPaid200Reason];
+
+
+export const SellerReturnsControllerMarkRefundPaid200Reason = {
+  DAMAGED: 'DAMAGED',
+  WRONG_ITEM: 'WRONG_ITEM',
+  NOT_AS_DESCRIBED: 'NOT_AS_DESCRIBED',
+  MISSING_PART: 'MISSING_PART',
+  CHANGED_MIND: 'CHANGED_MIND',
+  NOT_RECEIVED: 'NOT_RECEIVED',
+  OTHER: 'OTHER',
+} as const;
+
+export type SellerReturnsControllerMarkRefundPaid200ItemsItemDisposition = typeof SellerReturnsControllerMarkRefundPaid200ItemsItemDisposition[keyof typeof SellerReturnsControllerMarkRefundPaid200ItemsItemDisposition];
+
+
+export const SellerReturnsControllerMarkRefundPaid200ItemsItemDisposition = {
+  PENDING: 'PENDING',
+  RESTOCK: 'RESTOCK',
+  DISCARD: 'DISCARD',
+} as const;
+
+export type SellerReturnsControllerMarkRefundPaid200ItemsItem = {
+  id: number;
+  snapshotId: number;
+  skuId: number;
+  quantity: number;
+  refund: number;
+  disposition: SellerReturnsControllerMarkRefundPaid200ItemsItemDisposition;
+  productName?: string;
+  skuValue?: string;
+  unitPrice?: number;
+  image?: string | null;
+};
+
+export type SellerReturnsControllerMarkRefundPaid200RefundsItem = {
+  id: number;
+  amount: number;
+  method: string;
+  status: string;
+  note: string | null;
+  reference: string | null;
+  paidAt: string | null;
+  createdAt: string;
+};
+
+export type SellerReturnsControllerMarkRefundPaid200 = {
+  id: number;
+  orderId: number;
+  buyerId: number;
+  shopId: number;
+  status: SellerReturnsControllerMarkRefundPaid200Status;
+  reason: SellerReturnsControllerMarkRefundPaid200Reason;
+  note: string | null;
+  images: string[];
+  refundAmount: number;
+  sellerNote: string | null;
+  returnTrackingCode: string | null;
+  disputeNote: string | null;
+  resolution: string | null;
+  deadlineAt: string;
+  approvedAt: string | null;
+  receivedAt: string | null;
+  refundedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  items: SellerReturnsControllerMarkRefundPaid200ItemsItem[];
+  refunds: SellerReturnsControllerMarkRefundPaid200RefundsItem[];
 };
 
 export type ManageReturnsControllerListParams = {
@@ -13694,6 +13952,7 @@ export const ManageReturnsControllerCaseFile200RetReason = {
   NOT_AS_DESCRIBED: 'NOT_AS_DESCRIBED',
   MISSING_PART: 'MISSING_PART',
   CHANGED_MIND: 'CHANGED_MIND',
+  NOT_RECEIVED: 'NOT_RECEIVED',
   OTHER: 'OTHER',
 } as const;
 
@@ -13724,6 +13983,9 @@ export type ManageReturnsControllerCaseFile200RetRefundsItem = {
   amount: number;
   method: string;
   status: string;
+  note: string | null;
+  reference: string | null;
+  paidAt: string | null;
   createdAt: string;
 };
 
@@ -13839,6 +14101,50 @@ export type ManageReturnsControllerCaseFile200 = {
   messagesTo: string | null;
 };
 
+export type ManageReturnsControllerAiReview200Source = typeof ManageReturnsControllerAiReview200Source[keyof typeof ManageReturnsControllerAiReview200Source];
+
+
+export const ManageReturnsControllerAiReview200Source = {
+  AI: 'AI',
+  RULES: 'RULES',
+} as const;
+
+export type ManageReturnsControllerAiReview200Suggestion = typeof ManageReturnsControllerAiReview200Suggestion[keyof typeof ManageReturnsControllerAiReview200Suggestion];
+
+
+export const ManageReturnsControllerAiReview200Suggestion = {
+  APPROVE_RETURN: 'APPROVE_RETURN',
+  REJECT: 'REJECT',
+  UNCLEAR: 'UNCLEAR',
+} as const;
+
+export type ManageReturnsControllerAiReview200SignalsItemLeaning = typeof ManageReturnsControllerAiReview200SignalsItemLeaning[keyof typeof ManageReturnsControllerAiReview200SignalsItemLeaning];
+
+
+export const ManageReturnsControllerAiReview200SignalsItemLeaning = {
+  BUYER: 'BUYER',
+  SHOP: 'SHOP',
+  NEUTRAL: 'NEUTRAL',
+} as const;
+
+export type ManageReturnsControllerAiReview200SignalsItem = {
+  key: string;
+  leaning: ManageReturnsControllerAiReview200SignalsItemLeaning;
+  text: string;
+};
+
+export type ManageReturnsControllerAiReview200 = {
+  source: ManageReturnsControllerAiReview200Source;
+  model: string;
+  suggestion: ManageReturnsControllerAiReview200Suggestion;
+  summary: string;
+  conflicts: string[];
+  reasons: string[];
+  checks: string[];
+  signals: ManageReturnsControllerAiReview200SignalsItem[];
+  generatedAt: string;
+};
+
 export type ManageReturnsControllerResolveBodyDecision = typeof ManageReturnsControllerResolveBodyDecision[keyof typeof ManageReturnsControllerResolveBodyDecision];
 
 
@@ -13854,6 +14160,100 @@ export type ManageReturnsControllerResolveBody = {
      * @maxLength 1000
      */
   note: string;
+};
+
+export type ManageReturnsControllerMarkRefundPaidBody = {
+  /**
+     * @minLength 3
+     * @maxLength 100
+     */
+  reference: string;
+  /** @maxLength 300 */
+  note?: string;
+};
+
+export type ManageReturnsControllerMarkRefundPaid200Status = typeof ManageReturnsControllerMarkRefundPaid200Status[keyof typeof ManageReturnsControllerMarkRefundPaid200Status];
+
+
+export const ManageReturnsControllerMarkRefundPaid200Status = {
+  REQUESTED: 'REQUESTED',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  SHIPPING_BACK: 'SHIPPING_BACK',
+  RECEIVED: 'RECEIVED',
+  REFUNDED: 'REFUNDED',
+  DISPUTED: 'DISPUTED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export type ManageReturnsControllerMarkRefundPaid200Reason = typeof ManageReturnsControllerMarkRefundPaid200Reason[keyof typeof ManageReturnsControllerMarkRefundPaid200Reason];
+
+
+export const ManageReturnsControllerMarkRefundPaid200Reason = {
+  DAMAGED: 'DAMAGED',
+  WRONG_ITEM: 'WRONG_ITEM',
+  NOT_AS_DESCRIBED: 'NOT_AS_DESCRIBED',
+  MISSING_PART: 'MISSING_PART',
+  CHANGED_MIND: 'CHANGED_MIND',
+  NOT_RECEIVED: 'NOT_RECEIVED',
+  OTHER: 'OTHER',
+} as const;
+
+export type ManageReturnsControllerMarkRefundPaid200ItemsItemDisposition = typeof ManageReturnsControllerMarkRefundPaid200ItemsItemDisposition[keyof typeof ManageReturnsControllerMarkRefundPaid200ItemsItemDisposition];
+
+
+export const ManageReturnsControllerMarkRefundPaid200ItemsItemDisposition = {
+  PENDING: 'PENDING',
+  RESTOCK: 'RESTOCK',
+  DISCARD: 'DISCARD',
+} as const;
+
+export type ManageReturnsControllerMarkRefundPaid200ItemsItem = {
+  id: number;
+  snapshotId: number;
+  skuId: number;
+  quantity: number;
+  refund: number;
+  disposition: ManageReturnsControllerMarkRefundPaid200ItemsItemDisposition;
+  productName?: string;
+  skuValue?: string;
+  unitPrice?: number;
+  image?: string | null;
+};
+
+export type ManageReturnsControllerMarkRefundPaid200RefundsItem = {
+  id: number;
+  amount: number;
+  method: string;
+  status: string;
+  note: string | null;
+  reference: string | null;
+  paidAt: string | null;
+  createdAt: string;
+};
+
+export type ManageReturnsControllerMarkRefundPaid200 = {
+  id: number;
+  orderId: number;
+  buyerId: number;
+  shopId: number;
+  status: ManageReturnsControllerMarkRefundPaid200Status;
+  reason: ManageReturnsControllerMarkRefundPaid200Reason;
+  note: string | null;
+  images: string[];
+  refundAmount: number;
+  sellerNote: string | null;
+  returnTrackingCode: string | null;
+  disputeNote: string | null;
+  resolution: string | null;
+  deadlineAt: string;
+  approvedAt: string | null;
+  receivedAt: string | null;
+  refundedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  items: ManageReturnsControllerMarkRefundPaid200ItemsItem[];
+  refunds: ManageReturnsControllerMarkRefundPaid200RefundsItem[];
 };
 
 export type CatalogControllerImportPreview200RowsItemKind = typeof CatalogControllerImportPreview200RowsItemKind[keyof typeof CatalogControllerImportPreview200RowsItemKind];
@@ -23398,6 +23798,91 @@ export function useManageWithdrawalControllerReview<TData = Awaited<ReturnType<t
 
 
 
+export const manageReconciliationControllerReconciliation = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ManageReconciliationControllerReconciliation200>> => {
+
+
+    return axios.default.get(
+      `/manage/finance/reconciliation`,options
+    );
+  }
+
+
+
+
+export const getManageReconciliationControllerReconciliationQueryKey = () => {
+    return [
+    `/manage/finance/reconciliation`
+    ] as const;
+    }
+
+
+export const getManageReconciliationControllerReconciliationQueryOptions = <TData = Awaited<ReturnType<typeof manageReconciliationControllerReconciliation>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReconciliationControllerReconciliation>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageReconciliationControllerReconciliationQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageReconciliationControllerReconciliation>>> = ({ signal }) => manageReconciliationControllerReconciliation({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageReconciliationControllerReconciliation>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageReconciliationControllerReconciliationQueryResult = NonNullable<Awaited<ReturnType<typeof manageReconciliationControllerReconciliation>>>
+export type ManageReconciliationControllerReconciliationQueryError = AxiosError<unknown>
+
+
+export function useManageReconciliationControllerReconciliation<TData = Awaited<ReturnType<typeof manageReconciliationControllerReconciliation>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReconciliationControllerReconciliation>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageReconciliationControllerReconciliation>>,
+          TError,
+          Awaited<ReturnType<typeof manageReconciliationControllerReconciliation>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageReconciliationControllerReconciliation<TData = Awaited<ReturnType<typeof manageReconciliationControllerReconciliation>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReconciliationControllerReconciliation>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageReconciliationControllerReconciliation>>,
+          TError,
+          Awaited<ReturnType<typeof manageReconciliationControllerReconciliation>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageReconciliationControllerReconciliation<TData = Awaited<ReturnType<typeof manageReconciliationControllerReconciliation>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReconciliationControllerReconciliation>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageReconciliationControllerReconciliation<TData = Awaited<ReturnType<typeof manageReconciliationControllerReconciliation>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReconciliationControllerReconciliation>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageReconciliationControllerReconciliationQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const buyerPaymentControllerCreateVnpay = (
     buyerPaymentControllerCreateVnpayBody: BuyerPaymentControllerCreateVnpayBody, options?: AxiosRequestConfig
  ): Promise<AxiosResponse<BuyerPaymentControllerCreateVnpay200>> => {
@@ -23472,6 +23957,92 @@ export function useBuyerPaymentControllerCreateVnpay<TData = Awaited<ReturnType<
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getBuyerPaymentControllerCreateVnpayQueryOptions(buyerPaymentControllerCreateVnpayBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const buyerPaymentControllerCreateVietqr = (
+    buyerPaymentControllerCreateVietqrBody: BuyerPaymentControllerCreateVietqrBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<BuyerPaymentControllerCreateVietqr200>> => {
+
+
+    return axios.default.post(
+      `/buyer/payments/vietqr`,
+      buyerPaymentControllerCreateVietqrBody,options
+    );
+  }
+
+
+
+
+export const getBuyerPaymentControllerCreateVietqrQueryKey = (buyerPaymentControllerCreateVietqrBody?: BuyerPaymentControllerCreateVietqrBody,) => {
+    return [
+    'POST', `/buyer/payments/vietqr`, buyerPaymentControllerCreateVietqrBody
+    ] as const;
+    }
+
+
+export const getBuyerPaymentControllerCreateVietqrQueryOptions = <TData = Awaited<ReturnType<typeof buyerPaymentControllerCreateVietqr>>, TError = AxiosError<unknown>>(buyerPaymentControllerCreateVietqrBody: BuyerPaymentControllerCreateVietqrBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreateVietqr>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getBuyerPaymentControllerCreateVietqrQueryKey(buyerPaymentControllerCreateVietqrBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof buyerPaymentControllerCreateVietqr>>> = ({ signal }) => buyerPaymentControllerCreateVietqr(buyerPaymentControllerCreateVietqrBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreateVietqr>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BuyerPaymentControllerCreateVietqrQueryResult = NonNullable<Awaited<ReturnType<typeof buyerPaymentControllerCreateVietqr>>>
+export type BuyerPaymentControllerCreateVietqrQueryError = AxiosError<unknown>
+
+
+export function useBuyerPaymentControllerCreateVietqr<TData = Awaited<ReturnType<typeof buyerPaymentControllerCreateVietqr>>, TError = AxiosError<unknown>>(
+ buyerPaymentControllerCreateVietqrBody: BuyerPaymentControllerCreateVietqrBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreateVietqr>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerPaymentControllerCreateVietqr>>,
+          TError,
+          Awaited<ReturnType<typeof buyerPaymentControllerCreateVietqr>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useBuyerPaymentControllerCreateVietqr<TData = Awaited<ReturnType<typeof buyerPaymentControllerCreateVietqr>>, TError = AxiosError<unknown>>(
+ buyerPaymentControllerCreateVietqrBody: BuyerPaymentControllerCreateVietqrBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreateVietqr>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerPaymentControllerCreateVietqr>>,
+          TError,
+          Awaited<ReturnType<typeof buyerPaymentControllerCreateVietqr>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useBuyerPaymentControllerCreateVietqr<TData = Awaited<ReturnType<typeof buyerPaymentControllerCreateVietqr>>, TError = AxiosError<unknown>>(
+ buyerPaymentControllerCreateVietqrBody: BuyerPaymentControllerCreateVietqrBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreateVietqr>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useBuyerPaymentControllerCreateVietqr<TData = Awaited<ReturnType<typeof buyerPaymentControllerCreateVietqr>>, TError = AxiosError<unknown>>(
+ buyerPaymentControllerCreateVietqrBody: BuyerPaymentControllerCreateVietqrBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buyerPaymentControllerCreateVietqr>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getBuyerPaymentControllerCreateVietqrQueryOptions(buyerPaymentControllerCreateVietqrBody,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -23985,6 +24556,92 @@ export function useVnpayWebhookControllerReceivePost<TData = Awaited<ReturnType<
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getVnpayWebhookControllerReceivePostQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sepayWebhookControllerReceive = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/webhooks/sepay`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getSepayWebhookControllerReceiveQueryKey = () => {
+    return [
+    'POST', `/webhooks/sepay`
+    ] as const;
+    }
+
+
+export const getSepayWebhookControllerReceiveQueryOptions = <TData = Awaited<ReturnType<typeof sepayWebhookControllerReceive>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sepayWebhookControllerReceive>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSepayWebhookControllerReceiveQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sepayWebhookControllerReceive>>> = ({ signal }) => sepayWebhookControllerReceive({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sepayWebhookControllerReceive>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SepayWebhookControllerReceiveQueryResult = NonNullable<Awaited<ReturnType<typeof sepayWebhookControllerReceive>>>
+export type SepayWebhookControllerReceiveQueryError = AxiosError<unknown>
+
+
+export function useSepayWebhookControllerReceive<TData = Awaited<ReturnType<typeof sepayWebhookControllerReceive>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sepayWebhookControllerReceive>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sepayWebhookControllerReceive>>,
+          TError,
+          Awaited<ReturnType<typeof sepayWebhookControllerReceive>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSepayWebhookControllerReceive<TData = Awaited<ReturnType<typeof sepayWebhookControllerReceive>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sepayWebhookControllerReceive>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sepayWebhookControllerReceive>>,
+          TError,
+          Awaited<ReturnType<typeof sepayWebhookControllerReceive>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSepayWebhookControllerReceive<TData = Awaited<ReturnType<typeof sepayWebhookControllerReceive>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sepayWebhookControllerReceive>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSepayWebhookControllerReceive<TData = Awaited<ReturnType<typeof sepayWebhookControllerReceive>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sepayWebhookControllerReceive>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSepayWebhookControllerReceiveQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -25335,178 +25992,79 @@ export function useAiControllerGenerateShopDescription<TData = Awaited<ReturnTyp
 
 
 
-/**
- * @summary AI Smart Negotiation: Đề xuất mức giá và soạn tin nhắn mặc cả cho người mua
- */
-export const aiControllerSuggestBuyerNegotiation = (
-    buyerNegotiateSuggestDto: BuyerNegotiateSuggestDto, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
+export const reviewControllerSummary = (
+    productId: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ReviewControllerSummary200>> => {
 
 
-    return axios.default.post(
-      `/ai/negotiate/buyer-suggest`,
-      buyerNegotiateSuggestDto,options
+    return axios.default.get(
+      `/products/${productId}/reviews/summary`,options
     );
   }
 
 
 
 
-export const getAiControllerSuggestBuyerNegotiationQueryKey = (buyerNegotiateSuggestDto?: BuyerNegotiateSuggestDto,) => {
+export const getReviewControllerSummaryQueryKey = (productId: number,) => {
     return [
-    'POST', `/ai/negotiate/buyer-suggest`, buyerNegotiateSuggestDto
+    `/products/${productId}/reviews/summary`
     ] as const;
     }
 
 
-export const getAiControllerSuggestBuyerNegotiationQueryOptions = <TData = Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError = AxiosError<unknown>>(buyerNegotiateSuggestDto: BuyerNegotiateSuggestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getReviewControllerSummaryQueryOptions = <TData = Awaited<ReturnType<typeof reviewControllerSummary>>, TError = AxiosError<unknown>>(productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerSummary>>, TError, TData>>, axios?: AxiosRequestConfig}
 ) => {
 
 const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getAiControllerSuggestBuyerNegotiationQueryKey(buyerNegotiateSuggestDto);
+  const queryKey =  queryOptions?.queryKey ?? getReviewControllerSummaryQueryKey(productId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>> = ({ signal }) => aiControllerSuggestBuyerNegotiation(buyerNegotiateSuggestDto, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof reviewControllerSummary>>> = ({ signal }) => reviewControllerSummary(productId, { signal, ...axiosOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: productId !== null && productId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof reviewControllerSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type AiControllerSuggestBuyerNegotiationQueryResult = NonNullable<Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>>
-export type AiControllerSuggestBuyerNegotiationQueryError = AxiosError<unknown>
+export type ReviewControllerSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof reviewControllerSummary>>>
+export type ReviewControllerSummaryQueryError = AxiosError<unknown>
 
 
-export function useAiControllerSuggestBuyerNegotiation<TData = Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError = AxiosError<unknown>>(
- buyerNegotiateSuggestDto: BuyerNegotiateSuggestDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError, TData>> & Pick<
+export function useReviewControllerSummary<TData = Awaited<ReturnType<typeof reviewControllerSummary>>, TError = AxiosError<unknown>>(
+ productId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerSummary>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>,
+          Awaited<ReturnType<typeof reviewControllerSummary>>,
           TError,
-          Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>
+          Awaited<ReturnType<typeof reviewControllerSummary>>
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAiControllerSuggestBuyerNegotiation<TData = Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError = AxiosError<unknown>>(
- buyerNegotiateSuggestDto: BuyerNegotiateSuggestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError, TData>> & Pick<
+export function useReviewControllerSummary<TData = Awaited<ReturnType<typeof reviewControllerSummary>>, TError = AxiosError<unknown>>(
+ productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerSummary>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>,
+          Awaited<ReturnType<typeof reviewControllerSummary>>,
           TError,
-          Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>
+          Awaited<ReturnType<typeof reviewControllerSummary>>
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAiControllerSuggestBuyerNegotiation<TData = Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError = AxiosError<unknown>>(
- buyerNegotiateSuggestDto: BuyerNegotiateSuggestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useReviewControllerSummary<TData = Awaited<ReturnType<typeof reviewControllerSummary>>, TError = AxiosError<unknown>>(
+ productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerSummary>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary AI Smart Negotiation: Đề xuất mức giá và soạn tin nhắn mặc cả cho người mua
- */
 
-export function useAiControllerSuggestBuyerNegotiation<TData = Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError = AxiosError<unknown>>(
- buyerNegotiateSuggestDto: BuyerNegotiateSuggestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerSuggestBuyerNegotiation>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useReviewControllerSummary<TData = Awaited<ReturnType<typeof reviewControllerSummary>>, TError = AxiosError<unknown>>(
+ productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewControllerSummary>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getAiControllerSuggestBuyerNegotiationQueryOptions(buyerNegotiateSuggestDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * @summary AI Seller Deal Advisor: Phân tích lời mặc cả và đề xuất phản hồi cho người bán
- */
-export const aiControllerAnalyzeSellerNegotiation = (
-    sellerNegotiateAnalyzeDto: SellerNegotiateAnalyzeDto, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
-
-
-    return axios.default.post(
-      `/ai/negotiate/seller-analyze`,
-      sellerNegotiateAnalyzeDto,options
-    );
-  }
-
-
-
-
-export const getAiControllerAnalyzeSellerNegotiationQueryKey = (sellerNegotiateAnalyzeDto?: SellerNegotiateAnalyzeDto,) => {
-    return [
-    'POST', `/ai/negotiate/seller-analyze`, sellerNegotiateAnalyzeDto
-    ] as const;
-    }
-
-
-export const getAiControllerAnalyzeSellerNegotiationQueryOptions = <TData = Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError = AxiosError<unknown>>(sellerNegotiateAnalyzeDto: SellerNegotiateAnalyzeDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError, TData>>, axios?: AxiosRequestConfig}
-) => {
-
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAiControllerAnalyzeSellerNegotiationQueryKey(sellerNegotiateAnalyzeDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>> = ({ signal }) => aiControllerAnalyzeSellerNegotiation(sellerNegotiateAnalyzeDto, { signal, ...axiosOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AiControllerAnalyzeSellerNegotiationQueryResult = NonNullable<Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>>
-export type AiControllerAnalyzeSellerNegotiationQueryError = AxiosError<unknown>
-
-
-export function useAiControllerAnalyzeSellerNegotiation<TData = Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError = AxiosError<unknown>>(
- sellerNegotiateAnalyzeDto: SellerNegotiateAnalyzeDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>,
-          TError,
-          Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAiControllerAnalyzeSellerNegotiation<TData = Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError = AxiosError<unknown>>(
- sellerNegotiateAnalyzeDto: SellerNegotiateAnalyzeDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>,
-          TError,
-          Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAiControllerAnalyzeSellerNegotiation<TData = Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError = AxiosError<unknown>>(
- sellerNegotiateAnalyzeDto: SellerNegotiateAnalyzeDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary AI Seller Deal Advisor: Phân tích lời mặc cả và đề xuất phản hồi cho người bán
- */
-
-export function useAiControllerAnalyzeSellerNegotiation<TData = Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError = AxiosError<unknown>>(
- sellerNegotiateAnalyzeDto: SellerNegotiateAnalyzeDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof aiControllerAnalyzeSellerNegotiation>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getAiControllerAnalyzeSellerNegotiationQueryOptions(sellerNegotiateAnalyzeDto,options)
+  const queryOptions = getReviewControllerSummaryQueryOptions(productId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -38827,6 +39385,106 @@ export function useSellerReturnsControllerReceive<TData = Awaited<ReturnType<typ
 
 
 
+export const sellerReturnsControllerMarkRefundPaid = (
+    id: number,
+    refundId: number,
+    sellerReturnsControllerMarkRefundPaidBody: SellerReturnsControllerMarkRefundPaidBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<SellerReturnsControllerMarkRefundPaid200>> => {
+
+
+    return axios.default.post(
+      `/seller/returns/${id}/refunds/${refundId}/mark-paid`,
+      sellerReturnsControllerMarkRefundPaidBody,options
+    );
+  }
+
+
+
+
+export const getSellerReturnsControllerMarkRefundPaidQueryKey = (id: number,
+    refundId: number,
+    sellerReturnsControllerMarkRefundPaidBody?: SellerReturnsControllerMarkRefundPaidBody,) => {
+    return [
+    'POST', `/seller/returns/${id}/refunds/${refundId}/mark-paid`, sellerReturnsControllerMarkRefundPaidBody
+    ] as const;
+    }
+
+
+export const getSellerReturnsControllerMarkRefundPaidQueryOptions = <TData = Awaited<ReturnType<typeof sellerReturnsControllerMarkRefundPaid>>, TError = AxiosError<unknown>>(id: number,
+    refundId: number,
+    sellerReturnsControllerMarkRefundPaidBody: SellerReturnsControllerMarkRefundPaidBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerReturnsControllerMarkRefundPaid>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerReturnsControllerMarkRefundPaidQueryKey(id,refundId,sellerReturnsControllerMarkRefundPaidBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerReturnsControllerMarkRefundPaid>>> = ({ signal }) => sellerReturnsControllerMarkRefundPaid(id,refundId,sellerReturnsControllerMarkRefundPaidBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && refundId !== null && refundId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerReturnsControllerMarkRefundPaid>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerReturnsControllerMarkRefundPaidQueryResult = NonNullable<Awaited<ReturnType<typeof sellerReturnsControllerMarkRefundPaid>>>
+export type SellerReturnsControllerMarkRefundPaidQueryError = AxiosError<unknown>
+
+
+export function useSellerReturnsControllerMarkRefundPaid<TData = Awaited<ReturnType<typeof sellerReturnsControllerMarkRefundPaid>>, TError = AxiosError<unknown>>(
+ id: number,
+    refundId: number,
+    sellerReturnsControllerMarkRefundPaidBody: SellerReturnsControllerMarkRefundPaidBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerReturnsControllerMarkRefundPaid>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerReturnsControllerMarkRefundPaid>>,
+          TError,
+          Awaited<ReturnType<typeof sellerReturnsControllerMarkRefundPaid>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerReturnsControllerMarkRefundPaid<TData = Awaited<ReturnType<typeof sellerReturnsControllerMarkRefundPaid>>, TError = AxiosError<unknown>>(
+ id: number,
+    refundId: number,
+    sellerReturnsControllerMarkRefundPaidBody: SellerReturnsControllerMarkRefundPaidBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerReturnsControllerMarkRefundPaid>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerReturnsControllerMarkRefundPaid>>,
+          TError,
+          Awaited<ReturnType<typeof sellerReturnsControllerMarkRefundPaid>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerReturnsControllerMarkRefundPaid<TData = Awaited<ReturnType<typeof sellerReturnsControllerMarkRefundPaid>>, TError = AxiosError<unknown>>(
+ id: number,
+    refundId: number,
+    sellerReturnsControllerMarkRefundPaidBody: SellerReturnsControllerMarkRefundPaidBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerReturnsControllerMarkRefundPaid>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerReturnsControllerMarkRefundPaid<TData = Awaited<ReturnType<typeof sellerReturnsControllerMarkRefundPaid>>, TError = AxiosError<unknown>>(
+ id: number,
+    refundId: number,
+    sellerReturnsControllerMarkRefundPaidBody: SellerReturnsControllerMarkRefundPaidBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerReturnsControllerMarkRefundPaid>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerReturnsControllerMarkRefundPaidQueryOptions(id,refundId,sellerReturnsControllerMarkRefundPaidBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const manageReturnsControllerList = (
     params?: ManageReturnsControllerListParams, options?: AxiosRequestConfig
  ): Promise<AxiosResponse<void>> => {
@@ -39084,6 +39742,92 @@ export function useManageReturnsControllerCaseFile<TData = Awaited<ReturnType<ty
 
 
 
+export const manageReturnsControllerAiReview = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ManageReturnsControllerAiReview200>> => {
+
+
+    return axios.default.post(
+      `/manage/returns/${id}/ai-review`,
+      undefined,options
+    );
+  }
+
+
+
+
+export const getManageReturnsControllerAiReviewQueryKey = (id: number,) => {
+    return [
+    'POST', `/manage/returns/${id}/ai-review`
+    ] as const;
+    }
+
+
+export const getManageReturnsControllerAiReviewQueryOptions = <TData = Awaited<ReturnType<typeof manageReturnsControllerAiReview>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerAiReview>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageReturnsControllerAiReviewQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageReturnsControllerAiReview>>> = ({ signal }) => manageReturnsControllerAiReview(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerAiReview>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageReturnsControllerAiReviewQueryResult = NonNullable<Awaited<ReturnType<typeof manageReturnsControllerAiReview>>>
+export type ManageReturnsControllerAiReviewQueryError = AxiosError<unknown>
+
+
+export function useManageReturnsControllerAiReview<TData = Awaited<ReturnType<typeof manageReturnsControllerAiReview>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerAiReview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageReturnsControllerAiReview>>,
+          TError,
+          Awaited<ReturnType<typeof manageReturnsControllerAiReview>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageReturnsControllerAiReview<TData = Awaited<ReturnType<typeof manageReturnsControllerAiReview>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerAiReview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageReturnsControllerAiReview>>,
+          TError,
+          Awaited<ReturnType<typeof manageReturnsControllerAiReview>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageReturnsControllerAiReview<TData = Awaited<ReturnType<typeof manageReturnsControllerAiReview>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerAiReview>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageReturnsControllerAiReview<TData = Awaited<ReturnType<typeof manageReturnsControllerAiReview>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerAiReview>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageReturnsControllerAiReviewQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const manageReturnsControllerResolve = (
     id: number,
     manageReturnsControllerResolveBody: ManageReturnsControllerResolveBody, options?: AxiosRequestConfig
@@ -39165,6 +39909,106 @@ export function useManageReturnsControllerResolve<TData = Awaited<ReturnType<typ
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getManageReturnsControllerResolveQueryOptions(id,manageReturnsControllerResolveBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const manageReturnsControllerMarkRefundPaid = (
+    id: number,
+    refundId: number,
+    manageReturnsControllerMarkRefundPaidBody: ManageReturnsControllerMarkRefundPaidBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ManageReturnsControllerMarkRefundPaid200>> => {
+
+
+    return axios.default.post(
+      `/manage/returns/${id}/refunds/${refundId}/mark-paid`,
+      manageReturnsControllerMarkRefundPaidBody,options
+    );
+  }
+
+
+
+
+export const getManageReturnsControllerMarkRefundPaidQueryKey = (id: number,
+    refundId: number,
+    manageReturnsControllerMarkRefundPaidBody?: ManageReturnsControllerMarkRefundPaidBody,) => {
+    return [
+    'POST', `/manage/returns/${id}/refunds/${refundId}/mark-paid`, manageReturnsControllerMarkRefundPaidBody
+    ] as const;
+    }
+
+
+export const getManageReturnsControllerMarkRefundPaidQueryOptions = <TData = Awaited<ReturnType<typeof manageReturnsControllerMarkRefundPaid>>, TError = AxiosError<unknown>>(id: number,
+    refundId: number,
+    manageReturnsControllerMarkRefundPaidBody: ManageReturnsControllerMarkRefundPaidBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerMarkRefundPaid>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageReturnsControllerMarkRefundPaidQueryKey(id,refundId,manageReturnsControllerMarkRefundPaidBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageReturnsControllerMarkRefundPaid>>> = ({ signal }) => manageReturnsControllerMarkRefundPaid(id,refundId,manageReturnsControllerMarkRefundPaidBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && refundId !== null && refundId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerMarkRefundPaid>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageReturnsControllerMarkRefundPaidQueryResult = NonNullable<Awaited<ReturnType<typeof manageReturnsControllerMarkRefundPaid>>>
+export type ManageReturnsControllerMarkRefundPaidQueryError = AxiosError<unknown>
+
+
+export function useManageReturnsControllerMarkRefundPaid<TData = Awaited<ReturnType<typeof manageReturnsControllerMarkRefundPaid>>, TError = AxiosError<unknown>>(
+ id: number,
+    refundId: number,
+    manageReturnsControllerMarkRefundPaidBody: ManageReturnsControllerMarkRefundPaidBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerMarkRefundPaid>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageReturnsControllerMarkRefundPaid>>,
+          TError,
+          Awaited<ReturnType<typeof manageReturnsControllerMarkRefundPaid>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageReturnsControllerMarkRefundPaid<TData = Awaited<ReturnType<typeof manageReturnsControllerMarkRefundPaid>>, TError = AxiosError<unknown>>(
+ id: number,
+    refundId: number,
+    manageReturnsControllerMarkRefundPaidBody: ManageReturnsControllerMarkRefundPaidBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerMarkRefundPaid>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageReturnsControllerMarkRefundPaid>>,
+          TError,
+          Awaited<ReturnType<typeof manageReturnsControllerMarkRefundPaid>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageReturnsControllerMarkRefundPaid<TData = Awaited<ReturnType<typeof manageReturnsControllerMarkRefundPaid>>, TError = AxiosError<unknown>>(
+ id: number,
+    refundId: number,
+    manageReturnsControllerMarkRefundPaidBody: ManageReturnsControllerMarkRefundPaidBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerMarkRefundPaid>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageReturnsControllerMarkRefundPaid<TData = Awaited<ReturnType<typeof manageReturnsControllerMarkRefundPaid>>, TError = AxiosError<unknown>>(
+ id: number,
+    refundId: number,
+    manageReturnsControllerMarkRefundPaidBody: ManageReturnsControllerMarkRefundPaidBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageReturnsControllerMarkRefundPaid>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageReturnsControllerMarkRefundPaidQueryOptions(id,refundId,manageReturnsControllerMarkRefundPaidBody,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

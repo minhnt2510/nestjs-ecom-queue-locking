@@ -4,7 +4,7 @@ import { io, type Socket } from 'socket.io-client';
 import { tokenStore } from '../api/token';
 import { toast } from 'sonner';
 
-const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+import { socketTarget } from './socketTarget';
 
 type NotificationPayload = {
   id: number;
@@ -86,7 +86,9 @@ let refCount = 0;
 
 export function connectNotificationSocket(): Socket {
   if (!socket) {
-    socket = io(`${BASE}/notifications`, {
+    const [url, extra] = socketTarget('/notifications');
+    socket = io(url, {
+      ...extra,
       auth: { token: tokenStore.getAccessToken() },
       transports: ['websocket'],
     });

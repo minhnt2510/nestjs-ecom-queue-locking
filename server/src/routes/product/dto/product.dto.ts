@@ -23,7 +23,7 @@ const optionRefSchema = z.object({
 
 const skuInputSchema = z.object({
   value: z.string().min(1),
-  price: z.number().positive(),
+  price: z.number().int('Giá phải là số nguyên đồng').positive(),
   stock: z.number().int().min(0),
   images: z.array(z.string()).default([]),
   optionRefs: z.array(optionRefSchema).default([]),
@@ -44,8 +44,8 @@ const skuUpdateInputSchema = skuInputSchema.extend({
 
 const createProductSchema = z
   .object({
-    basePrice: z.number().positive(),
-    virtualPrice: z.number().positive(),
+    basePrice: z.number().int('Giá phải là số nguyên đồng').positive(),
+    virtualPrice: z.number().int('Giá phải là số nguyên đồng').positive(),
     brandId: z.number().int().positive(),
     isPublic: z.boolean().optional().default(true),
     /** GĐ5.6: lưu nháp (luôn ẩn); có `publishAt` thì tự đăng lúc đó. */
@@ -60,8 +60,8 @@ const createProductSchema = z
 
 const updateProductSchema = z
   .object({
-    basePrice: z.number().positive().optional(),
-    virtualPrice: z.number().positive().optional(),
+    basePrice: z.number().int('Giá phải là số nguyên đồng').positive().optional(),
+    virtualPrice: z.number().int('Giá phải là số nguyên đồng').positive().optional(),
     brandId: z.number().int().positive().optional(),
     isPublic: z.boolean().optional(),
     isDraft: z.boolean().optional(),
@@ -223,6 +223,8 @@ const productResponseSchema = z.object({
       count: z.number(),
     })
     .optional(),
+  /** Đã bán: số lượng trong đơn đã giao trừ phần đã hoàn trả */
+  soldCount: z.number().optional(),
 });
 
 const productListResponseSchema = z.object({

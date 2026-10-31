@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit, UnauthorizedException } from '@nestjs/common';
 import { ActorType, Prisma, PaymentIntentStatus } from '../../../generated/prisma/client.js';
 import { ConfigService } from '../../shared/config/config.service.js';
 import { MailService } from '../../shared/services/mail.service.js';
@@ -17,6 +17,9 @@ import { ShippingService } from '../../shared/shipping/shipping.service.js';
 import { NotificationService } from '../notification/notification.service.js';
 import { CreateVnpayPaymentDto } from './dto/payment.dto.js';
 import { VnpayPaymentProvider } from './vnpay-payment.provider.js';
+import { lineAmount } from '../../shared/utils/money.js';
+import { intentStateAfterRefunds, orderRefundAmount } from './refund-plan.js';
+import { isPlatformPaid, parseIntentId, PLATFORM_PAID_METHODS, sepayAuthOk, transferContentFor, vietQrImageUrl } from './vietqr.js';
 
 const PAYMENT_INCLUDE = {
   items: true,
@@ -84,6 +87,80 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  /**
+   * Chuyển khoản VietQR vào tài khoản của sàn: giữ hàng giống VNPAY (cùng reserve, cùng hạn 15 phút),
+   * nhưng thay vì mở cổng thì hiển thị mã QR có sẵn số tiền + nội dung VDR<mã>. SePay báo tiền vào qua webhook.
+   */
+  async createVietqr(dto: CreateVnpayPaymentDto, userId: number) {
+    this.vietqrConfig(); // báo lỗi cấu hình trước khi giữ hàng
+    if (await this.cartRepository.hasOwnShopItems(userId, dto.cartItemIds)) {
+      throw new BadRequestException('Bạn không thể mua sản phẩm của chính gian hàng mình.');
+    }
+    const pending = await this.prisma.paymentIntent.findFirst({
+      where: { userId, status: 'PENDING', expiresAt: { gt: new Date() } },
+      include: PAYMENT_INCLUDE,
+    });
+    if (pending) return this.toResponse(await this.attachVietqr(pending));
+    const intent = await this.prisma.$transaction((tx) => this.reserve(tx, dto, userId));
+    return this.toResponse(await this.attachVietqr(intent));
+  }
+
+  /**
+   * Webhook SePay: có tiền vào tài khoản. Xác thực API key, chỉ xét giao dịch tiền vào, tìm mã VDR<mã> trong
+   * nội dung rồi đi chung luồng xác nhận với VNPAY (chống trùng theo mã giao dịch SePay, đúng số tiền mới tạo đơn).
+   * Luôn trả {success: true} cho giao dịch không liên quan để SePay không gửi lại.
+   */
+  async receiveSepayWebhook(authorization: string | undefined, body: Record<string, unknown>) {
+    if (!sepayAuthOk(authorization, this.config.get('SEPAY_API_KEY'))) {
+      this.logger.warn('[SePay] sai hoặc thiếu API key');
+      throw new UnauthorizedException('Invalid API key');
+    }
+    const str = (v: unknown) => (typeof v === 'string' ? v : v == null ? '' : String(v));
+    const sepayId = str(body.id);
+    const amount = Number(body.transferAmount);
+    const intentId = parseIntentId(str(body.code), str(body.content));
+    this.logger.log(`[SePay] id=${sepayId} type=${str(body.transferType)} amount=${amount} intent=${intentId ?? '-'}`);
+    if (str(body.transferType) !== 'in' || !sepayId || !Number.isFinite(amount)) return { success: true };
+    if (!intentId) return { success: true }; // tiền vào không thuộc giao dịch nào của sàn
+    const result = await this.processWebhook({
+      orderCode: intentId,
+      amount,
+      reference: `sepay-${sepayId}`,
+      code: '00',
+      accountNumber: str(body.accountNumber),
+    }, 'sepay');
+    this.logger.log(`[SePay] intent=${intentId} -> ${result.RspCode} ${result.Message}`);
+    return { success: true };
+  }
+
+  private vietqrConfig() {
+    const bankBin = this.config.get('VIETQR_ACQ_ID')?.trim();
+    const accountNo = this.config.get('VIETQR_ACCOUNT_NUMBER')?.trim();
+    const accountName = this.config.get('VIETQR_ACCOUNT_NAME')?.trim();
+    if (!bankBin || !/^\d{6}$/.test(bankBin) || !accountNo || !accountName) {
+      throw new BadRequestException('Chuyển khoản VietQR chưa được cấu hình: VIETQR_ACQ_ID (6 số), VIETQR_ACCOUNT_NUMBER, VIETQR_ACCOUNT_NAME.');
+    }
+    return { bankBin, accountNo, accountName, template: this.config.get('VIETQR_TEMPLATE') };
+  }
+
+  private attachVietqr(intent: Prisma.PaymentIntentGetPayload<{ include: typeof PAYMENT_INCLUDE }>) {
+    const cfg = this.vietqrConfig();
+    const content = transferContentFor(intent.id);
+    return this.prisma.paymentIntent.update({
+      where: { id: intent.id },
+      data: {
+        provider: 'vietqr_sepay',
+        checkoutUrl: null,
+        transferContent: content,
+        receivingAccountNo: cfg.accountNo,
+        receivingAccountName: cfg.accountName,
+        receivingBankBin: cfg.bankBin,
+        qrDataUrl: vietQrImageUrl({ ...cfg, amount: intent.amount, content }),
+      },
+      include: PAYMENT_INCLUDE,
+    });
+  }
+
   async findForBuyer(id: number, userId: number) {
     const payment = await this.prisma.paymentIntent.findFirst({
       where: { id, userId }, include: PAYMENT_INCLUDE,
@@ -108,18 +185,49 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
       where, include: { ...PAYMENT_INCLUDE, user: { select: { id: true, name: true, email: true } } },
       orderBy: { createdAt: 'desc' }, take: 100,
     });
-    return rows.map((row) => this.toResponse(row));
+    const refunds = await this.orderRefunds(rows.flatMap((row) => row.orders.map((o) => o.id)));
+    return rows.map((row) => ({ ...this.toResponse(row), ...this.refundSummary(row, refunds) }));
   }
 
+  /**
+   * Admin xác nhận đã hoàn tiền qua VNPAY. Giao dịch nhiều shop: chỉ các khoản hoàn cấp đơn đang chờ
+   * (đơn bị hủy/trả) được đánh dấu đã chuyển; các đơn còn lại vẫn chạy nên giao dịch quay về PAID.
+   * Giao dịch không có khoản hoàn cấp đơn (thanh toán đến sau khi QR hết hạn, dữ liệu cũ) → hoàn cả giao dịch.
+   */
   async markRefunded(id: number, note: string, reviewerId: number) {
-    const payment = await this.prisma.paymentIntent.findUnique({ where: { id } });
-    if (!payment) throw new NotFoundException('Không tìm thấy giao dịch thanh toán.');
-    if (payment.status !== 'REFUND_REQUIRED') {
-      throw new BadRequestException('Giao dịch này không ở trạng thái chờ hoàn tiền.');
-    }
-    return this.prisma.paymentIntent.update({
-      where: { id }, data: { status: 'REFUNDED', refundedAt: new Date(), refundReviewedById: reviewerId, refundNote: note }, include: PAYMENT_INCLUDE,
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "PaymentIntent" WHERE id = ${id} FOR UPDATE`;
+      const payment = await tx.paymentIntent.findUnique({ where: { id }, include: { orders: { select: { id: true } } } });
+      if (!payment) throw new NotFoundException('Không tìm thấy giao dịch thanh toán.');
+      if (payment.status !== 'REFUND_REQUIRED') {
+        throw new BadRequestException('Giao dịch này không ở trạng thái chờ hoàn tiền.');
+      }
+      const orderIds = payment.orders.map((o) => o.id);
+      const now = new Date();
+      const pending = orderIds.length
+        ? await tx.refundRecord.findMany({ where: { orderId: { in: orderIds }, returnId: null, method: { in: [...PLATFORM_PAID_METHODS] }, status: 'PENDING' } })
+        : [];
+      if (pending.length) {
+        await tx.refundRecord.updateMany({
+          where: { id: { in: pending.map((r) => r.id) }, status: 'PENDING' },
+          data: { status: 'COMPLETED', paidAt: now, paidById: reviewerId },
+        });
+      }
+      const done = pending.length
+        ? await tx.refundRecord.findMany({ where: { orderId: { in: orderIds }, returnId: null, method: { in: [...PLATFORM_PAID_METHODS] }, status: 'COMPLETED' }, select: { orderId: true } })
+        : [];
+      // Không có khoản hoàn cấp đơn nào: luồng cũ, hoàn cả giao dịch.
+      const next = pending.length
+        ? intentStateAfterRefunds({ orderIds, fullyRefundedOrderIds: done.map((r) => r.orderId), pendingCount: 0 })
+        : 'REFUNDED';
+      await tx.paymentIntent.update({
+        where: { id },
+        data: { status: next, refundedAt: now, refundReviewedById: reviewerId, refundNote: note },
+      });
     });
+    const row = await this.prisma.paymentIntent.findUniqueOrThrow({ where: { id }, include: PAYMENT_INCLUDE });
+    const refunds = await this.orderRefunds(row.orders.map((o) => o.id));
+    return { ...this.toResponse(row), ...this.refundSummary(row, refunds) };
   }
 
   async receiveVnpayIpn(query: Record<string, string | undefined>) {
@@ -211,11 +319,65 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
     return this.toResponse(payment);
   }
 
+  /**
+   * Đơn VNPAY bị hủy/trả: ghi một khoản hoàn cho riêng đơn đó (RefundRecord, method VNPAY) và đưa giao dịch
+   * vào hàng đợi hoàn tiền của admin. Trước đây cả giao dịch bị đánh dấu chờ hoàn, nên hủy 1 đơn trong
+   * giỏ nhiều shop sẽ làm admin hoàn luôn tiền của các đơn shop khác vẫn đang giao.
+   * Idempotent: gọi lại cho cùng đơn không tạo thêm khoản hoàn.
+   */
   async requireRefundForOrder(orderId: number, reason: string) {
-    await this.prisma.paymentIntent.updateMany({
-      where: { orders: { some: { id: orderId } }, status: 'PAID' },
-      data: { status: 'REFUND_REQUIRED', failureReason: reason },
+    const order = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      select: { id: true, totalAmount: true, paymentMethod: true, paymentIntentId: true },
     });
+    if (!order?.paymentIntentId || !isPlatformPaid(order.paymentMethod)) return;
+    const intentId = order.paymentIntentId;
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "PaymentIntent" WHERE id = ${intentId} FOR UPDATE`;
+      const intent = await tx.paymentIntent.findUnique({ where: { id: intentId }, select: { status: true } });
+      // Chỉ giao dịch đã nhận tiền mới có gì để hoàn.
+      if (!intent || (intent.status !== 'PAID' && intent.status !== 'REFUND_REQUIRED')) return;
+      const existing = await tx.refundRecord.findFirst({ where: { orderId, returnId: null, method: order.paymentMethod } });
+      if (existing) return;
+      const recorded = await tx.refundRecord.aggregate({ where: { orderId }, _sum: { amount: true } });
+      const amount = orderRefundAmount(order.totalAmount, recorded._sum.amount ?? 0);
+      if (amount <= 0) return;
+      await tx.refundRecord.create({
+        data: { orderId, amount, method: order.paymentMethod, status: 'PENDING', note: `Đơn #${orderId}: ${reason}` },
+      });
+      await tx.paymentIntent.update({
+        where: { id: intentId },
+        data: { status: 'REFUND_REQUIRED', failureReason: reason },
+      });
+    });
+  }
+
+  /** Khoản hoàn cấp đơn (không gắn yêu cầu trả hàng) của các đơn VNPAY. */
+  private orderRefunds(orderIds: number[]) {
+    if (!orderIds.length) return Promise.resolve([] as Array<{ orderId: number; amount: number; status: string }>);
+    return this.prisma.refundRecord.findMany({
+      where: { orderId: { in: orderIds }, returnId: null, method: { in: [...PLATFORM_PAID_METHODS] } },
+      select: { orderId: true, amount: true, status: true },
+    });
+  }
+
+  /** Số tiền admin cần hoàn lúc này và số đã hoàn của một giao dịch. */
+  private refundSummary(
+    row: { status: PaymentIntentStatus; amount: number; receivedAmount: number | null; orders: Array<{ id: number }> },
+    refunds: Array<{ orderId: number; amount: number; status: string }>,
+  ) {
+    const ids = new Set(row.orders.map((o) => o.id));
+    const mine = refunds.filter((r) => ids.has(r.orderId));
+    const sum = (status: string) => mine.filter((r) => r.status === status).reduce((s, r) => s + r.amount, 0);
+    const pending = sum('PENDING');
+    const done = sum('COMPLETED');
+    const whole = row.receivedAmount ?? row.amount;
+    return {
+      // Không có khoản hoàn cấp đơn (thanh toán trễ sau hết hạn, dữ liệu cũ): hoàn cả giao dịch.
+      refundAmount: row.status === 'REFUND_REQUIRED' ? (mine.length ? pending : whole) : 0,
+      refundedAmount: row.status === 'REFUNDED' && !mine.length ? whole : done,
+      refundOrderIds: mine.filter((r) => r.status === 'PENDING').map((r) => r.orderId),
+    };
   }
 
   private async reserve(tx: Prisma.TransactionClient, dto: CreateVnpayPaymentDto, userId: number) {
@@ -261,7 +423,8 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
       const priced = pricedByKey.get(item.id)!;
       return {
         productName: item.sku.product.translations[0]?.name ?? '',
-        price: priced.finalUnitPrice,
+        price: Math.round(priced.finalUnitPrice),
+        lineTotal: priced.lineTotal,
         discountAmount: priced.basePrice * priced.quantity - priced.lineTotal,
         images: item.sku.images as Prisma.InputJsonValue,
         skuValue: item.sku.value,
@@ -314,7 +477,7 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
     const provider = await this.createProviderPayment(intent, ipAddress);
     return this.prisma.paymentIntent.update({
       where: { id: intent.id },
-      data: { providerPaymentId: provider.providerPaymentId, checkoutUrl: provider.checkoutUrl, provider: 'vnpay_sandbox' },
+      data: { providerPaymentId: provider.providerPaymentId, checkoutUrl: provider.checkoutUrl, provider: 'vnpay_sandbox', qrDataUrl: null, transferContent: null },
       include: PAYMENT_INCLUDE,
     });
   }
@@ -352,6 +515,8 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
       }
       if (intent.status !== 'PENDING') return { RspCode: '02', Message: 'Order already confirmed' };
 
+      const method = provider === 'sepay' ? 'VIETQR' : 'VNPAY';
+      const methodLabel = method === 'VIETQR' ? 'chuyển khoản VietQR (SePay)' : 'VNPAY IPN';
       // Tách sub-orders theo từng shop/seller
       const skuIds = intent.items.map((item) => item.skuId);
       const skus = await tx.sKU.findMany({
@@ -375,16 +540,16 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
       for (const [shopId, shopItems] of itemsByShop.entries()) {
         const sq = pricedShops.find((p) => p.shopId === (shopId ?? 0));
         const shopCodes = [sq?.voucher?.code, sq?.freeship?.code].filter(Boolean).join(',');
-        const net = Math.round(shopItems.reduce((sum, item) => sum + item.price * item.quantity, 0));
+        const net = shopItems.reduce((sum, item) => sum + lineAmount(item), 0);
         const order = await tx.order.create({
           data: {
             userId: intent.userId,
             createdById: shopId,
             status: 'PENDING_CONFIRMATION',
-            paymentMethod: 'VNPAY',
+            paymentMethod: method,
             voucherCode: sq ? shopCodes || null : intent.voucherCode,
             // Giao dịch tạo trước GĐ2 không có pricing: tính lại tổng từ dòng hàng.
-            itemsSubtotal: sq?.itemsSubtotal ?? Math.round(shopItems.reduce((sum, item) => sum + item.price * item.quantity + item.discountAmount, 0)),
+            itemsSubtotal: sq?.itemsSubtotal ?? shopItems.reduce((sum, item) => sum + lineAmount(item) + item.discountAmount, 0),
             productDiscount: sq?.productDiscount ?? Math.round(shopItems.reduce((sum, item) => sum + item.discountAmount, 0)),
             comboDiscount: sq?.comboDiscount ?? 0,
             voucherDiscount: sq?.voucherDiscount ?? 0,
@@ -403,6 +568,7 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
               create: shopItems.map((item) => ({
                 productName: item.productName,
                 price: item.price,
+                lineTotal: lineAmount(item),
                 discountAmount: item.discountAmount,
                 images: item.images as Prisma.InputJsonValue,
                 skuValue: item.skuValue,
@@ -414,7 +580,7 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
               create: {
                 newStatus: 'PENDING_CONFIRMATION',
                 actorType: ActorType.SYSTEM,
-                note: 'VNPAY IPN xác nhận thanh toán thành công.',
+                note: `${methodLabel} xác nhận thanh toán thành công.`,
               },
             },
           },
@@ -425,7 +591,7 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
           aggregateType: 'ORDER',
           aggregateId: order.id,
           shopId,
-          payload: { paymentMethod: 'VNPAY', buyerId: intent.userId, paymentIntentId: intent.id },
+          payload: { paymentMethod: method, buyerId: intent.userId, paymentIntentId: intent.id },
         });
       }
 
@@ -447,7 +613,7 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
       });
       // GĐ2: lượt voucher/suất flash sale đang giữ chuyển thành đã dùng, gắn vào đơn theo shop.
       await this.pricing.confirmIntent(tx, intent.id, new Map(createdOrders.map((o) => [o.sellerId ?? 0, o.id])));
-      void this.afterPayment(createdOrders, intent.userId, intent.items);
+      void this.afterPayment(createdOrders, intent.userId, intent.items, method);
       return { RspCode: '00', Message: 'Confirm Success' };
     });
   }
@@ -455,7 +621,8 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
   private async afterPayment(
     orders: Array<{ id: number; sellerId: number | null }>,
     userId: number,
-    items: Array<{ productName: string; price: number; quantity: number; skuId: number; skuValue: string }>,
+    items: Array<{ productName: string; price: number; quantity: number; lineTotal?: number; skuId: number; skuValue: string }>,
+    method: 'VNPAY' | 'VIETQR' = 'VNPAY',
   ) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -466,7 +633,7 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
         name: user.name,
         orderId: orders[0].id,
         items,
-        total: items.reduce((sum, item) => sum + item.price * item.quantity, 0),
+        total: items.reduce((sum, item) => sum + lineAmount(item), 0),
       });
     }
     for (const order of orders) {
@@ -474,7 +641,7 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
         void this.notification.notifyShop(order.sellerId, {
           type: 'ORDER',
           title: 'Đơn hàng mới đã thanh toán',
-          message: `Đơn hàng #${order.id} đã thanh toán qua VNPAY.`,
+          message: `Đơn hàng #${order.id} đã thanh toán qua ${method === 'VIETQR' ? 'chuyển khoản VietQR' : 'VNPAY'}.`,
           referenceId: order.id,
           referenceType: 'ORDER',
         });

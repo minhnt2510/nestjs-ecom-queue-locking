@@ -34,12 +34,52 @@ export function canMove(from: string, to: string) {
   return (RETURN_FLOW[from] ?? []).includes(to);
 }
 
+/**
+ * "Chưa nhận được hàng": không có hàng để gửi trả. Shop (hoặc sàn khi phân xử) đồng ý thì hoàn tiền
+ * ngay, bỏ qua bước cấp vận đơn chiều về / người mua gửi hàng / shop nhận hàng.
+ */
+export function isNoGoodsReason(reason: string) {
+  return reason === 'NOT_RECEIVED';
+}
+
+/**
+ * Yêu cầu "chưa nhận được hàng" luôn gồm toàn bộ đơn, nên chỉ hợp lệ khi chưa dòng nào nằm trong yêu cầu
+ * trả khác (đã trả một phần nghĩa là đã nhận hàng). Hoàn cả phí ship người mua đã trả.
+ */
+export function notReceivedRequest(
+  snapshots: Array<{ id: number; quantity: number }>,
+  held: Map<number, number>,
+  order: { totalAmount: number; shippingFee: number; shippingDiscount: number },
+): { items: RequestedLine[]; shippingRefund: number; error: string | null } {
+  const anyHeld = snapshots.some((s) => (held.get(s.id) ?? 0) > 0);
+  if (anyHeld) return { items: [], shippingRefund: 0, error: 'Đơn đã có sản phẩm được trả hàng nên không thể báo chưa nhận được hàng.' };
+  return {
+    items: snapshots.map((s) => ({ snapshotId: s.id, quantity: s.quantity })),
+    shippingRefund: Math.max(0, Math.min(order.totalAmount, order.shippingFee - order.shippingDiscount)),
+    error: null,
+  };
+}
+
 export interface SnapshotLine {
   id: number;
   skuId: number;
   quantity: number;
   /** Đơn giá thực trả (đã trừ giảm giá sản phẩm/flash sale/combo/voucher phân bổ vào dòng) */
   price: number;
+  /** Thành tiền thực trả của cả dòng (đồng). 0 = dữ liệu cũ, tính theo đơn giá. */
+  lineTotal?: number;
+}
+
+/**
+ * Tiền hoàn cho `qty` sản phẩm của một dòng, khi `already` sản phẩm của dòng đã nằm trong yêu cầu khác.
+ * Chia theo thành tiền dòng và tính lũy kế, nên trả hết dòng (dù qua nhiều lần) hoàn đúng bằng số đã trả.
+ */
+export function lineRefund(s: SnapshotLine, qty: number, already = 0): number {
+  if (s.lineTotal && s.lineTotal > 0) {
+    const upTo = (n: number) => Math.floor((s.lineTotal! * n) / s.quantity);
+    return upTo(already + qty) - upTo(already);
+  }
+  return Math.round(s.price * qty);
 }
 
 export interface RequestedLine {
@@ -84,7 +124,7 @@ export function buildReturnLines(
     const left = s.quantity - (held.get(s.id) ?? 0);
     if (!Number.isInteger(r.quantity) || r.quantity < 1) errors.push(`Số lượng trả của dòng #${s.id} phải từ 1.`);
     else if (r.quantity > left) errors.push(`Dòng #${s.id} chỉ còn trả được ${Math.max(0, left)} sản phẩm.`);
-    else lines.push({ snapshotId: s.id, skuId: s.skuId, quantity: r.quantity, refund: Math.round(s.price * r.quantity) });
+    else lines.push({ snapshotId: s.id, skuId: s.skuId, quantity: r.quantity, refund: lineRefund(s, r.quantity, held.get(s.id) ?? 0) });
   }
   let total = lines.reduce((sum, l) => sum + l.refund, 0);
   if (total > maxRefund && lines.length) {

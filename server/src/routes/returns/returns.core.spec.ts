@@ -1,4 +1,4 @@
-import { buildReturnLines, canMove, withinWindow } from './returns.core.js';
+import { buildReturnLines, canMove, isNoGoodsReason, notReceivedRequest, withinWindow } from './returns.core.js';
 
 const snaps = [
   { id: 1, skuId: 11, quantity: 3, price: 99_999.5 },
@@ -38,5 +38,27 @@ describe('luồng và hạn', () => {
     expect(withinWindow(new Date('2026-11-03T00:00:00Z'), now)).toBe(true);
     expect(withinWindow(new Date('2026-11-02T23:00:00Z'), now)).toBe(false);
     expect(withinWindow(null, now)).toBe(false);
+  });
+});
+
+describe('chưa nhận được hàng', () => {
+  const order = { totalAmount: 380_000, shippingFee: 30_000, shippingDiscount: 10_000 };
+  const lines = [{ id: 1, quantity: 3 }, { id: 2, quantity: 1 }];
+
+  it('gồm toàn bộ đơn và hoàn phí ship thực trả', () => {
+    expect(notReceivedRequest(lines, new Map(), order)).toEqual({
+      items: [{ snapshotId: 1, quantity: 3 }, { snapshotId: 2, quantity: 1 }],
+      shippingRefund: 20_000,
+      error: null,
+    });
+  });
+
+  it('đã trả một phần thì không báo chưa nhận được', () => {
+    expect(notReceivedRequest(lines, new Map([[2, 1]]), order).error).not.toBeNull();
+  });
+
+  it('chỉ lý do NOT_RECEIVED được bỏ qua bước gửi trả', () => {
+    expect(isNoGoodsReason('NOT_RECEIVED')).toBe(true);
+    expect(isNoGoodsReason('DAMAGED')).toBe(false);
   });
 });

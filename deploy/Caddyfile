@@ -1,0 +1,17 @@
+# Caddy tự xin và gia hạn chứng chỉ HTTPS (Let's Encrypt) cho hai tên miền dưới đây.
+{$WEB_DOMAIN} {
+	encode zstd gzip
+	root * /srv
+	# Ứng dụng một trang: mọi đường dẫn không phải file tĩnh trả về index.html
+	try_files {path} /index.html
+	file_server
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 50MB
+	}
+	# Gồm cả WebSocket (socket.io), Caddy tự chuyển tiếp.
+	reverse_proxy server:3000
+}

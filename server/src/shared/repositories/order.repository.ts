@@ -619,7 +619,8 @@ export class OrderRepository extends BaseRepository {
           const priced = pricedByKey.get(item.id)!;
           return {
             productName: item.sku.product.translations[0]?.name ?? '',
-            price: priced.finalUnitPrice,
+            price: Math.round(priced.finalUnitPrice),
+            lineTotal: priced.lineTotal,
             discountAmount: priced.basePrice * priced.quantity - priced.lineTotal,
             images: item.sku.images as Prisma.InputJsonValue,
             skuValue: item.sku.value,

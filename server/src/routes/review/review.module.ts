@@ -1,13 +1,15 @@
 import { Module } from '@nestjs/common';
+import { AiModule } from '../ai/ai.module.js';
 import { NotificationModule } from '../notification/notification.module.js';
 import { ManageReviewController } from './manage-review.controller.js';
 import { ReviewController } from './review.controller.js';
 import { ReviewReminderService } from './review-reminder.service.js';
+import { ReviewSummaryService } from './review-summary.service.js';
 import { ReviewService } from './review.service.js';
 
 @Module({
-  imports: [NotificationModule],
+  imports: [NotificationModule, AiModule],
   controllers: [ReviewController, ManageReviewController],
-  providers: [ReviewService, ReviewReminderService],
+  providers: [ReviewService, ReviewReminderService, ReviewSummaryService],
 })
 export class ReviewModule {}

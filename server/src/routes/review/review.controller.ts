@@ -24,13 +24,26 @@ import {
   MyReviewResponseDto,
   ReviewListResponseDto,
   ReviewResponseDto,
+  ReviewSummaryDto,
 } from './dto/review.dto.js';
+import { ReviewSummaryService } from './review-summary.service.js';
 import { ReviewService } from './review.service.js';
 
 @ApiTags('reviews')
 @Controller()
 export class ReviewController {
-  constructor(private readonly reviewService: ReviewService) {}
+  constructor(
+    private readonly reviewService: ReviewService,
+    private readonly reviewSummary: ReviewSummaryService,
+  ) {}
+
+  /** AI tóm tắt đánh giá ("Khách hàng nói gì"). Đánh giá đổi thì job nền viết lại, lượt xem không gọi AI. */
+  @IsPublic()
+  @Get('products/:productId/reviews/summary')
+  @ApiZodOkResponse(ReviewSummaryDto)
+  summary(@Param('productId', ParseIntPipe) productId: number) {
+    return this.reviewSummary.getSummary(productId);
+  }
 
   @IsPublic()
   @Get('products/:productId/reviews')

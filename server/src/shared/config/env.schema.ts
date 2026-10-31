@@ -43,6 +43,14 @@ export const envSchema = z.object({
     .url()
     .default('https://sandbox.vnpayment.vn/paymentv2/vpcpay.html'),
   VNPAY_RETURN_URL: z.string().url().optional(),
+  /** Chuyển khoản VietQR vào tài khoản của sàn: mã BIN ngân hàng (vd. 970422 MB), số tài khoản, tên chủ tài khoản. */
+  // Không ràng buộc chặt ở đây để sai cấu hình VietQR không làm sập cả backend; kiểm tra lúc tạo giao dịch.
+  VIETQR_ACQ_ID: z.string().optional(),
+  VIETQR_ACCOUNT_NUMBER: z.string().optional(),
+  VIETQR_ACCOUNT_NAME: z.string().optional(),
+  VIETQR_TEMPLATE: z.string().default('compact2'),
+  /** Khóa API do mình đặt khi tạo webhook trên SePay (header `Authorization: Apikey <khóa>`). */
+  SEPAY_API_KEY: z.string().optional(),
   AI_PROVIDER: z.string().default('ckey'),
   KIE_IMAGE_EDIT_API_KEY: z.string().optional(),
   KIE_IMAGE_EDIT_MODEL: z

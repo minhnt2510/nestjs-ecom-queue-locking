@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { io, type Socket } from 'socket.io-client';
 import { tokenStore } from '../api/token';
 
-const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+import { socketTarget } from './socketTarget';
 
 type ChatListener = (payload: unknown) => void;
 
@@ -22,7 +22,9 @@ function fire(set: Set<ChatListener>, payload: unknown) {
 
 export function connectChatSocket(): Socket {
   if (!socket) {
-    socket = io(`${BASE}/chat`, {
+    const [url, extra] = socketTarget('/chat');
+    socket = io(url, {
+      ...extra,
       auth: { token: tokenStore.getAccessToken() },
       transports: ['websocket'],
     });
