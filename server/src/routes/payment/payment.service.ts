@@ -1,5 +1,17 @@
-import { BadRequestException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit, UnauthorizedException } from '@nestjs/common';
-import { ActorType, Prisma, PaymentIntentStatus } from '../../../generated/prisma/client.js';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  OnModuleDestroy,
+  OnModuleInit,
+  UnauthorizedException,
+} from '@nestjs/common';
+import {
+  ActorType,
+  Prisma,
+  PaymentIntentStatus,
+} from '../../../generated/prisma/client.js';
 import { ConfigService } from '../../shared/config/config.service.js';
 import { MailService } from '../../shared/services/mail.service.js';
 import { MessageService } from '../../shared/messages/index.js';
@@ -12,14 +24,24 @@ import { DomainEventsService } from '../../shared/events/domain-events.service.j
 import { JobRunnerService } from '../../shared/jobs/job-runner.service.js';
 import { PricingService } from '../../shared/pricing/pricing.service.js';
 import type { PricedShop } from '../../shared/pricing/pricing.core.js';
-import { attributionByShop, type AttributionByShop } from '../../shared/pricing/attribution.js';
+import {
+  attributionByShop,
+  type AttributionByShop,
+} from '../../shared/pricing/attribution.js';
 import { ShippingService } from '../../shared/shipping/shipping.service.js';
 import { NotificationService } from '../notification/notification.service.js';
 import { CreateVnpayPaymentDto } from './dto/payment.dto.js';
 import { VnpayPaymentProvider } from './vnpay-payment.provider.js';
 import { lineAmount } from '../../shared/utils/money.js';
 import { intentStateAfterRefunds, orderRefundAmount } from './refund-plan.js';
-import { isPlatformPaid, parseIntentId, PLATFORM_PAID_METHODS, sepayAuthOk, transferContentFor, vietQrImageUrl } from './vietqr.js';
+import {
+  isPlatformPaid,
+  parseIntentId,
+  PLATFORM_PAID_METHODS,
+  sepayAuthOk,
+  transferContentFor,
+  vietQrImageUrl,
+} from './vietqr.js';
 
 const PAYMENT_INCLUDE = {
   items: true,
@@ -57,20 +79,32 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit() {
-    if (this.config.get('NODE_ENV') === 'production' && !this.config.get('PAYMENT_EXPIRY_WORKER')) return;
+    if (
+      this.config.get('NODE_ENV') === 'production' &&
+      !this.config.get('PAYMENT_EXPIRY_WORKER')
+    )
+      return;
     // GĐ1.2: hết hạn giữ hàng chạy như job định kỳ mỗi phút trên hàng đợi PostgreSQL;
     // nhiều instance cùng chạy cũng chỉ một job mỗi phút (dedupeKey theo khung thời gian).
-    this.jobs.registerRecurring('payment:expire-pending', 60_000, () => this.expirePending());
+    this.jobs.registerRecurring('payment:expire-pending', 60_000, () =>
+      this.expirePending(),
+    );
   }
 
   onModuleDestroy() {
     if (this.expiryTimer) clearInterval(this.expiryTimer);
   }
 
-  async createVnpay(dto: CreateVnpayPaymentDto, userId: number, ipAddress: string) {
+  async createVnpay(
+    dto: CreateVnpayPaymentDto,
+    userId: number,
+    ipAddress: string,
+  ) {
     // Chống tự mua để đẩy lượt bán/đánh giá
     if (await this.cartRepository.hasOwnShopItems(userId, dto.cartItemIds)) {
-      throw new BadRequestException('Bạn không thể mua sản phẩm của chính gian hàng mình.');
+      throw new BadRequestException(
+        'Bạn không thể mua sản phẩm của chính gian hàng mình.',
+      );
     }
     const pending = await this.prisma.paymentIntent.findFirst({
       where: { userId, status: 'PENDING', expiresAt: { gt: new Date() } },
@@ -78,11 +112,16 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
     });
     if (pending) return this.attachProviderPayment(pending, ipAddress);
 
-    const intent = await this.prisma.$transaction((tx) => this.reserve(tx, dto, userId));
+    const intent = await this.prisma.$transaction((tx) =>
+      this.reserve(tx, dto, userId),
+    );
     try {
       return await this.attachProviderPayment(intent, ipAddress);
     } catch (error) {
-      await this.releaseIntent(intent.id, 'Không thể tạo liên kết thanh toán VNPAY.');
+      await this.releaseIntent(
+        intent.id,
+        'Không thể tạo liên kết thanh toán VNPAY.',
+      );
       throw error;
     }
   }
@@ -94,14 +133,18 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
   async createVietqr(dto: CreateVnpayPaymentDto, userId: number) {
     this.vietqrConfig(); // báo lỗi cấu hình trước khi giữ hàng
     if (await this.cartRepository.hasOwnShopItems(userId, dto.cartItemIds)) {
-      throw new BadRequestException('Bạn không thể mua sản phẩm của chính gian hàng mình.');
+      throw new BadRequestException(
+        'Bạn không thể mua sản phẩm của chính gian hàng mình.',
+      );
     }
     const pending = await this.prisma.paymentIntent.findFirst({
       where: { userId, status: 'PENDING', expiresAt: { gt: new Date() } },
       include: PAYMENT_INCLUDE,
     });
     if (pending) return this.toResponse(await this.attachVietqr(pending));
-    const intent = await this.prisma.$transaction((tx) => this.reserve(tx, dto, userId));
+    const intent = await this.prisma.$transaction((tx) =>
+      this.reserve(tx, dto, userId),
+    );
     return this.toResponse(await this.attachVietqr(intent));
   }
 
@@ -110,26 +153,38 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
    * nội dung rồi đi chung luồng xác nhận với VNPAY (chống trùng theo mã giao dịch SePay, đúng số tiền mới tạo đơn).
    * Luôn trả {success: true} cho giao dịch không liên quan để SePay không gửi lại.
    */
-  async receiveSepayWebhook(authorization: string | undefined, body: Record<string, unknown>) {
+  async receiveSepayWebhook(
+    authorization: string | undefined,
+    body: Record<string, unknown>,
+  ) {
     if (!sepayAuthOk(authorization, this.config.get('SEPAY_API_KEY'))) {
       this.logger.warn('[SePay] sai hoặc thiếu API key');
       throw new UnauthorizedException('Invalid API key');
     }
-    const str = (v: unknown) => (typeof v === 'string' ? v : v == null ? '' : String(v));
+    const str = (v: unknown) =>
+      typeof v === 'string' ? v : v == null ? '' : String(v);
     const sepayId = str(body.id);
     const amount = Number(body.transferAmount);
     const intentId = parseIntentId(str(body.code), str(body.content));
-    this.logger.log(`[SePay] id=${sepayId} type=${str(body.transferType)} amount=${amount} intent=${intentId ?? '-'}`);
-    if (str(body.transferType) !== 'in' || !sepayId || !Number.isFinite(amount)) return { success: true };
+    this.logger.log(
+      `[SePay] id=${sepayId} type=${str(body.transferType)} amount=${amount} intent=${intentId ?? '-'}`,
+    );
+    if (str(body.transferType) !== 'in' || !sepayId || !Number.isFinite(amount))
+      return { success: true };
     if (!intentId) return { success: true }; // tiền vào không thuộc giao dịch nào của sàn
-    const result = await this.processWebhook({
-      orderCode: intentId,
-      amount,
-      reference: `sepay-${sepayId}`,
-      code: '00',
-      accountNumber: str(body.accountNumber),
-    }, 'sepay');
-    this.logger.log(`[SePay] intent=${intentId} -> ${result.RspCode} ${result.Message}`);
+    const result = await this.processWebhook(
+      {
+        orderCode: intentId,
+        amount,
+        reference: `sepay-${sepayId}`,
+        code: '00',
+        accountNumber: str(body.accountNumber),
+      },
+      'sepay',
+    );
+    this.logger.log(
+      `[SePay] intent=${intentId} -> ${result.RspCode} ${result.Message}`,
+    );
     return { success: true };
   }
 
@@ -138,12 +193,21 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
     const accountNo = this.config.get('VIETQR_ACCOUNT_NUMBER')?.trim();
     const accountName = this.config.get('VIETQR_ACCOUNT_NAME')?.trim();
     if (!bankBin || !/^\d{6}$/.test(bankBin) || !accountNo || !accountName) {
-      throw new BadRequestException('Chuyển khoản VietQR chưa được cấu hình: VIETQR_ACQ_ID (6 số), VIETQR_ACCOUNT_NUMBER, VIETQR_ACCOUNT_NAME.');
+      throw new BadRequestException(
+        'Chuyển khoản VietQR chưa được cấu hình: VIETQR_ACQ_ID (6 số), VIETQR_ACCOUNT_NUMBER, VIETQR_ACCOUNT_NAME.',
+      );
     }
-    return { bankBin, accountNo, accountName, template: this.config.get('VIETQR_TEMPLATE') };
+    return {
+      bankBin,
+      accountNo,
+      accountName,
+      template: this.config.get('VIETQR_TEMPLATE'),
+    };
   }
 
-  private attachVietqr(intent: Prisma.PaymentIntentGetPayload<{ include: typeof PAYMENT_INCLUDE }>) {
+  private attachVietqr(
+    intent: Prisma.PaymentIntentGetPayload<{ include: typeof PAYMENT_INCLUDE }>,
+  ) {
     const cfg = this.vietqrConfig();
     const content = transferContentFor(intent.id);
     return this.prisma.paymentIntent.update({
@@ -163,9 +227,11 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
 
   async findForBuyer(id: number, userId: number) {
     const payment = await this.prisma.paymentIntent.findFirst({
-      where: { id, userId }, include: PAYMENT_INCLUDE,
+      where: { id, userId },
+      include: PAYMENT_INCLUDE,
     });
-    if (!payment) throw new NotFoundException('Không tìm thấy giao dịch thanh toán.');
+    if (!payment)
+      throw new NotFoundException('Không tìm thấy giao dịch thanh toán.');
     return this.toResponse(payment);
   }
 
@@ -174,19 +240,35 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
       where: { id, userId, status: 'PENDING', expiresAt: { gt: new Date() } },
       include: PAYMENT_INCLUDE,
     });
-    if (!intent) throw new BadRequestException('Giao dịch không còn hiệu lực để mở lại cổng VNPAY.');
+    if (!intent)
+      throw new BadRequestException(
+        'Giao dịch không còn hiệu lực để mở lại cổng VNPAY.',
+      );
     return this.attachProviderPayment(intent, ipAddress);
   }
 
   async findManage(status?: string) {
-    const where = status && Object.values(PaymentIntentStatus).includes(status as PaymentIntentStatus)
-      ? { status: status as PaymentIntentStatus } : {};
+    const where =
+      status &&
+      Object.values(PaymentIntentStatus).includes(status as PaymentIntentStatus)
+        ? { status: status as PaymentIntentStatus }
+        : {};
     const rows = await this.prisma.paymentIntent.findMany({
-      where, include: { ...PAYMENT_INCLUDE, user: { select: { id: true, name: true, email: true } } },
-      orderBy: { createdAt: 'desc' }, take: 100,
+      where,
+      include: {
+        ...PAYMENT_INCLUDE,
+        user: { select: { id: true, name: true, email: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
     });
-    const refunds = await this.orderRefunds(rows.flatMap((row) => row.orders.map((o) => o.id)));
-    return rows.map((row) => ({ ...this.toResponse(row), ...this.refundSummary(row, refunds) }));
+    const refunds = await this.orderRefunds(
+      rows.flatMap((row) => row.orders.map((o) => o.id)),
+    );
+    return rows.map((row) => ({
+      ...this.toResponse(row),
+      ...this.refundSummary(row, refunds),
+    }));
   }
 
   /**
@@ -197,15 +279,28 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
   async markRefunded(id: number, note: string, reviewerId: number) {
     await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "PaymentIntent" WHERE id = ${id} FOR UPDATE`;
-      const payment = await tx.paymentIntent.findUnique({ where: { id }, include: { orders: { select: { id: true } } } });
-      if (!payment) throw new NotFoundException('Không tìm thấy giao dịch thanh toán.');
+      const payment = await tx.paymentIntent.findUnique({
+        where: { id },
+        include: { orders: { select: { id: true } } },
+      });
+      if (!payment)
+        throw new NotFoundException('Không tìm thấy giao dịch thanh toán.');
       if (payment.status !== 'REFUND_REQUIRED') {
-        throw new BadRequestException('Giao dịch này không ở trạng thái chờ hoàn tiền.');
+        throw new BadRequestException(
+          'Giao dịch này không ở trạng thái chờ hoàn tiền.',
+        );
       }
       const orderIds = payment.orders.map((o) => o.id);
       const now = new Date();
       const pending = orderIds.length
-        ? await tx.refundRecord.findMany({ where: { orderId: { in: orderIds }, returnId: null, method: { in: [...PLATFORM_PAID_METHODS] }, status: 'PENDING' } })
+        ? await tx.refundRecord.findMany({
+            where: {
+              orderId: { in: orderIds },
+              returnId: null,
+              method: { in: [...PLATFORM_PAID_METHODS] },
+              status: 'PENDING',
+            },
+          })
         : [];
       if (pending.length) {
         await tx.refundRecord.updateMany({
@@ -214,46 +309,86 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
         });
       }
       const done = pending.length
-        ? await tx.refundRecord.findMany({ where: { orderId: { in: orderIds }, returnId: null, method: { in: [...PLATFORM_PAID_METHODS] }, status: 'COMPLETED' }, select: { orderId: true } })
+        ? await tx.refundRecord.findMany({
+            where: {
+              orderId: { in: orderIds },
+              returnId: null,
+              method: { in: [...PLATFORM_PAID_METHODS] },
+              status: 'COMPLETED',
+            },
+            select: { orderId: true },
+          })
         : [];
       // Không có khoản hoàn cấp đơn nào: luồng cũ, hoàn cả giao dịch.
       const next = pending.length
-        ? intentStateAfterRefunds({ orderIds, fullyRefundedOrderIds: done.map((r) => r.orderId), pendingCount: 0 })
+        ? intentStateAfterRefunds({
+            orderIds,
+            fullyRefundedOrderIds: done.map((r) => r.orderId),
+            pendingCount: 0,
+          })
         : 'REFUNDED';
       await tx.paymentIntent.update({
         where: { id },
-        data: { status: next, refundedAt: now, refundReviewedById: reviewerId, refundNote: note },
+        data: {
+          status: next,
+          refundedAt: now,
+          refundReviewedById: reviewerId,
+          refundNote: note,
+        },
       });
     });
-    const row = await this.prisma.paymentIntent.findUniqueOrThrow({ where: { id }, include: PAYMENT_INCLUDE });
+    const row = await this.prisma.paymentIntent.findUniqueOrThrow({
+      where: { id },
+      include: PAYMENT_INCLUDE,
+    });
     const refunds = await this.orderRefunds(row.orders.map((o) => o.id));
     return { ...this.toResponse(row), ...this.refundSummary(row, refunds) };
   }
 
   async receiveVnpayIpn(query: Record<string, string | undefined>) {
-    this.logger.log(`[VNPay IPN] received keys=${JSON.stringify(Object.keys(query ?? {}))}`);
+    this.logger.log(
+      `[VNPay IPN] received keys=${JSON.stringify(Object.keys(query ?? {}))}`,
+    );
     if (!this.vnpayProvider.verify(query)) {
       this.logger.warn('[VNPay IPN] invalid signature');
       return { RspCode: '97', Message: 'Invalid signature' };
     }
     const orderCode = Number(query.vnp_TxnRef);
     const amount = Number(query.vnp_Amount) / 100;
-    if (!Number.isInteger(orderCode) || !Number.isInteger(amount) || !query.vnp_TransactionNo) {
-      this.logger.warn(`[VNPay IPN] invalid request orderCode=${orderCode} amount=${amount}`);
+    if (
+      !Number.isInteger(orderCode) ||
+      !Number.isInteger(amount) ||
+      !query.vnp_TransactionNo
+    ) {
+      this.logger.warn(
+        `[VNPay IPN] invalid request orderCode=${orderCode} amount=${amount}`,
+      );
       return { RspCode: '01', Message: 'Invalid request' };
     }
     try {
-      const result = await this.processWebhook({
-        orderCode,
-        amount,
-        reference: query.vnp_TransactionNo,
-        code: query.vnp_ResponseCode === '00' && query.vnp_TransactionStatus === '00' ? '00' : (query.vnp_ResponseCode ?? '99'),
-        accountNumber: '',
-      }, 'vnpay_sandbox');
-      this.logger.log(`[VNPay IPN] intent=${orderCode} rspCode=${result.RspCode} msg=${result.Message}`);
+      const result = await this.processWebhook(
+        {
+          orderCode,
+          amount,
+          reference: query.vnp_TransactionNo,
+          code:
+            query.vnp_ResponseCode === '00' &&
+            query.vnp_TransactionStatus === '00'
+              ? '00'
+              : (query.vnp_ResponseCode ?? '99'),
+          accountNumber: '',
+        },
+        'vnpay_sandbox',
+      );
+      this.logger.log(
+        `[VNPay IPN] intent=${orderCode} rspCode=${result.RspCode} msg=${result.Message}`,
+      );
       return result;
     } catch (error) {
-      this.logger.error(`[VNPay IPN] intent=${orderCode} crashed`, error instanceof Error ? error.stack : String(error));
+      this.logger.error(
+        `[VNPay IPN] intent=${orderCode} crashed`,
+        error instanceof Error ? error.stack : String(error),
+      );
       throw error;
     }
   }
@@ -267,18 +402,27 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
     }
     const orderCode = Number(query.vnp_TxnRef);
     const amount = Number(query.vnp_Amount) / 100;
-    if (!Number.isInteger(orderCode) || !Number.isInteger(amount) || !query.vnp_TransactionNo) {
+    if (
+      !Number.isInteger(orderCode) ||
+      !Number.isInteger(amount) ||
+      !query.vnp_TransactionNo
+    ) {
       throw new BadRequestException('Phản hồi VNPAY không hợp lệ.');
     }
-    const result = await this.processWebhook({
-      orderCode,
-      amount,
-      reference: query.vnp_TransactionNo,
-      code: query.vnp_ResponseCode === '00' && query.vnp_TransactionStatus === '00'
-        ? '00'
-        : (query.vnp_ResponseCode ?? '99'),
-      accountNumber: '',
-    }, 'vnpay_sandbox');
+    const result = await this.processWebhook(
+      {
+        orderCode,
+        amount,
+        reference: query.vnp_TransactionNo,
+        code:
+          query.vnp_ResponseCode === '00' &&
+          query.vnp_TransactionStatus === '00'
+            ? '00'
+            : (query.vnp_ResponseCode ?? '99'),
+        accountNumber: '',
+      },
+      'vnpay_sandbox',
+    );
     return { confirmed: result.RspCode === '00' || result.RspCode === '02' };
   }
 
@@ -288,23 +432,32 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
     }
     const orderCode = Number(query.vnp_TxnRef);
     const amount = Number(query.vnp_Amount) / 100;
-    if (!Number.isInteger(orderCode) || !Number.isInteger(amount) || !query.vnp_TransactionNo) {
+    if (
+      !Number.isInteger(orderCode) ||
+      !Number.isInteger(amount) ||
+      !query.vnp_TransactionNo
+    ) {
       throw new BadRequestException('Dữ liệu phản hồi từ VNPAY không hợp lệ.');
     }
 
-    const isSuccess = query.vnp_ResponseCode === '00' && query.vnp_TransactionStatus === '00';
+    const isSuccess =
+      query.vnp_ResponseCode === '00' && query.vnp_TransactionStatus === '00';
     if (isSuccess) {
-      await this.processWebhook({
-        orderCode,
-        amount,
-        reference: query.vnp_TransactionNo,
-        code: '00',
-        accountNumber: '',
-      }, 'vnpay_sandbox');
+      await this.processWebhook(
+        {
+          orderCode,
+          amount,
+          reference: query.vnp_TransactionNo,
+          code: '00',
+          accountNumber: '',
+        },
+        'vnpay_sandbox',
+      );
     } else {
-      const reason = query.vnp_ResponseCode === '24'
-        ? 'Giao dịch đã bị hủy bởi người dùng.'
-        : `Thanh toán không thành công (mã phản hồi VNPAY: ${query.vnp_ResponseCode}).`;
+      const reason =
+        query.vnp_ResponseCode === '24'
+          ? 'Giao dịch đã bị hủy bởi người dùng.'
+          : `Thanh toán không thành công (mã phản hồi VNPAY: ${query.vnp_ResponseCode}).`;
       await this.prisma.paymentIntent.updateMany({
         where: { id: orderCode, status: 'PENDING' },
         data: { failureReason: reason },
@@ -315,7 +468,8 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
       where: { id: orderCode },
       include: PAYMENT_INCLUDE,
     });
-    if (!payment) throw new NotFoundException('Không tìm thấy giao dịch thanh toán.');
+    if (!payment)
+      throw new NotFoundException('Không tìm thấy giao dịch thanh toán.');
     return this.toResponse(payment);
   }
 
@@ -328,22 +482,48 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
   async requireRefundForOrder(orderId: number, reason: string) {
     const order = await this.prisma.order.findUnique({
       where: { id: orderId },
-      select: { id: true, totalAmount: true, paymentMethod: true, paymentIntentId: true },
+      select: {
+        id: true,
+        totalAmount: true,
+        paymentMethod: true,
+        paymentIntentId: true,
+      },
     });
     if (!order?.paymentIntentId || !isPlatformPaid(order.paymentMethod)) return;
     const intentId = order.paymentIntentId;
     await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "PaymentIntent" WHERE id = ${intentId} FOR UPDATE`;
-      const intent = await tx.paymentIntent.findUnique({ where: { id: intentId }, select: { status: true } });
+      const intent = await tx.paymentIntent.findUnique({
+        where: { id: intentId },
+        select: { status: true },
+      });
       // Chỉ giao dịch đã nhận tiền mới có gì để hoàn.
-      if (!intent || (intent.status !== 'PAID' && intent.status !== 'REFUND_REQUIRED')) return;
-      const existing = await tx.refundRecord.findFirst({ where: { orderId, returnId: null, method: order.paymentMethod } });
+      if (
+        !intent ||
+        (intent.status !== 'PAID' && intent.status !== 'REFUND_REQUIRED')
+      )
+        return;
+      const existing = await tx.refundRecord.findFirst({
+        where: { orderId, returnId: null, method: order.paymentMethod },
+      });
       if (existing) return;
-      const recorded = await tx.refundRecord.aggregate({ where: { orderId }, _sum: { amount: true } });
-      const amount = orderRefundAmount(order.totalAmount, recorded._sum.amount ?? 0);
+      const recorded = await tx.refundRecord.aggregate({
+        where: { orderId },
+        _sum: { amount: true },
+      });
+      const amount = orderRefundAmount(
+        order.totalAmount,
+        recorded._sum.amount ?? 0,
+      );
       if (amount <= 0) return;
       await tx.refundRecord.create({
-        data: { orderId, amount, method: order.paymentMethod, status: 'PENDING', note: `Đơn #${orderId}: ${reason}` },
+        data: {
+          orderId,
+          amount,
+          method: order.paymentMethod,
+          status: 'PENDING',
+          note: `Đơn #${orderId}: ${reason}`,
+        },
       });
       await tx.paymentIntent.update({
         where: { id: intentId },
@@ -354,58 +534,105 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
 
   /** Khoản hoàn cấp đơn (không gắn yêu cầu trả hàng) của các đơn VNPAY. */
   private orderRefunds(orderIds: number[]) {
-    if (!orderIds.length) return Promise.resolve([] as Array<{ orderId: number; amount: number; status: string }>);
+    if (!orderIds.length)
+      return Promise.resolve(
+        [] as Array<{ orderId: number; amount: number; status: string }>,
+      );
     return this.prisma.refundRecord.findMany({
-      where: { orderId: { in: orderIds }, returnId: null, method: { in: [...PLATFORM_PAID_METHODS] } },
+      where: {
+        orderId: { in: orderIds },
+        returnId: null,
+        method: { in: [...PLATFORM_PAID_METHODS] },
+      },
       select: { orderId: true, amount: true, status: true },
     });
   }
 
   /** Số tiền admin cần hoàn lúc này và số đã hoàn của một giao dịch. */
   private refundSummary(
-    row: { status: PaymentIntentStatus; amount: number; receivedAmount: number | null; orders: Array<{ id: number }> },
+    row: {
+      status: PaymentIntentStatus;
+      amount: number;
+      receivedAmount: number | null;
+      orders: Array<{ id: number }>;
+    },
     refunds: Array<{ orderId: number; amount: number; status: string }>,
   ) {
     const ids = new Set(row.orders.map((o) => o.id));
     const mine = refunds.filter((r) => ids.has(r.orderId));
-    const sum = (status: string) => mine.filter((r) => r.status === status).reduce((s, r) => s + r.amount, 0);
+    const sum = (status: string) =>
+      mine.filter((r) => r.status === status).reduce((s, r) => s + r.amount, 0);
     const pending = sum('PENDING');
     const done = sum('COMPLETED');
     const whole = row.receivedAmount ?? row.amount;
     return {
       // Không có khoản hoàn cấp đơn (thanh toán trễ sau hết hạn, dữ liệu cũ): hoàn cả giao dịch.
-      refundAmount: row.status === 'REFUND_REQUIRED' ? (mine.length ? pending : whole) : 0,
+      refundAmount:
+        row.status === 'REFUND_REQUIRED' ? (mine.length ? pending : whole) : 0,
       refundedAmount: row.status === 'REFUNDED' && !mine.length ? whole : done,
-      refundOrderIds: mine.filter((r) => r.status === 'PENDING').map((r) => r.orderId),
+      refundOrderIds: mine
+        .filter((r) => r.status === 'PENDING')
+        .map((r) => r.orderId),
     };
   }
 
-  private async reserve(tx: Prisma.TransactionClient, dto: CreateVnpayPaymentDto, userId: number) {
+  private async reserve(
+    tx: Prisma.TransactionClient,
+    dto: CreateVnpayPaymentDto,
+    userId: number,
+  ) {
     // Cùng khóa với checkout COD: hai luồng không giữ/trừ chồng cùng một giỏ.
     await lockCheckout(tx, userId);
-    const existing = await tx.paymentIntent.findFirst({ where: { userId, status: 'PENDING', expiresAt: { gt: new Date() } } });
-    if (existing) throw new BadRequestException('Bạn đang có một giao dịch thanh toán VNPAY chưa hoàn tất.');
+    const existing = await tx.paymentIntent.findFirst({
+      where: { userId, status: 'PENDING', expiresAt: { gt: new Date() } },
+    });
+    if (existing)
+      throw new BadRequestException(
+        'Bạn đang có một giao dịch thanh toán VNPAY chưa hoàn tất.',
+      );
     // Migration from the previous payment baseline could leave a lock behind
     // after expiry. Remove only terminal-intent locks before reserving again.
     await tx.paymentCartLock.deleteMany({
       where: {
         cartItemId: { in: dto.cartItemIds },
-        paymentIntent: { status: { in: ['PAID', 'EXPIRED', 'FAILED', 'REFUND_REQUIRED', 'REFUNDED'] } },
+        paymentIntent: {
+          status: {
+            in: ['PAID', 'EXPIRED', 'FAILED', 'REFUND_REQUIRED', 'REFUNDED'],
+          },
+        },
       },
     });
     const items = await tx.cartItem.findMany({
       where: { id: { in: dto.cartItemIds }, userId },
-      include: { sku: { include: { product: { include: { translations: { where: { deletedAt: null } } } } } } },
+      include: {
+        sku: {
+          include: {
+            product: {
+              include: { translations: { where: { deletedAt: null } } },
+            },
+          },
+        },
+      },
     });
-    if (items.length !== dto.cartItemIds.length) throw new BadRequestException(this.messages.t('cartItemNotFound'));
+    if (items.length !== dto.cartItemIds.length)
+      throw new BadRequestException(this.messages.t('cartItemNotFound'));
     for (const item of items) {
-      if (item.sku.deletedAt || item.sku.product.deletedAt) throw new BadRequestException('Sản phẩm hoặc phiên bản đã ngừng bán. Vui lòng cập nhật giỏ hàng.');
-      if (item.quantity > item.sku.stock) throw new BadRequestException(this.messages.t('insufficientStock'));
+      if (item.sku.deletedAt || item.sku.product.deletedAt)
+        throw new BadRequestException(
+          'Sản phẩm hoặc phiên bản đã ngừng bán. Vui lòng cập nhật giỏ hàng.',
+        );
+      if (item.quantity > item.sku.stock)
+        throw new BadRequestException(this.messages.t('insufficientStock'));
     }
     // GĐ2: cùng PricingService với giỏ hàng và COD.
-    const codes = [...(dto.voucherCodes ?? []), ...(dto.voucherCode ? [dto.voucherCode.toUpperCase()] : [])];
+    const codes = [
+      ...(dto.voucherCodes ?? []),
+      ...(dto.voucherCode ? [dto.voucherCode.toUpperCase()] : []),
+    ];
     // GĐ3: phí ship theo tỉnh nhận + cân nặng, cùng cách tính với giỏ hàng và COD.
-    const provinceCode = await this.shipping.assertProvince(dto.shippingProvinceCode);
+    const provinceCode = await this.shipping.assertProvince(
+      dto.shippingProvinceCode,
+    );
     const priceLines = items.map((item) => ({
       key: item.id,
       skuId: item.skuId,
@@ -414,8 +641,19 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
       basePrice: item.sku.price,
       quantity: item.quantity,
     }));
-    const ship = await this.shipping.quoteForLines(tx, priceLines, provinceCode);
-    const quote = await this.pricing.quote(tx, userId, priceLines, codes, new Date(), ship.feeByShop);
+    const ship = await this.shipping.quoteForLines(
+      tx,
+      priceLines,
+      provinceCode,
+    );
+    const quote = await this.pricing.quote(
+      tx,
+      userId,
+      priceLines,
+      codes,
+      new Date(),
+      ship.feeByShop,
+    );
     this.pricing.assertNoVoucherErrors(quote);
     this.pricing.assertExpectedTotal(quote, dto.expectedTotal);
     const pricedByKey = new Map(quote.lines.map((l) => [l.key, l]));
@@ -432,28 +670,44 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
         skuId: item.skuId,
       };
     });
-    const appliedCodes = quote.shops.flatMap((sq) => [sq.voucher?.code, sq.freeship?.code]).filter(Boolean).join(',');
+    const appliedCodes = quote.shops
+      .flatMap((sq) => [sq.voucher?.code, sq.freeship?.code])
+      .filter(Boolean)
+      .join(',');
     const intent = await tx.paymentIntent.create({
       data: {
-        userId, amount: quote.totals.total,
+        userId,
+        amount: quote.totals.total,
         // voucherPromotionId để trống: lượt voucher GĐ2 giữ/trả qua PromotionRedemption.
-        voucherCode: appliedCodes || null, voucherPromotionId: null,
+        voucherCode: appliedCodes || null,
+        voucherPromotionId: null,
         pricing: {
           shops: quote.shops,
           shippingProvinceCode: provinceCode,
           // GĐ7.6/7.8: quy kết bài đăng + khuyến mãi theo shop, dùng khi IPN tạo đơn
           attribution: attributionByShop(
             quote,
-            items.map((item) => ({ shopId: item.sku.product.createdById ?? 0, refPostId: item.refPostId, refCuratorId: item.refCuratorId, updatedAt: item.updatedAt })),
+            items.map((item) => ({
+              shopId: item.sku.product.createdById ?? 0,
+              refPostId: item.refPostId,
+              refCuratorId: item.refCuratorId,
+              updatedAt: item.updatedAt,
+            })),
           ),
         } as unknown as Prisma.InputJsonValue,
-        shippingName: dto.shippingName, shippingPhone: dto.shippingPhone, shippingAddress: dto.shippingAddress,
+        shippingName: dto.shippingName,
+        shippingPhone: dto.shippingPhone,
+        shippingAddress: dto.shippingAddress,
         expiresAt: new Date(Date.now() + 15 * 60 * 1000),
-        items: { create: snapshots }, cartLocks: { create: items.map((item) => ({ cartItemId: item.id })) },
-      }, include: PAYMENT_INCLUDE,
+        items: { create: snapshots },
+        cartLocks: { create: items.map((item) => ({ cartItemId: item.id })) },
+      },
+      include: PAYMENT_INCLUDE,
     });
     // Giữ suất flash sale và lượt voucher cho giao dịch (RESERVED); hết hạn thì trả.
-    await this.pricing.reserve(tx, quote, userId, { paymentIntentId: intent.id });
+    await this.pricing.reserve(tx, quote, userId, {
+      paymentIntentId: intent.id,
+    });
     // Giữ hàng qua sổ kho (RESERVE theo giao dịch); thiếu tồn thì rollback cả giao dịch.
     for (const item of items) {
       await this.inventory.apply(tx, {
@@ -469,31 +723,78 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
     return intent;
   }
 
-  private createProviderPayment(intent: Prisma.PaymentIntentGetPayload<{ include: typeof PAYMENT_INCLUDE }>, ipAddress: string) {
-    return this.vnpayProvider.createPayment({ orderCode: intent.id, amount: intent.amount, description: `Thanh toan don hang DH${intent.id}`, ipAddress });
+  private createProviderPayment(
+    intent: Prisma.PaymentIntentGetPayload<{ include: typeof PAYMENT_INCLUDE }>,
+    ipAddress: string,
+  ) {
+    return this.vnpayProvider.createPayment({
+      orderCode: intent.id,
+      amount: intent.amount,
+      description: `Thanh toan don hang DH${intent.id}`,
+      ipAddress,
+    });
   }
 
-  private async attachProviderPayment(intent: Prisma.PaymentIntentGetPayload<{ include: typeof PAYMENT_INCLUDE }>, ipAddress: string) {
+  private async attachProviderPayment(
+    intent: Prisma.PaymentIntentGetPayload<{ include: typeof PAYMENT_INCLUDE }>,
+    ipAddress: string,
+  ) {
     const provider = await this.createProviderPayment(intent, ipAddress);
     return this.prisma.paymentIntent.update({
       where: { id: intent.id },
-      data: { providerPaymentId: provider.providerPaymentId, checkoutUrl: provider.checkoutUrl, provider: 'vnpay_sandbox', qrDataUrl: null, transferContent: null },
+      data: {
+        providerPaymentId: provider.providerPaymentId,
+        checkoutUrl: provider.checkoutUrl,
+        provider: 'vnpay_sandbox',
+        qrDataUrl: null,
+        transferContent: null,
+      },
       include: PAYMENT_INCLUDE,
     });
   }
 
-  private async processWebhook(row: WebhookRow, provider = 'vnpay_sandbox'): Promise<{ RspCode: string; Message: string }> {
+  private async processWebhook(
+    row: WebhookRow,
+    provider = 'vnpay_sandbox',
+  ): Promise<{ RspCode: string; Message: string }> {
     const id = Number(row.orderCode);
-    if (!Number.isInteger(id) || !row.reference) return { RspCode: '01', Message: 'Invalid request' };
+    if (!Number.isInteger(id) || !row.reference)
+      return { RspCode: '01', Message: 'Invalid request' };
     const reference = row.reference;
     return this.prisma.$transaction(async (tx) => {
-      const intent = await tx.paymentIntent.findUnique({ where: { id }, include: { items: true, orders: true } });
-      const eventExists = await tx.paymentEvent.findUnique({ where: { provider_reference: { provider, reference } } });
-      if (eventExists) return { RspCode: '02', Message: 'Order already confirmed' };
-      const accepted = Boolean(intent && !intent.bankReference && row.code === '00' && Number(row.amount) === intent.amount);
-      await tx.paymentEvent.create({ data: { paymentIntentId: intent?.id, provider, reference, eventType: 'PAYMENT_CALLBACK', accepted, payload: { orderCode: row.orderCode, amount: row.amount, code: row.code, accountNumber: row.accountNumber } } });
+      const intent = await tx.paymentIntent.findUnique({
+        where: { id },
+        include: { items: true, orders: true },
+      });
+      const eventExists = await tx.paymentEvent.findUnique({
+        where: { provider_reference: { provider, reference } },
+      });
+      if (eventExists)
+        return { RspCode: '02', Message: 'Order already confirmed' };
+      const accepted = Boolean(
+        intent &&
+        !intent.bankReference &&
+        row.code === '00' &&
+        Number(row.amount) === intent.amount,
+      );
+      await tx.paymentEvent.create({
+        data: {
+          paymentIntentId: intent?.id,
+          provider,
+          reference,
+          eventType: 'PAYMENT_CALLBACK',
+          accepted,
+          payload: {
+            orderCode: row.orderCode,
+            amount: row.amount,
+            code: row.code,
+            accountNumber: row.accountNumber,
+          },
+        },
+      });
       if (!intent) return { RspCode: '01', Message: 'Order not found' };
-      if (Number(row.amount) !== intent.amount) return { RspCode: '04', Message: 'Invalid amount' };
+      if (Number(row.amount) !== intent.amount)
+        return { RspCode: '04', Message: 'Invalid amount' };
       if (!accepted) {
         // Persist the bank's reason so the FE can show it instead of polling forever.
         if (intent.status === 'PENDING') {
@@ -503,27 +804,42 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
               status: 'FAILED',
               bankReference: reference,
               receivedAmount: Number(row.amount),
-              failureReason: this.describeVnpayFailure(row.code, row.reference ?? ''),
+              failureReason: this.describeVnpayFailure(
+                row.code,
+                row.reference ?? '',
+              ),
             },
           });
         }
         return { RspCode: '00', Message: 'Confirm Success' };
       }
       if (intent.status === 'EXPIRED') {
-        await tx.paymentIntent.update({ where: { id }, data: { status: 'REFUND_REQUIRED', bankReference: reference, receivedAmount: Number(row.amount), failureReason: 'Thanh toán nhận sau khi QR hết hạn.' } });
+        await tx.paymentIntent.update({
+          where: { id },
+          data: {
+            status: 'REFUND_REQUIRED',
+            bankReference: reference,
+            receivedAmount: Number(row.amount),
+            failureReason: 'Thanh toán nhận sau khi QR hết hạn.',
+          },
+        });
         return { RspCode: '00', Message: 'Confirm Success' };
       }
-      if (intent.status !== 'PENDING') return { RspCode: '02', Message: 'Order already confirmed' };
+      if (intent.status !== 'PENDING')
+        return { RspCode: '02', Message: 'Order already confirmed' };
 
       const method = provider === 'sepay' ? 'VIETQR' : 'VNPAY';
-      const methodLabel = method === 'VIETQR' ? 'chuyển khoản VietQR (SePay)' : 'VNPAY IPN';
+      const methodLabel =
+        method === 'VIETQR' ? 'chuyển khoản VietQR (SePay)' : 'VNPAY IPN';
       // Tách sub-orders theo từng shop/seller
       const skuIds = intent.items.map((item) => item.skuId);
       const skus = await tx.sKU.findMany({
         where: { id: { in: skuIds } },
         select: { id: true, product: { select: { createdById: true } } },
       });
-      const shopBySkuId = new Map(skus.map((s) => [s.id, s.product.createdById ?? null]));
+      const shopBySkuId = new Map(
+        skus.map((s) => [s.id, s.product.createdById ?? null]),
+      );
 
       const itemsByShop = new Map<number | null, typeof intent.items>();
       for (const item of intent.items) {
@@ -535,11 +851,17 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
       }
 
       const createdOrders: Array<{ id: number; sellerId: number | null }> = [];
-      const intentPricing = intent.pricing as { shops?: PricedShop[]; shippingProvinceCode?: string; attribution?: AttributionByShop } | null;
+      const intentPricing = intent.pricing as {
+        shops?: PricedShop[];
+        shippingProvinceCode?: string;
+        attribution?: AttributionByShop;
+      } | null;
       const pricedShops = intentPricing?.shops ?? [];
       for (const [shopId, shopItems] of itemsByShop.entries()) {
         const sq = pricedShops.find((p) => p.shopId === (shopId ?? 0));
-        const shopCodes = [sq?.voucher?.code, sq?.freeship?.code].filter(Boolean).join(',');
+        const shopCodes = [sq?.voucher?.code, sq?.freeship?.code]
+          .filter(Boolean)
+          .join(',');
         const net = shopItems.reduce((sum, item) => sum + lineAmount(item), 0);
         const order = await tx.order.create({
           data: {
@@ -549,8 +871,17 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
             paymentMethod: method,
             voucherCode: sq ? shopCodes || null : intent.voucherCode,
             // Giao dịch tạo trước GĐ2 không có pricing: tính lại tổng từ dòng hàng.
-            itemsSubtotal: sq?.itemsSubtotal ?? shopItems.reduce((sum, item) => sum + lineAmount(item) + item.discountAmount, 0),
-            productDiscount: sq?.productDiscount ?? Math.round(shopItems.reduce((sum, item) => sum + item.discountAmount, 0)),
+            itemsSubtotal:
+              sq?.itemsSubtotal ??
+              shopItems.reduce(
+                (sum, item) => sum + lineAmount(item) + item.discountAmount,
+                0,
+              ),
+            productDiscount:
+              sq?.productDiscount ??
+              Math.round(
+                shopItems.reduce((sum, item) => sum + item.discountAmount, 0),
+              ),
             comboDiscount: sq?.comboDiscount ?? 0,
             voucherDiscount: sq?.voucherDiscount ?? 0,
             shippingFee: sq?.shippingFee ?? 0,
@@ -560,9 +891,15 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
             shippingPhone: intent.shippingPhone,
             shippingAddress: intent.shippingAddress,
             shippingProvinceCode: intentPricing?.shippingProvinceCode ?? null,
-            refPostId: intentPricing?.attribution?.[String(shopId ?? 0)]?.refPostId ?? null,
-            refCuratorId: intentPricing?.attribution?.[String(shopId ?? 0)]?.refCuratorId ?? null,
-            promotionIds: intentPricing?.attribution?.[String(shopId ?? 0)]?.promotionIds ?? [],
+            refPostId:
+              intentPricing?.attribution?.[String(shopId ?? 0)]?.refPostId ??
+              null,
+            refCuratorId:
+              intentPricing?.attribution?.[String(shopId ?? 0)]?.refCuratorId ??
+              null,
+            promotionIds:
+              intentPricing?.attribution?.[String(shopId ?? 0)]?.promotionIds ??
+              [],
             paymentIntentId: intent.id,
             snapshots: {
               create: shopItems.map((item) => ({
@@ -591,7 +928,11 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
           aggregateType: 'ORDER',
           aggregateId: order.id,
           shopId,
-          payload: { paymentMethod: method, buyerId: intent.userId, paymentIntentId: intent.id },
+          payload: {
+            paymentMethod: method,
+            buyerId: intent.userId,
+            paymentIntentId: intent.id,
+          },
         });
       }
 
@@ -609,11 +950,24 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
       });
       await tx.paymentIntent.update({
         where: { id },
-        data: { status: 'PAID', bankReference: reference, receivedAmount: Number(row.amount) },
+        data: {
+          status: 'PAID',
+          bankReference: reference,
+          receivedAmount: Number(row.amount),
+        },
       });
       // GĐ2: lượt voucher/suất flash sale đang giữ chuyển thành đã dùng, gắn vào đơn theo shop.
-      await this.pricing.confirmIntent(tx, intent.id, new Map(createdOrders.map((o) => [o.sellerId ?? 0, o.id])));
-      void this.afterPayment(createdOrders, intent.userId, intent.items, method);
+      await this.pricing.confirmIntent(
+        tx,
+        intent.id,
+        new Map(createdOrders.map((o) => [o.sellerId ?? 0, o.id])),
+      );
+      void this.afterPayment(
+        createdOrders,
+        intent.userId,
+        intent.items,
+        method,
+      );
       return { RspCode: '00', Message: 'Confirm Success' };
     });
   }
@@ -621,7 +975,14 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
   private async afterPayment(
     orders: Array<{ id: number; sellerId: number | null }>,
     userId: number,
-    items: Array<{ productName: string; price: number; quantity: number; lineTotal?: number; skuId: number; skuValue: string }>,
+    items: Array<{
+      productName: string;
+      price: number;
+      quantity: number;
+      lineTotal?: number;
+      skuId: number;
+      skuValue: string;
+    }>,
     method: 'VNPAY' | 'VIETQR' = 'VNPAY',
   ) {
     const user = await this.prisma.user.findUnique({
@@ -650,11 +1011,18 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async expirePending() {
-    const expired = await this.prisma.paymentIntent.findMany({ where: { status: 'PENDING', expiresAt: { lte: new Date() } }, select: { id: true } });
-    for (const item of expired) await this.releaseIntent(item.id, 'QR đã hết hạn thanh toán.');
+    const expired = await this.prisma.paymentIntent.findMany({
+      where: { status: 'PENDING', expiresAt: { lte: new Date() } },
+      select: { id: true },
+    });
+    for (const item of expired)
+      await this.releaseIntent(item.id, 'QR đã hết hạn thanh toán.');
   }
 
-  private describeVnpayFailure(code: string | undefined, reference: string): string {
+  private describeVnpayFailure(
+    code: string | undefined,
+    reference: string,
+  ): string {
     const map: Record<string, string> = {
       '07': 'Trừ tiền thành công nhưng giao dịch bị nghi ngờ (liên quan tới gian lận, vi phạm pháp luật).',
       '09': 'Thẻ/Tài khoản chưa đăng ký dịch vụ InternetBanking.',
@@ -669,13 +1037,19 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
       '79': 'Nhập sai mật khẩu thanh toán quá số lần quy định.',
       '99': 'Lỗi không xác định từ cổng thanh toán.',
     };
-    const reason = code && map[code] ? map[code] : `VNPay từ chối giao dịch (mã ${code ?? 'không rõ'}).`;
+    const reason =
+      code && map[code]
+        ? map[code]
+        : `VNPay từ chối giao dịch (mã ${code ?? 'không rõ'}).`;
     return `${reason} Mã tham chiếu: ${reference}.`;
   }
 
   private async releaseIntent(id: number, reason: string) {
     await this.prisma.$transaction(async (tx) => {
-      const intent = await tx.paymentIntent.findUnique({ where: { id }, include: { items: true } });
+      const intent = await tx.paymentIntent.findUnique({
+        where: { id },
+        include: { items: true },
+      });
       if (!intent || intent.status !== 'PENDING') return;
       // Claim expiry first. The conditional update makes concurrent workers
       // harmless: exactly one transaction can return stock and voucher usage.
@@ -694,7 +1068,11 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
           reason,
         });
       }
-      if (intent.voucherPromotionId) await tx.promotion.update({ where: { id: intent.voucherPromotionId }, data: { usedCount: { decrement: 1 } } });
+      if (intent.voucherPromotionId)
+        await tx.promotion.update({
+          where: { id: intent.voucherPromotionId },
+          data: { usedCount: { decrement: 1 } },
+        });
       await this.pricing.release(tx, { paymentIntentId: id });
       await tx.paymentCartLock.deleteMany({ where: { paymentIntentId: id } });
     });
@@ -732,5 +1110,4 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
       items: payment.items,
     };
   }
-
 }
