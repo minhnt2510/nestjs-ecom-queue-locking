@@ -67,6 +67,8 @@ enum WalletTransactionType {
   REVENUE
   WITHDRAW
   REFUND
+  /// Chuyển tiền rút thất bại: trả lại ví số đã trừ lúc duyệt
+  WITHDRAW_REVERSAL
 }
 
 enum PaymentIntentStatus {
@@ -86,8 +88,18 @@ enum PaymentMethod {
 
 enum WithdrawalStatus {
   PENDING
+  /// Đã duyệt và đã trừ ví, chờ sàn chuyển tiền (có thể nằm trong một đợt chi)
   APPROVED
+  /// Sàn đã chuyển tiền, có mã giao dịch ngân hàng
+  PAID
+  /// Chuyển tiền lỗi, đã trả lại ví
+  FAILED
   REJECTED
+}
+
+enum PayoutBatchStatus {
+  PROCESSING
+  COMPLETED
 }
 
 enum ModerationStatus {
@@ -214,6 +226,7 @@ model User {
   wallet             Wallet?
   withdrawalRequests WithdrawalRequest[] @relation("WithdrawalRequests")
   withdrawalReviews  WithdrawalRequest[] @relation("WithdrawalReviews")
+  payoutAccount      ShopPayoutAccount?
 
   notifications      Notification[]
   addresses          UserAddress[]
@@ -874,14 +887,47 @@ model WithdrawalRequest {
   reviewedById Int?
   reviewedAt   DateTime?
   note         String?
+  payoutBatchId Int?
+  bankReference String? // mã giao dịch ngân hàng khi sàn đã chuyển
+  paidAt        DateTime?
+  failureReason String?
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
 
-  wallet     Wallet @relation(fields: [walletId], references: [id])
-  seller     User   @relation("WithdrawalRequests", fields: [sellerId], references: [id])
-  reviewedBy User?  @relation("WithdrawalReviews", fields: [reviewedById], references: [id])
+  wallet      Wallet       @relation(fields: [walletId], references: [id])
+  seller      User         @relation("WithdrawalRequests", fields: [sellerId], references: [id])
+  reviewedBy  User?        @relation("WithdrawalReviews", fields: [reviewedById], references: [id])
+  payoutBatch PayoutBatch? @relation(fields: [payoutBatchId], references: [id])
 
   @@index([status, createdAt])
+  @@index([payoutBatchId])
+}
+
+/// Đợt chi: gom các lệnh rút đã duyệt để chuyển khoản hàng loạt rồi đánh dấu đã chi một lần
+model PayoutBatch {
+  id          Int               @id @default(autoincrement())
+  status      PayoutBatchStatus @default(PROCESSING)
+  totalAmount BigInt // đồng
+  itemCount   Int
+  createdById Int
+  note        String?
+  createdAt   DateTime          @default(now())
+  completedAt DateTime?
+
+  withdrawals WithdrawalRequest[]
+}
+
+/// Tài khoản ngân hàng nhận tiền của shop, dùng mặc định cho các lệnh rút
+model ShopPayoutAccount {
+  id            Int      @id @default(autoincrement())
+  userId        Int      @unique
+  bankName      String
+  accountNumber String
+  accountHolder String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
 }
 
 model Conversation {

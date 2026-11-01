@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ZodSerializerDto } from 'nestjs-zod';
 import { PERMISSIONS } from '../../shared/constants/role.constants.js';
@@ -12,6 +12,8 @@ import {
 import {
   CreateWithdrawalDto,
   FinanceSummaryResponseDto,
+  PayoutAccountDto,
+  PayoutAccountResponseDto,
   TransactionListResponseDto,
   WithdrawalListResponseDto,
   WithdrawalResponseDto,
@@ -45,6 +47,24 @@ export class FinanceController {
       Number(page ?? 1),
       Number(limit ?? 10),
     );
+  }
+
+  /** Tài khoản ngân hàng nhận tiền của shop (dùng mặc định cho lệnh rút) */
+  @Get('payout-account')
+  @RequirePermissions(PERMISSIONS.finance.read)
+  @ApiZodOkResponse(PayoutAccountResponseDto)
+  @ZodSerializerDto(PayoutAccountResponseDto)
+  payoutAccount(@CurrentUser() user: AuthUser) {
+    return this.financeService.getPayoutAccount(user.shopId);
+  }
+
+  @Put('payout-account')
+  @RequirePermissions(PERMISSIONS.finance.withdraw)
+  @ApiZodBody(PayoutAccountDto)
+  @ApiZodOkResponse(PayoutAccountResponseDto)
+  @ZodSerializerDto(PayoutAccountResponseDto)
+  savePayoutAccount(@Body() dto: PayoutAccountDto, @CurrentUser() user: AuthUser) {
+    return this.financeService.savePayoutAccount(user.shopId, dto);
   }
 
   @Post('withdrawals')

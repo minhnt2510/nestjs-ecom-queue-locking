@@ -7,7 +7,27 @@ import { PrismaService } from '../../shared/services/prisma.service.js';
 import { lineAmount, orderMerchandiseTotal, platformFee, PLATFORM_FEE_PERCENT, sellerNet, toDong } from '../../shared/utils/money.js';
 import { NotificationService } from '../notification/notification.service.js';
 import { OPEN_STATUSES, RETURN_WINDOW_DAYS } from '../returns/returns.core.js';
-import { CreateWithdrawalDto, ReviewWithdrawalDto } from './dto/finance.dto.js';
+import {
+  CompletePayoutBatchDto,
+  CreatePayoutBatchDto,
+  CreateWithdrawalDto,
+  MarkPayoutDto,
+  PayoutAccountDto,
+  ReviewWithdrawalDto,
+} from './dto/finance.dto.js';
+import {
+  approvalError,
+  batchStatusFor,
+  buildPayoutCsv,
+  MAX_BATCH_ITEMS,
+  MIN_WITHDRAWAL,
+  normalizeAccountNumber,
+  normalizeHolderName,
+  withdrawalRequestError,
+  type WithdrawalStatusName,
+} from './payout.core.js';
+
+const SELLER_SELECT = { select: { id: true, name: true, shopName: true } } as const;
 
 /** Đơn giao trong khoảng này mà chưa có doanh thu trong ví thì job đối soát ghi bù. */
 const CREDIT_SWEEP_DAYS = 30;
@@ -104,13 +124,15 @@ export class FinanceService implements OnModuleInit {
 
   async summary(userId: number) {
     const wallet = await this.walletRepository.getOrCreate(userId);
-    const [totalRevenue, totalWithdrawn, pendingWithdrawal, hold] = await Promise.all([
+    const [totalRevenue, totalWithdrawn, reversed, pendingWithdrawal, paying, hold] = await Promise.all([
       this.walletRepository.sumAmount(wallet.id, 'REVENUE'),
       this.walletRepository.sumAmount(wallet.id, 'WITHDRAW'),
+      this.walletRepository.sumAmount(wallet.id, 'WITHDRAW_REVERSAL'),
       this.walletRepository.pendingWithdrawalSum(wallet.id),
+      this.prisma.withdrawalRequest.aggregate({ where: { walletId: wallet.id, status: 'APPROVED' }, _sum: { amount: true } }),
       this.heldRevenue(userId, wallet.id),
     ]);
-    // WITHDRAW lưu âm → đổi dấu cho số dương
+    // WITHDRAW lưu âm, WITHDRAW_REVERSAL (chuyển lỗi, trả lại ví) lưu dương → đổi dấu cho số dương
     return {
       balance: wallet.balance,
       pendingWithdrawal,
@@ -118,8 +140,10 @@ export class FinanceService implements OnModuleInit {
       held: hold.held,
       heldOrders: hold.heldOrders,
       nextReleaseAt: hold.nextReleaseAt,
+      payingWithdrawal: toDong(paying._sum.amount),
+      minWithdrawal: MIN_WITHDRAWAL,
       totalRevenue,
-      totalWithdrawn: -totalWithdrawn,
+      totalWithdrawn: -(totalWithdrawn + reversed),
     };
   }
 
@@ -134,37 +158,49 @@ export class FinanceService implements OnModuleInit {
   }
 
   async createWithdrawal(userId: number, dto: CreateWithdrawalDto) {
-    if (!Number.isSafeInteger(dto.amount) || dto.amount <= 0) {
-      throw new BadRequestException(this.messageService.t('invalidWithdrawalAmount'));
-    }
+    const bank = await this.withdrawalBank(userId, dto);
     // Khóa ví để hai yêu cầu đồng thời không cùng vượt qua kiểm tra số dư (Đ1.7).
     return this.prisma.$transaction(async (tx) => {
       const wallet = await this.walletRepository.lockForUpdate(userId, tx);
       const pending = await this.walletRepository.pendingWithdrawalSum(wallet.id, tx);
-      if (dto.amount > wallet.balance) {
-        throw new BadRequestException(this.messageService.t('insufficientBalance'));
-      }
-      if (dto.amount > wallet.balance - pending) {
-        throw new BadRequestException(this.messageService.t('withdrawalExceedsAvailable'));
-      }
       const { held } = await this.heldRevenue(userId, wallet.id, tx);
-      if (held > 0 && dto.amount > wallet.balance - pending - held) {
-        throw new BadRequestException(
-          `Số tiền rút vượt số dư khả dụng: ${held.toLocaleString('vi-VN')}đ doanh thu đang tạm giữ trong thời hạn đổi trả ${RETURN_WINDOW_DAYS} ngày.`,
-        );
-      }
-      return this.walletRepository.createWithdrawal(
-        {
-          walletId: wallet.id,
-          sellerId: userId,
-          amount: dto.amount,
-          bankName: dto.bankName.trim(),
-          bankAccount: dto.bankAccount.trim(),
-          bankHolder: dto.bankHolder.trim(),
-        },
-        tx,
-      );
+      const error = withdrawalRequestError({ amount: dto.amount, balance: wallet.balance, pending, held });
+      if (error) throw new BadRequestException(error);
+      return this.walletRepository.createWithdrawal({ walletId: wallet.id, sellerId: userId, amount: dto.amount, ...bank }, tx);
     });
+  }
+
+  /** Thông tin ngân hàng của lệnh rút: nhập trực tiếp, hoặc lấy tài khoản nhận tiền shop đã lưu. */
+  private async withdrawalBank(userId: number, dto: CreateWithdrawalDto) {
+    if (dto.bankName?.trim() || dto.bankAccount?.trim() || dto.bankHolder?.trim()) {
+      const bankAccount = normalizeAccountNumber(dto.bankAccount ?? '');
+      const bankHolder = normalizeHolderName(dto.bankHolder ?? '');
+      if (!dto.bankName?.trim() || !bankAccount || bankHolder.length < 2) {
+        throw new BadRequestException('Thông tin ngân hàng chưa đủ: cần tên ngân hàng, số tài khoản (6–19 chữ số) và chủ tài khoản.');
+      }
+      return { bankName: dto.bankName.trim(), bankAccount, bankHolder };
+    }
+    const saved = await this.prisma.shopPayoutAccount.findUnique({ where: { userId } });
+    if (!saved) throw new BadRequestException('Shop chưa có tài khoản nhận tiền. Hãy lưu tài khoản ngân hàng trước khi rút.');
+    return { bankName: saved.bankName, bankAccount: saved.accountNumber, bankHolder: saved.accountHolder };
+  }
+
+  async getPayoutAccount(userId: number) {
+    const account = await this.prisma.shopPayoutAccount.findUnique({
+      where: { userId },
+      select: { bankName: true, accountNumber: true, accountHolder: true, updatedAt: true },
+    });
+    return { account };
+  }
+
+  async savePayoutAccount(userId: number, dto: PayoutAccountDto) {
+    const accountNumber = normalizeAccountNumber(dto.accountNumber);
+    if (!accountNumber) throw new BadRequestException('Số tài khoản phải gồm 6–19 chữ số.');
+    const accountHolder = normalizeHolderName(dto.accountHolder);
+    if (accountHolder.length < 2) throw new BadRequestException('Tên chủ tài khoản không hợp lệ.');
+    const data = { bankName: dto.bankName.trim(), accountNumber, accountHolder };
+    await this.prisma.shopPayoutAccount.upsert({ where: { userId }, update: data, create: { userId, ...data } });
+    return this.getPayoutAccount(userId);
   }
 
   async listWithdrawals(userId: number, page: number, limit: number) {
@@ -210,9 +246,10 @@ export class FinanceService implements OnModuleInit {
           throw new BadRequestException(this.messageService.t('withdrawalAlreadyReviewed'));
         }
         const wallet = await this.walletRepository.lockForUpdate(withdrawal.sellerId, tx);
-        if (withdrawal.amount > wallet.balance) {
-          throw new BadRequestException(this.messageService.t('insufficientBalance'));
-        }
+        // Kiểm tra lại tại thời điểm duyệt: sau khi shop gửi yêu cầu có thể có đơn bị trả hàng.
+        const { held } = await this.heldRevenue(withdrawal.sellerId, wallet.id, tx);
+        const error = approvalError({ amount: withdrawal.amount, balance: wallet.balance, held });
+        if (error) throw new BadRequestException(error);
         const balanceAfter = wallet.balance - withdrawal.amount;
         await tx.wallet.update({
           where: { id: wallet.id },
@@ -226,7 +263,7 @@ export class FinanceService implements OnModuleInit {
             balanceAfter,
             referenceType: 'WITHDRAWAL',
             referenceId: withdrawal.id,
-            note: 'Rút tiền về tài khoản ngân hàng',
+            note: `Rút tiền về ${withdrawal.bankName} ${withdrawal.bankAccount} (lệnh #${withdrawal.id})`,
           },
         });
       });
@@ -248,12 +285,196 @@ export class FinanceService implements OnModuleInit {
     void this.notificationService.notifyShop(withdrawal.sellerId, {
       type: 'WALLET',
       title: 'Yêu cầu rút tiền',
-      message: `Yêu cầu rút ${withdrawal.amount.toLocaleString()}đ đã bị ${dto.status === 'APPROVED' ? 'chấp nhận' : 'từ chối'}`,
+      message:
+        dto.status === 'APPROVED'
+          ? `Yêu cầu rút ${withdrawal.amount.toLocaleString('vi-VN')}đ đã được duyệt, sàn sẽ chuyển tiền trong đợt chi gần nhất`
+          : `Yêu cầu rút ${withdrawal.amount.toLocaleString('vi-VN')}đ đã bị từ chối${dto.note ? `: ${dto.note}` : ''}`,
       referenceId: withdrawal.id,
       referenceType: 'WITHDRAWAL',
     });
 
     return this.walletRepository.findWithdrawalById(id);
+  }
+
+  // ───────────────────────── Chi trả (admin) ─────────────────────────
+
+  /**
+   * Đánh dấu kết quả chuyển tiền của một lệnh đã duyệt. Đã chi: lưu mã giao dịch ngân hàng.
+   * Chi lỗi (sai số tài khoản, tài khoản bị khóa…): trả lại ví đúng số đã trừ lúc duyệt.
+   * Claim theo trạng thái APPROVED nên hai admin thao tác cùng lúc chỉ một lần có hiệu lực.
+   */
+  async markPayout(id: number, dto: MarkPayoutDto, adminId: number) {
+    const w = await this.prisma.withdrawalRequest.findUnique({ where: { id } });
+    if (!w) throw new BadRequestException(this.messageService.t('withdrawalNotFound'));
+    if (w.status !== 'APPROVED') throw new BadRequestException('Chỉ đánh dấu được lệnh đã duyệt đang chờ chuyển tiền.');
+    const amount = toDong(w.amount);
+    await this.prisma.$transaction(async (tx) => {
+      const claimed = await tx.withdrawalRequest.updateMany({
+        where: { id, status: 'APPROVED' },
+        data:
+          dto.result === 'PAID'
+            ? { status: 'PAID', paidAt: new Date(), bankReference: dto.bankReference || null }
+            : { status: 'FAILED', failureReason: dto.reason ?? null },
+      });
+      if (claimed.count !== 1) throw new BadRequestException(this.messageService.t('withdrawalAlreadyReviewed'));
+      if (dto.result === 'FAILED') {
+        const wallet = await this.walletRepository.lockForUpdate(w.sellerId, tx);
+        const balanceAfter = wallet.balance + amount;
+        await tx.wallet.update({ where: { id: wallet.id }, data: { balance: balanceAfter } });
+        await tx.walletTransaction.create({
+          data: {
+            walletId: wallet.id,
+            type: 'WITHDRAW_REVERSAL',
+            amount,
+            balanceAfter,
+            referenceType: 'WITHDRAWAL',
+            referenceId: id,
+            note: `Hoàn lại lệnh rút #${id}: chuyển tiền không thành công`,
+          },
+        });
+      }
+      if (w.payoutBatchId) await this.refreshBatch(tx, w.payoutBatchId);
+    });
+    this.logger.log(`Lệnh rút #${id} → ${dto.result} bởi admin #${adminId}`);
+    void this.notificationService.notifyShop(w.sellerId, {
+      type: 'WALLET',
+      title: dto.result === 'PAID' ? 'Đã chuyển tiền rút' : 'Chuyển tiền rút không thành công',
+      message:
+        dto.result === 'PAID'
+          ? `Sàn đã chuyển ${amount.toLocaleString('vi-VN')}đ về ${w.bankName} ${w.bankAccount}${dto.bankReference ? ` (mã GD ${dto.bankReference})` : ''}`
+          : `Lệnh rút ${amount.toLocaleString('vi-VN')}đ không chuyển được (${dto.reason}). Tiền đã được trả lại ví, hãy kiểm tra tài khoản nhận tiền.`,
+      referenceId: id,
+      referenceType: 'WITHDRAWAL',
+    });
+    return this.walletRepository.findWithdrawalById(id);
+  }
+
+  /** Gom các lệnh đã duyệt chưa thuộc đợt chi nào thành một đợt chi mới. */
+  async createPayoutBatch(dto: CreatePayoutBatchDto, adminId: number) {
+    const candidates = await this.prisma.withdrawalRequest.findMany({
+      where: { status: 'APPROVED', payoutBatchId: null, ...(dto.withdrawalIds?.length ? { id: { in: dto.withdrawalIds } } : {}) },
+      select: { id: true },
+      orderBy: { reviewedAt: 'asc' },
+      take: MAX_BATCH_ITEMS,
+    });
+    if (!candidates.length) throw new BadRequestException('Không có lệnh đã duyệt nào đang chờ vào đợt chi.');
+    const batchId = await this.prisma.$transaction(async (tx) => {
+      const batch = await tx.payoutBatch.create({
+        data: { totalAmount: 0, itemCount: 0, createdById: adminId, note: dto.note || null },
+      });
+      // Claim: lệnh vừa bị đợt chi khác lấy hoặc đổi trạng thái thì không vào đợt này
+      const claimed = await tx.withdrawalRequest.updateMany({
+        where: { id: { in: candidates.map((c) => c.id) }, status: 'APPROVED', payoutBatchId: null },
+        data: { payoutBatchId: batch.id },
+      });
+      if (!claimed.count) throw new BadRequestException('Các lệnh đã được đưa vào đợt chi khác.');
+      const agg = await tx.withdrawalRequest.aggregate({ where: { payoutBatchId: batch.id }, _sum: { amount: true }, _count: true });
+      await tx.payoutBatch.update({ where: { id: batch.id }, data: { totalAmount: agg._sum.amount ?? 0n, itemCount: agg._count } });
+      return batch.id;
+    });
+    return this.getPayoutBatch(batchId);
+  }
+
+  async listPayoutBatches(page: number, limit: number) {
+    const [rows, total] = await Promise.all([
+      this.prisma.payoutBatch.findMany({ orderBy: { createdAt: 'desc' }, skip: (page - 1) * limit, take: limit }),
+      this.prisma.payoutBatch.count(),
+    ]);
+    const counts = rows.length
+      ? await this.prisma.withdrawalRequest.groupBy({
+          by: ['payoutBatchId', 'status'],
+          where: { payoutBatchId: { in: rows.map((r) => r.id) } },
+          _count: true,
+        })
+      : [];
+    const count = (batchId: number, status: WithdrawalStatusName) =>
+      counts.find((c) => c.payoutBatchId === batchId && c.status === status)?._count ?? 0;
+    return {
+      data: rows.map((b) => ({ ...this.batchOut(b), paidCount: count(b.id, 'PAID'), failedCount: count(b.id, 'FAILED') })),
+      total,
+      page,
+      limit,
+    };
+  }
+
+  async getPayoutBatch(id: number) {
+    const batch = await this.prisma.payoutBatch.findUnique({
+      where: { id },
+      include: { withdrawals: { include: { seller: SELLER_SELECT }, orderBy: { id: 'asc' } } },
+    });
+    if (!batch) throw new BadRequestException('Không tìm thấy đợt chi');
+    const { withdrawals, ...rest } = batch;
+    const items = withdrawals.map((w) => ({ ...w, amount: toDong(w.amount) }));
+    return {
+      ...this.batchOut(rest),
+      paidCount: items.filter((w) => w.status === 'PAID').length,
+      failedCount: items.filter((w) => w.status === 'FAILED').length,
+      items,
+    };
+  }
+
+  /** File CSV danh sách chuyển khoản của đợt chi (chỉ các lệnh còn chờ chuyển). */
+  async exportPayoutBatch(id: number) {
+    const batch = await this.getPayoutBatch(id);
+    const csv = buildPayoutCsv(
+      batch.items.map((w) => ({
+        id: w.id,
+        shopName: w.seller.shopName ?? w.seller.name,
+        bankName: w.bankName,
+        bankAccount: w.bankAccount,
+        bankHolder: w.bankHolder,
+        amount: w.amount,
+        status: w.status as WithdrawalStatusName,
+      })),
+    );
+    const rows = batch.items.filter((w) => w.status === 'APPROVED').length;
+    return { filename: `dot-chi-${id}.csv`, csv, rows };
+  }
+
+  /**
+   * Đã chuyển khoản hàng loạt xong: mọi lệnh còn chờ trong đợt chuyển sang Đã chi.
+   * Lệnh chuyển lỗi phải được đánh dấu lỗi riêng trước (để trả lại ví) rồi mới hoàn tất đợt.
+   */
+  async completePayoutBatch(id: number, dto: CompletePayoutBatchDto, adminId: number) {
+    const pending = await this.prisma.withdrawalRequest.findMany({
+      where: { payoutBatchId: id, status: 'APPROVED' },
+      select: { id: true, sellerId: true, amount: true, bankName: true, bankAccount: true },
+    });
+    await this.prisma.$transaction(async (tx) => {
+      const exists = await tx.payoutBatch.findUnique({ where: { id }, select: { id: true } });
+      if (!exists) throw new BadRequestException('Không tìm thấy đợt chi');
+      if (pending.length) {
+        await tx.withdrawalRequest.updateMany({
+          where: { id: { in: pending.map((p) => p.id) }, status: 'APPROVED' },
+          data: { status: 'PAID', paidAt: new Date(), bankReference: dto.bankReference || null },
+        });
+      }
+      await this.refreshBatch(tx, id);
+    });
+    this.logger.log(`Đợt chi #${id}: ${pending.length} lệnh → PAID bởi admin #${adminId}`);
+    for (const w of pending) {
+      void this.notificationService.notifyShop(w.sellerId, {
+        type: 'WALLET',
+        title: 'Đã chuyển tiền rút',
+        message: `Sàn đã chuyển ${toDong(w.amount).toLocaleString('vi-VN')}đ về ${w.bankName} ${w.bankAccount}${dto.bankReference ? ` (mã GD ${dto.bankReference})` : ''}`,
+        referenceId: w.id,
+        referenceType: 'WITHDRAWAL',
+      });
+    }
+    return this.getPayoutBatch(id);
+  }
+
+  private async refreshBatch(tx: Prisma.TransactionClient, batchId: number) {
+    const items = await tx.withdrawalRequest.findMany({ where: { payoutBatchId: batchId }, select: { status: true } });
+    const status = batchStatusFor(items.map((i) => i.status as WithdrawalStatusName));
+    await tx.payoutBatch.update({
+      where: { id: batchId },
+      data: { status, completedAt: status === 'COMPLETED' ? new Date() : null },
+    });
+  }
+
+  private batchOut<T extends { totalAmount: bigint }>(b: T) {
+    return { ...b, totalAmount: toDong(b.totalAmount) };
   }
 
   /** Đơn giao thành công → cộng doanh thu (sau phí 5%) vào ví từng seller. */

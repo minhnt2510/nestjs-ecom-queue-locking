@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../shared/services/prisma.service.js';
 import { PLATFORM_PAID_METHODS } from '../payment/vietqr.js';
 import { buildReport, MAX_ITEMS, paymentIssues, walletIssues, type ReconcileCheck } from './reconcile.core.js';
+import { PAYOUT_OVERDUE_DAYS, withdrawalLedgerIssues, type WithdrawalStatusName } from './payout.core.js';
 
 /** Đơn đã giao quá ngần này phút mà ví chưa có doanh thu mới tính là lệch (job ghi bù chạy 5 phút/lần). */
 const REVENUE_GRACE_MINUTES = 15;
@@ -25,6 +26,8 @@ export class ReconciliationService {
       this.vnpayPayments(),
       this.pendingVnpayRefunds(),
       this.overdueCodRefunds(),
+      this.withdrawalLedger(),
+      this.overduePayouts(),
     ]);
     return buildReport(checks);
   }
@@ -185,6 +188,71 @@ export class ReconciliationService {
         label: r.returnId ? `Trả hàng #${r.returnId} · đơn #${r.orderId}` : `Đơn #${r.orderId}`,
         detail: `${r.amount.toLocaleString('vi-VN')}đ, chờ từ ${r.createdAt.toLocaleString('vi-VN')}`,
         link: r.returnId ? `/admin/returns/${r.returnId}` : null,
+      })),
+    };
+  }
+
+  private async withdrawalLedger(): Promise<ReconcileCheck> {
+    const rows = await this.prisma.$queryRaw<
+      Array<{ id: number; status: string; amount: string; shopName: string | null; debited: string; debitCount: number; reversed: string; reversalCount: number }>
+    >`
+      SELECT w.id, w.status::text AS status, w.amount::text AS amount, u."shopName",
+             COALESCE(SUM(t.amount) FILTER (WHERE t.type = 'WITHDRAW'), 0)::text AS debited,
+             COUNT(t.id) FILTER (WHERE t.type = 'WITHDRAW')::int AS "debitCount",
+             COALESCE(SUM(t.amount) FILTER (WHERE t.type = 'WITHDRAW_REVERSAL'), 0)::text AS reversed,
+             COUNT(t.id) FILTER (WHERE t.type = 'WITHDRAW_REVERSAL')::int AS "reversalCount"
+        FROM "WithdrawalRequest" w
+        JOIN "User" u ON u.id = w."sellerId"
+        LEFT JOIN "WalletTransaction" t ON t."referenceType" = 'WITHDRAWAL' AND t."referenceId" = w.id AND t."walletId" = w."walletId"
+       GROUP BY w.id, u."shopName"
+       ORDER BY w.id DESC`;
+    const bad = rows
+      .map((r) => ({
+        r,
+        issues: withdrawalLedgerIssues({
+          id: r.id,
+          status: r.status as WithdrawalStatusName,
+          amount: Number(r.amount),
+          debited: Number(r.debited),
+          debitCount: r.debitCount,
+          reversed: Number(r.reversed),
+          reversalCount: r.reversalCount,
+        }),
+      }))
+      .filter((x) => x.issues.length);
+    return {
+      key: 'withdrawal-ledger',
+      title: 'Lệnh rút và sổ ví',
+      description: `Lệnh đã duyệt/đã chi phải trừ ví đúng một lần; chi lỗi phải được trả lại ví đúng một lần. Đã kiểm ${rows.length} lệnh rút.`,
+      severity: 'ERROR',
+      count: bad.length,
+      amount: null,
+      items: bad.slice(0, MAX_ITEMS).map(({ r, issues }) => ({
+        label: `Lệnh rút #${r.id} · ${r.shopName ?? 'shop'}`,
+        detail: `${r.status}: ${issues.join('; ')}`,
+        link: '/admin/withdrawals',
+      })),
+    };
+  }
+
+  private async overduePayouts(): Promise<ReconcileCheck> {
+    const before = new Date(Date.now() - PAYOUT_OVERDUE_DAYS * 86_400_000);
+    const rows = await this.prisma.withdrawalRequest.findMany({
+      where: { status: 'APPROVED', reviewedAt: { lt: before } },
+      select: { id: true, amount: true, reviewedAt: true, payoutBatchId: true, seller: { select: { shopName: true, name: true } } },
+      orderBy: { reviewedAt: 'asc' },
+    });
+    return {
+      key: 'payout-overdue',
+      title: `Lệnh rút đã duyệt chưa chuyển tiền quá ${PAYOUT_OVERDUE_DAYS} ngày`,
+      description: 'Tiền đã trừ khỏi ví shop nhưng sàn chưa đánh dấu đã chuyển. Đưa vào đợt chi và chuyển khoản, hoặc đánh dấu lỗi để trả lại ví.',
+      severity: 'TODO',
+      count: rows.length,
+      amount: rows.reduce((s, r) => s + Number(r.amount), 0),
+      items: rows.slice(0, MAX_ITEMS).map((r) => ({
+        label: `Lệnh rút #${r.id} · ${r.seller.shopName ?? r.seller.name}`,
+        detail: `${Number(r.amount).toLocaleString('vi-VN')}đ, duyệt lúc ${r.reviewedAt?.toLocaleString('vi-VN') ?? '-'}${r.payoutBatchId ? `, đợt chi #${r.payoutBatchId}` : ', chưa vào đợt chi'}`,
+        link: '/admin/withdrawals',
       })),
     };
   }
