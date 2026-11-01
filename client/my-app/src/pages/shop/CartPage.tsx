@@ -10,11 +10,8 @@ import {
   Minus,
   Plus,
   Trash2,
-  Sparkles,
   Zap,
   Flame,
-  Lightbulb,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Store,
@@ -40,7 +37,6 @@ import { useCart, type CartItemView } from '../../lib/useCart';
 import { Button } from '../../components/ui/Button';
 import { ProductImage } from '../../components/ProductImage';
 import { formatVND, pickName } from '../../lib/format';
-import { optimizeCart, type OptimizeCartResult, type AiEngine } from '../../api/ai';
 
 /** Giá sau khuyến mãi của một item khi chưa có báo giá server (giỏ hàng tạm của khách chưa đăng nhập). */
 function unitPrice(item: CartItemView): number {
@@ -133,157 +129,6 @@ function ShopVouchers({
             );
           })}
         </ul>
-      )}
-    </div>
-  );
-}
-
-function CartAiOptimizer({
-  selectedIds,
-  onApplyVoucher,
-}: {
-  selectedIds: number[];
-  onApplyVoucher: (code: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<OptimizeCartResult | null>(null);
-
-  const handleOptimize = async () => {
-    if (selectedIds.length === 0) {
-      toast.error('Vui lòng chọn ít nhất 1 sản phẩm để AI thẩm định');
-      return;
-    }
-    setLoading(true);
-    try {
-      const res = await optimizeCart({
-        cartItemIds: selectedIds,
-        engine: 'ckey',
-        persona: 'smart_saver',
-      });
-      setResult(res.data);
-      setOpen(true);
-      toast.success('Đã thẩm định giỏ hàng thành công!');
-    } catch {
-      toast.error('AI đang bận, vui lòng thử lại sau giây lát!');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="mb-5 overflow-hidden rounded-xl border border-line bg-paper-emit p-4 shadow-xs transition-all">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-gold/30 bg-ink text-gold shadow-xs">
-            <Sparkles size={16} />
-          </div>
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-ink">
-              AI Thẩm định & Tối ưu giỏ hàng
-            </h3>
-            <p className="text-[11px] text-ink-soft">Săn deal hời, gom đơn freeship và áp mã giảm giá tối ưu</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleOptimize}
-            disabled={loading || selectedIds.length === 0}
-            className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-accent-strong active:scale-[0.99] disabled:opacity-50"
-          >
-            <Sparkles size={13} />
-            {loading ? 'Đang thẩm định...' : 'Thẩm định ngay'}
-          </button>
-          {result && (
-            <button
-              type="button"
-              onClick={() => setOpen(!open)}
-              className="flex items-center gap-1 text-xs font-semibold text-ink-soft hover:text-ink transition-colors"
-            >
-              {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Result Section */}
-      {result && open && (
-        <div className="mt-3.5 space-y-3 border-t border-line pt-3 text-xs animate-in fade-in duration-200">
-          {/* Deal Score Badge */}
-          <div className="flex items-center justify-between rounded-xl border border-line bg-white p-3 shadow-xs">
-            <div>
-              <span className="text-[11px] font-semibold text-ink-soft">Điểm tối ưu (Deal Score)</span>
-              <p className="text-xs font-bold text-ink">
-                {result.dealScore >= 80 ? '🌟 Cực hời, chốt ngay!' : result.dealScore >= 60 ? '👍 Khá ổn, có thể tối ưu thêm' : '⚠️ Chưa tối ưu, xem mẹo bên dưới!'}
-              </p>
-            </div>
-            <div
-              className={clsx(
-                'flex h-12 w-12 items-center justify-center rounded-full font-black text-sm text-white shadow-inner',
-                result.dealScore >= 80 ? 'bg-emerald-600' : result.dealScore >= 60 ? 'bg-gold' : 'bg-accent',
-              )}
-            >
-              {result.dealScore}
-            </div>
-          </div>
-
-          {/* AI Summary */}
-          <div className="rounded-xl border border-line bg-white p-3 leading-relaxed text-ink">
-            {result.summary}
-          </div>
-
-          {/* Savings Tips */}
-          {result.savingsTips && result.savingsTips.length > 0 && (
-            <div className="space-y-1.5">
-              <p className="flex items-center gap-1 text-[11px] font-bold text-ink">
-                <Lightbulb size={13} className="text-gold" /> Mẹo tiết kiệm chi phí:
-              </p>
-              <ul className="space-y-1 pl-1">
-                {result.savingsTips.map((tip, idx) => (
-                  <li key={idx} className="flex items-start gap-1.5 text-[11px] text-ink">
-                    <CheckCircle2 size={12} className="mt-0.5 shrink-0 text-emerald-600" />
-                    <span>{tip}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Recommended Vouchers */}
-          {result.recommendedVouchers && result.recommendedVouchers.length > 0 && (
-            <div className="space-y-1.5 pt-1">
-              <p className="flex items-center gap-1 text-[11px] font-bold text-ink">
-                <BadgePercent size={13} className="text-accent" /> Voucher AI gợi ý áp dụng:
-              </p>
-              <div className="space-y-1">
-                {result.recommendedVouchers.map((v) => (
-                  <div
-                    key={v.code}
-                    className="flex items-center justify-between rounded-lg border border-dashed border-line-strong bg-white px-2.5 py-1.5"
-                  >
-                    <div>
-                      <span className="font-mono font-bold text-ink">{v.code}</span>
-                      <span className="mx-1 text-ink-soft/40">•</span>
-                      <span className="text-[11px] font-semibold text-emerald-600">{v.discount}</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onApplyVoucher(v.code);
-                        toast.success(`Đã áp dụng mã: ${v.code}`);
-                      }}
-                      className="rounded bg-accent px-2 py-0.5 text-[10px] font-bold text-white transition-all hover:bg-accent-strong active:scale-95"
-                    >
-                      Dùng mã này
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
       )}
     </div>
   );
@@ -701,14 +546,6 @@ export function CartPage() {
       ) : (
         <div className="mt-4 grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_360px]">
           <div className="flex flex-col gap-4">
-            {/* AI Cart Optimizer */}
-            {authenticated && items.length > 0 && (
-              <CartAiOptimizer
-                selectedIds={Array.from(selected)}
-                onApplyVoucher={(code) => addCode(code)}
-              />
-            )}
-
             {groups.map((group) => {
               const groupIds = group.items.map((i) => i.id);
               const groupAll = groupIds.every((id) => selected.has(id));
