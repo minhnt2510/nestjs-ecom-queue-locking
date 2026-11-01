@@ -7387,6 +7387,8 @@ export type FinanceControllerSummary200 = {
   held: number;
   heldOrders: number;
   nextReleaseAt: string | null;
+  payingWithdrawal: number;
+  minWithdrawal: number;
   totalRevenue: number;
   totalWithdrawn: number;
 };
@@ -7414,6 +7416,43 @@ export type FinanceControllerTransactions200 = {
   limit: number;
 };
 
+export type FinanceControllerPayoutAccount200Account = {
+  bankName: string;
+  accountNumber: string;
+  accountHolder: string;
+  updatedAt: string;
+} | null;
+
+export type FinanceControllerPayoutAccount200 = {
+  account: FinanceControllerPayoutAccount200Account;
+};
+
+export type FinanceControllerSavePayoutAccountBody = {
+  /**
+     * @minLength 2
+     * @maxLength 100
+     */
+  bankName: string;
+  /** @maxLength 30 */
+  accountNumber: string;
+  /**
+     * @minLength 2
+     * @maxLength 100
+     */
+  accountHolder: string;
+};
+
+export type FinanceControllerSavePayoutAccount200Account = {
+  bankName: string;
+  accountNumber: string;
+  accountHolder: string;
+  updatedAt: string;
+} | null;
+
+export type FinanceControllerSavePayoutAccount200 = {
+  account: FinanceControllerSavePayoutAccount200Account;
+};
+
 export type FinanceControllerCreateWithdrawalBody = {
   /**
      * @maximum 9007199254740991
@@ -7421,11 +7460,11 @@ export type FinanceControllerCreateWithdrawalBody = {
      */
   amount: number;
   /** @maxLength 100 */
-  bankName: string;
+  bankName?: string;
   /** @maxLength 50 */
-  bankAccount: string;
+  bankAccount?: string;
   /** @maxLength 100 */
-  bankHolder: string;
+  bankHolder?: string;
 };
 
 export type FinanceControllerCreateWithdrawal200 = {
@@ -7439,6 +7478,10 @@ export type FinanceControllerCreateWithdrawal200 = {
   reviewedById?: number | null;
   reviewedAt?: string | null;
   note?: string | null;
+  payoutBatchId?: number | null;
+  bankReference?: string | null;
+  paidAt?: string | null;
+  failureReason?: string | null;
   createdAt: string;
 };
 
@@ -7458,6 +7501,10 @@ export type FinanceControllerWithdrawals200DataItem = {
   reviewedById?: number | null;
   reviewedAt?: string | null;
   note?: string | null;
+  payoutBatchId?: number | null;
+  bankReference?: string | null;
+  paidAt?: string | null;
+  failureReason?: string | null;
   createdAt: string;
 };
 
@@ -7491,6 +7538,10 @@ export type ManageWithdrawalControllerFindAll200DataItem = {
   reviewedById?: number | null;
   reviewedAt?: string | null;
   note?: string | null;
+  payoutBatchId?: number | null;
+  bankReference?: string | null;
+  paidAt?: string | null;
+  failureReason?: string | null;
   createdAt: string;
   seller: ManageWithdrawalControllerFindAll200DataItemSeller;
 };
@@ -7527,7 +7578,209 @@ export type ManageWithdrawalControllerReview200 = {
   reviewedById?: number | null;
   reviewedAt?: string | null;
   note?: string | null;
+  payoutBatchId?: number | null;
+  bankReference?: string | null;
+  paidAt?: string | null;
+  failureReason?: string | null;
   createdAt: string;
+};
+
+export type ManageWithdrawalControllerMarkPayoutBodyResult = typeof ManageWithdrawalControllerMarkPayoutBodyResult[keyof typeof ManageWithdrawalControllerMarkPayoutBodyResult];
+
+
+export const ManageWithdrawalControllerMarkPayoutBodyResult = {
+  PAID: 'PAID',
+  FAILED: 'FAILED',
+} as const;
+
+export type ManageWithdrawalControllerMarkPayoutBody = {
+  result: ManageWithdrawalControllerMarkPayoutBodyResult;
+  /** @maxLength 100 */
+  bankReference?: string;
+  /** @maxLength 200 */
+  reason?: string;
+};
+
+export type ManageWithdrawalControllerMarkPayout200 = {
+  id: number;
+  sellerId: number;
+  amount: number;
+  bankName: string;
+  bankAccount: string;
+  bankHolder: string;
+  status: string;
+  reviewedById?: number | null;
+  reviewedAt?: string | null;
+  note?: string | null;
+  payoutBatchId?: number | null;
+  bankReference?: string | null;
+  paidAt?: string | null;
+  failureReason?: string | null;
+  createdAt: string;
+};
+
+export type ManageWithdrawalControllerBatchesParams = {
+page: string;
+limit: string;
+};
+
+export type ManageWithdrawalControllerBatches200DataItem = {
+  id: number;
+  status: string;
+  totalAmount: number;
+  itemCount: number;
+  paidCount: number;
+  failedCount: number;
+  note: string | null;
+  createdById: number;
+  createdAt: string;
+  completedAt: string | null;
+};
+
+export type ManageWithdrawalControllerBatches200 = {
+  data: ManageWithdrawalControllerBatches200DataItem[];
+  total: number;
+  page: number;
+  limit: number;
+};
+
+export type ManageWithdrawalControllerCreateBatchBody = {
+  /**
+     * @maxItems 200
+     * @items.maximum 9007199254740991
+     * @items.exclusiveMinimum 0
+     */
+  withdrawalIds?: number[];
+  /** @maxLength 200 */
+  note?: string;
+};
+
+export type ManageWithdrawalControllerCreateBatch200ItemsItemSeller = {
+  id: number;
+  name: string;
+  shopName: string | null;
+};
+
+export type ManageWithdrawalControllerCreateBatch200ItemsItem = {
+  id: number;
+  sellerId: number;
+  amount: number;
+  bankName: string;
+  bankAccount: string;
+  bankHolder: string;
+  status: string;
+  reviewedById?: number | null;
+  reviewedAt?: string | null;
+  note?: string | null;
+  payoutBatchId?: number | null;
+  bankReference?: string | null;
+  paidAt?: string | null;
+  failureReason?: string | null;
+  createdAt: string;
+  seller: ManageWithdrawalControllerCreateBatch200ItemsItemSeller;
+};
+
+export type ManageWithdrawalControllerCreateBatch200 = {
+  id: number;
+  status: string;
+  totalAmount: number;
+  itemCount: number;
+  paidCount: number;
+  failedCount: number;
+  note: string | null;
+  createdById: number;
+  createdAt: string;
+  completedAt: string | null;
+  items: ManageWithdrawalControllerCreateBatch200ItemsItem[];
+};
+
+export type ManageWithdrawalControllerBatch200ItemsItemSeller = {
+  id: number;
+  name: string;
+  shopName: string | null;
+};
+
+export type ManageWithdrawalControllerBatch200ItemsItem = {
+  id: number;
+  sellerId: number;
+  amount: number;
+  bankName: string;
+  bankAccount: string;
+  bankHolder: string;
+  status: string;
+  reviewedById?: number | null;
+  reviewedAt?: string | null;
+  note?: string | null;
+  payoutBatchId?: number | null;
+  bankReference?: string | null;
+  paidAt?: string | null;
+  failureReason?: string | null;
+  createdAt: string;
+  seller: ManageWithdrawalControllerBatch200ItemsItemSeller;
+};
+
+export type ManageWithdrawalControllerBatch200 = {
+  id: number;
+  status: string;
+  totalAmount: number;
+  itemCount: number;
+  paidCount: number;
+  failedCount: number;
+  note: string | null;
+  createdById: number;
+  createdAt: string;
+  completedAt: string | null;
+  items: ManageWithdrawalControllerBatch200ItemsItem[];
+};
+
+export type ManageWithdrawalControllerExportBatch200 = {
+  filename: string;
+  csv: string;
+  rows: number;
+};
+
+export type ManageWithdrawalControllerCompleteBatchBody = {
+  /** @maxLength 100 */
+  bankReference?: string;
+};
+
+export type ManageWithdrawalControllerCompleteBatch200ItemsItemSeller = {
+  id: number;
+  name: string;
+  shopName: string | null;
+};
+
+export type ManageWithdrawalControllerCompleteBatch200ItemsItem = {
+  id: number;
+  sellerId: number;
+  amount: number;
+  bankName: string;
+  bankAccount: string;
+  bankHolder: string;
+  status: string;
+  reviewedById?: number | null;
+  reviewedAt?: string | null;
+  note?: string | null;
+  payoutBatchId?: number | null;
+  bankReference?: string | null;
+  paidAt?: string | null;
+  failureReason?: string | null;
+  createdAt: string;
+  seller: ManageWithdrawalControllerCompleteBatch200ItemsItemSeller;
+};
+
+export type ManageWithdrawalControllerCompleteBatch200 = {
+  id: number;
+  status: string;
+  totalAmount: number;
+  itemCount: number;
+  paidCount: number;
+  failedCount: number;
+  note: string | null;
+  createdById: number;
+  createdAt: string;
+  completedAt: string | null;
+  items: ManageWithdrawalControllerCompleteBatch200ItemsItem[];
 };
 
 export type ManageReconciliationControllerReconciliation200ChecksItemSeverity = typeof ManageReconciliationControllerReconciliation200ChecksItemSeverity[keyof typeof ManageReconciliationControllerReconciliation200ChecksItemSeverity];
@@ -14669,6 +14922,73 @@ export type StockSubscriptionControllerSubscribe200 = {
 export type StockSubscriptionControllerUnsubscribe200 = {
   skuId: number;
   subscribed: boolean;
+};
+
+export type SellerAssistantControllerChatBodyMessagesItemRole = typeof SellerAssistantControllerChatBodyMessagesItemRole[keyof typeof SellerAssistantControllerChatBodyMessagesItemRole];
+
+
+export const SellerAssistantControllerChatBodyMessagesItemRole = {
+  user: 'user',
+  assistant: 'assistant',
+} as const;
+
+export type SellerAssistantControllerChatBodyMessagesItem = {
+  role: SellerAssistantControllerChatBodyMessagesItemRole;
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  content: string;
+};
+
+export type SellerAssistantControllerChatBody = {
+  /**
+     * @minItems 1
+     * @maxItems 12
+     */
+  messages: SellerAssistantControllerChatBodyMessagesItem[];
+};
+
+export type SellerAssistantControllerChat200LinksItem = {
+  label: string;
+  to: string;
+};
+
+export type SellerAssistantControllerChat200 = {
+  reply: string;
+  tool: string;
+  days: number;
+  links: SellerAssistantControllerChat200LinksItem[];
+  usedAi: boolean;
+  model: string;
+};
+
+export type SellerAssistantControllerSamples200 = {
+  questions: string[];
+};
+
+export type SellerAssistantControllerDigest200SuggestionsItemLevel = typeof SellerAssistantControllerDigest200SuggestionsItemLevel[keyof typeof SellerAssistantControllerDigest200SuggestionsItemLevel];
+
+
+export const SellerAssistantControllerDigest200SuggestionsItemLevel = {
+  HIGH: 'HIGH',
+  MEDIUM: 'MEDIUM',
+  LOW: 'LOW',
+} as const;
+
+export type SellerAssistantControllerDigest200SuggestionsItem = {
+  key: string;
+  level: SellerAssistantControllerDigest200SuggestionsItemLevel;
+  title: string;
+  detail: string;
+  link: string;
+};
+
+export type SellerAssistantControllerDigest200 = {
+  suggestions: SellerAssistantControllerDigest200SuggestionsItem[];
+  summary: string;
+  model: string;
+  generatedAt: string;
 };
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -23445,6 +23765,177 @@ export function useFinanceControllerTransactions<TData = Awaited<ReturnType<type
 
 
 
+export const financeControllerPayoutAccount = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<FinanceControllerPayoutAccount200>> => {
+
+
+    return axios.default.get(
+      `/finance/payout-account`,options
+    );
+  }
+
+
+
+
+export const getFinanceControllerPayoutAccountQueryKey = () => {
+    return [
+    `/finance/payout-account`
+    ] as const;
+    }
+
+
+export const getFinanceControllerPayoutAccountQueryOptions = <TData = Awaited<ReturnType<typeof financeControllerPayoutAccount>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof financeControllerPayoutAccount>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFinanceControllerPayoutAccountQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof financeControllerPayoutAccount>>> = ({ signal }) => financeControllerPayoutAccount({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof financeControllerPayoutAccount>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceControllerPayoutAccountQueryResult = NonNullable<Awaited<ReturnType<typeof financeControllerPayoutAccount>>>
+export type FinanceControllerPayoutAccountQueryError = AxiosError<unknown>
+
+
+export function useFinanceControllerPayoutAccount<TData = Awaited<ReturnType<typeof financeControllerPayoutAccount>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof financeControllerPayoutAccount>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeControllerPayoutAccount>>,
+          TError,
+          Awaited<ReturnType<typeof financeControllerPayoutAccount>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFinanceControllerPayoutAccount<TData = Awaited<ReturnType<typeof financeControllerPayoutAccount>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof financeControllerPayoutAccount>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeControllerPayoutAccount>>,
+          TError,
+          Awaited<ReturnType<typeof financeControllerPayoutAccount>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFinanceControllerPayoutAccount<TData = Awaited<ReturnType<typeof financeControllerPayoutAccount>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof financeControllerPayoutAccount>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useFinanceControllerPayoutAccount<TData = Awaited<ReturnType<typeof financeControllerPayoutAccount>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof financeControllerPayoutAccount>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFinanceControllerPayoutAccountQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const financeControllerSavePayoutAccount = (
+    financeControllerSavePayoutAccountBody: FinanceControllerSavePayoutAccountBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<FinanceControllerSavePayoutAccount200>> => {
+
+
+    return axios.default.put(
+      `/finance/payout-account`,
+      financeControllerSavePayoutAccountBody,options
+    );
+  }
+
+
+
+
+export const getFinanceControllerSavePayoutAccountQueryKey = (financeControllerSavePayoutAccountBody?: FinanceControllerSavePayoutAccountBody,) => {
+    return [
+    'PUT', `/finance/payout-account`, financeControllerSavePayoutAccountBody
+    ] as const;
+    }
+
+
+export const getFinanceControllerSavePayoutAccountQueryOptions = <TData = Awaited<ReturnType<typeof financeControllerSavePayoutAccount>>, TError = AxiosError<unknown>>(financeControllerSavePayoutAccountBody: FinanceControllerSavePayoutAccountBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof financeControllerSavePayoutAccount>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFinanceControllerSavePayoutAccountQueryKey(financeControllerSavePayoutAccountBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof financeControllerSavePayoutAccount>>> = ({ signal }) => financeControllerSavePayoutAccount(financeControllerSavePayoutAccountBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof financeControllerSavePayoutAccount>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceControllerSavePayoutAccountQueryResult = NonNullable<Awaited<ReturnType<typeof financeControllerSavePayoutAccount>>>
+export type FinanceControllerSavePayoutAccountQueryError = AxiosError<unknown>
+
+
+export function useFinanceControllerSavePayoutAccount<TData = Awaited<ReturnType<typeof financeControllerSavePayoutAccount>>, TError = AxiosError<unknown>>(
+ financeControllerSavePayoutAccountBody: FinanceControllerSavePayoutAccountBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof financeControllerSavePayoutAccount>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeControllerSavePayoutAccount>>,
+          TError,
+          Awaited<ReturnType<typeof financeControllerSavePayoutAccount>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFinanceControllerSavePayoutAccount<TData = Awaited<ReturnType<typeof financeControllerSavePayoutAccount>>, TError = AxiosError<unknown>>(
+ financeControllerSavePayoutAccountBody: FinanceControllerSavePayoutAccountBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof financeControllerSavePayoutAccount>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeControllerSavePayoutAccount>>,
+          TError,
+          Awaited<ReturnType<typeof financeControllerSavePayoutAccount>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFinanceControllerSavePayoutAccount<TData = Awaited<ReturnType<typeof financeControllerSavePayoutAccount>>, TError = AxiosError<unknown>>(
+ financeControllerSavePayoutAccountBody: FinanceControllerSavePayoutAccountBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof financeControllerSavePayoutAccount>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useFinanceControllerSavePayoutAccount<TData = Awaited<ReturnType<typeof financeControllerSavePayoutAccount>>, TError = AxiosError<unknown>>(
+ financeControllerSavePayoutAccountBody: FinanceControllerSavePayoutAccountBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof financeControllerSavePayoutAccount>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFinanceControllerSavePayoutAccountQueryOptions(financeControllerSavePayoutAccountBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const financeControllerCreateWithdrawal = (
     financeControllerCreateWithdrawalBody: FinanceControllerCreateWithdrawalBody, options?: AxiosRequestConfig
  ): Promise<AxiosResponse<FinanceControllerCreateWithdrawal200>> => {
@@ -23786,6 +24277,535 @@ export function useManageWithdrawalControllerReview<TData = Awaited<ReturnType<t
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getManageWithdrawalControllerReviewQueryOptions(id,manageWithdrawalControllerReviewBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const manageWithdrawalControllerMarkPayout = (
+    id: number,
+    manageWithdrawalControllerMarkPayoutBody: ManageWithdrawalControllerMarkPayoutBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ManageWithdrawalControllerMarkPayout200>> => {
+
+
+    return axios.default.patch(
+      `/manage/withdrawals/${id}/payout`,
+      manageWithdrawalControllerMarkPayoutBody,options
+    );
+  }
+
+
+
+
+export const getManageWithdrawalControllerMarkPayoutQueryKey = (id: number,
+    manageWithdrawalControllerMarkPayoutBody?: ManageWithdrawalControllerMarkPayoutBody,) => {
+    return [
+    'PATCH', `/manage/withdrawals/${id}/payout`, manageWithdrawalControllerMarkPayoutBody
+    ] as const;
+    }
+
+
+export const getManageWithdrawalControllerMarkPayoutQueryOptions = <TData = Awaited<ReturnType<typeof manageWithdrawalControllerMarkPayout>>, TError = AxiosError<unknown>>(id: number,
+    manageWithdrawalControllerMarkPayoutBody: ManageWithdrawalControllerMarkPayoutBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerMarkPayout>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageWithdrawalControllerMarkPayoutQueryKey(id,manageWithdrawalControllerMarkPayoutBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageWithdrawalControllerMarkPayout>>> = ({ signal }) => manageWithdrawalControllerMarkPayout(id,manageWithdrawalControllerMarkPayoutBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerMarkPayout>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageWithdrawalControllerMarkPayoutQueryResult = NonNullable<Awaited<ReturnType<typeof manageWithdrawalControllerMarkPayout>>>
+export type ManageWithdrawalControllerMarkPayoutQueryError = AxiosError<unknown>
+
+
+export function useManageWithdrawalControllerMarkPayout<TData = Awaited<ReturnType<typeof manageWithdrawalControllerMarkPayout>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageWithdrawalControllerMarkPayoutBody: ManageWithdrawalControllerMarkPayoutBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerMarkPayout>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageWithdrawalControllerMarkPayout>>,
+          TError,
+          Awaited<ReturnType<typeof manageWithdrawalControllerMarkPayout>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageWithdrawalControllerMarkPayout<TData = Awaited<ReturnType<typeof manageWithdrawalControllerMarkPayout>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageWithdrawalControllerMarkPayoutBody: ManageWithdrawalControllerMarkPayoutBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerMarkPayout>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageWithdrawalControllerMarkPayout>>,
+          TError,
+          Awaited<ReturnType<typeof manageWithdrawalControllerMarkPayout>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageWithdrawalControllerMarkPayout<TData = Awaited<ReturnType<typeof manageWithdrawalControllerMarkPayout>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageWithdrawalControllerMarkPayoutBody: ManageWithdrawalControllerMarkPayoutBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerMarkPayout>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageWithdrawalControllerMarkPayout<TData = Awaited<ReturnType<typeof manageWithdrawalControllerMarkPayout>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageWithdrawalControllerMarkPayoutBody: ManageWithdrawalControllerMarkPayoutBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerMarkPayout>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageWithdrawalControllerMarkPayoutQueryOptions(id,manageWithdrawalControllerMarkPayoutBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const manageWithdrawalControllerBatches = (
+    params: ManageWithdrawalControllerBatchesParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ManageWithdrawalControllerBatches200>> => {
+
+
+    return axios.default.get(
+      `/manage/withdrawals/batches`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getManageWithdrawalControllerBatchesQueryKey = (params?: ManageWithdrawalControllerBatchesParams,) => {
+    return [
+    `/manage/withdrawals/batches`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getManageWithdrawalControllerBatchesQueryOptions = <TData = Awaited<ReturnType<typeof manageWithdrawalControllerBatches>>, TError = AxiosError<unknown>>(params: ManageWithdrawalControllerBatchesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerBatches>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageWithdrawalControllerBatchesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageWithdrawalControllerBatches>>> = ({ signal }) => manageWithdrawalControllerBatches(params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerBatches>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageWithdrawalControllerBatchesQueryResult = NonNullable<Awaited<ReturnType<typeof manageWithdrawalControllerBatches>>>
+export type ManageWithdrawalControllerBatchesQueryError = AxiosError<unknown>
+
+
+export function useManageWithdrawalControllerBatches<TData = Awaited<ReturnType<typeof manageWithdrawalControllerBatches>>, TError = AxiosError<unknown>>(
+ params: ManageWithdrawalControllerBatchesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerBatches>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageWithdrawalControllerBatches>>,
+          TError,
+          Awaited<ReturnType<typeof manageWithdrawalControllerBatches>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageWithdrawalControllerBatches<TData = Awaited<ReturnType<typeof manageWithdrawalControllerBatches>>, TError = AxiosError<unknown>>(
+ params: ManageWithdrawalControllerBatchesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerBatches>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageWithdrawalControllerBatches>>,
+          TError,
+          Awaited<ReturnType<typeof manageWithdrawalControllerBatches>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageWithdrawalControllerBatches<TData = Awaited<ReturnType<typeof manageWithdrawalControllerBatches>>, TError = AxiosError<unknown>>(
+ params: ManageWithdrawalControllerBatchesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerBatches>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageWithdrawalControllerBatches<TData = Awaited<ReturnType<typeof manageWithdrawalControllerBatches>>, TError = AxiosError<unknown>>(
+ params: ManageWithdrawalControllerBatchesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerBatches>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageWithdrawalControllerBatchesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const manageWithdrawalControllerCreateBatch = (
+    manageWithdrawalControllerCreateBatchBody: ManageWithdrawalControllerCreateBatchBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ManageWithdrawalControllerCreateBatch200>> => {
+
+
+    return axios.default.post(
+      `/manage/withdrawals/batches`,
+      manageWithdrawalControllerCreateBatchBody,options
+    );
+  }
+
+
+
+
+export const getManageWithdrawalControllerCreateBatchQueryKey = (manageWithdrawalControllerCreateBatchBody?: ManageWithdrawalControllerCreateBatchBody,) => {
+    return [
+    'POST', `/manage/withdrawals/batches`, manageWithdrawalControllerCreateBatchBody
+    ] as const;
+    }
+
+
+export const getManageWithdrawalControllerCreateBatchQueryOptions = <TData = Awaited<ReturnType<typeof manageWithdrawalControllerCreateBatch>>, TError = AxiosError<unknown>>(manageWithdrawalControllerCreateBatchBody: ManageWithdrawalControllerCreateBatchBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerCreateBatch>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageWithdrawalControllerCreateBatchQueryKey(manageWithdrawalControllerCreateBatchBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageWithdrawalControllerCreateBatch>>> = ({ signal }) => manageWithdrawalControllerCreateBatch(manageWithdrawalControllerCreateBatchBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerCreateBatch>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageWithdrawalControllerCreateBatchQueryResult = NonNullable<Awaited<ReturnType<typeof manageWithdrawalControllerCreateBatch>>>
+export type ManageWithdrawalControllerCreateBatchQueryError = AxiosError<unknown>
+
+
+export function useManageWithdrawalControllerCreateBatch<TData = Awaited<ReturnType<typeof manageWithdrawalControllerCreateBatch>>, TError = AxiosError<unknown>>(
+ manageWithdrawalControllerCreateBatchBody: ManageWithdrawalControllerCreateBatchBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerCreateBatch>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageWithdrawalControllerCreateBatch>>,
+          TError,
+          Awaited<ReturnType<typeof manageWithdrawalControllerCreateBatch>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageWithdrawalControllerCreateBatch<TData = Awaited<ReturnType<typeof manageWithdrawalControllerCreateBatch>>, TError = AxiosError<unknown>>(
+ manageWithdrawalControllerCreateBatchBody: ManageWithdrawalControllerCreateBatchBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerCreateBatch>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageWithdrawalControllerCreateBatch>>,
+          TError,
+          Awaited<ReturnType<typeof manageWithdrawalControllerCreateBatch>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageWithdrawalControllerCreateBatch<TData = Awaited<ReturnType<typeof manageWithdrawalControllerCreateBatch>>, TError = AxiosError<unknown>>(
+ manageWithdrawalControllerCreateBatchBody: ManageWithdrawalControllerCreateBatchBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerCreateBatch>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageWithdrawalControllerCreateBatch<TData = Awaited<ReturnType<typeof manageWithdrawalControllerCreateBatch>>, TError = AxiosError<unknown>>(
+ manageWithdrawalControllerCreateBatchBody: ManageWithdrawalControllerCreateBatchBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerCreateBatch>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageWithdrawalControllerCreateBatchQueryOptions(manageWithdrawalControllerCreateBatchBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const manageWithdrawalControllerBatch = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ManageWithdrawalControllerBatch200>> => {
+
+
+    return axios.default.get(
+      `/manage/withdrawals/batches/${id}`,options
+    );
+  }
+
+
+
+
+export const getManageWithdrawalControllerBatchQueryKey = (id: number,) => {
+    return [
+    `/manage/withdrawals/batches/${id}`
+    ] as const;
+    }
+
+
+export const getManageWithdrawalControllerBatchQueryOptions = <TData = Awaited<ReturnType<typeof manageWithdrawalControllerBatch>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerBatch>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageWithdrawalControllerBatchQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageWithdrawalControllerBatch>>> = ({ signal }) => manageWithdrawalControllerBatch(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerBatch>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageWithdrawalControllerBatchQueryResult = NonNullable<Awaited<ReturnType<typeof manageWithdrawalControllerBatch>>>
+export type ManageWithdrawalControllerBatchQueryError = AxiosError<unknown>
+
+
+export function useManageWithdrawalControllerBatch<TData = Awaited<ReturnType<typeof manageWithdrawalControllerBatch>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerBatch>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageWithdrawalControllerBatch>>,
+          TError,
+          Awaited<ReturnType<typeof manageWithdrawalControllerBatch>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageWithdrawalControllerBatch<TData = Awaited<ReturnType<typeof manageWithdrawalControllerBatch>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerBatch>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageWithdrawalControllerBatch>>,
+          TError,
+          Awaited<ReturnType<typeof manageWithdrawalControllerBatch>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageWithdrawalControllerBatch<TData = Awaited<ReturnType<typeof manageWithdrawalControllerBatch>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerBatch>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageWithdrawalControllerBatch<TData = Awaited<ReturnType<typeof manageWithdrawalControllerBatch>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerBatch>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageWithdrawalControllerBatchQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const manageWithdrawalControllerExportBatch = (
+    id: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ManageWithdrawalControllerExportBatch200>> => {
+
+
+    return axios.default.get(
+      `/manage/withdrawals/batches/${id}/export`,options
+    );
+  }
+
+
+
+
+export const getManageWithdrawalControllerExportBatchQueryKey = (id: number,) => {
+    return [
+    `/manage/withdrawals/batches/${id}/export`
+    ] as const;
+    }
+
+
+export const getManageWithdrawalControllerExportBatchQueryOptions = <TData = Awaited<ReturnType<typeof manageWithdrawalControllerExportBatch>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerExportBatch>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageWithdrawalControllerExportBatchQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageWithdrawalControllerExportBatch>>> = ({ signal }) => manageWithdrawalControllerExportBatch(id, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerExportBatch>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageWithdrawalControllerExportBatchQueryResult = NonNullable<Awaited<ReturnType<typeof manageWithdrawalControllerExportBatch>>>
+export type ManageWithdrawalControllerExportBatchQueryError = AxiosError<unknown>
+
+
+export function useManageWithdrawalControllerExportBatch<TData = Awaited<ReturnType<typeof manageWithdrawalControllerExportBatch>>, TError = AxiosError<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerExportBatch>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageWithdrawalControllerExportBatch>>,
+          TError,
+          Awaited<ReturnType<typeof manageWithdrawalControllerExportBatch>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageWithdrawalControllerExportBatch<TData = Awaited<ReturnType<typeof manageWithdrawalControllerExportBatch>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerExportBatch>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageWithdrawalControllerExportBatch>>,
+          TError,
+          Awaited<ReturnType<typeof manageWithdrawalControllerExportBatch>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageWithdrawalControllerExportBatch<TData = Awaited<ReturnType<typeof manageWithdrawalControllerExportBatch>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerExportBatch>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageWithdrawalControllerExportBatch<TData = Awaited<ReturnType<typeof manageWithdrawalControllerExportBatch>>, TError = AxiosError<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerExportBatch>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageWithdrawalControllerExportBatchQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const manageWithdrawalControllerCompleteBatch = (
+    id: number,
+    manageWithdrawalControllerCompleteBatchBody: ManageWithdrawalControllerCompleteBatchBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<ManageWithdrawalControllerCompleteBatch200>> => {
+
+
+    return axios.default.post(
+      `/manage/withdrawals/batches/${id}/complete`,
+      manageWithdrawalControllerCompleteBatchBody,options
+    );
+  }
+
+
+
+
+export const getManageWithdrawalControllerCompleteBatchQueryKey = (id: number,
+    manageWithdrawalControllerCompleteBatchBody?: ManageWithdrawalControllerCompleteBatchBody,) => {
+    return [
+    'POST', `/manage/withdrawals/batches/${id}/complete`, manageWithdrawalControllerCompleteBatchBody
+    ] as const;
+    }
+
+
+export const getManageWithdrawalControllerCompleteBatchQueryOptions = <TData = Awaited<ReturnType<typeof manageWithdrawalControllerCompleteBatch>>, TError = AxiosError<unknown>>(id: number,
+    manageWithdrawalControllerCompleteBatchBody: ManageWithdrawalControllerCompleteBatchBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerCompleteBatch>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManageWithdrawalControllerCompleteBatchQueryKey(id,manageWithdrawalControllerCompleteBatchBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manageWithdrawalControllerCompleteBatch>>> = ({ signal }) => manageWithdrawalControllerCompleteBatch(id,manageWithdrawalControllerCompleteBatchBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerCompleteBatch>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ManageWithdrawalControllerCompleteBatchQueryResult = NonNullable<Awaited<ReturnType<typeof manageWithdrawalControllerCompleteBatch>>>
+export type ManageWithdrawalControllerCompleteBatchQueryError = AxiosError<unknown>
+
+
+export function useManageWithdrawalControllerCompleteBatch<TData = Awaited<ReturnType<typeof manageWithdrawalControllerCompleteBatch>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageWithdrawalControllerCompleteBatchBody: ManageWithdrawalControllerCompleteBatchBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerCompleteBatch>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageWithdrawalControllerCompleteBatch>>,
+          TError,
+          Awaited<ReturnType<typeof manageWithdrawalControllerCompleteBatch>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageWithdrawalControllerCompleteBatch<TData = Awaited<ReturnType<typeof manageWithdrawalControllerCompleteBatch>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageWithdrawalControllerCompleteBatchBody: ManageWithdrawalControllerCompleteBatchBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerCompleteBatch>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manageWithdrawalControllerCompleteBatch>>,
+          TError,
+          Awaited<ReturnType<typeof manageWithdrawalControllerCompleteBatch>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useManageWithdrawalControllerCompleteBatch<TData = Awaited<ReturnType<typeof manageWithdrawalControllerCompleteBatch>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageWithdrawalControllerCompleteBatchBody: ManageWithdrawalControllerCompleteBatchBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerCompleteBatch>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useManageWithdrawalControllerCompleteBatch<TData = Awaited<ReturnType<typeof manageWithdrawalControllerCompleteBatch>>, TError = AxiosError<unknown>>(
+ id: number,
+    manageWithdrawalControllerCompleteBatchBody: ManageWithdrawalControllerCompleteBatchBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manageWithdrawalControllerCompleteBatch>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getManageWithdrawalControllerCompleteBatchQueryOptions(id,manageWithdrawalControllerCompleteBatchBody,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -41390,6 +42410,262 @@ export function useStockSubscriptionControllerUnsubscribe<TData = Awaited<Return
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getStockSubscriptionControllerUnsubscribeQueryOptions(skuId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerAssistantControllerChat = (
+    sellerAssistantControllerChatBody: SellerAssistantControllerChatBody, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<SellerAssistantControllerChat200>> => {
+
+
+    return axios.default.post(
+      `/seller/assistant/chat`,
+      sellerAssistantControllerChatBody,options
+    );
+  }
+
+
+
+
+export const getSellerAssistantControllerChatQueryKey = (sellerAssistantControllerChatBody?: SellerAssistantControllerChatBody,) => {
+    return [
+    'POST', `/seller/assistant/chat`, sellerAssistantControllerChatBody
+    ] as const;
+    }
+
+
+export const getSellerAssistantControllerChatQueryOptions = <TData = Awaited<ReturnType<typeof sellerAssistantControllerChat>>, TError = AxiosError<unknown>>(sellerAssistantControllerChatBody: SellerAssistantControllerChatBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerAssistantControllerChat>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerAssistantControllerChatQueryKey(sellerAssistantControllerChatBody);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerAssistantControllerChat>>> = ({ signal }) => sellerAssistantControllerChat(sellerAssistantControllerChatBody, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerAssistantControllerChat>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerAssistantControllerChatQueryResult = NonNullable<Awaited<ReturnType<typeof sellerAssistantControllerChat>>>
+export type SellerAssistantControllerChatQueryError = AxiosError<unknown>
+
+
+export function useSellerAssistantControllerChat<TData = Awaited<ReturnType<typeof sellerAssistantControllerChat>>, TError = AxiosError<unknown>>(
+ sellerAssistantControllerChatBody: SellerAssistantControllerChatBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerAssistantControllerChat>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAssistantControllerChat>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAssistantControllerChat>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerAssistantControllerChat<TData = Awaited<ReturnType<typeof sellerAssistantControllerChat>>, TError = AxiosError<unknown>>(
+ sellerAssistantControllerChatBody: SellerAssistantControllerChatBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerAssistantControllerChat>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAssistantControllerChat>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAssistantControllerChat>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerAssistantControllerChat<TData = Awaited<ReturnType<typeof sellerAssistantControllerChat>>, TError = AxiosError<unknown>>(
+ sellerAssistantControllerChatBody: SellerAssistantControllerChatBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerAssistantControllerChat>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerAssistantControllerChat<TData = Awaited<ReturnType<typeof sellerAssistantControllerChat>>, TError = AxiosError<unknown>>(
+ sellerAssistantControllerChatBody: SellerAssistantControllerChatBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerAssistantControllerChat>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerAssistantControllerChatQueryOptions(sellerAssistantControllerChatBody,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerAssistantControllerSamples = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<SellerAssistantControllerSamples200>> => {
+
+
+    return axios.default.get(
+      `/seller/assistant/samples`,options
+    );
+  }
+
+
+
+
+export const getSellerAssistantControllerSamplesQueryKey = () => {
+    return [
+    `/seller/assistant/samples`
+    ] as const;
+    }
+
+
+export const getSellerAssistantControllerSamplesQueryOptions = <TData = Awaited<ReturnType<typeof sellerAssistantControllerSamples>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerAssistantControllerSamples>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerAssistantControllerSamplesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerAssistantControllerSamples>>> = ({ signal }) => sellerAssistantControllerSamples({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerAssistantControllerSamples>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerAssistantControllerSamplesQueryResult = NonNullable<Awaited<ReturnType<typeof sellerAssistantControllerSamples>>>
+export type SellerAssistantControllerSamplesQueryError = AxiosError<unknown>
+
+
+export function useSellerAssistantControllerSamples<TData = Awaited<ReturnType<typeof sellerAssistantControllerSamples>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerAssistantControllerSamples>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAssistantControllerSamples>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAssistantControllerSamples>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerAssistantControllerSamples<TData = Awaited<ReturnType<typeof sellerAssistantControllerSamples>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerAssistantControllerSamples>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAssistantControllerSamples>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAssistantControllerSamples>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerAssistantControllerSamples<TData = Awaited<ReturnType<typeof sellerAssistantControllerSamples>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerAssistantControllerSamples>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerAssistantControllerSamples<TData = Awaited<ReturnType<typeof sellerAssistantControllerSamples>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerAssistantControllerSamples>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerAssistantControllerSamplesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const sellerAssistantControllerDigest = (
+     options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<SellerAssistantControllerDigest200>> => {
+
+
+    return axios.default.get(
+      `/seller/assistant/digest`,options
+    );
+  }
+
+
+
+
+export const getSellerAssistantControllerDigestQueryKey = () => {
+    return [
+    `/seller/assistant/digest`
+    ] as const;
+    }
+
+
+export const getSellerAssistantControllerDigestQueryOptions = <TData = Awaited<ReturnType<typeof sellerAssistantControllerDigest>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerAssistantControllerDigest>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerAssistantControllerDigestQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerAssistantControllerDigest>>> = ({ signal }) => sellerAssistantControllerDigest({ signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerAssistantControllerDigest>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerAssistantControllerDigestQueryResult = NonNullable<Awaited<ReturnType<typeof sellerAssistantControllerDigest>>>
+export type SellerAssistantControllerDigestQueryError = AxiosError<unknown>
+
+
+export function useSellerAssistantControllerDigest<TData = Awaited<ReturnType<typeof sellerAssistantControllerDigest>>, TError = AxiosError<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerAssistantControllerDigest>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAssistantControllerDigest>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAssistantControllerDigest>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerAssistantControllerDigest<TData = Awaited<ReturnType<typeof sellerAssistantControllerDigest>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerAssistantControllerDigest>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAssistantControllerDigest>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAssistantControllerDigest>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerAssistantControllerDigest<TData = Awaited<ReturnType<typeof sellerAssistantControllerDigest>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerAssistantControllerDigest>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerAssistantControllerDigest<TData = Awaited<ReturnType<typeof sellerAssistantControllerDigest>>, TError = AxiosError<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerAssistantControllerDigest>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerAssistantControllerDigestQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
