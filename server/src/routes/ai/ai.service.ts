@@ -119,6 +119,14 @@ export class AiService {
     }
   }
 
+  /**
+   * Gọi mô hình văn bản cho module khác (trợ lý người bán…): một lần, không thử lại.
+   * Trả text rỗng khi AI không khả dụng để nơi gọi dùng câu trả lời dự phòng.
+   */
+  complete(systemPrompt: string, userPrompt: string) {
+    return this.queryLlm(systemPrompt, userPrompt);
+  }
+
   /** On-demand admin summary. Input contains aggregate counts and order IDs only, never PII. */
   async summarizeCodRisk(evidence: {
     rule: string;
