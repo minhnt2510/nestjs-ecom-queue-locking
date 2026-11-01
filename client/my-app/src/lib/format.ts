@@ -93,7 +93,9 @@ export function orderStatusClass(status: string): string {
 export function withdrawalStatusLabel(status: string): string {
   const labels: Record<string, string> = {
     PENDING: 'Chờ duyệt',
-    APPROVED: 'Đã duyệt',
+    APPROVED: 'Đã duyệt · chờ chuyển',
+    PAID: 'Đã chuyển tiền',
+    FAILED: 'Chuyển lỗi · đã hoàn ví',
     REJECTED: 'Từ chối',
   };
   return labels[status] ?? status;
@@ -102,7 +104,9 @@ export function withdrawalStatusLabel(status: string): string {
 export function withdrawalStatusClass(status: string): string {
   const classes: Record<string, string> = {
     PENDING: 'badge--pending',
-    APPROVED: 'badge--active',
+    APPROVED: 'badge--pending',
+    PAID: 'badge--active',
+    FAILED: 'badge--blocked',
     REJECTED: 'badge--blocked',
   };
   return classes[status] ?? '';
@@ -113,6 +117,7 @@ export function walletTransactionTypeLabel(type: string): string {
     REVENUE: 'Doanh thu',
     WITHDRAW: 'Rút tiền',
     REFUND: 'Hoàn trả',
+    WITHDRAW_REVERSAL: 'Hoàn lệnh rút',
   };
   return labels[type] ?? type;
 }

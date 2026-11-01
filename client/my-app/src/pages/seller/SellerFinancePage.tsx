@@ -6,10 +6,14 @@ import {
   CircleDollarSign,
   Clock3,
   HandCoins,
+  Landmark,
+  Pencil,
   Wallet,
 } from 'lucide-react';
 import {
   financeControllerCreateWithdrawal,
+  financeControllerSavePayoutAccount,
+  useFinanceControllerPayoutAccount,
   useFinanceControllerSummary,
   useFinanceControllerTransactions,
   useFinanceControllerWithdrawals,
@@ -25,12 +29,122 @@ import {
   withdrawalStatusLabel,
 } from '../../lib/format';
 
+const BANKS = [
+  'Vietcombank', 'VietinBank', 'BIDV', 'Agribank', 'MB Bank', 'Techcombank', 'ACB', 'VPBank', 'TPBank',
+  'Sacombank', 'HDBank', 'VIB', 'SHB', 'SeABank', 'OCB', 'MSB', 'Eximbank', 'LPBank', 'Nam A Bank', 'KienlongBank',
+];
+
+/** Tài khoản ngân hàng nhận tiền của shop: lưu một lần, các lệnh rút dùng lại. */
+function PayoutAccountCard() {
+  const queryClient = useQueryClient();
+  const accountQuery = useFinanceControllerPayoutAccount({ query: { select: (res) => res.data.account } });
+  const account = accountQuery.data ?? null;
+  const [editing, setEditing] = useState(false);
+  const [bankName, setBankName] = useState('');
+  const [accountNumber, setAccountNumber] = useState('');
+  const [accountHolder, setAccountHolder] = useState('');
+
+  const startEdit = () => {
+    setBankName(account?.bankName ?? '');
+    setAccountNumber(account?.accountNumber ?? '');
+    setAccountHolder(account?.accountHolder ?? '');
+    setEditing(true);
+  };
+
+  const saveMutation = useMutation({
+    mutationFn: () =>
+      financeControllerSavePayoutAccount({
+        bankName: bankName.trim(),
+        accountNumber: accountNumber.trim(),
+        accountHolder: accountHolder.trim(),
+      }),
+    onSuccess: () => {
+      toast.success('Đã lưu tài khoản nhận tiền');
+      setEditing(false);
+      queryClient.invalidateQueries({ queryKey: ['/finance/payout-account'] });
+    },
+    onError: (err) => toast.error(errorMessage(err)),
+  });
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!/^\d{6,19}$/.test(accountNumber.replace(/[\s.-]/g, ''))) {
+      toast.error('Số tài khoản phải gồm 6–19 chữ số');
+      return;
+    }
+    saveMutation.mutate();
+  };
+
+  if (accountQuery.isPending) {
+    return <div className="rounded-lg bg-white p-5 text-sm text-ink-soft shadow-[var(--shadow-card)]">Đang tải…</div>;
+  }
+
+  if (!editing && account) {
+    return (
+      <div className="rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
+        <div className="flex items-start justify-between gap-3">
+          <p className="flex items-center gap-2 text-sm font-bold text-ink">
+            <Landmark size={16} className="text-accent" aria-hidden />
+            Tài khoản nhận tiền
+          </p>
+          <button type="button" onClick={startEdit} className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
+            <Pencil size={12} aria-hidden /> Đổi tài khoản
+          </button>
+        </div>
+        <p className="mt-3 text-sm font-semibold text-ink">{account.bankName}</p>
+        <p className="tnum mt-0.5 text-sm text-ink">{account.accountNumber}</p>
+        <p className="mt-0.5 text-sm text-ink-soft">{account.accountHolder}</p>
+        <p className="mt-2 text-xs text-ink-soft">Sàn chuyển tiền rút vào tài khoản này. Tên chủ tài khoản phải đúng với ngân hàng, nếu sai lệnh rút sẽ bị chuyển lỗi.</p>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
+      <p className="flex items-center gap-2 text-sm font-bold text-ink">
+        <Landmark size={16} className="text-accent" aria-hidden />
+        {account ? 'Đổi tài khoản nhận tiền' : 'Thêm tài khoản nhận tiền'}
+      </p>
+      {!account && <p className="mt-1 text-xs text-ink-soft">Cần lưu tài khoản ngân hàng trước khi gửi lệnh rút.</p>}
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <label className="block">
+          <span className="label-caps">Ngân hàng</span>
+          <input className="input" list="payout-banks" placeholder="VD: MB Bank" value={bankName} onChange={(e) => setBankName(e.target.value)} required maxLength={100} />
+          <datalist id="payout-banks">
+            {BANKS.map((b) => (
+              <option key={b} value={b} />
+            ))}
+          </datalist>
+        </label>
+        <label className="block">
+          <span className="label-caps">Số tài khoản</span>
+          <input className="input tnum" inputMode="numeric" placeholder="VD: 0123456789" value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} required maxLength={30} />
+        </label>
+        <label className="block sm:col-span-2">
+          <span className="label-caps">Chủ tài khoản</span>
+          <input className="input uppercase" placeholder="NGUYEN VAN A" value={accountHolder} onChange={(e) => setAccountHolder(e.target.value)} required maxLength={100} />
+          <span className="mt-1 block text-xs text-ink-soft">Ghi đúng như trên thẻ/ứng dụng ngân hàng; hệ thống tự bỏ dấu và viết hoa.</span>
+        </label>
+      </div>
+      <div className="mt-4 flex justify-end gap-2">
+        {account && (
+          <Button type="button" variant="ghost" className="btn--sm" onClick={() => setEditing(false)}>
+            Hủy
+          </Button>
+        )}
+        <Button type="submit" className="btn--sm" loading={saveMutation.isPending}>
+          Lưu tài khoản
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 export function SellerFinancePage() {
   const queryClient = useQueryClient();
   const [amount, setAmount] = useState('');
-  const [bankName, setBankName] = useState('');
-  const [bankAccount, setBankAccount] = useState('');
-  const [bankHolder, setBankHolder] = useState('');
+  const accountQuery = useFinanceControllerPayoutAccount({ query: { select: (res) => res.data.account } });
+  const payoutAccount = accountQuery.data ?? null;
 
   const summaryQuery = useFinanceControllerSummary({
     query: { select: (res) => res.data },
@@ -57,6 +171,9 @@ export function SellerFinancePage() {
   const heldOrders = summaryQuery.data?.heldOrders ?? 0;
   const nextReleaseAt = summaryQuery.data?.nextReleaseAt ?? null;
   const totalWithdrawn = summaryQuery.data?.totalWithdrawn ?? 0;
+  // Lệnh đã duyệt (đã trừ ví) đang chờ sàn chuyển tiền
+  const payingWithdrawal = summaryQuery.data?.payingWithdrawal ?? 0;
+  const minWithdrawal = summaryQuery.data?.minWithdrawal ?? 50000;
   const pendingRevenue =
     ordersQuery.data
       ?.filter((o) =>
@@ -76,12 +193,8 @@ export function SellerFinancePage() {
 
   const withdrawMutation = useMutation({
     mutationFn: () =>
-      financeControllerCreateWithdrawal({
-        amount: Number(amount),
-        bankName: bankName.trim(),
-        bankAccount: bankAccount.trim(),
-        bankHolder: bankHolder.trim(),
-      }),
+      // Không gửi thông tin ngân hàng: server dùng tài khoản nhận tiền shop đã lưu
+      financeControllerCreateWithdrawal({ amount: Number(amount) }),
     onSuccess: () => {
       toast.success('Đã gửi lệnh rút tiền, chờ admin duyệt');
       setAmount('');
@@ -93,6 +206,10 @@ export function SellerFinancePage() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (Number(amount) < minWithdrawal) {
+      toast.error(`Số tiền rút tối thiểu là ${formatVND(minWithdrawal)}`);
+      return;
+    }
     withdrawMutation.mutate();
   };
 
@@ -167,7 +284,7 @@ export function SellerFinancePage() {
                 <span className="label-caps">Số tiền rút</span>
                 <input
                   type="number"
-                  min="1000"
+                  min={minWithdrawal}
                   step="1000"
                   max={available}
                   className="input"
@@ -184,6 +301,12 @@ export function SellerFinancePage() {
                       {nextReleaseAt ? `, đợt gần nhất mở khoá lúc ${new Date(nextReleaseAt).toLocaleString('vi-VN')}` : ''}
                     </>
                   )}
+                  {' '}· Tối thiểu <b className="tnum">{formatVND(minWithdrawal)}</b>
+                  {payingWithdrawal > 0 && (
+                    <>
+                      {' '}· Đã duyệt, sàn đang chuyển <b className="tnum">{formatVND(payingWithdrawal)}</b>
+                    </>
+                  )}
                   {pendingWithdrawal > 0 && (
                     <>
                       {' '}· Số dư ví {formatVND(balance)}, đang chờ duyệt rút{' '}
@@ -192,46 +315,27 @@ export function SellerFinancePage() {
                   )}
                 </span>
               </label>
-              <label className="block">
-                <span className="label-caps">Ngân hàng</span>
-                <input
-                  className="input"
-                  placeholder="VD: Vietcombank"
-                  value={bankName}
-                  onChange={(e) => setBankName(e.target.value)}
-                  required
-                />
-              </label>
-              <label className="block">
-                <span className="label-caps">Số tài khoản</span>
-                <input
-                  className="input"
-                  placeholder="VD: 0123456789"
-                  value={bankAccount}
-                  onChange={(e) => setBankAccount(e.target.value)}
-                  required
-                />
-              </label>
-              <label className="block sm:col-span-2">
-                <span className="label-caps">Chủ tài khoản</span>
-                <input
-                  className="input"
-                  placeholder="Tên người nhận"
-                  value={bankHolder}
-                  onChange={(e) => setBankHolder(e.target.value)}
-                  required
-                />
-              </label>
+              <p className="text-xs text-ink-soft sm:col-span-2">
+                {payoutAccount ? (
+                  <>
+                    Chuyển về <b className="text-ink">{payoutAccount.bankName}</b> · {payoutAccount.accountNumber} · {payoutAccount.accountHolder}
+                  </>
+                ) : (
+                  <span className="text-error">Chưa có tài khoản nhận tiền: hãy lưu tài khoản ngân hàng ở khung bên dưới.</span>
+                )}
+              </p>
             </div>
             <Button
               type="submit"
               className="mt-4 w-full"
               loading={withdrawMutation.isPending}
-              disabled={available <= 0 || Number(amount) > available}
+              disabled={!payoutAccount || available < minWithdrawal || Number(amount) > available}
             >
               Gửi lệnh rút tiền
             </Button>
           </form>
+
+          <PayoutAccountCard />
 
           <div className="rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
             <p className="text-sm font-bold text-ink">Lệnh rút tiền</p>
@@ -253,6 +357,14 @@ export function SellerFinancePage() {
                         {w.bankName} · {w.bankHolder} ·{' '}
                         {formatDateTime(w.createdAt)}
                       </p>
+                      {w.status === 'PAID' && (
+                        <p className="mt-0.5 text-xs text-emerald-700">
+                          Đã chuyển{w.paidAt ? ` lúc ${formatDateTime(w.paidAt)}` : ''}{w.bankReference ? ` · mã GD ${w.bankReference}` : ''}
+                        </p>
+                      )}
+                      {w.status === 'FAILED' && w.failureReason && (
+                        <p className="mt-0.5 text-xs text-error">Chuyển lỗi: {w.failureReason}. Tiền đã trả lại ví.</p>
+                      )}
                       {w.note && (
                         <p className="mt-0.5 text-xs text-ink-soft">{w.note}</p>
                       )}
