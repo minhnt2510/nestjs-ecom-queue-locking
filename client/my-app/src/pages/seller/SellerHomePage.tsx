@@ -31,6 +31,7 @@ import {
   useAnalyticsControllerOverview,
 } from "../../api/hooks";
 import { formatVND } from "../../lib/format";
+import { SellerAiDigest } from "../../components/seller/SellerAiDigest";
 
 export function SellerHomePage() {
   const [alertFilter, setAlertFilter] = useState<"all" | "op" | "stock">("all");
@@ -117,6 +118,8 @@ export function SellerHomePage() {
           </Link>
         </div>
       </div>
+      {/* Gợi ý hôm nay từ trợ lý AI */}
+      <SellerAiDigest />
       {/* 2. TOP EXECUTIVE KPI CARDS ROW */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* KPI 1: Revenue */}

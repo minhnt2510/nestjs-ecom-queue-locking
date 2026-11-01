@@ -25,6 +25,7 @@ import { SellerHeader } from "./SellerHeader";
 import { useAuth } from "../../auth/AuthContext";
 import { tokenStore } from "../../api/token";
 import { useChatInbox } from "../../lib/useChatInbox";
+import { SellerAssistantChat } from "../../components/seller/SellerAssistantChat";
 
 const LINKS = [
   { to: "/seller", label: "Tổng quan", icon: LayoutDashboard, end: true },
@@ -145,6 +146,8 @@ export function SellerLayout() {
           </main>
         </div>
       </div>
+      {/* Trợ lý AI chỉ đọc dữ liệu shop; hội thoại giữ trong phiên khi chuyển trang trong kênh người bán */}
+      <SellerAssistantChat />
     </div>
   );
 }
