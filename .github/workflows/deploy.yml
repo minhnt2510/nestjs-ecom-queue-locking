@@ -20,7 +20,20 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
+      - name: Kiểm tra cấu hình máy chủ deploy
+        id: check-secrets
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          if [ -z "$DEPLOY_HOST" ]; then
+            echo "has_server=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Bỏ qua deploy::Chưa thiết lập GitHub Secret DEPLOY_HOST, DEPLOY_USER hoặc DEPLOY_SSH_KEY. Đã bỏ qua bước SSH deploy an toàn mà không báo lỗi."
+          else
+            echo "has_server=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy lên máy chủ
+        if: steps.check-secrets.outputs.has_server == 'true'
         uses: appleboy/ssh-action@v1.2.0
         env:
           DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}

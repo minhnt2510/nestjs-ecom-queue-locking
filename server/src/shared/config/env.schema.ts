@@ -28,6 +28,10 @@ export const envSchema = z.object({
   GOOGLE_REDIRECT_URI: z
     .string()
     .default('http://localhost:3000/auth/google/callback'),
+  SMTP_SERVICE: z.string().default('gmail'),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  SMTP_FROM: z.string().optional(),
   FRONTEND_URL: z.string().default('http://localhost:5173'),
   CORS_ORIGINS: z.string().optional(),
   AWS_REGION: z.string().optional(),

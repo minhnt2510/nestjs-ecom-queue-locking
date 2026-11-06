@@ -30,7 +30,7 @@ import {
   RegisterDto,
   RegisterSellerDto,
 } from './dto/auth.dto.js';
-import { ResetPasswordDto } from './dto/otp.dto.js';
+import { EmailOtpLoginDto, ResetPasswordDto } from './dto/otp.dto.js';
 import { HashingService } from './services/hashing.service.js';
 import { GoogleProfile } from './services/google-auth.service.js';
 import { OtpService } from './services/otp.service.js';
@@ -212,6 +212,65 @@ export class AuthService {
       deviceToken: dto.deviceToken,
       user,
     };
+  }
+
+  async loginWithOtp(
+    dto: EmailOtpLoginDto,
+    ip: string,
+    userAgent: string,
+  ): Promise<AuthResponse> {
+    const result = await this.otpService.verifyOtp(
+      dto.email,
+      dto.code,
+      VerificationCodeType.LOGIN_OTP,
+    );
+
+    if (!result.valid) {
+      throw new BadRequestException(this.messageService.t('invalidOtp'));
+    }
+
+    const existing = await this.authRepository.findByEmail(dto.email);
+    let user: User | null = existing;
+    let roleName: string;
+
+    if (existing) {
+      this.assertActiveAccount(existing);
+      roleName = existing.role.name;
+    } else {
+      const role = await this.rolesService.getClientRole();
+      user = await this.authRepository.create({
+        email: dto.email,
+        name: dto.email.split('@')[0],
+        password: randomUUID(),
+        phoneNumber: '0000000000',
+        role: { connect: { id: role.id } },
+      });
+      roleName = role.name;
+    }
+
+    if (!user) {
+      throw new UnauthorizedException(this.messageService.t('userNotFound'));
+    }
+
+    const deviceToken = dto.deviceToken ?? randomUUID();
+    await this.deviceRepository.upsertByToken(deviceToken, {
+      ip,
+      userAgent,
+      user: { connect: { id: user.id } },
+    });
+
+    const [accessToken, refreshToken] = await Promise.all([
+      this.tokenService.generateAccessToken({
+        sub: user.id,
+        email: user.email,
+        roleId: user.roleId,
+        roleName,
+        shopId: user.parentSellerId || user.id,
+      }),
+      this.tokenService.generateRefreshToken(user.id),
+    ]);
+
+    return { accessToken, refreshToken, deviceToken, user };
   }
 
   async googleLogin(
