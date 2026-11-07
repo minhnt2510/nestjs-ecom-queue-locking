@@ -25,6 +25,18 @@ export class CreateReturnDto extends createZodDto(createReturnSchema) {}
 export const disputeSchema = z.object({ note: z.string().trim().min(10).max(1000) }).strict();
 export class DisputeReturnDto extends createZodDto(disputeSchema) {}
 
+/** UC25: shop khiếu nại yêu cầu trả hàng lên sàn, kèm lý do và ảnh/video bằng chứng (nếu có). */
+export const shopDisputeSchema = z
+  .object({
+    note: z.string().trim().min(10, 'Mô tả lý do khiếu nại (ít nhất 10 ký tự)').max(1000),
+    images: z
+      .array(z.string().max(500).refine((v) => /^https?:\/\//.test(v) || v.startsWith('/uploads/'), 'Tệp bằng chứng không hợp lệ'))
+      .max(6)
+      .optional(),
+  })
+  .strict();
+export class ShopDisputeReturnDto extends createZodDto(shopDisputeSchema) {}
+
 export const approveSchema = z.object({ note: z.string().trim().max(300).optional() }).strict();
 export class ApproveReturnDto extends createZodDto(approveSchema) {}
 
@@ -78,6 +90,10 @@ export const returnSchema = z.object({
   sellerNote: z.string().nullable(),
   returnTrackingCode: z.string().nullable(),
   disputeNote: z.string().nullable(),
+  disputedBy: z.enum(['BUYER', 'SHOP']).nullable().optional(),
+  disputedFrom: statusEnum.nullable().optional(),
+  shopDisputeNote: z.string().nullable().optional(),
+  shopDisputeImages: z.array(z.string()).optional(),
   resolution: z.string().nullable(),
   deadlineAt: z.coerce.string(),
   approvedAt: z.coerce.string().nullable(),

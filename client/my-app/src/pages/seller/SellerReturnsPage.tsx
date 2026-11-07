@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { EvidenceGallery } from '../../components/returns/EvidenceGallery';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, MessageCircle } from 'lucide-react';
+import { ArrowRight, Flag, ImagePlus, MessageCircle, X } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import clsx from 'clsx';
@@ -14,6 +14,7 @@ import {
   sellerReturnsControllerOpenChat,
   sellerReturnsControllerReceive,
   sellerReturnsControllerReject,
+  sellerReturnsControllerShopDispute,
 } from '../../api/hooks';
 import type { SellerReturnsControllerList200Item, SellerReturnsControllerListParams } from '../../api/hooks';
 import { Button } from '../../components/ui/Button';
@@ -21,6 +22,7 @@ import { Dialog } from '../../components/ui/Dialog';
 import { isNoGoodsReason, RETURN_REASON, RETURN_STATUS, SHOP_RESPONSE_HOURS } from '../../components/returns/returnLabels';
 import { RefundStatus } from '../../components/returns/RefundStatus';
 import { formatVND } from '../../lib/format';
+import { isVideo, mediaSrc, uploadEvidence } from '../../lib/media';
 
 type Status = NonNullable<SellerReturnsControllerListParams['status']>;
 type Ret = SellerReturnsControllerList200Item;
@@ -53,6 +55,7 @@ export function SellerReturnsPage() {
   }, [focusId]);
   const [rejectFor, setRejectFor] = useState<Ret | null>(null);
   const [receiveFor, setReceiveFor] = useState<Ret | null>(null);
+  const [disputeFor, setDisputeFor] = useState<Ret | null>(null);
   const list = useQuery({
     queryKey: ['/seller/returns', status],
     queryFn: () => sellerReturnsControllerList(status ? { status } : undefined).then((r) => r.data),
@@ -121,6 +124,12 @@ export function SellerReturnsPage() {
               </p>
             )}
             <EvidenceGallery items={r.images ?? []} />
+            {r.status === 'DISPUTED' && <DisputeInfo r={r} />}
+            {r.resolution && (
+              <p className="mt-2 rounded-md bg-paper-emit px-2.5 py-1.5 text-xs text-ink">
+                <b>Kết luận của sàn:</b> {r.resolution}
+              </p>
+            )}
             <RefundStatus
               refunds={r.refunds}
               canMark={(refund) => refund.method === 'COD_TRANSFER'}
@@ -166,6 +175,11 @@ export function SellerReturnsPage() {
                     Đã nhận hàng
                   </Button>
                 )}
+                {(r.status === 'REQUESTED' || r.status === 'SHIPPING_BACK') && !r.resolution && (
+                  <Button variant="ghost" className="btn--sm" onClick={() => setDisputeFor(r)} title="Đưa yêu cầu lên sàn phân xử">
+                    <Flag className="h-4 w-4" /> Khiếu nại lên sàn
+                  </Button>
+                )}
               </span>
             </div>
           </article>
@@ -174,6 +188,7 @@ export function SellerReturnsPage() {
       </div>
       {rejectFor && <RejectDialog ret={rejectFor} onClose={() => setRejectFor(null)} onDone={refresh} />}
       {receiveFor && <ReceiveDialog ret={receiveFor} onClose={() => setReceiveFor(null)} onDone={refresh} />}
+      {disputeFor && <ShopDisputeDialog ret={disputeFor} onClose={() => setDisputeFor(null)} onDone={refresh} />}
     </div>
   );
 }
@@ -240,6 +255,88 @@ function ReceiveDialog({ ret, onClose, onDone }: { ret: Ret; onClose: () => void
   );
 }
 
+/** UC25: ai khiếu nại, ở bước nào, lý do và bằng chứng của shop. */
+function DisputeInfo({ r }: { r: Ret }) {
+  const byShop = r.disputedBy === 'SHOP';
+  return (
+    <div className="mt-2 rounded-md border border-line bg-paper-emit/60 px-2.5 py-2 text-xs text-ink">
+      <p className="font-semibold">{byShop ? 'Shop đã khiếu nại lên sàn' : 'Người mua đã khiếu nại lên sàn'}</p>
+      <p className="mt-0.5 text-ink-soft">{byShop ? r.shopDisputeNote : r.disputeNote}</p>
+      {byShop && <EvidenceGallery items={r.shopDisputeImages ?? []} size={52} />}
+    </div>
+  );
+}
+
+/** UC25: shop khiếu nại yêu cầu trả hàng lên sàn, kèm lý do và ảnh/video bằng chứng. */
+function ShopDisputeDialog({ ret, onClose, onDone }: { ret: Ret; onClose: () => void; onDone: () => void }) {
+  const [note, setNote] = useState('');
+  const [files, setFiles] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const m = useMutation({
+    mutationFn: () => sellerReturnsControllerShopDispute(ret.id, { note: note.trim(), images: files }),
+    onSuccess: () => {
+      toast.success('Đã gửi khiếu nại lên sàn');
+      onDone();
+      onClose();
+    },
+    onError: (err) => toast.error(errorMessage(err)),
+  });
+  const pick = async (list: FileList | null) => {
+    const picked = Array.from(list ?? []).slice(0, 6 - files.length);
+    if (!picked.length) return;
+    setUploading(true);
+    try {
+      const up = await uploadEvidence(picked);
+      setFiles((f) => [...f, ...up.map((u) => u.url)]);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setUploading(false);
+    }
+  };
+  return (
+    <Dialog open onClose={() => !m.isPending && onClose()} title={`Khiếu nại yêu cầu #${ret.id} lên sàn`}>
+      <div className="space-y-3 text-sm">
+        <p className="text-ink-soft">
+          {ret.status === 'SHIPPING_BACK'
+            ? 'Dùng khi hàng trả về không đúng như yêu cầu (sai hàng, thiếu, hư hỏng do người mua...). Khoản hoàn sẽ tạm giữ cho tới khi sàn kết luận.'
+            : 'Dùng khi bạn cho rằng yêu cầu không hợp lệ và muốn sàn xem xét thay vì tự từ chối.'}
+        </p>
+        <textarea
+          className="input w-full"
+          rows={4}
+          maxLength={1000}
+          placeholder="Mô tả lý do khiếu nại (ít nhất 10 ký tự)"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+        <div className="flex flex-wrap gap-2">
+          {files.map((u) => (
+            <div key={u} className="relative h-14 w-14 overflow-hidden rounded border border-line">
+              {isVideo(u) ? <video src={mediaSrc(u)} muted className="h-full w-full object-cover" /> : <img src={mediaSrc(u)} alt="Bằng chứng" className="h-full w-full object-cover" />}
+              <button type="button" aria-label="Bỏ tệp" className="absolute right-0.5 top-0.5 rounded-full bg-black/60 p-0.5 text-white" onClick={() => setFiles((f) => f.filter((x) => x !== u))}>
+                <X size={11} />
+              </button>
+            </div>
+          ))}
+          {files.length < 6 && (
+            <label className={clsx('grid h-14 w-14 cursor-pointer place-items-center rounded border border-dashed border-line-strong text-ink-soft hover:border-accent hover:text-accent', uploading && 'opacity-60')}>
+              {uploading ? <span className="text-[10px]">Đang tải…</span> : <ImagePlus size={16} />}
+              <input type="file" hidden multiple accept="image/*,video/mp4,video/webm,video/quicktime" disabled={uploading} onChange={(e) => void pick(e.target.files)} />
+            </label>
+          )}
+        </div>
+        <p className="text-xs text-ink-soft">Ảnh/video bằng chứng (không bắt buộc, tối đa 6 tệp).</p>
+        <div className="flex justify-end">
+          <Button className="btn--sm" disabled={note.trim().length < 10 || uploading} loading={m.isPending} onClick={() => m.mutate()}>
+            Gửi khiếu nại
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
 /** Việc shop cần làm tiếp theo với yêu cầu (hiện ngay trên thẻ). */
 function sellerNextStep(r: Ret): string | null {
   switch (r.status) {
@@ -252,7 +349,7 @@ function sellerNextStep(r: Ret): string | null {
     case 'SHIPPING_BACK':
       return `Người mua đã gửi hàng (mã ${r.returnTrackingCode ?? ''}). Khi nhận được kiện, kiểm tra hàng rồi bấm "Đã nhận hàng" và chọn nhập lại kho / loại bỏ từng dòng.`;
     case 'DISPUTED':
-      return 'Sàn đang phân xử yêu cầu này.';
+      return r.disputedBy === 'SHOP' ? 'Bạn đã khiếu nại, sàn đang phân xử. Khoản hoàn được giữ tới khi có kết luận.' : 'Người mua đã khiếu nại, sàn đang phân xử yêu cầu này.';
     default:
       return null;
   }

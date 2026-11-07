@@ -20,6 +20,7 @@ import { imageUrl } from "../lib/format";
 import { formatDate } from '../lib/format';
 import { Button } from './ui/Button';
 import { ReviewAiSummary } from './ReviewAiSummary';
+import { ReviewImagePicker, ReviewImageStrip } from './ReviewImages';
 
 const PAGE_SIZE = 5;
 
@@ -42,6 +43,7 @@ export function ReviewSection({
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
   const [content, setContent] = useState('');
+  const [images, setImages] = useState<string[]>([]);
 
   const authenticated = status === 'authenticated';
 
@@ -95,11 +97,12 @@ export function ReviewSection({
   };
 
   const createMutation = useMutation({
-    mutationFn: () => reviewControllerCreate(productId, { rating, content }),
+    mutationFn: () => reviewControllerCreate(productId, { rating, content, images }),
     onSuccess: () => {
       toast.success('Cảm ơn bạn đã đánh giá sản phẩm');
       setShowForm(false);
       setContent('');
+      setImages([]);
       setRating(5);
       setPage(1);
       invalidate();
@@ -272,12 +275,14 @@ export function ReviewSection({
                 maxLength={1000}
                 onChange={(e) => setContent(e.target.value)}
               />
+              <ReviewImagePicker value={images} onChange={setImages} />
               <div className="mt-3 flex items-center justify-end gap-2">
                 <Button
                   variant="ghost"
                   onClick={() => {
                     setShowForm(false);
                     setContent('');
+                    setImages([]);
                   }}
                 >
                   Hủy
@@ -362,6 +367,13 @@ export function ReviewSection({
                   <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-ink">
                     {review.content}
                   </p>
+                  <ReviewImageStrip images={review.images} />
+                  {review.replyContent && (
+                    <div className="mt-2.5 rounded-md bg-paper-emit px-3 py-2 text-sm">
+                      <p className="text-xs font-semibold text-ink">Phản hồi của shop</p>
+                      <p className="mt-0.5 whitespace-pre-line text-ink-soft">{review.replyContent}</p>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

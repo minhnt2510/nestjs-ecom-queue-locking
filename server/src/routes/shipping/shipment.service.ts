@@ -16,6 +16,7 @@ import { totalWeight } from '../../shared/shipping/shipping.tariff.js';
 import { OrderService } from '../order/order.service.js';
 import type { CarrierEventDto, SimulateShipmentEventDto } from './dto/shipping.dto.js';
 import { ShippingProviderRegistry } from './providers/shipping-provider.registry.js';
+import { NotificationService } from '../notification/notification.service.js';
 
 /** Hành trình hợp lệ của vận đơn (hãng mô phỏng). */
 const SHIP_FLOW: Record<ShipmentStatus, ShipmentStatus[]> = {
@@ -67,6 +68,7 @@ export class ShipmentService implements OnModuleInit {
     private readonly config: ConfigService,
     private readonly orderService: OrderService,
     private readonly providers: ShippingProviderRegistry,
+    private readonly notifications: NotificationService,
   ) {}
 
   onModuleInit() {
@@ -183,13 +185,13 @@ export class ShipmentService implements OnModuleInit {
   }
 
   private async handleEvent(e: { shipmentId: number; status: ShipmentStatus; eventKey: string; note?: string; occurredAt?: Date }) {
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       const inserted = await tx.shipmentEvent.createMany({
         data: [{ shipmentId: e.shipmentId, eventKey: e.eventKey, status: e.status, note: e.note || EVENT_NOTES[e.status], occurredAt: e.occurredAt ?? new Date() }],
         skipDuplicates: true,
       });
       const shipment = await tx.shipment.findUniqueOrThrow({ where: { id: e.shipmentId } });
-      if (inserted.count === 0) return { duplicate: true, status: shipment.status };
+      if (inserted.count === 0) return { duplicate: true, status: shipment.status, orderId: null as number | null };
 
       if (!SHIP_FLOW[shipment.status].includes(e.status)) {
         throw new BadRequestException(`Vận đơn đang "${EVENT_NOTES[shipment.status]}" — không chuyển được sang mốc này.`);
@@ -206,8 +208,20 @@ export class ShipmentService implements OnModuleInit {
           tx,
         );
       }
-      return { duplicate: false, status: e.status };
+      return { duplicate: false, status: e.status, orderId: shipment.orderId };
     });
+    // UC14: mốc vận chuyển mới (lấy hàng, đang giao...) → báo màn hình đơn của người mua/shop tải lại ngay.
+    if (!result.duplicate && result.orderId != null) {
+      const orderId = result.orderId;
+      const order = await this.prisma.order.findUnique({ where: { id: orderId }, select: { userId: true, createdById: true } });
+      if (order) {
+        this.notifications.pushOrderUpdated(
+          { userId: order.userId, shopId: order.createdById },
+          { orderId, shipmentStatus: e.status },
+        );
+      }
+    }
+    return { duplicate: result.duplicate, status: result.status };
   }
 
   /** Job: gọi hãng của vận đơn để cấp mã vận đơn. */

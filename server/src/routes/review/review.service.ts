@@ -61,6 +61,7 @@ export class ReviewService {
       user.sub,
       dto.rating,
       dto.content,
+      dto.images ?? [],
     );
 
     // Notify seller
@@ -94,6 +95,7 @@ export class ReviewService {
         content: review.content,
         productId: review.productId,
         createdAt: review.createdAt,
+        images: review.images,
         product: {
           id: review.product.id,
           sku: review.product.sku,
@@ -140,6 +142,7 @@ export class ReviewService {
           updatedAt: review.updatedAt,
           replyContent: review.replyContent,
           repliedAt: review.repliedAt,
+          images: review.images,
           user: review.user,
           product: {
             id: review.product.id,

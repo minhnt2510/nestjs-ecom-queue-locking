@@ -12,9 +12,11 @@ import { OtpService } from './services/otp.service.js';
 import { GoogleAuthService } from './services/google-auth.service.js';
 import { TwoFactorService } from './services/two-factor.service.js';
 import { CustomZodValidatePipe } from '../../shared/pipe/custom-zod-validate.pipe.js';
+import { NotificationModule } from '../notification/notification.module.js';
 
 @Module({
   imports: [
+    NotificationModule,
     JwtModule.register({
       global: true,
       secret: process.env.JWT_SECRET ?? 'fallback-dev-secret',

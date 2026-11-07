@@ -10,7 +10,10 @@ import { NotificationService } from '../notification/notification.service.js';
 import { AiService } from '../ai/ai.service.js';
 import { isPlatformPaid } from '../payment/vietqr.js';
 import { disputeSignals, maskContact, ruleSuggestion, type DisputeSuggestion } from './dispute-signals.js';
-import { buildReturnLines, canMove, HOLDING_STATUSES, OPEN_STATUSES, isNoGoodsReason, isShopOverdue, notReceivedRequest, OVERDUE_NOTICE_WINDOW_HOURS, RETURN_WINDOW_DAYS, SHOP_RESPONSE_HOURS, withinWindow } from './returns.core.js';
+import { buildReturnLines, canMove, canShopDispute, HOLDING_STATUSES, OPEN_STATUSES, isNoGoodsReason, isShopOverdue, notReceivedRequest, OVERDUE_NOTICE_WINDOW_HOURS, RETURN_WINDOW_DAYS, SHOP_RESPONSE_HOURS, withinWindow } from './returns.core.js';
+
+/** Khoản trừ ví shop khi hoàn tiền trả hàng — dùng để báo biến động số dư (UC36). */
+type WalletDeduction = { shopId: number; orderId: number; returnId: number; amount: number; balanceAfter: number };
 
 type Tx = Prisma.TransactionClient;
 
@@ -169,7 +172,7 @@ export class ReturnsService implements OnModuleInit {
     }
     if (r.resolution) throw new BadRequestException('Sàn đã kết luận yêu cầu này.');
     if (new Date() > new Date(r.deadlineAt.getTime() + 3 * 86_400_000)) throw new BadRequestException('Đã quá hạn khiếu nại (3 ngày sau hạn trả hàng).');
-    await this.move(r, 'DISPUTED', { disputeNote: note.trim() });
+    await this.move(r, 'DISPUTED', { disputeNote: note.trim(), disputedBy: 'BUYER', disputedFrom: r.status });
     return this.withDetail(id);
   }
 
@@ -219,6 +222,40 @@ export class ReturnsService implements OnModuleInit {
     return this.withDetail(id);
   }
 
+  /**
+   * UC25: shop khiếu nại yêu cầu trả hàng lên sàn thay vì tự quyết.
+   * - Đang chờ shop xử lý (REQUESTED): shop cho rằng yêu cầu không hợp lệ (ảnh không khớp, quá hạn dùng...).
+   * - Hàng trả đang về (SHIPPING_BACK): hàng nhận lại không đúng / bị hư do người mua → chưa hoàn tiền, chờ sàn.
+   * Tiền vẫn bị giữ (DISPUTED nằm trong trạng thái mở) cho tới khi sàn phân xử (UC30).
+   */
+  async shopDispute(id: number, shopId: number, note: string, images: string[] = []) {
+    const r = await this.mustGet(id, { shopId });
+    if (!canShopDispute(r.status, r.resolution)) {
+      throw new BadRequestException('Chỉ khiếu nại được khi yêu cầu đang chờ shop xử lý hoặc hàng trả đang gửi về shop, và sàn chưa kết luận.');
+    }
+    await this.move(r, 'DISPUTED', {
+      disputedBy: 'SHOP',
+      disputedFrom: r.status,
+      shopDisputeNote: note.trim(),
+      shopDisputeImages: images,
+    });
+    await this.notifyBuyer(
+      r.buyerId,
+      'Shop đã chuyển yêu cầu trả hàng lên sàn',
+      `Yêu cầu #${r.id}: shop khiếu nại "${note.trim()}". Sàn sẽ xem xét bằng chứng của hai bên và thông báo kết quả.`,
+      r.id,
+    );
+    try {
+      await this.notifications.broadcast('ADMIN', 'Khiếu nại trả hàng mới từ shop', `Yêu cầu #${r.id} (đơn #${r.orderId}) cần sàn phân xử.`, {
+        referenceId: r.id,
+        referenceType: 'RETURN',
+      });
+    } catch (err) {
+      this.logger.warn(`Báo admin khiếu nại #${r.id} lỗi: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    return this.withDetail(id);
+  }
+
   async reject(id: number, shopId: number, reason: string) {
     const r = await this.mustGet(id, { shopId });
     await this.move(r, 'REJECTED', { sellerNote: reason.trim() });
@@ -237,7 +274,7 @@ export class ReturnsService implements OnModuleInit {
     const missing = r.items.filter((i) => !byItem.has(i.id));
     if (missing.length) throw new BadRequestException('Chọn nhập kho hoặc loại bỏ cho mọi dòng.');
 
-    await this.prisma.$transaction(async (tx) => {
+    const deduction = await this.prisma.$transaction(async (tx) => {
       const set = await tx.returnRequest.updateMany({ where: { id, status: r.status }, data: { status: 'RECEIVED', receivedAt: new Date() } });
       if (set.count !== 1) throw new ConflictException('Yêu cầu vừa được cập nhật, vui lòng tải lại.');
       for (const item of r.items) {
@@ -255,8 +292,9 @@ export class ReturnsService implements OnModuleInit {
           });
         }
       }
-      await this.refund(tx, { ...r, status: 'RECEIVED' }, actorId);
+      return this.refund(tx, { ...r, status: 'RECEIVED' }, actorId);
     });
+    this.notifyWalletDeduction(deduction);
     await this.notifyBuyer(r.buyerId, 'Đã ghi nhận khoản hoàn trả hàng', `Yêu cầu #${r.id}: shop đã nhận hàng. Khoản hoàn ${r.refundAmount.toLocaleString('vi-VN')}đ đang chờ chuyển cho bạn.`, r.id);
     return this.withDetail(id);
   }
@@ -391,6 +429,9 @@ export class ReturnsService implements OnModuleInit {
         buyerNote: r.note ? maskContact(r.note) : null,
         shopReply: r.sellerNote ? maskContact(r.sellerNote) : null,
         disputeNote: r.disputeNote ? maskContact(r.disputeNote) : null,
+        disputedBy: r.disputedBy ?? 'BUYER',
+        shopDisputeNote: r.shopDisputeNote ? maskContact(r.shopDisputeNote) : null,
+        shopEvidenceCount: r.shopDisputeImages?.length ?? 0,
         evidenceCount: facts.evidenceCount,
         refundAmount: r.refundAmount,
         items: r.items.map((i) => ({ product: i.productName, variant: i.skuValue, quantity: i.quantity, refund: i.refund })),
@@ -488,18 +529,29 @@ export class ReturnsService implements OnModuleInit {
   async resolveDispute(id: number, decision: 'APPROVE_RETURN' | 'REJECT', adminId: number, note: string) {
     const r = await this.mustGet(id, {});
     if (r.status !== 'DISPUTED') throw new BadRequestException('Yêu cầu không ở trạng thái khiếu nại.');
-    if (decision === 'APPROVE_RETURN' && isNoGoodsReason(r.reason)) {
-      await this.refundWithoutReturn(r, adminId, { resolution: note.trim(), resolvedById: adminId });
+    const byShop = r.disputedBy === 'SHOP';
+    const verdict = note.trim();
+    if (decision === 'APPROVE_RETURN' && byShop && r.disputedFrom === 'SHIPPING_BACK') {
+      // UC25: shop khiếu nại hàng trả về nhưng sàn xác định người mua đúng → quay lại bước shop nhận hàng và hoàn tiền.
+      await this.move(r, 'SHIPPING_BACK', { resolution: verdict, resolvedById: adminId });
+      await this.notifyShop(r.shopId, 'Sàn không chấp nhận khiếu nại của shop', `Yêu cầu #${r.id} (đơn #${r.orderId}): ${verdict}. Shop xác nhận đã nhận hàng để hoàn tiền cho người mua.`, r.id);
+      await this.notifyBuyer(r.buyerId, 'Sàn đứng về phía bạn', `Yêu cầu #${r.id}: ${verdict}. Shop sẽ xác nhận nhận hàng và hoàn ${r.refundAmount.toLocaleString('vi-VN')}đ cho bạn.`, r.id);
+    } else if (decision === 'APPROVE_RETURN' && isNoGoodsReason(r.reason)) {
+      await this.refundWithoutReturn(r, adminId, { resolution: verdict, resolvedById: adminId });
       await this.notifyBuyer(r.buyerId, 'Sàn chấp nhận khiếu nại', `Yêu cầu #${r.id}: sàn xác nhận bạn chưa nhận được hàng. Khoản hoàn ${r.refundAmount.toLocaleString('vi-VN')}đ đang chờ chuyển cho bạn.`, r.id);
-      await this.notifyShop(r.shopId, 'Sàn chấp nhận khiếu nại chưa nhận được hàng', `Yêu cầu #${r.id} (đơn #${r.orderId}): ${note.trim()}`, r.id);
+      await this.notifyShop(r.shopId, byShop ? 'Sàn không chấp nhận khiếu nại của shop' : 'Sàn chấp nhận khiếu nại chưa nhận được hàng', `Yêu cầu #${r.id} (đơn #${r.orderId}): ${verdict}`, r.id);
     } else if (decision === 'APPROVE_RETURN') {
       const code = `RT${String(r.id).padStart(6, '0')}${randomUUID().slice(0, 4).toUpperCase()}`;
-      await this.move(r, 'APPROVED', { resolution: note.trim(), resolvedById: adminId, returnTrackingCode: code, approvedAt: new Date() });
-      await this.notifyBuyer(r.buyerId, 'Sàn chấp nhận khiếu nại', `Yêu cầu #${r.id}: đóng gói, ghi mã gửi trả ${code} lên kiện, gửi về shop rồi bấm "Đã gửi hàng về shop" trong chi tiết đơn.`, r.id);
-      await this.notifyShop(r.shopId, 'Sàn chấp nhận khiếu nại trả hàng', `Yêu cầu #${r.id} (đơn #${r.orderId}): ${note.trim()}`, r.id);
+      await this.move(r, 'APPROVED', { resolution: verdict, resolvedById: adminId, returnTrackingCode: code, approvedAt: new Date() });
+      await this.notifyBuyer(r.buyerId, byShop ? 'Sàn chấp nhận yêu cầu trả hàng' : 'Sàn chấp nhận khiếu nại', `Yêu cầu #${r.id}: đóng gói, ghi mã gửi trả ${code} lên kiện, gửi về shop rồi bấm "Đã gửi hàng về shop" trong chi tiết đơn.`, r.id);
+      await this.notifyShop(r.shopId, byShop ? 'Sàn không chấp nhận khiếu nại của shop' : 'Sàn chấp nhận khiếu nại trả hàng', `Yêu cầu #${r.id} (đơn #${r.orderId}): ${verdict}`, r.id);
     } else {
-      await this.move(r, 'REJECTED', { resolution: note.trim(), resolvedById: adminId });
-      await this.notifyBuyer(r.buyerId, 'Sàn giữ quyết định từ chối', `Yêu cầu #${r.id}: ${note.trim()}`, r.id);
+      // Từ chối trả hàng: người mua khiếu nại thì giữ quyết định của shop; shop khiếu nại thì shop thắng.
+      await this.move(r, 'REJECTED', { resolution: verdict, resolvedById: adminId });
+      await this.notifyBuyer(r.buyerId, byShop ? 'Sàn chấp nhận khiếu nại của shop' : 'Sàn giữ quyết định từ chối', `Yêu cầu #${r.id}: ${verdict}`, r.id);
+      if (byShop) {
+        await this.notifyShop(r.shopId, 'Sàn chấp nhận khiếu nại của shop', `Yêu cầu #${r.id} (đơn #${r.orderId}): ${verdict}`, r.id);
+      }
     }
     return this.withDetail(id);
   }
@@ -546,17 +598,24 @@ export class ReturnsService implements OnModuleInit {
   ) {
     if (!canMove(r.status, 'APPROVED')) throw new BadRequestException(`Không chuyển được yêu cầu từ ${r.status} sang hoàn tiền.`);
     const now = new Date();
-    await this.prisma.$transaction(async (tx) => {
+    const deduction = await this.prisma.$transaction(async (tx) => {
       const set = await tx.returnRequest.updateMany({
         where: { id: r.id, status: r.status },
         data: { ...data, status: 'RECEIVED', approvedAt: now, receivedAt: now },
       });
       if (set.count !== 1) throw new ConflictException('Yêu cầu vừa được cập nhật, vui lòng tải lại.');
-      await this.refund(tx, { ...r, status: 'RECEIVED' }, actorId);
+      return this.refund(tx, { ...r, status: 'RECEIVED' }, actorId);
     });
+    this.notifyWalletDeduction(deduction);
   }
 
-  private async refund(tx: Tx, r: { id: number; orderId: number; shopId: number; status: string; refundAmount: number }, actorId: number) {
+  /** Trả về số tiền đã trừ ví shop (nếu có) để báo biến động số dư sau khi commit (UC36). */
+  private async refund(
+    tx: Tx,
+    r: { id: number; orderId: number; shopId: number; status: string; refundAmount: number },
+    actorId: number,
+  ): Promise<WalletDeduction | null> {
+    let deduction: WalletDeduction | null = null;
     const order = await tx.order.findUniqueOrThrow({ where: { id: r.orderId }, select: { paymentMethod: true } });
     await tx.refundRecord.create({
       data: {
@@ -583,10 +642,29 @@ export class ReturnsService implements OnModuleInit {
         await tx.walletTransaction.create({
           data: { walletId: wallet.id, type: 'REFUND', amount: -net, balanceAfter, referenceType: 'RETURN', referenceId: r.id, note: `Hoàn trả hàng #${r.id} của đơn #${r.orderId}` },
         });
+        deduction = { shopId: r.shopId, orderId: r.orderId, returnId: r.id, amount: net, balanceAfter };
       }
     }
     const set = await tx.returnRequest.updateMany({ where: { id: r.id, status: 'RECEIVED' }, data: { status: 'REFUNDED', refundedAt: new Date() } });
     if (set.count !== 1) throw new ConflictException('Yêu cầu vừa được cập nhật, vui lòng tải lại.');
+    return deduction;
+  }
+
+  /** UC36: báo shop ví bị trừ do hoàn tiền trả hàng (trong ứng dụng + email). */
+  private notifyWalletDeduction(d: WalletDeduction | null) {
+    if (!d) return;
+    void this.notifications
+      .notifyWalletChange(
+        d.shopId,
+        {
+          title: 'Trừ ví do hoàn tiền trả hàng',
+          message: `Ví bị trừ ${d.amount.toLocaleString('vi-VN')}đ cho yêu cầu trả hàng #${d.returnId} (đơn #${d.orderId})`,
+          referenceId: d.returnId,
+          referenceType: 'RETURN',
+        },
+        { amount: -d.amount, balanceAfter: d.balanceAfter },
+      )
+      .catch(() => undefined);
   }
 
   private async move(r: { id: number; status: ReturnStatus }, to: ReturnStatus, data: Prisma.ReturnRequestUpdateManyMutationInput) {

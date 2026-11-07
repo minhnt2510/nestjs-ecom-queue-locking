@@ -11,6 +11,7 @@ import {
 import { errorMessage } from '../../auth/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { Pagination } from '../../components/Pagination';
+import { ReviewImageStrip } from '../../components/ReviewImages';
 import { formatDateTime } from '../../lib/format';
 
 const PAGE_SIZE = 10;
@@ -190,6 +191,7 @@ export function SellerReviewsPage() {
                 <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink">
                   {r.content}
                 </p>
+                <ReviewImageStrip images={r.images} size={60} />
                 <ReplyBlock review={r} />
               </li>
             ))}

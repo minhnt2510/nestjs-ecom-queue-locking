@@ -8,6 +8,8 @@ import {
   type OrderEmailItem,
 } from '../../mailer/templates/order-confirmation-email.js';
 import { OrderStatusEmail } from '../../mailer/templates/order-status-email.js';
+import { WalletChangeEmail } from '../../mailer/templates/wallet-change-email.js';
+import { NoticeEmail } from '../../mailer/templates/notice-email.js';
 import { ConfigService } from '../config/config.service.js';
 
 @Injectable()
@@ -188,5 +190,82 @@ export class MailService {
     this.logger.log(
       `[DEV] Order #${data.orderId} status for ${email}: ${data.statusLabel}`,
     );
+  }
+
+  /** UC36: email báo biến động số dư ví shop (nhận doanh thu, trừ hoàn tiền, duyệt/từ chối/chi lệnh rút). */
+  async sendWalletChangeEmail(
+    email: string,
+    data: { name: string; title: string; message: string; amount: number; balanceAfter?: number | null },
+  ) {
+    const link = `${this.configService.get('FRONTEND_URL') || 'http://localhost:5173'}/seller/finance`;
+    const html = await render(WalletChangeEmail({ ...data, link }));
+    const subject = `[Ví người bán] ${data.title}`;
+
+    if (this.transporter) {
+      try {
+        const from =
+          this.configService.get('SMTP_FROM') ||
+          `"Sàn Thương Mại Điện Tử" <${this.configService.get('SMTP_USER')}>`;
+        await this.transporter.sendMail({ from, to: email, subject, html });
+        this.logger.log(`[SMTP] Wallet change email sent to ${email}`);
+        return;
+      } catch (err: any) {
+        this.logger.error(`[SMTP] Failed to send wallet change email: ${err.message}`);
+      }
+    }
+
+    if (this.resend) {
+      const { error } = await this.resend.emails.send({
+        from: this.configService.get('EMAIL_FROM'),
+        to: email,
+        subject,
+        html,
+      });
+      if (error) this.logger.error(`Resend failed: ${error.message}`);
+      return;
+    }
+
+    this.logger.log(`[DEV] Wallet change for ${email}: ${data.title} (${data.amount})`);
+  }
+
+  /** Email thông báo ngắn (vd. UC28 kết quả duyệt hồ sơ mở shop). `cta.path` là đường dẫn trên frontend. */
+  async sendNoticeEmail(
+    email: string,
+    data: { subject: string; heading: string; lines: string[]; cta?: { label: string; path: string } },
+  ) {
+    const base = this.configService.get('FRONTEND_URL') || 'http://localhost:5173';
+    const html = await render(
+      NoticeEmail({
+        heading: data.heading,
+        lines: data.lines,
+        cta: data.cta ? { label: data.cta.label, href: `${base}${data.cta.path}` } : undefined,
+      }),
+    );
+
+    if (this.transporter) {
+      try {
+        const from =
+          this.configService.get('SMTP_FROM') ||
+          `"Sàn Thương Mại Điện Tử" <${this.configService.get('SMTP_USER')}>`;
+        await this.transporter.sendMail({ from, to: email, subject: data.subject, html });
+        this.logger.log(`[SMTP] Notice "${data.subject}" sent to ${email}`);
+        return;
+      } catch (err: any) {
+        this.logger.error(`[SMTP] Failed to send notice email: ${err.message}`);
+      }
+    }
+
+    if (this.resend) {
+      const { error } = await this.resend.emails.send({
+        from: this.configService.get('EMAIL_FROM'),
+        to: email,
+        subject: data.subject,
+        html,
+      });
+      if (error) this.logger.error(`Resend failed: ${error.message}`);
+      return;
+    }
+
+    this.logger.log(`[DEV] Notice for ${email}: ${data.subject}`);
   }
 }

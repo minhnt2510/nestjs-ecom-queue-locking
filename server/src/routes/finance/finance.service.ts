@@ -230,6 +230,7 @@ export class FinanceService implements OnModuleInit {
       throw new BadRequestException(this.messageService.t('withdrawalAlreadyReviewed'));
     }
 
+    let approvedBalance: number | null = null;
     if (dto.status === 'APPROVED') {
       await this.prisma.$transaction(async (tx) => {
         // Claim trước: hai admin duyệt cùng lúc thì chỉ một lần trừ ví.
@@ -251,6 +252,7 @@ export class FinanceService implements OnModuleInit {
         const error = approvalError({ amount: withdrawal.amount, balance: wallet.balance, held });
         if (error) throw new BadRequestException(error);
         const balanceAfter = wallet.balance - withdrawal.amount;
+        approvedBalance = balanceAfter;
         await tx.wallet.update({
           where: { id: wallet.id },
           data: { balance: balanceAfter },
@@ -282,16 +284,20 @@ export class FinanceService implements OnModuleInit {
       }
     }
 
-    void this.notificationService.notifyShop(withdrawal.sellerId, {
-      type: 'WALLET',
-      title: 'Yêu cầu rút tiền',
-      message:
-        dto.status === 'APPROVED'
-          ? `Yêu cầu rút ${withdrawal.amount.toLocaleString('vi-VN')}đ đã được duyệt, sàn sẽ chuyển tiền trong đợt chi gần nhất`
-          : `Yêu cầu rút ${withdrawal.amount.toLocaleString('vi-VN')}đ đã bị từ chối${dto.note ? `: ${dto.note}` : ''}`,
-      referenceId: withdrawal.id,
-      referenceType: 'WITHDRAWAL',
-    });
+    // UC36: thông báo trong ứng dụng + email biến động số dư (duyệt thì ví bị trừ, từ chối thì không đổi)
+    void this.notificationService.notifyWalletChange(
+      withdrawal.sellerId,
+      {
+        title: dto.status === 'APPROVED' ? 'Yêu cầu rút tiền đã được duyệt' : 'Yêu cầu rút tiền bị từ chối',
+        message:
+          dto.status === 'APPROVED'
+            ? `Yêu cầu rút ${withdrawal.amount.toLocaleString('vi-VN')}đ đã được duyệt, sàn sẽ chuyển tiền trong đợt chi gần nhất`
+            : `Yêu cầu rút ${withdrawal.amount.toLocaleString('vi-VN')}đ đã bị từ chối${dto.note ? `: ${dto.note}` : ''}`,
+        referenceId: withdrawal.id,
+        referenceType: 'WITHDRAWAL',
+      },
+      { amount: dto.status === 'APPROVED' ? -withdrawal.amount : 0, balanceAfter: approvedBalance },
+    );
 
     return this.walletRepository.findWithdrawalById(id);
   }
@@ -308,6 +314,7 @@ export class FinanceService implements OnModuleInit {
     if (!w) throw new BadRequestException(this.messageService.t('withdrawalNotFound'));
     if (w.status !== 'APPROVED') throw new BadRequestException('Chỉ đánh dấu được lệnh đã duyệt đang chờ chuyển tiền.');
     const amount = toDong(w.amount);
+    let reversedBalance: number | null = null;
     await this.prisma.$transaction(async (tx) => {
       const claimed = await tx.withdrawalRequest.updateMany({
         where: { id, status: 'APPROVED' },
@@ -320,6 +327,7 @@ export class FinanceService implements OnModuleInit {
       if (dto.result === 'FAILED') {
         const wallet = await this.walletRepository.lockForUpdate(w.sellerId, tx);
         const balanceAfter = wallet.balance + amount;
+        reversedBalance = balanceAfter;
         await tx.wallet.update({ where: { id: wallet.id }, data: { balance: balanceAfter } });
         await tx.walletTransaction.create({
           data: {
@@ -336,16 +344,20 @@ export class FinanceService implements OnModuleInit {
       if (w.payoutBatchId) await this.refreshBatch(tx, w.payoutBatchId);
     });
     this.logger.log(`Lệnh rút #${id} → ${dto.result} bởi admin #${adminId}`);
-    void this.notificationService.notifyShop(w.sellerId, {
-      type: 'WALLET',
-      title: dto.result === 'PAID' ? 'Đã chuyển tiền rút' : 'Chuyển tiền rút không thành công',
-      message:
-        dto.result === 'PAID'
-          ? `Sàn đã chuyển ${amount.toLocaleString('vi-VN')}đ về ${w.bankName} ${w.bankAccount}${dto.bankReference ? ` (mã GD ${dto.bankReference})` : ''}`
-          : `Lệnh rút ${amount.toLocaleString('vi-VN')}đ không chuyển được (${dto.reason}). Tiền đã được trả lại ví, hãy kiểm tra tài khoản nhận tiền.`,
-      referenceId: id,
-      referenceType: 'WITHDRAWAL',
-    });
+    void this.notificationService.notifyWalletChange(
+      w.sellerId,
+      {
+        title: dto.result === 'PAID' ? 'Đã chuyển tiền rút' : 'Chuyển tiền rút không thành công',
+        message:
+          dto.result === 'PAID'
+            ? `Sàn đã chuyển ${amount.toLocaleString('vi-VN')}đ về ${w.bankName} ${w.bankAccount}${dto.bankReference ? ` (mã GD ${dto.bankReference})` : ''}`
+            : `Lệnh rút ${amount.toLocaleString('vi-VN')}đ không chuyển được (${dto.reason}). Tiền đã được trả lại ví, hãy kiểm tra tài khoản nhận tiền.`,
+        referenceId: id,
+        referenceType: 'WITHDRAWAL',
+      },
+      // Đã chi: ví đã trừ lúc duyệt nên không đổi; chi lỗi: tiền được cộng trả lại ví.
+      { amount: dto.result === 'PAID' ? 0 : amount, balanceAfter: reversedBalance },
+    );
     return this.walletRepository.findWithdrawalById(id);
   }
 
@@ -453,13 +465,16 @@ export class FinanceService implements OnModuleInit {
     });
     this.logger.log(`Đợt chi #${id}: ${pending.length} lệnh → PAID bởi admin #${adminId}`);
     for (const w of pending) {
-      void this.notificationService.notifyShop(w.sellerId, {
-        type: 'WALLET',
-        title: 'Đã chuyển tiền rút',
-        message: `Sàn đã chuyển ${toDong(w.amount).toLocaleString('vi-VN')}đ về ${w.bankName} ${w.bankAccount}${dto.bankReference ? ` (mã GD ${dto.bankReference})` : ''}`,
-        referenceId: w.id,
-        referenceType: 'WITHDRAWAL',
-      });
+      void this.notificationService.notifyWalletChange(
+        w.sellerId,
+        {
+          title: 'Đã chuyển tiền rút',
+          message: `Sàn đã chuyển ${toDong(w.amount).toLocaleString('vi-VN')}đ về ${w.bankName} ${w.bankAccount}${dto.bankReference ? ` (mã GD ${dto.bankReference})` : ''}`,
+          referenceId: w.id,
+          referenceType: 'WITHDRAWAL',
+        },
+        { amount: 0 },
+      );
     }
     return this.getPayoutBatch(id);
   }
@@ -479,6 +494,7 @@ export class FinanceService implements OnModuleInit {
 
   /** Đơn giao thành công → cộng doanh thu (sau phí 5%) vào ví từng seller. */
   async creditOrderRevenue(orderId: number) {
+    const credited: Array<{ sellerId: number; net: number; balanceAfter: number }> = [];
     await this.prisma.$transaction(async (tx) => {
       for (const sellerId of await this.orderSellerIds(tx, orderId)) {
         const wallet = await this.walletRepository.lockForUpdate(sellerId, tx);
@@ -509,19 +525,27 @@ export class FinanceService implements OnModuleInit {
           },
         });
 
-        void this.notificationService.notifyShop(sellerId, {
-          type: 'WALLET',
-          title: 'Nhận doanh thu',
-          message: `Bạn nhận được ${net.toLocaleString()}đ từ đơn hàng #${orderId}`,
-          referenceId: orderId,
-          referenceType: 'ORDER',
-        });
+        credited.push({ sellerId, net, balanceAfter });
       }
     });
+    // UC36: báo sau khi đã commit (transaction lỗi thì không báo nhầm).
+    for (const c of credited) {
+      void this.notificationService.notifyWalletChange(
+        c.sellerId,
+        {
+          title: 'Nhận doanh thu',
+          message: `Bạn nhận được ${c.net.toLocaleString('vi-VN')}đ từ đơn hàng #${orderId} (đã trừ phí sàn ${PLATFORM_FEE_PERCENT}%)`,
+          referenceId: orderId,
+          referenceType: 'ORDER',
+        },
+        { amount: c.net, balanceAfter: c.balanceAfter },
+      );
+    }
   }
 
   /** Đơn trả hàng từ DELIVERED → hoàn doanh thu (đã trừ phí). */
   async refundOrderRevenue(orderId: number) {
+    const refunded: Array<{ sellerId: number; refund: number; balanceAfter: number }> = [];
     await this.prisma.$transaction(async (tx) => {
       for (const sellerId of await this.orderSellerIds(tx, orderId)) {
         // Seller chưa có ví (đơn chưa từng ghi doanh thu) → bỏ qua
@@ -550,15 +574,21 @@ export class FinanceService implements OnModuleInit {
           },
         });
 
-        void this.notificationService.notifyShop(sellerId, {
-          type: 'WALLET',
-          title: 'Hoàn doanh thu',
-          message: `Ví của bạn bị trừ ${refund.toLocaleString()}đ do đơn hàng #${orderId} bị hoàn trả`,
-          referenceId: orderId,
-          referenceType: 'ORDER',
-        });
+        refunded.push({ sellerId, refund, balanceAfter });
       }
     });
+    for (const r of refunded) {
+      void this.notificationService.notifyWalletChange(
+        r.sellerId,
+        {
+          title: 'Hoàn doanh thu',
+          message: `Ví của bạn bị trừ ${r.refund.toLocaleString('vi-VN')}đ do đơn hàng #${orderId} bị hoàn trả`,
+          referenceId: orderId,
+          referenceType: 'ORDER',
+        },
+        { amount: -r.refund, balanceAfter: r.balanceAfter },
+      );
+    }
   }
 
   private async orderSellerIds(tx: Prisma.TransactionClient, orderId: number) {

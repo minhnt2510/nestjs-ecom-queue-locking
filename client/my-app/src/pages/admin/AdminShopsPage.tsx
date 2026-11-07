@@ -10,6 +10,7 @@ import type { UserControllerFindAll200Item } from '../../api/hooks';
 import { errorMessage } from '../../auth/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { Dialog } from '../../components/ui/Dialog';
+import { SellerApplicationsPanel } from '../../components/admin/SellerApplicationsPanel';
 
 type User = UserControllerFindAll200Item;
 
@@ -54,8 +55,10 @@ export function AdminShopsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold text-ink">Quản lý Shops</h1>
-        <p className="mt-1 text-sm text-ink-soft">Xem và khóa/mở khóa tài khoản Seller</p>
+        <p className="mt-1 text-sm text-ink-soft">Duyệt hồ sơ mở shop, xem và khóa/mở khóa tài khoản Seller</p>
       </div>
+
+      <SellerApplicationsPanel />
 
       <div className="flex justify-end">
         <input

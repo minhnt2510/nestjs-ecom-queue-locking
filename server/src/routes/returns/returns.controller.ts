@@ -14,6 +14,7 @@ import {
   MarkRefundPaidDto,
   ReceiveReturnDto,
   RejectReturnDto,
+  ShopDisputeReturnDto,
   ResolveDisputeDto,
   ReturnAiReviewDto,
   ReturnChatDto,
@@ -112,6 +113,15 @@ export class SellerReturnsController {
   @ApiZodOkResponse(ReturnDto)
   reject(@Param('id', ParseIntPipe) id: number, @Body() dto: RejectReturnDto, @CurrentUser() user: AuthUser) {
     return this.returns.reject(id, user.shopId, dto.reason);
+  }
+
+  /** UC25: shop khiếu nại yêu cầu trả hàng lên sàn (chờ sàn phân xử). */
+  @Post(':id/dispute')
+  @RequirePermissions(PERMISSIONS.order.updateStatus)
+  @ApiZodBody(ShopDisputeReturnDto)
+  @ApiZodOkResponse(ReturnDto)
+  shopDispute(@Param('id', ParseIntPipe) id: number, @Body() dto: ShopDisputeReturnDto, @CurrentUser() user: AuthUser) {
+    return this.returns.shopDispute(id, user.shopId, dto.note, dto.images ?? []);
   }
 
   @Post(':id/receive')

@@ -1,4 +1,4 @@
-import { buildReturnLines, canMove, isNoGoodsReason, notReceivedRequest, withinWindow } from './returns.core.js';
+import { buildReturnLines, canMove, canShopDispute, isNoGoodsReason, notReceivedRequest, withinWindow } from './returns.core.js';
 
 const snaps = [
   { id: 1, skuId: 11, quantity: 3, price: 99_999.5 },
@@ -60,5 +60,22 @@ describe('chưa nhận được hàng', () => {
   it('chỉ lý do NOT_RECEIVED được bỏ qua bước gửi trả', () => {
     expect(isNoGoodsReason('NOT_RECEIVED')).toBe(true);
     expect(isNoGoodsReason('DAMAGED')).toBe(false);
+  });
+});
+
+describe('UC25 — shop khiếu nại lên sàn', () => {
+  it('shop khiếu nại được khi yêu cầu chờ xử lý hoặc hàng trả đang về, và sàn chưa kết luận', () => {
+    expect(canShopDispute('REQUESTED', null)).toBe(true);
+    expect(canShopDispute('SHIPPING_BACK', null)).toBe(true);
+    expect(canShopDispute('SHIPPING_BACK', 'Sàn đã kết luận')).toBe(false);
+    for (const s of ['APPROVED', 'RECEIVED', 'REFUNDED', 'REJECTED', 'DISPUTED', 'CANCELLED']) {
+      expect(canShopDispute(s, null)).toBe(false);
+    }
+  });
+
+  it('luồng trạng thái cho phép khiếu nại từ SHIPPING_BACK và sàn trả về SHIPPING_BACK', () => {
+    expect(canMove('SHIPPING_BACK', 'DISPUTED')).toBe(true);
+    expect(canMove('DISPUTED', 'SHIPPING_BACK')).toBe(true);
+    expect(canMove('RECEIVED', 'DISPUTED')).toBe(false);
   });
 });

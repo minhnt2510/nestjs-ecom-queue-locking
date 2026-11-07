@@ -19,13 +19,15 @@ export const HOLDING_STATUSES = ['REQUESTED', 'APPROVED', 'SHIPPING_BACK', 'RECE
 
 /** Luồng trạng thái hợp lệ. */
 export const RETURN_FLOW: Record<string, string[]> = {
-  // DISPUTED từ REQUESTED: người mua khiếu nại khi shop quá hạn phản hồi
+  // DISPUTED từ REQUESTED: người mua khiếu nại khi shop quá hạn phản hồi, hoặc shop đưa lên sàn (UC25)
   REQUESTED: ['APPROVED', 'REJECTED', 'CANCELLED', 'DISPUTED'],
   APPROVED: ['SHIPPING_BACK', 'CANCELLED'],
-  SHIPPING_BACK: ['RECEIVED'],
+  // DISPUTED từ SHIPPING_BACK: shop nhận hàng trả về nhưng không đúng như yêu cầu → khiếu nại lên sàn (UC25)
+  SHIPPING_BACK: ['RECEIVED', 'DISPUTED'],
   RECEIVED: ['REFUNDED'],
   REJECTED: ['DISPUTED'],
-  DISPUTED: ['APPROVED', 'REJECTED'],
+  // Sàn phân xử: chấp nhận trả (APPROVED, hoặc quay lại SHIPPING_BACK để shop nhận hàng và hoàn tiền) / giữ từ chối
+  DISPUTED: ['APPROVED', 'REJECTED', 'SHIPPING_BACK'],
   REFUNDED: [],
   CANCELLED: [],
 };
@@ -139,4 +141,11 @@ export function buildReturnLines(
 /** Còn trong hạn 7 ngày kể từ lúc giao. */
 export function withinWindow(deliveredAt: Date | null, now = new Date()) {
   return !!deliveredAt && now.getTime() - deliveredAt.getTime() <= RETURN_WINDOW_DAYS * 86_400_000;
+}
+
+/** UC25: shop được khiếu nại lên sàn khi yêu cầu đang chờ shop xử lý hoặc hàng trả đang về shop. */
+export const SHOP_DISPUTABLE = ['REQUESTED', 'SHIPPING_BACK'] as const;
+
+export function canShopDispute(status: string, resolution: string | null | undefined) {
+  return !resolution && (SHOP_DISPUTABLE as readonly string[]).includes(status);
 }

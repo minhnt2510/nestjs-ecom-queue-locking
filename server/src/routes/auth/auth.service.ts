@@ -37,6 +37,7 @@ import { OtpService } from './services/otp.service.js';
 import { RolesService } from './services/roles.service.js';
 import { TokenService } from './services/token.service.js';
 import { TwoFactorService } from './services/two-factor.service.js';
+import { NotificationService } from '../notification/notification.service.js';
 
 @Injectable()
 export class AuthService {
@@ -52,6 +53,7 @@ export class AuthService {
     private readonly refreshTokenRepository: RefreshTokenRepository,
     private readonly roleRepository: RoleRepository,
     private readonly permissionCache: PermissionCacheService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResponse> {
@@ -106,7 +108,10 @@ export class AuthService {
       shopName: dto.shopName,
       citizenId: dto.citizenId,
       address: dto.address,
+      // UC28: tài khoản bị khóa cho tới khi sàn duyệt hồ sơ mở shop
       status: 'BLOCKED',
+      sellerApplicationStatus: 'PENDING',
+      sellerAppliedAt: new Date(),
       role: { connect: { id: role.id } },
     });
 
@@ -114,6 +119,14 @@ export class AuthService {
       ...SELLER_PERMISSIONS,
     ]);
     this.permissionCache.invalidateRole(role.id);
+
+    // UC28: báo quản trị viên có hồ sơ mở shop mới cần duyệt
+    void this.notificationService
+      .broadcast('ADMIN', 'Hồ sơ mở shop mới', `"${dto.shopName}" (${dto.email}) vừa đăng ký mở shop, đang chờ duyệt.`, {
+        referenceId: user.id,
+        referenceType: 'SELLER_APPLICATION',
+      })
+      .catch(() => undefined);
 
     return {
       success: true,
@@ -465,6 +478,15 @@ export class AuthService {
       );
     }
     if (user.status !== 'ACTIVE') {
+      // UC28: báo rõ tình trạng hồ sơ mở shop thay cho thông báo "tài khoản bị khóa" chung chung
+      if (user.sellerApplicationStatus === 'PENDING') {
+        throw new UnauthorizedException('Hồ sơ mở shop của bạn đang chờ sàn duyệt. Bạn sẽ nhận email khi có kết quả.');
+      }
+      if (user.sellerApplicationStatus === 'REJECTED') {
+        throw new UnauthorizedException(
+          `Hồ sơ mở shop chưa được duyệt${user.sellerApplicationNote ? `: ${user.sellerApplicationNote}` : ''}. Vui lòng liên hệ sàn để bổ sung.`,
+        );
+      }
       throw new UnauthorizedException(this.messageService.t('accountBlocked'));
     }
   }

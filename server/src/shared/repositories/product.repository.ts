@@ -93,6 +93,8 @@ export interface PublicProductFilters {
   minPrice?: number;
   maxPrice?: number;
   keyword?: string;
+  /** UC06: điểm đánh giá trung bình tối thiểu (1–5) */
+  minRating?: number;
   sortBy?: 'price' | 'createdAt';
   order?: 'asc' | 'desc';
   page?: number;
@@ -147,9 +149,21 @@ export class ProductRepository extends BaseRepository {
       order,
       page = 1,
       limit = 12,
+      minRating,
     } = filters;
 
+    // UC06: lọc theo sao — gom điểm trung bình theo sản phẩm rồi lấy những sản phẩm đạt ngưỡng.
+    let ratedIds: number[] | undefined;
+    if (minRating) {
+      const rated = await this.prisma.review.groupBy({
+        by: ['productId'],
+        having: { rating: { _avg: { gte: minRating } } },
+      });
+      ratedIds = rated.map((r) => r.productId);
+    }
+
     const where: Prisma.ProductWhereInput = {
+      id: ratedIds ? { in: ratedIds } : undefined,
       deletedAt: null,
       isPublic: true,
       moderationStatus: 'APPROVED',

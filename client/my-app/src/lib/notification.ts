@@ -18,6 +18,9 @@ type NotificationPayload = {
 
 type UnreadCountPayload = { count: number };
 
+/** UC14: tín hiệu đơn hàng vừa đổi trạng thái hoặc có mốc vận chuyển mới. */
+type OrderUpdatedPayload = { orderId: number; status?: string; shipmentStatus?: string; at: string };
+
 /**
  * Trang đích của một thông báo, theo VAI TRÒ người đang xem: cùng một đơn hàng, người mua mở
  * `/orders/:id`, shop mở `/seller/orders/:id`, admin mở trang quản lý đơn toàn sàn.
@@ -33,6 +36,7 @@ export function notificationLink(
 
   if (role === 'ADMIN') {
     if (ref === 'RISK_CASE' && id) return `/admin/risk?case=${id}`;
+    if (ref === 'SELLER_APPLICATION') return '/admin/shops';
     if (ref === 'RETURN' && id) return `/admin/returns/${id}`;
     if (ref === 'RETURN' || ref === 'RETURN_ITEM') return '/admin/returns';
     if (ref === 'WITHDRAWAL' || type === 'WALLET') return '/admin/withdrawals';
@@ -75,10 +79,12 @@ export function notificationLink(
 
 type NotificationListener = (payload: NotificationPayload) => void;
 type UnreadCountListener = (payload: UnreadCountPayload) => void;
+type OrderUpdatedListener = (payload: OrderUpdatedPayload) => void;
 
 const listeners = {
   new: new Set<NotificationListener>(),
   unreadCount: new Set<UnreadCountListener>(),
+  orderUpdated: new Set<OrderUpdatedListener>(),
 };
 
 let socket: Socket | null = null;
@@ -99,6 +105,9 @@ export function connectNotificationSocket(): Socket {
     });
     socket.on('notification:unread_count', (payload: UnreadCountPayload) => {
       listeners.unreadCount.forEach((fn) => fn(payload));
+    });
+    socket.on('order:updated', (payload: OrderUpdatedPayload) => {
+      listeners.orderUpdated.forEach((fn) => fn(payload));
     });
     socket.on('connect_error', () => {
       if (!socket) return;
@@ -131,6 +140,11 @@ export function onUnreadCount(listener: UnreadCountListener): () => void {
   return () => listeners.unreadCount.delete(listener);
 }
 
+export function onOrderUpdated(listener: OrderUpdatedListener): () => void {
+  listeners.orderUpdated.add(listener);
+  return () => listeners.orderUpdated.delete(listener);
+}
+
 export function useNotificationConnection(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
@@ -146,6 +160,12 @@ export function useNotificationConnection(enabled: boolean) {
 const isNotificationQuery = (query: { queryKey: readonly unknown[] }) =>
   String(query.queryKey[0] ?? '').startsWith('/notifications');
 
+/** Danh sách + chi tiết đơn (kể cả vận đơn) của người mua và shop: `/buyer/orders…`, `/seller/orders…`. */
+const isOrderQuery = (query: { queryKey: readonly unknown[] }) => {
+  const key = String(query.queryKey[0] ?? '');
+  return key.startsWith('/buyer/orders') || key.startsWith('/seller/orders');
+};
+
 export function useNotificationRealtime() {
   const queryClient = useQueryClient();
   useEffect(() => {
@@ -154,9 +174,7 @@ export function useNotificationRealtime() {
       
       // Invalidate relevant screens to make dashboard/lists real-time
       if (payload.type === 'ORDER') {
-        queryClient.invalidateQueries({ queryKey: ['/buyer/orders'] });
-        queryClient.invalidateQueries({ queryKey: ['/seller/orders'] });
-        queryClient.invalidateQueries({ queryKey: ['/seller/orders/search'] });
+        queryClient.invalidateQueries({ predicate: isOrderQuery });
       } else if (payload.type === 'WALLET') {
         queryClient.invalidateQueries({ queryKey: ['/finance'] });
       } else if (payload.type === 'REVIEW') {
@@ -172,6 +190,10 @@ export function useNotificationRealtime() {
 
     const offs = [
       onNewNotification(handleNewNotification),
+      // UC14: đơn đổi trạng thái / có mốc vận chuyển mới → tải lại danh sách và chi tiết đơn đang mở.
+      onOrderUpdated(() => {
+        queryClient.invalidateQueries({ predicate: isOrderQuery });
+      }),
       onUnreadCount((payload) => {
         queryClient.setQueryData(['/notifications/unread-count'], payload);
       }),

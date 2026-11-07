@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { NotificationType } from '../../../generated/prisma/client.js';
 import { NotificationRepository } from '../../shared/repositories/notification.repository.js';
+import { MailService } from '../../shared/services/mail.service.js';
+import { PrismaService } from '../../shared/services/prisma.service.js';
 import { NotificationGateway } from './notification.gateway.js';
 
 export interface CreateNotificationInput {
@@ -17,6 +19,8 @@ export class NotificationService {
   constructor(
     private readonly notificationRepository: NotificationRepository,
     private readonly notificationGateway: NotificationGateway,
+    private readonly mailService: MailService,
+    private readonly prisma: PrismaService,
   ) {}
 
   async findAll(userId: number, page: number, limit: number, type?: string) {
@@ -58,6 +62,43 @@ export class NotificationService {
     const count = await this.notificationRepository.countUnread(input.userId);
     this.notificationGateway.emitUnreadCount(input.userId, count);
     return notification;
+  }
+
+  /**
+   * UC36: báo biến động số dư ví cho shop — thông báo trong ứng dụng (WebSocket) + email tới chủ shop.
+   * Gọi SAU khi transaction ghi ví đã commit. Lỗi gửi email chỉ ghi log, không ảnh hưởng nghiệp vụ.
+   */
+  async notifyWalletChange(
+    sellerId: number,
+    input: { title: string; message: string; referenceId?: number; referenceType?: string },
+    money: { amount: number; balanceAfter?: number | null },
+  ) {
+    await this.notifyShop(sellerId, { type: 'WALLET', ...input });
+    try {
+      const seller = await this.prisma.user.findUnique({
+        where: { id: sellerId },
+        select: { email: true, name: true, shopName: true },
+      });
+      if (seller?.email) {
+        await this.mailService.sendWalletChangeEmail(seller.email, {
+          name: seller.shopName || seller.name,
+          title: input.title,
+          message: input.message,
+          amount: money.amount,
+          balanceAfter: money.balanceAfter,
+        });
+      }
+    } catch {
+      // Email chỉ là kênh phụ; thông báo trong ứng dụng đã gửi.
+    }
+  }
+
+  /** UC14: đẩy tín hiệu "đơn vừa cập nhật" (không lưu thông báo) cho người mua và shop của đơn. */
+  pushOrderUpdated(
+    target: { userId?: number | null; shopId?: number | null },
+    payload: { orderId: number; status?: string; shipmentStatus?: string },
+  ) {
+    this.notificationGateway.emitOrderUpdated(target, { ...payload, at: new Date().toISOString() });
   }
 
   /**

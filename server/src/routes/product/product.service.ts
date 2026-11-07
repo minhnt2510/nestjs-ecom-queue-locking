@@ -39,6 +39,7 @@ export class ProductService {
       minPrice: query.minPrice,
       maxPrice: query.maxPrice,
       keyword: query.keyword,
+      minRating: query.minRating,
       sortBy: query.sortBy,
       order: query.order,
       page: query.page,

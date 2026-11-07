@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import clsx from 'clsx';
-import { ChevronDown, ChevronRight, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, ChevronRight, SlidersHorizontal, Star } from 'lucide-react';
 import type {
   BrandControllerFindAll200Item,
   CategoryControllerFindAll200Item,
@@ -39,6 +39,7 @@ export function ProductFilter({
     brand: true,
     shop: true,
     price: true,
+    rating: true,
   });
   const [showAllBrands, setShowAllBrands] = useState(false);
   const [showAllShops, setShowAllShops] = useState(false);
@@ -67,6 +68,7 @@ export function ProductFilter({
     sellerId,
     searchParams.get('minPrice'),
     searchParams.get('maxPrice'),
+    searchParams.get('minRating'),
     searchParams.get('keyword'),
   ].filter(Boolean).length;
 
@@ -366,6 +368,41 @@ export function ProductFilter({
           >
             Áp dụng
           </button>
+        </FilterSection>
+
+        <FilterSection
+          title="Đánh giá"
+          open={openSections.rating}
+          onToggle={() =>
+            setOpenSections((s) => ({ ...s, rating: !s.rating }))
+          }
+        >
+          {[5, 4, 3].map((star) => {
+            const active = searchParams.get('minRating') === String(star);
+            return (
+              <button
+                key={star}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onFilter('minRating', active ? null : String(star))}
+                className={clsx(
+                  'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-paper-emit',
+                  active ? 'font-semibold text-accent' : 'text-ink-soft hover:text-ink',
+                )}
+              >
+                <span className="flex" aria-hidden>
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <Star
+                      key={i}
+                      size={13}
+                      className={i <= star ? 'fill-amber-400 text-amber-400' : 'text-line-strong'}
+                    />
+                  ))}
+                </span>
+                {star === 5 ? '5 sao' : `Từ ${star} sao`}
+              </button>
+            );
+          })}
         </FilterSection>
 
         {hasFilters && (

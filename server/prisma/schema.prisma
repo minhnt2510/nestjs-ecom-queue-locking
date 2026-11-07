@@ -12,6 +12,13 @@ enum UserStatus {
   BLOCKED
 }
 
+/// UC28: hồ sơ đăng ký mở shop
+enum SellerApplicationStatus {
+  PENDING  // chờ sàn duyệt
+  APPROVED // đã duyệt, tài khoản được kích hoạt
+  REJECTED // bị từ chối (kèm lý do)
+}
+
 enum VerificationCodeType {
   REGISTER
   PASSWORD_RESET
@@ -139,6 +146,13 @@ model User {
   shopName    String? // tên cửa hàng — chỉ seller
   citizenId   String? // CCCD/CMND — chỉ seller, không expose API
   address     String? // địa chỉ kho/kinh doanh — chỉ seller
+  /// UC28: trạng thái hồ sơ mở shop (null: không phải hồ sơ đăng ký shop / dữ liệu cũ)
+  sellerApplicationStatus SellerApplicationStatus?
+  /// UC28: lý do từ chối hoặc ghi chú khi duyệt
+  sellerApplicationNote   String?
+  sellerAppliedAt         DateTime?
+  sellerReviewedAt        DateTime?
+  sellerReviewedById      Int?
   avatar      String?
   gender      String?
   dateOfBirth DateTime?
@@ -810,6 +824,8 @@ model Review {
   userId       Int
   replyContent String? // phản hồi của người bán
   repliedAt    DateTime?
+  /// UC16: ảnh thực tế người mua đính kèm (URL từ /media/evidence), tối đa 5
+  images       String[]  @default([])
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -1880,7 +1896,7 @@ enum ReturnStatus {
   SHIPPING_BACK // đã có vận đơn chiều về
   RECEIVED      // shop đã nhận và kiểm từng dòng
   REFUNDED      // đã ghi hoàn tiền
-  DISPUTED      // người mua khiếu nại, chờ sàn phân xử (Admin, A4)
+  DISPUTED      // người mua hoặc shop khiếu nại, chờ sàn phân xử (Admin, A4)
   CANCELLED     // người mua hủy yêu cầu
 }
 
@@ -1916,6 +1932,13 @@ model ReturnRequest {
   sellerNote         String?
   returnTrackingCode String?
   disputeNote        String?
+  /// UC25: bên khiếu nại lên sàn — "BUYER" hoặc "SHOP"
+  disputedBy         String?
+  /// UC25: trạng thái của yêu cầu ngay trước khi bị khiếu nại (để sàn biết khiếu nại ở bước nào)
+  disputedFrom       ReturnStatus?
+  /// UC25: lý do + bằng chứng shop khiếu nại (vd: hàng gửi về không đúng / bị hư do người mua)
+  shopDisputeNote    String?
+  shopDisputeImages  String[]      @default([])
   /// Kết quả phân xử của sàn
   resolution         String?
   resolvedById       Int?
