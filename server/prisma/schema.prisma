@@ -77,6 +77,8 @@ enum WalletTransactionType {
   REFUND
   /// Chuyển tiền rút thất bại: trả lại ví số đã trừ lúc duyệt
   WITHDRAW_REVERSAL
+  /// Số dư mở đầu của ví (ví được cấp sẵn tiền khi tạo, ví dụ dữ liệu mẫu) — để tổng bút toán luôn bằng số dư
+  OPENING
 }
 
 enum PaymentIntentStatus {

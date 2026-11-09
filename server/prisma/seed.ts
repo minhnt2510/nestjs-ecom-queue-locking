@@ -613,7 +613,12 @@ async function main() {
   console.log('  → Cấp số dư ví cho các thương hiệu...');
   for (const s of createdSellers) {
     await prisma.wallet.create({
-      data: { userId: s.id, balance: 15000000 },
+      // Số dư cấp sẵn phải đi kèm bút toán OPENING, nếu không đối soát sẽ báo "số dư ≠ tổng bút toán".
+      data: {
+        userId: s.id,
+        balance: 15000000,
+        transactions: { create: { type: 'OPENING', amount: 15000000, balanceAfter: 15000000, note: 'Số dư mở đầu (dữ liệu mẫu)' } },
+      },
     });
   }
 

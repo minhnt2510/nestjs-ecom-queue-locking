@@ -118,6 +118,7 @@ export function walletTransactionTypeLabel(type: string): string {
     WITHDRAW: 'Rút tiền',
     REFUND: 'Hoàn trả',
     WITHDRAW_REVERSAL: 'Hoàn lệnh rút',
+    OPENING: 'Số dư mở đầu',
   };
   return labels[type] ?? type;
 }
