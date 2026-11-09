@@ -10,8 +10,6 @@
  *   Seller3: chrono@heritage.com    / Seller123! (Chrono & Co. Horlogerie)
  *   Seller4: larome@perfume.com     / Seller123! (Maison de L'Arôme)
  *   Seller5: nordic@living.com      / Seller123! (Nordic Art & Living)
- *   User1  : buyer1@gmail.com       / User123!
- *   User2  : buyer2@gmail.com       / User123!
  */
 
 import { PrismaClient, SellerPostType } from '../generated/prisma/client.js';
@@ -118,7 +116,7 @@ async function main() {
   await prisma.$executeRawUnsafe(`
     TRUNCATE TABLE 
       "User", "Role", "Permission", "Language", "Product", "Category", "Brand", 
-      "Order", "ParentOrder", "Promotion", "Wallet", "PaymentIntent" 
+      "Order", "Promotion", "Wallet", "PaymentIntent" 
     CASCADE;
   `);
 
@@ -597,6 +595,8 @@ async function main() {
         content: post.content,
         images: post.images,
         productId: post.productIdx !== null ? createdProducts[post.productIdx].id : null,
+        // Bảng tin chỉ lấy bài đã đăng (publishedAt khác null); bài seed coi như đăng ngay.
+        publishedAt: new Date(),
       },
     });
   }

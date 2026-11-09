@@ -20,10 +20,7 @@ import { useSocialFeed, type SellerPostItem } from '../../api/social-feed';
 import { SocialFeedCard } from '../../components/feed/SocialFeedCard';
 import { FeedTrendingSidebar } from '../../components/feed/FeedTrendingSidebar';
 import { ArtisanStoryReel } from '../../components/feed/ArtisanStoryReel';
-import { TodayVouchersDrop } from '../../components/feed/TodayVouchersDrop';
-import { FlashSaleSection } from '../../components/feed/FlashSaleSection';
 import { useMyCurator } from '../../api/curator';
-import { SOCIAL_FEED_SEED_ITEMS } from '../../data/social-feed-seed';
 import type { SocialFeedItem, FeedContentType } from '../../types/social-feed-extended';
 
 type SocialTab =
@@ -129,16 +126,8 @@ export function FeedPage() {
     });
   }, [feedData?.data]);
 
-  // Combine user created posts, seed posts, and backend posts
-  const allPosts = useMemo(() => {
-    const combined = [...SOCIAL_FEED_SEED_ITEMS];
-    for (const bp of convertedBackendPosts) {
-      if (!combined.some((item) => String(item.id) === String(bp.id))) {
-        combined.push(bp);
-      }
-    }
-    return combined;
-  }, [convertedBackendPosts]);
+  // Chỉ hiển thị bài viết thật của các shop (không trộn bài minh hoạ dựng sẵn ở frontend).
+  const allPosts = convertedBackendPosts;
 
   // Filter posts
   const filteredPosts = useMemo(() => {
@@ -268,12 +257,6 @@ export function FeedPage() {
           selectedSellerId={selectedSellerId}
           onSelectSeller={(sellerId) => setSelectedSellerId(sellerId)}
         />
-
-        {/* ── Vouchers Hôm Nay: Vùng ưu đãi duy nhất, tập trung ── */}
-        <TodayVouchersDrop />
-
-        {/* ── Ưu Đãi Xưởng Thủ Công Hôm Nay ── */}
-        <FlashSaleSection />
 
         {/* ── Main Layout: Stream + Sidebar ── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">

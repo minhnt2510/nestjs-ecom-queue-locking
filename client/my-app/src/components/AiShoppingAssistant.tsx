@@ -16,7 +16,9 @@ import {
   ExternalLink,
   Image as ImageIcon,
 } from "lucide-react";
+import { useAuth } from "../auth/AuthContext";
 import {
+  askBuyerAssistant,
   askShoppingAssistant,
   type ShoppingAssistantProduct,
   type ShoppingAssistantVoucher,
@@ -32,6 +34,7 @@ interface Message {
   imageName?: string;
   products?: ShoppingAssistantProduct[];
   vouchers?: ShoppingAssistantVoucher[];
+  links?: Array<{ label: string; to: string }>;
   modelUsed?: string;
   time: string;
 }
@@ -43,7 +46,17 @@ const QUICK_PROMPTS = [
   "👟 Tìm giày thể thao nam êm chân",
 ];
 
+/** Người mua đã đăng nhập: thêm câu hỏi tra cứu đơn, trả hàng, chính sách */
+const BUYER_PROMPTS = [
+  "📦 Đơn hàng gần đây của tôi thế nào?",
+  "↩️ Yêu cầu trả hàng của tôi tới đâu rồi?",
+  "📜 Chính sách đổi trả bao nhiêu ngày?",
+  ...QUICK_PROMPTS.slice(0, 2),
+];
+
 export function AiShoppingAssistant() {
+  const { user } = useAuth();
+  const quickPrompts = user ? BUYER_PROMPTS : QUICK_PROMPTS;
   const [isOpen, setIsOpen] = useState(false);
   const engine: AiEngine = "ckey";
   const [style, setStyle] = useState<"helpful" | "humorous" | "concise">(
@@ -141,14 +154,18 @@ export function AiShoppingAssistant() {
         .slice(-6)
         .map((m) => ({ role: m.role, content: m.content }));
 
-      const res = await askShoppingAssistant({
+      // Đã đăng nhập: trợ lý người mua (tra cứu đơn, trả hàng, chính sách + tư vấn sản phẩm); khách: trợ lý mua sắm công khai
+      const payload = {
         message: text,
         imageBase64: currentImage?.base64,
         imageName: currentImage?.name,
         history,
-        engine,
         style,
-      });
+      };
+      const res = user
+        ? await askBuyerAssistant(payload)
+        : await askShoppingAssistant({ ...payload, engine });
+      const links = "links" in res.data ? (res.data as { links: Array<{ label: string; to: string }> }).links : [];
 
       const assistantMsg: Message = {
         id: String(Date.now() + 1),
@@ -156,6 +173,7 @@ export function AiShoppingAssistant() {
         content: res.data.reply,
         products: res.data.suggestedProducts,
         vouchers: res.data.suggestedVouchers,
+        links,
         modelUsed: res.data.modelUsed,
         time: new Date().toLocaleTimeString("vi-VN", {
           hour: "2-digit",
@@ -426,6 +444,23 @@ export function AiShoppingAssistant() {
                     </div>
                   )}
 
+                  {/* Đường dẫn tới trang xử lý (đơn hàng, trả hàng) */}
+                  {msg.links && msg.links.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1.5 pt-2 border-t border-line">
+                      {msg.links.map((l) => (
+                        <Link
+                          key={l.to + l.label}
+                          to={l.to}
+                          onClick={() => setIsOpen(false)}
+                          className="inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent-soft/30 px-2.5 py-0.5 text-[11px] font-semibold text-accent hover:bg-accent-soft"
+                        >
+                          {l.label}
+                          <ExternalLink size={10} />
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+
                   {/* Message footer metadata */}
                   <div
                     className={clsx(
@@ -467,7 +502,7 @@ export function AiShoppingAssistant() {
           {/* Quick Prompts */}
           <div className="border-t border-line bg-white px-3 py-2">
             <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-              {QUICK_PROMPTS.map((prompt) => (
+              {quickPrompts.map((prompt) => (
                 <button
                   key={prompt}
                   type="button"

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ZodSerializerDto } from 'nestjs-zod';
 import { PERMISSIONS } from '../../shared/constants/role.constants.js';
@@ -6,17 +6,17 @@ import { CurrentUser } from '../../shared/decorators/current-user.decorator.js';
 import { IsPublic } from '../../shared/decorators/is-public.decorator.js';
 import { RequirePermissions } from '../../shared/decorators/require-permissions.decorator.js';
 import type { AuthUser } from '../../shared/guards/auth.guard.js';
+import { AiRateLimit } from '../../shared/guards/ai-rate-limit.guard.js';
 import { AiService } from './ai.service.js';
 import {
-  BusinessInsightsResponseDto,
   ChatReplyResponseDto,
   GenerateChatReplyDto,
   GenerateProductContentDto,
   GenerateShopDescriptionDto,
-  OptimizeCartDto,
-  OptimizeCartResponseDto,
   PriceSuggestionResponseDto,
   ProductContentResponseDto,
+  SearchIntentDto,
+  SearchIntentResponseDto,
   ShopDescriptionResponseDto,
   ShoppingAssistantDto,
   ShoppingAssistantResponseDto,
@@ -25,6 +25,7 @@ import {
 
 @ApiTags('ai')
 @ApiBearerAuth()
+@AiRateLimit()
 @Controller('ai')
 export class AiController {
   constructor(private readonly aiService: AiService) {}
@@ -40,14 +41,13 @@ export class AiController {
     return this.aiService.shoppingAssistant(user?.sub ?? null, dto);
   }
 
-  @Post('optimize-cart')
-  @ApiOperation({ summary: 'AI Thẩm định & Tối ưu hóa giỏ hàng' })
-  @ZodSerializerDto(OptimizeCartResponseDto)
-  optimizeCart(
-    @CurrentUser() user: AuthUser,
-    @Body() dto: OptimizeCartDto,
-  ) {
-    return this.aiService.optimizeCart(user.sub, dto);
+  @Post('search-intent')
+  @IsPublic()
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Tìm kiếm nâng cao: AI tách câu tự nhiên thành bộ lọc (từ khóa, danh mục, khoảng giá)' })
+  @ZodSerializerDto(SearchIntentResponseDto)
+  searchIntent(@Body() dto: SearchIntentDto) {
+    return this.aiService.parseSearchQuery(dto.query);
   }
 
   @Post('generate-product-content')
@@ -80,14 +80,6 @@ export class AiController {
     @Body() dto: GenerateChatReplyDto,
   ) {
     return this.aiService.generateChatReply(user.sub, user.shopId, dto);
-  }
-
-  @Get('business-insights')
-  @ApiOperation({ summary: 'AI Business Health Monitor: Đánh giá sức khỏe và gợi ý kinh doanh' })
-  @RequirePermissions(PERMISSIONS.analytics.read)
-  @ZodSerializerDto(BusinessInsightsResponseDto)
-  getBusinessInsights(@CurrentUser() user: AuthUser) {
-    return this.aiService.getBusinessInsights(user.sub, user.shopId);
   }
 
   @Post('generate-shop-description')

@@ -5,20 +5,19 @@ import { MessageService } from '../../shared/messages/index.js';
 import { AiGenerationLogRepository } from '../../shared/repositories/ai-generation-log.repository.js';
 import { PrismaService } from '../../shared/services/prisma.service.js';
 import {
-  BusinessInsightsResponseDto,
   ChatReplyResponseDto,
   GenerateChatReplyDto,
   GenerateProductContentDto,
   GenerateShopDescriptionDto,
-  OptimizeCartDto,
-  OptimizeCartResponseDto,
   PriceSuggestionResponseDto,
   ProductContentResponseDto,
+  SearchIntentResponseDto,
   ShopDescriptionResponseDto,
   ShoppingAssistantDto,
   ShoppingAssistantResponseDto,
   SuggestPriceDto,
 } from './dto/ai.dto.js';
+import { redactPii } from '../../shared/utils/ai-safety.js';
 import { mergeIntent, sanitizeAiIntent } from './shopping-intent.js';
 
 @Injectable()
@@ -65,7 +64,9 @@ export class AiService {
         this.configService.get('NODE_ENV') !== 'test'
       )
         return unavailable;
-      let content: string | Array<Record<string, unknown>> = userPrompt;
+      // Che email, số điện thoại trước khi gửi ra dịch vụ AI bên ngoài
+      const safePrompt = redactPii(userPrompt);
+      let content: string | Array<Record<string, unknown>> = safePrompt;
       if (imageBase64) {
         const imageUrl = imageBase64.startsWith('data:')
           ? imageBase64
@@ -77,7 +78,7 @@ export class AiService {
         if (!match || Buffer.from(match[2], 'base64').length > 5 * 1024 * 1024)
           return unavailable;
         content = [
-          { type: 'text', text: userPrompt },
+          { type: 'text', text: safePrompt },
           { type: 'image_url', image_url: { url: imageUrl } },
         ];
       }
@@ -490,142 +491,6 @@ Viết tiếng Việt.`;
   }
 
   /**
-   * 4. AI Business Health Monitor: Phân tích sức khỏe kinh doanh của gian hàng
-   */
-  async getBusinessInsights(
-    userId: number,
-    shopId: number,
-  ): Promise<BusinessInsightsResponseDto> {
-    const since = new Date();
-    since.setDate(since.getDate() - 30);
-
-    const [orders, productsCount, viewsCount] = await Promise.all([
-      this.prisma.order.findMany({
-        where: {
-          createdAt: { gte: since },
-          deletedAt: null,
-          snapshots: { some: { sku: { product: { createdById: shopId } } } },
-        },
-        select: { status: true },
-      }),
-      this.prisma.product.count({
-        where: { createdById: shopId, deletedAt: null },
-      }),
-      this.prisma.productView.aggregate({
-        where: {
-          product: { createdById: shopId },
-          date: { gte: since },
-        },
-        _sum: { views: true },
-      }),
-    ]);
-
-    const totalOrders = orders.length;
-    const deliveredOrders = orders.filter(
-      (o) => o.status === 'DELIVERED',
-    ).length;
-    const cancelledOrders = orders.filter(
-      (o) => o.status === 'CANCELLED',
-    ).length;
-    const totalViews = viewsCount._sum.views || 0;
-    const conversionRate =
-      totalViews > 0 ? (totalOrders / totalViews) * 100 : 0;
-    const cancelRate =
-      totalOrders > 0 ? (cancelledOrders / totalOrders) * 100 : 0;
-
-    const systemPrompt = `Bạn là chuyên gia cố vấn kinh doanh e-commerce (AI Business Advisor). Hãy phân tích các chỉ số vận hành của shop và trả về JSON:
-{
-  "overallHealth": "EXCELLENT" | "GOOD" | "NEEDS_ATTENTION" | "CRITICAL",
-  "healthScore": number (0 đến 100),
-  "keyFindings": ["string", "string", "string"],
-  "actionableRecommendations": [
-    {
-      "priority": "HIGH" | "MEDIUM" | "LOW",
-      "action": "string (hành động cụ thể seller nên làm ngay)",
-      "expectedImpact": "string (kết quả mong đợi)"
-    }
-  ]
-}`;
-
-    const userPrompt = `Số liệu 30 ngày qua của Shop:
-- Tổng số sản phẩm đang đăng: ${productsCount}
-- Tổng lượt xem sản phẩm: ${totalViews}
-- Tổng đơn hàng phát sinh: ${totalOrders}
-- Số đơn hoàn tất: ${deliveredOrders}
-- Số đơn bị huỷ: ${cancelledOrders} (Tỷ lệ huỷ: ${cancelRate.toFixed(1)}%)
-- Tỷ lệ chuyển đổi (Views -> Orders): ${conversionRate.toFixed(2)}%`;
-
-    const { text, model } = await this.queryLlm(systemPrompt, userPrompt);
-    let result = this.extractJson(text);
-
-    if (!result) {
-      let health: 'EXCELLENT' | 'GOOD' | 'NEEDS_ATTENTION' | 'CRITICAL' =
-        'GOOD';
-      let score = 75;
-
-      if (totalOrders === 0 && productsCount > 0) {
-        health = 'NEEDS_ATTENTION';
-        score = 50;
-      } else if (cancelRate > 20) {
-        health = 'NEEDS_ATTENTION';
-        score = 55;
-      } else if (conversionRate >= 3) {
-        health = 'EXCELLENT';
-        score = 90;
-      }
-
-      result = {
-        overallHealth: health,
-        healthScore: score,
-        keyFindings: [
-          `Gian hàng đang có ${productsCount} sản phẩm hoạt động với ${totalViews} lượt xem trong tháng.`,
-          `Tỷ lệ chuyển đổi đạt ${conversionRate.toFixed(2)}% (Mức chuẩn ngành: 1.5% - 3.0%).`,
-          `Tỷ lệ huỷ đơn ${cancelRate.toFixed(1)}% ${cancelRate > 15 ? 'ở mức cao cần cải thiện' : 'trong ngưỡng an toàn'}.`,
-        ],
-        actionableRecommendations: [
-          {
-            priority: 'HIGH',
-            action:
-              'Tạo mã voucher giảm giá 5-10% cho khách mua lần đầu để kích thích quyết định mua.',
-            expectedImpact: 'Tăng tỷ lệ chuyển đổi thêm 20-30%.',
-          },
-          {
-            priority: 'MEDIUM',
-            action:
-              'Cập nhật lại hình ảnh bìa và mô tả chuẩn SEO cho các sản phẩm có lượt xem cao.',
-            expectedImpact:
-              'Giảm tỷ lệ thoát trang và tăng thời gian xem hàng.',
-          },
-          {
-            priority: 'LOW',
-            action:
-              'Bật tính năng trả lời tự động trong chat để duy trì tỷ lệ phản hồi 100%.',
-            expectedImpact: 'Nâng cao độ uy tín của gian hàng trên sàn.',
-          },
-        ],
-      };
-    }
-
-    const response: BusinessInsightsResponseDto = {
-      overallHealth: result.overallHealth,
-      healthScore: result.healthScore,
-      keyFindings: result.keyFindings || [],
-      actionableRecommendations: result.actionableRecommendations || [],
-      modelUsed: model,
-    };
-
-    await this.aiLogRepo.create({
-      userId,
-      type: 'BUSINESS_INSIGHT',
-      input: { shopId, totalOrders, totalViews, productsCount } as any,
-      output: response as any,
-      model,
-    });
-
-    return response;
-  }
-
-  /**
    * 5. Sinh mô tả gian hàng và slogan tự động
    */
   async generateShopDescription(
@@ -854,6 +719,45 @@ Không thêm giải thích.`;
     const context = history?.length ? `Lịch sử gần đây:\n${history.slice(-4).map((h) => `${h.role === 'user' ? 'Khách' : 'AI'}: ${h.content.slice(0, 200)}`).join('\n')}\n---\n` : '';
     const { text } = await this.queryLlm(systemPrompt, `${context}Khách hỏi: "${message.slice(0, 500)}"`);
     return sanitizeAiIntent(this.extractJson(text), categories);
+  }
+
+  /**
+   * Tìm kiếm nâng cao bằng AI: câu tự nhiên ("áo khoác nam dưới 500k, rẻ nhất trước") → bộ lọc của trang sản phẩm.
+   * Luật đọc giá trước (chính xác), AI bổ sung từ khóa và danh mục có thật; AI lỗi vẫn trả bộ lọc theo luật.
+   */
+  async parseSearchQuery(query: string): Promise<SearchIntentResponseDto> {
+    const q = query.trim().slice(0, 300);
+    const rule = this.extractSearchIntent(q);
+    const understood = await this.understandShoppingQuery(q).catch(() => null);
+    const merged = mergeIntent(rule, understood);
+    let categoryId: number | null = null;
+    let categoryName: string | null = null;
+    if (merged.categories.length) {
+      const cat = await this.prisma.categoryTranslation.findFirst({
+        where: { name: merged.categories[0], deletedAt: null, category: { deletedAt: null } },
+        select: { categoryId: true, name: true },
+      });
+      if (cat) {
+        categoryId = cat.categoryId;
+        categoryName = cat.name;
+      }
+    }
+    // Từ khóa trùng tên danh mục thì bỏ (đã lọc theo danh mục), tránh lọc hai lần làm mất kết quả
+    const keywords = merged.keywords.filter((k) => k.toLowerCase() !== categoryName?.toLowerCase()).slice(0, 6);
+    const lower = q.toLowerCase();
+    const cheap = /rẻ nhất|giá thấp|giá rẻ|tiết kiệm/.test(lower);
+    const pricey = /đắt nhất|cao cấp nhất|giá cao/.test(lower);
+    return {
+      keyword: keywords[0] ?? null,
+      keywords,
+      categoryId,
+      categoryName,
+      minPrice: merged.minPrice ?? null,
+      maxPrice: merged.maxPrice ?? null,
+      sortBy: cheap || pricey ? 'price' : null,
+      order: cheap ? 'asc' : pricey ? 'desc' : null,
+      usedAi: !!understood,
+    };
   }
 
   /**
@@ -1420,135 +1324,6 @@ Hãy trả về JSON đúng định dạng:
         model,
       });
     }
-
-    return response;
-  }
-
-  /**
-   * 7. AI Thẩm định & Tối ưu giỏ hàng (Cart Optimizer)
-   */
-  async optimizeCart(
-    userId: number,
-    dto: OptimizeCartDto,
-  ): Promise<OptimizeCartResponseDto> {
-    const cartItems = await this.prisma.cartItem.findMany({
-      where: {
-        userId,
-        ...(dto.cartItemIds && dto.cartItemIds.length > 0
-          ? { id: { in: dto.cartItemIds } }
-          : {}),
-      },
-      include: {
-        sku: {
-          include: {
-            product: {
-              include: {
-                translations: { take: 1 },
-              },
-            },
-          },
-        },
-      },
-    });
-
-    const promotions = await this.prisma.promotion.findMany({
-      where: { isActive: true, deletedAt: null },
-      take: 6,
-    });
-
-    const totalAmount = cartItems.reduce(
-      (sum, item) => sum + item.sku.price * item.quantity,
-      0,
-    );
-
-    const cartSummary = cartItems
-      .map((c) => {
-        const pName =
-          c.sku.product.translations[0]?.name || `Sản phẩm #${c.sku.productId}`;
-        return `- "${pName}" x ${c.quantity} (Đơn giá: ${c.sku.price.toLocaleString('vi-VN')}đ, Shop ID: ${c.sku.product.createdById})`;
-      })
-      .join('\n');
-
-    const voucherSummary = promotions
-      .map((p) => {
-        return `- Mã [${p.code || 'VOUCHER'}]: Giảm ${p.discountPercent}% (${p.name})`;
-      })
-      .join('\n');
-
-    const isRoast = dto.persona === 'roast_my_cart';
-
-    const systemPrompt = `Bạn là Chuyên gia Tối ưu Hóa Chi Phí Mua Sắm kiêm Thẩm Định Giỏ Hàng e-commerce.
-${isRoast ? 'CHẾ ĐỘ ROAST GIỎ HÀNG: Hãy nhận xét một cách hài hước, cà khịa nhẹ nhàng nhưng duyên dáng về những món đồ trong giỏ, sau đó vẫn chỉ ra cách tiết kiệm nhất!' : 'CHẾ ĐỘ THÔNG THÁI: Phân tích cẩn trọng, đưa ra mẹo gom đơn và áp voucher để người mua tiết kiệm tối đa.'}
-
-Trả về JSON:
-{
-  "dealScore": number (0 đến 100, đánh giá giỏ hàng này đã tối ưu khuyến mãi chưa),
-  "summary": "string (nhận xét tổng quan về giỏ hàng)",
-  "savingsTips": ["string (mẹo tiết kiệm 1)", "string (mẹo tiết kiệm 2)"],
-  "recommendedVoucherCodes": ["MÃ1", "MÃ2"],
-  "roastComment": "string (nếu chế độ roast, câu cà khịa hài hước về giỏ hàng)"
-}`;
-
-    const userPrompt = `Tổng giá trị giỏ hàng: ${totalAmount.toLocaleString('vi-VN')}đ (${cartItems.length} mặt hàng).
-Chi tiết giỏ hàng:
-${cartSummary || 'Giỏ hàng trống'}
-
-Danh sách Voucher khả dụng:
-${voucherSummary || 'Không có voucher'}`;
-
-    const { text, model } = await this.queryLlm(
-      systemPrompt,
-      userPrompt,
-      dto.engine,
-    );
-    let parsed = this.extractJson(text);
-
-    if (!parsed) {
-      parsed = {
-        dealScore: 70,
-        summary: `Giỏ hàng gồm ${cartItems.length} món với tổng giá trị ${totalAmount.toLocaleString('vi-VN')}đ. Bạn có thể áp dụng thêm voucher để giảm thêm chi phí.`,
-        savingsTips: [
-          'Nên gom các sản phẩm cùng một Shop để tiết kiệm chi phí vận chuyển.',
-          'Kiểm tra các chương trình khuyến mãi đang diễn ra để áp dụng mã giảm giá tốt nhất.',
-        ],
-        recommendedVoucherCodes: promotions
-          .slice(0, 2)
-          .map((p) => p.code)
-          .filter(Boolean),
-        roastComment: isRoast
-          ? 'Giỏ hàng này nhìn như bạn vừa lướt mạng lúc 2 giờ sáng vậy, có chắc là bạn thực sự cần hết đống này không đấy? 😉'
-          : undefined,
-      };
-    }
-
-    const recommendedVouchers = promotions
-      .filter(
-        (p) =>
-          p.code && (parsed.recommendedVoucherCodes || []).includes(p.code),
-      )
-      .map((p) => ({
-        code: p.code || '',
-        title: p.name,
-        discount: `Giảm ${p.discountPercent}%`,
-        minOrder: 0,
-      }));
-
-    const response: OptimizeCartResponseDto = {
-      dealScore: Math.min(100, Math.max(0, parsed.dealScore || 70)),
-      summary: parsed.summary,
-      savingsTips: parsed.savingsTips || [],
-      recommendedVouchers,
-      roastComment: parsed.roastComment,
-      modelUsed: model,
-    };
-
-    await this.aiLogRepo.create({
-      userId,
-      type: 'OPTIMIZE_CART',
-      input: dto as any,
-      output: response as any,
-      model,
-    });
 
     return response;
   }

@@ -4,6 +4,7 @@ import { ZodSerializerDto } from 'nestjs-zod';
 import { PERMISSIONS } from '../../shared/constants/role.constants.js';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator.js';
 import { RequirePermissions } from '../../shared/decorators/require-permissions.decorator.js';
+import { AiRateLimit } from '../../shared/guards/ai-rate-limit.guard.js';
 import type { AuthUser } from '../../shared/guards/auth.guard.js';
 import { ApiZodBody, ApiZodOkResponse } from '../../shared/swagger/api-zod.decorators.js';
 import {
@@ -22,6 +23,7 @@ export class SellerAssistantController {
 
   @Post('chat')
   @HttpCode(200)
+  @AiRateLimit()
   @RequirePermissions(PERMISSIONS.analytics.read)
   @ApiZodBody(AssistantChatDto)
   @ApiZodOkResponse(AssistantChatResponseDto)

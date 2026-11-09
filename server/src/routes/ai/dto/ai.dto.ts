@@ -95,23 +95,6 @@ export class ChatReplyResponseDto extends createZodDto(
   ChatReplyResponseSchema,
 ) {}
 
-export const BusinessInsightsResponseSchema = z.object({
-  overallHealth: z.enum(['EXCELLENT', 'GOOD', 'NEEDS_ATTENTION', 'CRITICAL']),
-  healthScore: z.number().min(0).max(100),
-  keyFindings: z.array(z.string()),
-  actionableRecommendations: z.array(
-    z.object({
-      priority: z.enum(['HIGH', 'MEDIUM', 'LOW']),
-      action: z.string(),
-      expectedImpact: z.string(),
-    }),
-  ),
-  modelUsed: z.string(),
-});
-export class BusinessInsightsResponseDto extends createZodDto(
-  BusinessInsightsResponseSchema,
-) {}
-
 export const ShopDescriptionResponseSchema = z.object({
   shopDescription: z.string(),
   tagline: z.string(),
@@ -122,7 +105,7 @@ export class ShopDescriptionResponseDto extends createZodDto(
   ShopDescriptionResponseSchema,
 ) {}
 
-// ─── BUYER CONCIERGE & CART OPTIMIZER DTOs ──────────────────────────
+// ─── BUYER CONCIERGE DTOs ──────────────────────────
 
 export const ShoppingAssistantSchema = z
   .object({
@@ -170,30 +153,27 @@ export class ShoppingAssistantResponseDto extends createZodDto(
   ShoppingAssistantResponseSchema,
 ) {}
 
-export const OptimizeCartSchema = z
+// ─── AI ADVANCED SEARCH ─────────────────────────────────────────────
+
+export const SearchIntentSchema = z
   .object({
-    cartItemIds: z.array(z.number().int().positive()).optional(),
-    engine: AiEngineEnum.optional(),
-    persona: z.enum(['smart_saver', 'roast_my_cart']).default('smart_saver'),
+    query: z.string().trim().min(2).max(300),
   })
   .strict();
-export class OptimizeCartDto extends createZodDto(OptimizeCartSchema) {}
+export class SearchIntentDto extends createZodDto(SearchIntentSchema) {}
 
-export const OptimizeCartResponseSchema = z.object({
-  dealScore: z.number().min(0).max(100),
-  summary: z.string(),
-  savingsTips: z.array(z.string()),
-  recommendedVouchers: z.array(
-    z.object({
-      code: z.string(),
-      title: z.string(),
-      discount: z.string(),
-      minOrder: z.number().optional(),
-    }),
-  ),
-  roastComment: z.string().optional(),
-  modelUsed: z.string(),
+/** Câu tìm kiếm tự nhiên được tách thành bộ lọc của trang sản phẩm (từ khóa, danh mục có thật, khoảng giá). */
+export const SearchIntentResponseSchema = z.object({
+  keyword: z.string().nullable(),
+  keywords: z.array(z.string()),
+  categoryId: z.number().nullable(),
+  categoryName: z.string().nullable(),
+  minPrice: z.number().nullable(),
+  maxPrice: z.number().nullable(),
+  sortBy: z.enum(['price', 'createdAt']).nullable(),
+  order: z.enum(['asc', 'desc']).nullable(),
+  usedAi: z.boolean(),
 });
-export class OptimizeCartResponseDto extends createZodDto(
-  OptimizeCartResponseSchema,
+export class SearchIntentResponseDto extends createZodDto(
+  SearchIntentResponseSchema,
 ) {}

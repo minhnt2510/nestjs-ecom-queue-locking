@@ -48,6 +48,7 @@ import { PerformanceModule } from './routes/performance/performance.module.js';
 import { ReturnsModule } from './routes/returns/returns.module.js';
 import { CatalogModule } from './routes/catalog/catalog.module.js';
 import { SellerAssistantModule } from './routes/seller-assistant/seller-assistant.module.js';
+import { BuyerAssistantModule } from './routes/buyer-assistant/buyer-assistant.module.js';
 
 @Module({
   imports: [
@@ -95,6 +96,7 @@ import { SellerAssistantModule } from './routes/seller-assistant/seller-assistan
     ReturnsModule,
     CatalogModule,
     SellerAssistantModule,
+    BuyerAssistantModule,
   ],
   controllers: [AppController],
   providers: [

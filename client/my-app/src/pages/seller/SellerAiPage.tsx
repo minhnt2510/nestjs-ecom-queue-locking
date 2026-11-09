@@ -27,13 +27,11 @@ import {
   generateProductContent,
   suggestPrice,
   generateChatReply,
-  getBusinessInsights,
   generateShopDescription,
   type AiEngine,
   type ProductContentResult,
   type PriceSuggestionResult,
   type ChatReplyResult,
-  type BusinessInsightsResult,
   type ShopDescriptionResult,
 } from "../../api/ai";
 import { formatVND } from "../../lib/format";
@@ -61,13 +59,6 @@ const TABS = [
     desc: "Phản hồi khách 24/7",
     icon: MessageSquare,
     color: "text-blue-600 bg-blue-50 border-blue-200",
-  },
-  {
-    id: "insights",
-    label: "Sức khỏe Shop",
-    desc: "Chẩn đoán vận hành",
-    icon: Activity,
-    color: "text-emerald-600 bg-emerald-50 border-emerald-200",
   },
   {
     id: "shop",
@@ -241,7 +232,6 @@ export function SellerAiPage() {
         {activeTab === "product" && <ProductContentTab engine={engine} />}
         {activeTab === "price" && <PriceSuggestionTab engine={engine} />}
         {activeTab === "chat" && <ChatReplyTab engine={engine} />}
-        {activeTab === "insights" && <BusinessInsightsTab />}
         {activeTab === "shop" && <ShopDescriptionTab engine={engine} />}
       </div>
     </div>
@@ -733,182 +723,6 @@ function ChatReplyTab({ engine }: { engine: AiEngine }) {
           <EmptyResult message="Dán câu hỏi của khách hàng để AI gợi ý câu trả lời tự động." />
         )}
       </div>
-    </div>
-  );
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// TAB 4: Business Insights
-// ═══════════════════════════════════════════════════════════════════
-
-function BusinessInsightsTab() {
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<BusinessInsightsResult | null>(null);
-
-  const handleFetch = async () => {
-    setLoading(true);
-    try {
-      const { data } = await getBusinessInsights();
-      setResult(data);
-      toast.success("Đã hoàn thành chẩn đoán sức khỏe Shop!");
-    } catch (err: any) {
-      toast.error(
-        err?.response?.data?.message || "Có lỗi xảy ra, vui lòng thử lại"
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const scoreColor =
-    (result?.healthScore ?? 0) >= 80
-      ? "text-emerald-700"
-      : (result?.healthScore ?? 0) >= 50
-      ? "text-amber-700"
-      : "text-rose-700";
-
-  const scoreBg =
-    (result?.healthScore ?? 0) >= 80
-      ? "from-emerald-50 to-teal-50 border-emerald-200"
-      : (result?.healthScore ?? 0) >= 50
-      ? "from-amber-50 to-yellow-50 border-amber-200"
-      : "from-rose-50 to-red-50 border-rose-200";
-
-  const priorityBadge = (p: string) => {
-    switch (p) {
-      case "high":
-        return "bg-rose-100 text-rose-700 border-rose-200";
-      case "medium":
-        return "bg-amber-100 text-amber-800 border-amber-200";
-      default:
-        return "bg-sky-100 text-sky-700 border-sky-200";
-    }
-  };
-
-  return (
-    <div className="space-y-6">
-      {/* Hero Banner Action */}
-      <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-line bg-white p-6 shadow-xs sm:flex-row">
-        <div className="flex items-center gap-3.5">
-          <div className="p-3 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 shrink-0">
-            <Activity size={24} />
-          </div>
-          <div>
-            <h2 className="text-sm font-bold text-ink">Chẩn đoán Sức khỏe Gian hàng</h2>
-            <p className="text-xs text-ink-soft">
-              Phân tích chỉ số doanh thu, tỷ lệ đơn hủy, lưu lượng truy cập &amp; khuyến nghị tự động.
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={handleFetch}
-          disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-accent-strong disabled:opacity-60 shrink-0"
-        >
-          {loading ? (
-            <Loader2 size={16} className="animate-spin" />
-          ) : (
-            <TrendingUp size={16} />
-          )}
-          <span>{loading ? "Đang chẩn đoán…" : "Chẩn đoán ngay"}</span>
-        </button>
-      </div>
-
-      {loading && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              className="animate-pulse rounded-2xl border border-line bg-white p-5 space-y-3"
-            >
-              <div className="h-4 w-24 rounded bg-stone-100" />
-              <div className="h-8 w-16 rounded bg-stone-100" />
-              <div className="h-3 w-full rounded bg-stone-100" />
-            </div>
-          ))}
-        </div>
-      )}
-
-      {!loading && result && (
-        <>
-          {/* Health Score Gauge */}
-          <div
-            className={clsx(
-              "rounded-2xl border bg-gradient-to-r p-6 text-center shadow-xs",
-              scoreBg
-            )}
-          >
-            <span className="text-xs font-semibold uppercase tracking-wider text-ink-soft">
-              Điểm sức khỏe kinh doanh gian hàng
-            </span>
-            <p className={clsx("tnum mt-1 text-5xl font-extrabold tracking-tight", scoreColor)}>
-              {result.healthScore}
-              <span className="text-base font-medium text-ink-soft"> / 100</span>
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {/* Findings */}
-            <div className="rounded-2xl border border-line bg-white p-5 shadow-xs">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-ink border-b border-line pb-3 mb-4">
-                <AlertTriangle size={15} className="text-amber-500" />
-                <span>Phát hiện &amp; Cảnh báo chính</span>
-              </h3>
-              <div className="space-y-3">
-                {result.findings.map((f, i) => (
-                  <div key={i} className="rounded-xl border border-line p-3.5 bg-stone-50/50">
-                    <div className="flex items-center gap-2 mb-1.5">
-                      <span
-                        className={clsx(
-                          "rounded-full px-2 py-0.5 text-[10px] font-bold border",
-                          priorityBadge(f.priority)
-                        )}
-                      >
-                        {f.priority === "high"
-                          ? "Ưu tiên cao"
-                          : f.priority === "medium"
-                          ? "Trung bình"
-                          : "Thấp"}
-                      </span>
-                      <span className="text-xs font-bold text-ink">{f.title}</span>
-                    </div>
-                    <p className="text-xs leading-relaxed text-ink-soft">{f.detail}</p>
-                  </div>
-                ))}
-                {result.findings.length === 0 && (
-                  <p className="py-6 text-center text-xs text-ink-soft">
-                    Không có bất thường nào được ghi nhận 🎉
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Recommendations */}
-            <div className="rounded-2xl border border-line bg-white p-5 shadow-xs">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-ink border-b border-line pb-3 mb-4">
-                <Sparkles size={15} className="text-gold" />
-                <span>Khuyến nghị hành động cải thiện</span>
-              </h3>
-              <div className="space-y-2.5">
-                {result.recommendations.map((r, i) => (
-                  <div key={i} className="flex items-start gap-3 p-3 rounded-xl border border-line bg-stone-50/50">
-                    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent/10 text-accent font-bold text-xs">
-                      {i + 1}
-                    </span>
-                    <span className="text-xs font-medium text-ink leading-relaxed">{r}</span>
-                  </div>
-                ))}
-                {result.recommendations.length === 0 && (
-                  <p className="py-6 text-center text-xs text-ink-soft">
-                    Gian hàng đang vận hành tối ưu.
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        </>
-      )}
     </div>
   );
 }
