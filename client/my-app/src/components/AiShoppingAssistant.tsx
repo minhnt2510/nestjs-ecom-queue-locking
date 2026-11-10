@@ -59,9 +59,8 @@ export function AiShoppingAssistant() {
   const quickPrompts = user ? BUYER_PROMPTS : QUICK_PROMPTS;
   const [isOpen, setIsOpen] = useState(false);
   const engine: AiEngine = "ckey";
-  const [style, setStyle] = useState<"helpful" | "humorous" | "concise">(
-    "helpful",
-  );
+  // Luôn trả lời ngắn gọn (không cho chọn phong cách).
+  const style = "concise" as const;
   const [input, setInput] = useState("");
   const [selectedImage, setSelectedImage] = useState<{
     file: File;
@@ -74,7 +73,7 @@ export function AiShoppingAssistant() {
       id: "welcome",
       role: "assistant",
       content:
-        "Xin chào! Mình là **Trợ lý Mua sắm AI** của sàn. Mình có thể giúp bạn tìm kiếm sản phẩm ưng ý, so sánh giá, tìm kiếm bằng hình ảnh và săn mã giảm giá hời nhất! Bạn cần tìm gì hôm nay?",
+        "Xin chào! Mình là Trợ lý Vendaria. Bạn cần tìm sản phẩm, tra đơn hay hỏi mã giảm giá?",
       time: "Vừa xong",
     },
   ]);
@@ -232,8 +231,8 @@ export function AiShoppingAssistant() {
           type="button"
           onClick={() => setIsOpen(true)}
           className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full bg-ink px-4 py-3 text-white border border-gold/50 shadow-lift transition-all duration-300 hover:scale-105 hover:bg-black/90 active:scale-95 group"
-          title="Trợ lý Mua sắm AI"
-          aria-label="Mở Trợ lý Mua sắm AI"
+          title="Trợ lý Vendaria"
+          aria-label="Mở Trợ lý Vendaria"
         >
           <div className="relative flex items-center justify-center">
             <Sparkles size={18} className="text-gold animate-pulse" />
@@ -261,7 +260,7 @@ export function AiShoppingAssistant() {
                 <div>
                   <div className="flex items-center gap-1.5">
                     <h3 className="text-sm font-bold font-display tracking-tight text-paper">
-                      Trợ lý Mua sắm sàn<span className="text-gold">.</span>
+                      Trợ lý Vendaria
                     </h3>
                     <span className="inline-flex items-center rounded-full bg-gold-soft/20 border border-gold/40 px-1.5 py-0.2 text-[10px] font-bold text-gold">
                       AI
@@ -293,29 +292,6 @@ export function AiShoppingAssistant() {
               </div>
             </div>
 
-            {/* Engine & Style Selector Bar */}
-            <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-[11px]">
-              <span className="flex items-center gap-1 rounded-lg bg-black/40 px-2 py-1 text-stone-200">
-                <Sparkles size={11} /> CKey · Qwen
-              </span>
-
-              {/* Style selector */}
-              <select
-                value={style}
-                onChange={(e) => setStyle(e.target.value as any)}
-                className="rounded-lg bg-black/40 px-2 py-1 text-[11px] text-stone-200 outline-none border border-white/10"
-              >
-                <option value="helpful" className="text-ink bg-white">
-                  Tư vấn chu đáo
-                </option>
-                <option value="humorous" className="text-ink bg-white">
-                  Hài hước / Hóm hỉnh
-                </option>
-                <option value="concise" className="text-ink bg-white">
-                  Ngắn gọn
-                </option>
-              </select>
-            </div>
           </div>
 
           {/* Messages Body */}
@@ -490,7 +466,7 @@ export function AiShoppingAssistant() {
                 <div className="flex items-center gap-1.5 rounded-2xl bg-white border border-line px-3 py-2 shadow-xs">
                   <Loader2 size={13} className="animate-spin text-accent" />
                   <span className="text-ink-soft">
-                    CKey đang soạn câu trả lời...
+                    Đang soạn câu trả lời...
                   </span>
                 </div>
               </div>

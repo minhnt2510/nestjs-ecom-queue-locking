@@ -27,33 +27,60 @@ import { tokenStore } from "../../api/token";
 import { useChatInbox } from "../../lib/useChatInbox";
 import { SellerAssistantChat } from "../../components/seller/SellerAssistantChat";
 
-const LINKS = [
-  { to: "/seller", label: "Tổng quan", icon: LayoutDashboard, end: true },
-  { to: "/seller/analytics", label: "Phân tích", icon: BarChart3, end: false },
-  { to: "/seller/ai", label: "Trợ lý AI", icon: Sparkles, end: false },
-  { to: "/seller/insights", label: "Thống kê", icon: BarChart3, end: false },
-  { to: "/seller/studio", label: "Studio ảnh", icon: ImagePlus, end: false },
-  { to: "/seller/products", label: "Sản phẩm", icon: Package, end: false },
-  { to: "/seller/inventory", label: "Kho hàng", icon: Warehouse, end: false },
-  { to: "/seller/catalog", label: "Catalog", icon: Table2, end: false },
-  { to: "/seller/posts", label: "Bảng tin shop", icon: Rss, end: false },
-  { to: "/seller/orders", label: "Đơn hàng", icon: ShoppingBag, end: false },
-  { to: "/seller/returns", label: "Trả hàng", icon: Undo2, end: false },
-  { to: "/seller/customers", label: "Khách hàng", icon: Users, end: false },
-  { to: "/seller/performance", label: "Hiệu quả", icon: TrendingUp, end: false },
-  { to: "/seller/automation", label: "Tự động hoá", icon: Bot, end: false },
+/** Menu người bán, xếp theo nhóm công việc. */
+type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; end: boolean };
+const NAV_GROUPS: Array<{ title: string | null; links: NavItem[] }> = [
   {
-    to: "/seller/promotions",
-    label: "Khuyến mãi",
-    icon: BadgePercent,
-    end: false,
+    title: null,
+    links: [
+      { to: "/seller", label: "Tổng quan", icon: LayoutDashboard, end: true },
+    ],
   },
-  { to: "/seller/campaigns", label: "Chiến dịch sàn", icon: Megaphone, end: false },
-  { to: "/seller/finance", label: "Tài chính", icon: Wallet, end: false },
-  { to: "/seller/reviews", label: "Đánh giá", icon: Star, end: false },
-  { to: "/seller/chat", label: "Chat", icon: MessageCircle, end: false },
-  { to: "/seller/audit-logs", label: "Nhật ký thao tác", icon: ScrollText, end: false },
-  { to: "/seller/settings", label: "Cài đặt shop", icon: Settings, end: false },
+  {
+    title: "Đơn hàng & khách",
+    links: [
+      { to: "/seller/orders", label: "Đơn hàng", icon: ShoppingBag, end: false },
+      { to: "/seller/returns", label: "Trả hàng", icon: Undo2, end: false },
+      { to: "/seller/chat", label: "Chat", icon: MessageCircle, end: false },
+      { to: "/seller/reviews", label: "Đánh giá", icon: Star, end: false },
+      { to: "/seller/customers", label: "Khách hàng", icon: Users, end: false },
+    ],
+  },
+  {
+    title: "Sản phẩm",
+    links: [
+      { to: "/seller/products", label: "Sản phẩm", icon: Package, end: false },
+      { to: "/seller/inventory", label: "Kho hàng", icon: Warehouse, end: false },
+      { to: "/seller/catalog", label: "Catalog", icon: Table2, end: false },
+      { to: "/seller/studio", label: "Studio ảnh", icon: ImagePlus, end: false },
+    ],
+  },
+  {
+    title: "Quảng bá",
+    links: [
+      { to: "/seller/promotions", label: "Khuyến mãi", icon: BadgePercent, end: false },
+      { to: "/seller/campaigns", label: "Chiến dịch sàn", icon: Megaphone, end: false },
+      { to: "/seller/posts", label: "Bảng tin shop", icon: Rss, end: false },
+      { to: "/seller/automation", label: "Tự động hoá", icon: Bot, end: false },
+    ],
+  },
+  {
+    title: "Số liệu & AI",
+    links: [
+      { to: "/seller/analytics", label: "Phân tích", icon: BarChart3, end: false },
+      { to: "/seller/insights", label: "Thống kê", icon: BarChart3, end: false },
+      { to: "/seller/performance", label: "Hiệu quả", icon: TrendingUp, end: false },
+      { to: "/seller/ai", label: "Trợ lý AI", icon: Sparkles, end: false },
+    ],
+  },
+  {
+    title: "Tài chính & shop",
+    links: [
+      { to: "/seller/finance", label: "Tài chính", icon: Wallet, end: false },
+      { to: "/seller/settings", label: "Cài đặt shop", icon: Settings, end: false },
+      { to: "/seller/audit-logs", label: "Nhật ký thao tác", icon: ScrollText, end: false },
+    ],
+  },
 ];
 
 export function SellerLayout() {
@@ -104,9 +131,27 @@ export function SellerLayout() {
               )}
               aria-label="Điều hướng người bán"
             >
-              {LINKS.filter(
-                (link) => !["/seller/studio", "/seller/insights"].includes(link.to) || studioOwner,
-              ).map(({ to, label, icon: Icon, end }) => (
+              {NAV_GROUPS.map((group) => ({
+                ...group,
+                links: group.links.filter(
+                  (link) => !["/seller/studio", "/seller/insights"].includes(link.to) || studioOwner,
+                ),
+              }))
+                .filter((group) => group.links.length > 0)
+                .map((group) => (
+                <div
+                  key={group.title ?? "home"}
+                  className={clsx(
+                    studio ? "contents" : "flex flex-col gap-0.5",
+                    !studio && group.title && "mt-2 border-t border-line/60 pt-2",
+                  )}
+                >
+                  {group.title && !studio && (
+                    <p className="px-3 pb-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft/70">
+                      {group.title}
+                    </p>
+                  )}
+                  {group.links.map(({ to, label, icon: Icon, end }) => (
                 <NavLink
                   key={to}
                   to={to}
@@ -132,6 +177,8 @@ export function SellerLayout() {
                     </span>
                   )}
                 </NavLink>
+                  ))}
+                </div>
               ))}
             </nav>
           </aside>

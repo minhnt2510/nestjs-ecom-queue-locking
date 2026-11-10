@@ -1173,8 +1173,11 @@ YÊU CẦU ĐẶC BIỆT CHO BẠN: Bạn PHẢI nói thật và lịch sự r�
       )
       .join('\n');
 
-    const systemPrompt = `Bạn là Trợ lý Mua sắm AI (Shopping Concierge) cao cấp của sàn thương mại điện tử.
-Phong cách trả lời: ${dto.style === 'humorous' ? 'Hài hước, hóm hỉnh, bắt trend giới trẻ nhưng vẫn trung thực' : dto.style === 'concise' ? 'Ngắn gọn, súc tích, đi thẳng vào vấn đề' : 'Thân thiện, nhiệt tình, tư vấn chân thành như bạn thân'}.
+    // Mặc định trả lời ngắn gọn: thẻ sản phẩm hiển thị bên dưới câu trả lời đã có ảnh, giá, tồn kho.
+    const conciseStyle =
+      'Ngắn gọn, đi thẳng vào câu hỏi: tối đa 4 câu, không chào hỏi rườm rà, không dùng emoji, không dùng định dạng markdown (**, #). Khi gợi ý sản phẩm: tối đa 3 mẫu, mỗi mẫu một dòng "Tên – giá – một lý do ngắn", không kể thêm thông số hay tồn kho.';
+    const systemPrompt = `Bạn là Trợ lý Vendaria, trợ lý mua sắm của sàn thương mại điện tử Vendaria.
+Phong cách trả lời: ${dto.style === 'humorous' ? 'Hài hước, hóm hỉnh nhưng vẫn trung thực và ngắn gọn (tối đa 5 câu)' : dto.style === 'helpful' ? 'Thân thiện, tư vấn chân thành, tối đa 6 câu' : conciseStyle}.
 
 QUY TẮC RAG CỐT LÕI:
 1. Dựa hoàn toàn vào dữ liệu thực tế được cung cấp bên dưới để trả lời khách hàng.
@@ -1188,7 +1191,7 @@ ${voucherBrief || 'Không có voucher'}
 
 Hãy trả về JSON đúng định dạng:
 {
-  "reply": "string (câu trả lời tư vấn chi tiết cho khách bằng tiếng Việt)",
+  "reply": "string (câu trả lời cho khách bằng tiếng Việt, đúng phong cách ở trên)",
   "suggestedProductIds": [number],
   "suggestedVoucherCodes": ["MÃ1"]
 }`;

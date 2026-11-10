@@ -226,6 +226,16 @@ export function SellerInsightsPage() {
             xuất việc nên ưu tiên, không tự thay đổi shop.
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        {/* Nút hỏi về báo cáo đặt trong trang, không nổi ở góc để khỏi đè nút Trợ lý AI chung của kênh người bán */}
+        <button
+          type="button"
+          aria-label="Hỏi trợ lý về báo cáo này"
+          onClick={() => setChatOpen(true)}
+          className="inline-flex items-center gap-2 rounded-lg border border-accent px-3 py-2 text-sm font-semibold text-accent hover:bg-accent hover:text-white"
+        >
+          <MessageCircle size={16} /> Hỏi về báo cáo
+        </button>
         <label className="text-sm">
           Kỳ phân tích{" "}
           <select
@@ -241,6 +251,7 @@ export function SellerInsightsPage() {
             <option value={30}>30 ngày</option>
           </select>
         </label>
+        </div>
       </header>
       {overview.isPending && <p role="status">Đang tổng hợp số liệu shop…</p>}
       {overview.isError && (
@@ -376,7 +387,7 @@ export function SellerInsightsPage() {
                 onKeyDown={(e) => {
                   if (e.key === "Escape") setChatOpen(false);
                 }}
-                className="fixed bottom-4 right-4 z-50 flex max-h-[85dvh] w-[calc(100vw-2rem)] max-w-md flex-col overflow-y-auto rounded-2xl border border-line bg-white p-4 shadow-2xl"
+                className="fixed bottom-20 right-4 z-50 flex max-h-[calc(100dvh-7rem)] w-[calc(100vw-2rem)] max-w-md flex-col overflow-y-auto rounded-2xl border border-line bg-white p-4 shadow-2xl"
               >
                 <div className="flex items-center justify-between">
                   <h2 className="font-semibold">
@@ -947,15 +958,6 @@ export function SellerInsightsPage() {
             </aside>
           )}
         </>
-      )}
-      {!chatOpen && (
-        <button
-          aria-label="Mở trò chuyện với trợ lý"
-          onClick={() => setChatOpen(true)}
-          className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-accent px-5 py-4 text-sm font-semibold text-white shadow-xl"
-        >
-          <MessageCircle size={20} /> Hỏi trợ lý
-        </button>
       )}
     </div>
   );
