@@ -29,8 +29,12 @@ import {
 
 const SELLER_SELECT = { select: { id: true, name: true, shopName: true } } as const;
 
-/** Đơn giao trong khoảng này mà chưa có doanh thu trong ví thì job đối soát ghi bù. */
-const CREDIT_SWEEP_DAYS = 30;
+/**
+ * Số đơn tối đa job ghi bù xử lý mỗi lượt. Job quét MỌI đơn đã giao chưa có doanh thu (cùng điều kiện với
+ * mục "Đơn đã giao chưa ghi doanh thu" của trang đối soát), không giới hạn thời gian giao, nên đơn cũ
+ * cũng được ghi bù; đơn dư ra để lượt sau.
+ */
+const CREDIT_SWEEP_BATCH = 200;
 
 @Injectable()
 export class FinanceService implements OnModuleInit {
@@ -51,19 +55,14 @@ export class FinanceService implements OnModuleInit {
   }
 
   async creditMissingRevenue() {
-    const since = new Date(Date.now() - CREDIT_SWEEP_DAYS * 86_400_000);
-    const delivered = await this.prisma.order.findMany({
-      where: { status: 'DELIVERED', deletedAt: null, history: { some: { newStatus: 'DELIVERED', createdAt: { gt: since } } } },
-      select: { id: true },
-    });
-    if (!delivered.length) return;
-    const credited = await this.prisma.walletTransaction.findMany({
-      where: { type: 'REVENUE', referenceType: 'ORDER', referenceId: { in: delivered.map((o) => o.id) } },
-      select: { referenceId: true },
-    });
-    const done = new Set(credited.map((t) => t.referenceId));
-    for (const o of delivered) {
-      if (done.has(o.id)) continue;
+    const missing = await this.prisma.$queryRaw<Array<{ id: number }>>`
+      SELECT o.id FROM "Order" o
+       WHERE o.status = 'DELIVERED' AND o."deletedAt" IS NULL AND o."createdById" IS NOT NULL
+         AND NOT EXISTS (
+           SELECT 1 FROM "WalletTransaction" t WHERE t.type = 'REVENUE' AND t."referenceType" = 'ORDER' AND t."referenceId" = o.id)
+       ORDER BY o.id
+       LIMIT ${CREDIT_SWEEP_BATCH}`;
+    for (const o of missing) {
       try {
         await this.creditOrderRevenue(o.id);
         this.logger.warn(`Ghi bù doanh thu đơn #${o.id}`);

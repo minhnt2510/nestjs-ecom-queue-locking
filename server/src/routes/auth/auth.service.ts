@@ -10,6 +10,7 @@ import {
   VerificationCodeType,
 } from '../../../generated/prisma/client.js';
 import { MessageService } from '../../shared/messages/index.js';
+import { rejectedSellerLoginMessage } from './seller-application-login.js';
 import { PermissionCacheService } from '../../shared/services/permission-cache.service.js';
 import {
   ROLES,
@@ -483,9 +484,7 @@ export class AuthService {
         throw new UnauthorizedException('Hồ sơ mở shop của bạn đang chờ sàn duyệt. Bạn sẽ nhận email khi có kết quả.');
       }
       if (user.sellerApplicationStatus === 'REJECTED') {
-        throw new UnauthorizedException(
-          `Hồ sơ mở shop chưa được duyệt${user.sellerApplicationNote ? `: ${user.sellerApplicationNote}` : ''}. Vui lòng liên hệ sàn để bổ sung.`,
-        );
+        throw new UnauthorizedException(rejectedSellerLoginMessage(user.sellerApplicationNote));
       }
       throw new UnauthorizedException(this.messageService.t('accountBlocked'));
     }
