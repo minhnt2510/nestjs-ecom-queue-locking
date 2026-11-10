@@ -57,7 +57,8 @@ export class MailService {
           subject,
           html,
         });
-        this.logger.log(`[SMTP] OTP sent to ${email} (${type}): ${code}`);
+        // Không ghi mã OTP vào log: ai đọc được log sẽ đăng nhập được bằng mã đó.
+        this.logger.log(`[SMTP] OTP sent to ${email} (${type})`);
         return;
       } catch (err: any) {
         this.logger.error(`[SMTP] Failed to send OTP email: ${err.message}`);
@@ -78,6 +79,11 @@ export class MailService {
       return;
     }
 
+    // Chưa cấu hình SMTP/Resend: chỉ môi trường phát triển mới in mã ra console để test.
+    if (this.configService.get('NODE_ENV') === 'production') {
+      this.logger.error(`Chưa cấu hình gửi email (SMTP/Resend) — không gửi được OTP (${type}) tới ${email}`);
+      return;
+    }
     this.logger.log(`[DEV] OTP for ${email} (${type}): ${code}`);
   }
 

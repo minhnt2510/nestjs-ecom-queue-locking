@@ -13,13 +13,13 @@ import { S3Service } from './services/s3.service.js';
  *       có thể mở thêm type (video/mp4, application/pdf...) tuỳ nhu cầu.
  */
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
-const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg'];
+// Không nhận SVG: SVG có thể chứa <script>, mở trực tiếp file trên cùng tên miền là chạy được mã (XSS lưu trữ).
+const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp'];
 const ALLOWED_MIMETYPES = [
   'image/jpeg',
   'image/png',
   'image/gif',
   'image/webp',
-  'image/svg+xml',
 ];
 
 /** Bằng chứng (trả hàng, khiếu nại): ảnh tối đa 5 MB, video tối đa 30 MB. */
