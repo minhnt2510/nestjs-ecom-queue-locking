@@ -20,9 +20,7 @@ const FLASH_PRODUCT_IDS = [134, 137, 143, 147];
 
 const FLASH_ITEMS: FlashSaleItem[] = FLASH_PRODUCT_IDS.map((id) => {
   const p = getArtisanProductById(id);
-  if (!p) {
-    throw new Error(`Product ${id} not found in artisan dictionary`);
-  }
+  if (!p) return null;
   return {
     id: p.id,
     name: p.name,
@@ -34,7 +32,7 @@ const FLASH_ITEMS: FlashSaleItem[] = FLASH_PRODUCT_IDS.map((id) => {
     soldCount: Math.round(p.inStock * 0.4),
     totalStock: p.inStock,
   };
-});
+}).filter((item): item is FlashSaleItem => item !== null);
 
 export function FlashSaleSection() {
   const [timeLeft, setTimeLeft] = useState({ hours: 4, minutes: 28, seconds: 45 });
@@ -52,6 +50,8 @@ export function FlashSaleSection() {
   }, []);
 
   const pad = (n: number) => String(n).padStart(2, '0');
+
+  if (FLASH_ITEMS.length === 0) return null;
 
   return (
     <div className="rounded-sm border border-line bg-white p-4 sm:p-5 shadow-xs">

@@ -434,6 +434,19 @@ export const ARTISAN_PRODUCTS: ArtisanProduct[] = [
   },
 ];
 
+const OLD_ID_MAP: Record<number, number> = {
+  118: 134,
+  121: 298,
+  122: 137,
+  123: 138,
+  126: 143,
+  128: 145,
+  129: 272,
+  130: 146,
+  131: 147,
+};
+
 export function getArtisanProductById(id: number): ArtisanProduct | undefined {
-  return ARTISAN_PRODUCTS.find((p) => p.id === id);
+  const targetId = OLD_ID_MAP[id] ?? id;
+  return ARTISAN_PRODUCTS.find((p) => p.id === targetId);
 }
