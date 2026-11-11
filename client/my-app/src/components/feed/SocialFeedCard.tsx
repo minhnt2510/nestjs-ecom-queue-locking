@@ -292,10 +292,9 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
       return;
     }
     if (!item.pinnedProduct) return;
-    // Bài minh hoạ (seed) không gắn sản phẩm thật của sàn → chỉ dẫn sang danh mục sản phẩm.
+    // Bài minh hoạ (seed) không gắn sản phẩm thật của sàn → dẫn thẳng sang trang chi tiết sản phẩm minh hoạ.
     if (!item.backendPostId) {
-      toast.info('Bài viết minh hoạ — mời bạn xem sản phẩm thật của sàn');
-      navigate('/products');
+      navigate(productHref);
       return;
     }
     // Không biết SKU (bài thật chỉ gắn sản phẩm) → mở trang sản phẩm để chọn phân loại, giữ ref bài đăng (GĐ7.6).
@@ -307,9 +306,8 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
     addItem({ skuId: item.pinnedProduct.skuId, quantity: 1, refPostId: item.backendPostId });
   };
 
-  const productHref = !item.backendPostId
-    ? '/products'
-    : item.pinnedProduct
+  // Luôn trỏ đến trang chi tiết sản phẩm nếu có pinnedProduct, bất kể bài seed hay bài thật.
+  const productHref = item.pinnedProduct
     ? `/products/${item.pinnedProduct.id}${item.backendPostId ? `?ref=post:${item.backendPostId}` : ''}`
     : '#';
   const trackClick = () => {
