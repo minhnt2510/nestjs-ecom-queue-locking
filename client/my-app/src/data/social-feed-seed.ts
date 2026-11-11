@@ -57,7 +57,7 @@ export const SOCIAL_FEED_SEED_ITEMS: SocialFeedItem[] = [
       soundAuthor: 'Tiệm May Lụa An Nhiên',
       duration: '0:38',
     },
-    pinnedProduct: makePinned(118),
+    pinnedProduct: makePinned(134),
     comments: [
       {
         id: 'c1-1',
@@ -118,7 +118,7 @@ export const SOCIAL_FEED_SEED_ITEMS: SocialFeedItem[] = [
       soundAuthor: 'Tuấn Hưng Leathercraft',
       duration: '0:45',
     },
-    pinnedProduct: makePinned(122),
+    pinnedProduct: makePinned(137),
     comments: [
       {
         id: 'c3-1',
@@ -169,7 +169,7 @@ export const SOCIAL_FEED_SEED_ITEMS: SocialFeedItem[] = [
       soundAuthor: 'Gốm Mộc Sài Gòn',
       duration: '0:35',
     },
-    pinnedProduct: makePinned(131),
+    pinnedProduct: makePinned(147),
     comments: [
       {
         id: 'c4-v1',
@@ -305,7 +305,7 @@ export const SOCIAL_FEED_SEED_ITEMS: SocialFeedItem[] = [
       soundAuthor: 'Trâm Anh Curator',
       duration: '0:35',
     },
-    pinnedProduct: makePinned(126),
+    pinnedProduct: makePinned(143),
     comments: [
       {
         id: 'c-v5-1',
@@ -351,7 +351,7 @@ export const SOCIAL_FEED_SEED_ITEMS: SocialFeedItem[] = [
       soundAuthor: 'Trà Hương Việt',
       duration: '0:30',
     },
-    pinnedProduct: makePinned(129),
+    pinnedProduct: makePinned(272),
     comments: [
       {
         id: 'c-v4-1',
@@ -399,7 +399,7 @@ export const SOCIAL_FEED_SEED_ITEMS: SocialFeedItem[] = [
         '/uploads/products/fashion_silk/silk_06.jpg',
       ],
     },
-    pinnedProduct: makePinned(121),
+    pinnedProduct: makePinned(298),
     comments: [
       {
         id: 'c2-1',
@@ -451,7 +451,7 @@ export const SOCIAL_FEED_SEED_ITEMS: SocialFeedItem[] = [
         '/uploads/products/decor_ceramics/decor_05.jpg',
       ],
     },
-    pinnedProduct: makePinned(131),
+    pinnedProduct: makePinned(147),
     comments: [
       {
         id: 'c4-1',
@@ -500,7 +500,7 @@ export const SOCIAL_FEED_SEED_ITEMS: SocialFeedItem[] = [
         '/uploads/products/leather_bespoke/leather_07.jpg',
       ],
     },
-    pinnedProduct: makePinned(123),
+    pinnedProduct: makePinned(138),
     comments: [
       {
         id: 'c5-1',
