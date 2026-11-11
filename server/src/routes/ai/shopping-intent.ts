@@ -47,3 +47,31 @@ export function mergeIntent(rule: { keywords: string[]; minPrice?: number; maxPr
     maxPrice: rule.maxPrice ?? ai.maxPrice,
   };
 }
+
+const normalize = (s: string) => s.toLowerCase().normalize('NFC').replace(/\s+/g, ' ').trim();
+
+/** Thương hiệu có thật xuất hiện trong câu tìm kiếm (ưu tiên tên dài hơn, vd. "Xiaomi Redmi" trước "Xiaomi"). */
+export function findBrandInQuery<T extends { id: number; name: string }>(query: string, brands: T[]): T | null {
+  const q = ` ${normalize(query)} `;
+  const sorted = [...brands].filter((b) => b.name.trim().length >= 2).sort((a, b) => b.name.length - a.name.length);
+  return sorted.find((b) => q.includes(` ${normalize(b.name)} `)) ?? null;
+}
+
+/**
+ * Bỏ khỏi từ khóa những cụm đã thành bộ lọc (tên danh mục, tên thương hiệu) để không lọc hai lần:
+ * "điện thoại Samsung" + danh mục Điện thoại + thương hiệu Samsung → không còn từ khóa.
+ */
+export function stripFilterTerms(keywords: string[], terms: Array<string | null | undefined>): string[] {
+  const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const patterns = terms
+    .filter((t): t is string => !!t?.trim())
+    .map((t) => new RegExp(` ${escape(t.normalize('NFC').replace(/\s+/g, ' ').trim())} `, 'giu'));
+  const out: string[] = [];
+  for (const k of keywords) {
+    let v = ` ${k.normalize('NFC').replace(/\s+/g, ' ').trim()} `;
+    for (const re of patterns) v = v.replace(re, ' ');
+    const cleaned = v.replace(/\s+/g, ' ').trim();
+    if (cleaned.length >= 2 && !out.some((o) => normalize(o) === normalize(cleaned))) out.push(cleaned);
+  }
+  return out;
+}

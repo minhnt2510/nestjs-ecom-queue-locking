@@ -18,9 +18,9 @@ export function SellerHeader() {
     <header className="sticky top-0 z-40 border-b border-line bg-white shadow-[0_2px_8px_rgba(33,29,25,0.08)]">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
         <div className="flex items-center gap-6">
-          <Link to="/seller" className="group flex items-center gap-2.5" aria-label="L'ATELIER Studio Quản Trị">
+          <Link to="/seller" className="group flex items-center gap-2.5" aria-label="Vendaria — Kênh người bán">
             <span className="font-display text-xl font-bold tracking-[0.2em] text-ink uppercase group-hover:text-accent transition-colors">
-              L'ATELIER
+              VENDARIA
             </span>
             <span className="text-line-strong text-xs font-light">/</span>
             <span className="text-[11px] font-bold tracking-widest uppercase text-ink-soft/80">

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ChevronDown, Star } from 'lucide-react';
@@ -87,6 +87,18 @@ export function ReviewSection({
   const myReview = items.find((item) => item.user.id === user?.id);
   const canReview = authenticated && hasPurchasedAndDelivered && !myReview && !showForm;
 
+  // Từ nút "Đánh giá" ở chi tiết đơn (/products/:id#danh-gia): cuộn tới đây và mở sẵn form một lần.
+  const location = useLocation();
+  const autoOpened = useRef(false);
+  useEffect(() => {
+    if (location.hash !== '#danh-gia') return;
+    document.getElementById('danh-gia')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (canReview && !autoOpened.current) {
+      autoOpened.current = true;
+      setShowForm(true);
+    }
+  }, [location.hash, canReview]);
+
   const invalidate = () => {
     queryClient.invalidateQueries({
       queryKey: getReviewControllerFindByProductQueryKey(productId),
@@ -116,7 +128,8 @@ export function ReviewSection({
 
   return (
     <section
-      className="mt-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] sm:p-6"
+      id="danh-gia"
+      className="mt-4 scroll-mt-24 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] sm:p-6"
       aria-label="Đánh giá sản phẩm"
     >
       <h2 className="border-b border-line pb-2 text-base font-bold text-ink">

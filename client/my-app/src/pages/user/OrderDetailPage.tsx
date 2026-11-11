@@ -24,6 +24,11 @@ import {
   orderStatusLabel,
 } from '../../lib/format';
 
+/** productId đi kèm dòng đơn (API trả trong snapshot.sku); thiếu thì không hiện link đánh giá. */
+function reviewProductId(item: object): number | undefined {
+  return (item as { sku?: { productId?: number } }).sku?.productId;
+}
+
 export function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const orderId = Number(id);
@@ -170,9 +175,19 @@ export function OrderDetailPage() {
                       )}
                     </p>
                   </div>
-                  <p className="tnum text-sm font-bold text-ink">
-                    {formatVND(item.price * item.quantity)}
-                  </p>
+                  <div className="flex flex-col items-end gap-1.5">
+                    <p className="tnum text-sm font-bold text-ink">
+                      {formatVND(item.price * item.quantity)}
+                    </p>
+                    {order.status === 'DELIVERED' && reviewProductId(item) && (
+                      <Link
+                        to={`/products/${reviewProductId(item)}#danh-gia`}
+                        className="text-xs font-semibold text-accent hover:text-accent-strong"
+                      >
+                        Viết đánh giá
+                      </Link>
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -230,14 +245,6 @@ export function OrderDetailPage() {
             </div>
           )}
           
-          {order.status === 'DELIVERED' && (
-            <div className="mt-6 flex justify-end">
-              <Button onClick={() => toast.info('Tính năng đang phát triển')}>
-                Viết đánh giá
-              </Button>
-            </div>
-          )}
-
           {confirming && (
             <BuyerCancelDialog orderId={order.id} paidOnline={order.paymentMethod !== 'COD'} onClose={() => setConfirming(false)} />
           )}

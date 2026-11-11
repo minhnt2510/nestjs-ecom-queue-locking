@@ -272,8 +272,9 @@ export function SellerMarketingPage() {
     const base: PromotionControllerCreateBody = {
       name: f.name.trim(),
       type: f.type,
-      startAt: f.startAt || undefined,
-      endAt: f.endAt || undefined,
+      // Ô datetime-local là giờ máy người dùng; gửi kèm múi giờ để máy chủ không hiểu nhầm là UTC.
+      startAt: f.startAt ? new Date(f.startAt).toISOString() : undefined,
+      endAt: f.endAt ? new Date(f.endAt).toISOString() : undefined,
     };
     switch (f.type) {
       case 'VOUCHER':

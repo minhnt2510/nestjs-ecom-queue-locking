@@ -38,6 +38,12 @@ type UpdateProfileBody = {
   shopName?: string;
 };
 
+/** Dữ liệu cũ có thể lưu giới tính chữ thường ("female"); đưa về giá trị form chấp nhận. */
+function normalizeGender(value: string | null | undefined): "MALE" | "FEMALE" | "OTHER" | "" {
+  const v = (value ?? "").toUpperCase();
+  return v === "MALE" || v === "FEMALE" || v === "OTHER" ? v : "";
+}
+
 const updateProfileApi = (body: UpdateProfileBody) =>
   axios.put("/profile", body);
 
@@ -119,8 +125,7 @@ export function ProfilePage() {
     values: {
       name: user?.name ?? "",
       phoneNumber: user?.phoneNumber ?? "",
-      gender:
-        (user?.gender as "MALE" | "FEMALE" | "OTHER" | "" | undefined) ?? "",
+      gender: normalizeGender(user?.gender),
       dateOfBirth: user?.dateOfBirth
         ? new Date(user.dateOfBirth).toISOString().split("T")[0]
         : "",
@@ -276,7 +281,9 @@ export function ProfilePage() {
               {/* form */}
               <form
                 className="min-w-0 flex-1"
-                onSubmit={handleSubmit(onSubmit)}
+                onSubmit={handleSubmit(onSubmit, () =>
+                  toast.error("Thông tin chưa hợp lệ, kiểm tra lại các ô được đánh dấu."),
+                )}
                 noValidate
               >
                 {/* username (readonly) */}

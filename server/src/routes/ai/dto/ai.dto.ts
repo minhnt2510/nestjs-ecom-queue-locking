@@ -168,6 +168,8 @@ export const SearchIntentResponseSchema = z.object({
   keywords: z.array(z.string()),
   categoryId: z.number().nullable(),
   categoryName: z.string().nullable(),
+  brandId: z.number().nullable(),
+  brandName: z.string().nullable(),
   minPrice: z.number().nullable(),
   maxPrice: z.number().nullable(),
   sortBy: z.enum(['price', 'createdAt']).nullable(),

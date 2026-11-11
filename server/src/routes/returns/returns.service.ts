@@ -9,7 +9,7 @@ import { sellerNet } from '../../shared/utils/money.js';
 import { NotificationService } from '../notification/notification.service.js';
 import { AiService } from '../ai/ai.service.js';
 import { isPlatformPaid } from '../payment/vietqr.js';
-import { disputeSignals, maskContact, ruleSuggestion, type DisputeSuggestion } from './dispute-signals.js';
+import { disputeSignals, maskContact, ruleSuggestion, viLabel, vnTime, type DisputeSuggestion } from './dispute-signals.js';
 import { buildReturnLines, canMove, canShopDispute, HOLDING_STATUSES, OPEN_STATUSES, isNoGoodsReason, isShopOverdue, notReceivedRequest, OVERDUE_NOTICE_WINDOW_HOURS, RETURN_WINDOW_DAYS, SHOP_RESPONSE_HOURS, withinWindow } from './returns.core.js';
 
 /** Khoản trừ ví shop khi hoàn tiền trả hàng — dùng để báo biến động số dư (UC36). */
@@ -422,38 +422,39 @@ export class ReturnsService implements OnModuleInit {
     };
     const signals = disputeSignals(facts);
     const ruleSuggest = ruleSuggestion(signals);
+    // Gửi cho AI bằng nhãn tiếng Việt và giờ Việt Nam để câu trả lời khớp giao diện, không lộ mã nội bộ.
     const caseFacts = {
       request: {
-        status: r.status,
-        reason: r.reason,
+        status: viLabel(r.status),
+        reason: viLabel(r.reason),
         buyerNote: r.note ? maskContact(r.note) : null,
         shopReply: r.sellerNote ? maskContact(r.sellerNote) : null,
         disputeNote: r.disputeNote ? maskContact(r.disputeNote) : null,
-        disputedBy: r.disputedBy ?? 'BUYER',
+        disputedBy: viLabel(r.disputedBy ?? 'BUYER'),
         shopDisputeNote: r.shopDisputeNote ? maskContact(r.shopDisputeNote) : null,
         shopEvidenceCount: r.shopDisputeImages?.length ?? 0,
         evidenceCount: facts.evidenceCount,
         refundAmount: r.refundAmount,
         items: r.items.map((i) => ({ product: i.productName, variant: i.skuValue, quantity: i.quantity, refund: i.refund })),
-        createdAt: r.createdAt,
+        createdAt: vnTime(r.createdAt),
       },
       order: {
-        status: c.order.status,
-        paymentMethod: c.order.paymentMethod,
+        status: viLabel(c.order.status),
+        paymentMethod: viLabel(c.order.paymentMethod),
         totalAmount: c.order.totalAmount,
-        createdAt: c.order.createdAt,
-        deliveredAt: c.order.deliveredAt,
-        shipmentEvents: (c.order.shipment?.events ?? []).map((e) => ({ status: e.status, note: e.note, at: e.occurredAt })),
+        createdAt: vnTime(c.order.createdAt),
+        deliveredAt: vnTime(c.order.deliveredAt),
+        shipmentEvents: (c.order.shipment?.events ?? []).map((e) => ({ status: e.status, note: e.note, at: vnTime(e.occurredAt) })),
       },
       buyerHistory: facts.buyer,
       shopHistory: facts.shop,
       messages: c.messages.slice(-40).map((m) => ({
-        from: m.fromUserId === c.buyer.id ? 'BUYER' : 'SHOP',
+        from: m.fromUserId === c.buyer.id ? 'người mua' : 'shop',
         text: maskContact((m.content ?? '').slice(0, 300)),
         hasImage: !!m.imageUrl,
-        at: m.createdAt,
+        at: vnTime(m.createdAt),
       })),
-      signals: signals.map((x) => ({ leaning: x.leaning, text: x.text })),
+      signals: signals.map((x) => ({ leaning: viLabel(x.leaning), text: x.text })),
       ruleSuggestion: ruleSuggest,
     };
     const ai = await this.ai.reviewReturnDispute(adminId, caseFacts).catch((err: unknown) => {

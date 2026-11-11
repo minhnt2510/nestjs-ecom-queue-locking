@@ -1,4 +1,4 @@
-import { disputeSignals, maskContact, ruleSuggestion, type DisputeFacts } from './dispute-signals.js';
+import { disputeSignals, maskContact, ruleSuggestion, viLabel, vnTime, type DisputeFacts } from './dispute-signals.js';
 
 const base: DisputeFacts = {
   reason: 'DAMAGED',
@@ -38,5 +38,20 @@ describe('tín hiệu khiếu nại trả hàng', () => {
     const keys = disputeSignals({ ...base, reason: 'NOT_RECEIVED', evidenceCount: 0 }).map((x) => x.key);
     expect(keys).toContain('not-received');
     expect(keys).not.toContain('no-evidence');
+  });
+});
+
+describe('dữ liệu hồ sơ gửi cho AI', () => {
+  it('đổi thời điểm UTC sang giờ Việt Nam (không lệch ngày)', () => {
+    expect(vnTime('2026-11-06T17:26:49.000Z')).toBe('07/11/2026 00:26 (giờ VN)');
+    expect(vnTime(null)).toBeNull();
+    expect(vnTime('không phải ngày')).toBeNull();
+  });
+
+  it('đổi mã nội bộ sang nhãn tiếng Việt, mã lạ giữ nguyên', () => {
+    expect(viLabel('NOT_AS_DESCRIBED')).toBe('hàng không đúng mô tả');
+    expect(viLabel('DISPUTED')).toBe('đang khiếu nại, chờ sàn phân xử');
+    expect(viLabel('XYZ')).toBe('XYZ');
+    expect(viLabel(null)).toBeNull();
   });
 });

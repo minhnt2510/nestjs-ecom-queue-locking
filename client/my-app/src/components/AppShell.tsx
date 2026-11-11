@@ -231,13 +231,13 @@ export function AppShell() {
             <Link
               to={homePath}
               className="group flex flex-col justify-center shrink-0 tracking-[0.2em]"
-              aria-label="L'ATELIER — trang chủ"
+              aria-label="Vendaria — trang chủ"
             >
               <span className="font-display text-2xl font-bold text-ink leading-tight tracking-[0.22em] group-hover:text-accent transition-colors">
-                L'ATELIER
+                VENDARIA
               </span>
               <span className="text-[9px] tracking-[0.35em] text-ink-soft/75 font-semibold -mt-0.5">
-                MAISON & ATELIER
+                SÀN MUA SẮM
               </span>
             </Link>
           </div>

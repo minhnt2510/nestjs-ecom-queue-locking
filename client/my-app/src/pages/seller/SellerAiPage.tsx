@@ -157,7 +157,7 @@ export function SellerAiPage() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-display text-2xl font-bold tracking-tight text-white">
-                  Trợ lý AI cho Người bán sàn<span className="text-gold">.</span>
+                  Trợ lý AI cho Người bán Vendaria
                 </h1>
                 <span className="inline-flex items-center gap-1 rounded-full bg-gold/20 border border-gold/40 px-2.5 py-0.5 text-[11px] font-bold text-gold">
                   PRO AI

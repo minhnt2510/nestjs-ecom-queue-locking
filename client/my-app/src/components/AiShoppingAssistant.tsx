@@ -183,15 +183,19 @@ export function AiShoppingAssistant() {
       setMessages((prev) => [...prev, assistantMsg]);
     } catch (err: any) {
       console.error("Failed to query shopping assistant", err);
-      toast.error(
-        err?.response?.data?.message ||
-          "Trợ lý AI đang bận. Vui lòng thử lại sau!",
-      );
+      // Máy chủ trả lời được (vd. 429 hết lượt: "thử lại sau X giây") thì hiện đúng câu đó trong khung chat.
+      const serverMessage: unknown = err?.response?.data?.message;
+      const content =
+        typeof serverMessage === "string" && serverMessage.trim()
+          ? serverMessage
+          : err?.response
+            ? "Trợ lý đang bận. Bạn thử lại sau ít phút nhé."
+            : "Không kết nối được tới máy chủ. Bạn kiểm tra mạng rồi thử lại nhé.";
+      toast.error(content);
       const errorMsg: Message = {
         id: String(Date.now() + 1),
         role: "assistant",
-        content:
-          "Rất tiếc, đã có lỗi kết nối tới máy chủ AI. Bạn hãy thử lại sau ít giây nhé!",
+        content,
         time: new Date().toLocaleTimeString("vi-VN", {
           hour: "2-digit",
           minute: "2-digit",

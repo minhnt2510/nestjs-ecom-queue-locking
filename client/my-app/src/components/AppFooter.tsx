@@ -47,7 +47,7 @@ export function AppFooter() {
         {/* thương hiệu */}
         <div>
           <p className="logo logo--light">
-            sàn
+            Vendaria
             <span className="period period--light" aria-hidden />
           </p>
           <p className="mt-3 text-xs leading-relaxed text-white/50">
@@ -91,7 +91,7 @@ export function AppFooter() {
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-white/40">
-          <span>© 2026 sàn. — Khóa luận tốt nghiệp</span>
+          <span>© 2026 Vendaria — Khóa luận tốt nghiệp</span>
           <span>NestJS · Prisma · React</span>
         </div>
       </div>

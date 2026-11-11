@@ -1,4 +1,4 @@
-import { mergeIntent, sanitizeAiIntent } from './shopping-intent.js';
+import { findBrandInQuery, mergeIntent, sanitizeAiIntent, stripFilterTerms } from './shopping-intent.js';
 
 const cats = ['Thời trang nam', 'Phụ kiện', 'Giày dép'];
 
@@ -29,5 +29,30 @@ describe('hiểu ý câu hỏi mua sắm', () => {
 
   it('AI không trả lời → giữ nguyên ý định theo luật', () => {
     expect(mergeIntent({ keywords: ['laptop'], minPrice: 1, maxPrice: 2 }, null)).toEqual({ keywords: ['laptop'], categories: [], minPrice: 1, maxPrice: 2 });
+  });
+});
+
+describe('tìm bằng AI: thương hiệu và từ khóa', () => {
+  const brands = [
+    { id: 1, name: 'Samsung' },
+    { id: 2, name: 'Xiaomi' },
+    { id: 3, name: 'Xiaomi Redmi' },
+    { id: 4, name: 'LG' },
+  ];
+
+  it('nhận ra thương hiệu có thật trong câu, không phân biệt hoa thường', () => {
+    expect(findBrandInQuery('điện thoại samsung dưới 35 triệu', brands)?.id).toBe(1);
+    expect(findBrandInQuery('Xiaomi Redmi giá rẻ', brands)?.id).toBe(3);
+    expect(findBrandInQuery('tai nghe chống ồn', brands)).toBeNull();
+  });
+
+  it('không bắt nhầm tên thương hiệu nằm trong một từ khác', () => {
+    expect(findBrandInQuery('tủ lạnh algida', brands)).toBeNull();
+  });
+
+  it('bỏ tên danh mục và thương hiệu đã thành bộ lọc khỏi từ khóa', () => {
+    expect(stripFilterTerms(['điện thoại Samsung'], ['Điện thoại', 'Samsung'])).toEqual([]);
+    expect(stripFilterTerms(['Samsung Galaxy S25', 'Samsung'], ['Samsung'])).toEqual(['Galaxy S25']);
+    expect(stripFilterTerms(['tai nghe'], [null, undefined])).toEqual(['tai nghe']);
   });
 });

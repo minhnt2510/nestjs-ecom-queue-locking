@@ -18,7 +18,7 @@ import {
   SuggestPriceDto,
 } from './dto/ai.dto.js';
 import { redactPii } from '../../shared/utils/ai-safety.js';
-import { mergeIntent, sanitizeAiIntent } from './shopping-intent.js';
+import { findBrandInQuery, mergeIntent, sanitizeAiIntent, stripFilterTerms } from './shopping-intent.js';
 
 @Injectable()
 export class AiService {
@@ -175,7 +175,9 @@ Trả về DUY NHẤT một JSON:
   "reasons": ["lý do cho đề xuất, dẫn đúng dữ kiện"],
   "checks": ["việc admin nên tự kiểm tra trước khi quyết định"]
 }
-Chọn "UNCLEAR" khi dữ liệu không đủ. Viết tiếng Việt, ngắn gọn.`;
+Chọn "UNCLEAR" khi dữ liệu không đủ. Viết tiếng Việt, ngắn gọn.
+Thời điểm trong dữ liệu đã là giờ Việt Nam: nhắc lại đúng ngày giờ đó, không tự đổi múi giờ.
+Không nhắc tên trường hay mã viết hoa trong dữ liệu (như shopEvidenceCount, ruleSuggestion, NOT_AS_DESCRIBED); diễn đạt bằng lời thường, ví dụ "shop gửi 2 ảnh minh chứng".`;
     const { text, model } = await this.queryLlm(systemPrompt, JSON.stringify(caseFacts));
     const result = this.extractJson(text);
     const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim() !== '').slice(0, 8) : []);
@@ -742,8 +744,14 @@ Không thêm giải thích.`;
         categoryName = cat.name;
       }
     }
-    // Từ khóa trùng tên danh mục thì bỏ (đã lọc theo danh mục), tránh lọc hai lần làm mất kết quả
-    const keywords = merged.keywords.filter((k) => k.toLowerCase() !== categoryName?.toLowerCase()).slice(0, 6);
+    // Thương hiệu có thật nêu trong câu → lọc theo thương hiệu (vd. "điện thoại Samsung")
+    const brandRows = await this.prisma.brandTranslation.findMany({
+      where: { deletedAt: null, brand: { deletedAt: null } },
+      select: { brandId: true, name: true },
+    });
+    const brand = findBrandInQuery(q, brandRows.map((b) => ({ id: b.brandId, name: b.name })));
+    // Bỏ khỏi từ khóa phần đã thành bộ lọc (danh mục, thương hiệu), tránh lọc hai lần làm mất kết quả
+    const keywords = stripFilterTerms(merged.keywords, [categoryName, brand?.name]).slice(0, 6);
     const lower = q.toLowerCase();
     const cheap = /rẻ nhất|giá thấp|giá rẻ|tiết kiệm/.test(lower);
     const pricey = /đắt nhất|cao cấp nhất|giá cao/.test(lower);
@@ -752,6 +760,8 @@ Không thêm giải thích.`;
       keywords,
       categoryId,
       categoryName,
+      brandId: brand?.id ?? null,
+      brandName: brand?.name ?? null,
       minPrice: merged.minPrice ?? null,
       maxPrice: merged.maxPrice ?? null,
       sortBy: cheap || pricey ? 'price' : null,

@@ -196,12 +196,12 @@ export function FeedPage() {
   return (
     <div className="min-h-screen bg-body-bg py-6">
       <div className="mx-auto max-w-7xl px-4 space-y-5">
-        {/* ── Top Header: Nhất quán nhận diện L'ATELIER ── */}
+        {/* ── Top Header: Nhất quán nhận diện Vendaria ── */}
         <div className="rounded-sm bg-ink p-6 sm:p-7 text-white shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-5 border border-line-strong">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-bold uppercase tracking-widest text-accent">
-                L'ATELIER CURATED COMMERCE
+                VENDARIA CURATED COMMERCE
               </span>
               <span className="h-1 w-1 rounded-full bg-white/40" />
               <span className="text-[10px] font-semibold uppercase tracking-wider text-white/60">
@@ -293,7 +293,7 @@ export function FeedPage() {
               </div>
             </div>
 
-            {/* ── Hashtag Pills & Search Bar: Đậm chất L'ATELIER ── */}
+            {/* ── Hashtag Pills & Search Bar: Đậm chất Vendaria ── */}
             <div className="rounded-sm border border-line bg-white p-3.5 shadow-xs space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none flex-1">

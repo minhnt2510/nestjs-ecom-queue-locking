@@ -168,6 +168,9 @@ export interface SearchIntentResult {
   keywords: string[];
   categoryId: number | null;
   categoryName: string | null;
+  /** Thương hiệu có thật nêu trong câu (máy chủ cũ không trả thì là undefined). */
+  brandId?: number | null;
+  brandName?: string | null;
   minPrice: number | null;
   maxPrice: number | null;
   sortBy: "price" | "createdAt" | null;

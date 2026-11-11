@@ -93,3 +93,59 @@ export function maskContact(text: string): string {
     .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]')
     .replace(/(\+?84|0)(\s?[.-]?\d){8,10}/g, '[số điện thoại]');
 }
+
+/**
+ * Thời điểm theo giờ Việt Nam để đưa cho AI ("07/11/2026 00:26 (giờ VN)").
+ * Gửi chuỗi ISO (UTC) thì AI hay đọc nhầm ngày, lệch một ngày so với giao diện.
+ */
+export function vnTime(value: Date | string | null | undefined): string | null {
+  if (!value) return null;
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return `${get('day')}/${get('month')}/${get('year')} ${get('hour')}:${get('minute')} (giờ VN)`;
+}
+
+/** Nhãn tiếng Việt cho mã trong hồ sơ, để câu trả lời của AI không lộ mã nội bộ. */
+const LABELS: Record<string, string> = {
+  DAMAGED: 'hàng bị hư hỏng',
+  WRONG_ITEM: 'giao sai hàng',
+  NOT_AS_DESCRIBED: 'hàng không đúng mô tả',
+  MISSING_PART: 'thiếu phụ kiện/bộ phận',
+  CHANGED_MIND: 'đổi ý',
+  NOT_RECEIVED: 'chưa nhận được hàng',
+  OTHER: 'lý do khác',
+  REQUESTED: 'chờ shop phản hồi',
+  APPROVED: 'shop đã đồng ý',
+  REJECTED: 'shop đã từ chối',
+  SHIPPING_BACK: 'đang gửi hàng về shop',
+  RECEIVED: 'shop đã nhận hàng trả',
+  REFUNDED: 'đã hoàn tiền',
+  DISPUTED: 'đang khiếu nại, chờ sàn phân xử',
+  CANCELLED: 'đã hủy',
+  PENDING_CONFIRMATION: 'chờ shop xác nhận',
+  PENDING_PICKUP: 'chờ lấy hàng',
+  PENDING_DELIVERY: 'đang giao',
+  DELIVERED: 'đã giao',
+  RETURNED: 'đã hoàn về shop',
+  DELIVERY_FAILED: 'giao không thành công',
+  COD: 'thanh toán khi nhận hàng',
+  VIETQR: 'chuyển khoản VietQR',
+  VNPAY: 'VNPAY',
+  BUYER: 'người mua',
+  SHOP: 'shop',
+};
+
+export function viLabel(code: string | null | undefined): string | null {
+  if (!code) return null;
+  return LABELS[code] ?? code;
+}

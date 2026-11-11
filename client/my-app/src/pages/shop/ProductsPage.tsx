@@ -160,6 +160,7 @@ export function ProductsPage() {
     const next = new URLSearchParams();
     if (keyword) next.set('keyword', keyword);
     if (r.categoryId) next.set('categoryId', String(r.categoryId));
+    if (r.brandId) next.set('brandId', String(r.brandId));
     if (r.minPrice) next.set('minPrice', String(r.minPrice));
     if (r.maxPrice) next.set('maxPrice', String(r.maxPrice));
     if (r.sortBy && r.order) {
@@ -285,6 +286,7 @@ export function ProductsPage() {
               <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-ink-soft">
                 <span>{aiResult.usedAi ? 'AI hiểu là:' : 'Đã lọc theo:'}</span>
                 {aiResult.categoryName && <span className="rounded-full bg-paper-emit px-2 py-0.5 font-semibold text-ink">Danh mục: {aiResult.categoryName}</span>}
+                {aiResult.brandName && <span className="rounded-full bg-paper-emit px-2 py-0.5 font-semibold text-ink">Thương hiệu: {aiResult.brandName}</span>}
                 {(aiResult.minPrice || aiResult.maxPrice) && (
                   <span className="rounded-full bg-paper-emit px-2 py-0.5 font-semibold text-ink">
                     Giá: {aiResult.minPrice ? formatVND(aiResult.minPrice) : '0đ'} – {aiResult.maxPrice ? formatVND(aiResult.maxPrice) : 'không giới hạn'}

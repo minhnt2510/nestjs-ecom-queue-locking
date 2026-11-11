@@ -87,6 +87,7 @@ const orderSnapshotSchema = z.object({
   skuId: z.number(),
   orderId: z.number(),
   createdAt: z.coerce.string(),
+  sku: z.object({ productId: z.number() }).optional(),
 });
 
 const orderHistorySchema = z.object({
