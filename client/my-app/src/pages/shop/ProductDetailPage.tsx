@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { toast } from 'sonner';
 import { postRefFor, rememberPostRef } from '../../lib/postRef';
 import { curatorRefFor, rememberCuratorRef } from '../../api/curator';
 import { ArrowRight, MapPin, MessageCircle, Minus, Plus, ShoppingCart, Sparkles, Store, Zap } from 'lucide-react';
@@ -143,6 +144,11 @@ export function ProductDetailPage() {
   }, [currentSku, product?.skus]);
 
   const addToCart = (skuId: number) => {
+    if (status === 'guest') {
+      toast.info('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng');
+      navigate('/login', { state: { from: `/products/${id}` } });
+      return;
+    }
     addItem({
       skuId,
       quantity,
@@ -160,12 +166,17 @@ export function ProductDetailPage() {
         value: currentSku!.value,
         price: currentSku!.price,
         stock: currentSku!.stock,
-        images: currentSku!.images,
+        images: images.length > 0 ? images : currentSku!.images,
       },
     });
   };
 
   const buyNow = (skuId: number) => {
+    if (status === 'guest') {
+      toast.info('Vui lòng đăng nhập để mua hàng');
+      navigate('/login', { state: { from: `/products/${id}` } });
+      return;
+    }
     addToCart(skuId);
     navigate('/cart');
   };

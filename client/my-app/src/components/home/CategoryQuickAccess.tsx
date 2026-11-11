@@ -10,127 +10,139 @@ interface QuickCategory {
 
 const QUICK_CATEGORIES: QuickCategory[] = [
   {
-    name: "Điện thoại",
-    img: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=140&auto=format&fit=crop&q=80",
-    to: "/products?keyword=điện+thoại",
+    name: "Bút Ký",
+    img: "/uploads/products/metal_pens/pen_01.jpg",
+    to: "/products?keyword=bút",
   },
   {
-    name: "Laptop",
-    img: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=140&auto=format&fit=crop&q=80",
-    to: "/products?keyword=laptop",
+    name: "Kính Mát",
+    img: "/uploads/products/sunglasses/glass_01.jpg",
+    to: "/products?keyword=kính",
   },
   {
-    name: "Tai nghe",
-    img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=140&auto=format&fit=crop&q=80",
-    to: "/products?keyword=tai+nghe",
+    name: "Áo Thun",
+    img: "/uploads/products/tshirts/tshirt_01.jpg",
+    to: "/products?keyword=áo+thun",
   },
   {
-    name: "Đồng hồ",
-    img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=140&auto=format&fit=crop&q=80",
+    name: "Quần Tây",
+    img: "/uploads/products/trousers/trouser_01.jpg",
+    to: "/products?keyword=quần",
+  },
+  {
+    name: "Áo Sơ Mi",
+    img: "/uploads/products/shirts/shirt_01.jpg",
+    to: "/products?keyword=sơ+mi",
+  },
+  {
+    name: "Đồng Hồ Cơ",
+    img: "/uploads/products/watches/watch_01.jpg",
     to: "/products?keyword=đồng+hồ",
   },
   {
-    name: "Loa",
-    img: "https://images.unsplash.com/photo-1545454675-3531b543be5d?w=140&auto=format&fit=crop&q=80",
-    to: "/products?keyword=loa",
+    name: "Serum Dưỡng Da",
+    img: "/uploads/products/skincare_serum/serum_01.jpg",
+    to: "/products?keyword=serum",
   },
   {
-    name: "Máy ảnh",
-    img: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=140&auto=format&fit=crop&q=80",
-    to: "/products?keyword=máy+ảnh",
+    name: "Lụa Tơ Tằm",
+    img: "/uploads/products/fashion_silk/silk_01.jpg",
+    to: "/products?keyword=lụa",
   },
   {
-    name: "Bàn phím",
-    img: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=140&auto=format&fit=crop&q=80",
-    to: "/products?keyword=bàn+phím",
+    name: "Đồ Da Khâu Tay",
+    img: "/uploads/products/leather_bespoke/leather_01.jpg",
+    to: "/products?keyword=da",
   },
   {
-    name: "Chuột",
-    img: "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=140&auto=format&fit=crop&q=80",
-    to: "/products?keyword=chuột",
+    name: "Nước Hoa Niche",
+    img: "/uploads/products/scent_tea/scent_01.jpg",
+    to: "/products?keyword=nước+hoa",
   },
   {
-    name: "Sạc dự phòng",
-    img: "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=140&auto=format&fit=crop&q=80",
-    to: "/products?keyword=sạc",
+    name: "Nến Thơm Grasse",
+    img: "/uploads/products/scent_tea/scent_04.jpg",
+    to: "/products?keyword=nến",
   },
   {
-    name: "Màn hình",
-    img: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=140&auto=format&fit=crop&q=80",
-    to: "/products?keyword=màn+hình",
+    name: "Gốm Wabi-Sabi",
+    img: "/uploads/products/decor_ceramics/decor_04.jpg",
+    to: "/products?keyword=gốm",
   },
   {
-    name: "Smart Home",
-    img: "https://images.unsplash.com/photo-1558002038-1055907df827?w=140&auto=format&fit=crop&q=80",
-    to: "/products?keyword=thông+minh",
+    name: "Trà Cổ Truyền",
+    img: "/uploads/products/scent_tea/scent_07.jpg",
+    to: "/products?keyword=trà",
   },
   {
-    name: "Phụ kiện",
-    img: "https://cdn2.fptshop.com.vn/unsafe/1920x0/filters:format(webp):quality(75)/phu_kien_may_anh_thumbnail_a3e5254042.jpg",
-    to: "/products",
+    name: "Túi Da Duffle",
+    img: "/uploads/products/leather_bespoke/leather_05.jpg",
+    to: "/products?keyword=túi",
   },
 ];
 
 export function CategoryQuickAccess() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const scroll = (direction: "left" | "right") => {
-    if (scrollRef.current) {
-      const offset = direction === "left" ? -280 : 280;
-      scrollRef.current.scrollBy({ left: offset, behavior: "smooth" });
-    }
+  const handleScroll = (dir: "left" | "right") => {
+    if (!scrollRef.current) return;
+    const delta = dir === "left" ? -280 : 280;
+    scrollRef.current.scrollBy({ left: delta, behavior: "smooth" });
   };
 
   return (
-    <section
-      className="relative bg-white border border-line/50 p-4"
-      aria-label="Danh mục nhanh"
-    >
-      {/* Scroll Left Button */}
-      <button
-        type="button"
-        onClick={() => scroll("left")}
-        className="absolute left-1 top-1/2 -translate-y-1/2 z-10 grid h-8 w-8 place-items-center rounded-full bg-white shadow-md border border-line hover:border-accent text-ink-soft hover:text-accent transition-colors"
-        aria-label="Cuộn sang trái"
-      >
-        <ChevronLeft size={18} aria-hidden />
-      </button>
+    <section className="relative my-4">
+      <div className="relative group/bar">
+        {/* Nút lùi */}
+        <button
+          type="button"
+          onClick={() => handleScroll("left")}
+          aria-label="Cuộn sang trái"
+          className="hidden md:flex absolute -left-3.5 top-1/2 -translate-y-1/2 z-10 h-7 w-7 items-center justify-center rounded-full bg-white shadow-md border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-black transition cursor-pointer"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
 
-      {/* Categories Row */}
-      <div
-        ref={scrollRef}
-        className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar px-6 py-2 scroll-smooth"
-      >
-        {QUICK_CATEGORIES.map(({ name, img, to }) => (
-          <Link
-            key={name}
-            to={to}
-            className="flex flex-col items-center gap-2 shrink-0 group w-[76px]"
-          >
-            <div className="w-16 h-16 rounded-full overflow-hidden bg-paper-emit border border-line/60 p-1 group-hover:border-accent group-hover:shadow-md group-hover:scale-105 transition-all duration-200">
-              <img
-                src={img}
-                alt={name}
-                className="w-full h-full object-cover rounded-full"
-                loading="lazy"
-              />
-            </div>
-            <span className="text-xs font-medium text-ink-soft text-center group-hover:text-accent transition-colors truncate w-full">
-              {name}
-            </span>
-          </Link>
-        ))}
+        {/* Thanh cuộn ngang chứa các danh mục */}
+        <div
+          ref={scrollRef}
+          tabIndex={0}
+          aria-label="Danh mục nổi bật"
+          className="flex items-center gap-3 overflow-x-auto py-2 px-1 scrollbar-none focus:outline-none focus:ring-1 focus:ring-black/20 rounded-md"
+        >
+          {QUICK_CATEGORIES.map((cat) => (
+            <Link
+              key={cat.name}
+              to={cat.to}
+              className="flex flex-col items-center shrink-0 w-[84px] p-2 rounded-lg hover:bg-gray-50 transition group"
+            >
+              <div className="relative h-14 w-14 rounded-full p-1 bg-gradient-to-tr from-gray-100 to-gray-200 group-hover:from-amber-100 group-hover:to-amber-200 transition">
+                <div className="h-full w-full rounded-full overflow-hidden bg-white">
+                  <img
+                    src={cat.img}
+                    alt={cat.name}
+                    loading="lazy"
+                    className="h-full w-full object-cover group-hover:scale-110 transition duration-300"
+                  />
+                </div>
+              </div>
+              <span className="mt-1.5 text-xs text-center text-gray-700 font-medium line-clamp-1 group-hover:text-black transition">
+                {cat.name}
+              </span>
+            </Link>
+          ))}
+        </div>
+
+        {/* Nút tiến */}
+        <button
+          type="button"
+          onClick={() => handleScroll("right")}
+          aria-label="Cuộn sang phải"
+          className="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-10 h-7 w-7 items-center justify-center rounded-full bg-white shadow-md border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-black transition cursor-pointer"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
       </div>
-
-      {/* Scroll Right Button */}
-      <button
-        type="button"
-        onClick={() => scroll("right")}
-        className="absolute right-1 top-1/2 -translate-y-1/2 z-10 grid h-8 w-8 place-items-center rounded-full bg-white shadow-md border border-line hover:border-accent text-ink-soft hover:text-accent transition-colors"
-        aria-label="Cuộn sang phải"
-      >
-        <ChevronRight size={18} aria-hidden />
-      </button>
     </section>
   );
 }

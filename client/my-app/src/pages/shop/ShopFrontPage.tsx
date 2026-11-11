@@ -69,7 +69,7 @@ export function ShopFrontPage() {
             {/* Banner Background */}
             <div 
               className="absolute inset-0 z-0 opacity-40 bg-cover bg-center blur-sm scale-105"
-              style={{ backgroundImage: `url(${(shop.shopSetting as any)?.banner || 'https://images.unsplash.com/photo-1557682250-33bd709cbe85'})` }}
+              style={{ backgroundImage: `url(${(shop.shopSetting as any)?.banner || '/uploads/products/fashion_silk/silk_11.jpg'})` }}
             />
             <div className="absolute inset-0 bg-black/30 z-0" />
 

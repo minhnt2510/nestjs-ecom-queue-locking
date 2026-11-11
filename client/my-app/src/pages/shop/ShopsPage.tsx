@@ -99,8 +99,16 @@ export function ShopsPage() {
           </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {shops.map((shop: any) => {
-              const banner = shop.shopSetting?.banner || 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=500&auto=format&fit=crop';
+            {shops.map((shop: any, idx: number) => {
+              const fallbackBanners = [
+                '/uploads/feed/artisan_stories/artisan_01.jpg',
+                '/uploads/feed/artisan_stories/artisan_02.jpg',
+                '/uploads/feed/artisan_stories/artisan_03.jpg',
+                '/uploads/feed/artisan_stories/artisan_04.jpg',
+                '/uploads/feed/artisan_stories/artisan_05.jpg',
+                '/uploads/feed/artisan_stories/artisan_06.jpg',
+              ];
+              const banner = shop.shopSetting?.banner || fallbackBanners[idx % fallbackBanners.length];
               const logo = shop.shopSetting?.logo || shop.avatar;
 
               return (
@@ -110,7 +118,7 @@ export function ShopsPage() {
                 >
                   {/* Banner */}
                   <div
-                    className="h-24 w-full bg-cover bg-center relative"
+                    className="aspect-[16/7] w-full bg-cover bg-center relative"
                     style={{ backgroundImage: `url(${banner})` }}
                   >
                     <div className="absolute inset-0 bg-black/25" />

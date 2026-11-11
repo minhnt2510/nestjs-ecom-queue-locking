@@ -178,7 +178,7 @@ async function main() {
       phoneNumber: '0901234567',
       roleId: userRole.id,
       status: 'ACTIVE',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&q=80',
+      avatar: '/uploads/feed/koc_reviews/rev_img_01.jpg',
     },
   });
 
@@ -190,9 +190,9 @@ async function main() {
       name: 'Tiệm May Lụa An Nhiên',
       shopName: 'Tiệm May Lụa An Nhiên',
       phoneNumber: '0911001122',
-      avatar: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=400&q=80',
-      banner: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1200&q=85',
-      logo: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=400&q=80',
+      avatar: '/uploads/feed/artisan_stories/artisan_01.jpg',
+      banner: '/uploads/products/fashion_silk/silk_11.jpg',
+      logo: '/uploads/feed/artisan_stories/artisan_01.jpg',
       description: 'Xưởng may đo lụa tơ tằm thủ công, áo dài cách tân và váy đầm thiết kế thanh lịch, gìn giữ nét duyên dáng Việt Nam.',
       pickupProvinceCode: 'HA_NOI',
       pickupAddress: 'Số 12 Phố Tràng Tiền, Quận Hoàn Kiếm, Hà Nội',
@@ -202,9 +202,9 @@ async function main() {
       name: 'Đồ Da Thủ Công Hồn Xưa',
       shopName: 'Đồ Da Thủ Công Hồn Xưa',
       phoneNumber: '0922002233',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&q=80',
-      banner: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=1200&q=85',
-      logo: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=400&q=80',
+      avatar: '/uploads/feed/artisan_stories/artisan_02.jpg',
+      banner: '/uploads/products/leather_bespoke/leather_15.jpg',
+      logo: '/uploads/feed/artisan_stories/artisan_02.jpg',
       description: 'Chế tác đồ da mộc thủ công từ da thảo mộc cao cấp. Từng đường kim mũi chỉ khâu tay tinh tế, bền bỉ theo năm tháng.',
       pickupProvinceCode: 'HA_NOI',
       pickupAddress: 'Số 88 Hàng Gai, Quận Hoàn Kiếm, Hà Nội',
@@ -214,9 +214,9 @@ async function main() {
       name: 'Trang Sức Bạc Tinh Khôi',
       shopName: 'Trang Sức Bạc Tinh Khôi',
       phoneNumber: '0933003344',
-      avatar: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=400&q=80',
-      banner: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1200&q=85',
-      logo: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=400&q=80',
+      avatar: '/uploads/products/jewelry_watches/jewel_01.jpg',
+      banner: '/uploads/products/jewelry_watches/jewel_16.jpg',
+      logo: '/uploads/products/jewelry_watches/jewel_02.jpg',
       description: 'Trang sức bạc 925 thủ công và đá ngọc tự nhiên, thiết kế tối giản, tinh tế cho người yêu phong cách thanh lịch.',
       pickupProvinceCode: 'DA_NANG',
       pickupAddress: 'Số 15 Lê Duẩn, Quận Hải Châu, Đà Nẵng',
@@ -226,9 +226,9 @@ async function main() {
       name: 'Trà Hương Việt Cổ Truyền',
       shopName: 'Trà Hương Việt Cổ Truyền',
       phoneNumber: '0944004455',
-      avatar: 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=400&q=80',
-      banner: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=1200&q=85',
-      logo: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=400&q=80',
+      avatar: '/uploads/feed/artisan_stories/artisan_03.jpg',
+      banner: '/uploads/products/scent_tea/scent_17.jpg',
+      logo: '/uploads/feed/artisan_stories/artisan_03.jpg',
       description: 'Tuyển chọn các dòng trà sen Tây Hồ ướp bông gạo, Shan Tuyết cổ thụ Hà Giang và trà thảo mộc tự nhiên thơm ngọt thanh tao.',
       pickupProvinceCode: 'LAM_DONG',
       pickupAddress: 'Đồi Chè Cầu Đất, TP. Đà Lạt, Lâm Đồng',
@@ -238,9 +238,9 @@ async function main() {
       name: 'Gốm Mộc Sài Gòn',
       shopName: 'Gốm Mộc Sài Gòn',
       phoneNumber: '0955005566',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80',
-      banner: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&q=85',
-      logo: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=400&q=80',
+      avatar: '/uploads/feed/artisan_stories/artisan_04.jpg',
+      banner: '/uploads/products/decor_ceramics/decor_17.jpg',
+      logo: '/uploads/feed/artisan_stories/artisan_04.jpg',
       description: 'Sản phẩm gốm mộc vuốt tay thủ công men hỏa biến, mang vẻ đẹp tự nhiên, mộc mạc và ấm áp cho không gian sống.',
       pickupProvinceCode: 'HO_CHI_MINH',
       pickupAddress: 'Số 42 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
@@ -275,7 +275,7 @@ async function main() {
   // ── Categories & Brands ──────────────────────────────────────────────────
   console.log('  → Tạo danh mục thương mại điện tử cao cấp...');
   const brand = await prisma.brand.create({
-    data: { logo: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200&q=80' },
+    data: { logo: '/uploads/products/jewelry_watches/jewel_01.jpg' },
   });
 
   const luxuryCategories = [
@@ -309,8 +309,8 @@ async function main() {
       sellerIdx: 0,
       catIdx: 0,
       images: [
-        'https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=800&q=80',
-        'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=800&q=80',
+        '/uploads/products/fashion_silk/silk_01.jpg',
+        '/uploads/products/fashion_silk/silk_02.jpg',
       ],
     },
     {
@@ -320,8 +320,8 @@ async function main() {
       sellerIdx: 0,
       catIdx: 0,
       images: [
-        'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=800&q=80',
-        'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&q=80',
+        '/uploads/products/fashion_silk/silk_12.jpg',
+        '/uploads/products/fashion_silk/silk_13.jpg',
       ],
     },
     {
@@ -331,7 +331,7 @@ async function main() {
       sellerIdx: 0,
       catIdx: 0,
       images: [
-        'https://images.unsplash.com/photo-1550614000-4895a10e1bfd?w=800&q=80',
+        '/uploads/products/fashion_silk/silk_08.jpg',
       ],
     },
 
@@ -343,8 +343,8 @@ async function main() {
       sellerIdx: 1,
       catIdx: 1,
       images: [
-        'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?w=800&q=80',
-        'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=800&q=80',
+        '/uploads/products/leather_bespoke/leather_01.jpg',
+        '/uploads/products/leather_bespoke/leather_02.jpg',
       ],
     },
     {
@@ -354,7 +354,7 @@ async function main() {
       sellerIdx: 1,
       catIdx: 1,
       images: [
-        'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80',
+        '/uploads/products/leather_bespoke/leather_05.jpg',
       ],
     },
     {
@@ -364,7 +364,7 @@ async function main() {
       sellerIdx: 1,
       catIdx: 1,
       images: [
-        'https://images.unsplash.com/photo-1627123424574-724758594e93?w=800&q=80',
+        '/uploads/products/leather_bespoke/leather_09.jpg',
       ],
     },
 
@@ -376,8 +376,8 @@ async function main() {
       sellerIdx: 2,
       catIdx: 2,
       images: [
-        'https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=800&q=80',
-        'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=800&q=80',
+        '/uploads/products/jewelry_watches/jewel_01.jpg',
+        '/uploads/products/jewelry_watches/jewel_02.jpg',
       ],
     },
     {
@@ -387,7 +387,7 @@ async function main() {
       sellerIdx: 2,
       catIdx: 2,
       images: [
-        'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=800&q=80',
+        '/uploads/products/jewelry_watches/jewel_04.jpg',
       ],
     },
     {
@@ -397,7 +397,7 @@ async function main() {
       sellerIdx: 2,
       catIdx: 2,
       images: [
-        'https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?w=800&q=80',
+        '/uploads/products/jewelry_watches/jewel_07.jpg',
       ],
     },
 
@@ -409,8 +409,8 @@ async function main() {
       sellerIdx: 3,
       catIdx: 3,
       images: [
-        'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=800&q=80',
-        'https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=800&q=80',
+        '/uploads/products/scent_tea/scent_01.jpg',
+        '/uploads/products/scent_tea/scent_02.jpg',
       ],
     },
     {
@@ -420,7 +420,7 @@ async function main() {
       sellerIdx: 3,
       catIdx: 3,
       images: [
-        'https://images.unsplash.com/photo-1608248597359-2ff9ec1d0f50?w=800&q=80',
+        '/uploads/products/scent_tea/scent_07.jpg',
       ],
     },
     {
@@ -430,7 +430,7 @@ async function main() {
       sellerIdx: 3,
       catIdx: 3,
       images: [
-        'https://images.unsplash.com/photo-1603006905003-be475563bc59?w=800&q=80',
+        '/uploads/products/scent_tea/scent_04.jpg',
       ],
     },
 
@@ -442,7 +442,7 @@ async function main() {
       sellerIdx: 4,
       catIdx: 4,
       images: [
-        'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=800&q=80',
+        '/uploads/products/decor_ceramics/decor_01.jpg',
       ],
     },
     {
@@ -452,7 +452,7 @@ async function main() {
       sellerIdx: 4,
       catIdx: 4,
       images: [
-        'https://images.unsplash.com/photo-1612196808214-b8e1d6145a8c?w=800&q=80',
+        '/uploads/products/decor_ceramics/decor_04.jpg',
       ],
     },
     {
@@ -462,7 +462,7 @@ async function main() {
       sellerIdx: 4,
       catIdx: 4,
       images: [
-        'https://images.unsplash.com/photo-1600121848594-d8644e57abab?w=800&q=80',
+        '/uploads/products/decor_ceramics/decor_07.jpg',
       ],
     },
   ];
@@ -507,8 +507,8 @@ async function main() {
       type: SellerPostType.NEW_PRODUCT,
       content: '✨ Kiệt tác mới nhất từ xưởng may: Đầm lụa dạ hội Satin Silk màu Champagne quý phái.\n\nTừng mét vải tơ tằm Mulberry được tuyển chọn kỹ lưỡng, đường may giấu chỉ tinh xảo giúp ôm trọn vóc dáng kiêu kỳ của quý cô. Số lượng giới hạn 15 thiết kế trong mùa lễ hội năm nay.',
       images: [
-        'https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=800&q=80',
-        'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=800&q=80',
+        '/uploads/products/fashion_silk/silk_01.jpg',
+        '/uploads/products/fashion_silk/silk_02.jpg',
       ],
       productIdx: 0,
     },
@@ -517,8 +517,8 @@ async function main() {
       type: SellerPostType.STORY,
       content: '🧵 Hậu trường xưởng may: Hơn 50 giờ làm việc tỉ mỉ của các nghệ nhân đính kết.\n\nĐối với Atelier Maison de Soie, mỗi chiếc đầm không đơn thuần là trang phục, mà là tác phẩm nghệ thuật tôn vinh tay nghề thủ công Việt Nam đương đại.',
       images: [
-        'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=800&q=80',
-        'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800&q=80',
+        '/uploads/feed/artisan_stories/artisan_05.jpg',
+        '/uploads/feed/artisan_stories/artisan_06.jpg',
       ],
       productIdx: null,
     },
@@ -529,8 +529,8 @@ async function main() {
       type: SellerPostType.NEW_PRODUCT,
       content: '👞 Đẳng cấp quý ông cổ điển: Dòng giày Oxford Bespoke da bê Box Calf Pháp vừa hoàn thiện.\n\nCấu trúc Goodyear Welted trứ danh cho phép thay đế linh hoạt, cùng công nghệ thuộc da thảo mộc tạo nên ánh màu Patina biến chuyển độc nhất theo từng bước chân của chủ nhân.',
       images: [
-        'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?w=800&q=80',
-        'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=800&q=80',
+        '/uploads/products/leather_bespoke/leather_01.jpg',
+        '/uploads/products/leather_bespoke/leather_02.jpg',
       ],
       productIdx: 3,
     },
@@ -539,7 +539,7 @@ async function main() {
       type: SellerPostType.STORY,
       content: '🪵 Nghệ thuật thuộc da tự nhiên: Chúng tôi chỉ chọn những tấm da bò đực tốt nhất từ các xưởng thuộc da gia đình lâu đời ở Florence, Ý.\n\nChính hương thơm tự nhiên và độ dẻo dai nguyên bản là minh chứng cho sự sang trọng không cần phô trương.',
       images: [
-        'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80',
+        '/uploads/products/leather_bespoke/leather_05.jpg',
       ],
       productIdx: null,
     },
@@ -550,8 +550,8 @@ async function main() {
       type: SellerPostType.NEW_PRODUCT,
       content: '⌚ Trái tim cơ khí chính xác: Giới thiệu cỗ máy Automatic Heritage Sapphire 41mm.\n\nVỏ thép 316L hoàn thiện phay xước tinh xảo kết hợp mặt kính Sapphire chống lóa hai mặt. Một biểu tượng vượt thời gian trên cổ tay quý ông lịch lãm.',
       images: [
-        'https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=800&q=80',
-        'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=800&q=80',
+        '/uploads/products/jewelry_watches/jewel_01.jpg',
+        '/uploads/products/jewelry_watches/jewel_02.jpg',
       ],
       productIdx: 6,
     },
@@ -560,7 +560,7 @@ async function main() {
       type: SellerPostType.ANNOUNCEMENT,
       content: '👑 ĐẶC QUYỀN THÀNH VIÊN: Dành tặng dịch vụ bảo dưỡng và đánh bóng miễn phí trọn đời cho 20 khách hàng đầu tiên sở hữu đồng hồ trong tháng này.\n\nĐồng thời tặng kèm hộp xoay đồng hồ bọc da cao cấp khi thanh toán trực tiếp.',
       images: [
-        'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=800&q=80',
+        '/uploads/products/jewelry_watches/jewel_08.jpg',
       ],
       productIdx: null,
     },
@@ -571,8 +571,8 @@ async function main() {
       type: SellerPostType.NEW_PRODUCT,
       content: '🌿 Tuyệt tác hương thơm mùa thu: Santal & Amberwood Extrait de Parfum 100ml.\n\nSự hòa quyện hoàn hảo giữa hương gỗ tuyết tùng hun khói, nhựa hổ phách ấm áp và hoa nhài đêm Grasse. Mùi hương của sự sang trọng bí ẩn và cuốn hút đầy tinh tế.',
       images: [
-        'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=800&q=80',
-        'https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=800&q=80',
+        '/uploads/products/scent_tea/scent_01.jpg',
+        '/uploads/products/scent_tea/scent_02.jpg',
       ],
       productIdx: 9,
     },
@@ -583,7 +583,7 @@ async function main() {
       type: SellerPostType.NEW_PRODUCT,
       content: '🏛️ Tinh thần tối giản trong kiến trúc nội thất: Đèn sàn điêu khắc đá Travertine tự nhiên.\n\nĐá vôi Travertine nguyên khối với những lỗ khí tự nhiên độc bản kết hợp ánh sáng 3000K dịu nhẹ, biến không gian sống thành phòng trưng bày nghệ thuật đương đại.',
       images: [
-        'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=800&q=80',
+        '/uploads/products/decor_ceramics/decor_01.jpg',
       ],
       productIdx: 12,
     },
