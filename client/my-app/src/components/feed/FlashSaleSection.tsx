@@ -16,7 +16,7 @@ interface FlashSaleItem {
   totalStock: number;
 }
 
-const FLASH_PRODUCT_IDS = [118, 122, 126, 131];
+const FLASH_PRODUCT_IDS = [134, 137, 143, 147];
 
 const FLASH_ITEMS: FlashSaleItem[] = FLASH_PRODUCT_IDS.map((id) => {
   const p = getArtisanProductById(id);
@@ -93,7 +93,7 @@ export function FlashSaleSection() {
           return (
             <Link
               key={item.id}
-              to="/products"
+              to={`/products/${item.id}`}
               className="group flex flex-col justify-between overflow-hidden rounded-xs border border-line bg-paper-emit/20 p-2.5 transition-colors hover:border-line-strong hover:bg-white"
             >
               <div>
