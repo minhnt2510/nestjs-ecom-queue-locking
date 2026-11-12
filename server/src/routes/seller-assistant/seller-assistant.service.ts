@@ -4,6 +4,8 @@ import { JobRunnerService } from '../../shared/jobs/job-runner.service.js';
 import { DEFAULT_SLA, operationMetrics, orderSla, type ShopSla } from '../../shared/orders/order-sla.js';
 import { PrismaService } from '../../shared/services/prisma.service.js';
 import { lineAmount } from '../../shared/utils/money.js';
+import { DEFAULT_LOW_STOCK_THRESHOLD } from '../../shared/inventory/inventory.service.js';
+import { SHOP_RESPONSE_HOURS } from '../returns/returns.core.js';
 import { AiService } from '../ai/ai.service.js';
 import { FinanceService } from '../finance/finance.service.js';
 import { NotificationService } from '../notification/notification.service.js';
@@ -120,24 +122,30 @@ export class SellerAssistantService implements OnModuleInit {
   }
 
   private async overview(shopId: number, days: number): Promise<ToolResult> {
-    const now = Date.now();
-    const since = new Date(now - days * DAY);
-    const prevSince = new Date(now - 2 * days * DAY);
+    // Cùng cách tính với trang Phân tích (analytics.service): kỳ tính theo ngày (từ 0h của `days - 1` ngày trước),
+    // doanh thu = tiền hàng của shop (đơn giá × số lượng), không gồm phí vận chuyển.
+    const now = new Date();
+    const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+    const since = new Date(today.getTime() - (days - 1) * DAY);
+    const prevSince = new Date(since.getTime() - days * DAY);
     const base = { createdById: shopId, deletedAt: null };
+    const select = { status: true, snapshots: { select: { price: true, quantity: true } } } as const;
     const [current, previous] = await Promise.all([
-      this.prisma.order.groupBy({ by: ['status'], where: { ...base, createdAt: { gte: since } }, _count: { _all: true }, _sum: { totalAmount: true } }),
-      this.prisma.order.groupBy({ by: ['status'], where: { ...base, createdAt: { gte: prevSince, lt: since } }, _count: { _all: true }, _sum: { totalAmount: true } }),
+      this.prisma.order.findMany({ where: { ...base, createdAt: { gte: since } }, select, take: 10000 }),
+      this.prisma.order.findMany({ where: { ...base, createdAt: { gte: prevSince, lt: since } }, select, take: 10000 }),
     ]);
-    const byStatus = Object.fromEntries(current.map((r) => [r.status, r._count._all]));
-    const delivered = (rows: typeof current) => rows.find((r) => r.status === 'DELIVERED')?._sum.totalAmount ?? 0;
-    const sold = (rows: typeof current) => rows.filter((r) => !NOT_SOLD.includes(r.status)).reduce((s, r) => s + (r._sum.totalAmount ?? 0), 0);
-    const orders = current.reduce((s, r) => s + r._count._all, 0);
+    const merch = (o: (typeof current)[number]) => o.snapshots.reduce((s, x) => s + x.price * x.quantity, 0);
+    const byStatus: Record<string, number> = {};
+    for (const o of current) byStatus[o.status] = (byStatus[o.status] ?? 0) + 1;
+    const delivered = (rows: typeof current) => rows.filter((o) => o.status === 'DELIVERED').reduce((s, o) => s + merch(o), 0);
+    const sold = (rows: typeof current) => rows.filter((o) => !NOT_SOLD.includes(o.status)).reduce((s, o) => s + merch(o), 0);
+    const orders = current.length;
     return {
       tool: 'overview',
       days,
       data: {
         orders,
-        previousOrders: previous.reduce((s, r) => s + r._count._all, 0),
+        previousOrders: previous.length,
         byStatus,
         /** Giá trị các đơn chưa hủy/hoàn (kể cả đang giao) */
         orderValue: sold(current),
@@ -241,7 +249,7 @@ export class SellerAssistantService implements OnModuleInit {
     const [skus, sold] = await Promise.all([
       this.prisma.sKU.findMany({
         where: { deletedAt: null, product: { createdById: shopId, deletedAt: null } },
-        select: { id: true, value: true, stock: true, productId: true, product: { select: { translations: { where: { deletedAt: null }, select: { name: true }, take: 1 } } } },
+        select: { id: true, value: true, stock: true, lowStockThreshold: true, productId: true, product: { select: { translations: { where: { deletedAt: null }, select: { name: true }, take: 1 } } } },
         take: 5000,
       }),
       this.soldBySku(shopId, SIGNAL_WINDOW_DAYS),
@@ -251,6 +259,7 @@ export class SellerAssistantService implements OnModuleInit {
       productId: k.productId,
       name: `${k.product.translations[0]?.name ?? `Sản phẩm #${k.productId}`} (${k.value})`,
       stock: k.stock,
+      lowStockThreshold: k.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD,
       sold: sold.get(k.id)?.quantity ?? 0,
       windowDays: SIGNAL_WINDOW_DAYS,
     }));
@@ -260,7 +269,8 @@ export class SellerAssistantService implements OnModuleInit {
     const signals = await this.stockSignals(shopId);
     const withDays = signals.map((s) => ({ ...s, daysLeft: s.stock <= 0 ? 0 : daysOfStock(s) }));
     const out = withDays.filter((s) => s.stock <= 0);
-    const low = withDays.filter((s) => s.stock > 0 && s.daysLeft !== null && s.daysLeft <= 7);
+    // "Sắp hết" theo đúng ngưỡng của SKU như trang Kho (mặc định 5), không theo số ngày bán còn lại
+    const low = withDays.filter((s) => s.stock > 0 && s.stock <= (s.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD));
     const items = [...out.filter((s) => s.sold > 0), ...low.sort((a, b) => (a.daysLeft ?? 0) - (b.daysLeft ?? 0)), ...out.filter((s) => s.sold === 0)]
       .slice(0, 8)
       .map((s) => ({ name: s.name, stock: s.stock, soldLast14Days: s.sold, daysLeft: s.daysLeft, productId: s.productId }));
@@ -275,17 +285,20 @@ export class SellerAssistantService implements OnModuleInit {
   private async returnCounts(shopId: number) {
     const open = await this.prisma.returnRequest.findMany({
       where: { shopId, status: { in: ['REQUESTED', 'APPROVED', 'SHIPPING_BACK', 'RECEIVED', 'DISPUTED'] } },
-      select: { id: true, orderId: true, status: true, deadlineAt: true, reason: true, refundAmount: true },
-      orderBy: { deadlineAt: 'asc' },
+      select: { id: true, orderId: true, status: true, createdAt: true, reason: true, refundAmount: true },
+      orderBy: { createdAt: 'asc' },
       take: 200,
     });
+    // Hạn shop phản hồi = lúc gửi yêu cầu + SHOP_RESPONSE_HOURS, như trang Trả hàng.
+    // (deadlineAt là hạn trả hàng của người mua, không phải hạn của shop.)
+    const respondBy = (r: { createdAt: Date }) => new Date(r.createdAt.getTime() + SHOP_RESPONSE_HOURS * 3_600_000);
     const soon = Date.now() + DAY;
-    const dueSoon = open.filter((r) => r.status === 'REQUESTED' && r.deadlineAt.getTime() <= soon);
-    return { open, dueSoon };
+    const dueSoon = open.filter((r) => r.status === 'REQUESTED' && respondBy(r).getTime() <= soon);
+    return { open, dueSoon, respondBy };
   }
 
   private async returns(shopId: number, days: number): Promise<ToolResult> {
-    const { open, dueSoon } = await this.returnCounts(shopId);
+    const { open, dueSoon, respondBy } = await this.returnCounts(shopId);
     return {
       tool: 'returns',
       days,
@@ -293,7 +306,7 @@ export class SellerAssistantService implements OnModuleInit {
         open: open.length,
         dueSoon: dueSoon.length,
         disputed: open.filter((r) => r.status === 'DISPUTED').length,
-        items: open.slice(0, 8).map((r) => ({ returnId: r.id, orderId: r.orderId, status: r.status, reason: r.reason, refundAmount: r.refundAmount, deadline: r.deadlineAt.toISOString() })),
+        items: open.slice(0, 8).map((r) => ({ returnId: r.id, orderId: r.orderId, status: r.status, reason: r.reason, refundAmount: r.refundAmount, shopRespondBy: r.status === 'REQUESTED' ? respondBy(r).toISOString() : null })),
       },
       links: [{ label: 'Yêu cầu trả hàng', to: '/seller/returns' }],
     };

@@ -82,6 +82,8 @@ export interface StockSignal {
   productId: number;
   name: string;
   stock: number;
+  /** Ngưỡng "sắp hết" của SKU (như trang Kho) */
+  lowStockThreshold?: number;
   /** Số lượng bán trong cửa sổ quan sát */
   sold: number;
   windowDays: number;

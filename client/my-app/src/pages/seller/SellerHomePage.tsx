@@ -30,7 +30,7 @@ import {
   useChatControllerFindAll,
   useAnalyticsControllerOverview,
 } from "../../api/hooks";
-import { formatVND } from "../../lib/format";
+import { conversionText, formatVND } from "../../lib/format";
 import { SellerAiDigest } from "../../components/seller/SellerAiDigest";
 
 export function SellerHomePage() {
@@ -183,11 +183,12 @@ export function SellerHomePage() {
             </span>
           </div>
           <div className="text-2xl font-black text-ink tracking-tight text-purple-700">
-            {((analytics?.conversionRate ?? 0) * 100).toFixed(1)}%
+            {conversionText(analytics?.conversionRate)}
           </div>
-          <div className="mt-2 text-[11px] text-ink-soft flex items-center justify-between border-t border-line/60 pt-2">
-            <span>Hiệu suất đơn / lượt xem:</span>
-            <span className="font-bold text-purple-700">Đạt chuẩn</span>
+          <div className="mt-2 text-[11px] text-ink-soft border-t border-line/60 pt-2">
+            {conversionText(analytics?.conversionRate) === "—"
+              ? "Chưa đủ lượt xem để tính"
+              : "Đơn hợp lệ / lượt xem sản phẩm"}
           </div>
         </div>
       </div>

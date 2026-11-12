@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { AppController } from './app.controller.js';
+import { HealthController } from './health.controller.js';
 import { AppService } from './app.service.js';
 import { SharedModule } from './shared/shared.module.js';
 import { AuthGuard } from './shared/guards/auth.guard.js';
@@ -98,7 +99,7 @@ import { BuyerAssistantModule } from './routes/buyer-assistant/buyer-assistant.m
     SellerAssistantModule,
     BuyerAssistantModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, HealthController],
   providers: [
     AppService,
     {

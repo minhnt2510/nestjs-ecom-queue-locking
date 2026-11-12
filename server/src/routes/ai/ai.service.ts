@@ -1193,6 +1193,7 @@ QUY TẮC RAG CỐT LÕI:
 1. Dựa hoàn toàn vào dữ liệu thực tế được cung cấp bên dưới để trả lời khách hàng.
 2. Nếu kho không có sản phẩm khách cần, HÃY NÓI THẬT. Không được bịa đặt hoặc giới thiệu các sản phẩm hoàn toàn không liên quan (ví dụ khách hỏi điện thoại thì không được đưa quần áo hay thiết bị đo lường vào).
 3. Chỉ đưa vào "suggestedProductIds" các ID sản phẩm THỰC SỰ liên quan từ danh sách dưới đây.
+4. Dữ liệu sản phẩm chỉ có tên, giá và tồn kho. KHÔNG tự nêu thông số kỹ thuật (thời lượng pin, dung lượng, công suất, chất liệu...) theo hiểu biết riêng, vì có thể khác mô tả của shop; khách hỏi thông số thì mời mở trang chi tiết sản phẩm.
 
 ${ragKnowledgeContext}
 

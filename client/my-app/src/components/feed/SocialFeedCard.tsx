@@ -41,8 +41,9 @@ function Lightbox({ items, startIndex, onClose }: LightboxProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const current = items[idx];
 
-  const prev = () => setIdx((i) => (i - 1 + items.length) % items.length);
-  const next = () => setIdx((i) => (i + 1) % items.length);
+  const count = items.length;
+  const prev = useCallback(() => setIdx((i) => (i - 1 + count) % count), [count]);
+  const next = useCallback(() => setIdx((i) => (i + 1) % count), [count]);
 
   // Keyboard nav
   useEffect(() => {
@@ -53,7 +54,7 @@ function Lightbox({ items, startIndex, onClose }: LightboxProps) {
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [onClose]);
+  }, [onClose, prev, next]);
 
   // Auto-play video when switching
   useEffect(() => {

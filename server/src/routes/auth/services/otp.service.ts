@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { VerificationCodeType } from '../../../../generated/prisma/client.js';
 import { ConfigService } from '../../../shared/config/config.service.js';
@@ -16,7 +17,8 @@ export class OtpService {
   ) {}
 
   generateCode(): string {
-    return Math.floor(100000 + Math.random() * 900000).toString();
+    // Bộ sinh số an toàn cho mật mã (Math.random đoán được)
+    return randomInt(100000, 1000000).toString();
   }
 
   async sendOtp(email: string, type: VerificationCodeType) {
