@@ -35,8 +35,32 @@ import {
 } from '../../api/hooks';
 import { useCart, type CartItemView } from '../../lib/useCart';
 import { Button } from '../../components/ui/Button';
-import { ProductImage } from '../../components/ProductImage';
+import { ProductImage, getProductFallbackImage } from '../../components/ProductImage';
 import { formatVND, pickName } from '../../lib/format';
+
+/** Trích xuất ảnh đầu tiên của SKU trong giỏ hàng, fallback thông minh theo tên sản phẩm. */
+function getCartItemImage(item: CartItemView): string | undefined {
+  const raw = item.sku.images ?? (item as unknown as { image?: string }).image;
+  if (Array.isArray(raw) && raw.length > 0) {
+    const first = raw[0];
+    if (typeof first === 'string' && first.trim()) return first.trim();
+  }
+  if (typeof raw === 'string') {
+    if (raw.startsWith('[') || raw.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === 'string') {
+          return parsed[0];
+        }
+      } catch {
+        // ignore
+      }
+    }
+    if (raw.trim()) return raw.trim();
+  }
+  const productName = pickName(item.sku.product.translations);
+  return getProductFallbackImage(productName ?? item.sku.value);
+}
 
 /** Giá sau khuyến mãi của một item khi chưa có báo giá server (giỏ hàng tạm của khách chưa đăng nhập). */
 function unitPrice(item: CartItemView): number {
@@ -652,8 +676,9 @@ export function CartPage() {
                         />
                         <div className="flex items-center gap-3">
                           <ProductImage
+                            src={getCartItemImage(item)}
                             alt={productName ?? item.sku.value}
-                            className="h-16 w-16 flex-shrink-0 rounded-md border border-line"
+                            className="h-16 w-16 flex-shrink-0 rounded-md border border-line object-cover"
                             iconSize="1.25rem"
                           />
                           <div className="min-w-0">

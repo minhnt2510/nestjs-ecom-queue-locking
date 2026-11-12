@@ -139,7 +139,7 @@ export function FeedTrendingSidebar() {
                 className="flex items-center gap-2 p-1 rounded-xs hover:bg-paper-emit transition-colors"
               >
                 <img
-                  src={seller.shopSetting?.logo || seller.avatar || 'https://images.unsplash.com/photo-1544441893-675973e31985?w=100&q=80'}
+                  src={seller.shopSetting?.logo || seller.avatar || '/uploads/feed/artisan_stories/artisan_01.jpg'}
                   alt={seller.shopName || seller.name}
                   className="w-6 h-6 rounded-full object-cover border border-line"
                 />

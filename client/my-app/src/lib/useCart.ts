@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
@@ -15,6 +16,7 @@ import {
   saveGuestCart,
   type GuestCartItem,
 } from './guestCart';
+import { getProductFallbackImage } from '../components/ProductImage';
 
 /** Dạng xem giỏ hàng — vừa khớp dữ liệu server vừa dữ liệu guest. */
 export interface CartItemView {
@@ -66,6 +68,7 @@ interface AddInput {
 }
 
 function guestToView(item: GuestCartItem): CartItemView {
+  const img = (item.image && item.image.trim()) ? item.image.trim() : getProductFallbackImage(item.name);
   return {
     id: item.skuId,
     quantity: item.quantity,
@@ -74,7 +77,7 @@ function guestToView(item: GuestCartItem): CartItemView {
       value: item.skuValue,
       price: item.price,
       stock: item.stock,
-      images: item.image ? [item.image] : [],
+      images: [img],
       product: {
         id: item.productId,
         sku: String(item.productId),
@@ -108,6 +111,7 @@ export function useCart() {
   // Chỉ gọi giỏ hàng server nếu không phải seller (seller không có quyền cart:read)
   const isCustomer = authenticated && user?.roleId !== 2;
   
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [guestItems, setGuestItems] = useState<GuestCartItem[]>(loadGuestCart);
 
@@ -156,51 +160,17 @@ export function useCart() {
   };
 
   const addItem = (input: AddInput) => {
-    if (authenticated) {
-      addMutation.mutate({
-        skuId: input.skuId,
-        quantity: input.quantity,
-        ...(input.refPostId ? { refPostId: input.refPostId } : {}),
-        ...(input.refCuratorId ? { refCuratorId: input.refCuratorId } : {}),
-      });
+    if (!authenticated) {
+      toast.info('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng');
+      navigate('/login', { state: { from: window.location.pathname } });
       return;
     }
-    updateGuest((prev) => {
-      const existing = prev.find((i) => i.skuId === input.skuId);
-      const stock = input.sku?.stock ?? existing?.stock ?? 1;
-      if (existing) {
-        const quantity = Math.min(existing.quantity + input.quantity, stock);
-        return prev.map((i) => (i.skuId === input.skuId ? { ...i, quantity, stock } : i));
-      }
-      const product = input.product;
-      const sku = input.sku;
-      if (!product || !sku) return prev;
-      const brandName = product.brand.translations[0]?.name;
-      const name =
-        product.translations.find((t) => t.language?.code === 'vi')?.name ??
-        product.translations[0]?.name ??
-        product.sku;
-      const image = Array.isArray(sku.images)
-        ? sku.images.find((s): s is string => typeof s === 'string')
-        : undefined;
-      return [
-        ...prev,
-        {
-          skuId: input.skuId,
-          productId: product.id,
-          quantity: Math.min(input.quantity, sku.stock),
-          price: sku.price,
-          stock: sku.stock,
-          skuValue: sku.value,
-          name,
-          image,
-          brandName,
-          shopId: product.createdById ?? 0,
-          shopName: brandName ?? 'Sàn',
-        },
-      ];
+    addMutation.mutate({
+      skuId: input.skuId,
+      quantity: input.quantity,
+      ...(input.refPostId ? { refPostId: input.refPostId } : {}),
+      ...(input.refCuratorId ? { refCuratorId: input.refCuratorId } : {}),
     });
-    toast.success('Đã thêm vào giỏ hàng');
   };
 
   const updateItem = (id: number, quantity: number) => {

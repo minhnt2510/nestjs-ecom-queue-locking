@@ -17,7 +17,7 @@ interface ArtisanSpotlightCardProps {
 export function ArtisanSpotlightCard({
   sellerId = 1,
   shopName = 'Tiệm May Lụa An Nhiên',
-  avatarUrl = 'https://images.unsplash.com/photo-1544441893-675973e31985?w=400&q=80',
+  avatarUrl = '/uploads/feed/artisan_stories/artisan_01.jpg',
   craftSpecialty = 'Lụa tơ tằm Bảo Lộc & Áo dài thủ công',
   quote = 'Mỗi thước lụa dệt từ kén vàng nguyên bản, nhuộm sắc màu tự nhiên từ thảo mộc non cao. Chúng tôi lưu giữ từng đường kim mũi chỉ như một khúc ca tri ân cội nguồn thủ công Việt.',
   location = 'Bảo Lộc, Lâm Đồng',

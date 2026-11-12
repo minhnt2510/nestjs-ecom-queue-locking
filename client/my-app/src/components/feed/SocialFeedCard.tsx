@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { socialFeedApi } from '../../api/social-feed';
 import {
@@ -11,7 +11,6 @@ import {
   VolumeX,
   Play,
   Pause,
-  Store,
   CheckCircle2,
   Clock,
   Music,
@@ -19,14 +18,129 @@ import {
   Ticket,
   Copy,
   Check,
-  Radio,
-  Users,
+  X,
+  ZoomIn,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { SocialFeedItem, FeedComment } from '../../types/social-feed-extended';
 import { formatVND } from '../../lib/format';
 import { useCart } from '../../lib/useCart';
+import { useAuth } from '../../auth/AuthContext';
 import { FeedCommentDrawer } from './FeedCommentDrawer';
+
+/* ── Lightbox Modal ── */
+interface LightboxProps {
+  items: { type: 'image' | 'video'; src: string; poster?: string }[];
+  startIndex: number;
+  onClose: () => void;
+}
+function Lightbox({ items, startIndex, onClose }: LightboxProps) {
+  const [idx, setIdx] = useState(startIndex);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const current = items[idx];
+
+  const prev = () => setIdx((i) => (i - 1 + items.length) % items.length);
+  const next = () => setIdx((i) => (i + 1) % items.length);
+
+  // Keyboard nav
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowLeft') prev();
+      if (e.key === 'ArrowRight') next();
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [onClose]);
+
+  // Auto-play video when switching
+  useEffect(() => {
+    if (current.type === 'video' && videoRef.current) {
+      videoRef.current.load();
+      videoRef.current.play().catch(() => {});
+    }
+  }, [idx, current.type]);
+
+  return (
+    <div
+      className="fixed inset-0 z-[9999] bg-black/92 flex items-center justify-center"
+      onClick={onClose}
+    >
+      {/* Close */}
+      <button
+        type="button"
+        onClick={onClose}
+        className="absolute top-4 right-4 z-10 text-white/80 hover:text-white bg-black/40 rounded-full p-1.5 cursor-pointer"
+        aria-label="Đóng"
+      >
+        <X size={22} />
+      </button>
+
+      {/* Prev */}
+      {items.length > 1 && (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); prev(); }}
+          className="absolute left-3 z-10 text-white/80 hover:text-white bg-black/40 rounded-full p-1.5 cursor-pointer"
+        >
+          <ChevronLeft size={26} />
+        </button>
+      )}
+
+      {/* Media */}
+      <div
+        className="max-w-[90vw] max-h-[90vh] flex items-center justify-center"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {current.type === 'image' ? (
+          <img
+            src={current.src}
+            alt="Lightbox"
+            className="max-w-[90vw] max-h-[90vh] object-contain rounded-sm shadow-2xl"
+            draggable={false}
+          />
+        ) : (
+          <video
+            ref={videoRef}
+            src={current.src}
+            poster={current.poster}
+            controls
+            autoPlay
+            className="max-w-[90vw] max-h-[90vh] rounded-sm shadow-2xl"
+            style={{ maxWidth: '90vw', maxHeight: '90vh' }}
+          />
+        )}
+      </div>
+
+      {/* Next */}
+      {items.length > 1 && (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); next(); }}
+          className="absolute right-3 z-10 text-white/80 hover:text-white bg-black/40 rounded-full p-1.5 cursor-pointer"
+        >
+          <ChevronRight size={26} />
+        </button>
+      )}
+
+      {/* Dots */}
+      {items.length > 1 && (
+        <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1.5">
+          {items.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={(e) => { e.stopPropagation(); setIdx(i); }}
+              className={`h-1.5 rounded-full transition-all cursor-pointer ${i === idx ? 'w-5 bg-white' : 'w-1.5 bg-white/50'}`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 interface SocialFeedCardProps {
   item: SocialFeedItem;
@@ -36,6 +150,9 @@ interface SocialFeedCardProps {
 export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
   const { addItem } = useCart();
   const navigate = useNavigate();
+  const { status } = useAuth();
+  const isGuest = status === 'guest';
+
   const [likes, setLikes] = useState(item.likesCount);
   const [hasLiked, setHasLiked] = useState(item.hasLiked || false);
   const [hasSaved, setHasSaved] = useState(item.hasSaved || false);
@@ -47,10 +164,21 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
   // Modals
   const [isCommentDrawerOpen, setIsCommentDrawerOpen] = useState(false);
 
+  // Lightbox
+  const [lightboxItems, setLightboxItems] = useState<{ type: 'image' | 'video'; src: string; poster?: string }[]>([]);
+  const [lightboxIdx, setLightboxIdx] = useState(0);
+  const openLightbox = useCallback((items: typeof lightboxItems, idx = 0) => {
+    setLightboxItems(items);
+    setLightboxIdx(idx);
+  }, []);
+  const closeLightbox = useCallback(() => setLightboxItems([]), []);
+
   // Video state
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
+  const [liveIsMuted, setLiveIsMuted] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const liveVideoRef = useRef<HTMLVideoElement>(null);
 
   // Voucher claim state
   const [isVoucherClaimed, setIsVoucherClaimed] = useState(item.voucherData?.isClaimed || false);
@@ -58,16 +186,31 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
   // Carousel index for brand / review photos
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
 
+  // Helper: redirect to login if guest
+  const requireAuth = useCallback((action: () => void) => {
+    if (isGuest) {
+      toast.info('Vui lòng đăng nhập để thực hiện thao tác này');
+      navigate('/login', { state: { from: '/feed' } });
+      return;
+    }
+    action();
+  }, [isGuest, navigate]);
+
   // Like action — bài thật gọi API (mỗi người một lượt, GĐ7.5); bài mẫu chỉ đổi trên giao diện.
   const handleToggleLike = async () => {
+    if (isGuest) {
+      toast.info('Đăng nhập để thả tim bài viết');
+      navigate('/login', { state: { from: '/feed' } });
+      return;
+    }
     if (item.backendPostId) {
       try {
         const res = await socialFeedApi.likePost(item.backendPostId);
         setLikes(res.likesCount);
         setHasLiked(res.liked);
       } catch (err) {
-        const status = (err as { response?: { status?: number } })?.response?.status;
-        toast.error(status === 401 ? 'Đăng nhập để thích bài viết' : 'Không thích được bài viết, thử lại sau');
+        const errStatus = (err as { response?: { status?: number } })?.response?.status;
+        toast.error(errStatus === 401 ? 'Đăng nhập để thích bài viết' : 'Không thích được bài viết, thử lại sau');
       }
       return;
     }
@@ -83,6 +226,11 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
 
   // Save / Bookmark action
   const handleToggleSave = () => {
+    if (isGuest) {
+      toast.info('Đăng nhập để lưu bài viết');
+      navigate('/login', { state: { from: '/feed' } });
+      return;
+    }
     if (hasSaved) {
       setSaves((prev) => prev - 1);
       setHasSaved(false);
@@ -112,6 +260,11 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
 
   // Follow action — bài thật theo dõi shop qua API
   const handleToggleFollow = async () => {
+    if (isGuest) {
+      toast.info('Đăng nhập để theo dõi gian hàng');
+      navigate('/login', { state: { from: '/feed' } });
+      return;
+    }
     if (item.backendPostId) {
       try {
         const res = isFollowing ? await socialFeedApi.unfollow(item.author.id) : await socialFeedApi.follow(item.author.id);
@@ -133,11 +286,15 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
   // Add to cart from pinned product
   const handleAddToCart = async (e?: React.MouseEvent) => {
     e?.stopPropagation();
+    if (isGuest) {
+      toast.info('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng');
+      navigate('/login', { state: { from: '/feed' } });
+      return;
+    }
     if (!item.pinnedProduct) return;
-    // Bài minh hoạ (seed) không gắn sản phẩm thật của sàn → chỉ dẫn sang danh mục sản phẩm.
+    // Bài minh hoạ (seed) không gắn sản phẩm thật của sàn → dẫn thẳng sang trang chi tiết sản phẩm minh hoạ.
     if (!item.backendPostId) {
-      toast.info('Bài viết minh hoạ — mời bạn xem sản phẩm thật của sàn');
-      navigate('/products');
+      navigate(productHref);
       return;
     }
     // Không biết SKU (bài thật chỉ gắn sản phẩm) → mở trang sản phẩm để chọn phân loại, giữ ref bài đăng (GĐ7.6).
@@ -149,9 +306,8 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
     addItem({ skuId: item.pinnedProduct.skuId, quantity: 1, refPostId: item.backendPostId });
   };
 
-  const productHref = !item.backendPostId
-    ? '/products'
-    : item.pinnedProduct
+  // Luôn trỏ đến trang chi tiết sản phẩm nếu có pinnedProduct, bất kể bài seed hay bài thật.
+  const productHref = item.pinnedProduct
     ? `/products/${item.pinnedProduct.id}${item.backendPostId ? `?ref=post:${item.backendPostId}` : ''}`
     : '#';
   const trackClick = () => {
@@ -183,7 +339,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
     const newComment: FeedComment = {
       id: `new-${Date.now()}`,
       userName: 'Bạn',
-      userAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120&q=80',
+      userAvatar: '/uploads/feed/koc_reviews/rev_img_01.jpg',
       content: text,
       createdAt: 'Vừa xong',
       likesCount: 0,
@@ -297,14 +453,23 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
           <div className="rounded-sm overflow-hidden border border-line bg-black relative group">
             <div className="relative aspect-[16/9] w-full overflow-hidden">
               <video
-                src={item.liveData?.streamUrl || 'https://assets.mixkit.co/videos/preview/mixkit-fashion-model-in-a-red-dress-9807-large.mp4'}
+                ref={liveVideoRef}
+                src={item.liveData?.streamUrl || '/uploads/videos/silk_dress_review.mp4'}
                 autoPlay
                 loop
-                muted
+                muted={liveIsMuted}
                 playsInline
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover cursor-pointer"
+                onClick={() =>
+                  openLightbox([
+                    {
+                      type: 'video',
+                      src: item.liveData?.streamUrl || '/uploads/videos/silk_dress_review.mp4',
+                    },
+                  ])
+                }
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
 
               {/* Tag định danh video xưởng thủ công */}
               <div className="absolute top-3 left-3 flex items-center gap-2">
@@ -313,19 +478,46 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
                   <span>PHÓNG SỰ XƯỞNG THỦ CÔNG</span>
                 </span>
               </div>
+
+              {/* Mute button for LIVESTREAM */}
+              <button
+                type="button"
+                onClick={() => setLiveIsMuted((m) => !m)}
+                className="absolute top-3 right-3 h-7 w-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition-colors cursor-pointer z-10"
+                aria-label="Âm thanh"
+              >
+                {liveIsMuted ? <VolumeX size={13} /> : <Volume2 size={13} />}
+              </button>
+
+              {/* Expand icon */}
+              <button
+                type="button"
+                onClick={() =>
+                  openLightbox([
+                    {
+                      type: 'video',
+                      src: item.liveData?.streamUrl || '/uploads/videos/silk_dress_review.mp4',
+                    },
+                  ])
+                }
+                className="absolute bottom-3 right-3 h-7 w-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition-colors cursor-pointer z-10"
+                aria-label="Mở rộng"
+              >
+                <ZoomIn size={13} />
+              </button>
             </div>
           </div>
         )}
 
         {/* ── 2. SHORT VIDEO (TIKTOK SHOP) PRESENTATION ── */}
         {item.type === 'SHORT_VIDEO' && item.videoData && (
-          <div className="rounded-sm overflow-hidden border border-line bg-black relative">
-            <div className="bg-paper-emit border-b border-line px-3 py-1.5 flex items-center gap-2 text-xs text-ink-soft">
+          <div className="rounded-lg overflow-hidden border border-line bg-neutral-900 relative max-w-[390px] mx-auto shadow-md">
+            <div className="bg-paper-emit border-b border-line px-3.5 py-2 flex items-center gap-2 text-xs text-ink-soft">
               <Music size={12} className="text-accent shrink-0" />
               <span className="truncate font-medium">{item.videoData.soundTitle}</span>
             </div>
 
-            <div className="relative aspect-[9/13] sm:aspect-[9/12] max-h-[460px] w-full overflow-hidden flex items-center justify-center bg-black">
+            <div className="relative w-full overflow-hidden flex items-center justify-center bg-black" style={{ aspectRatio: '9/16', maxHeight: '580px' }}>
               <video
                 ref={videoRef}
                 src={item.videoData.videoUrl}
@@ -333,7 +525,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
                 loop
                 muted={isMuted}
                 playsInline
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
                 onClick={handleToggleVideo}
               />
 
@@ -357,10 +549,22 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
                 {isMuted ? <VolumeX size={13} /> : <Volume2 size={13} />}
               </button>
 
+              {/* Open fullscreen */}
+              <button
+                type="button"
+                onClick={() =>
+                  openLightbox([{ type: 'video', src: item.videoData!.videoUrl, poster: item.videoData!.posterUrl }])
+                }
+                className="absolute bottom-3 right-3 h-7 w-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition-colors cursor-pointer"
+                aria-label="Xem toàn màn hình"
+              >
+                <ZoomIn size={13} />
+              </button>
+
               {/* Floating Yellow Cart Pin: Tối giản, chuẩn màu accent & typography */}
               {item.pinnedProduct && (
                 <div
-                  className="absolute bottom-3 left-3 right-3 bg-white border border-line rounded-sm p-2.5 flex items-center justify-between gap-3 shadow-sm hover:border-line-strong transition-colors"
+                  className="absolute bottom-3 left-3 right-14 bg-white border border-line rounded-sm p-2.5 flex items-center justify-between gap-3 shadow-sm hover:border-line-strong transition-colors"
                 >
                   <Link
                     to={productHref}
@@ -441,7 +645,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
             {/* Unboxing Photos */}
             {item.reviewData.photos && item.reviewData.photos.length > 0 && (
               <div
-                className={`grid gap-2 ${
+                className={`grid gap-2.5 ${
                   item.reviewData.photos.length === 1
                     ? 'grid-cols-1'
                     : item.reviewData.photos.length === 2
@@ -452,14 +656,31 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
                 {item.reviewData.photos.map((photo, idx) => (
                   <div
                     key={idx}
-                    className="relative aspect-[4/3] rounded-sm overflow-hidden border border-line bg-paper-emit"
+                    className="relative rounded-sm overflow-hidden border border-line bg-paper-emit cursor-pointer group shadow-2xs"
+                    style={{
+                      aspectRatio:
+                        item.reviewData!.photos!.length === 2
+                          ? '3 / 4'
+                          : item.reviewData!.photos!.length === 1
+                          ? '16 / 10'
+                          : '1 / 1',
+                    }}
+                    onClick={() =>
+                      openLightbox(
+                        item.reviewData!.photos!.map((p) => ({ type: 'image' as const, src: p })),
+                        idx,
+                      )
+                    }
                   >
                     <img
                       src={photo}
                       alt={`Review photo ${idx + 1}`}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                       loading="lazy"
                     />
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+                      <ZoomIn size={20} className="text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-md" />
+                    </div>
                   </div>
                 ))}
               </div>
@@ -544,13 +765,26 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
         {item.type === 'BRAND_POST' && item.brandData && (
           <div className="space-y-2">
             {item.brandData.carouselImages && item.brandData.carouselImages.length > 0 && (
-              <div className="relative aspect-[16/9] rounded-sm overflow-hidden border border-line bg-paper-emit">
+              <div
+                className="relative rounded-sm overflow-hidden border border-line bg-paper-emit cursor-pointer group"
+                style={{ aspectRatio: '16/9' }}
+                onClick={() =>
+                  openLightbox(
+                    item.brandData!.carouselImages!.map((src) => ({ type: 'image' as const, src })),
+                    activePhotoIdx,
+                  )
+                }
+              >
                 <img
                   src={item.brandData.carouselImages[activePhotoIdx]}
                   alt={`Lookbook photo ${activePhotoIdx + 1}`}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
-                <div className="absolute bottom-2 left-0 right-0 flex items-center justify-center gap-1.5">
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors pointer-events-none" />
+                <div
+                  className="absolute bottom-2 left-0 right-0 flex items-center justify-center gap-1.5"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   {item.brandData.carouselImages.map((_, i) => (
                     <button
                       key={i}
@@ -562,6 +796,11 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
                       aria-label={`Ảnh ${i + 1}`}
                     />
                   ))}
+                </div>
+                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="bg-black/60 rounded-full p-1 text-white flex items-center justify-center">
+                    <ZoomIn size={14} />
+                  </span>
                 </div>
               </div>
             )}
@@ -638,7 +877,14 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
 
             <button
               type="button"
-              onClick={() => setIsCommentDrawerOpen(true)}
+              onClick={() => {
+                if (isGuest) {
+                  toast.info('Đăng nhập để bình luận bài viết');
+                  navigate('/login', { state: { from: '/feed' } });
+                  return;
+                }
+                setIsCommentDrawerOpen(true);
+              }}
               className="inline-flex items-center gap-1.5 hover:text-accent transition-colors cursor-pointer"
               title="Bình luận"
             >
@@ -686,6 +932,10 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
         onAddComment={handleAddComment}
       />
 
+      {/* Lightbox */}
+      {lightboxItems.length > 0 && (
+        <Lightbox items={lightboxItems} startIndex={lightboxIdx} onClose={closeLightbox} />
+      )}
 
     </>
   );

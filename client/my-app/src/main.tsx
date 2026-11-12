@@ -143,12 +143,11 @@ const router = createBrowserRouter([
           { path: 'events/flash-sale', element: <FlashSalePage /> },
           { path: 'events/zero-fee', element: <ZeroFeePage /> },
           { path: 'events/bogo', element: <BogoPage /> },
-          // giỏ hàng mở cho cả khách vãng lai (lưu localStorage, gộp khi đăng nhập)
-              { path: 'cart', element: <CartPage /> },
           {
-            // authenticated areas — orders, profile, admin
+            // authenticated areas — cart, orders, profile, admin
             element: <RequireAuth />,
             children: [
+              { path: 'cart', element: <CartPage /> },
               { path: 'wishlist', element: <WishlistPage /> },
               { path: 'payments/:id', element: <VnpayPaymentPage /> },
               { path: 'checkout/success', element: <CheckoutResultPage /> },
