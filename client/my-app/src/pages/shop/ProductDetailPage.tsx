@@ -21,6 +21,7 @@ import { BackInStockButton } from '../../components/BackInStockButton';
 import { ProductDescription } from '../../components/product/ProductDescription';
 import { SizeGuideButton } from '../../components/product/SizeGuide';
 import { sizeGuideKind } from '../../lib/sizeGuides';
+import { TrustBadges } from '../../components/product/TrustBadges';
 import {
   discountPercent,
   formatDateTime,
@@ -226,6 +227,7 @@ export function ProductDetailPage() {
       ? product.skus.find((sku) => sku.id === flash.skuId)?.value
       : undefined;
   const categoryId = product.categories[0]?.categoryId;
+  const hasSizes = product.variants.some((v) => sizeGuideKind(v.name, categoryId, name) !== null);
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-4">
@@ -484,6 +486,8 @@ export function ProductDetailPage() {
             </>
           )}
 
+          {/* cam kết dịch vụ của xưởng theo ngành hàng */}
+          <TrustBadges categoryId={categoryId} productName={name} hasSizes={hasSizes} />
           </div>
         </div>
 

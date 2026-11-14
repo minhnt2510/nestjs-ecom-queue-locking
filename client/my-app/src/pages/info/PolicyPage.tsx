@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 /**
@@ -5,7 +6,7 @@ import { Link, useLocation } from 'react-router-dom';
  * Nội dung mô tả đúng cách hệ thống đang chạy (số liệu lấy từ code: phí sàn, hạn trả hàng, hạn xác nhận...).
  * Vendaria là sản phẩm khóa luận tốt nghiệp, không phải doanh nghiệp đang kinh doanh.
  */
-type Section = { heading: string; items: string[] };
+type Section = { heading: string; items: string[]; id?: string };
 type Policy = { title: string; lead: string; sections: Section[] };
 
 const POLICIES: Record<string, Policy> = {
@@ -17,7 +18,7 @@ const POLICIES: Record<string, Policy> = {
         heading: 'Các bên tham gia',
         items: [
           'Người mua: tìm, đặt mua sản phẩm, thanh toán, đánh giá và yêu cầu trả hàng.',
-          'Người bán: đăng ký mở gian hàng, được quản trị viên duyệt hồ sơ rồi mới bán. Sản phẩm mới hoặc sửa nội dung phải được duyệt trước khi hiện cho người mua.',
+          'Người bán: tạo tài khoản bán hàng mới (hồ sơ được quản trị viên duyệt rồi mới bán) hoặc nâng cấp ngay từ tài khoản người mua đang hoạt động. Sản phẩm mới hoặc sửa nội dung phải được duyệt trước khi hiện cho người mua.',
           'Quản trị viên: duyệt người bán và sản phẩm, phân xử khiếu nại, duyệt rút tiền, đối soát tài chính.',
         ],
       },
@@ -49,6 +50,17 @@ const POLICIES: Record<string, Policy> = {
         items: [
           'Người mua gửi yêu cầu trả hàng trong 7 ngày kể từ khi nhận hàng, kèm lý do và ảnh hoặc video minh chứng.',
           'Shop phản hồi trong 48 giờ. Bị từ chối, người mua được khiếu nại lên sàn; quản trị viên xem hồ sơ của hai bên rồi phân xử.',
+        ],
+      },
+      {
+        id: 'cam-ket',
+        heading: 'Cam kết khi mua hàng thủ công',
+        items: [
+          'Đồng kiểm: với đơn thanh toán khi nhận hàng (COD), người mua được mở hộp kiểm tra trước khi trả tiền. Hàng không đúng mô tả thì từ chối nhận, đơn được hoàn về shop và không mất phí.',
+          'Đổi size miễn phí trong 7 ngày cho sản phẩm có phân loại kích cỡ (giày, quần áo, nhẫn, vòng tay) chưa qua sử dụng: gửi yêu cầu trả hàng trên trang đơn hàng, shop chịu phí vận chuyển hai chiều và gửi lại cỡ mới.',
+          'Đồ da và giày thủ công được xưởng bảo hành da và đường khâu 2 năm, bảo dưỡng và làm sạch miễn phí trọn đời tại xưởng.',
+          'Đồng hồ bảo hành bộ máy 24 tháng; trang sức bạc được đánh bóng, làm sáng miễn phí trọn đời; đồ gốm, nước hoa vỡ hoặc rò rỉ khi giao được đổi mới.',
+          'Bảo hành và đổi trả cụ thể của từng sản phẩm ghi ở mục "Bảo hành & đổi trả" trong mô tả sản phẩm.',
         ],
       },
       {
@@ -136,8 +148,13 @@ const POLICIES: Record<string, Policy> = {
 };
 
 export function PolicyPage() {
-  const slug = useLocation().pathname.split('/').filter(Boolean).pop() ?? '';
+  const { pathname, hash } = useLocation();
+  const slug = pathname.split('/').filter(Boolean).pop() ?? '';
   const policy = POLICIES[slug] ?? POLICIES['quy-che'];
+  // Liên kết từ trang sản phẩm tới một mục cụ thể (vd. #cam-ket)
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [pathname, hash]);
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <nav className="mb-6 flex flex-wrap gap-2 text-sm" aria-label="Chính sách của sàn">
@@ -158,7 +175,7 @@ export function PolicyPage() {
       <h1 className="page-title">{policy.title}</h1>
       <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">{policy.lead}</p>
       {policy.sections.map((s) => (
-        <section key={s.heading} className="mt-8">
+        <section key={s.heading} id={s.id} className="mt-8 scroll-mt-28">
           <h2 className="text-lg font-bold text-ink">{s.heading}</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-ink">
             {s.items.map((item) => (
