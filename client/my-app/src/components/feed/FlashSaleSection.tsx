@@ -97,12 +97,12 @@ export function FlashSaleSection() {
               className="group flex flex-col justify-between overflow-hidden rounded-xs border border-line bg-paper-emit/20 p-2.5 transition-colors hover:border-line-strong hover:bg-white"
             >
               <div>
-                {/* Image */}
-                <div className="relative aspect-square w-full overflow-hidden rounded-xs bg-paper-emit">
+                {/* Image: Tỉ lệ 3:4 chuẩn thời trang boutique, object-top giữ trọn vẹn khuôn mặt & dáng áo váy */}
+                <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xs bg-paper-emit">
                   <img
                     src={item.image}
                     alt={item.name}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-103"
+                    className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-103"
                     loading="lazy"
                   />
                   <span className="absolute top-1.5 left-1.5 rounded-xs bg-accent px-1.5 py-0.2 text-[10px] font-bold text-white shadow-xs">

@@ -616,17 +616,20 @@ export class SellerSocialService implements OnModuleInit {
 
   // ── EXPLORE ───────────────────────────────────────────────────────────────
 
-  async exploreSellers(userId: number, keyword?: string) {
-    const following = await this.prisma.sellerFollow.findMany({
-      where: { followerId: userId },
-      select: { sellerId: true },
-    });
+  async exploreSellers(userId?: number, keyword?: string) {
+    const following = userId
+      ? await this.prisma.sellerFollow.findMany({
+          where: { followerId: userId },
+          select: { sellerId: true },
+        })
+      : [];
     const followingIds = following.map((f) => f.sellerId);
+    const excludeIds = userId ? [...followingIds, userId] : followingIds;
 
     const where: any = {
       role: { name: 'SELLER' },
       status: 'ACTIVE',
-      id: { notIn: [...followingIds, userId] },
+      ...(excludeIds.length > 0 ? { id: { notIn: excludeIds } } : {}),
     };
 
     if (keyword?.trim()) {

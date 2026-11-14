@@ -169,13 +169,14 @@ export class SellerSocialController {
 
   // ── EXPLORE ───────────────────────────────────────────────────────────────
 
-  /** Khám phá sellers chưa follow */
+  /** Khám phá sellers chưa follow (cho phép cả khách vãng lai) */
+  @IsPublic()
   @Get('sellers/explore')
   exploreSellers(
-    @CurrentUser() user: AuthUser,
+    @CurrentUser() user: AuthUser | undefined,
     @Query('keyword') keyword?: string,
   ) {
-    return this.service.exploreSellers(user.sub, keyword);
+    return this.service.exploreSellers(user?.sub, keyword);
   }
 
   /** Featured sellers cho trang chủ (public) */

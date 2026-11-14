@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner';
 import { postRefFor, rememberPostRef } from '../../lib/postRef';
 import { curatorRefFor, rememberCuratorRef } from '../../api/curator';
-import { ArrowRight, MapPin, MessageCircle, Minus, Plus, ShoppingCart, Sparkles, Store, Zap } from 'lucide-react';
+import { ArrowRight, MapPin, Maximize2, MessageCircle, Minus, Plus, ShoppingCart, Sparkles, Store, X, Zap } from 'lucide-react';
 import {
   useProductControllerFindAll,
   useProductControllerFindById,
@@ -80,6 +80,7 @@ export function ProductDetailPage() {
   >({});
   const [requestedQuantity, setRequestedQuantity] = useState(1);
   const [activeImage, setActiveImage] = useState(0);
+  const [isZoomOpen, setIsZoomOpen] = useState(false);
 
   const selection = useMemo(() => {
     if (!product) return selectionOverrides;
@@ -241,15 +242,25 @@ export function ProductDetailPage() {
       </nav>
 
       <div className="mt-3 grid grid-cols-1 gap-6 rounded-xl bg-white p-4 shadow-xs sm:p-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] border border-line/60">
-        {/* image */}
+        {/* image: Khung hình 3:4 chuẩn thời trang cao cấp, object-top không bị chặt đầu hay cắt tà váy */}
         <div>
-          <div className="aspect-square overflow-hidden rounded-xl border border-line bg-paper">
+          <div className="group relative aspect-[3/4] sm:aspect-[4/5] overflow-hidden rounded-xl border border-line bg-paper shadow-xs">
             <ProductImage
               src={images[activeImage] || images[0]}
               alt={name}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-102"
               iconSize="6rem"
             />
+            {/* Nút xem toàn cảnh */}
+            <button
+              type="button"
+              onClick={() => setIsZoomOpen(true)}
+              className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg bg-black/70 hover:bg-black/90 px-3 py-1.5 text-xs font-medium text-white shadow-md backdrop-blur-xs transition-all cursor-pointer opacity-80 hover:opacity-100"
+              title="Phóng to ảnh"
+            >
+              <Maximize2 size={13} />
+              <span>Xem trọn vẹn</span>
+            </button>
           </div>
           {images.length > 1 && (
             <div className="mt-3 grid grid-cols-4 gap-2">
@@ -576,6 +587,32 @@ export function ProductDetailPage() {
         </section>
       )}
 
+      {/* Modal phóng to ảnh toàn cảnh */}
+      {isZoomOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          onClick={() => setIsZoomOpen(false)}
+        >
+          <div
+            className="relative max-h-[92vh] max-w-4xl overflow-hidden rounded-2xl bg-black shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setIsZoomOpen(false)}
+              className="absolute top-4 right-4 z-10 rounded-full bg-black/60 p-2 text-white hover:bg-black/90 transition-colors cursor-pointer"
+              aria-label="Đóng"
+            >
+              <X size={20} />
+            </button>
+            <img
+              src={images[activeImage] || images[0]}
+              alt={name}
+              className="max-h-[88vh] w-auto object-contain mx-auto rounded-xl"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
