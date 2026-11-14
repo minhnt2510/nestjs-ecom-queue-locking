@@ -208,9 +208,10 @@ export function ProductDetailPage() {
     product.translations.find((t) => t.language.code === 'vi')?.description ??
     product.translations[0]?.description;
 
-  const discount = discountPercent(product.basePrice, product.virtualPrice);
+  const price = currentSku?.price ?? product.basePrice;
+  const originalPrice = product.virtualPrice > price ? product.virtualPrice : (product.virtualPrice > product.basePrice ? product.virtualPrice : 0);
+  const discount = originalPrice > 0 ? discountPercent(originalPrice, price) : 0;
   const outOfStock = currentSku ? currentSku.stock <= 0 : false;
-  const price = currentSku?.price ?? product.virtualPrice;
   // Chưa xác định được SKU (sản phẩm 1 phân loại "Mặc định" hoặc chưa chọn đủ): hiện flash sale tốt nhất kèm tên phân loại.
   const flash = (flashQuery.data ?? [])
     .flatMap((p) => p.items.map((it) => ({ ...it, endAt: p.endAt, name: p.name })))
@@ -322,10 +323,10 @@ export function ProductDetailPage() {
             <span className="tnum text-3xl font-extrabold text-accent">
               {formatVND(price)}
             </span>
-            {discount > 0 && (
+            {discount > 0 && originalPrice > 0 && (
               <>
                 <span className="tnum text-sm text-ink-soft line-through">
-                  {formatVND(product.basePrice)}
+                  {formatVND(originalPrice)}
                 </span>
                 <span className="rounded-sm bg-accent px-1.5 py-0.5 text-xs font-bold text-white">
                   −{discount}%
@@ -337,40 +338,49 @@ export function ProductDetailPage() {
           {/* variants */}
           {product.variants.length > 0 && (
             <div className="mt-6 flex flex-col gap-5">
-              {product.variants.map((variant) => (
-                <div key={variant.id}>
-                  <p className="text-sm font-semibold text-ink">
-                    {variant.name}
-                    <span className="ml-2 text-xs font-normal text-ink-soft">
-                      — Chọn 1
-                    </span>
-                  </p>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
-                    {variant.options.map((option) => {
-                      const selected = selection[variant.id] === option.id;
-                      return (
-                        <button
-                          key={option.id}
-                          className={clsx(
-                            'rounded-md border px-4 py-1.5 text-sm transition-colors',
-                            selected
-                              ? 'border-accent bg-accent-soft font-semibold text-accent'
-                              : 'border-line-strong text-ink hover:border-accent hover:text-accent',
-                          )}
-                          onClick={() =>
-                            setSelectionOverrides((prev) => ({
-                              ...prev,
-                              [variant.id]: option.id,
-                            }))
-                          }
-                        >
-                          {option.value}
-                        </button>
-                      );
-                    })}
+              {product.variants.map((variant) => {
+                const selectedOpt = variant.options.find((o) => o.id === selection[variant.id]);
+                return (
+                  <div key={variant.id} className="rounded-lg border border-line/60 bg-paper-emit/20 p-3.5">
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-semibold text-ink">
+                        {variant.name}:{' '}
+                        <span className="font-bold text-accent">
+                          {selectedOpt?.value ?? 'Chưa chọn'}
+                        </span>
+                      </p>
+                      <span className="text-[11px] font-medium text-ink-soft">
+                        {variant.options.length} lựa chọn
+                      </span>
+                    </div>
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      {variant.options.map((option) => {
+                        const selected = selection[variant.id] === option.id;
+                        return (
+                          <button
+                            key={option.id}
+                            type="button"
+                            className={clsx(
+                              'cursor-pointer rounded-md border px-3.5 py-1.5 text-sm transition-all shadow-2xs',
+                              selected
+                                ? 'border-accent bg-accent/10 font-bold text-accent ring-1 ring-accent'
+                                : 'border-line-strong bg-white text-ink hover:border-accent hover:text-accent active:scale-98',
+                            )}
+                            onClick={() =>
+                              setSelectionOverrides((prev) => ({
+                                ...prev,
+                                [variant.id]: option.id,
+                              }))
+                            }
+                          >
+                            {option.value}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
@@ -398,15 +408,16 @@ export function ProductDetailPage() {
               </button>
             </div>
             {currentSku && (
-              <p className="text-xs text-ink-soft">
-                Kho: <span className="tnum font-semibold text-ink">{currentSku.stock}</span>
-                {currentSku.value !== 'Mặc định' && (
-                  <>
-                    {' '}
-                    — Mã <span className="tnum font-semibold text-ink">{currentSku.value}</span>
-                  </>
+              <div className="flex flex-col gap-0.5">
+                <p className="text-xs text-ink-soft">
+                  Kho còn: <span className="tnum font-bold text-ink">{currentSku.stock}</span> sản phẩm
+                </p>
+                {currentSku.value && currentSku.value !== 'Mặc định' && currentSku.value !== 'Tiêu chuẩn' && (
+                  <p className="text-[11px] text-ink-soft">
+                    Đang chọn: <strong className="text-ink font-semibold">{currentSku.value}</strong>
+                  </p>
                 )}
-              </p>
+              </div>
             )}
           </div>
 
