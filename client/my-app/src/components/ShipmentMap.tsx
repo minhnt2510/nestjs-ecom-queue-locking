@@ -1,7 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Loader } from '@googlemaps/js-api-loader';
+import { importLibrary, setOptions } from '@googlemaps/js-api-loader';
 import { Truck, Store, MapPin, Navigation, Maximize2, Minimize2, Copy, Check, Clock } from 'lucide-react';
 import { toast } from 'sonner';
+
+declare const google: any;
+declare global {
+  interface Window {
+    google?: any;
+  }
+}
 
 interface ShipmentMapProps {
   shippingAddress?: string | null;
@@ -97,100 +104,73 @@ export function ShipmentMap({
     }
 
     let isMounted = true;
-    const loader = new Loader({
-      apiKey,
-      version: 'weekly',
-      libraries: ['places', 'geometry'],
-    });
+    async function initMap() {
+      try {
+        setOptions({
+          key: apiKey,
+          v: 'weekly',
+        });
 
-    loader
-      .load()
-      .then((google) => {
+        const { Map } = (await importLibrary('maps')) as any;
+
         if (!isMounted || !mapContainerRef.current) return;
 
-        const map = new google.maps.Map(mapContainerRef.current, {
+        const map = new Map(mapContainerRef.current, {
           center: transitCoords,
           zoom: 6,
           mapTypeControl: false,
           streetViewControl: false,
           fullscreenControl: false,
           zoomControl: true,
-          styles: [
-            { featureType: 'all', elementType: 'geometry', stylers: [{ color: '#f5f5f0' }] },
-            { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#ffffff' }] },
-            { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#c9e2f4' }] },
-            { featureType: 'poi', stylers: [{ visibility: 'simplified' }] },
-          ],
         });
 
-        // 1. Origin Marker (Shop/Xưởng)
-        new google.maps.Marker({
-          position: originCoords,
-          map,
-          title: shopName || 'Xưởng chế tác',
-          icon: {
-            path: google.maps.SymbolPath.CIRCLE,
-            scale: 8,
-            fillColor: '#1a1a1a',
-            fillOpacity: 1,
-            strokeColor: '#ffffff',
-            strokeWeight: 2,
-          },
-        });
+        if (window.google?.maps) {
+          // 1. Origin Marker (Shop/Xưởng)
+          new window.google.maps.Marker({
+            position: originCoords,
+            map,
+            title: shopName || 'Xưởng chế tác',
+          });
 
-        // 2. Destination Marker (Điểm nhận hàng)
-        new google.maps.Marker({
-          position: destCoords,
-          map,
-          title: 'Điểm nhận hàng',
-          icon: {
-            path: google.maps.SymbolPath.CIRCLE,
-            scale: 8,
-            fillColor: '#b91c1c',
-            fillOpacity: 1,
-            strokeColor: '#ffffff',
-            strokeWeight: 2,
-          },
-        });
+          // 2. Destination Marker (Điểm nhận hàng)
+          new window.google.maps.Marker({
+            position: destCoords,
+            map,
+            title: 'Điểm nhận hàng',
+          });
 
-        // 3. Transit Marker (Xe giao hàng)
-        new google.maps.Marker({
-          position: transitCoords,
-          map,
-          title: 'Vị trí kiện hàng hiện tại',
-          icon: {
-            path: google.maps.SymbolPath.FORWARD_CLOSED_ARROW,
-            scale: 5,
-            fillColor: '#b91c1c',
-            fillOpacity: 1,
-            strokeColor: '#ffffff',
-            strokeWeight: 1.5,
-            rotation: 20,
-          },
-        });
+          // 3. Transit Marker (Xe giao hàng)
+          new window.google.maps.Marker({
+            position: transitCoords,
+            map,
+            title: 'Vị trí kiện hàng hiện tại',
+          });
 
-        // 4. Polyline Tuyến đường
-        const routeLine = new google.maps.Polyline({
-          path: [originCoords, transitCoords, destCoords],
-          geodesic: true,
-          strokeColor: '#b91c1c',
-          strokeOpacity: 0.8,
-          strokeWeight: 3,
-        });
-        routeLine.setMap(map);
+          // 4. Polyline Tuyến đường
+          const routeLine = new window.google.maps.Polyline({
+            path: [originCoords, transitCoords, destCoords],
+            geodesic: true,
+            strokeColor: '#b91c1c',
+            strokeOpacity: 0.8,
+            strokeWeight: 3,
+          });
+          routeLine.setMap(map);
 
-        // Fit bounds
-        const bounds = new google.maps.LatLngBounds();
-        bounds.extend(originCoords);
-        bounds.extend(destCoords);
-        map.fitBounds(bounds, { top: 50, right: 50, bottom: 50, left: 50 });
+          // Fit bounds
+          const bounds = new window.google.maps.LatLngBounds();
+          bounds.extend(originCoords);
+          bounds.extend(destCoords);
+          map.fitBounds(bounds, { top: 50, right: 50, bottom: 50, left: 50 });
+        }
 
         setMapLoaded(true);
-      })
-      .catch((err) => {
+      } catch (err: unknown) {
         console.warn('Google Maps could not load, using vector fallback preview:', err);
         if (isMounted) setLoadError(true);
-      });
+      }
+    }
+
+    initMap();
 
     return () => {
       isMounted = false;
