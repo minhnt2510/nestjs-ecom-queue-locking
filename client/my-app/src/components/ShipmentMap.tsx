@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { importLibrary, setOptions } from '@googlemaps/js-api-loader';
 import { Truck, Store, MapPin, Navigation, Maximize2, Minimize2, Copy, Check, Clock } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -34,12 +33,12 @@ const VIETNAM_LOCATIONS: Record<string, { lat: number; lng: number }> = {
   cantho: { lat: 10.0452, lng: 105.7469 },
 };
 
-function resolveCoordsFromText(text?: string | null, fallback = { lat: 21.0285, lng: 105.8542 }) {
-  if (!text) return fallback;
-  const lower = text.toLowerCase();
-  if (lower.includes('bảo lộc') || lower.includes('bao loc')) return VIETNAM_LOCATIONS['baoloc'];
-  if (lower.includes('lâm đồng') || lower.includes('lam dong')) return VIETNAM_LOCATIONS['lamdong'];
-  if (lower.includes('đống đa') || lower.includes('dong da') || lower.includes('láng')) return VIETNAM_LOCATIONS['dongda'];
+function resolveCoordsFromText(text: string, fallback: { lat: number; lng: number }) {
+  const lower = (text || '').toLowerCase();
+  if (lower.includes('bảo lộc') || lower.includes('bao loc') || lower.includes('lâm đồng') || lower.includes('lam dong'))
+    return VIETNAM_LOCATIONS['baoloc'];
+  if (lower.includes('đống đa') || lower.includes('dong da') || lower.includes('láng') || lower.includes('lang'))
+    return VIETNAM_LOCATIONS['dongda'];
   if (lower.includes('cầu giấy') || lower.includes('cau giay')) return VIETNAM_LOCATIONS['caugiay'];
   if (lower.includes('hà nội') || lower.includes('ha noi')) return VIETNAM_LOCATIONS['hanoi'];
   if (lower.includes('hồ chí minh') || lower.includes('hcm') || lower.includes('sài gòn') || lower.includes('saigon'))
@@ -49,6 +48,38 @@ function resolveCoordsFromText(text?: string | null, fallback = { lat: 21.0285, 
   if (lower.includes('hải phòng') || lower.includes('hai phong')) return VIETNAM_LOCATIONS['haiphong'];
   if (lower.includes('cần thơ') || lower.includes('can tho')) return VIETNAM_LOCATIONS['cantho'];
   return fallback;
+}
+
+function loadGoogleMapsScript(apiKey: string): Promise<any> {
+  return new Promise((resolve, reject) => {
+    if ((window as any).google?.maps?.Map) {
+      return resolve((window as any).google.maps);
+    }
+    const scriptId = 'google-maps-js-sdk';
+    const existingScript = document.getElementById(scriptId) as HTMLScriptElement;
+    if (existingScript) {
+      if ((window as any).google?.maps?.Map) {
+        return resolve((window as any).google.maps);
+      }
+      existingScript.addEventListener('load', () => resolve((window as any).google.maps));
+      existingScript.addEventListener('error', (e) => reject(e));
+      return;
+    }
+    const script = document.createElement('script');
+    script.id = scriptId;
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=geometry`;
+    script.async = true;
+    script.defer = true;
+    script.onload = () => {
+      if ((window as any).google?.maps) {
+        resolve((window as any).google.maps);
+      } else {
+        reject(new Error('Google Maps script loaded but window.google.maps is undefined'));
+      }
+    };
+    script.onerror = (e) => reject(e);
+    document.head.appendChild(script);
+  });
 }
 
 export function ShipmentMap({
@@ -106,9 +137,9 @@ export function ShipmentMap({
 
     let isMounted = true;
 
-    // Bắt lỗi xác thực Google Maps (khi Key chưa bật Maps JavaScript API hoặc chưa thêm localhost vào Referrers)
+    // Bắt lỗi xác thực Google Maps
     window.gm_authFailure = () => {
-      console.warn('Google Maps auth failure: Key requires Maps JavaScript API enabled in Google Cloud Console. Falling back to interactive delivery route.');
+      console.warn('Google Maps auth failure: Falling back to interactive delivery route.');
       if (isMounted) {
         setLoadError(true);
       }
@@ -116,20 +147,11 @@ export function ShipmentMap({
 
     async function initMap() {
       try {
-        setOptions({
-          key: apiKey,
-          v: 'weekly',
-        });
-
-        const [{ Map }, markerLib, coreLib] = (await Promise.all([
-          importLibrary('maps'),
-          importLibrary('marker').catch(() => ({})),
-          importLibrary('core').catch(() => ({})),
-        ])) as [any, any, any];
+        const maps = await loadGoogleMapsScript(apiKey);
 
         if (!isMounted || !mapContainerRef.current) return;
 
-        const map = new Map(mapContainerRef.current, {
+        const map = new maps.Map(mapContainerRef.current, {
           center: transitCoords,
           zoom: 6,
           mapTypeControl: true,
@@ -138,58 +160,46 @@ export function ShipmentMap({
           zoomControl: true,
         });
 
-        const MarkerClass = markerLib?.Marker || window.google?.maps?.Marker;
-        const PolylineClass = window.google?.maps?.Polyline;
-        const LatLngBoundsClass = coreLib?.LatLngBounds || window.google?.maps?.LatLngBounds;
+        // 1. Origin Marker (Shop/Xưởng)
+        new maps.Marker({
+          position: originCoords,
+          map,
+          title: shopName || 'Xưởng chế tác',
+        });
 
-        try {
-          if (MarkerClass) {
-            // 1. Origin Marker (Shop/Xưởng)
-            new MarkerClass({
-              position: originCoords,
-              map,
-              title: shopName || 'Xưởng chế tác',
-            });
+        // 2. Destination Marker (Điểm nhận hàng)
+        new maps.Marker({
+          position: destCoords,
+          map,
+          title: 'Điểm nhận hàng',
+        });
 
-            // 2. Destination Marker (Điểm nhận hàng)
-            new MarkerClass({
-              position: destCoords,
-              map,
-              title: 'Điểm nhận hàng',
-            });
+        // 3. Transit Marker (Xe giao hàng)
+        new maps.Marker({
+          position: transitCoords,
+          map,
+          title: 'Vị trí kiện hàng hiện tại',
+        });
 
-            // 3. Transit Marker (Xe giao hàng)
-            new MarkerClass({
-              position: transitCoords,
-              map,
-              title: 'Vị trí kiện hàng hiện tại',
-            });
-          }
+        // 4. Polyline Tuyến đường
+        const routeLine = new maps.Polyline({
+          path: [originCoords, transitCoords, destCoords],
+          geodesic: true,
+          strokeColor: '#b91c1c',
+          strokeOpacity: 0.8,
+          strokeWeight: 3,
+        });
+        routeLine.setMap(map);
 
-          // 4. Polyline Tuyến đường
-          if (PolylineClass) {
-            const routeLine = new PolylineClass({
-              path: [originCoords, transitCoords, destCoords],
-              geodesic: true,
-              strokeColor: '#b91c1c',
-              strokeOpacity: 0.8,
-              strokeWeight: 3,
-            });
-            routeLine.setMap(map);
-          }
+        // Fit bounds
+        const bounds = new maps.LatLngBounds();
+        bounds.extend(originCoords);
+        bounds.extend(destCoords);
+        map.fitBounds(bounds, { top: 50, right: 50, bottom: 50, left: 50 });
 
-          // Fit bounds
-          if (LatLngBoundsClass) {
-            const bounds = new LatLngBoundsClass();
-            bounds.extend(originCoords);
-            bounds.extend(destCoords);
-            map.fitBounds(bounds, { top: 50, right: 50, bottom: 50, left: 50 });
-          }
-        } catch (markerErr) {
-          console.warn('Non-fatal error creating markers/polyline on map:', markerErr);
+        if (isMounted) {
+          setMapLoaded(true);
         }
-
-        setMapLoaded(true);
       } catch (err: unknown) {
         console.warn('Google Maps could not load, using vector fallback preview:', err);
         if (isMounted) setLoadError(true);
@@ -213,8 +223,19 @@ export function ShipmentMap({
       <div className="relative h-64 sm:h-72 w-full bg-paper-emit/50">
         <div
           ref={mapContainerRef}
-          className={`h-full w-full ${loadError || !apiKey ? 'hidden' : 'block'}`}
+          style={{ width: '100%', height: '100%', minHeight: '260px' }}
+          className={`w-full ${loadError || !apiKey ? 'hidden' : 'block'}`}
         />
+
+        {/* Loading Spinner */}
+        {!mapLoaded && !loadError && apiKey && (
+          <div className="absolute inset-0 flex items-center justify-center bg-paper-emit/60 z-[5]">
+            <div className="flex flex-col items-center gap-2 text-ink-soft">
+              <div className="h-6 w-6 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+              <span className="text-xs">Đang tải bản đồ vệ tinh Google Maps...</span>
+            </div>
+          </div>
+        )}
 
         {/* Fallback SVG Interactive Delivery Route nếu offline hoặc lỗi load map */}
         {(loadError || !apiKey) && (
@@ -308,10 +329,10 @@ export function ShipmentMap({
                 <button
                   type="button"
                   onClick={copyTracking}
-                  className="text-ink-soft hover:text-accent transition-colors"
-                  title="Sao chép"
+                  className="rounded p-0.5 hover:bg-paper-hover text-ink-soft hover:text-ink transition-colors"
+                  title="Sao chép mã"
                 >
-                  {copied ? <Check size={12} className="text-success" /> : <Copy size={12} />}
+                  {copied ? <Check size={12} className="text-green-600" /> : <Copy size={12} />}
                 </button>
               </div>
             </div>
@@ -319,17 +340,21 @@ export function ShipmentMap({
             <div className="flex items-center justify-between text-ink-soft">
               <span>Trạng thái:</span>
               <span className="font-semibold text-accent">
-                {status === 'DELIVERED' ? 'Đã giao thành công' : 'Đang trên đường giao'}
+                {status === 'DELIVERED'
+                  ? 'Giao hàng thành công'
+                  : status === 'DELIVERING'
+                    ? 'Đang phát cho người nhận'
+                    : 'Đang trên đường giao'}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Nút phóng to bản đồ */}
+        {/* Nút phóng to / thu nhỏ */}
         <button
           type="button"
           onClick={() => setIsFullscreen(!isFullscreen)}
-          className="absolute top-3 right-3 z-10 rounded-lg bg-white/90 hover:bg-white p-2 text-ink shadow-md transition-colors"
+          className="absolute top-3 right-3 z-10 rounded-lg border border-line/80 bg-white/90 p-2 text-ink-soft shadow-md backdrop-blur-sm hover:bg-white hover:text-ink transition-all"
           title={isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}
         >
           {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
