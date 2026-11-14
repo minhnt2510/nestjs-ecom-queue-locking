@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-label="Hương Việt">
+  <rect width="240" height="240" fill="#fdfcf9"/>
+  <circle cx="120" cy="100" r="64" fill="none" stroke="#bf9b30" stroke-width="2.4"/>
+  <circle cx="120" cy="100" r="56" fill="none" stroke="#bf9b30" stroke-width="0.8"/>
+  <text x="120" y="119" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="50" font-weight="700" letter-spacing="3" fill="#2f5d4a">HV</text>
+  <text x="120" y="196" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="18" font-weight="700" letter-spacing="1.5" fill="#211d19">HƯƠNG VIỆT</text>
+  <text x="120" y="218" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9" letter-spacing="3" fill="#6f675e">TRÀ · HƯƠNG · ĐÀ LẠT</text>
+</svg>
