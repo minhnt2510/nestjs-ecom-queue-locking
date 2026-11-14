@@ -19,6 +19,8 @@ import { ReviewSection } from '../../components/ReviewSection';
 import { WishlistButton } from '../../components/WishlistButton';
 import { BackInStockButton } from '../../components/BackInStockButton';
 import { ProductDescription } from '../../components/product/ProductDescription';
+import { SizeGuideButton } from '../../components/product/SizeGuide';
+import { sizeGuideKind } from '../../lib/sizeGuides';
 import {
   discountPercent,
   formatDateTime,
@@ -223,6 +225,7 @@ export function ProductDetailPage() {
     flash && !currentSku && product.skus.length > 1
       ? product.skus.find((sku) => sku.id === flash.skuId)?.value
       : undefined;
+  const categoryId = product.categories[0]?.categoryId;
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-4">
@@ -352,18 +355,23 @@ export function ProductDetailPage() {
             <div className="mt-6 flex flex-col gap-5">
               {product.variants.map((variant) => {
                 const selectedOpt = variant.options.find((o) => o.id === selection[variant.id]);
+                const guide = sizeGuideKind(variant.name, categoryId, name);
                 return (
                   <div key={variant.id} className="rounded-lg border border-line/60 bg-paper-emit/20 p-3.5">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-sm font-semibold text-ink">
                         {variant.name}:{' '}
                         <span className="font-bold text-accent">
                           {selectedOpt?.value ?? 'Chưa chọn'}
                         </span>
                       </p>
-                      <span className="text-[11px] font-medium text-ink-soft">
-                        {variant.options.length} lựa chọn
-                      </span>
+                      {guide ? (
+                        <SizeGuideButton kind={guide} shopId={product.createdById} productId={product.id} />
+                      ) : (
+                        <span className="text-[11px] font-medium text-ink-soft">
+                          {variant.options.length} lựa chọn
+                        </span>
+                      )}
                     </div>
                     <div className="mt-2.5 flex flex-wrap gap-2">
                       {variant.options.map((option) => {
@@ -473,7 +481,6 @@ export function ProductDetailPage() {
                   Mua ngay
                 </Button>
               </div>
-              
             </>
           )}
 
