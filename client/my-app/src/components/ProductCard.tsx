@@ -153,9 +153,12 @@ export function ProductCard({
             ) : (
               <span />
             )}
-            <span className="text-[10px] text-ink-soft tnum">
-              Đã bán {(product.soldCount ?? 0).toLocaleString('vi-VN')}
-            </span>
+            {/* "Đã bán 0" là tín hiệu xấu với người mua: chỉ hiện khi đã có lượt bán */}
+            {(product.soldCount ?? 0) > 0 && (
+              <span className="text-[10px] text-ink-soft tnum">
+                Đã bán {(product.soldCount ?? 0).toLocaleString('vi-VN')}
+              </span>
+            )}
           </div>
 
           {/* Shop Location / Origin */}
