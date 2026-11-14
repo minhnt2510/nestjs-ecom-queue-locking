@@ -121,56 +121,72 @@ export function ShipmentMap({
           v: 'weekly',
         });
 
-        const { Map } = (await importLibrary('maps')) as any;
+        const [{ Map }, markerLib, coreLib] = (await Promise.all([
+          importLibrary('maps'),
+          importLibrary('marker').catch(() => ({})),
+          importLibrary('core').catch(() => ({})),
+        ])) as [any, any, any];
 
         if (!isMounted || !mapContainerRef.current) return;
 
         const map = new Map(mapContainerRef.current, {
           center: transitCoords,
           zoom: 6,
-          mapTypeControl: false,
+          mapTypeControl: true,
           streetViewControl: false,
           fullscreenControl: false,
           zoomControl: true,
         });
 
-        if (window.google?.maps) {
-          // 1. Origin Marker (Shop/Xưởng)
-          new window.google.maps.Marker({
-            position: originCoords,
-            map,
-            title: shopName || 'Xưởng chế tác',
-          });
+        const MarkerClass = markerLib?.Marker || window.google?.maps?.Marker;
+        const PolylineClass = window.google?.maps?.Polyline;
+        const LatLngBoundsClass = coreLib?.LatLngBounds || window.google?.maps?.LatLngBounds;
 
-          // 2. Destination Marker (Điểm nhận hàng)
-          new window.google.maps.Marker({
-            position: destCoords,
-            map,
-            title: 'Điểm nhận hàng',
-          });
+        try {
+          if (MarkerClass) {
+            // 1. Origin Marker (Shop/Xưởng)
+            new MarkerClass({
+              position: originCoords,
+              map,
+              title: shopName || 'Xưởng chế tác',
+            });
 
-          // 3. Transit Marker (Xe giao hàng)
-          new window.google.maps.Marker({
-            position: transitCoords,
-            map,
-            title: 'Vị trí kiện hàng hiện tại',
-          });
+            // 2. Destination Marker (Điểm nhận hàng)
+            new MarkerClass({
+              position: destCoords,
+              map,
+              title: 'Điểm nhận hàng',
+            });
+
+            // 3. Transit Marker (Xe giao hàng)
+            new MarkerClass({
+              position: transitCoords,
+              map,
+              title: 'Vị trí kiện hàng hiện tại',
+            });
+          }
 
           // 4. Polyline Tuyến đường
-          const routeLine = new window.google.maps.Polyline({
-            path: [originCoords, transitCoords, destCoords],
-            geodesic: true,
-            strokeColor: '#b91c1c',
-            strokeOpacity: 0.8,
-            strokeWeight: 3,
-          });
-          routeLine.setMap(map);
+          if (PolylineClass) {
+            const routeLine = new PolylineClass({
+              path: [originCoords, transitCoords, destCoords],
+              geodesic: true,
+              strokeColor: '#b91c1c',
+              strokeOpacity: 0.8,
+              strokeWeight: 3,
+            });
+            routeLine.setMap(map);
+          }
 
           // Fit bounds
-          const bounds = new window.google.maps.LatLngBounds();
-          bounds.extend(originCoords);
-          bounds.extend(destCoords);
-          map.fitBounds(bounds, { top: 50, right: 50, bottom: 50, left: 50 });
+          if (LatLngBoundsClass) {
+            const bounds = new LatLngBoundsClass();
+            bounds.extend(originCoords);
+            bounds.extend(destCoords);
+            map.fitBounds(bounds, { top: 50, right: 50, bottom: 50, left: 50 });
+          }
+        } catch (markerErr) {
+          console.warn('Non-fatal error creating markers/polyline on map:', markerErr);
         }
 
         setMapLoaded(true);
@@ -195,7 +211,10 @@ export function ShipmentMap({
     >
       {/* Map Canvas / Vector Route Fallback */}
       <div className="relative h-64 sm:h-72 w-full bg-paper-emit/50">
-        {!loadError && <div ref={mapContainerRef} className="h-full w-full" />}
+        <div
+          ref={mapContainerRef}
+          className={`h-full w-full ${loadError || !apiKey ? 'hidden' : 'block'}`}
+        />
 
         {/* Fallback SVG Interactive Delivery Route nếu offline hoặc lỗi load map */}
         {(loadError || !apiKey) && (
