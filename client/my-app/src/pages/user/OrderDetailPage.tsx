@@ -9,12 +9,14 @@ import { errorMessage } from '../../auth/AuthContext';
 import {
   buyerOrderControllerConfirmReceived,
   useBuyerOrderControllerFindOne,
+  useShopSettingsControllerGetPublicSettings,
 } from '../../api/hooks';
 import { Button } from '../../components/ui/Button';
 import { Dialog } from '../../components/ui/Dialog';
 import { ProductImage } from '../../components/ProductImage';
 import { OrderStatusTimeline } from '../../components/OrderStatusTimeline';
 import { ShipmentTracking } from '../../components/ShipmentTracking';
+import { ShipmentMap } from '../../components/ShipmentMap';
 import { OrderTotals } from '../../components/OrderTotals';
 import { BuyerReturnPanel } from '../../components/returns/BuyerReturnPanel';
 import {
@@ -50,6 +52,14 @@ export function OrderDetailPage() {
   });
 
   const order = orderQuery.data;
+
+  // Địa chỉ lấy hàng của shop → ghim xuất phát trên bản đồ theo dõi đơn.
+  const shopId = order?.createdBy?.id ?? order?.createdById ?? 0;
+  const shopSettingsQuery = useShopSettingsControllerGetPublicSettings(shopId, {
+    query: { enabled: shopId > 0, select: (res) => res.data, staleTime: 5 * 60_000, retry: false },
+  });
+  const shopSettings = shopSettingsQuery.data;
+  const shopSettled = shopId <= 0 || !shopSettingsQuery.isPending;
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6">
@@ -89,40 +99,38 @@ export function OrderDetailPage() {
             <OrderStatusTimeline status={order.status} />
           </div>
 
-          {/* GĐ3: hành trình vận đơn trực quan với Google Maps */}
+          {/* GĐ3: bản đồ Google Maps theo dõi đơn + hành trình vận đơn */}
           {order.status !== 'CANCELLED' && (
             <div className="mt-4 rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
-              <h2 className="mb-3 border-b border-line pb-2 text-sm font-bold text-ink flex items-center justify-between">
-                <span>Theo dõi hành trình đơn hàng</span>
-                <span className="text-xs font-normal text-ink-soft">Bản đồ vệ tinh & lộ trình thực tế</span>
+              <h2 className="mb-3 border-b border-line pb-2 text-sm font-bold text-ink">
+                Theo dõi hành trình đơn hàng
               </h2>
-              <ShipmentTracking
-                shipment={
-                  order.shipment || {
-                    provider: 'SELF',
-                    trackingCode: `VN${order.id}892401`,
-                    status:
-                      order.status === 'DELIVERED'
-                        ? 'DELIVERED'
-                        : order.status === 'PENDING_DELIVERY'
-                          ? 'DELIVERING'
-                          : 'PENDING_PICKUP',
-                    events: [
-                      {
-                        id: 1,
-                        status: order.status,
-                        note:
-                          order.status === 'PENDING_CONFIRMATION'
-                            ? 'Đơn hàng đã được ghi nhận. Xưởng đang chuẩn bị kiểm tra và đóng gói tác phẩm.'
-                            : 'Đang xử lý vận chuyển chuyển phát nhanh.',
-                        occurredAt: order.createdAt,
-                      },
-                    ],
-                  }
-                }
-                shippingAddress={order.shippingAddress}
-                shopName={(order as any).createdBy?.shopName || 'Xưởng chế tác thủ công'}
-              />
+              {shopSettled ? (
+                <ShipmentMap
+                  orderStatus={order.status}
+                  orderCreatedAt={order.createdAt}
+                  history={order.history}
+                  shipment={order.shipment}
+                  shopProvider={shopSettings?.shippingProvider}
+                  origin={{
+                    name: order.createdBy?.shopName || 'Xưởng của shop',
+                    address: shopSettings?.pickupAddress,
+                    provinceCode: order.shipment?.fromProvinceCode ?? shopSettings?.pickupProvinceCode,
+                  }}
+                  destination={{
+                    name: order.shippingName || 'Người nhận',
+                    address: order.shippingAddress,
+                    provinceCode: order.shipment?.toProvinceCode ?? order.shippingProvinceCode,
+                  }}
+                />
+              ) : (
+                <div className="h-[420px] animate-pulse rounded-xl bg-paper-emit" aria-label="Đang tải bản đồ" />
+              )}
+              {order.shipment && order.shipment.status !== 'CANCELLED' && (
+                <div className="mt-4">
+                  <ShipmentTracking shipment={order.shipment} />
+                </div>
+              )}
             </div>
           )}
 
