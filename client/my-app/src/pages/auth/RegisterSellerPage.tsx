@@ -47,7 +47,7 @@ export function RegisterSellerPage() {
       tokenStore.setTokens(data.accessToken, data.refreshToken);
       queryClient.invalidateQueries();
       toast.success(data.message || 'Chúc mừng! Bạn đã trở thành Người Bán.');
-      navigate('/seller', { replace: true });
+      navigate('/seller?welcome=1', { replace: true });
     },
     onError: (err) => toast.error(errorMessage(err)),
   });

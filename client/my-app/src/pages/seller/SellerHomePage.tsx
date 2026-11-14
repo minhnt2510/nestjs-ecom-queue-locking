@@ -32,6 +32,7 @@ import {
 } from "../../api/hooks";
 import { conversionText, formatVND } from "../../lib/format";
 import { SellerAiDigest } from "../../components/seller/SellerAiDigest";
+import { SellerOnboardingChecklist } from "../../components/seller/SellerOnboardingChecklist";
 
 export function SellerHomePage() {
   const [alertFilter, setAlertFilter] = useState<"all" | "op" | "stock">("all");
@@ -118,6 +119,8 @@ export function SellerHomePage() {
           </Link>
         </div>
       </div>
+      {/* Hướng dẫn khởi tạo cho người bán mới */}
+      <SellerOnboardingChecklist />
       {/* Gợi ý hôm nay từ trợ lý AI */}
       <SellerAiDigest />
       {/* 2. TOP EXECUTIVE KPI CARDS ROW */}

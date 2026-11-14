@@ -106,7 +106,7 @@ export function ProfilePage() {
       toast.success('Chúc mừng! Bạn đã nâng cấp tài khoản thành Người Bán thành công.');
       queryClient.invalidateQueries({ queryKey: ['profile'] });
       setTimeout(() => {
-        window.location.href = '/seller';
+        window.location.href = '/seller?welcome=1';
       }, 800);
     } catch (err) {
       toast.error(errorMessage(err));
