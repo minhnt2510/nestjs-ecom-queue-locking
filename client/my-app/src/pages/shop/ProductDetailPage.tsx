@@ -18,6 +18,7 @@ import { ProductImage } from '../../components/ProductImage';
 import { ReviewSection } from '../../components/ReviewSection';
 import { WishlistButton } from '../../components/WishlistButton';
 import { BackInStockButton } from '../../components/BackInStockButton';
+import { ProductDescription } from '../../components/product/ProductDescription';
 import {
   discountPercent,
   formatDateTime,
@@ -531,9 +532,7 @@ export function ProductDetailPage() {
           <h2 className="border-b border-line pb-2 text-base font-bold text-ink">
             Mô tả sản phẩm
           </h2>
-          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-soft">
-            {description}
-          </p>
+          <ProductDescription text={description} />
         </div>
       )}
 
