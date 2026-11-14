@@ -12,6 +12,13 @@ enum UserStatus {
   BLOCKED
 }
 
+/// UC28: hồ sơ đăng ký mở shop
+enum SellerApplicationStatus {
+  PENDING  // chờ sàn duyệt
+  APPROVED // đã duyệt, tài khoản được kích hoạt
+  REJECTED // bị từ chối (kèm lý do)
+}
+
 enum VerificationCodeType {
   REGISTER
   PASSWORD_RESET
@@ -68,6 +75,10 @@ enum WalletTransactionType {
   REVENUE
   WITHDRAW
   REFUND
+  /// Chuyển tiền rút thất bại: trả lại ví số đã trừ lúc duyệt
+  WITHDRAW_REVERSAL
+  /// Số dư mở đầu của ví (ví được cấp sẵn tiền khi tạo, ví dụ dữ liệu mẫu) — để tổng bút toán luôn bằng số dư
+  OPENING
 }
 
 enum PaymentIntentStatus {
@@ -87,8 +98,18 @@ enum PaymentMethod {
 
 enum WithdrawalStatus {
   PENDING
+  /// Đã duyệt và đã trừ ví, chờ sàn chuyển tiền (có thể nằm trong một đợt chi)
   APPROVED
+  /// Sàn đã chuyển tiền, có mã giao dịch ngân hàng
+  PAID
+  /// Chuyển tiền lỗi, đã trả lại ví
+  FAILED
   REJECTED
+}
+
+enum PayoutBatchStatus {
+  PROCESSING
+  COMPLETED
 }
 
 enum ModerationStatus {
@@ -127,6 +148,13 @@ model User {
   shopName    String? // tên cửa hàng — chỉ seller
   citizenId   String? // CCCD/CMND — chỉ seller, không expose API
   address     String? // địa chỉ kho/kinh doanh — chỉ seller
+  /// UC28: trạng thái hồ sơ mở shop (null: không phải hồ sơ đăng ký shop / dữ liệu cũ)
+  sellerApplicationStatus SellerApplicationStatus?
+  /// UC28: lý do từ chối hoặc ghi chú khi duyệt
+  sellerApplicationNote   String?
+  sellerAppliedAt         DateTime?
+  sellerReviewedAt        DateTime?
+  sellerReviewedById      Int?
   avatar      String?
   gender      String?
   dateOfBirth DateTime?
@@ -215,6 +243,7 @@ model User {
   wallet             Wallet?
   withdrawalRequests WithdrawalRequest[] @relation("WithdrawalRequests")
   withdrawalReviews  WithdrawalRequest[] @relation("WithdrawalReviews")
+  payoutAccount      ShopPayoutAccount?
 
   notifications      Notification[]
   addresses          UserAddress[]
@@ -797,6 +826,8 @@ model Review {
   userId       Int
   replyContent String? // phản hồi của người bán
   repliedAt    DateTime?
+  /// UC16: ảnh thực tế người mua đính kèm (URL từ /media/evidence), tối đa 5
+  images       String[]  @default([])
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -875,14 +906,47 @@ model WithdrawalRequest {
   reviewedById Int?
   reviewedAt   DateTime?
   note         String?
+  payoutBatchId Int?
+  bankReference String? // mã giao dịch ngân hàng khi sàn đã chuyển
+  paidAt        DateTime?
+  failureReason String?
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
 
-  wallet     Wallet @relation(fields: [walletId], references: [id])
-  seller     User   @relation("WithdrawalRequests", fields: [sellerId], references: [id])
-  reviewedBy User?  @relation("WithdrawalReviews", fields: [reviewedById], references: [id])
+  wallet      Wallet       @relation(fields: [walletId], references: [id])
+  seller      User         @relation("WithdrawalRequests", fields: [sellerId], references: [id])
+  reviewedBy  User?        @relation("WithdrawalReviews", fields: [reviewedById], references: [id])
+  payoutBatch PayoutBatch? @relation(fields: [payoutBatchId], references: [id])
 
   @@index([status, createdAt])
+  @@index([payoutBatchId])
+}
+
+/// Đợt chi: gom các lệnh rút đã duyệt để chuyển khoản hàng loạt rồi đánh dấu đã chi một lần
+model PayoutBatch {
+  id          Int               @id @default(autoincrement())
+  status      PayoutBatchStatus @default(PROCESSING)
+  totalAmount BigInt // đồng
+  itemCount   Int
+  createdById Int
+  note        String?
+  createdAt   DateTime          @default(now())
+  completedAt DateTime?
+
+  withdrawals WithdrawalRequest[]
+}
+
+/// Tài khoản ngân hàng nhận tiền của shop, dùng mặc định cho các lệnh rút
+model ShopPayoutAccount {
+  id            Int      @id @default(autoincrement())
+  userId        Int      @unique
+  bankName      String
+  accountNumber String
+  accountHolder String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
 }
 
 model Conversation {
@@ -1834,7 +1898,7 @@ enum ReturnStatus {
   SHIPPING_BACK // đã có vận đơn chiều về
   RECEIVED      // shop đã nhận và kiểm từng dòng
   REFUNDED      // đã ghi hoàn tiền
-  DISPUTED      // người mua khiếu nại, chờ sàn phân xử (Admin, A4)
+  DISPUTED      // người mua hoặc shop khiếu nại, chờ sàn phân xử (Admin, A4)
   CANCELLED     // người mua hủy yêu cầu
 }
 
@@ -1870,6 +1934,13 @@ model ReturnRequest {
   sellerNote         String?
   returnTrackingCode String?
   disputeNote        String?
+  /// UC25: bên khiếu nại lên sàn — "BUYER" hoặc "SHOP"
+  disputedBy         String?
+  /// UC25: trạng thái của yêu cầu ngay trước khi bị khiếu nại (để sàn biết khiếu nại ở bước nào)
+  disputedFrom       ReturnStatus?
+  /// UC25: lý do + bằng chứng shop khiếu nại (vd: hàng gửi về không đúng / bị hư do người mua)
+  shopDisputeNote    String?
+  shopDisputeImages  String[]      @default([])
   /// Kết quả phân xử của sàn
   resolution         String?
   resolvedById       Int?

@@ -8,6 +8,7 @@ import { AuditLogService } from '../audit/audit-log.service.js';
 import { PrismaService } from '../services/prisma.service.js';
 import { syncProductDisplayPrice } from '../utils/product-price.js';
 import { soldByProduct } from '../utils/sold-count.js';
+import { keywordTerms } from '../utils/search-terms.js';
 
 export interface ProductSkuInput {
   id?: number;
@@ -93,6 +94,8 @@ export interface PublicProductFilters {
   minPrice?: number;
   maxPrice?: number;
   keyword?: string;
+  /** UC06: điểm đánh giá trung bình tối thiểu (1–5) */
+  minRating?: number;
   sortBy?: 'price' | 'createdAt';
   order?: 'asc' | 'desc';
   page?: number;
@@ -147,9 +150,21 @@ export class ProductRepository extends BaseRepository {
       order,
       page = 1,
       limit = 12,
+      minRating,
     } = filters;
 
+    // UC06: lọc theo sao — gom điểm trung bình theo sản phẩm rồi lấy những sản phẩm đạt ngưỡng.
+    let ratedIds: number[] | undefined;
+    if (minRating) {
+      const rated = await this.prisma.review.groupBy({
+        by: ['productId'],
+        having: { rating: { _avg: { gte: minRating } } },
+      });
+      ratedIds = rated.map((r) => r.productId);
+    }
+
     const where: Prisma.ProductWhereInput = {
+      id: ratedIds ? { in: ratedIds } : undefined,
       deletedAt: null,
       isPublic: true,
       moderationStatus: 'APPROVED',
@@ -162,16 +177,21 @@ export class ProductRepository extends BaseRepository {
       categories: categoryIds?.length
         ? { some: { categoryId: { in: categoryIds } } }
         : undefined,
-      translations: keyword
+      // Từ khóa: mỗi từ phải có trong tên sản phẩm, tên danh mục hoặc tên thương hiệu
+      // ("tai nghe sony" khớp Sony WH-1000XM6 thuộc danh mục Tai nghe). Thuộc tính lọc thêm như cũ.
+      ...(keyword || filters.attributes?.length
         ? {
-            some: {
-              name: { contains: keyword, mode: 'insensitive' },
-              deletedAt: null,
-            },
+            AND: [
+              ...keywordTerms(keyword).map((term): Prisma.ProductWhereInput => ({
+                OR: [
+                  { translations: { some: { name: { contains: term, mode: 'insensitive' }, deletedAt: null } } },
+                  { categories: { some: { category: { translations: { some: { name: { contains: term, mode: 'insensitive' }, deletedAt: null } } } } } },
+                  { brand: { translations: { some: { name: { contains: term, mode: 'insensitive' }, deletedAt: null } } } },
+                ],
+              })),
+              ...(filters.attributes ?? []).map((cond) => ({ attributeValues: { some: cond } })),
+            ],
           }
-        : undefined,
-      ...(filters.attributes?.length
-        ? { AND: filters.attributes.map((cond) => ({ attributeValues: { some: cond } })) }
         : {}),
       ...(filters.isFlashSale
         ? {

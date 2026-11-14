@@ -17,6 +17,7 @@ interface ReturnItemRow { id: number; productName: string; skuValue: string; qua
 interface ReturnRow {
   id: number; orderId: number; buyerId: number; shopId: number; status: string; reason: string; note: string | null; images: string[];
   refundAmount: number; sellerNote: string | null; disputeNote: string | null; resolution: string | null; createdAt: string; updatedAt: string;
+  disputedBy?: 'BUYER' | 'SHOP' | null; disputedFrom?: string | null; shopDisputeNote?: string | null; shopDisputeImages?: string[];
   items: ReturnItemRow[];
   refunds: RefundRow[];
 }
@@ -31,13 +32,32 @@ const FILTERS = [
   { value: '', label: 'Tất cả' },
 ];
 
-export function ResolveDialog({ item, decision, onClose }: { item: Pick<ReturnRow, 'id' | 'orderId' | 'refundAmount' | 'reason'>; decision: 'APPROVE_RETURN' | 'REJECT'; onClose: () => void }) {
+export function ResolveDialog({
+  item,
+  decision,
+  onClose,
+}: {
+  item: Pick<ReturnRow, 'id' | 'orderId' | 'refundAmount' | 'reason'> & { disputedBy?: string | null; disputedFrom?: string | null };
+  decision: 'APPROVE_RETURN' | 'REJECT';
+  onClose: () => void;
+}) {
   const qc = useQueryClient();
+  // UC25: shop khiếu nại thì "từ chối trả" nghĩa là chấp nhận khiếu nại của shop
+  const byShop = item.disputedBy === 'SHOP';
+  const title =
+    decision === 'APPROVE_RETURN'
+      ? byShop ? 'Không chấp nhận khiếu nại của shop' : 'Chấp nhận cho trả hàng'
+      : byShop ? 'Chấp nhận khiếu nại của shop' : 'Giữ quyết định từ chối';
+  const approveHint = byShop && item.disputedFrom === 'SHIPPING_BACK'
+    ? ' — yêu cầu quay lại bước shop nhận hàng; shop xác nhận để hoàn tiền cho người mua.'
+    : isNoGoodsReason(item.reason)
+      ? ' — người mua chưa nhận được hàng nên hoàn tiền ngay, không cần gửi trả.'
+      : ' — người mua sẽ nhận mã vận đơn gửi hàng về shop.';
   const [note, setNote] = useState('');
   const m = useMutation({
     mutationFn: () => manageReturnsControllerResolve(item.id, { decision, note: note.trim() }),
     onSuccess: () => {
-      toast.success(decision === 'APPROVE_RETURN' ? 'Đã chấp nhận trả hàng' : 'Đã giữ quyết định từ chối');
+      toast.success(`Đã ghi kết luận: ${title.toLowerCase()}`);
       qc.invalidateQueries({ queryKey: ['/manage/returns'] });
       onClose();
     },
@@ -48,11 +68,11 @@ export function ResolveDialog({ item, decision, onClose }: { item: Pick<ReturnRo
     m.mutate();
   };
   return (
-    <Dialog open title={decision === 'APPROVE_RETURN' ? 'Chấp nhận cho trả hàng' : 'Giữ quyết định từ chối'} onClose={onClose}>
+    <Dialog open title={title} onClose={onClose}>
       <form onSubmit={submit} className="mt-4 flex flex-col gap-3">
         <p className="text-sm text-ink-soft">
           Yêu cầu #{item.id} · đơn #{item.orderId} · hoàn {formatVND(item.refundAmount)}
-          {decision === 'APPROVE_RETURN' && (isNoGoodsReason(item.reason) ? ' — người mua chưa nhận được hàng nên hoàn tiền ngay, không cần gửi trả.' : ' — người mua sẽ nhận mã vận đơn gửi hàng về shop.')}
+          {decision === 'APPROVE_RETURN' ? approveHint : byShop ? ' — người mua không được hoàn tiền cho yêu cầu này.' : ''}
         </p>
         <label className="field-label" htmlFor="resolve-note">Kết luận của sàn (gửi cho người mua và shop)</label>
         <textarea id="resolve-note" className="input min-h-24 resize-y" maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
@@ -65,7 +85,7 @@ export function ResolveDialog({ item, decision, onClose }: { item: Pick<ReturnRo
   );
 }
 
-/** Admin: phân xử khiếu nại trả hàng (người mua khiếu nại khi shop từ chối hoặc quá hạn phản hồi) */
+/** Admin: phân xử khiếu nại trả hàng (người mua khiếu nại khi shop từ chối/quá hạn, hoặc shop khiếu nại — UC25) */
 export function AdminReturnsPage() {
   const [status, setStatus] = useState('DISPUTED');
   const queryClient = useQueryClient();
@@ -135,6 +155,7 @@ export function AdminReturnsPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <Link to={`/admin/returns/${r.id}`} className="text-base font-bold text-ink hover:text-accent hover:underline">Yêu cầu #{r.id}</Link>
                         <span className={clsx('rounded-full px-2.5 py-0.5 text-xs font-semibold', st.cls)}>{st.text}</span>
+                        {r.status === 'DISPUTED' && r.disputedBy === 'SHOP' && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Shop khiếu nại</span>}
                         {bySystem && <span className="inline-flex items-center gap-1 rounded-full bg-paper-emit px-2 py-0.5 text-[11px] font-semibold text-ink-soft"><Bot size={12} />Hệ thống chuyển lên</span>}
                       </div>
                       <p className="mt-0.5 text-sm text-ink-soft">
@@ -143,6 +164,7 @@ export function AdminReturnsPage() {
                       <p className="mt-2 text-sm text-ink"><strong>Lý do:</strong> {RETURN_REASON[r.reason] ?? r.reason}{r.note ? ` — ${r.note}` : ''}</p>
                       {r.sellerNote && <p className="mt-1 text-sm text-ink"><strong>Shop:</strong> {r.sellerNote}</p>}
                       {r.disputeNote && <p className="mt-1 text-sm text-ink"><strong>Khiếu nại:</strong> {r.disputeNote}</p>}
+                      {r.shopDisputeNote && <p className="mt-1 text-sm text-ink"><strong>Shop khiếu nại:</strong> {r.shopDisputeNote}</p>}
                       {r.resolution && <p className="mt-1 text-sm text-emerald-700"><strong>Kết luận sàn:</strong> {r.resolution}</p>}
                       <ul className="mt-2 flex flex-col gap-1">
                         {r.items.map((i) => (

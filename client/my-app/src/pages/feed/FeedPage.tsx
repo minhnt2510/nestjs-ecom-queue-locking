@@ -20,10 +20,7 @@ import { useSocialFeed, type SellerPostItem } from '../../api/social-feed';
 import { SocialFeedCard } from '../../components/feed/SocialFeedCard';
 import { FeedTrendingSidebar } from '../../components/feed/FeedTrendingSidebar';
 import { ArtisanStoryReel } from '../../components/feed/ArtisanStoryReel';
-import { TodayVouchersDrop } from '../../components/feed/TodayVouchersDrop';
-import { FlashSaleSection } from '../../components/feed/FlashSaleSection';
 import { useMyCurator } from '../../api/curator';
-import { SOCIAL_FEED_SEED_ITEMS } from '../../data/social-feed-seed';
 import type { SocialFeedItem, FeedContentType } from '../../types/social-feed-extended';
 
 type SocialTab =
@@ -129,16 +126,8 @@ export function FeedPage() {
     });
   }, [feedData?.data]);
 
-  // Combine user created posts, seed posts, and backend posts
-  const allPosts = useMemo(() => {
-    const combined = [...SOCIAL_FEED_SEED_ITEMS];
-    for (const bp of convertedBackendPosts) {
-      if (!combined.some((item) => String(item.id) === String(bp.id))) {
-        combined.push(bp);
-      }
-    }
-    return combined;
-  }, [convertedBackendPosts]);
+  // Chỉ hiển thị bài viết thật của các shop (không trộn bài minh hoạ dựng sẵn ở frontend).
+  const allPosts = convertedBackendPosts;
 
   // Filter posts
   const filteredPosts = useMemo(() => {
@@ -207,12 +196,12 @@ export function FeedPage() {
   return (
     <div className="min-h-screen bg-body-bg py-6">
       <div className="mx-auto max-w-7xl px-4 space-y-5">
-        {/* ── Top Header: Nhất quán nhận diện L'ATELIER ── */}
+        {/* ── Top Header: Nhất quán nhận diện Vendaria ── */}
         <div className="rounded-sm bg-ink p-6 sm:p-7 text-white shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-5 border border-line-strong">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-bold uppercase tracking-widest text-accent">
-                L'ATELIER CURATED COMMERCE
+                VENDARIA CURATED COMMERCE
               </span>
               <span className="h-1 w-1 rounded-full bg-white/40" />
               <span className="text-[10px] font-semibold uppercase tracking-wider text-white/60">
@@ -269,12 +258,6 @@ export function FeedPage() {
           onSelectSeller={(sellerId) => setSelectedSellerId(sellerId)}
         />
 
-        {/* ── Vouchers Hôm Nay: Vùng ưu đãi duy nhất, tập trung ── */}
-        <TodayVouchersDrop />
-
-        {/* ── Ưu Đãi Xưởng Thủ Công Hôm Nay ── */}
-        <FlashSaleSection />
-
         {/* ── Main Layout: Stream + Sidebar ── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Main Feed Column (8 cols) */}
@@ -310,7 +293,7 @@ export function FeedPage() {
               </div>
             </div>
 
-            {/* ── Hashtag Pills & Search Bar: Đậm chất L'ATELIER ── */}
+            {/* ── Hashtag Pills & Search Bar: Đậm chất Vendaria ── */}
             <div className="rounded-sm border border-line bg-white p-3.5 shadow-xs space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none flex-1">

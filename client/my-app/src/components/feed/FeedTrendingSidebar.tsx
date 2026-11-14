@@ -25,12 +25,12 @@ export function FeedTrendingSidebar() {
 
   return (
     <div className="space-y-4 sticky top-20">
-      {/* ── 1. TIÊU CHUẨN GIÁM TUYỂN L'ATELIER (Bảo chứng chất lượng) ── */}
+      {/* ── 1. TIÊU CHUẨN GIÁM TUYỂN VENDARIA (Bảo chứng chất lượng) ── */}
       <div className="rounded-sm border border-line bg-paper-emit/50 p-4 shadow-xs space-y-2.5">
         <div className="flex items-center gap-1.5 text-ink pb-2 border-b border-line/40">
           <ShieldCheck size={16} className="text-accent shrink-0" />
           <h4 className="font-bold text-xs uppercase tracking-wider">
-            Tiêu Chuẩn Giám Tuyển L'ATELIER
+            Tiêu Chuẩn Giám Tuyển Vendaria
           </h4>
         </div>
         <div className="space-y-2 text-[11px] text-ink-soft leading-relaxed">

@@ -16,7 +16,7 @@ import {
   ChevronUp,
 } from "lucide-react";
 import { useAnalyticsControllerOverview } from "../../api/hooks";
-import { formatVND } from "../../lib/format";
+import { conversionText, formatVND } from "../../lib/format";
 
 const TIME_RANGES = [
   { label: "7 ngày", value: 7 },
@@ -352,11 +352,12 @@ export function SellerAnalyticsPage() {
                 </span>
               </div>
               <p className="tnum mt-3 truncate text-lg font-black tracking-tight text-purple-700 xl:text-xl">
-                {((data.conversionRate ?? 0) * 100).toFixed(1)}%
+                {conversionText(data.conversionRate)}
               </p>
-              <p className="mt-2 flex items-center justify-between border-t border-line/60 pt-2 text-[11px] text-ink-soft">
-                <span className="shrink-0">Hiệu suất đơn:</span>
-                <span className="truncate font-bold text-purple-700">Tốt</span>
+              <p className="mt-2 truncate border-t border-line/60 pt-2 text-[11px] text-ink-soft">
+                {conversionText(data.conversionRate) === "—"
+                  ? "Chưa đủ lượt xem để tính"
+                  : "Đơn hợp lệ / lượt xem sản phẩm"}
               </p>
             </div>
 

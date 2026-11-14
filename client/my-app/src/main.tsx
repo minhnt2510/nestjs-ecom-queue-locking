@@ -82,6 +82,7 @@ import { ShopsPage } from './pages/shop/ShopsPage';
 import { ShopFrontPage } from './pages/shop/ShopFrontPage';
 import { FeedPage } from './pages/feed/FeedPage';
 import { OrderVerifyPage } from './pages/shop/OrderVerifyPage';
+import { PolicyPage } from './pages/info/PolicyPage';
 import { CuratorHubPage } from './pages/curator/CuratorHubPage';
 import { CuratorsPage } from './pages/curator/CuratorsPage';
 import { CuratorShowcasePage } from './pages/curator/CuratorShowcasePage';
@@ -131,6 +132,7 @@ const router = createBrowserRouter([
           { path: 'shop/:id', element: <ShopFrontPage /> },
           { path: 'feed', element: <FeedPage /> },
           { path: 'verify/order/:id', element: <OrderVerifyPage /> },
+          { path: 'chinh-sach/:slug', element: <PolicyPage /> },
           { path: 'curator', element: <CuratorHubPage /> },
           { path: 'curators', element: <CuratorsPage /> },
           { path: 'curators/:id', element: <CuratorShowcasePage /> },

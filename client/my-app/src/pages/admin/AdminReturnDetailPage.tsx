@@ -159,6 +159,15 @@ export function AdminReturnDetailPage() {
                   {r.disputeNote}
                 </Statement>
               )}
+              {r.shopDisputeNote && (
+                <Statement
+                  who={`Shop khiếu nại lên sàn${r.disputedFrom === 'SHIPPING_BACK' ? ' · sau khi hàng trả gửi về' : r.disputedFrom === 'REQUESTED' ? ' · khi nhận yêu cầu' : ''}`}
+                  tone="dispute"
+                >
+                  {r.shopDisputeNote}
+                  <EvidenceGallery items={r.shopDisputeImages ?? []} size={96} />
+                </Statement>
+              )}
               {r.resolution && (
                 <Statement who="Kết luận của sàn" tone="resolution">
                   {r.resolution}

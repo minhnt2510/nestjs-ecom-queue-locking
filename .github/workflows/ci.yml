@@ -58,7 +58,9 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Unit test
+      - name: Unit test + test đồng thời trên database của CI
+        env:
+          DB_TEST: '1'
         run: npm test -- --ci
 
   client:

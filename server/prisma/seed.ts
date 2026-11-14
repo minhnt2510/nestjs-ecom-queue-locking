@@ -10,8 +10,6 @@
  *   Seller3: chrono@heritage.com    / Seller123! (Chrono & Co. Horlogerie)
  *   Seller4: larome@perfume.com     / Seller123! (Maison de L'Arôme)
  *   Seller5: nordic@living.com      / Seller123! (Nordic Art & Living)
- *   User1  : buyer1@gmail.com       / User123!
- *   User2  : buyer2@gmail.com       / User123!
  */
 
 import { PrismaClient, SellerPostType } from '../generated/prisma/client.js';
@@ -118,7 +116,7 @@ async function main() {
   await prisma.$executeRawUnsafe(`
     TRUNCATE TABLE 
       "User", "Role", "Permission", "Language", "Product", "Category", "Brand", 
-      "Order", "ParentOrder", "Promotion", "Wallet", "PaymentIntent" 
+      "Order", "Promotion", "Wallet", "PaymentIntent" 
     CASCADE;
   `);
 
@@ -597,6 +595,8 @@ async function main() {
         content: post.content,
         images: post.images,
         productId: post.productIdx !== null ? createdProducts[post.productIdx].id : null,
+        // Bảng tin chỉ lấy bài đã đăng (publishedAt khác null); bài seed coi như đăng ngay.
+        publishedAt: new Date(),
       },
     });
   }
@@ -613,7 +613,12 @@ async function main() {
   console.log('  → Cấp số dư ví cho các thương hiệu...');
   for (const s of createdSellers) {
     await prisma.wallet.create({
-      data: { userId: s.id, balance: 15000000 },
+      // Số dư cấp sẵn phải đi kèm bút toán OPENING, nếu không đối soát sẽ báo "số dư ≠ tổng bút toán".
+      data: {
+        userId: s.id,
+        balance: 15000000,
+        transactions: { create: { type: 'OPENING', amount: 15000000, balanceAfter: 15000000, note: 'Số dư mở đầu (dữ liệu mẫu)' } },
+      },
     });
   }
 

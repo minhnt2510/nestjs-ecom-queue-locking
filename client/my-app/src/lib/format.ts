@@ -93,7 +93,9 @@ export function orderStatusClass(status: string): string {
 export function withdrawalStatusLabel(status: string): string {
   const labels: Record<string, string> = {
     PENDING: 'Chờ duyệt',
-    APPROVED: 'Đã duyệt',
+    APPROVED: 'Đã duyệt · chờ chuyển',
+    PAID: 'Đã chuyển tiền',
+    FAILED: 'Chuyển lỗi · đã hoàn ví',
     REJECTED: 'Từ chối',
   };
   return labels[status] ?? status;
@@ -102,7 +104,9 @@ export function withdrawalStatusLabel(status: string): string {
 export function withdrawalStatusClass(status: string): string {
   const classes: Record<string, string> = {
     PENDING: 'badge--pending',
-    APPROVED: 'badge--active',
+    APPROVED: 'badge--pending',
+    PAID: 'badge--active',
+    FAILED: 'badge--blocked',
     REJECTED: 'badge--blocked',
   };
   return classes[status] ?? '';
@@ -113,6 +117,8 @@ export function walletTransactionTypeLabel(type: string): string {
     REVENUE: 'Doanh thu',
     WITHDRAW: 'Rút tiền',
     REFUND: 'Hoàn trả',
+    WITHDRAW_REVERSAL: 'Hoàn lệnh rút',
+    OPENING: 'Số dư mở đầu',
   };
   return labels[type] ?? type;
 }
@@ -124,3 +130,12 @@ export function imageUrl(url: string | null | undefined): string | undefined {
 }
 
 export const formatCurrency = formatVND;
+
+/**
+ * Tỷ lệ chuyển đổi = đơn hợp lệ / lượt xem sản phẩm. Trên 100% nghĩa là lượt xem chưa được ghi đủ
+ * (vd. đơn tạo từ dữ liệu mẫu), nên không hiện con số vô lý.
+ */
+export function conversionText(rate: number | null | undefined): string {
+  if (rate == null || !Number.isFinite(rate) || rate > 1) return '—';
+  return `${(rate * 100).toFixed(1)}%`;
+}

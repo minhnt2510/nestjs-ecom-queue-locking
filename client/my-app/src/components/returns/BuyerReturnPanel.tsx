@@ -98,6 +98,7 @@ export function BuyerReturnPanel({ orderId }: { orderId: number }) {
               </div>
               <EvidenceGallery items={r.images ?? []} size={48} />
               {r.sellerNote && <div className="mt-1 text-xs text-ink">Shop: {r.sellerNote}</div>}
+              {r.shopDisputeNote && <div className="mt-1 text-xs text-ink">Shop khiếu nại lên sàn: {r.shopDisputeNote}</div>}
               {r.resolution && <div className="mt-1 text-xs text-ink">Sàn kết luận: {r.resolution}</div>}
               <RefundStatus refunds={r.refunds} />
               <NextStep r={r} />
@@ -312,7 +313,7 @@ function CreateReturnDialog({
 function NextStep({
   r,
 }: {
-  r: { status: string; createdAt: string; returnTrackingCode: string | null; refundAmount: number; resolution: string | null };
+  r: { status: string; createdAt: string; returnTrackingCode: string | null; refundAmount: number; resolution: string | null; disputedBy?: string | null };
 }) {
   const fmt = (d: Date) => d.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
   let body: React.ReactNode = null;
@@ -348,10 +349,12 @@ function NextStep({
       body = <>Shop đã nhận hàng trả. Khoản hoàn <b>{formatVND(r.refundAmount)}</b> được chuyển về cho bạn: đơn COD do shop chuyển khoản, đơn VNPAY do sàn hoàn qua cổng. Mã giao dịch hiện ở trên khi đã chuyển.</>;
       break;
     case 'REJECTED':
-      body = r.resolution ? <>Sàn đã xem xét và giữ quyết định từ chối.</> : <>Nếu không đồng ý với lý do của shop, bấm <b>"Khiếu nại lên sàn"</b> để sàn phân xử.</>;
+      body = r.resolution ? <>{r.disputedBy === 'SHOP' ? 'Sàn đã xem xét và chấp nhận khiếu nại của shop.' : 'Sàn đã xem xét và giữ quyết định từ chối.'}</> : <>Nếu không đồng ý với lý do của shop, bấm <b>"Khiếu nại lên sàn"</b> để sàn phân xử.</>;
       break;
     case 'DISPUTED':
-      body = <>Sàn đang xem xét yêu cầu. Kết quả sẽ được gửi qua thông báo.</>;
+      body = r.disputedBy === 'SHOP'
+        ? <>Shop đã chuyển yêu cầu lên sàn. Sàn xem bằng chứng của hai bên và gửi kết quả qua thông báo; bạn có thể nhắn shop để bổ sung thông tin.</>
+        : <>Sàn đang xem xét yêu cầu. Kết quả sẽ được gửi qua thông báo.</>;
       break;
   }
   if (!body) return null;

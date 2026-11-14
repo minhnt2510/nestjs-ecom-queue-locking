@@ -13,6 +13,15 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const configService = app.get(ConfigService);
   app.enableShutdownHooks();
+  // Header bảo mật cơ bản (không thêm thư viện): không lộ Express, chặn đoán kiểu file,
+  // chặn nhúng trang vào iframe của site khác, không gửi URL đầy đủ sang site khác.
+  app.disable('x-powered-by');
+  app.use((_req: unknown, res: { setHeader(name: string, value: string): void }, next: () => void) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
   // Chạy sau reverse proxy (Caddy, Cloudflare Tunnel): TRUST_PROXY = số tầng proxy, để req.ip là IP thật
   // của người dùng (giới hạn đăng nhập theo IP, IP gửi VNPAY) thay vì IP của proxy.
   const trustProxy = Number(process.env.TRUST_PROXY ?? 0);
@@ -31,9 +40,12 @@ async function bootstrap() {
   });
   app.useGlobalFilters(new CatchEverythingFilter());
 
-  const document = SwaggerModule.createDocument(app, buildSwaggerConfig());
-  document.openapi = '3.1.0';
-  SwaggerModule.setup('swagger', app, document);
+  // Swagger chỉ mở ở môi trường dev; bản production cần bật rõ bằng SWAGGER_ENABLED=true (vd. khi demo).
+  if (configService.get('NODE_ENV') !== 'production' || process.env.SWAGGER_ENABLED === 'true') {
+    const document = SwaggerModule.createDocument(app, buildSwaggerConfig());
+    document.openapi = '3.1.0';
+    SwaggerModule.setup('swagger', app, document);
+  }
 
   await app.listen(configService.get('PORT'));
 

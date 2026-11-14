@@ -34,7 +34,8 @@ export interface ManageOrderFilters {
 }
 
 const orderInclude = {
-  snapshots: true,
+  // productId của SKU để trang chi tiết đơn dẫn tới đúng trang sản phẩm (viết đánh giá)
+  snapshots: { include: { sku: { select: { productId: true } } } },
   // GĐ3: vận đơn và hành trình (seller/buyer/admin cùng đọc)
   shipment: { include: { events: { orderBy: { occurredAt: 'asc' as const } } } },
   history: {

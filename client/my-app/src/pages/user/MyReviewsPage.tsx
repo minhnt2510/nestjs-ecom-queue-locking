@@ -11,6 +11,7 @@ import {
 import { Dialog } from '../../components/ui/Dialog';
 import { Button } from '../../components/ui/Button';
 import { ProductImage } from '../../components/ProductImage';
+import { ReviewImageStrip } from '../../components/ReviewImages';
 import { formatDate } from '../../lib/format';
 
 export function MyReviewsPage() {
@@ -117,6 +118,7 @@ export function MyReviewsPage() {
                     <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink">
                       {review.content}
                     </p>
+                    <ReviewImageStrip images={review.images} size={60} />
                   </div>
                   <button
                     className="btn btn--ghost btn--sm flex-shrink-0 text-error"

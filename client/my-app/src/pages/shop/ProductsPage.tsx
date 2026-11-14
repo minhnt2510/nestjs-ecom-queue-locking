@@ -4,8 +4,13 @@ import clsx from 'clsx';
 import {
   ChevronLeft,
   ChevronRight,
+  Loader2,
   Search,
+  Sparkles,
 } from 'lucide-react';
+import { toast } from 'sonner';
+import { parseSearchIntent, type SearchIntentResult } from '../../api/ai';
+import { errorMessage } from '../../auth/AuthContext';
 import {
   useBrandControllerFindAll,
   useCategoryControllerFindAll,
@@ -19,7 +24,7 @@ import { Pagination } from '../../components/Pagination';
 import { ProductCard } from '../../components/ProductCard';
 import { ProductFilter } from '../../components/ProductFilter';
 import { AttributeFilter } from '../../components/AttributeFilter';
-import { pickName } from '../../lib/format';
+import { formatVND, pickName } from '../../lib/format';
 
 const PAGE_SIZE = 12;
 
@@ -64,6 +69,8 @@ export function ProductsPage() {
     if (min) p.minPrice = Number(min);
     if (max) p.maxPrice = Number(max);
     if (kw) p.keyword = kw;
+    const minRating = searchParams.get('minRating');
+    if (minRating) p.minRating = Number(minRating);
     const attrs = searchParams.get('attrs');
     if (attrs && categoryId) p.attrs = attrs;
     const sortBy = searchParams.get('sortBy');
@@ -140,9 +147,43 @@ export function ProductsPage() {
     !!categoryId ||
     !!searchParams.get('sellerId') ||
     !!searchParams.get('minPrice') ||
-    !!searchParams.get('maxPrice');
+    !!searchParams.get('maxPrice') ||
+    !!searchParams.get('minRating');
 
   const clearAll = () => setSearchParams(new URLSearchParams());
+
+  // Tìm kiếm nâng cao bằng AI: câu tự nhiên → bộ lọc của trang (từ khóa, danh mục, khoảng giá, sắp xếp)
+  const [aiQuery, setAiQuery] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiResult, setAiResult] = useState<SearchIntentResult | null>(null);
+  const applyIntent = (r: SearchIntentResult, keyword: string | null) => {
+    const next = new URLSearchParams();
+    if (keyword) next.set('keyword', keyword);
+    if (r.categoryId) next.set('categoryId', String(r.categoryId));
+    if (r.brandId) next.set('brandId', String(r.brandId));
+    if (r.minPrice) next.set('minPrice', String(r.minPrice));
+    if (r.maxPrice) next.set('maxPrice', String(r.maxPrice));
+    if (r.sortBy && r.order) {
+      next.set('sortBy', r.sortBy);
+      next.set('order', r.order);
+    }
+    setSearchParams(next);
+  };
+  const runAiSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = aiQuery.trim();
+    if (q.length < 2 || aiLoading) return;
+    setAiLoading(true);
+    try {
+      const { data } = await parseSearchIntent(q);
+      setAiResult(data);
+      applyIntent(data, data.keyword);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setAiLoading(false);
+    }
+  };
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6">
@@ -217,6 +258,61 @@ export function ProductsPage() {
         </div>
 
         <section>
+          {/* tìm kiếm nâng cao bằng AI */}
+          <form
+            onSubmit={runAiSearch}
+            className="mb-3 rounded-lg bg-white px-3 py-2.5 shadow-[var(--shadow-card)]"
+          >
+            <div className="flex items-center gap-2">
+              <Sparkles size={16} className="shrink-0 text-gold" aria-hidden />
+              <input
+                className="input flex-1 !py-2 text-sm"
+                value={aiQuery}
+                onChange={(e) => setAiQuery(e.target.value)}
+                maxLength={300}
+                placeholder="Mô tả thứ bạn cần, ví dụ: áo khoác nam dưới 500k, rẻ nhất trước"
+                aria-label="Tìm kiếm bằng AI"
+              />
+              <button
+                type="submit"
+                disabled={aiLoading || aiQuery.trim().length < 2}
+                className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-accent-strong disabled:opacity-50"
+              >
+                {aiLoading ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Search size={14} aria-hidden />}
+                Tìm bằng AI
+              </button>
+            </div>
+            {aiResult && (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-ink-soft">
+                <span>{aiResult.usedAi ? 'AI hiểu là:' : 'Đã lọc theo:'}</span>
+                {aiResult.categoryName && <span className="rounded-full bg-paper-emit px-2 py-0.5 font-semibold text-ink">Danh mục: {aiResult.categoryName}</span>}
+                {aiResult.brandName && <span className="rounded-full bg-paper-emit px-2 py-0.5 font-semibold text-ink">Thương hiệu: {aiResult.brandName}</span>}
+                {(aiResult.minPrice || aiResult.maxPrice) && (
+                  <span className="rounded-full bg-paper-emit px-2 py-0.5 font-semibold text-ink">
+                    Giá: {aiResult.minPrice ? formatVND(aiResult.minPrice) : '0đ'} – {aiResult.maxPrice ? formatVND(aiResult.maxPrice) : 'không giới hạn'}
+                  </span>
+                )}
+                {aiResult.sortBy === 'price' && (
+                  <span className="rounded-full bg-paper-emit px-2 py-0.5 font-semibold text-ink">{aiResult.order === 'asc' ? 'Giá thấp trước' : 'Giá cao trước'}</span>
+                )}
+                {aiResult.keywords.map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => applyIntent(aiResult, k)}
+                    className={clsx(
+                      'rounded-full border px-2 py-0.5 font-semibold transition-colors',
+                      searchParams.get('keyword') === k ? 'border-accent bg-accent text-white' : 'border-line bg-white text-ink hover:border-accent hover:text-accent',
+                    )}
+                  >
+                    {k}
+                  </button>
+                ))}
+                {aiResult.keywords.length > 1 && <span>(bấm từ khóa để đổi)</span>}
+              </div>
+            )}
+          </form>
+
           {/* sort bar */}
           <div className="flex flex-wrap items-center gap-2 rounded-lg bg-white px-3 py-2.5 shadow-[var(--shadow-card)]">
             <span className="text-xs text-ink-soft">Sắp xếp theo</span>

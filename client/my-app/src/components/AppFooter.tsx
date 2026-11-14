@@ -8,7 +8,7 @@ const FOOTER_COLUMNS: Array<{
   {
     title: 'Chăm sóc khách hàng',
     links: [
-      { label: 'Trung tâm trợ giúp', to: '/products' },
+      { label: 'Quy chế hoạt động', to: '/chinh-sach/quy-che' },
       { label: 'Khám phá các gian hàng', to: '/shops' },
       { label: 'Đăng ký mở gian hàng', to: '/register-seller' },
       { label: 'Kênh người bán', to: '/seller' },
@@ -17,17 +17,16 @@ const FOOTER_COLUMNS: Array<{
   {
     title: 'Về sàn',
     links: [
-      { label: 'Giới thiệu về sàn.', to: '/' },
-      { label: 'Khóa luận tốt nghiệp', to: '/' },
-      { label: 'Điều khoản sử dụng', to: '/' },
-      { label: 'Chính sách bảo mật', to: '/' },
+      { label: 'Giới thiệu về Vendaria', to: '/chinh-sach/quy-che' },
+      { label: 'Điều khoản sử dụng', to: '/chinh-sach/dieu-khoan' },
+      { label: 'Chính sách bảo mật', to: '/chinh-sach/chinh-sach-bao-mat' },
     ],
   },
   {
     title: 'Thanh toán & vận chuyển',
     links: [
       { label: 'Các phương thức thanh toán', to: '/cart' },
-      { label: 'Chính sách vận chuyển', to: '/products' },
+      { label: 'Chính sách vận chuyển', to: '/chinh-sach/quy-che' },
       { label: 'Tra cứu đơn hàng', to: '/orders' },
     ],
   },
@@ -47,7 +46,7 @@ export function AppFooter() {
         {/* thương hiệu */}
         <div>
           <p className="logo logo--light">
-            sàn
+            Vendaria
             <span className="period period--light" aria-hidden />
           </p>
           <p className="mt-3 text-xs leading-relaxed text-white/50">
@@ -91,7 +90,7 @@ export function AppFooter() {
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-white/40">
-          <span>© 2026 sàn. — Khóa luận tốt nghiệp</span>
+          <span>© 2026 Vendaria — Khóa luận tốt nghiệp</span>
           <span>NestJS · Prisma · React</span>
         </div>
       </div>

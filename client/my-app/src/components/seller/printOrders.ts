@@ -40,7 +40,7 @@ export function printLabels(data: FulfillmentControllerPrint200, areas: Area[]) 
       const more = o.items.length > shown.length ? `<tr><td colspan="3" class="muted">… và ${o.items.length - shown.length} dòng hàng khác</td></tr>` : '';
       return `<section class="label">
   <header class="top">
-    <div class="brand"><div class="logo">sàn<span>.</span></div><div class="muted">${esc(carrier)}</div></div>
+    <div class="brand"><div class="logo">Vendaria</div><div class="muted">${esc(carrier)}</div></div>
     <div class="track">
       <div class="barcode">${code128Svg(code, { height: 46, module: 2, quiet: 4 })}</div>
       <div class="code">${esc(code)}</div>
@@ -97,7 +97,7 @@ body{margin:0;background:#eee}
 .muted{color:#444;font-size:7.5pt}
 .b{font-weight:bold}.c{text-align:center}.big{font-size:12pt}
 .top{display:flex;align-items:center;gap:6px;padding:4px 6px;border-bottom:1.5px solid #000}
-.brand{width:28mm}.logo{font-size:17pt;font-weight:900;letter-spacing:-.5px}.logo span{color:#000}
+.brand{width:28mm}.logo{font-size:12pt;font-weight:900;letter-spacing:-.3px}.logo span{color:#000}
 .track{flex:1;text-align:center}.barcode svg{width:100%;height:12mm}
 .code{font-family:'Courier New',monospace;font-weight:bold;font-size:12pt;letter-spacing:2px}
 .route{display:flex;border-bottom:1.5px solid #000}

@@ -52,8 +52,8 @@ export function AuthHero({ title, lede, image, children }: AuthHeroProps) {
       {/* form panel — một phía bên trái */}
       <div className="relative z-10 mx-auto flex min-h-svh w-full max-w-7xl items-center px-4 py-16 lg:px-8">
         <div className="w-full max-w-md">
-          <Link to="/" className="logo logo--light" aria-label="sàn — trang chủ">
-            sàn<span className="period period--light" aria-hidden />
+          <Link to="/" className="logo logo--light" aria-label="Vendaria — trang chủ">
+            Vendaria<span className="period period--light" aria-hidden />
           </Link>
 
           <div className="glass mt-8 rounded-xl p-8 sm:p-10">

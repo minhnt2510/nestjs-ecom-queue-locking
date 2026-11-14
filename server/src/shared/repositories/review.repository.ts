@@ -86,9 +86,9 @@ export class ReviewRepository extends BaseRepository {
     return this.prisma.review.findFirst({ where: { userId, productId } });
   }
 
-  async create(productId: number, userId: number, rating: number, content: string) {
+  async create(productId: number, userId: number, rating: number, content: string, images: string[] = []) {
     return this.prisma.review.create({
-      data: { productId, userId, rating, content },
+      data: { productId, userId, rating, content, images },
       include: reviewInclude,
     });
   }

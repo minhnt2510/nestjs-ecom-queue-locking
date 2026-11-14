@@ -12,6 +12,7 @@ import {
 import type { BuyerOrderControllerFindAll200Item } from '../../api/hooks';
 import { Button } from '../../components/ui/Button';
 import { Dialog } from '../../components/ui/Dialog';
+import { orderTotal } from '../../components/OrderTotals';
 import {
   formatDateTime,
   formatVND,
@@ -106,7 +107,8 @@ export function OrdersPage() {
           </div>
         ) : (
           filtered.map((order) => {
-            const total = order.snapshots.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            // Cùng con số với trang chi tiết đơn và trợ lý AI (đã gồm phí vận chuyển, trừ giảm giá)
+            const total = orderTotal(order);
             const shopName = (order as any).createdBy?.shopName;
             const shopId = (order as any).createdById || (order as any).createdBy?.id;
 
