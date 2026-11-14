@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { Truck } from 'lucide-react';
 import { formatDateTime, shipmentStatusLabel } from '../lib/format';
+import { ShipmentMap } from './ShipmentMap';
 
 export interface ShipmentEventView {
   id: number;
@@ -16,12 +17,33 @@ export interface ShipmentView {
   events: ShipmentEventView[];
 }
 
-/** GĐ3: hành trình vận đơn (mới nhất ở trên) — dùng chung cho người mua và shop. */
-export function ShipmentTracking({ shipment }: { shipment: ShipmentView }) {
+export interface ShipmentTrackingProps {
+  shipment: ShipmentView;
+  shippingAddress?: string | null;
+  shopName?: string | null;
+  shopLocation?: string | null;
+}
+
+/** GĐ3: hành trình vận đơn trực quan với Google Maps và Timeline sự kiện */
+export function ShipmentTracking({
+  shipment,
+  shippingAddress,
+  shopName,
+  shopLocation,
+}: ShipmentTrackingProps) {
   const events = [...shipment.events].reverse();
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2 text-sm">
+    <div className="space-y-4">
+      {/* Live Google Maps Tracking */}
+      <ShipmentMap
+        shippingAddress={shippingAddress}
+        shopName={shopName}
+        shopLocation={shopLocation}
+        status={shipment.status}
+        trackingCode={shipment.trackingCode}
+      />
+
+      <div className="flex flex-wrap items-center gap-2 text-sm pt-2">
         <Truck size={16} className="text-primary" aria-hidden />
         <span className="font-semibold">{shipmentStatusLabel(shipment.status)}</span>
         {shipment.trackingCode ? (

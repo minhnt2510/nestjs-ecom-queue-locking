@@ -89,11 +89,15 @@ export function OrderDetailPage() {
             <OrderStatusTimeline status={order.status} />
           </div>
 
-          {/* GĐ3: hành trình vận đơn */}
+          {/* GĐ3: hành trình vận đơn trực quan với Google Maps */}
           {order.shipment && order.shipment.status !== 'CANCELLED' && (
             <div className="mt-4 rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
-              <h2 className="mb-3 border-b border-line pb-2 text-sm font-bold text-ink">Theo dõi vận chuyển</h2>
-              <ShipmentTracking shipment={order.shipment} />
+              <h2 className="mb-3 border-b border-line pb-2 text-sm font-bold text-ink">Theo dõi hành trình đơn hàng</h2>
+              <ShipmentTracking
+                shipment={order.shipment}
+                shippingAddress={order.shippingAddress}
+                shopName={(order as any).createdBy?.shopName || 'Xưởng chế tác'}
+              />
             </div>
           )}
 
