@@ -7,6 +7,7 @@ declare const google: any;
 declare global {
   interface Window {
     google?: any;
+    gm_authFailure?: () => void;
   }
 }
 
@@ -104,6 +105,15 @@ export function ShipmentMap({
     }
 
     let isMounted = true;
+
+    // Bắt lỗi xác thực Google Maps (khi Key chưa bật Maps JavaScript API hoặc chưa thêm localhost vào Referrers)
+    window.gm_authFailure = () => {
+      console.warn('Google Maps auth failure: Key requires Maps JavaScript API enabled in Google Cloud Console. Falling back to interactive delivery route.');
+      if (isMounted) {
+        setLoadError(true);
+      }
+    };
+
     async function initMap() {
       try {
         setOptions({
