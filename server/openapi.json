@@ -3042,170 +3042,6 @@
         ]
       }
     },
-    "/profile/translations": {
-      "get": {
-        "operationId": "ProfileController_getTranslations",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "number"
-                    },
-                    "userId": {
-                      "type": "number"
-                    },
-                    "languageId": {
-                      "type": "number"
-                    },
-                    "address": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "description": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "createdAt": {
-                      "type": "string"
-                    },
-                    "updatedAt": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "userId",
-                    "languageId",
-                    "address",
-                    "description",
-                    "createdAt",
-                    "updatedAt"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "profile"
-        ]
-      }
-    },
-    "/profile/translations/{languageId}": {
-      "put": {
-        "operationId": "ProfileController_upsertTranslation",
-        "parameters": [
-          {
-            "name": "languageId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "address": {
-                    "type": "string"
-                  },
-                  "description": {
-                    "type": "string"
-                  }
-                },
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "number"
-                    },
-                    "userId": {
-                      "type": "number"
-                    },
-                    "languageId": {
-                      "type": "number"
-                    },
-                    "address": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "description": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "createdAt": {
-                      "type": "string"
-                    },
-                    "updatedAt": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "userId",
-                    "languageId",
-                    "address",
-                    "description",
-                    "createdAt",
-                    "updatedAt"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "profile"
-        ]
-      }
-    },
     "/profile/shop-settings": {
       "get": {
         "operationId": "ProfileController_getShopSettings",
@@ -22760,9 +22596,6 @@
                       "productId": {
                         "type": "number"
                       },
-                      "createdAt": {
-                        "type": "string"
-                      },
                       "product": {
                         "type": "object",
                         "properties": {
@@ -23396,7 +23229,6 @@
                       "id",
                       "userId",
                       "productId",
-                      "createdAt",
                       "product"
                     ],
                     "additionalProperties": false
@@ -23440,9 +23272,6 @@
                     },
                     "productId": {
                       "type": "number"
-                    },
-                    "createdAt": {
-                      "type": "string"
                     },
                     "product": {
                       "type": "object",
@@ -24077,7 +23906,6 @@
                     "id",
                     "userId",
                     "productId",
-                    "createdAt",
                     "product"
                   ],
                   "additionalProperties": false

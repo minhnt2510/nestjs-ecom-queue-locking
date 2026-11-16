@@ -1560,7 +1560,9 @@ const BULK_ITEMS: ProductDef[] = [
 ];
 
 async function seed() {
-  console.log(`🚀 Bắt đầu gieo mầm ${BULK_ITEMS.length} sản phẩm mới chân thực...`);
+  console.log(
+    `🚀 Bắt đầu gieo mầm ${BULK_ITEMS.length} sản phẩm mới chân thực...`,
+  );
 
   const lang = await prisma.language.findFirst({ where: { code: 'vi' } });
   if (!lang) throw new Error('Không tìm thấy ngôn ngữ vi');
@@ -1657,11 +1659,7 @@ async function seed() {
             description: item.desc,
           },
         },
-        categories: {
-          create: {
-            categoryId: cat.id,
-          },
-        },
+        categoryIds: [cat.id],
         skus: {
           create: {
             value: 'Tiêu chuẩn',
@@ -1676,15 +1674,21 @@ async function seed() {
 
     createdCount++;
     if (createdCount % 20 === 0 || createdCount === BULK_ITEMS.length) {
-      console.log(`  + Đã thêm ${createdCount}/${BULK_ITEMS.length} sản phẩm...`);
+      console.log(
+        `  + Đã thêm ${createdCount}/${BULK_ITEMS.length} sản phẩm...`,
+      );
     }
   }
 
   const finalTotal = await prisma.product.count();
   console.log(`\n🎉 HOÀN THÀNH XUẤT SẮC!`);
   console.log(`  - Số sản phẩm mới tạo: ${createdCount}`);
-  console.log(`  - Tổng số sản phẩm trong cơ sở dữ liệu hiện tại: ${finalTotal}`);
-  console.log(`  - Số trang sản phẩm (12 sp/trang): ${Math.ceil(finalTotal / 12)} TRANG!`);
+  console.log(
+    `  - Tổng số sản phẩm trong cơ sở dữ liệu hiện tại: ${finalTotal}`,
+  );
+  console.log(
+    `  - Số trang sản phẩm (12 sp/trang): ${Math.ceil(finalTotal / 12)} TRANG!`,
+  );
 
   await prisma.$disconnect();
 }

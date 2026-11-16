@@ -1,11 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  ParseIntPipe,
-  Put,
-} from '@nestjs/common';
+import { Body, Controller, Get, Put } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ZodSerializerDto } from 'nestjs-zod';
 import { CurrentUser } from '../../../shared/decorators/current-user.decorator.js';
@@ -19,8 +12,6 @@ import {
   ShopSettingsDto,
   ShopSettingsResponseDto,
   UpdateProfileDto,
-  UpsertUserTranslationDto,
-  UserTranslationResponseDto,
 } from './dto/profile.dto.js';
 import { ProfileService } from './profile.service.js';
 
@@ -42,24 +33,6 @@ export class ProfileController {
   @ZodSerializerDto(ProfileResponseDto)
   updateProfile(@CurrentUser() user: AuthUser, @Body() dto: UpdateProfileDto) {
     return this.profileService.updateProfile(user.sub, dto);
-  }
-
-  @Get('translations')
-  @ApiZodOkResponse(UserTranslationResponseDto)
-  getTranslations(@CurrentUser() user: AuthUser) {
-    return this.profileService.getTranslations(user.sub);
-  }
-
-  @Put('translations/:languageId')
-  @ApiZodBody(UpsertUserTranslationDto)
-  @ApiZodOkResponse(UserTranslationResponseDto)
-  @ZodSerializerDto(UserTranslationResponseDto)
-  upsertTranslation(
-    @CurrentUser() user: AuthUser,
-    @Param('languageId', ParseIntPipe) languageId: number,
-    @Body() dto: UpsertUserTranslationDto,
-  ) {
-    return this.profileService.upsertTranslation(user.sub, languageId, dto);
   }
 
   @Get('shop-settings')

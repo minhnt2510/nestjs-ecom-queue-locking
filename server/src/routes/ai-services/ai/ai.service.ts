@@ -315,7 +315,7 @@ Không nhắc tên trường hay mã viết hoa trong dữ liệu (như shopEvid
               },
             },
             ...(dto.categoryId
-              ? [{ categories: { some: { categoryId: dto.categoryId } } }]
+              ? [{ categoryIds: { has: dto.categoryId } }]
               : []),
           ],
           deletedAt: null,
@@ -993,14 +993,8 @@ Trả về JSON DUY NHẤT:
           },
         },
         {
-          categories: {
-            some: {
-              category: {
-                translations: {
-                  some: { name: { contains: kw, mode: 'insensitive' } },
-                },
-              },
-            },
+          categoryIds: {
+            hasSome: await this.categoryIdsByName(kw, 'contains'),
           },
         },
       );
@@ -1008,15 +1002,7 @@ Trả về JSON DUY NHẤT:
 
     for (const name of aiCategories) {
       primaryConditions.push({
-        categories: {
-          some: {
-            category: {
-              translations: {
-                some: { name: { equals: name, mode: 'insensitive' } },
-              },
-            },
-          },
-        },
+        categoryIds: { hasSome: await this.categoryIdsByName(name, 'equals') },
       });
     }
 
@@ -1305,5 +1291,19 @@ Hãy trả về JSON đúng định dạng:
     };
 
     return response;
+  }
+
+  /** Id các danh mục có tên khớp (chứa hoặc bằng) chuỗi, không phân biệt hoa thường. */
+  private async categoryIdsByName(name: string, mode: 'contains' | 'equals') {
+    const rows = await this.prisma.category.findMany({
+      where: {
+        deletedAt: null,
+        translations: {
+          some: { name: { [mode]: name, mode: 'insensitive' } },
+        },
+      },
+      select: { id: true },
+    });
+    return rows.map((r) => r.id);
   }
 }

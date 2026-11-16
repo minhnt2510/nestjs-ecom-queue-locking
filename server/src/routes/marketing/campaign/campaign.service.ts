@@ -438,10 +438,9 @@ export class CampaignService implements OnModuleInit {
           perUserLimit: reg.campaign.perUserLimit,
         },
       });
-      await tx.promotionProduct.createMany({
-        data: [{ promotionId, productId: reg.productId }],
-        skipDuplicates: true,
-      });
+      await tx.$executeRaw`
+        UPDATE "Promotion" SET "productIds" = array_append("productIds", ${reg.productId}::int)
+         WHERE "id" = ${promotionId} AND NOT (${reg.productId}::int = ANY("productIds"))`;
       await tx.campaignRegistration.update({
         where: { id: reg.id },
         data: { promotionId },
@@ -773,7 +772,7 @@ export class CampaignService implements OnModuleInit {
             isDraft: true,
             moderationStatus: true,
             deletedAt: true,
-            categories: { select: { categoryId: true } },
+            categoryIds: true,
           },
         },
       },
@@ -786,7 +785,7 @@ export class CampaignService implements OnModuleInit {
       facts: {
         price: Math.round(sku.price),
         stock: sku.stock,
-        categoryIds: p.categories.map((c) => c.categoryId),
+        categoryIds: p.categoryIds,
         sellable:
           p.isPublic &&
           !p.isDraft &&

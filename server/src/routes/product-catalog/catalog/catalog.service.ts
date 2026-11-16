@@ -263,7 +263,7 @@ export class CatalogService {
           select: { name: true, description: true },
           take: 1,
         },
-        categories: { select: { categoryId: true } },
+        categoryIds: true,
         skus: {
           where: { deletedAt: null },
           select: {
@@ -285,7 +285,7 @@ export class CatalogService {
         const c = completeness({
           name,
           description: p.translations[0]?.description ?? '',
-          categoryCount: p.categories.length,
+          categoryCount: p.categoryIds.length,
           skus: p.skus,
         });
         return {
@@ -298,7 +298,7 @@ export class CatalogService {
           minPrice: p.skus.length
             ? Math.min(...p.skus.map((s) => s.price))
             : null,
-          categoryIds: p.categories.map((x) => x.categoryId),
+          categoryIds: p.categoryIds,
           score: c.score,
           missing: c.missing,
           createdAt: p.createdAt,
@@ -369,20 +369,12 @@ export class CatalogService {
       if (!cat) throw new BadRequestException('Danh mục không tồn tại.');
       changed =
         dto.action === 'ADD_CATEGORY'
-          ? (
-              await this.prisma.productsCategory.createMany({
-                data: ownedIds.map((productId) => ({
-                  productId,
-                  categoryId: cat.id,
-                })),
-                skipDuplicates: true,
-              })
-            ).count
-          : (
-              await this.prisma.productsCategory.deleteMany({
-                where: { categoryId: cat.id, productId: { in: ownedIds } },
-              })
-            ).count;
+          ? await this.prisma.$executeRaw`
+                UPDATE "Product" SET "categoryIds" = array_append("categoryIds", ${cat.id}::int)
+                 WHERE "id" = ANY(${ownedIds}::int[]) AND NOT (${cat.id}::int = ANY("categoryIds"))`
+          : await this.prisma.$executeRaw`
+                UPDATE "Product" SET "categoryIds" = array_remove("categoryIds", ${cat.id}::int)
+                 WHERE "id" = ANY(${ownedIds}::int[]) AND ${cat.id}::int = ANY("categoryIds")`;
     } else {
       const promo = await this.prisma.promotion.findFirst({
         where: { id: dto.promotionId, createdById: shopId, deletedAt: null },
@@ -397,15 +389,16 @@ export class CatalogService {
           'Chỉ áp hàng loạt được cho Giảm giá sản phẩm và Combo (Flash sale chọn theo SKU, voucher áp cả shop).',
         );
       }
-      changed = (
-        await this.prisma.promotionProduct.createMany({
-          data: ownedIds.map((productId) => ({
-            promotionId: promo.id,
-            productId,
-          })),
-          skipDuplicates: true,
-        })
-      ).count;
+      // Thêm các sản phẩm chưa có vào Promotion.productIds; `changed` = số sản phẩm mới thêm.
+      const [row] = await this.prisma.$queryRaw<Array<{ added: number }>>`
+        WITH cur AS (SELECT "productIds" FROM "Promotion" WHERE "id" = ${promo.id} FOR UPDATE),
+             upd AS (
+               UPDATE "Promotion"
+                  SET "productIds" = ARRAY(SELECT DISTINCT unnest("productIds" || ${ownedIds}::int[]) ORDER BY 1)
+                WHERE "id" = ${promo.id}
+            RETURNING cardinality("productIds") AS n)
+        SELECT (upd.n - cardinality(cur."productIds"))::int AS added FROM upd, cur`;
+      changed = row?.added ?? 0;
     }
     return { action: dto.action, changed, skipped };
   }

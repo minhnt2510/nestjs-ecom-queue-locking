@@ -40,6 +40,16 @@ const ORDER_SELECT = {
   },
 } satisfies Prisma.OrderSelect;
 
+/** Một mốc trong lịch sử hồ sơ rủi ro (lưu trong cột JSON `RiskCase.events`, mới nhất trước). */
+export interface RiskCaseEvent {
+  id: number;
+  actorId: number | null;
+  action: string;
+  reason: string | null;
+  evidence: unknown;
+  createdAt: string;
+}
+
 @Injectable()
 export class RiskService {
   private readonly logger = new Logger(RiskService.name);
@@ -134,12 +144,9 @@ export class RiskService {
               where: { id: current.id },
               data: { status: 'EXPIRED' },
             });
-            await tx.riskCaseEvent.create({
-              data: {
-                caseId: current.id,
-                action: 'AUTO_EXPIRED',
-                reason: 'Không còn đạt ngưỡng cảnh báo trong 30 ngày gần nhất',
-              },
+            await this.addEvent(tx, current.id, {
+              action: 'AUTO_EXPIRED',
+              reason: 'Không còn đạt ngưỡng cảnh báo trong 30 ngày gần nhất',
             });
             return {
               changed: true,
@@ -197,16 +204,13 @@ export class RiskService {
             : await tx.riskCase.create({
                 data: { subjectType, subjectId, rule, ...data },
               });
-          await tx.riskCaseEvent.create({
-            data: {
-              caseId: riskCase.id,
-              action: !current
-                ? 'DETECTED'
-                : reopened
-                  ? 'REOPENED'
-                  : 'EVIDENCE_UPDATED',
-              evidence,
-            },
+          await this.addEvent(tx, riskCase.id, {
+            action: !current
+              ? 'DETECTED'
+              : reopened
+                ? 'REOPENED'
+                : 'EVIDENCE_UPDATED',
+            evidence,
           });
           return {
             changed: true,
@@ -359,7 +363,6 @@ export class RiskService {
   async detail(id: number) {
     const riskCase = await this.prisma.riskCase.findUnique({
       where: { id },
-      include: { events: { orderBy: { id: 'desc' }, take: 100 } },
     });
     if (!riskCase) throw new NotFoundException('Không tìm thấy hồ sơ rủi ro');
     const subject = await this.prisma.user.findUnique({
@@ -368,6 +371,7 @@ export class RiskService {
     });
     return {
       ...riskCase,
+      events: (riskCase.events as unknown as RiskCaseEvent[]).slice(0, 100),
       subject: subject
         ? { id: subject.id, name: subject.name, shopName: subject.shopName }
         : null,
@@ -409,13 +413,10 @@ export class RiskService {
           where: { id },
           data: { status },
         });
-        await tx.riskCaseEvent.create({
-          data: {
-            caseId: id,
-            actorId,
-            action: `REVIEW_${status}`,
-            reason: reason?.trim(),
-          },
+        await this.addEvent(tx, id, {
+          actorId,
+          action: `REVIEW_${status}`,
+          reason: reason?.trim(),
         });
         return next;
       },
@@ -435,16 +436,13 @@ export class RiskService {
       snapshotValue: riskCase.snapshotValue,
       orderIds: evidence.orderIds as number[],
     });
-    await this.prisma.riskCaseEvent.create({
-      data: {
-        caseId: id,
-        actorId,
-        action: 'AI_SUMMARY_REQUESTED',
-        evidence: {
-          model: result.model,
-          summary: result.text,
-          evidenceVersion: riskCase.evidenceVersion,
-        },
+    await this.addEvent(this.prisma, id, {
+      actorId,
+      action: 'AI_SUMMARY_REQUESTED',
+      evidence: {
+        model: result.model,
+        summary: result.text,
+        evidenceVersion: riskCase.evidenceVersion,
       },
     });
     return {
@@ -452,5 +450,29 @@ export class RiskService {
       model: result.model,
       evidenceVersion: riskCase.evidenceVersion,
     };
+  }
+
+  /** Thêm một mốc vào đầu lịch sử hồ sơ (một câu UPDATE nên an toàn khi chạy đồng thời). */
+  private addEvent(
+    db: Prisma.TransactionClient | PrismaService,
+    caseId: number,
+    e: {
+      action: string;
+      actorId?: number | null;
+      reason?: string | null;
+      evidence?: unknown;
+    },
+  ) {
+    const entry = JSON.stringify({
+      actorId: e.actorId ?? null,
+      action: e.action,
+      reason: e.reason ?? null,
+      evidence: e.evidence ?? null,
+      createdAt: new Date().toISOString(),
+    });
+    return db.$executeRaw`
+      UPDATE "RiskCase"
+         SET "events" = jsonb_build_array(${entry}::jsonb || jsonb_build_object('id', jsonb_array_length("events") + 1)) || "events"
+       WHERE "id" = ${caseId}`;
   }
 }

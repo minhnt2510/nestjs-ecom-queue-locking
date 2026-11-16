@@ -159,7 +159,7 @@ export class PromotionService {
         comboPercent: dto.comboPercent ?? null,
         comboPrice: dto.comboPrice ?? null,
         createdById: userId,
-        products: { create: productIds.map((productId) => ({ productId })) },
+        productIds,
         flashItems: {
           create: flashItems.map((f) => ({
             skuId: f.skuId,
@@ -249,12 +249,7 @@ export class PromotionService {
           comboGetQty: dto.comboGetQty,
           comboPercent: dto.comboPercent,
           comboPrice: dto.comboPrice,
-          products: productIds
-            ? {
-                deleteMany: {},
-                create: productIds.map((productId) => ({ productId })),
-              }
-            : undefined,
+          productIds: productIds ?? undefined,
         },
       });
     });

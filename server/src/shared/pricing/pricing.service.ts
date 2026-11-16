@@ -77,13 +77,13 @@ export class PricingService {
           type: { in: ['DISCOUNT', 'FLASH_SALE'] },
           createdById: { in: shopIds },
           discountPercent: { gt: 0 },
-          products: { some: { productId: { in: productIds } } },
+          productIds: { hasSome: productIds },
         },
         select: {
           id: true,
           type: true,
           discountPercent: true,
-          products: { select: { productId: true } },
+          productIds: true,
           _count: { select: { flashItems: true } },
         },
       }),
@@ -122,13 +122,12 @@ export class PricingService {
           comboGetQty: true,
           comboPercent: true,
           comboPrice: true,
-          products: { select: { productId: true } },
+          productIds: true,
         },
       }),
       wanted.length
         ? db.promotion.findMany({
             where: { code: { in: wanted }, type: 'VOUCHER', deletedAt: null },
-            include: { products: { select: { productId: true } } },
           })
         : Promise.resolve([]),
     ]);
@@ -139,7 +138,7 @@ export class PricingService {
       .map((p) => ({
         promotionId: p.id,
         percent: p.discountPercent,
-        productIds: p.products.map((x) => x.productId),
+        productIds: p.productIds,
       }));
 
     const usedFlash = flashItems.length
@@ -170,7 +169,7 @@ export class PricingService {
       name: c.name,
       shopId: c.createdById,
       kind: c.comboType!,
-      productIds: c.products.map((p) => p.productId),
+      productIds: c.productIds,
       buyQty: c.comboBuyQty ?? 0,
       getQty: c.comboGetQty,
       percent: c.comboPercent,
@@ -193,7 +192,7 @@ export class PricingService {
         amount: v.discountAmount,
         maxDiscount: v.maxDiscount,
         minOrderValue: v.minOrderValue,
-        productIds: v.products.map((p) => p.productId),
+        productIds: v.productIds,
         eligible: check.ok,
         ineligibleReason: check.reason ?? undefined,
       });

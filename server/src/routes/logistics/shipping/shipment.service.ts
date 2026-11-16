@@ -10,12 +10,12 @@ import {
 import { randomUUID } from 'node:crypto';
 import type {
   OrderStatus,
-  Prisma,
   ShipmentStatus,
 } from '../../../../generated/prisma/client.js';
 import { ConfigService } from '../../../shared/config/config.service.js';
 import { JobRunnerService } from '../../../shared/jobs/job-runner.service.js';
 import { PrismaService } from '../../../shared/services/prisma.service.js';
+import { appendShipmentEvent } from '../../../shared/shipping/shipment-events.js';
 import { totalWeight } from '../../../shared/shipping/shipping.tariff.js';
 import { OrderService } from '../../ordering/order/order.service.js';
 import type {
@@ -85,13 +85,9 @@ const EVENT_NOTES: Record<ShipmentStatus, string> = {
   CANCELLED: 'Vận đơn đã hủy.',
 };
 
-const shipmentInclude = {
-  events: { orderBy: { occurredAt: 'asc' as const } },
-} satisfies Prisma.ShipmentInclude;
-
 /**
  * Vận đơn (GĐ3.6–3.8). Shop tạo vận đơn cho đơn đã xác nhận; hãng mô phỏng báo hành trình qua webhook có ký,
- * mỗi mốc ghi một ShipmentEvent (chống trùng theo eventKey) và đổi trạng thái đơn qua job nền (thử lại khi lỗi).
+ * mỗi mốc ghi vào Shipment.events (chống trùng theo eventKey) và đổi trạng thái đơn qua job nền (thử lại khi lỗi).
  */
 @Injectable()
 export class ShipmentService implements OnModuleInit {
@@ -132,7 +128,6 @@ export class ShipmentService implements OnModuleInit {
     await this.orderService.findOneManage(orderId, userId, roleName);
     return this.prisma.shipment.findUnique({
       where: { orderId },
-      include: shipmentInclude,
     });
   }
 
@@ -214,7 +209,6 @@ export class ShipmentService implements OnModuleInit {
     });
     return this.prisma.shipment.findUniqueOrThrow({
       where: { id: shipment },
-      include: shipmentInclude,
     });
   }
 
@@ -233,7 +227,6 @@ export class ShipmentService implements OnModuleInit {
     });
     return this.prisma.shipment.findUniqueOrThrow({
       where: { id: shipment.id },
-      include: shipmentInclude,
     });
   }
 
@@ -284,7 +277,6 @@ export class ShipmentService implements OnModuleInit {
     }
     return this.prisma.shipment.findUniqueOrThrow({
       where: { id: shipment.id },
-      include: shipmentInclude,
     });
   }
 
@@ -322,22 +314,16 @@ export class ShipmentService implements OnModuleInit {
     occurredAt?: Date;
   }) {
     const result = await this.prisma.$transaction(async (tx) => {
-      const inserted = await tx.shipmentEvent.createMany({
-        data: [
-          {
-            shipmentId: e.shipmentId,
-            eventKey: e.eventKey,
-            status: e.status,
-            note: e.note || EVENT_NOTES[e.status],
-            occurredAt: e.occurredAt ?? new Date(),
-          },
-        ],
-        skipDuplicates: true,
+      const inserted = await appendShipmentEvent(tx, e.shipmentId, {
+        eventKey: e.eventKey,
+        status: e.status,
+        note: e.note || EVENT_NOTES[e.status],
+        occurredAt: e.occurredAt ?? new Date(),
       });
       const shipment = await tx.shipment.findUniqueOrThrow({
         where: { id: e.shipmentId },
       });
-      if (inserted.count === 0)
+      if (!inserted)
         return {
           duplicate: true,
           status: shipment.status,
@@ -405,17 +391,11 @@ export class ShipmentService implements OnModuleInit {
         data: { trackingCode },
       });
       if (set.count !== 1) return;
-      await tx.shipmentEvent.createMany({
-        data: [
-          {
-            shipmentId,
-            eventKey: `created:${trackingCode}`,
-            status: 'CREATED',
-            note: EVENT_NOTES.CREATED,
-            occurredAt: new Date(),
-          },
-        ],
-        skipDuplicates: true,
+      await appendShipmentEvent(tx, shipmentId, {
+        eventKey: `created:${trackingCode}`,
+        status: 'CREATED',
+        note: EVENT_NOTES.CREATED,
+        occurredAt: new Date(),
       });
     });
   }

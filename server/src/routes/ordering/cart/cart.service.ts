@@ -95,10 +95,10 @@ export class CartService {
     );
     const productDiscount = new Map<number, number>();
     for (const promo of promotions) {
-      for (const link of promo.products) {
-        const current = productDiscount.get(link.productId) ?? 0;
+      for (const productId of promo.productIds) {
+        const current = productDiscount.get(productId) ?? 0;
         if (promo.discountPercent > current) {
-          productDiscount.set(link.productId, promo.discountPercent);
+          productDiscount.set(productId, promo.discountPercent);
         }
       }
     }
@@ -178,8 +178,8 @@ export class CartService {
   }
 
   private async assertNotPaymentLocked(id: number, userId: number) {
-    const lock = await this.prisma.paymentCartLock.findFirst({
-      where: { cartItemId: id, paymentIntent: { userId, status: 'PENDING' } },
+    const lock = await this.prisma.cartItem.findFirst({
+      where: { id, lockedPayment: { userId, status: 'PENDING' } },
     });
     if (lock) {
       throw new BadRequestException(

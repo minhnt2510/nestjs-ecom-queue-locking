@@ -45,9 +45,7 @@ const orderInclude = {
   // productId của SKU để trang chi tiết đơn dẫn tới đúng trang sản phẩm (viết đánh giá)
   snapshots: { include: { sku: { select: { productId: true } } } },
   // GĐ3: vận đơn và hành trình (seller/buyer/admin cùng đọc)
-  shipment: {
-    include: { events: { orderBy: { occurredAt: 'asc' as const } } },
-  },
+  shipment: true,
   history: {
     orderBy: { createdAt: 'desc' },
   },
@@ -141,6 +139,7 @@ export class OrderRepository extends BaseRepository {
         ...(status ? { status: status as OrderStatus } : {}),
       },
       include: orderInclude,
+      omit: { checkoutKey: true },
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -149,6 +148,7 @@ export class OrderRepository extends BaseRepository {
     return this.prisma.order.findFirst({
       where: { id, userId, deletedAt: null },
       include: orderInclude,
+      omit: { checkoutKey: true },
     });
   }
 
@@ -176,6 +176,7 @@ export class OrderRepository extends BaseRepository {
     };
     return this.prisma.order.findMany({
       where,
+      omit: { checkoutKey: true },
       include: {
         ...orderInclude,
         user: { select: { id: true, name: true, email: true } },
@@ -244,6 +245,7 @@ export class OrderRepository extends BaseRepository {
     const [items, total, grouped] = await Promise.all([
       this.prisma.order.findMany({
         where,
+        omit: { checkoutKey: true },
         include: {
           ...orderInclude,
           user: { select: { id: true, name: true, email: true } },
@@ -412,6 +414,7 @@ export class OrderRepository extends BaseRepository {
     };
     return this.prisma.order.findFirst({
       where,
+      omit: { checkoutKey: true },
       include: {
         ...orderInclude,
         user: { select: { id: true, name: true, email: true } },
@@ -469,6 +472,7 @@ export class OrderRepository extends BaseRepository {
       where: { id: orderId },
       data: { sellerNote, updatedById: shopId },
       include: orderInclude,
+      omit: { checkoutKey: true },
     });
   }
 
@@ -609,6 +613,7 @@ export class OrderRepository extends BaseRepository {
       const updated = await tx.order.findUniqueOrThrow({
         where: { id: orderId },
         include: orderInclude,
+        omit: { checkoutKey: true },
       });
       return Object.assign(updated, {
         previousStatus: order.status as OrderStatus,
@@ -635,17 +640,13 @@ export class OrderRepository extends BaseRepository {
       await lockCheckout(tx, userId);
       // GĐ1.13: gửi lại cùng requestKey (nhấn lặp, mạng chập chờn) trả về đúng các đơn đã tạo.
       if (requestKey) {
-        const previous = await tx.checkoutRequest.findUnique({
-          where: { userId_requestKey: { userId, requestKey } },
+        const orders = await tx.order.findMany({
+          where: { userId, checkoutKey: requestKey },
+          include: orderInclude,
+          omit: { checkoutKey: true },
+          orderBy: { id: 'asc' },
         });
-        if (previous) {
-          const orders = await tx.order.findMany({
-            where: { id: { in: previous.orderIds }, userId },
-            include: orderInclude,
-            orderBy: { id: 'asc' },
-          });
-          return { orders, replayed: true };
-        }
+        if (orders.length) return { orders, replayed: true };
       }
       const items = await tx.cartItem.findMany({
         where: {
@@ -678,10 +679,10 @@ export class OrderRepository extends BaseRepository {
         );
       }
       // Không đặt COD bằng cart item đang được giữ cho giao dịch VNPAY chưa kết thúc.
-      const reserved = await tx.paymentCartLock.count({
+      const reserved = await tx.cartItem.count({
         where: {
-          cartItemId: { in: items.map((i) => i.id) },
-          paymentIntent: { status: 'PENDING', expiresAt: { gt: new Date() } },
+          id: { in: items.map((i) => i.id) },
+          lockedPayment: { status: 'PENDING', expiresAt: { gt: new Date() } },
         },
       });
       if (reserved > 0) {
@@ -815,6 +816,7 @@ export class OrderRepository extends BaseRepository {
             shippingProvinceCode: provinceCode,
             // GĐ7.6/7.8: quy kết bài đăng (ref) và khuyến mãi đã áp
             refPostId: refPostOf(shopItems),
+            checkoutKey: requestKey ?? null,
             promotionIds: appliedPromotionIds(quote, shopId ?? 0),
             snapshots: {
               create: shopSnapshotRows,
@@ -869,19 +871,10 @@ export class OrderRepository extends BaseRepository {
           payload: { paymentMethod: 'COD', buyerId: userId },
         });
       }
-      if (requestKey) {
-        await tx.checkoutRequest.create({
-          data: {
-            userId,
-            requestKey,
-            orderIds: createdOrders.map((o) => o.id),
-          },
-        });
-      }
-
       const orders = await tx.order.findMany({
         where: { id: { in: createdOrders.map((o) => o.id) } },
         include: orderInclude,
+        omit: { checkoutKey: true },
         orderBy: { id: 'asc' },
       });
       return { orders, replayed: false };
@@ -893,6 +886,7 @@ export class OrderRepository extends BaseRepository {
       const order = await tx.order.findFirst({
         where: { id, userId, deletedAt: null },
         include: orderInclude,
+        omit: { checkoutKey: true },
       });
 
       if (!order) {
@@ -964,6 +958,7 @@ export class OrderRepository extends BaseRepository {
       return tx.order.findUniqueOrThrow({
         where: { id },
         include: orderInclude,
+        omit: { checkoutKey: true },
       });
     });
   }
@@ -1016,6 +1011,7 @@ export class OrderRepository extends BaseRepository {
       return tx.order.findUniqueOrThrow({
         where: { id },
         include: orderInclude,
+        omit: { checkoutKey: true },
       });
     });
   }

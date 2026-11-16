@@ -38,20 +38,18 @@ export async function withAdminAccessMutation<T>(
           parentSellerId: null,
           role: { name: ROLES.ADMIN, isActive: true, deletedAt: null },
         },
-        select: {
-          role: {
-            select: {
-              permissions: {
-                where: {
-                  permission: { name: requiredPermission, deletedAt: null },
-                },
-                select: { permissionId: true },
-              },
-            },
-          },
-        },
+        select: { role: { select: { permissionIds: true } } },
       });
-      if (!actor?.role.permissions.length) {
+      const granted = actor
+        ? await tx.permission.count({
+            where: {
+              id: { in: actor.role.permissionIds },
+              name: requiredPermission,
+              deletedAt: null,
+            },
+          })
+        : 0;
+      if (!granted) {
         throw new ForbiddenException(
           'Chỉ quản trị viên có quyền hiện hành mới được thực hiện thao tác này.',
         );
@@ -67,17 +65,18 @@ export async function withAdminAccessMutation<T>(
             some: { status: 'ACTIVE', deletedAt: null, parentSellerId: null },
           },
         },
-        select: {
-          permissions: {
-            where: { permission: { deletedAt: null } },
-            select: { permission: { select: { name: true } } },
-          },
-        },
+        select: { permissionIds: true },
       });
+      const live = await tx.permission.findMany({
+        where: {
+          id: { in: [...new Set(adminRoles.flatMap((r) => r.permissionIds))] },
+          deletedAt: null,
+        },
+        select: { id: true, name: true },
+      });
+      const nameById = new Map(live.map((p) => [p.id, p.name]));
       const canRecover = adminRoles.some((role) => {
-        const names = new Set(
-          role.permissions.map((entry) => entry.permission.name),
-        );
+        const names = new Set(role.permissionIds.map((id) => nameById.get(id)));
         return RECOVERY_PERMISSIONS.every((name) => names.has(name));
       });
       if (!canRecover) {

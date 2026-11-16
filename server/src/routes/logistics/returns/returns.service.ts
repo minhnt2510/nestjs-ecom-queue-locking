@@ -17,6 +17,7 @@ import { InventoryService } from '../../../shared/inventory/inventory.service.js
 import { JobRunnerService } from '../../../shared/jobs/job-runner.service.js';
 import { WalletRepository } from '../../../shared/repositories/wallet.repository.js';
 import { PrismaService } from '../../../shared/services/prisma.service.js';
+import { shipmentEvents } from '../../../shared/shipping/shipment-events.js';
 import { sellerNet } from '../../../shared/utils/money.js';
 import { NotificationService } from '../../communication/notification/notification.service.js';
 import { AiService } from '../../ai-services/ai/ai.service.js';
@@ -533,10 +534,7 @@ export class ReturnsService implements OnModuleInit {
                 trackingCode: true,
                 status: true,
                 provider: true,
-                events: {
-                  select: { status: true, note: true, occurredAt: true },
-                  orderBy: { occurredAt: 'asc' },
-                },
+                events: true,
               },
             },
           },
@@ -669,7 +667,11 @@ export class ReturnsService implements OnModuleInit {
               trackingCode: order.shipment.trackingCode,
               status: order.shipment.status,
               provider: order.shipment.provider,
-              events: order.shipment.events,
+              events: shipmentEvents(order.shipment.events).map((e) => ({
+                status: e.status,
+                note: e.note,
+                occurredAt: new Date(e.occurredAt),
+              })),
             }
           : null,
       },

@@ -895,31 +895,6 @@ export type ProfileControllerUpdateProfile200 = {
   updatedAt: string;
 };
 
-export type ProfileControllerGetTranslations200 = {
-  id: number;
-  userId: number;
-  languageId: number;
-  address: string | null;
-  description: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type ProfileControllerUpsertTranslationBody = {
-  address?: string;
-  description?: string;
-};
-
-export type ProfileControllerUpsertTranslation200 = {
-  id: number;
-  userId: number;
-  languageId: number;
-  address: string | null;
-  description: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
-
 export type ProfileControllerGetShopSettings200 = {
   id: number;
   shopName?: string | null;
@@ -5846,7 +5821,6 @@ export type WishlistControllerFindAll200Item = {
   id: number;
   userId: number;
   productId: number;
-  createdAt: string;
   product: WishlistControllerFindAll200ItemProduct;
 };
 
@@ -6014,7 +5988,6 @@ export type WishlistControllerAdd200 = {
   id: number;
   userId: number;
   productId: number;
-  createdAt: string;
   product: WishlistControllerAdd200Product;
 };
 
@@ -15349,184 +15322,6 @@ export function useProfileControllerUpdateProfile<TData = Awaited<ReturnType<typ
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getProfileControllerUpdateProfileQueryOptions(profileControllerUpdateProfileBody,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-export const profileControllerGetTranslations = (
-     options?: AxiosRequestConfig
- ): Promise<AxiosResponse<ProfileControllerGetTranslations200>> => {
-
-
-    return axios.default.get(
-      `/profile/translations`,options
-    );
-  }
-
-
-
-
-export const getProfileControllerGetTranslationsQueryKey = () => {
-    return [
-    `/profile/translations`
-    ] as const;
-    }
-
-
-export const getProfileControllerGetTranslationsQueryOptions = <TData = Awaited<ReturnType<typeof profileControllerGetTranslations>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetTranslations>>, TError, TData>>, axios?: AxiosRequestConfig}
-) => {
-
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getProfileControllerGetTranslationsQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof profileControllerGetTranslations>>> = ({ signal }) => profileControllerGetTranslations({ signal, ...axiosOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetTranslations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ProfileControllerGetTranslationsQueryResult = NonNullable<Awaited<ReturnType<typeof profileControllerGetTranslations>>>
-export type ProfileControllerGetTranslationsQueryError = AxiosError<unknown>
-
-
-export function useProfileControllerGetTranslations<TData = Awaited<ReturnType<typeof profileControllerGetTranslations>>, TError = AxiosError<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetTranslations>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof profileControllerGetTranslations>>,
-          TError,
-          Awaited<ReturnType<typeof profileControllerGetTranslations>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProfileControllerGetTranslations<TData = Awaited<ReturnType<typeof profileControllerGetTranslations>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetTranslations>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof profileControllerGetTranslations>>,
-          TError,
-          Awaited<ReturnType<typeof profileControllerGetTranslations>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProfileControllerGetTranslations<TData = Awaited<ReturnType<typeof profileControllerGetTranslations>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetTranslations>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
-export function useProfileControllerGetTranslations<TData = Awaited<ReturnType<typeof profileControllerGetTranslations>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetTranslations>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getProfileControllerGetTranslationsQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-export const profileControllerUpsertTranslation = (
-    languageId: number,
-    profileControllerUpsertTranslationBody: ProfileControllerUpsertTranslationBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<ProfileControllerUpsertTranslation200>> => {
-
-
-    return axios.default.put(
-      `/profile/translations/${languageId}`,
-      profileControllerUpsertTranslationBody,options
-    );
-  }
-
-
-
-
-export const getProfileControllerUpsertTranslationQueryKey = (languageId: number,
-    profileControllerUpsertTranslationBody?: ProfileControllerUpsertTranslationBody,) => {
-    return [
-    'PUT', `/profile/translations/${languageId}`, profileControllerUpsertTranslationBody
-    ] as const;
-    }
-
-
-export const getProfileControllerUpsertTranslationQueryOptions = <TData = Awaited<ReturnType<typeof profileControllerUpsertTranslation>>, TError = AxiosError<unknown>>(languageId: number,
-    profileControllerUpsertTranslationBody: ProfileControllerUpsertTranslationBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerUpsertTranslation>>, TError, TData>>, axios?: AxiosRequestConfig}
-) => {
-
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getProfileControllerUpsertTranslationQueryKey(languageId,profileControllerUpsertTranslationBody);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof profileControllerUpsertTranslation>>> = ({ signal }) => profileControllerUpsertTranslation(languageId,profileControllerUpsertTranslationBody, { signal, ...axiosOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: languageId !== null && languageId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof profileControllerUpsertTranslation>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ProfileControllerUpsertTranslationQueryResult = NonNullable<Awaited<ReturnType<typeof profileControllerUpsertTranslation>>>
-export type ProfileControllerUpsertTranslationQueryError = AxiosError<unknown>
-
-
-export function useProfileControllerUpsertTranslation<TData = Awaited<ReturnType<typeof profileControllerUpsertTranslation>>, TError = AxiosError<unknown>>(
- languageId: number,
-    profileControllerUpsertTranslationBody: ProfileControllerUpsertTranslationBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerUpsertTranslation>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof profileControllerUpsertTranslation>>,
-          TError,
-          Awaited<ReturnType<typeof profileControllerUpsertTranslation>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProfileControllerUpsertTranslation<TData = Awaited<ReturnType<typeof profileControllerUpsertTranslation>>, TError = AxiosError<unknown>>(
- languageId: number,
-    profileControllerUpsertTranslationBody: ProfileControllerUpsertTranslationBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerUpsertTranslation>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof profileControllerUpsertTranslation>>,
-          TError,
-          Awaited<ReturnType<typeof profileControllerUpsertTranslation>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProfileControllerUpsertTranslation<TData = Awaited<ReturnType<typeof profileControllerUpsertTranslation>>, TError = AxiosError<unknown>>(
- languageId: number,
-    profileControllerUpsertTranslationBody: ProfileControllerUpsertTranslationBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerUpsertTranslation>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
-export function useProfileControllerUpsertTranslation<TData = Awaited<ReturnType<typeof profileControllerUpsertTranslation>>, TError = AxiosError<unknown>>(
- languageId: number,
-    profileControllerUpsertTranslationBody: ProfileControllerUpsertTranslationBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerUpsertTranslation>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getProfileControllerUpsertTranslationQueryOptions(languageId,profileControllerUpsertTranslationBody,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

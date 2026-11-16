@@ -48,10 +48,7 @@ export class RoleService {
       throw new NotFoundException(this.messageService.t('roleNotFound'));
     }
 
-    return {
-      ...role,
-      permissions: role.permissions.map((p) => p.permission),
-    };
+    return role;
   }
 
   async update(id: number, dto: UpdateRoleDto, userId: number) {

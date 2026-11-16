@@ -22,7 +22,7 @@ export class AddressService {
   >(dto: T): Promise<T> {
     if (!dto.provinceCode) return dto;
     const code = await this.shipping.assertProvince(dto.provinceCode);
-    const area = (await this.shipping.areas()).find((a) => a.code === code)!;
+    const area = this.shipping.areas().find((a) => a.code === code)!;
     return { ...dto, provinceCode: code, province: area.name };
   }
 
@@ -31,7 +31,7 @@ export class AddressService {
   }
 
   async create(userId: number, dto: CreateAddressDto) {
-    const count = await this.addressRepository.count({ where: { userId } });
+    const count = await this.addressRepository.countByUser(userId);
     if (count >= 10) {
       throw new BadRequestException(
         this.messageService.t('addressLimitReached'),
@@ -62,7 +62,7 @@ export class AddressService {
     if (!existing) {
       throw new NotFoundException(this.messageService.t('addressNotFound'));
     }
-    await this.addressRepository.delete(id);
+    await this.addressRepository.delete(id, userId);
     return { success: true };
   }
 }

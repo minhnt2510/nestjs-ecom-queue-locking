@@ -52,6 +52,13 @@ type PostProduct = {
   image: string | null;
 };
 
+/** Không trả danh sách người đã thích ra API (chỉ trả `liked` của người xem). */
+function withoutLikers<T extends object>(post: T): Omit<T, 'likedUserIds'> {
+  const rest: T & { likedUserIds?: number[] } = { ...post };
+  delete rest.likedUserIds;
+  return rest;
+}
+
 @Injectable()
 export class SellerSocialService implements OnModuleInit {
   private readonly logger = new Logger(SellerSocialService.name);
@@ -192,18 +199,18 @@ export class SellerSocialService implements OnModuleInit {
       viewerId && posts.length
         ? new Set(
             (
-              await this.prisma.sellerPostLike.findMany({
+              await this.prisma.sellerPost.findMany({
                 where: {
-                  userId: viewerId,
-                  postId: { in: posts.map((p) => p.id) },
+                  id: { in: posts.map((p) => p.id) },
+                  likedUserIds: { has: viewerId },
                 },
-                select: { postId: true },
+                select: { id: true },
               })
-            ).map((l) => l.postId),
+            ).map((l) => l.id),
           )
         : new Set<number>();
     return posts.map((p) => ({
-      ...p,
+      ...withoutLikers(p),
       products: p.productIds
         .map((id) => byId.get(id))
         .filter((x): x is PostProduct => !!x),
@@ -474,37 +481,28 @@ export class SellerSocialService implements OnModuleInit {
       data: { isPinned: !post.isPinned },
       include: POST_INCLUDE,
     });
-    return updated;
+    return withoutLikers(updated);
   }
 
-  /** GĐ7.5: thích / bỏ thích — mỗi người một lượt (bảng SellerPostLike), đếm trong cùng transaction. */
+  /** GĐ7.5: thích / bỏ thích — mỗi người một lượt (SellerPost.likedUserIds), đếm trong cùng câu lệnh. */
   async likePost(postId: number, userId: number) {
     const post = await this.prisma.sellerPost.findUnique({
       where: { id: postId },
     });
     if (!post || post.deletedAt || !post.publishedAt)
       throw new NotFoundException('Bài đăng không tồn tại');
-    return this.prisma.$transaction(async (tx) => {
-      const created = await tx.sellerPostLike.createMany({
-        data: [{ postId, userId }],
-        skipDuplicates: true,
-      });
-      if (created.count === 1) {
-        const p = await tx.sellerPost.update({
-          where: { id: postId },
-          data: { likesCount: { increment: 1 } },
-          select: { id: true, likesCount: true },
-        });
-        return { ...p, liked: true };
-      }
-      await tx.sellerPostLike.deleteMany({ where: { postId, userId } });
-      const p = await tx.sellerPost.update({
-        where: { id: postId },
-        data: { likesCount: { decrement: 1 } },
-        select: { id: true, likesCount: true },
-      });
-      return { ...p, likesCount: Math.max(0, p.likesCount), liked: false };
-    });
+    // Bật/tắt thích trong một câu UPDATE (khóa dòng): mỗi người thích một bài tối đa một lần.
+    const [row] = await this.prisma.$queryRaw<
+      Array<{ id: number; likesCount: number; liked: boolean }>
+    >`
+      UPDATE "SellerPost"
+         SET "likesCount" = GREATEST(0, "likesCount" + CASE WHEN ${userId}::int = ANY("likedUserIds") THEN -1 ELSE 1 END),
+             "likedUserIds" = CASE WHEN ${userId}::int = ANY("likedUserIds")
+                                   THEN array_remove("likedUserIds", ${userId}::int)
+                                   ELSE array_append("likedUserIds", ${userId}::int) END
+       WHERE "id" = ${postId}
+   RETURNING "id", "likesCount", ${userId}::int = ANY("likedUserIds") AS "liked"`;
+    return row;
   }
 
   /** GĐ7.6: đếm lượt bấm sản phẩm từ bài đăng (công khai). */

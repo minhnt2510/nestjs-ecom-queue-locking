@@ -6,7 +6,12 @@ import {
 import { Prisma } from '../../../generated/prisma/client.js';
 import { generateSku } from '../utils/sku.util.js';
 import { BaseRepository } from './base.repository.js';
-import { getProductIncludes } from './product.includes.js';
+import {
+  getProductIncludes,
+  hydrateProducts,
+  storedVariants,
+  type StoredVariant,
+} from './product.includes.js';
 import { InventoryService } from '../inventory/inventory.service.js';
 import { PrismaService } from '../services/prisma.service.js';
 import { syncProductDisplayPrice } from '../utils/product-price.js';
@@ -112,6 +117,33 @@ export interface PublicProductFilters {
   attributes?: Prisma.ProductAttributeValueWhereInput[];
 }
 
+/** Gán id cho phân loại/lựa chọn mới, bắt đầu từ `start` (duy nhất trong sản phẩm). */
+function toStoredVariants(
+  variants: ProductVariantInput[],
+  start = 1,
+): StoredVariant[] {
+  let next = start;
+  return variants.map((v) => ({
+    id: next++,
+    name: v.name,
+    options: v.options.map((o) => ({ id: next++, value: o.value })),
+  }));
+}
+
+function nextVariantId(variants: StoredVariant[]) {
+  return (
+    Math.max(
+      0,
+      ...variants.flatMap((v) => [v.id, ...v.options.map((o) => o.id)]),
+    ) + 1
+  );
+}
+
+/** optionIds[variantIndex][optionIndex] */
+function optionIdMatrix(variants: StoredVariant[]): number[][] {
+  return variants.map((v) => v.options.map((o) => o.id));
+}
+
 @Injectable()
 export class ProductRepository extends BaseRepository {
   constructor(
@@ -177,8 +209,50 @@ export class ProductRepository extends BaseRepository {
       ratedIds = rated.map((r) => r.productId);
     }
 
+    // Flash sale đang chạy: sản phẩm áp dụng nằm ở Promotion.productIds.
+    let flashIds: number[] | undefined;
+    if (filters.isFlashSale) {
+      const now = new Date();
+      const promos = await this.prisma.promotion.findMany({
+        where: {
+          type: 'FLASH_SALE',
+          isActive: true,
+          startAt: { lte: now },
+          endAt: { gte: now },
+          deletedAt: null,
+        },
+        select: { productIds: true },
+      });
+      flashIds = [...new Set(promos.flatMap((p) => p.productIds))];
+    }
+    const idFilter =
+      ratedIds && flashIds
+        ? ratedIds.filter((id) => flashIds.includes(id))
+        : (ratedIds ?? flashIds);
+
+    // Từ khóa khớp tên danh mục: tìm trước id danh mục cho từng từ.
+    const terms = keywordTerms(keyword);
+    const categoryHits = await Promise.all(
+      terms.map(async (term) =>
+        (
+          await this.prisma.category.findMany({
+            where: {
+              deletedAt: null,
+              translations: {
+                some: {
+                  name: { contains: term, mode: 'insensitive' },
+                  deletedAt: null,
+                },
+              },
+            },
+            select: { id: true },
+          })
+        ).map((c) => c.id),
+      ),
+    );
+
     const where: Prisma.ProductWhereInput = {
-      id: ratedIds ? { in: ratedIds } : undefined,
+      id: idFilter ? { in: idFilter } : undefined,
       deletedAt: null,
       isPublic: true,
       moderationStatus: 'APPROVED',
@@ -188,18 +262,25 @@ export class ProductRepository extends BaseRepository {
         gte: minPrice ?? undefined,
         lte: maxPrice ?? undefined,
       },
-      categories: categoryIds?.length
-        ? { some: { categoryId: { in: categoryIds } } }
-        : undefined,
+      categoryIds: categoryIds?.length ? { hasSome: categoryIds } : undefined,
       // Từ khóa: mỗi từ phải có trong tên sản phẩm, tên danh mục hoặc tên thương hiệu
       // ("tai nghe sony" khớp Sony WH-1000XM6 thuộc danh mục Tai nghe). Thuộc tính lọc thêm như cũ.
       ...(keyword || filters.attributes?.length
         ? {
             AND: [
-              ...keywordTerms(keyword).map(
-                (term): Prisma.ProductWhereInput => ({
-                  OR: [
-                    {
+              ...terms.map((term, i): Prisma.ProductWhereInput => ({
+                OR: [
+                  {
+                    translations: {
+                      some: {
+                        name: { contains: term, mode: 'insensitive' },
+                        deletedAt: null,
+                      },
+                    },
+                  },
+                  { categoryIds: { hasSome: categoryHits[i] } },
+                  {
+                    brand: {
                       translations: {
                         some: {
                           name: { contains: term, mode: 'insensitive' },
@@ -207,52 +288,13 @@ export class ProductRepository extends BaseRepository {
                         },
                       },
                     },
-                    {
-                      categories: {
-                        some: {
-                          category: {
-                            translations: {
-                              some: {
-                                name: { contains: term, mode: 'insensitive' },
-                                deletedAt: null,
-                              },
-                            },
-                          },
-                        },
-                      },
-                    },
-                    {
-                      brand: {
-                        translations: {
-                          some: {
-                            name: { contains: term, mode: 'insensitive' },
-                            deletedAt: null,
-                          },
-                        },
-                      },
-                    },
-                  ],
-                }),
-              ),
+                  },
+                ],
+              })),
               ...(filters.attributes ?? []).map((cond) => ({
                 attributeValues: { some: cond },
               })),
             ],
-          }
-        : {}),
-      ...(filters.isFlashSale
-        ? {
-            promotions: {
-              some: {
-                promotion: {
-                  type: 'FLASH_SALE',
-                  isActive: true,
-                  startAt: { lte: new Date() },
-                  endAt: { gte: new Date() },
-                  deletedAt: null,
-                },
-              },
-            },
           }
         : {}),
     };
@@ -269,7 +311,14 @@ export class ProductRepository extends BaseRepository {
       this.prisma.product.count({ where }),
     ]);
 
-    return { data: await this.attachReviewSummary(data), total, page, limit };
+    return {
+      data: await this.attachReviewSummary(
+        await hydrateProducts(this.prisma, data),
+      ),
+      total,
+      page,
+      limit,
+    };
   }
 
   async findById(id: number) {
@@ -278,30 +327,41 @@ export class ProductRepository extends BaseRepository {
       include: getProductIncludes(),
     });
     if (!product) return null;
-    return (await this.attachReviewSummary([product]))[0];
+    return (
+      await this.attachReviewSummary(
+        await hydrateProducts(this.prisma, [product]),
+      )
+    )[0];
   }
 
   async findAll() {
-    return this.prisma.product.findMany({
-      where: { deletedAt: null },
-      include: getProductIncludes(),
-      orderBy: { id: 'desc' },
-    });
+    return hydrateProducts(
+      this.prisma,
+      await this.prisma.product.findMany({
+        where: { deletedAt: null },
+        include: getProductIncludes(),
+        orderBy: { id: 'desc' },
+      }),
+    );
   }
 
   async findAllByOwner(ownerId: number) {
-    return this.prisma.product.findMany({
-      where: { createdById: ownerId, deletedAt: null },
-      include: getProductIncludes(),
-      orderBy: { id: 'desc' },
-    });
+    return hydrateProducts(
+      this.prisma,
+      await this.prisma.product.findMany({
+        where: { createdById: ownerId, deletedAt: null },
+        include: getProductIncludes(),
+        orderBy: { id: 'desc' },
+      }),
+    );
   }
 
   async findOneByOwner(id: number, ownerId: number) {
-    return this.prisma.product.findFirst({
+    const product = await this.prisma.product.findFirst({
       where: { id, createdById: ownerId, deletedAt: null },
       include: getProductIncludes(),
     });
+    return product ? (await hydrateProducts(this.prisma, [product]))[0] : null;
   }
 
   async create(data: ProductCreateData) {
@@ -324,19 +384,15 @@ export class ProductRepository extends BaseRepository {
               createdBy: { connect: { id: data.ownerId } },
             })),
           },
-          categories: {
-            create: data.categoryIds.map((categoryId) => ({
-              category: { connect: { id: categoryId } },
-            })),
-          },
+          categoryIds: data.categoryIds,
+          variants: toStoredVariants(
+            data.variants,
+          ) as unknown as Prisma.InputJsonValue,
         },
       });
 
-      const optionIdsByVariant = await this.createVariants(
-        tx,
-        product.id,
-        data.variants,
-        data.ownerId,
+      const optionIdsByVariant = optionIdMatrix(
+        storedVariants(product.variants),
       );
 
       await this.createSkus(
@@ -380,9 +436,6 @@ export class ProductRepository extends BaseRepository {
     return this.prisma.$transaction(async (tx) => {
       // Serialize catalog edits. Never delete SKUs referenced by orders or payments.
       await tx.$queryRaw`SELECT id FROM "Product" WHERE id = ${id} FOR UPDATE`;
-      if (data.categoryIds !== undefined) {
-        await tx.productsCategory.deleteMany({ where: { productId: id } });
-      }
       if (data.translations !== undefined) {
         for (const translation of data.translations) {
           const current = await tx.productTranslation.findFirst({
@@ -423,14 +476,7 @@ export class ProductRepository extends BaseRepository {
             : undefined,
           brand: data.brandId ? { connect: { id: data.brandId } } : undefined,
           updatedBy: { connect: { id: data.updatedById } },
-          categories:
-            data.categoryIds !== undefined
-              ? {
-                  create: data.categoryIds.map((categoryId) => ({
-                    category: { connect: { id: categoryId } },
-                  })),
-                }
-              : undefined,
+          categoryIds: data.categoryIds,
         },
       });
 
@@ -459,7 +505,7 @@ export class ProductRepository extends BaseRepository {
           where: { deletedAt: null },
           select: { languageId: true, name: true, description: true },
         },
-        categories: { select: { categoryId: true } },
+        categoryIds: true,
         skus: {
           where: { deletedAt: null },
           orderBy: { id: 'asc' },
@@ -470,7 +516,7 @@ export class ProductRepository extends BaseRepository {
     return {
       isDraft: p.isDraft,
       translations: p.translations,
-      categoryIds: p.categories.map((c) => c.categoryId),
+      categoryIds: p.categoryIds,
       skuImages: p.skus.map((s) =>
         Array.isArray(s.images)
           ? (s.images as unknown[]).filter(
@@ -523,41 +569,6 @@ export class ProductRepository extends BaseRepository {
         createdById: updatedById,
       },
     });
-  }
-
-  private async createVariants(
-    tx: Prisma.TransactionClient,
-    productId: number,
-    variants: ProductVariantInput[],
-    ownerId: number,
-  ): Promise<number[][]> {
-    const optionIdsByVariant: number[][] = [];
-
-    for (const variant of variants) {
-      const created = await tx.variant.create({
-        data: {
-          name: variant.name,
-          product: { connect: { id: productId } },
-          createdBy: { connect: { id: ownerId } },
-        },
-      });
-
-      const optionIds: number[] = [];
-      for (const option of variant.options) {
-        const createdOption = await tx.variantOption.create({
-          data: {
-            value: option.value,
-            variant: { connect: { id: created.id } },
-            createdBy: { connect: { id: ownerId } },
-          },
-        });
-        optionIds.push(createdOption.id);
-      }
-
-      optionIdsByVariant.push(optionIds);
-    }
-
-    return optionIdsByVariant;
   }
 
   private async updateSkus(
@@ -617,13 +628,11 @@ export class ProductRepository extends BaseRepository {
 
     await this.assertSellerSkusUnique(tx, productId, inputs);
     const now = new Date();
-    const currentVariants = await tx.variant.findMany({
-      where: { productId, deletedAt: null },
-      orderBy: { id: 'asc' },
-      include: {
-        options: { where: { deletedAt: null }, orderBy: { id: 'asc' } },
-      },
+    const product = await tx.product.findUniqueOrThrow({
+      where: { id: productId },
+      select: { variants: true },
     });
+    const currentVariants = storedVariants(product.variants);
     const unchanged =
       JSON.stringify(
         currentVariants.map((v) => ({
@@ -631,20 +640,16 @@ export class ProductRepository extends BaseRepository {
           options: v.options.map((o) => ({ value: o.value })),
         })),
       ) === JSON.stringify(variants);
-    let optionIds: number[][];
-    if (unchanged) {
-      optionIds = currentVariants.map((v) => v.options.map((o) => o.id));
-    } else {
-      await tx.variantOption.updateMany({
-        where: { variant: { productId }, deletedAt: null },
-        data: { deletedAt: now },
+    let stored = currentVariants;
+    if (!unchanged) {
+      // Phân loại đổi: cấp id mới (tiếp nối id cũ) để SKU đã xóa không trỏ nhầm lựa chọn mới.
+      stored = toStoredVariants(variants, nextVariantId(currentVariants));
+      await tx.product.update({
+        where: { id: productId },
+        data: { variants: stored as unknown as Prisma.InputJsonValue },
       });
-      await tx.variant.updateMany({
-        where: { productId, deletedAt: null },
-        data: { deletedAt: now },
-      });
-      optionIds = await this.createVariants(tx, productId, variants, ownerId);
     }
+    const optionIds = optionIdMatrix(stored);
     await tx.sKU.updateMany({
       where: { productId, deletedAt: null, id: { notIn: [...retained] } },
       data: { deletedAt: now, updatedById: ownerId },
@@ -656,6 +661,9 @@ export class ProductRepository extends BaseRepository {
         value: input.value,
         price: input.price,
         images: input.images as Prisma.InputJsonValue,
+        optionIds: [...input.optionRefs]
+          .sort((a, b) => a.variantIndex - b.variantIndex)
+          .map((ref) => optionIds[ref.variantIndex][ref.optionIndex]),
         updatedById: ownerId,
         ...skuOpsFields(input),
       };
@@ -693,7 +701,6 @@ export class ProductRepository extends BaseRepository {
             reason: 'Sửa tồn trong form sản phẩm',
           });
         }
-        await tx.skusVariantOption.deleteMany({ where: { skuId } });
       } else {
         const created = await tx.sKU.create({
           data: {
@@ -705,14 +712,6 @@ export class ProductRepository extends BaseRepository {
         });
         skuId = created.id;
         await this.inventory.recordInitial(tx, skuId, input.stock, ownerId);
-      }
-      if (input.optionRefs.length) {
-        await tx.skusVariantOption.createMany({
-          data: input.optionRefs.map((ref) => ({
-            skuId,
-            variantOptionId: optionIds[ref.variantIndex][ref.optionIndex],
-          })),
-        });
       }
     }
   }
@@ -733,6 +732,12 @@ export class ProductRepository extends BaseRepository {
         price: s.price,
         stock: s.stock,
         images: s.images as Prisma.InputJsonValue,
+        optionIds: [...s.optionRefs]
+          .sort((a, b) => a.variantIndex - b.variantIndex)
+          .flatMap((ref) => {
+            const id = variantOptionIds[ref.variantIndex]?.[ref.optionIndex];
+            return id === undefined ? [] : [id];
+          }),
         productId,
         createdById: ownerId,
         ...skuOpsFields(s),
@@ -747,27 +752,14 @@ export class ProductRepository extends BaseRepository {
     for (const sku of createdSkus) {
       await this.inventory.recordInitial(tx, sku.id, sku.stock, ownerId);
     }
-
-    const joinData: Prisma.SkusVariantOptionCreateManyInput[] = [];
-    createdSkus.forEach((sku, skuIndex) => {
-      for (const ref of skus[skuIndex].optionRefs) {
-        const optionId = variantOptionIds[ref.variantIndex]?.[ref.optionIndex];
-        if (optionId !== undefined) {
-          joinData.push({ skuId: sku.id, variantOptionId: optionId });
-        }
-      }
-    });
-
-    if (joinData.length > 0) {
-      await tx.skusVariantOption.createMany({ data: joinData });
-    }
   }
 
   private async findByIdWithTx(tx: Prisma.TransactionClient, id: number) {
-    return tx.product.findFirst({
+    const product = await tx.product.findFirst({
       where: { id, deletedAt: null },
       include: getProductIncludes(),
     });
+    return product ? (await hydrateProducts(tx, [product]))[0] : null;
   }
 
   /** Gắn điểm đánh giá trung bình + số lượng cho từng sản phẩm (2 query, không N+1). */

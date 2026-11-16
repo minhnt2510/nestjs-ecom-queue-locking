@@ -15,6 +15,7 @@
 import 'dotenv/config';
 import bcrypt from 'bcrypt';
 import { Prisma } from '../generated/prisma/client.js';
+import { buildVariants } from './lib/variants.js';
 import { PrismaService } from '../src/shared/services/prisma.service.js';
 
 const prisma = new PrismaService();
@@ -107,7 +108,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 15,
     stock: 25,
     colors: ['Xanh Iceblue', 'Tím Lilac', 'Đen Navy'],
-    description: 'Samsung Galaxy A55 5G — Khung viền kim loại cao cấp, chip Exynos 1480, màn hình Super AMOLED 120Hz, kháng nước IP67.',
+    description:
+      'Samsung Galaxy A55 5G — Khung viền kim loại cao cấp, chip Exynos 1480, màn hình Super AMOLED 120Hz, kháng nước IP67.',
   },
   {
     brand: 'XIAOMI',
@@ -117,7 +119,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 14,
     stock: 35,
     colors: ['Đen', 'Xanh lá', 'Tím'],
-    description: 'Redmi Note 13 Pro — Camera siêu nét 200MP chống rung OIS, sạc siêu nhanh 67W Turbo Charge, màn hình AMOLED 120Hz viền siêu mỏng.',
+    description:
+      'Redmi Note 13 Pro — Camera siêu nét 200MP chống rung OIS, sạc siêu nhanh 67W Turbo Charge, màn hình AMOLED 120Hz viền siêu mỏng.',
   },
   {
     brand: 'OPPO',
@@ -127,7 +130,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 12,
     stock: 20,
     colors: ['Xanh đại dương', 'Xanh cọ', 'Đen'],
-    description: 'OPPO Reno11 F 5G — Chuyên gia chân dung, thiết kế vân kim sa lấp lánh, sạc SUPERVOOC 67W, kháng nước IP65.',
+    description:
+      'OPPO Reno11 F 5G — Chuyên gia chân dung, thiết kế vân kim sa lấp lánh, sạc SUPERVOOC 67W, kháng nước IP65.',
   },
   {
     brand: 'REALME',
@@ -137,7 +141,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 18,
     stock: 22,
     colors: ['Xanh Pioneer', 'Bạc'],
-    description: 'Realme 12+ 5G — Cảm biến Sony LYT-600 OIS cao cấp, mặt lưng da thuần chay phong cách đồng hồ xa xỉ, chip Dimensity 7050.',
+    description:
+      'Realme 12+ 5G — Cảm biến Sony LYT-600 OIS cao cấp, mặt lưng da thuần chay phong cách đồng hồ xa xỉ, chip Dimensity 7050.',
   },
   {
     brand: 'APPLE',
@@ -147,7 +152,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 10,
     stock: 18,
     colors: ['Đen', 'Trắng'],
-    description: 'iPhone 11 — Mẫu iPhone quốc dân, chip A13 Bionic mượt mà, camera kép góc siêu rộng 12MP, pin bền bỉ cả ngày dài.',
+    description:
+      'iPhone 11 — Mẫu iPhone quốc dân, chip A13 Bionic mượt mà, camera kép góc siêu rộng 12MP, pin bền bỉ cả ngày dài.',
   },
   {
     brand: 'SAMSUNG',
@@ -157,7 +163,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 13,
     stock: 30,
     colors: ['Xanh Đen', 'Vàng Chanh'],
-    description: 'Galaxy A35 5G — Màn hình Infinity-O 120Hz rực rỡ, camera chụp đêm Nightography xuất sắc, bảo mật chuẩn Knox Vault.',
+    description:
+      'Galaxy A35 5G — Màn hình Infinity-O 120Hz rực rỡ, camera chụp đêm Nightography xuất sắc, bảo mật chuẩn Knox Vault.',
   },
   {
     brand: 'XIAOMI',
@@ -167,7 +174,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 12,
     stock: 28,
     colors: ['Vàng Poco', 'Đen'],
-    description: 'Poco X6 Pro — Quái vật cấu hình Dimensity 8300-Ultra, màn hình CrystalRes 1.5K Flow AMOLED 120Hz, tản nhiệt buồng hơi thép LiquidCool 2.0.',
+    description:
+      'Poco X6 Pro — Quái vật cấu hình Dimensity 8300-Ultra, màn hình CrystalRes 1.5K Flow AMOLED 120Hz, tản nhiệt buồng hơi thép LiquidCool 2.0.',
   },
   {
     brand: 'VIVO',
@@ -177,7 +185,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 8,
     stock: 16,
     colors: ['Nâu Velvet', 'Xanh Mây'],
-    description: 'Vivo V30e — Vòng sáng Aura chân dung thông minh, thiết kế mỏng nhẹ sang trọng, pin khủng 5500mAh bảo hành 4 năm.',
+    description:
+      'Vivo V30e — Vòng sáng Aura chân dung thông minh, thiết kế mỏng nhẹ sang trọng, pin khủng 5500mAh bảo hành 4 năm.',
   },
   {
     brand: 'HONOR',
@@ -187,7 +196,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 10,
     stock: 20,
     colors: ['Cam Da', 'Đen'],
-    description: 'Honor X9b — Màn hình chống rơi vỡ chuẩn 5 sao Ultra-Bounce, pin siêu trâu 5800mAh, camera 108MP rõ nét.',
+    description:
+      'Honor X9b — Màn hình chống rơi vỡ chuẩn 5 sao Ultra-Bounce, pin siêu trâu 5800mAh, camera 108MP rõ nét.',
   },
   {
     brand: 'SAMSUNG',
@@ -197,7 +207,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 12,
     stock: 40,
     colors: ['Xanh Lơ', 'Đen Than'],
-    description: 'Galaxy A15 — Màn hình Super AMOLED 90Hz hiếm có trong tầm giá, vi xử lý Helio G99 ổn định, sạc nhanh 25W.',
+    description:
+      'Galaxy A15 — Màn hình Super AMOLED 90Hz hiếm có trong tầm giá, vi xử lý Helio G99 ổn định, sạc nhanh 25W.',
   },
   {
     brand: 'XIAOMI',
@@ -207,7 +218,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 15,
     stock: 50,
     colors: ['Xanh ngọc', 'Đen tuyền'],
-    description: 'Redmi 13C — Màn hình 6.74 inch 90Hz mượt mà, camera AI 50MP, pin 5000mAh dùng thoải mái 2 ngày.',
+    description:
+      'Redmi 13C — Màn hình 6.74 inch 90Hz mượt mà, camera AI 50MP, pin 5000mAh dùng thoải mái 2 ngày.',
   },
 
   // ── 2. ĐIỆN THOẠI CAO CẤP TRÊN 10 TRIỆU ──
@@ -219,7 +231,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 5,
     stock: 15,
     colors: ['Titan tự nhiên', 'Titan sa mạc', 'Titan đen'],
-    description: 'iPhone 16 Pro Max — chip A18 Pro 3nm đỉnh cao, phím Camera Control cảm ứng lực, camera Fusion 48MP zoom quang 5x.',
+    description:
+      'iPhone 16 Pro Max — chip A18 Pro 3nm đỉnh cao, phím Camera Control cảm ứng lực, camera Fusion 48MP zoom quang 5x.',
   },
   {
     brand: 'APPLE',
@@ -229,7 +242,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 7,
     stock: 20,
     colors: ['Hồng pastel', 'Xanh lam', 'Trắng tuyết'],
-    description: 'iPhone 16 — Camera xếp dọc hỗ trợ quay video không gian Spatial Video, chip A18, Apple Intelligence tiện ích.',
+    description:
+      'iPhone 16 — Camera xếp dọc hỗ trợ quay video không gian Spatial Video, chip A18, Apple Intelligence tiện ích.',
   },
   {
     brand: 'APPLE',
@@ -239,7 +253,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 10,
     stock: 25,
     colors: ['Xanh lá', 'Hồng', 'Đen'],
-    description: 'iPhone 15 — Màn hình Dynamic Island hiện đại, cổng USB-C tiện dụng, camera 48MP sắc nét.',
+    description:
+      'iPhone 15 — Màn hình Dynamic Island hiện đại, cổng USB-C tiện dụng, camera 48MP sắc nét.',
   },
   {
     brand: 'SAMSUNG',
@@ -249,7 +264,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 8,
     stock: 12,
     colors: ['Xanh Titan', 'Đen Titan', 'Bạc Titan'],
-    description: 'Galaxy S25 Ultra — Galaxy AI thế hệ mới, bút S Pen tích hợp, camera 200MP siêu zoom 100x.',
+    description:
+      'Galaxy S25 Ultra — Galaxy AI thế hệ mới, bút S Pen tích hợp, camera 200MP siêu zoom 100x.',
   },
   {
     brand: 'SAMSUNG',
@@ -259,7 +275,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 15,
     stock: 22,
     colors: ['Xanh Mint', 'Vàng Sunny'],
-    description: 'Galaxy S24 FE — Trải nghiệm Flagship đầy đủ tính năng Galaxy AI, camera ProVisual, vi xử lý Exynos 2400e mạnh mẽ.',
+    description:
+      'Galaxy S24 FE — Trải nghiệm Flagship đầy đủ tính năng Galaxy AI, camera ProVisual, vi xử lý Exynos 2400e mạnh mẽ.',
   },
   {
     brand: 'OPPO',
@@ -269,7 +286,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 12,
     stock: 10,
     colors: ['Đen không gian', 'Trắng ngọc'],
-    description: 'OPPO Find X8 Pro — Cụm 4 camera Hasselblad cảm biến lớn, zoom tiềm vọng kép, chip Dimensity 9400.',
+    description:
+      'OPPO Find X8 Pro — Cụm 4 camera Hasselblad cảm biến lớn, zoom tiềm vọng kép, chip Dimensity 9400.',
   },
   {
     brand: 'XIAOMI',
@@ -279,7 +297,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 10,
     stock: 15,
     colors: ['Trắng gốm', 'Đen'],
-    description: 'Xiaomi 15 Pro — Snapdragon 8 Elite, hệ thống ống kính Leica Summilux, pin silicon-carbon 6100mAh.',
+    description:
+      'Xiaomi 15 Pro — Snapdragon 8 Elite, hệ thống ống kính Leica Summilux, pin silicon-carbon 6100mAh.',
   },
 
   // ── 3. LAPTOP & MÁY TÍNH BẢNG ──
@@ -291,7 +310,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 8,
     stock: 14,
     colors: ['Midnight', 'Starlight', 'Space Grey'],
-    description: 'MacBook Air M3 — Thiết kế mỏng nhẹ 1.24kg, chip M3 hỗ trợ 2 màn hình ngoài, thời lượng pin lên đến 18 giờ liên tục.',
+    description:
+      'MacBook Air M3 — Thiết kế mỏng nhẹ 1.24kg, chip M3 hỗ trợ 2 màn hình ngoài, thời lượng pin lên đến 18 giờ liên tục.',
   },
   {
     brand: 'APPLE',
@@ -301,7 +321,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 6,
     stock: 8,
     colors: ['Space Black', 'Silver'],
-    description: 'MacBook Pro M3 Pro — Hiệu năng đồ họa chuyên nghiệp, màn hình Liquid Retina XDR 120Hz ProMotion, đầy đủ cổng kết nối.',
+    description:
+      'MacBook Pro M3 Pro — Hiệu năng đồ họa chuyên nghiệp, màn hình Liquid Retina XDR 120Hz ProMotion, đầy đủ cổng kết nối.',
   },
   {
     brand: 'ASUS',
@@ -310,7 +331,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     basePrice: 26990000,
     discountPct: 11,
     stock: 18,
-    description: 'ASUS TUF A15 — AMD Ryzen 7 7735HS, RTX 4060 8GB TGP 140W, màn hình 144Hz 100% sRGB, độ bền chuẩn quân đội.',
+    description:
+      'ASUS TUF A15 — AMD Ryzen 7 7735HS, RTX 4060 8GB TGP 140W, màn hình 144Hz 100% sRGB, độ bền chuẩn quân đội.',
   },
   {
     brand: 'LENOVO',
@@ -319,7 +341,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     basePrice: 35990000,
     discountPct: 10,
     stock: 10,
-    description: 'Lenovo Legion 5 — Core i7 14650HX, màn hình 16 inch WQXGA 165Hz 100% sRGB, bàn phím TrueStrike trứ danh.',
+    description:
+      'Lenovo Legion 5 — Core i7 14650HX, màn hình 16 inch WQXGA 165Hz 100% sRGB, bàn phím TrueStrike trứ danh.',
   },
   {
     brand: 'LENOVO',
@@ -328,7 +351,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     basePrice: 17990000,
     discountPct: 15,
     stock: 20,
-    description: 'ThinkPad E14 Gen 5 — Bàn phím huyền thoại gõ êm nhất thế giới, bảo mật vân tay & camera che màn trập, độ bền chuẩn quân sự.',
+    description:
+      'ThinkPad E14 Gen 5 — Bàn phím huyền thoại gõ êm nhất thế giới, bảo mật vân tay & camera che màn trập, độ bền chuẩn quân sự.',
   },
   {
     brand: 'ACER',
@@ -337,7 +361,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     basePrice: 20990000,
     discountPct: 14,
     stock: 25,
-    description: 'Acer Nitro V 15 — Cỗ máy gaming giá tốt nhất phân khúc, Core i5 13420H, RTX 4050 6GB GDDR6, hệ thống tản nhiệt 2 quạt.',
+    description:
+      'Acer Nitro V 15 — Cỗ máy gaming giá tốt nhất phân khúc, Core i5 13420H, RTX 4050 6GB GDDR6, hệ thống tản nhiệt 2 quạt.',
   },
   {
     brand: 'DELL',
@@ -346,7 +371,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     basePrice: 21490000,
     discountPct: 9,
     stock: 16,
-    description: 'Dell Inspiron 14 — Thiết kế vỏ nhôm sang trọng, màn hình tỉ lệ vàng 16:10 FHD+, tích hợp NPU AI tăng tốc công việc.',
+    description:
+      'Dell Inspiron 14 — Thiết kế vỏ nhôm sang trọng, màn hình tỉ lệ vàng 16:10 FHD+, tích hợp NPU AI tăng tốc công việc.',
   },
   {
     brand: 'APPLE',
@@ -356,7 +382,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 5,
     stock: 12,
     colors: ['Bạc', 'Đen không gian'],
-    description: 'iPad Pro M4 — Thiết kế mỏng kỷ lục 5.3mm, chip M4 siêu mạnh, màn hình OLED 2 lớp Tandem Ultra Retina XDR.',
+    description:
+      'iPad Pro M4 — Thiết kế mỏng kỷ lục 5.3mm, chip M4 siêu mạnh, màn hình OLED 2 lớp Tandem Ultra Retina XDR.',
   },
   {
     brand: 'APPLE',
@@ -366,7 +393,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 8,
     stock: 30,
     colors: ['Xanh dương', 'Hồng', 'Bạc', 'Vàng'],
-    description: 'iPad Gen 10 — Thiết kế viền mỏng toàn màn hình, cổng USB-C, camera trước đặt ngang thông minh cho họp online.',
+    description:
+      'iPad Gen 10 — Thiết kế viền mỏng toàn màn hình, cổng USB-C, camera trước đặt ngang thông minh cho họp online.',
   },
   {
     brand: 'SAMSUNG',
@@ -376,7 +404,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 15,
     stock: 22,
     colors: ['Xám', 'Xanh'],
-    description: 'Galaxy Tab S9 FE — Kèm sẵn bút S Pen, kháng nước bụi IP68, màn hình 90Hz mượt mà, hỗ trợ chế độ Samsung DeX làm việc như PC.',
+    description:
+      'Galaxy Tab S9 FE — Kèm sẵn bút S Pen, kháng nước bụi IP68, màn hình 90Hz mượt mà, hỗ trợ chế độ Samsung DeX làm việc như PC.',
   },
   {
     brand: 'XIAOMI',
@@ -385,7 +414,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     basePrice: 7290000,
     discountPct: 12,
     stock: 25,
-    description: 'Xiaomi Pad 6 — Màn hình độ phân giải 2.8K 144Hz siêu mượt, chip Snapdragon 870, 4 loa Dolby Atmos sống động.',
+    description:
+      'Xiaomi Pad 6 — Màn hình độ phân giải 2.8K 144Hz siêu mượt, chip Snapdragon 870, 4 loa Dolby Atmos sống động.',
   },
 
   // ── 4. TAI NGHE & ÂM THANH ──
@@ -396,7 +426,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     basePrice: 5990000,
     discountPct: 10,
     stock: 45,
-    description: 'AirPods Pro 2 — Chống ồn chủ động ANC gấp 2 lần, âm thanh thích ứng Adaptive Audio, chuẩn kháng bụi nước IP54.',
+    description:
+      'AirPods Pro 2 — Chống ồn chủ động ANC gấp 2 lần, âm thanh thích ứng Adaptive Audio, chuẩn kháng bụi nước IP54.',
   },
   {
     brand: 'APPLE',
@@ -405,7 +436,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     basePrice: 3990000,
     discountPct: 12,
     stock: 35,
-    description: 'AirPods 3 — Thiết kế công thái học không núm cao su thoải mái, Spatial Audio theo dõi chuyển động đầu, pin 30 giờ.',
+    description:
+      'AirPods 3 — Thiết kế công thái học không núm cao su thoải mái, Spatial Audio theo dõi chuyển động đầu, pin 30 giờ.',
   },
   {
     brand: 'SONY',
@@ -415,7 +447,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 15,
     stock: 18,
     colors: ['Đen', 'Bạc', 'Xanh Midnight'],
-    description: 'Sony WH-1000XM5 — Ông vua chống ồn chủ động, 8 micro triệt tiêu tiếng ồn, driver carbon 30mm âm thanh Hi-Res tuyệt hảo.',
+    description:
+      'Sony WH-1000XM5 — Ông vua chống ồn chủ động, 8 micro triệt tiêu tiếng ồn, driver carbon 30mm âm thanh Hi-Res tuyệt hảo.',
   },
   {
     brand: 'SONY',
@@ -424,7 +457,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     basePrice: 6490000,
     discountPct: 14,
     stock: 20,
-    description: 'Tai nghe in-ear Sony WF-1000XM5 — Chip V2 & QN2e xử lý âm thanh thời gian thực, khử tiếng ồn đỉnh cao, đàm thoại AI lọc gió.',
+    description:
+      'Tai nghe in-ear Sony WF-1000XM5 — Chip V2 & QN2e xử lý âm thanh thời gian thực, khử tiếng ồn đỉnh cao, đàm thoại AI lọc gió.',
   },
   {
     brand: 'MARSHALL',
@@ -434,7 +468,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 10,
     stock: 25,
     colors: ['Black and Brass', 'Cream'],
-    description: 'Marshall Emberton II — Âm thanh đa hướng True Stereophonic 360 độ, pin 30 giờ chơi nhạc, chuẩn chống nước bụi IP67 bền bỉ.',
+    description:
+      'Marshall Emberton II — Âm thanh đa hướng True Stereophonic 360 độ, pin 30 giờ chơi nhạc, chuẩn chống nước bụi IP67 bền bỉ.',
   },
   {
     brand: 'JBL',
@@ -444,7 +479,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 15,
     stock: 35,
     colors: ['Đen', 'Xanh rêu', 'Đỏ'],
-    description: 'JBL Flip 6 — Hệ thống loa 2 đường tiếng cho âm bass căng tràn nội lực, pin 12 giờ, liên kết nhiều loa với PartyBoost.',
+    description:
+      'JBL Flip 6 — Hệ thống loa 2 đường tiếng cho âm bass căng tràn nội lực, pin 12 giờ, liên kết nhiều loa với PartyBoost.',
   },
   {
     brand: 'ANKER',
@@ -454,7 +490,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 20,
     stock: 40,
     colors: ['Đen', 'Trắng'],
-    description: 'Soundcore Space One — Chống ồn thích ứng chủ động giảm 98% tạp âm giọng nói, codec LDAC Hi-Res, pin trâu 55 giờ.',
+    description:
+      'Soundcore Space One — Chống ồn thích ứng chủ động giảm 98% tạp âm giọng nói, codec LDAC Hi-Res, pin trâu 55 giờ.',
   },
 
   // ── 5. ĐỒNG HỒ THÔNG MINH ──
@@ -466,7 +503,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 12,
     stock: 20,
     colors: ['Midnight', 'Starlight', 'Hồng'],
-    description: 'Apple Watch Series 9 — Thao tác chạm 2 ngón tay Double Tap ma thuật, màn hình sáng 2000 nits, đo điện tâm đồ ECG và oxy trong máu.',
+    description:
+      'Apple Watch Series 9 — Thao tác chạm 2 ngón tay Double Tap ma thuật, màn hình sáng 2000 nits, đo điện tâm đồ ECG và oxy trong máu.',
   },
   {
     brand: 'APPLE',
@@ -476,7 +514,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 10,
     stock: 28,
     colors: ['Midnight', 'Starlight'],
-    description: 'Apple Watch SE 2 — Theo dõi hoạt động thể chất, cảnh báo té ngã và va chạm xe hơi, đầy đủ tính năng cốt lõi của Apple Watch.',
+    description:
+      'Apple Watch SE 2 — Theo dõi hoạt động thể chất, cảnh báo té ngã và va chạm xe hơi, đầy đủ tính năng cốt lõi của Apple Watch.',
   },
   {
     brand: 'GARMIN',
@@ -485,7 +524,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     basePrice: 7990000,
     discountPct: 8,
     stock: 15,
-    description: 'Garmin Forerunner 165 — Màn hình AMOLED rực rỡ, GPS đa băng tần chính xác tuyệt đối, đề xuất giáo án chạy bộ chuyên sâu.',
+    description:
+      'Garmin Forerunner 165 — Màn hình AMOLED rực rỡ, GPS đa băng tần chính xác tuyệt đối, đề xuất giáo án chạy bộ chuyên sâu.',
   },
   {
     brand: 'SAMSUNG',
@@ -495,7 +535,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 20,
     stock: 30,
     colors: ['Đen', 'Bạc'],
-    description: 'Galaxy Watch FE — Mặt kính Sapphire chống trầy, đo thành phần cơ thể BIA (mỡ, cơ, nước), theo dõi giấc ngủ toàn diện.',
+    description:
+      'Galaxy Watch FE — Mặt kính Sapphire chống trầy, đo thành phần cơ thể BIA (mỡ, cơ, nước), theo dõi giấc ngủ toàn diện.',
   },
 
   // ── 6. PHỤ KIỆN, SẠC & CÁP (Phân khúc giá mềm 100k - 1tr) ──
@@ -506,7 +547,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     basePrice: 1190000,
     discountPct: 20,
     stock: 60,
-    description: 'Củ sạc Anker 65W GaN — Nhỏ hơn 53% so với sạc laptop thông thường, sạc cùng lúc 2 laptop và 1 điện thoại, phân bổ nguồn PowerIQ 4.0.',
+    description:
+      'Củ sạc Anker 65W GaN — Nhỏ hơn 53% so với sạc laptop thông thường, sạc cùng lúc 2 laptop và 1 điện thoại, phân bổ nguồn PowerIQ 4.0.',
   },
   {
     brand: 'UGREEN',
@@ -515,7 +557,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     basePrice: 1490000,
     discountPct: 25,
     stock: 45,
-    description: 'Ugreen Nexode 100W — Công nghệ GaN II sạc nhanh cho MacBook Pro, Dell XPS, iPhone và iPad cùng lúc mà không bị nóng.',
+    description:
+      'Ugreen Nexode 100W — Công nghệ GaN II sạc nhanh cho MacBook Pro, Dell XPS, iPhone và iPad cùng lúc mà không bị nóng.',
   },
   {
     brand: 'BASEUS',
@@ -524,7 +567,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     basePrice: 1390000,
     discountPct: 15,
     stock: 35,
-    description: 'Baseus Blade 100W — Siêu mỏng chỉ 18mm dạng quyển sổ, sạc được cho cả laptop và máy chơi game ROG Ally, màn hình LED kỹ thuật số báo % pin.',
+    description:
+      'Baseus Blade 100W — Siêu mỏng chỉ 18mm dạng quyển sổ, sạc được cho cả laptop và máy chơi game ROG Ally, màn hình LED kỹ thuật số báo % pin.',
   },
   {
     brand: 'ANKER',
@@ -534,7 +578,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 15,
     stock: 100,
     colors: ['Đen', 'Trắng', 'Xanh Mint', 'Tím'],
-    description: 'Cáp Anker Flow 100W — Chất liệu silicone siêu mềm mại không bao giờ rối, chịu uốn gập 25.000 lần, truyền tải công suất tối đa 100W.',
+    description:
+      'Cáp Anker Flow 100W — Chất liệu silicone siêu mềm mại không bao giờ rối, chịu uốn gập 25.000 lần, truyền tải công suất tối đa 100W.',
   },
   {
     brand: 'UGREEN',
@@ -543,7 +588,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     basePrice: 650000,
     discountPct: 15,
     stock: 50,
-    description: 'Hub Ugreen 6 in 1 — Cổng HDMI 4K@60Hz mượt mà, 3 cổng USB 3.0 5Gbps, khe thẻ nhớ SD/TF, vỏ nhôm tản nhiệt cao cấp.',
+    description:
+      'Hub Ugreen 6 in 1 — Cổng HDMI 4K@60Hz mượt mà, 3 cổng USB 3.0 5Gbps, khe thẻ nhớ SD/TF, vỏ nhôm tản nhiệt cao cấp.',
   },
   {
     brand: 'BASEUS',
@@ -552,7 +598,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     basePrice: 490000,
     discountPct: 20,
     stock: 70,
-    description: 'Giá đỡ Baseus Magsafe — Hút nam châm từ tính siêu mạnh 16N, sạc không dây 15W, kẹp khe gió chắc chắn chống rung lắc.',
+    description:
+      'Giá đỡ Baseus Magsafe — Hút nam châm từ tính siêu mạnh 16N, sạc không dây 15W, kẹp khe gió chắc chắn chống rung lắc.',
   },
 
   // ── 7. BÀN PHÍM & CHUỘT ──
@@ -564,7 +611,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 10,
     stock: 30,
     colors: ['Red Switch', 'Brown Switch', 'Blue Switch'],
-    description: 'Keychron K2 Pro — Layout 75% không dây Bluetooth 5.1 & Type-C, mạch hotswap, foam tiêu âm đầy đủ, keycap PBT double-shot OSA profile.',
+    description:
+      'Keychron K2 Pro — Layout 75% không dây Bluetooth 5.1 & Type-C, mạch hotswap, foam tiêu âm đầy đủ, keycap PBT double-shot OSA profile.',
   },
   {
     brand: 'LOGITECH',
@@ -574,7 +622,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 12,
     stock: 15,
     colors: ['Đen', 'Trắng'],
-    description: 'Logitech G Pro X TKL — Công nghệ LIGHTSPEED không độ trễ tin cậy số 1 esport, switch cơ GX tactile, đèn LED LIGHTSYNC RGB đồng bộ game.',
+    description:
+      'Logitech G Pro X TKL — Công nghệ LIGHTSPEED không độ trễ tin cậy số 1 esport, switch cơ GX tactile, đèn LED LIGHTSYNC RGB đồng bộ game.',
   },
   {
     brand: 'RAZER',
@@ -584,7 +633,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 15,
     stock: 20,
     colors: ['Đen', 'Trắng'],
-    description: 'Razer DeathAdder V3 Pro — Trọng lượng siêu nhẹ 63g, cảm biến quang học Focus Pro 30K DPI, switch quang học Gen 3 không lo double-click.',
+    description:
+      'Razer DeathAdder V3 Pro — Trọng lượng siêu nhẹ 63g, cảm biến quang học Focus Pro 30K DPI, switch quang học Gen 3 không lo double-click.',
   },
   {
     brand: 'LOGITECH',
@@ -594,7 +644,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 15,
     stock: 80,
     colors: ['Đen Graphite', 'Trắng Off-white', 'Hồng Rose'],
-    description: 'Logitech M650 L — Cuộn SmartWheel cực thông minh, nút click SilentTouch giảm 90% tiếng ồn, thời lượng pin lên đến 2 năm chỉ với 1 viên pin AA.',
+    description:
+      'Logitech M650 L — Cuộn SmartWheel cực thông minh, nút click SilentTouch giảm 90% tiếng ồn, thời lượng pin lên đến 2 năm chỉ với 1 viên pin AA.',
   },
 
   // ── 8. THIẾT BỊ NHÀ THÔNG MINH & GIA DỤNG CÔNG NGHỆ ──
@@ -605,7 +656,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     basePrice: 14990000,
     discountPct: 15,
     stock: 12,
-    description: 'Roborock Q Revo — Trạm sạc đa năng tự động giặt giẻ xoay đôi, sấy khô bằng khí nóng, tự hút rác và tự bơm nước thông minh.',
+    description:
+      'Roborock Q Revo — Trạm sạc đa năng tự động giặt giẻ xoay đôi, sấy khô bằng khí nóng, tự hút rác và tự bơm nước thông minh.',
   },
   {
     brand: 'XIAOMI',
@@ -614,7 +666,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     basePrice: 4990000,
     discountPct: 20,
     stock: 25,
-    description: 'Xiaomi Purifier 4 Pro — Lọc sạch bụi mịn PM2.5 và khử mùi formaldehyde phòng 60m², màn hình OLED hiển thị chất lượng không khí thời gian thực.',
+    description:
+      'Xiaomi Purifier 4 Pro — Lọc sạch bụi mịn PM2.5 và khử mùi formaldehyde phòng 60m², màn hình OLED hiển thị chất lượng không khí thời gian thực.',
   },
   {
     brand: 'PHILIPS',
@@ -623,7 +676,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     basePrice: 3490000,
     discountPct: 25,
     stock: 30,
-    description: 'Philips HD9280 — Công nghệ Rapid Air chiên nướng giòn rụm giảm 90% lượng dầu mỡ, kết nối Wifi điều khiển từ xa qua ứng dụng NutriU.',
+    description:
+      'Philips HD9280 — Công nghệ Rapid Air chiên nướng giòn rụm giảm 90% lượng dầu mỡ, kết nối Wifi điều khiển từ xa qua ứng dụng NutriU.',
   },
   {
     brand: 'DYSON',
@@ -633,7 +687,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 7,
     stock: 10,
     colors: ['Hồng Niken', 'Xanh Phổ'],
-    description: 'Dyson Supersonic HD15 — Động cơ kỹ thuật số V9 quay 110.000 vòng/phút, kiểm soát nhiệt thông minh bảo vệ độ bóng tự nhiên của tóc.',
+    description:
+      'Dyson Supersonic HD15 — Động cơ kỹ thuật số V9 quay 110.000 vòng/phút, kiểm soát nhiệt thông minh bảo vệ độ bóng tự nhiên của tóc.',
   },
 
   // ── 9. THỜI TRANG & ÁO QUẦN (Phân khúc bán chạy) ──
@@ -645,7 +700,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 20,
     stock: 150,
     colors: ['Đen', 'Trắng', 'Xanh Navy', 'Xám'],
-    description: 'Áo thun nam Coolmate Cotton Compact — 100% Cotton chải kỹ siêu mềm mịn, co giãn 4 chiều, thấm hút mồ hôi vượt trội, không xù lông sau nhiều lần giặt.',
+    description:
+      'Áo thun nam Coolmate Cotton Compact — 100% Cotton chải kỹ siêu mềm mịn, co giãn 4 chiều, thấm hút mồ hôi vượt trội, không xù lông sau nhiều lần giặt.',
   },
   {
     brand: 'UNIQLO',
@@ -655,7 +711,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 10,
     stock: 120,
     colors: ['Trắng', 'Đen', 'Be', 'Xanh rêu'],
-    description: 'Áo thun Uniqlo cổ tròn — Thiết kế basic tối giản chuẩn phong cách Nhật Bản, chất liệu cotton mềm mại, phom áo ôm vừa vặn tôn dáng.',
+    description:
+      'Áo thun Uniqlo cổ tròn — Thiết kế basic tối giản chuẩn phong cách Nhật Bản, chất liệu cotton mềm mại, phom áo ôm vừa vặn tôn dáng.',
   },
   {
     brand: 'ROUTINE',
@@ -665,7 +722,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 15,
     stock: 80,
     colors: ['Đen Washed', 'Nâu Khói', 'Trắng'],
-    description: 'Áo thun Routine Oversize — Phong cách đường phố trẻ trung năng động, chất vải dày dặn 250gsm giữ form cực đẹp, cổ áo bo dệt chống dão.',
+    description:
+      'Áo thun Routine Oversize — Phong cách đường phố trẻ trung năng động, chất vải dày dặn 250gsm giữ form cực đẹp, cổ áo bo dệt chống dão.',
   },
   {
     brand: 'NIKE',
@@ -675,7 +733,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 15,
     stock: 60,
     colors: ['Đen', 'Xanh dương', 'Xám'],
-    description: 'Áo thun thể thao Nike Dri-FIT — Công nghệ thoát nhiệt làm mát nhanh, logo Nike Swoosh ép nhiệt phản quang, thích hợp tập gym, chạy bộ, thể thao.',
+    description:
+      'Áo thun thể thao Nike Dri-FIT — Công nghệ thoát nhiệt làm mát nhanh, logo Nike Swoosh ép nhiệt phản quang, thích hợp tập gym, chạy bộ, thể thao.',
   },
   {
     brand: 'COOLMATE',
@@ -685,7 +744,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 12,
     stock: 90,
     colors: ['Xanh Navy', 'Trắng', 'Đen', 'Đỏ Đô'],
-    description: 'Áo polo nam Coolmate — Vải Pique mắt chim thoáng khí, cổ áo dệt kháng khuẩn đứng form lịch lãm, phù hợp cả đi làm và đi chơi.',
+    description:
+      'Áo polo nam Coolmate — Vải Pique mắt chim thoáng khí, cổ áo dệt kháng khuẩn đứng form lịch lãm, phù hợp cả đi làm và đi chơi.',
   },
   {
     brand: 'ROUTINE',
@@ -695,7 +755,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 10,
     stock: 75,
     colors: ['Trắng', 'Xanh Nhạt', 'Hồng Pastel'],
-    description: 'Áo sơ mi Oxford Routine — Vải dệt tổ ong Oxford mềm mại ít nhăn, phom Regular Fit công sở chỉn chu, cúc áo khắc laser tinh tế.',
+    description:
+      'Áo sơ mi Oxford Routine — Vải dệt tổ ong Oxford mềm mại ít nhăn, phom Regular Fit công sở chỉn chu, cúc áo khắc laser tinh tế.',
   },
   {
     brand: 'ZARA',
@@ -705,7 +766,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 15,
     stock: 70,
     colors: ['Đen', 'Trắng'],
-    description: 'Áo thun Zara Graphic Tee — Họa tiết in phong cách Art Deco thời thượng, form loose fit thoáng mát cho mùa hè.',
+    description:
+      'Áo thun Zara Graphic Tee — Họa tiết in phong cách Art Deco thời thượng, form loose fit thoáng mát cho mùa hè.',
   },
   {
     brand: 'UNIQLO',
@@ -715,7 +777,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 12,
     stock: 50,
     colors: ['Đen', 'Xanh Rêu', 'Xám'],
-    description: 'Áo khoác gió Uniqlo — Chống thấm nước công nghệ Blocktech, cản gió giữ ấm hiệu quả, có thể gập gọn bỏ túi siêu tiện lợi.',
+    description:
+      'Áo khoác gió Uniqlo — Chống thấm nước công nghệ Blocktech, cản gió giữ ấm hiệu quả, có thể gập gọn bỏ túi siêu tiện lợi.',
   },
   {
     brand: 'ROUTINE',
@@ -725,7 +788,8 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 15,
     stock: 40,
     colors: ['Đen', 'Nâu Be'],
-    description: 'Áo khoác Bomber Routine — Bo cổ và tay áo dệt dày dặn, lớp lót dù chần bông siêu ấm, khóa kéo zip kim loại chống rỉ sang trọng.',
+    description:
+      'Áo khoác Bomber Routine — Bo cổ và tay áo dệt dày dặn, lớp lót dù chần bông siêu ấm, khóa kéo zip kim loại chống rỉ sang trọng.',
   },
   {
     brand: 'ADIDAS',
@@ -735,17 +799,19 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 10,
     stock: 35,
     colors: ['Đen Trắng', 'Xanh Đậm'],
-    description: 'Áo khoác Adidas Originals — Thiết kế 3 sọc huyền thoại dọc cánh tay, chất liệu Primegreen tái chế thân thiện môi trường, phom dáng thể thao năng động.',
+    description:
+      'Áo khoác Adidas Originals — Thiết kế 3 sọc huyền thoại dọc cánh tay, chất liệu Primegreen tái chế thân thiện môi trường, phom dáng thể thao năng động.',
   },
   {
     brand: 'LEVIS',
     category: 'PANTS',
-    name: 'Quần Jeans nam dáng suông ống rộng Levi\'s 501',
+    name: "Quần Jeans nam dáng suông ống rộng Levi's 501",
     basePrice: 1990000,
     discountPct: 10,
     stock: 45,
     colors: ['Xanh Denim Đậm', 'Xanh Rách Gối'],
-    description: 'Quần Jeans Levi\'s 501 Original — Biểu tượng thời trang denim thế giới, vải jean 100% cotton dày dặn bền bỉ trọn đời, phom suông cổ điển tôn dáng.',
+    description:
+      "Quần Jeans Levi's 501 Original — Biểu tượng thời trang denim thế giới, vải jean 100% cotton dày dặn bền bỉ trọn đời, phom suông cổ điển tôn dáng.",
   },
   {
     brand: 'COOLMATE',
@@ -755,16 +821,18 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 15,
     stock: 110,
     colors: ['Đen', 'Xám Đậm', 'Xanh Đen'],
-    description: 'Quần short Coolmate — Chất liệu vải gió co giãn 4 chiều, có túi khóa zip hai bên tiện lợi bỏ điện thoại, chìa khóa không lo rơi khi vận động.',
+    description:
+      'Quần short Coolmate — Chất liệu vải gió co giãn 4 chiều, có túi khóa zip hai bên tiện lợi bỏ điện thoại, chìa khóa không lo rơi khi vận động.',
   },
   {
     brand: 'NIKE',
     category: 'SHOES',
-    name: 'Giày thể thao sneaker Nike Air Force 1 \'07 All White',
+    name: "Giày thể thao sneaker Nike Air Force 1 '07 All White",
     basePrice: 2990000,
     discountPct: 5,
     stock: 30,
-    description: 'Nike Air Force 1 \'07 — Đôi sneaker trắng quốc dân dễ phối với mọi loại trang phục, đệm khí Nike Air êm ái, chất liệu da cao cấp dễ lau chùi.',
+    description:
+      "Nike Air Force 1 '07 — Đôi sneaker trắng quốc dân dễ phối với mọi loại trang phục, đệm khí Nike Air êm ái, chất liệu da cao cấp dễ lau chùi.",
   },
   {
     brand: 'ANANAS',
@@ -774,27 +842,93 @@ const NEW_PRODUCTS: NewProductSpec[] = [
     discountPct: 10,
     stock: 80,
     colors: ['Đen/Gum', 'Trắng/Gum'],
-    description: 'Ananas Basas Bumper Gum — Giày thể thao vải canvas 100% sản xuất tại Việt Nam, đế cao su lưu hóa bền bỉ dẻo dai, thiết kế tối giản phù hợp đi học đi làm.',
+    description:
+      'Ananas Basas Bumper Gum — Giày thể thao vải canvas 100% sản xuất tại Việt Nam, đế cao su lưu hóa bền bỉ dẻo dai, thiết kế tối giản phù hợp đi học đi làm.',
   },
 ];
 
 // Danh sách Voucher / Khuyến mãi hấp dẫn
 const DEMO_VOUCHERS = [
-  { code: 'SALE10', name: 'Giảm 10% đơn hàng công nghệ', discountPercent: 10, maxUses: 500 },
-  { code: 'SALE20', name: 'Siêu sale phụ kiện giảm 20%', discountPercent: 20, maxUses: 200 },
-  { code: 'TECH50K', name: 'Voucher công nghệ giảm 5%', discountPercent: 5, maxUses: 1000 },
-  { code: 'WELCOME', name: 'Ưu đãi chào bạn mới giảm 15%', discountPercent: 15, maxUses: 300 },
-  { code: 'FREESHIP', name: 'Hỗ trợ phí vận chuyển giảm 8%', discountPercent: 8, maxUses: 800 },
-  { code: 'DEALHOT', name: 'Hot Deal cuối tuần giảm 25%', discountPercent: 25, maxUses: 150 },
-  { code: 'VIPMEMBER', name: 'Đặc quyền thành viên VIP giảm 12%', discountPercent: 12, maxUses: 500 },
-  { code: 'TET2026', name: 'Đón tết công nghệ giảm 18%', discountPercent: 18, maxUses: 400 },
+  {
+    code: 'SALE10',
+    name: 'Giảm 10% đơn hàng công nghệ',
+    discountPercent: 10,
+    maxUses: 500,
+  },
+  {
+    code: 'SALE20',
+    name: 'Siêu sale phụ kiện giảm 20%',
+    discountPercent: 20,
+    maxUses: 200,
+  },
+  {
+    code: 'TECH50K',
+    name: 'Voucher công nghệ giảm 5%',
+    discountPercent: 5,
+    maxUses: 1000,
+  },
+  {
+    code: 'WELCOME',
+    name: 'Ưu đãi chào bạn mới giảm 15%',
+    discountPercent: 15,
+    maxUses: 300,
+  },
+  {
+    code: 'FREESHIP',
+    name: 'Hỗ trợ phí vận chuyển giảm 8%',
+    discountPercent: 8,
+    maxUses: 800,
+  },
+  {
+    code: 'DEALHOT',
+    name: 'Hot Deal cuối tuần giảm 25%',
+    discountPercent: 25,
+    maxUses: 150,
+  },
+  {
+    code: 'VIPMEMBER',
+    name: 'Đặc quyền thành viên VIP giảm 12%',
+    discountPercent: 12,
+    maxUses: 500,
+  },
+  {
+    code: 'TET2026',
+    name: 'Đón tết công nghệ giảm 18%',
+    discountPercent: 18,
+    maxUses: 400,
+  },
 ];
 
 // ── Đánh giá demo ──────────────────────────────────────────────────────
 const REVIEW_SEEDS = [
-  { minRating: 4, maxRating: 5, content: ['Hàng chính hãng, đóng gói chắc chắn, giao hàng nhanh. Rất hài lòng!', 'Chất lượng tốt đúng như mô tả, giá hợp lý. Sẽ ủng hộ shop tiếp.', 'Sản phẩm đẹp, hoạt động ổn định sau 2 tuần dùng. Đáng tiền.', 'Shop tư vấn nhiệt tình, hàng chuẩn. 5 sao!', 'Mở hộp trải nghiệm rất ưng ý, máy mượt, pin trâu đúng như cam kết.'] },
-  { minRating: 3, maxRating: 4, content: ['Sản phẩm ổn, đóng gói kỹ, nhưng giao hơi chậm một chút.', 'Chất lượng tốt, giá hơi cao so với mặt bằng chung nhưng yên tâm.', 'Dùng ổn, chưa thấy vấn đề gì. 4 sao khuyến khích shop.'] },
-  { minRating: 1, maxRating: 3, content: ['Không như mong đợi lắm, phụ kiện kèm theo hơi ít.', 'Giao hàng lâu hơn dự kiến 1 ngày, cần cải thiện tốc độ giao hàng.'] },
+  {
+    minRating: 4,
+    maxRating: 5,
+    content: [
+      'Hàng chính hãng, đóng gói chắc chắn, giao hàng nhanh. Rất hài lòng!',
+      'Chất lượng tốt đúng như mô tả, giá hợp lý. Sẽ ủng hộ shop tiếp.',
+      'Sản phẩm đẹp, hoạt động ổn định sau 2 tuần dùng. Đáng tiền.',
+      'Shop tư vấn nhiệt tình, hàng chuẩn. 5 sao!',
+      'Mở hộp trải nghiệm rất ưng ý, máy mượt, pin trâu đúng như cam kết.',
+    ],
+  },
+  {
+    minRating: 3,
+    maxRating: 4,
+    content: [
+      'Sản phẩm ổn, đóng gói kỹ, nhưng giao hơi chậm một chút.',
+      'Chất lượng tốt, giá hơi cao so với mặt bằng chung nhưng yên tâm.',
+      'Dùng ổn, chưa thấy vấn đề gì. 4 sao khuyến khích shop.',
+    ],
+  },
+  {
+    minRating: 1,
+    maxRating: 3,
+    content: [
+      'Không như mong đợi lắm, phụ kiện kèm theo hơi ít.',
+      'Giao hàng lâu hơn dự kiến 1 ngày, cần cải thiện tốc độ giao hàng.',
+    ],
+  },
 ] as const;
 
 async function main() {
@@ -804,10 +938,16 @@ async function main() {
   const langVi = await prisma.language.findFirst({ where: { code: 'vi' } });
   const langEn = await prisma.language.findFirst({ where: { code: 'en' } });
   if (langVi && langVi.name !== 'Tiếng Việt') {
-    await prisma.language.update({ where: { id: langVi.id }, data: { name: 'Tiếng Việt' } });
+    await prisma.language.update({
+      where: { id: langVi.id },
+      data: { name: 'Tiếng Việt' },
+    });
   }
   if (langEn && langEn.name !== 'English') {
-    await prisma.language.update({ where: { id: langEn.id }, data: { name: 'English' } });
+    await prisma.language.update({
+      where: { id: langEn.id },
+      data: { name: 'English' },
+    });
   }
   console.log('✓ Đã chuẩn hóa tên ngôn ngữ');
 
@@ -817,25 +957,45 @@ async function main() {
   const adminRole = await prisma.role.findFirst({ where: { name: 'ADMIN' } });
   const hash = await bcrypt.hash('123456', 10);
 
-  let seller = await prisma.user.findFirst({ where: { email: 'seller@test.com' } });
+  let seller = await prisma.user.findFirst({
+    where: { email: 'seller@test.com' },
+  });
   if (!seller && sellerRole) {
     seller = await prisma.user.create({
-      data: { email: 'seller@test.com', password: hash, name: 'Shop Công Nghệ Minh Tech', phoneNumber: '0900000003', roleId: sellerRole.id },
+      data: {
+        email: 'seller@test.com',
+        password: hash,
+        name: 'Shop Công Nghệ Minh Tech',
+        phoneNumber: '0900000003',
+        roleId: sellerRole.id,
+      },
     });
     console.log('✓ Tạo seller@test.com / 123456');
   }
 
-  let demoUser = await prisma.user.findFirst({ where: { email: 'minh@test.com' } });
+  let demoUser = await prisma.user.findFirst({
+    where: { email: 'minh@test.com' },
+  });
   if (!demoUser && userRole) {
     demoUser = await prisma.user.create({
-      data: { email: 'minh@test.com', password: hash, name: 'Nguyễn Tấn Minh', phoneNumber: '0900000001', roleId: userRole.id },
+      data: {
+        email: 'minh@test.com',
+        password: hash,
+        name: 'Nguyễn Tấn Minh',
+        phoneNumber: '0900000001',
+        roleId: userRole.id,
+      },
     });
     console.log('✓ Tạo minh@test.com / 123456');
   }
 
   // Tạo thêm 5 khách hàng demo để đánh giá và tạo đơn hàng
   const extraUsers = [
-    { email: 'hoang.nam@test.com', name: 'Trần Hoàng Nam', phone: '0901234561' },
+    {
+      email: 'hoang.nam@test.com',
+      name: 'Trần Hoàng Nam',
+      phone: '0901234561',
+    },
     { email: 'thu.ha@test.com', name: 'Lê Thu Hà', phone: '0901234562' },
     { email: 'quoc.bao@test.com', name: 'Phạm Quốc Bảo', phone: '0901234563' },
     { email: 'my.linh@test.com', name: 'Đặng Mỹ Linh', phone: '0901234564' },
@@ -846,7 +1006,13 @@ async function main() {
       const exists = await prisma.user.findFirst({ where: { email: u.email } });
       if (!exists) {
         await prisma.user.create({
-          data: { email: u.email, password: hash, name: u.name, phoneNumber: u.phone, roleId: userRole.id },
+          data: {
+            email: u.email,
+            password: hash,
+            name: u.name,
+            phoneNumber: u.phone,
+            roleId: userRole.id,
+          },
         });
       }
     }
@@ -854,7 +1020,9 @@ async function main() {
 
   // 3) Thương hiệu mới
   const brandMap = new Map<string, number>();
-  const existingBrands = await prisma.brand.findMany({ include: { translations: true } });
+  const existingBrands = await prisma.brand.findMany({
+    include: { translations: true },
+  });
   for (const b of existingBrands) {
     const name = b.translations[0]?.name;
     if (name) brandMap.set(name.toUpperCase(), b.id);
@@ -862,7 +1030,8 @@ async function main() {
 
   for (const spec of NEW_BRANDS) {
     if (brandMap.has(spec.code) || brandMap.has(spec.name.toUpperCase())) {
-      const id = brandMap.get(spec.code) || brandMap.get(spec.name.toUpperCase())!;
+      const id =
+        brandMap.get(spec.code) || brandMap.get(spec.name.toUpperCase())!;
       brandMap.set(spec.code, id);
       continue;
     }
@@ -871,8 +1040,20 @@ async function main() {
         logo: WHITE_IMG(`Brand ${spec.name}`),
         translations: {
           create: [
-            { languageId: langVi!.id, name: spec.name, description: spec.country },
-            ...(langEn ? [{ languageId: langEn.id, name: spec.name, description: spec.country }] : []),
+            {
+              languageId: langVi!.id,
+              name: spec.name,
+              description: spec.country,
+            },
+            ...(langEn
+              ? [
+                  {
+                    languageId: langEn.id,
+                    name: spec.name,
+                    description: spec.country,
+                  },
+                ]
+              : []),
           ],
         },
       },
@@ -883,7 +1064,9 @@ async function main() {
 
   // 4) Danh mục mới
   const categoryMap = new Map<string, number>();
-  const existingCategories = await prisma.category.findMany({ include: { translations: true } });
+  const existingCategories = await prisma.category.findMany({
+    include: { translations: true },
+  });
   for (const c of existingCategories) {
     const name = c.translations[0]?.name;
     if (name) {
@@ -903,7 +1086,9 @@ async function main() {
         translations: {
           create: [
             { languageId: langVi!.id, name: spec.name, description: '' },
-            ...(langEn ? [{ languageId: langEn.id, name: spec.name, description: '' }] : []),
+            ...(langEn
+              ? [{ languageId: langEn.id, name: spec.name, description: '' }]
+              : []),
           ],
         },
       },
@@ -914,7 +1099,9 @@ async function main() {
 
   // 5) Thêm hơn 80+ sản phẩm mới
   const existingSkus = new Set(
-    (await prisma.product.findMany({ select: { sku: true } })).map((p) => p.sku),
+    (await prisma.product.findMany({ select: { sku: true } })).map(
+      (p) => p.sku,
+    ),
   );
   const createdProductIds: number[] = [];
 
@@ -926,7 +1113,8 @@ async function main() {
     }
 
     const discount = spec.discountPct / 100;
-    const virtualPrice = Math.round((spec.basePrice * (1 - discount)) / 1000) * 1000;
+    const virtualPrice =
+      Math.round((spec.basePrice * (1 - discount)) / 1000) * 1000;
     const slug = spec.name
       .toLowerCase()
       .normalize('NFD')
@@ -961,49 +1149,52 @@ async function main() {
           brand: { connect: { id: brandId } },
           translations: {
             create: [
-              { languageId: langVi!.id, name: spec.name, description: spec.description },
-              ...(langEn ? [{ languageId: langEn.id, name: spec.name, description: spec.description }] : []),
+              {
+                languageId: langVi!.id,
+                name: spec.name,
+                description: spec.description,
+              },
+              ...(langEn
+                ? [
+                    {
+                      languageId: langEn.id,
+                      name: spec.name,
+                      description: spec.description,
+                    },
+                  ]
+                : []),
             ],
           },
-          categories: { create: [{ categoryId }] },
+          categoryIds: [categoryId],
         },
       });
 
       if (variantsData) {
-        const createdVariants: { variant: { id: number }; optionIdMap: Map<string, number> }[] = [];
-        for (const v of variantsData) {
-          const variant = await tx.variant.create({
-            data: {
-              name: v.name,
-              productId: p.id,
-              options: { create: v.options.create.map((o) => ({ value: o.value })) },
-            },
-            include: { options: true },
-          });
-          const optionIdMap = new Map<string, number>();
-          for (const o of variant.options) optionIdMap.set(o.value, o.id);
-          createdVariants.push({ variant: { id: variant.id }, optionIdMap });
-        }
+        const { variants } = buildVariants(
+          variantsData.map((v) => ({
+            name: v.name,
+            options: v.options.create.map((o) => o.value),
+          })),
+        );
+        await tx.product.update({
+          where: { id: p.id },
+          data: { variants: variants as never },
+        });
 
         for (const color of colors!) {
           const colorIndex = colors!.indexOf(color);
-          const sku = await tx.sKU.create({
+          await tx.sKU.create({
             data: {
               value: `${spec.name} (${color})`,
               price: virtualPrice,
               stock: Math.max(1, spec.stock - colorIndex),
               images: [WHITE_IMG(`${spec.name} - ${color}`)],
               productId: p.id,
+              optionIds: variants.flatMap((v) =>
+                v.options.filter((o) => o.value === color).map((o) => o.id),
+              ),
             },
           });
-          for (const { optionIdMap } of createdVariants) {
-            const optionId = optionIdMap.get(color);
-            if (optionId) {
-              await tx.skusVariantOption.create({
-                data: { skuId: sku.id, variantOptionId: optionId },
-              });
-            }
-          }
         }
       } else {
         await tx.sKU.create({
@@ -1022,7 +1213,9 @@ async function main() {
 
     createdProductIds.push(product.id);
   }
-  console.log(`✓ Sản phẩm: đã bổ sung thêm ${createdProductIds.length} sản phẩm mới phong phú`);
+  console.log(
+    `✓ Sản phẩm: đã bổ sung thêm ${createdProductIds.length} sản phẩm mới phong phú`,
+  );
 
   // Đảm bảo tất cả sản phẩm đều gán cho seller
   if (seller) {
@@ -1035,7 +1228,9 @@ async function main() {
   // 6) Seed Vouchers / Khuyến mãi phong phú
   if (seller) {
     for (const v of DEMO_VOUCHERS) {
-      const exists = await prisma.promotion.findUnique({ where: { code: v.code } });
+      const exists = await prisma.promotion.findUnique({
+        where: { code: v.code },
+      });
       if (!exists) {
         await prisma.promotion.create({
           data: {
@@ -1070,14 +1265,23 @@ async function main() {
   let reviewAdded = 0;
   if (allReviewUsers.length > 0 && allActiveProducts.length > 0) {
     for (const prod of allActiveProducts.slice(0, 50)) {
-      const existingReviews = await prisma.review.count({ where: { productId: prod.id } });
+      const existingReviews = await prisma.review.count({
+        where: { productId: prod.id },
+      });
       if (existingReviews === 0) {
         const count = 2 + Math.floor(Math.random() * 3);
         for (let i = 0; i < count; i++) {
-          const user = allReviewUsers[Math.floor(Math.random() * allReviewUsers.length)];
-          const bucket = REVIEW_SEEDS[Math.floor(Math.random() * REVIEW_SEEDS.length)];
-          const rating = bucket.minRating + Math.floor(Math.random() * (bucket.maxRating - bucket.minRating + 1));
-          const content = bucket.content[Math.floor(Math.random() * bucket.content.length)];
+          const user =
+            allReviewUsers[Math.floor(Math.random() * allReviewUsers.length)];
+          const bucket =
+            REVIEW_SEEDS[Math.floor(Math.random() * REVIEW_SEEDS.length)];
+          const rating =
+            bucket.minRating +
+            Math.floor(
+              Math.random() * (bucket.maxRating - bucket.minRating + 1),
+            );
+          const content =
+            bucket.content[Math.floor(Math.random() * bucket.content.length)];
           const daysAgo = Math.floor(Math.random() * 25) + 1;
           await prisma.review.create({
             data: {
@@ -1106,15 +1310,27 @@ async function main() {
     });
 
     if (skus.length > 0) {
-      const orderStatuses = ['DELIVERED', 'DELIVERED', 'PENDING_DELIVERY', 'PENDING_CONFIRMATION', 'CANCELLED'] as const;
+      const orderStatuses = [
+        'DELIVERED',
+        'DELIVERED',
+        'PENDING_DELIVERY',
+        'PENDING_CONFIRMATION',
+        'CANCELLED',
+      ] as const;
       let orderCreatedCount = 0;
 
       for (let i = 0; i < 30; i++) {
-        const user = allReviewUsers[Math.floor(Math.random() * allReviewUsers.length)];
+        const user =
+          allReviewUsers[Math.floor(Math.random() * allReviewUsers.length)];
         const items = [skus[Math.floor(Math.random() * skus.length)]];
-        const status = orderStatuses[Math.floor(Math.random() * orderStatuses.length)];
+        const status =
+          orderStatuses[Math.floor(Math.random() * orderStatuses.length)];
         const daysAgo = Math.floor(Math.random() * 15);
-        const createdAt = new Date(Date.now() - daysAgo * 86400000 - Math.floor(Math.random() * 12) * 3600000);
+        const createdAt = new Date(
+          Date.now() -
+            daysAgo * 86400000 -
+            Math.floor(Math.random() * 12) * 3600000,
+        );
 
         await prisma.order.create({
           data: {
@@ -1127,7 +1343,8 @@ async function main() {
             shippingAddress: '123 Đường Điện Biên Phủ, Quận Bình Thạnh, TP.HCM',
             snapshots: {
               create: items.map((sku) => ({
-                productName: sku.product.translations[0]?.name ?? sku.product.sku,
+                productName:
+                  sku.product.translations[0]?.name ?? sku.product.sku,
                 price: sku.price,
                 images: sku.images as Prisma.InputJsonValue,
                 skuValue: sku.value,
@@ -1146,21 +1363,61 @@ async function main() {
 
   // 9) Đảm bảo Permissions đầy đủ
   const extraPermissions = [
-    { name: 'review:read', description: 'Xem đánh giá sản phẩm', path: '/products/:id/reviews', method: 'GET' },
-    { name: 'review:create', description: 'Tạo đánh giá sản phẩm', path: '/products/:id/reviews', method: 'POST' },
-    { name: 'review:delete', description: 'Xóa đánh giá', path: '/reviews/:id', method: 'DELETE' },
-    { name: 'order:updateStatus', description: 'Cập nhật trạng thái đơn hàng', path: '/orders/:id/status', method: 'PATCH' },
-    { name: 'wishlist:read', description: 'Xem danh sách yêu thích', path: '/wishlist', method: 'GET' },
-    { name: 'wishlist:create', description: 'Thêm vào yêu thích', path: '/wishlist/:productId', method: 'POST' },
-    { name: 'wishlist:delete', description: 'Xóa khỏi yêu thích', path: '/wishlist/:productId', method: 'DELETE' },
+    {
+      name: 'review:read',
+      description: 'Xem đánh giá sản phẩm',
+      path: '/products/:id/reviews',
+      method: 'GET',
+    },
+    {
+      name: 'review:create',
+      description: 'Tạo đánh giá sản phẩm',
+      path: '/products/:id/reviews',
+      method: 'POST',
+    },
+    {
+      name: 'review:delete',
+      description: 'Xóa đánh giá',
+      path: '/reviews/:id',
+      method: 'DELETE',
+    },
+    {
+      name: 'order:updateStatus',
+      description: 'Cập nhật trạng thái đơn hàng',
+      path: '/orders/:id/status',
+      method: 'PATCH',
+    },
+    {
+      name: 'wishlist:read',
+      description: 'Xem danh sách yêu thích',
+      path: '/wishlist',
+      method: 'GET',
+    },
+    {
+      name: 'wishlist:create',
+      description: 'Thêm vào yêu thích',
+      path: '/wishlist/:productId',
+      method: 'POST',
+    },
+    {
+      name: 'wishlist:delete',
+      description: 'Xóa khỏi yêu thích',
+      path: '/wishlist/:productId',
+      method: 'DELETE',
+    },
   ];
-  await prisma.permission.createMany({ data: extraPermissions, skipDuplicates: true });
+  await prisma.permission.createMany({
+    data: extraPermissions,
+    skipDuplicates: true,
+  });
 
   if (adminRole) {
-    const adminPerms = await prisma.permission.findMany({ where: { deletedAt: null } });
-    await prisma.permissionsRole.createMany({
-      data: adminPerms.map((p) => ({ roleId: adminRole.id, permissionId: p.id })),
-      skipDuplicates: true,
+    const adminPerms = await prisma.permission.findMany({
+      where: { deletedAt: null },
+    });
+    await prisma.role.update({
+      where: { id: adminRole.id },
+      data: { permissionIds: adminPerms.map((p) => p.id) },
     });
   }
 

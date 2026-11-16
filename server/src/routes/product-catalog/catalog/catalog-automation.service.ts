@@ -165,7 +165,7 @@ export class CatalogAutomationService implements OnModuleInit {
     const product = await this.prisma.product.findFirst({
       where: { id: productId, createdById: shopId, deletedAt: null },
       select: {
-        categories: { select: { categoryId: true } },
+        categoryIds: true,
         attributeValues: true,
       },
     });
@@ -173,7 +173,7 @@ export class CatalogAutomationService implements OnModuleInit {
       throw new NotFoundException('Không tìm thấy sản phẩm của shop.');
     const defs = await this.prisma.categoryAttribute.findMany({
       where: {
-        categoryId: { in: product.categories.map((c) => c.categoryId) },
+        categoryId: { in: product.categoryIds },
         deletedAt: null,
       },
       orderBy: [{ categoryId: 'asc' }, { sortOrder: 'asc' }, { id: 'asc' }],

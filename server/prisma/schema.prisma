@@ -14,7 +14,7 @@ enum UserStatus {
 
 /// UC28: hồ sơ đăng ký mở shop
 enum SellerApplicationStatus {
-  PENDING  // chờ sàn duyệt
+  PENDING // chờ sàn duyệt
   APPROVED // đã duyệt, tài khoản được kích hoạt
   REJECTED // bị từ chối (kèm lý do)
 }
@@ -126,7 +126,6 @@ model Language {
   createdBy User? @relation("LanguageCreatedBy", fields: [createdById], references: [id])
   updatedBy User? @relation("LanguageUpdatedBy", fields: [updatedById], references: [id])
 
-  userTranslations     UserTranslation[]
   productTranslations  ProductTranslation[]
   categoryTranslations CategoryTranslation[]
   brandTranslations    BrandTranslation[]
@@ -135,14 +134,14 @@ model Language {
 }
 
 model User {
-  id          Int         @id @default(autoincrement())
-  email       String
-  name        String
-  password    String
-  phoneNumber String
-  shopName    String? // tên cửa hàng — chỉ seller
-  citizenId   String? // CCCD/CMND — chỉ seller, không expose API
-  address     String? // địa chỉ kho/kinh doanh — chỉ seller
+  id                      Int                      @id @default(autoincrement())
+  email                   String
+  name                    String
+  password                String
+  phoneNumber             String
+  shopName                String? // tên cửa hàng — chỉ seller
+  citizenId               String? // CCCD/CMND — chỉ seller, không expose API
+  address                 String? // địa chỉ kho/kinh doanh — chỉ seller
   /// UC28: trạng thái hồ sơ mở shop (null: không phải hồ sơ đăng ký shop / dữ liệu cũ)
   sellerApplicationStatus SellerApplicationStatus?
   /// UC28: lý do từ chối hoặc ghi chú khi duyệt
@@ -150,40 +149,36 @@ model User {
   sellerAppliedAt         DateTime?
   sellerReviewedAt        DateTime?
   sellerReviewedById      Int?
-  avatar      String?
-  gender      String?
-  dateOfBirth DateTime?
-  totpSecret  String?     @unique
-  googleId    String?     @unique
-  status              UserStatus  @default(ACTIVE)
-  roleId              Int
-  createdById         Int?
-  updatedById         Int?
-  deletedAt           DateTime?
-  autoReplyEnabled    Boolean   @default(false) // chat: tự động trả lời — chỉ seller
-  autoReplyMessage    String? // chat: nội dung tự động trả lời — chỉ seller
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  avatar                  String?
+  gender                  String?
+  dateOfBirth             DateTime?
+  totpSecret              String?                  @unique
+  googleId                String?                  @unique
+  status                  UserStatus               @default(ACTIVE)
+  roleId                  Int
+  createdById             Int?
+  updatedById             Int?
+  deletedAt               DateTime?
+  autoReplyEnabled        Boolean                  @default(false) // chat: tự động trả lời — chỉ seller
+  autoReplyMessage        String? // chat: nội dung tự động trả lời — chỉ seller
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
 
-  shopSetting         ShopSetting?
+  shopSetting ShopSetting?
 
   role      Role  @relation(fields: [roleId], references: [id])
   createdBy User? @relation("UserCreatedBy", fields: [createdById], references: [id])
   updatedBy User? @relation("UserUpdatedBy", fields: [updatedById], references: [id])
 
-  parentSellerId      Int?
-  parentSeller        User? @relation("SubAccounts", fields: [parentSellerId], references: [id])
-  subAccounts         User[] @relation("SubAccounts")
+  parentSellerId Int?
+  parentSeller   User?  @relation("SubAccounts", fields: [parentSellerId], references: [id])
+  subAccounts    User[] @relation("SubAccounts")
 
-  createdByUsers   User[]   @relation("UserCreatedBy")
-  updatedByUsers   User[]   @relation("UserUpdatedBy")
+  createdByUsers User[] @relation("UserCreatedBy")
+  updatedByUsers User[] @relation("UserUpdatedBy")
 
   createdLanguages Language[] @relation("LanguageCreatedBy")
   updatedLanguages Language[] @relation("LanguageUpdatedBy")
-
-  createdUserTranslations UserTranslation[] @relation("UserTranslationCreatedBy")
-  updatedUserTranslations UserTranslation[] @relation("UserTranslationUpdatedBy")
-  userTranslations        UserTranslation[] @relation("UserUserTranslations")
 
   createdPermissions Permission[] @relation("PermissionCreatedBy")
   updatedPermissions Permission[] @relation("PermissionUpdatedBy")
@@ -205,12 +200,6 @@ model User {
   createdCategoryTranslations CategoryTranslation[] @relation("CategoryTranslationCreatedBy")
   updatedCategoryTranslations CategoryTranslation[] @relation("CategoryTranslationUpdatedBy")
 
-  createdVariants Variant[] @relation("VariantCreatedBy")
-  updatedVariants Variant[] @relation("VariantUpdatedBy")
-
-  createdVariantOptions VariantOption[] @relation("VariantOptionCreatedBy")
-  updatedVariantOptions VariantOption[] @relation("VariantOptionUpdatedBy")
-
   createdSkus SKU[] @relation("SkusCreatedBy")
   updatedSkus SKU[] @relation("SkusUpdatedBy")
 
@@ -223,48 +212,30 @@ model User {
   createdOrders Order[] @relation("OrderCreatedBy")
   updatedOrders Order[] @relation("OrderUpdatedBy")
 
-  refreshTokens    RefreshToken[]
-  devices          Device[]
-  cartItems        CartItem[]
-  orders           Order[]        @relation("UserOrders")
-  paymentIntents   PaymentIntent[]
-  reviews          Review[]
-  wishlistItems    WishlistItem[]
-  sentMessages        Message[]        @relation("SentMessages")
-  receivedMessages    Message[]        @relation("ReceivedMessages")
-  buyerConversations  Conversation[]   @relation("BuyerConversations")
-  sellerConversations Conversation[]   @relation("SellerConversations")
+  refreshTokens       RefreshToken[]
+  cartItems           CartItem[]
+  orders              Order[]         @relation("UserOrders")
+  paymentIntents      PaymentIntent[]
+  reviews             Review[]
+  sentMessages        Message[]       @relation("SentMessages")
+  receivedMessages    Message[]       @relation("ReceivedMessages")
+  buyerConversations  Conversation[]  @relation("BuyerConversations")
+  sellerConversations Conversation[]  @relation("SellerConversations")
 
   wallet             Wallet?
   withdrawalRequests WithdrawalRequest[] @relation("WithdrawalRequests")
   withdrawalReviews  WithdrawalRequest[] @relation("WithdrawalReviews")
-  payoutAccount      ShopPayoutAccount?
 
-  notifications      Notification[]
-  addresses          UserAddress[]
+  notifications Notification[]
 
   // Seller Social Feed
-  sellerFollowers    SellerFollow[]  @relation("SellerFollowers")   // người follow mình (mình là seller)
-  sellerFollowing    SellerFollow[]  @relation("SellerFollowing")   // mình đang follow ai (mình là buyer)
-  sellerPosts        SellerPost[]    @relation("SellerPosts")
-}
-
-model UserTranslation {
-  id          Int       @id @default(autoincrement())
-  userId      Int
-  languageId  Int
-  address     String?
-  description String?
-  createdById Int?
-  updatedById Int?
-  deletedAt   DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-
-  user     User     @relation("UserUserTranslations", fields: [userId], references: [id])
-  language Language @relation(fields: [languageId], references: [id])
-  createdBy User?   @relation("UserTranslationCreatedBy", fields: [createdById], references: [id])
-  updatedBy User?   @relation("UserTranslationUpdatedBy", fields: [updatedById], references: [id])
+  sellerFollowers    SellerFollow[] @relation("SellerFollowers") // người follow mình (mình là seller)
+  sellerFollowing    SellerFollow[] @relation("SellerFollowing") // mình đang follow ai (mình là buyer)
+  sellerPosts        SellerPost[]   @relation("SellerPosts")
+  /// Sản phẩm yêu thích, mới nhất trước (trước là bảng WishlistItem)
+  wishlistProductIds Int[]          @default([])
+  /// Sổ địa chỉ giao hàng, tối đa 10 (trước là bảng UserAddress)
+  addresses          Json           @default("[]")
 }
 
 model VerificationCode {
@@ -279,24 +250,16 @@ model VerificationCode {
 }
 
 model RefreshToken {
-  token     String    @unique
+  token     String   @unique
   userId    Int
   expiresAt DateTime
-  createdAt DateTime  @default(now())
+  createdAt DateTime @default(now())
 
-  user User @relation(fields: [userId], references: [id])
-}
-
-model Device {
-  id           Int       @id @default(autoincrement())
-  token        String    @unique
-  userId       Int
-  ip           String
-  userAgent    String
-  lastActiveAt DateTime  @default(now())
-  createdAt    DateTime  @default(now())
-
-  user User @relation(fields: [userId], references: [id])
+  user        User    @relation(fields: [userId], references: [id])
+  /// Thiết bị/phiên đăng nhập (trước là bảng Device)
+  deviceToken String?
+  ip          String?
+  userAgent   String?
 }
 
 model Permission {
@@ -311,9 +274,8 @@ model Permission {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  createdBy User?             @relation("PermissionCreatedBy", fields: [createdById], references: [id])
-  updatedBy User?             @relation("PermissionUpdatedBy", fields: [updatedById], references: [id])
-  roles     PermissionsRole[]
+  createdBy User? @relation("PermissionCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("PermissionUpdatedBy", fields: [updatedById], references: [id])
 }
 
 model Role {
@@ -327,49 +289,52 @@ model Role {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  createdBy  User?             @relation("RoleCreatedBy", fields: [createdById], references: [id])
-  updatedBy  User?             @relation("RoleUpdatedBy", fields: [updatedById], references: [id])
-  users      User[]
-  permissions PermissionsRole[]
+  createdBy     User?  @relation("RoleCreatedBy", fields: [createdById], references: [id])
+  updatedBy     User?  @relation("RoleUpdatedBy", fields: [updatedById], references: [id])
+  users         User[]
+  /// Quyền của vai trò (trước là bảng PermissionsRole)
+  permissionIds Int[]  @default([])
 }
 
 model Product {
-  id           Int       @id @default(autoincrement())
-  basePrice    Int       @map("base_price") // đồng
-  virtualPrice Int       @map("virtual_price") // đồng
-  sku          String    @unique
-  isPublic     Boolean   @default(true)
-  brandId      Int
+  id               Int              @id @default(autoincrement())
+  basePrice        Int              @map("base_price") // đồng
+  virtualPrice     Int              @map("virtual_price") // đồng
+  sku              String           @unique
+  isPublic         Boolean          @default(true)
+  brandId          Int
   moderationStatus ModerationStatus @default(PENDING)
   /// GĐ5.6: nháp (luôn ẩn) và hẹn giờ đăng (job product:publish); phiên bản nội dung tăng khi đổi tên/ảnh/mô tả/danh mục.
-  isDraft        Boolean   @default(false)
-  publishAt      DateTime?
-  contentVersion Int       @default(1)
+  isDraft          Boolean          @default(false)
+  publishAt        DateTime?
+  contentVersion   Int              @default(1)
   /// GĐ5.8: true = hệ thống tự ẩn vì hết hàng (nhập lại thì tự hiện); seller tự ẩn thì false.
-  autoHidden     Boolean   @default(false)
-  createdById  Int?
-  updatedById  Int?
-  deletedAt    DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  autoHidden       Boolean          @default(false)
+  createdById      Int?
+  updatedById      Int?
+  deletedAt        DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
 
+  /// Danh mục của sản phẩm (trước là bảng ProductsCategory)
+  categoryIds Int[] @default([])
+  /// Phân loại và lựa chọn: [{ id, name, options: [{ id, value }] }] (trước là bảng Variant, VariantOption)
+  variants    Json  @default("[]")
+
+  brand     Brand @relation(fields: [brandId], references: [id])
+  createdBy User? @relation("ProductCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("ProductUpdatedBy", fields: [updatedById], references: [id])
+
+  translations    ProductTranslation[]
+  skus            SKU[]
+  reviews         Review[]
+  conversations   Conversation[]
+  sellerPosts     SellerPost[]            @relation("SellerPostProduct")
+  attributeValues ProductAttributeValue[]
+
+  @@index([categoryIds], type: Gin)
   @@index([isPublic, deletedAt])
   @@index([isDraft, publishAt])
-
-  brand     Brand  @relation(fields: [brandId], references: [id])
-  createdBy User?  @relation("ProductCreatedBy", fields: [createdById], references: [id])
-  updatedBy User?  @relation("ProductUpdatedBy", fields: [updatedById], references: [id])
-
-  translations ProductTranslation[]
-  variants     Variant[]
-  skus         SKU[]
-  categories   ProductsCategory[]
-  reviews      Review[]
-  wishlistItems WishlistItem[]
-  promotions   PromotionProduct[]
-  conversations Conversation[]
-  sellerPosts  SellerPost[]       @relation("SellerPostProduct")
-  attributeValues ProductAttributeValue[]
 }
 
 model ProductTranslation {
@@ -405,7 +370,6 @@ model Category {
   updatedBy       User?      @relation("CategoryUpdatedBy", fields: [updatedById], references: [id])
 
   translations CategoryTranslation[]
-  products     ProductsCategory[]
   attributes   CategoryAttribute[]
 }
 
@@ -427,44 +391,12 @@ model CategoryTranslation {
   updatedBy User?    @relation("CategoryTranslationUpdatedBy", fields: [updatedById], references: [id])
 }
 
-model Variant {
-  id          Int       @id @default(autoincrement())
-  name        String
-  productId   Int
-  createdById Int?
-  updatedById Int?
-  deletedAt   DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-
-  product   Product        @relation(fields: [productId], references: [id])
-  createdBy User?          @relation("VariantCreatedBy", fields: [createdById], references: [id])
-  updatedBy User?          @relation("VariantUpdatedBy", fields: [updatedById], references: [id])
-  options   VariantOption[]
-}
-
-model VariantOption {
-  id          Int       @id @default(autoincrement())
-  value       String
-  variantId   Int
-  createdById Int?
-  updatedById Int?
-  deletedAt   DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-
-  variant  Variant           @relation(fields: [variantId], references: [id])
-  createdBy User?            @relation("VariantOptionCreatedBy", fields: [createdById], references: [id])
-  updatedBy User?            @relation("VariantOptionUpdatedBy", fields: [updatedById], references: [id])
-  skus      SkusVariantOption[]
-}
-
 model SKU {
-  id          Int       @id @default(autoincrement())
-  value       String
-  price       Int // đồng
-  stock       Int
-  images      Json
+  id                Int       @id @default(autoincrement())
+  value             String
+  price             Int // đồng
+  stock             Int
+  images            Json
   sellerSku         String? // mã SKU do seller đặt, unique trong shop (kiểm ở service)
   barcode           String?
   weightGram        Int? // cân nặng đóng gói, dùng báo giá ship
@@ -472,23 +404,24 @@ model SKU {
   widthCm           Int?
   heightCm          Int?
   lowStockThreshold Int? // ngưỡng sắp hết; null = mặc định 5
-  productId   Int
-  createdById Int?
-  updatedById Int?
-  deletedAt   DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  productId         Int
+  createdById       Int?
+  updatedById       Int?
+  deletedAt         DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
-  product        Product            @relation(fields: [productId], references: [id])
-  createdBy      User?              @relation("SkusCreatedBy", fields: [createdById], references: [id])
-  updatedBy      User?              @relation("SkusUpdatedBy", fields: [updatedById], references: [id])
-  variantOptions SkusVariantOption[]
-  cartItems      CartItem[]
-  snapshots      ProductSKUSnapshot[]
-  paymentItems   PaymentIntentItem[]
-  movements      InventoryMovement[]
-  flashItems     FlashSaleItem[]
+  product               Product                @relation(fields: [productId], references: [id])
+  createdBy             User?                  @relation("SkusCreatedBy", fields: [createdById], references: [id])
+  updatedBy             User?                  @relation("SkusUpdatedBy", fields: [updatedById], references: [id])
+  cartItems             CartItem[]
+  snapshots             ProductSKUSnapshot[]
+  paymentItems          PaymentIntentItem[]
+  movements             InventoryMovement[]
+  flashItems            FlashSaleItem[]
   campaignRegistrations CampaignRegistration[]
+  /// Id lựa chọn phân loại theo thứ tự phân loại (trước là bảng SkusVariantOption)
+  optionIds             Int[]                  @default([])
 }
 
 model Brand {
@@ -533,13 +466,17 @@ model CartItem {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  sku  SKU  @relation(fields: [skuId], references: [id])
-  user User @relation(fields: [userId], references: [id])
-  paymentCartLock PaymentCartLock?
+  sku       SKU  @relation(fields: [skuId], references: [id])
+  user      User @relation(fields: [userId], references: [id])
   /// GĐ7.6: thêm vào giỏ từ bài đăng nào (lần gần nhất)
   refPostId Int?
 
+  /// Đang được giữ cho giao dịch VNPAY/VietQR nào (trước là bảng PaymentCartLock)
+  lockedPaymentIntentId Int?
+  lockedPayment         PaymentIntent? @relation(fields: [lockedPaymentIntentId], references: [id], onDelete: SetNull)
+
   @@unique([userId, skuId])
+  @@index([lockedPaymentIntentId])
 }
 
 model ProductSKUSnapshot {
@@ -561,43 +498,47 @@ model ProductSKUSnapshot {
 }
 
 model Order {
-  id              Int         @id @default(autoincrement())
-  userId          Int
-  status          OrderStatus
-  voucherCode     String?
-  shippingName    String?
-  shippingPhone   String?
-  shippingAddress String?
+  id                   Int           @id @default(autoincrement())
+  userId               Int
+  status               OrderStatus
+  voucherCode          String?
+  shippingName         String?
+  shippingPhone        String?
+  shippingAddress      String?
   shippingProvinceCode String? // GĐ3: mã tỉnh/thành (AdminArea) của địa chỉ nhận
-  sellerNote      String?
-  createdById     Int?
-  updatedById     Int?
-  deletedAt       DateTime?
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
-  paymentIntentId Int?
-  paymentMethod   PaymentMethod @default(COD)
+  sellerNote           String?
+  createdById          Int?
+  updatedById          Int?
+  deletedAt            DateTime?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  paymentIntentId      Int?
+  paymentMethod        PaymentMethod @default(COD)
   // GĐ2 — tổng tiền của đơn (đơn cũ được tính lại từ snapshot trong migration)
-  itemsSubtotal    Int @default(0) // tiền hàng theo giá gốc SKU
-  productDiscount  Int @default(0) // giảm giá sản phẩm / flash sale
-  comboDiscount    Int @default(0)
-  voucherDiscount  Int @default(0)
-  shippingFee      Int @default(0)
-  shippingDiscount Int @default(0) // voucher freeship, shop chịu
-  totalAmount      Int @default(0) // = itemsSubtotal - giảm + phí ship - giảm ship
+  itemsSubtotal        Int           @default(0) // tiền hàng theo giá gốc SKU
+  productDiscount      Int           @default(0) // giảm giá sản phẩm / flash sale
+  comboDiscount        Int           @default(0)
+  voucherDiscount      Int           @default(0)
+  shippingFee          Int           @default(0)
+  shippingDiscount     Int           @default(0) // voucher freeship, shop chịu
+  totalAmount          Int           @default(0) // = itemsSubtotal - giảm + phí ship - giảm ship
 
-  user      User                @relation("UserOrders", fields: [userId], references: [id])
-  createdBy User?               @relation("OrderCreatedBy", fields: [createdById], references: [id])
-  updatedBy User?               @relation("OrderUpdatedBy", fields: [updatedById], references: [id])
-  snapshots ProductSKUSnapshot[]
-  history   OrderHistory[]
-  paymentIntent PaymentIntent? @relation(fields: [paymentIntentId], references: [id])
-  shipment  Shipment?
+  user          User                 @relation("UserOrders", fields: [userId], references: [id])
+  createdBy     User?                @relation("OrderCreatedBy", fields: [createdById], references: [id])
+  updatedBy     User?                @relation("OrderUpdatedBy", fields: [updatedById], references: [id])
+  snapshots     ProductSKUSnapshot[]
+  history       OrderHistory[]
+  paymentIntent PaymentIntent?       @relation(fields: [paymentIntentId], references: [id])
+  shipment      Shipment?
 
   /// GĐ7.6: bài đăng dẫn người mua tới đơn (ref) · GĐ7.8: khuyến mãi đã áp vào đơn (giảm giá, flash sale, combo, voucher)
   refPostId    Int?
   promotionIds Int[] @default([])
 
+  /// Khóa chống đặt lặp của lần checkout tạo ra đơn (trước là bảng CheckoutRequest)
+  checkoutKey String?
+
+  @@index([userId, checkoutKey])
   @@index([paymentMethod, deletedAt, createdAt])
   @@index([refPostId])
   @@index([userId, paymentMethod, createdAt])
@@ -605,40 +546,41 @@ model Order {
 }
 
 model PaymentIntent {
-  id                    Int                 @id @default(autoincrement())
-  userId                Int
-  status                PaymentIntentStatus @default(PENDING)
-  amount                Int
-  idempotencyKey        String              @unique @default(uuid())
-  provider              String              @default("mock")
-  voucherCode           String?
-  voucherPromotionId    Int?
-  pricing               Json? // GĐ2: báo giá theo shop lúc giữ hàng, dùng khi tạo đơn sau thanh toán
-  shippingName          String?
-  shippingPhone         String?
-  shippingAddress       String?
-  expiresAt             DateTime
-  providerPaymentId     String?             @unique
-  checkoutUrl           String?
-  qrDataUrl             String?
-  transferContent       String?
-  receivingAccountNo    String?
-  receivingAccountName  String?
-  receivingBankBin      String?
-  bankReference         String?             @unique
-  receivedAmount        Int?
-  failureReason         String?
-  refundedAt            DateTime?
-  refundReviewedById    Int?
-  refundNote            String?
-  createdAt             DateTime            @default(now())
-  updatedAt             DateTime            @updatedAt
+  id                   Int                 @id @default(autoincrement())
+  userId               Int
+  status               PaymentIntentStatus @default(PENDING)
+  amount               Int
+  idempotencyKey       String              @unique @default(uuid())
+  provider             String              @default("mock")
+  voucherCode          String?
+  voucherPromotionId   Int?
+  pricing              Json? // GĐ2: báo giá theo shop lúc giữ hàng, dùng khi tạo đơn sau thanh toán
+  shippingName         String?
+  shippingPhone        String?
+  shippingAddress      String?
+  expiresAt            DateTime
+  providerPaymentId    String?             @unique
+  checkoutUrl          String?
+  qrDataUrl            String?
+  transferContent      String?
+  receivingAccountNo   String?
+  receivingAccountName String?
+  receivingBankBin     String?
+  bankReference        String?             @unique
+  receivedAmount       Int?
+  failureReason        String?
+  refundedAt           DateTime?
+  refundReviewedById   Int?
+  refundNote           String?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
 
-  user       User                  @relation(fields: [userId], references: [id])
-  orders     Order[]
-  items      PaymentIntentItem[]
-  cartLocks  PaymentCartLock[]
-  events     PaymentEvent[]
+  user   User                @relation(fields: [userId], references: [id])
+  orders Order[]
+  items  PaymentIntentItem[]
+  events PaymentEvent[]
+
+  lockedCartItems CartItem[]
 
   @@index([userId, status])
   @@index([status, expiresAt])
@@ -648,7 +590,7 @@ model PaymentEvent {
   id              Int      @id @default(autoincrement())
   paymentIntentId Int?
   provider        String
-  reference        String?
+  reference       String?
   eventType       String
   accepted        Boolean  @default(false)
   payload         Json
@@ -661,12 +603,12 @@ model PaymentEvent {
 }
 
 model PaymentIntentItem {
-  id              Int           @id @default(autoincrement())
+  id              Int    @id @default(autoincrement())
   paymentIntentId Int
   productName     String
   price           Int
-  lineTotal       Int           @default(0)
-  discountAmount  Int           @default(0)
+  lineTotal       Int    @default(0)
+  discountAmount  Int    @default(0)
   images          Json
   skuValue        String
   quantity        Int
@@ -676,33 +618,24 @@ model PaymentIntentItem {
   sku           SKU           @relation(fields: [skuId], references: [id])
 }
 
-model PaymentCartLock {
-  id              Int           @id @default(autoincrement())
-  paymentIntentId Int
-  cartItemId      Int           @unique
-
-  paymentIntent PaymentIntent @relation(fields: [paymentIntentId], references: [id], onDelete: Cascade)
-  cartItem      CartItem      @relation(fields: [cartItemId], references: [id], onDelete: Cascade)
-}
-
 model Promotion {
-  id              Int             @id @default(autoincrement())
+  id              Int                   @id @default(autoincrement())
   name            String
   type            PromotionType
-  discountPercent Float           @default(0) // 1–90 cho DISCOUNT, voucher PERCENT, flash sale theo % (bản cũ)
-  code            String?         @unique // chỉ VOUCHER, uppercase
+  discountPercent Float                 @default(0) // 1–90 cho DISCOUNT, voucher PERCENT, flash sale theo % (bản cũ)
+  code            String?               @unique // chỉ VOUCHER, uppercase
   startAt         DateTime?
   endAt           DateTime?
   maxUses         Int? // giới hạn lượt dùng — chỉ VOUCHER
-  usedCount       Int             @default(0)
-  isActive        Boolean         @default(true)
+  usedCount       Int                   @default(0)
+  isActive        Boolean               @default(true)
   // GĐ2 — voucher
   discountType    PromotionDiscountType @default(PERCENT)
   discountAmount  Int? // AMOUNT: số tiền giảm cố định
   maxDiscount     Int? // trần giảm cho PERCENT / FREESHIP
-  minOrderValue   Int               @default(0) // tính trên tiền hàng của shop sau giảm giá sản phẩm và combo
+  minOrderValue   Int                   @default(0) // tính trên tiền hàng của shop sau giảm giá sản phẩm và combo
   perUserLimit    Int? // số lần mỗi người được dùng
-  audience        PromotionAudience @default(ALL)
+  audience        PromotionAudience     @default(ALL)
   // GĐ2 — combo (type = COMBO, sản phẩm áp dụng qua PromotionProduct)
   comboType       ComboType?
   comboBuyQty     Int? // BUY_X_GET_Y: X; MULTI_BUY: số món tối thiểu; BUNDLE_PRICE: số món mỗi gói
@@ -711,17 +644,19 @@ model Promotion {
   comboPrice      Int? // BUNDLE_PRICE: giá cả gói
   createdById     Int
   deletedAt       DateTime?
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
 
   createdBy   User                  @relation("PromotionCreatedBy", fields: [createdById], references: [id])
-  products    PromotionProduct[]
   flashItems  FlashSaleItem[]
   redemptions PromotionRedemption[]
 
   /// GĐ6: flash sale sinh khi Admin duyệt đăng ký chiến dịch (shop không tự sửa/xóa).
   campaignSlotId Int?
   campaignSlot   CampaignSlot? @relation(fields: [campaignSlotId], references: [id])
+
+  /// Sản phẩm áp dụng (trước là bảng PromotionProduct)
+  productIds Int[] @default([])
 
   @@index([campaignSlotId])
 }
@@ -766,15 +701,6 @@ model PromotionRedemption {
   @@index([paymentIntentId])
 }
 
-model PromotionProduct {
-  promotionId Int
-  productId   Int
-  promotion   Promotion @relation(fields: [promotionId], references: [id])
-  product     Product   @relation(fields: [productId], references: [id])
-
-  @@id([promotionId, productId])
-}
-
 model Review {
   id           Int       @id @default(autoincrement())
   content      String
@@ -792,22 +718,6 @@ model Review {
   user    User    @relation(fields: [userId], references: [id])
 }
 
-model PaymentTransaction {
-  id                 Int      @id @default(autoincrement())
-  gateway            String
-  transactionDate    DateTime @default(now())
-  accountNumber      String
-  subAccount         String?
-  amountIn           Int      @default(0)
-  amountOut          Int      @default(0)
-  accumulated        Int      @default(0)
-  code               String?
-  transactionContent String?
-  referenceNumber    String?
-  body               String?
-  createdAt          DateTime @default(now())
-}
-
 model Wallet {
   id        Int      @id @default(autoincrement())
   userId    Int      @unique
@@ -821,7 +731,7 @@ model Wallet {
 }
 
 model WalletTransaction {
-  id            Int      @id @default(autoincrement())
+  id            Int                   @id @default(autoincrement())
   walletId      Int
   type          WalletTransactionType
   amount        BigInt // đồng, có dấu: REVENUE +, WITHDRAW/REFUND −
@@ -829,7 +739,7 @@ model WalletTransaction {
   referenceType String? // 'ORDER' | 'WITHDRAWAL'
   referenceId   Int?
   note          String?
-  createdAt     DateTime @default(now())
+  createdAt     DateTime              @default(now())
 
   wallet Wallet @relation(fields: [walletId], references: [id])
 
@@ -837,41 +747,28 @@ model WalletTransaction {
 }
 
 model WithdrawalRequest {
-  id           Int             @id @default(autoincrement())
-  walletId     Int
-  sellerId     Int
-  amount       BigInt // đồng
-  bankName     String
-  bankAccount  String
-  bankHolder   String
-  status       WithdrawalStatus @default(PENDING)
-  reviewedById Int?
-  reviewedAt   DateTime?
-  note         String?
+  id            Int              @id @default(autoincrement())
+  walletId      Int
+  sellerId      Int
+  amount        BigInt // đồng
+  bankName      String
+  bankAccount   String
+  bankHolder    String
+  status        WithdrawalStatus @default(PENDING)
+  reviewedById  Int?
+  reviewedAt    DateTime?
+  note          String?
   bankReference String? // mã giao dịch ngân hàng khi sàn đã chuyển
   paidAt        DateTime?
   failureReason String?
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
 
-  wallet      Wallet       @relation(fields: [walletId], references: [id])
-  seller      User         @relation("WithdrawalRequests", fields: [sellerId], references: [id])
-  reviewedBy  User?        @relation("WithdrawalReviews", fields: [reviewedById], references: [id])
+  wallet     Wallet @relation(fields: [walletId], references: [id])
+  seller     User   @relation("WithdrawalRequests", fields: [sellerId], references: [id])
+  reviewedBy User?  @relation("WithdrawalReviews", fields: [reviewedById], references: [id])
 
   @@index([status, createdAt])
-}
-
-/// Tài khoản ngân hàng nhận tiền của shop, dùng mặc định cho các lệnh rút
-model ShopPayoutAccount {
-  id            Int      @id @default(autoincrement())
-  userId        Int      @unique
-  bankName      String
-  accountNumber String
-  accountHolder String
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
-  user User @relation(fields: [userId], references: [id])
 }
 
 model Conversation {
@@ -894,7 +791,7 @@ model Conversation {
 }
 
 model Message {
-  id             Int        @id @default(autoincrement())
+  id             Int       @id @default(autoincrement())
   conversationId Int
   fromUserId     Int // người gửi
   toUserId       Int // người nhận (đếm chưa đọc)
@@ -903,7 +800,7 @@ model Message {
   voucherCode    String?
   productId      Int? // lời mời đặt hàng
   readAt         DateTime?
-  createdAt      DateTime   @default(now())
+  createdAt      DateTime  @default(now())
 
   conversation Conversation @relation(fields: [conversationId], references: [id])
   fromUser     User         @relation("SentMessages", fields: [fromUserId], references: [id])
@@ -913,89 +810,52 @@ model Message {
   @@index([toUserId, readAt])
 }
 
-model ProductsCategory {
-  productId  Int
-  categoryId Int
-
-  product  Product  @relation(fields: [productId], references: [id])
-  category Category @relation(fields: [categoryId], references: [id])
-
-  @@id([productId, categoryId])
-}
-
-model PermissionsRole {
-  permissionId Int
-  roleId       Int
-
-  permission Permission @relation(fields: [permissionId], references: [id])
-  role       Role       @relation(fields: [roleId], references: [id])
-
-  @@id([permissionId, roleId])
-}
-
-model SkusVariantOption {
-  skuId           Int
-  variantOptionId Int
-
-  sku           SKU           @relation(fields: [skuId], references: [id])
-  variantOption VariantOption @relation(fields: [variantOptionId], references: [id])
-
-  @@id([skuId, variantOptionId])
-}
-
-model WishlistItem {
-  id        Int      @id @default(autoincrement())
-  userId    Int
-  productId Int
-  createdAt DateTime @default(now())
-
-  user    User    @relation(fields: [userId], references: [id])
-  product Product @relation(fields: [productId], references: [id])
-
-  @@unique([userId, productId])
-}
-
 model ShopSetting {
-  id           Int      @id @default(autoincrement())
-  sellerId     Int      @unique
-  logo         String?
-  banner       String?
-  description  String?
-  pickupAddress String?
-  pickupProvinceCode String? // GĐ3: tỉnh/thành lấy hàng, dùng để báo giá phí ship
-  shippingProvider ShippingProviderCode @default(SIM) // GĐ3: cách giao mặc định của shop
-  shippingChannels Json?
-  operatingHours   Json?
-  vacationMode Boolean  @default(false)
-  chatEnabled  Boolean  @default(true)
-  notificationsEnabled Boolean @default(true)
-  
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id                   Int                  @id @default(autoincrement())
+  sellerId             Int                  @unique
+  logo                 String?
+  banner               String?
+  description          String?
+  pickupAddress        String?
+  pickupProvinceCode   String? // GĐ3: tỉnh/thành lấy hàng, dùng để báo giá phí ship
+  shippingProvider     ShippingProviderCode @default(SIM) // GĐ3: cách giao mặc định của shop
+  shippingChannels     Json?
+  operatingHours       Json?
+  vacationMode         Boolean              @default(false)
+  chatEnabled          Boolean              @default(true)
+  notificationsEnabled Boolean              @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   /// GĐ5.8: hết hàng thì tự ẩn sản phẩm, nhập lại thì tự hiện
   autoHideOutOfStock Boolean @default(false)
   /// GĐ4.4: hạn xử lý đơn riêng của shop (giờ). Xác nhận tính từ lúc đặt, bàn giao tính từ lúc xác nhận.
-  confirmHours  Int @default(24)
-  handoverHours Int @default(48)
+  confirmHours       Int     @default(24)
+  handoverHours      Int     @default(48)
 
-  seller       User     @relation(fields: [sellerId], references: [id])
+  seller              User      @relation(fields: [sellerId], references: [id])
+  /// Tài khoản nhận tiền mặc định cho lệnh rút (trước là bảng ShopPayoutAccount)
+  payoutBankName      String?
+  payoutAccountNumber String?
+  payoutAccountHolder String?
+  payoutUpdatedAt     DateTime?
 }
 
 // -----------------------------------------------------------------------------
 // ORDER HISTORY (AUDIT LOG)
 // -----------------------------------------------------------------------------
 model OrderHistory {
-  id          Int          @id @default(autoincrement())
-  orderId     Int
-  order       Order        @relation(fields: [orderId], references: [id])
-  oldStatus   OrderStatus?
-  newStatus   OrderStatus
-  actorType   ActorType
-  actorId     Int?
-  reason      String?
-  note        String?
-  createdAt   DateTime     @default(now())
+  id        Int          @id @default(autoincrement())
+  orderId   Int
+  order     Order        @relation(fields: [orderId], references: [id])
+  oldStatus OrderStatus?
+  newStatus OrderStatus
+  actorType ActorType
+  actorId   Int?
+  reason    String?
+  note      String?
+  createdAt DateTime     @default(now())
 
   @@index([orderId, newStatus, actorType])
 }
@@ -1040,23 +900,12 @@ model RiskCase {
   lastAdverseEventId Int
   createdAt          DateTime        @default(now())
   updatedAt          DateTime        @updatedAt
-  events             RiskCaseEvent[]
+
+  /// Lịch sử xử lý hồ sơ, mới nhất trước (trước là bảng RiskCaseEvent)
+  events Json @default("[]")
 
   @@unique([subjectType, subjectId, rule])
   @@index([status, priority, updatedAt])
-}
-
-model RiskCaseEvent {
-  id        Int      @id @default(autoincrement())
-  caseId    Int
-  actorId   Int?
-  action    String
-  reason    String?
-  evidence  Json?
-  createdAt DateTime @default(now())
-  riskCase  RiskCase @relation(fields: [caseId], references: [id])
-
-  @@index([caseId, createdAt])
 }
 
 enum ActorType {
@@ -1100,44 +949,26 @@ model Notification {
 // -----------------------------------------------------------------------------
 // USER ADDRESS (ADDRESS BOOK)
 // -----------------------------------------------------------------------------
-model UserAddress {
-  id          Int      @id @default(autoincrement())
-  userId      Int
-  fullName    String
-  phone       String
-  province    String
-  district    String
-  ward        String
-  detail      String // số nhà, tên đường
-  provinceCode String? // GĐ3: mã tỉnh/thành (AdminArea); địa chỉ cũ để trống
-  isDefault   Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  user User @relation(fields: [userId], references: [id])
-
-  @@index([userId])
-}
 
 // -----------------------------------------------------------------------------
 // SELLER SOCIAL FEED
 // -----------------------------------------------------------------------------
 
 enum SellerPostType {
-  NEW_PRODUCT   // Ra sản phẩm mới
-  ANNOUNCEMENT  // Thông báo / sale / cập nhật
-  STORY         // Hậu trường / story
+  NEW_PRODUCT // Ra sản phẩm mới
+  ANNOUNCEMENT // Thông báo / sale / cập nhật
+  STORY // Hậu trường / story
 }
 
 /// Quan hệ Follow giữa Buyer và Seller
 model SellerFollow {
   id         Int      @id @default(autoincrement())
-  followerId Int      // User (buyer) đang follow
-  sellerId   Int      // User (seller) được follow
+  followerId Int // User (buyer) đang follow
+  sellerId   Int // User (seller) được follow
   createdAt  DateTime @default(now())
 
   follower User @relation("SellerFollowing", fields: [followerId], references: [id])
-  seller   User @relation("SellerFollowers", fields: [sellerId],   references: [id])
+  seller   User @relation("SellerFollowers", fields: [sellerId], references: [id])
 
   @@unique([followerId, sellerId])
   @@index([sellerId])
@@ -1146,17 +977,17 @@ model SellerFollow {
 
 /// Bài đăng của Seller (news feed)
 model SellerPost {
-  id        Int            @id @default(autoincrement())
-  sellerId  Int
-  type      SellerPostType @default(ANNOUNCEMENT)
-  content   String
-  images    String[]       @default([])
-  productId Int?           // optional — sản phẩm đính kèm
-  isPinned  Boolean        @default(false)
-  likesCount Int           @default(0)
-  deletedAt DateTime?
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
+  id         Int            @id @default(autoincrement())
+  sellerId   Int
+  type       SellerPostType @default(ANNOUNCEMENT)
+  content    String
+  images     String[]       @default([])
+  productId  Int? // optional — sản phẩm đính kèm
+  isPinned   Boolean        @default(false)
+  likesCount Int            @default(0)
+  deletedAt  DateTime?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
 
   seller  User     @relation("SellerPosts", fields: [sellerId], references: [id])
   product Product? @relation("SellerPostProduct", fields: [productId], references: [id])
@@ -1165,25 +996,15 @@ model SellerPost {
   publishAt   DateTime?
   publishedAt DateTime?
   /// GĐ7.5: nhiều sản phẩm trong bài (productId cũ giữ làm sản phẩm đầu tiên)
-  productIds  Int[]          @default([])
+  productIds  Int[]     @default([])
   /// GĐ7.6: lượt bấm vào sản phẩm từ bài đăng
-  clickCount  Int            @default(0)
-  likes       SellerPostLike[]
+  clickCount  Int       @default(0)
+
+  /// Người đã thích bài (trước là bảng SellerPostLike)
+  likedUserIds Int[] @default([])
 
   @@index([sellerId, createdAt])
   @@index([publishAt])
-}
-
-/// GĐ7.5: mỗi người thích một bài một lần
-model SellerPostLike {
-  postId    Int
-  userId    Int
-  createdAt DateTime @default(now())
-
-  post SellerPost @relation(fields: [postId], references: [id])
-
-  @@id([postId, userId])
-  @@index([userId])
 }
 
 // ─── GĐ1: nền hàng đợi, sự kiện, nhật ký, sổ kho ─────────────────────────────
@@ -1214,23 +1035,6 @@ model BackgroundJob {
 
   @@index([status, runAt])
   @@index([type, status])
-}
-
-/// Outbox: sự kiện ghi cùng transaction với thay đổi dữ liệu, phát đi sau khi commit.
-model DomainEvent {
-  id            Int       @id @default(autoincrement())
-  type          String
-  aggregateType String
-  aggregateId   Int
-  shopId        Int?
-  payload       Json      @default("{}")
-  processedAt   DateTime?
-  attempts      Int       @default(0)
-  lastError     String?
-  createdAt     DateTime  @default(now())
-
-  @@index([processedAt, id])
-  @@index([aggregateType, aggregateId])
 }
 
 enum InventoryMovementType {
@@ -1265,39 +1069,13 @@ model InventoryMovement {
   @@index([shopId, createdAt])
 }
 
-/// Chống đặt lặp: một requestKey của người mua ứng với một lần checkout.
-model CheckoutRequest {
-  id         Int      @id @default(autoincrement())
-  userId     Int
-  requestKey String
-  orderIds   Int[]
-  createdAt  DateTime @default(now())
-
-  @@unique([userId, requestKey])
-}
-
 // -----------------------------------------------------------------------------
 // GĐ3 — GIAO HÀNG
 // -----------------------------------------------------------------------------
 
-enum AreaRegion {
-  NORTH
-  CENTRAL
-  SOUTH
-}
-
-/// 34 tỉnh/thành theo sắp xếp hành chính 2025 (seed trong migration). Xã/phường vẫn nhập chữ.
-model AdminArea {
-  code      String     @id
-  name      String
-  region    AreaRegion
-  isCity    Boolean    @default(false)
-  sortOrder Int
-}
-
 enum ShippingProviderCode {
   SELF // shop tự giao, nhập mã vận đơn tay
-  SIM  // hãng vận chuyển mô phỏng (thay GHN, chốt 13/10)
+  SIM // hãng vận chuyển mô phỏng (thay GHN, chốt 13/10)
 }
 
 enum ShipmentStatus {
@@ -1328,26 +1106,12 @@ model Shipment {
   createdAt        DateTime             @default(now())
   updatedAt        DateTime             @updatedAt
 
-  order  Order           @relation(fields: [orderId], references: [id])
-  events ShipmentEvent[]
+  order Order @relation(fields: [orderId], references: [id])
+
+  /// Mốc hành trình theo thời gian; eventKey duy nhất trong vận đơn (trước là bảng ShipmentEvent)
+  events Json @default("[]")
 
   @@index([shopId, status])
-}
-
-/// Mốc hành trình. `eventKey` duy nhất theo vận đơn để webhook gửi lặp không xử lý hai lần.
-model ShipmentEvent {
-  id         Int            @id @default(autoincrement())
-  shipmentId Int
-  eventKey   String
-  status     ShipmentStatus
-  note       String?
-  occurredAt DateTime
-  createdAt  DateTime       @default(now())
-
-  shipment Shipment @relation(fields: [shipmentId], references: [id])
-
-  @@unique([shipmentId, eventKey])
-  @@index([shipmentId, occurredAt])
 }
 
 // -----------------------------------------------------------------------------
@@ -1406,8 +1170,8 @@ model ProductAttributeValue {
 // -----------------------------------------------------------------------------
 
 enum CampaignStatus {
-  DRAFT     // Admin đang soạn, chưa công bố
-  UPCOMING  // đã công bố: mở đăng ký / chờ đến giờ chạy
+  DRAFT // Admin đang soạn, chưa công bố
+  UPCOMING // đã công bố: mở đăng ký / chờ đến giờ chạy
   RUNNING
   ENDED
   CANCELLED
@@ -1507,14 +1271,14 @@ model CampaignRegistration {
 // -----------------------------------------------------------------------------
 
 enum ReturnStatus {
-  REQUESTED     // người mua gửi, chờ shop
-  APPROVED      // shop đồng ý, chờ người mua gửi hàng về
-  REJECTED      // shop từ chối (người mua có thể khiếu nại)
+  REQUESTED // người mua gửi, chờ shop
+  APPROVED // shop đồng ý, chờ người mua gửi hàng về
+  REJECTED // shop từ chối (người mua có thể khiếu nại)
   SHIPPING_BACK // đã có vận đơn chiều về
-  RECEIVED      // shop đã nhận và kiểm từng dòng
-  REFUNDED      // đã ghi hoàn tiền
-  DISPUTED      // người mua hoặc shop khiếu nại, chờ sàn phân xử (Admin, A4)
-  CANCELLED     // người mua hủy yêu cầu
+  RECEIVED // shop đã nhận và kiểm từng dòng
+  REFUNDED // đã ghi hoàn tiền
+  DISPUTED // người mua hoặc shop khiếu nại, chờ sàn phân xử (Admin, A4)
+  CANCELLED // người mua hủy yêu cầu
 }
 
 enum ReturnReason {
@@ -1530,8 +1294,8 @@ enum ReturnReason {
 
 enum ReturnDisposition {
   PENDING
-  RESTOCK  // nhập lại kho
-  DISCARD  // hỏng, loại bỏ
+  RESTOCK // nhập lại kho
+  DISCARD // hỏng, loại bỏ
 }
 
 /// GĐ8.1: yêu cầu trả hàng theo dòng + số lượng của một đơn (trong 7 ngày kể từ khi giao)
@@ -1592,16 +1356,16 @@ model ReturnItem {
 
 /// GĐ8.5: mỗi lần ghi hoàn tiền (một phần) cho đơn
 model RefundRecord {
-  id          Int      @id @default(autoincrement())
+  id          Int       @id @default(autoincrement())
   orderId     Int
   returnId    Int?
   amount      Int
   /// COD: shop chuyển trả thủ công · VNPAY: chờ hoàn qua cổng thanh toán
   method      String
-  status      String   @default("PENDING")
+  status      String    @default("PENDING")
   note        String?
   createdById Int?
-  createdAt   DateTime @default(now())
+  createdAt   DateTime  @default(now())
   /// Mã giao dịch chuyển khoản / mã hoàn của cổng, ghi khi đánh dấu "Đã chuyển tiền hoàn"
   reference   String?
   paidAt      DateTime?
@@ -1611,4 +1375,3 @@ model RefundRecord {
 
   @@index([orderId])
 }
-

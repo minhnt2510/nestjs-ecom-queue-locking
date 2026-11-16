@@ -20,15 +20,16 @@ export class PermissionRepository extends BaseRepository {
   }
 
   async findNamesByRoleId(roleId: number): Promise<string[]> {
-    const rows = await this.prisma.permissionsRole.findMany({
-      where: {
-        roleId,
-        role: { isActive: true, deletedAt: null },
-        permission: { deletedAt: null },
-      },
-      select: { permission: { select: { name: true } } },
+    const role = await this.prisma.role.findFirst({
+      where: { id: roleId, isActive: true, deletedAt: null },
+      select: { permissionIds: true },
     });
-    return rows.map((row) => row.permission.name);
+    if (!role?.permissionIds.length) return [];
+    const rows = await this.prisma.permission.findMany({
+      where: { id: { in: role.permissionIds }, deletedAt: null },
+      select: { name: true },
+    });
+    return rows.map((row) => row.name);
   }
 
   async create(data: Prisma.PermissionCreateInput, requesterId: number) {

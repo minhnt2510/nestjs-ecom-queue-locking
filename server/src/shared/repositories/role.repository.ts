@@ -5,22 +5,43 @@ import { PERMISSIONS } from '../constants/role.constants.js';
 import { withAdminAccessMutation } from './admin-access-policy.js';
 import { NotFoundException } from '@nestjs/common';
 
+/** Gán thêm quyền cho vai trò (bỏ trùng) bằng một câu UPDATE. Trả về { count } như createMany. */
+export async function addRolePermissions(
+  db: Pick<Prisma.TransactionClient, '$executeRaw'>,
+  roleId: number,
+  permissionIds: number[],
+) {
+  if (!permissionIds.length) return { count: 0 };
+  const count = await db.$executeRaw`
+    UPDATE "Role"
+       SET "permissionIds" = ARRAY(SELECT DISTINCT unnest("permissionIds" || ${permissionIds}::int[]) ORDER BY 1)
+     WHERE "id" = ${roleId}`;
+  return { count };
+}
+
 @Injectable()
 export class RoleRepository extends BaseRepository {
   async findAll() {
     return this.prisma.role.findMany({
       where: { deletedAt: null },
+      omit: { permissionIds: true },
       orderBy: { id: 'asc' },
     });
   }
 
+  /** Vai trò kèm danh sách quyền (lưu ở Role.permissionIds). */
   async findById(id: number) {
-    return this.prisma.role.findFirst({
+    const role = await this.prisma.role.findFirst({
       where: { id, deletedAt: null },
-      include: {
-        permissions: { select: { permission: true } },
-      },
     });
+    if (!role) return null;
+    const permissions = await this.prisma.permission.findMany({
+      where: { id: { in: role.permissionIds } },
+      orderBy: { id: 'asc' },
+    });
+    const { permissionIds: _ids, ...rest } = role;
+    void _ids;
+    return { ...rest, permissions };
   }
 
   async findByName(name: string) {
@@ -64,13 +85,11 @@ export class RoleRepository extends BaseRepository {
     const permissions = await this.prisma.permission.findMany({
       where: { name: { in: names }, deletedAt: null },
     });
-    await this.prisma.permissionsRole.createMany({
-      data: permissions.map((permission) => ({
-        roleId,
-        permissionId: permission.id,
-      })),
-      skipDuplicates: true,
-    });
+    await addRolePermissions(
+      this.prisma,
+      roleId,
+      permissions.map((p) => p.id),
+    );
   }
 
   async assignPermissions(
@@ -91,10 +110,7 @@ export class RoleRepository extends BaseRepository {
         });
         if (!role || count !== new Set(permissionIds).size)
           throw new NotFoundException('Vai trò hoặc quyền không còn tồn tại.');
-        return tx.permissionsRole.createMany({
-          data: permissionIds.map((permissionId) => ({ roleId, permissionId })),
-          skipDuplicates: true,
-        });
+        return addRolePermissions(tx, roleId, permissionIds);
       },
     );
   }
@@ -109,9 +125,7 @@ export class RoleRepository extends BaseRepository {
       requesterId,
       PERMISSIONS.role.assign,
       (tx) =>
-        tx.permissionsRole.deleteMany({
-          where: { roleId, permissionId },
-        }),
+        tx.$executeRaw`UPDATE "Role" SET "permissionIds" = array_remove("permissionIds", ${permissionId}::int) WHERE "id" = ${roleId}`,
     );
   }
 }

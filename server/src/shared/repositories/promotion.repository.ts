@@ -4,16 +4,19 @@ import { PrismaService } from '../services/prisma.service.js';
 import { BaseRepository } from './base.repository.js';
 
 const promotionInclude = {
-  products: {
-    include: {
-      product: {
-        include: { translations: { where: { deletedAt: null } } },
-      },
-    },
-  },
   // GĐ2: SKU của flash sale (giá sale, suất, đã bán)
   flashItems: {
-    include: { sku: { select: { id: true, value: true, price: true, stock: true, productId: true } } },
+    include: {
+      sku: {
+        select: {
+          id: true,
+          value: true,
+          price: true,
+          stock: true,
+          productId: true,
+        },
+      },
+    },
     orderBy: { id: 'asc' },
   },
 } satisfies Prisma.PromotionInclude;
@@ -34,27 +37,54 @@ export class PromotionRepository extends BaseRepository {
     super(prisma);
   }
 
+  /**
+   * Gắn thông tin sản phẩm áp dụng (Promotion.productIds) theo dạng `{ productId, product }`
+   * như API trước đây trả về.
+   */
+  private async withProducts<T extends { productIds: number[] }>(promos: T[]) {
+    const ids = [...new Set(promos.flatMap((p) => p.productIds))];
+    const products = ids.length
+      ? await this.prisma.product.findMany({
+          where: { id: { in: ids } },
+          include: { translations: { where: { deletedAt: null } } },
+        })
+      : [];
+    const byId = new Map(products.map((p) => [p.id, p]));
+    return promos.map(({ productIds, ...p }) => ({
+      ...p,
+      products: productIds.flatMap((productId) => {
+        const product = byId.get(productId);
+        return product ? [{ productId, product }] : [];
+      }),
+    }));
+  }
+
   async findAll() {
-    return this.prisma.promotion.findMany({
-      where: { deletedAt: null },
-      include: promotionInclude,
-      orderBy: { createdAt: 'desc' },
-    });
+    return this.withProducts(
+      await this.prisma.promotion.findMany({
+        where: { deletedAt: null },
+        include: promotionInclude,
+        orderBy: { createdAt: 'desc' },
+      }),
+    );
   }
 
   async findByOwner(userId: number) {
-    return this.prisma.promotion.findMany({
-      where: { createdById: userId, deletedAt: null },
-      include: promotionInclude,
-      orderBy: { createdAt: 'desc' },
-    });
+    return this.withProducts(
+      await this.prisma.promotion.findMany({
+        where: { createdById: userId, deletedAt: null },
+        include: promotionInclude,
+        orderBy: { createdAt: 'desc' },
+      }),
+    );
   }
 
   async findById(id: number) {
-    return this.prisma.promotion.findFirst({
+    const promotion = await this.prisma.promotion.findFirst({
       where: { id, deletedAt: null },
       include: promotionInclude,
     });
+    return promotion ? (await this.withProducts([promotion]))[0] : null;
   }
 
   async create(
@@ -71,12 +101,7 @@ export class PromotionRepository extends BaseRepository {
     productIds: number[],
   ) {
     return this.prisma.promotion.create({
-      data: {
-        ...data,
-        products: {
-          create: productIds.map((productId) => ({ productId })),
-        },
-      },
+      data: { ...data, productIds },
       include: promotionInclude,
     });
   }
@@ -106,14 +131,9 @@ export class PromotionRepository extends BaseRepository {
       where: {
         ...activeWhere(new Date()),
         type: { in: ['DISCOUNT', 'FLASH_SALE'] },
-        products: {
-          some: { product: { createdById: { in: shopIds }, deletedAt: null } },
-        },
-      },
-      include: {
-        products: {
-          select: { productId: true, product: { select: { createdById: true } } },
-        },
+        // Khuyến mãi do chính shop tạo cho sản phẩm của shop (kiểm khi tạo).
+        createdById: { in: shopIds },
+        productIds: { isEmpty: false },
       },
     });
   }
@@ -122,11 +142,6 @@ export class PromotionRepository extends BaseRepository {
   async findByCode(tx: Prisma.TransactionClient, code: string) {
     return tx.promotion.findFirst({
       where: { code, type: 'VOUCHER', deletedAt: null },
-      include: {
-        products: {
-          select: { product: { select: { createdById: true } } },
-        },
-      },
     });
   }
 }

@@ -16,7 +16,6 @@ import {
   ROLES,
   SELLER_PERMISSIONS,
 } from '../../../shared/constants/role.constants.js';
-import { DeviceRepository } from '../../../shared/repositories/device.repository.js';
 import { RefreshTokenRepository } from '../../../shared/repositories/refresh-token.repository.js';
 import { RoleRepository } from '../../../shared/repositories/role.repository.js';
 import { UserRepository } from '../../../shared/repositories/user.repository.js';
@@ -47,7 +46,6 @@ export class AuthService {
     private readonly hashingService: HashingService,
     private readonly tokenService: TokenService,
     private readonly rolesService: RolesService,
-    private readonly deviceRepository: DeviceRepository,
     private readonly messageService: MessageService,
     private readonly otpService: OtpService,
     private readonly twoFactorService: TwoFactorService,
@@ -176,12 +174,6 @@ export class AuthService {
     }
 
     const deviceToken = dto.deviceToken ?? randomUUID();
-    await this.deviceRepository.upsertByToken(deviceToken, {
-      ip,
-      userAgent,
-      user: { connect: { id: user.id } },
-    });
-
     const [accessToken, refreshToken] = await Promise.all([
       this.tokenService.generateAccessToken({
         sub: user.id,
@@ -190,7 +182,11 @@ export class AuthService {
         roleName: user.role.name,
         shopId: user.parentSellerId || user.id,
       }),
-      this.tokenService.generateRefreshToken(user.id),
+      this.tokenService.generateRefreshToken(user.id, {
+        deviceToken,
+        ip,
+        userAgent,
+      }),
     ]);
 
     return { accessToken, refreshToken, deviceToken, user };
@@ -220,10 +216,6 @@ export class AuthService {
       roleName: user.role.name,
       shopId: user.parentSellerId || user.id,
     });
-
-    if (dto.deviceToken) {
-      await this.deviceRepository.updateLastActiveAt(dto.deviceToken);
-    }
 
     return {
       accessToken,
@@ -272,12 +264,6 @@ export class AuthService {
     }
 
     const deviceToken = dto.deviceToken ?? randomUUID();
-    await this.deviceRepository.upsertByToken(deviceToken, {
-      ip,
-      userAgent,
-      user: { connect: { id: user.id } },
-    });
-
     const [accessToken, refreshToken] = await Promise.all([
       this.tokenService.generateAccessToken({
         sub: user.id,
@@ -286,7 +272,11 @@ export class AuthService {
         roleName,
         shopId: user.parentSellerId || user.id,
       }),
-      this.tokenService.generateRefreshToken(user.id),
+      this.tokenService.generateRefreshToken(user.id, {
+        deviceToken,
+        ip,
+        userAgent,
+      }),
     ]);
 
     return { accessToken, refreshToken, deviceToken, user };
@@ -325,12 +315,6 @@ export class AuthService {
     }
 
     const deviceToken = randomUUID();
-    await this.deviceRepository.upsertByToken(deviceToken, {
-      ip,
-      userAgent,
-      user: { connect: { id: user.id } },
-    });
-
     const [accessToken, refreshToken] = await Promise.all([
       this.tokenService.generateAccessToken({
         sub: user.id,
@@ -339,7 +323,11 @@ export class AuthService {
         roleName,
         shopId: user.parentSellerId || user.id,
       }),
-      this.tokenService.generateRefreshToken(user.id),
+      this.tokenService.generateRefreshToken(user.id, {
+        deviceToken,
+        ip,
+        userAgent,
+      }),
     ]);
 
     return { accessToken, refreshToken, deviceToken, user };

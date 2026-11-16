@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   Logger,
   NotFoundException,
@@ -584,15 +585,16 @@ export class PaymentService implements OnModuleInit {
       );
     // Migration from the previous payment baseline could leave a lock behind
     // after expiry. Remove only terminal-intent locks before reserving again.
-    await tx.paymentCartLock.deleteMany({
+    await tx.cartItem.updateMany({
       where: {
-        cartItemId: { in: dto.cartItemIds },
-        paymentIntent: {
+        id: { in: dto.cartItemIds },
+        lockedPayment: {
           status: {
             in: ['PAID', 'EXPIRED', 'FAILED', 'REFUND_REQUIRED', 'REFUNDED'],
           },
         },
       },
+      data: { lockedPaymentIntentId: null },
     });
     const items = await tx.cartItem.findMany({
       where: { id: { in: dto.cartItemIds }, userId },
@@ -691,10 +693,21 @@ export class PaymentService implements OnModuleInit {
         shippingAddress: dto.shippingAddress,
         expiresAt: new Date(Date.now() + 15 * 60 * 1000),
         items: { create: snapshots },
-        cartLocks: { create: items.map((item) => ({ cartItemId: item.id })) },
       },
       include: PAYMENT_INCLUDE,
     });
+    // Khóa các dòng giỏ cho giao dịch; dòng đã bị giao dịch khác giữ thì hủy cả lần đặt.
+    const locked = await tx.cartItem.updateMany({
+      where: {
+        id: { in: items.map((item) => item.id) },
+        lockedPaymentIntentId: null,
+      },
+      data: { lockedPaymentIntentId: intent.id },
+    });
+    if (locked.count !== items.length)
+      throw new ConflictException(
+        'Sản phẩm trong giỏ đang được giữ cho một giao dịch khác.',
+      );
     // Giữ suất flash sale và lượt voucher cho giao dịch (RESERVED); hết hạn thì trả.
     await this.pricing.reserve(tx, quote, userId, {
       paymentIntentId: intent.id,
@@ -925,16 +938,7 @@ export class PaymentService implements OnModuleInit {
       }
 
       await tx.cartItem.deleteMany({
-        where: {
-          id: {
-            in: (
-              await tx.paymentCartLock.findMany({
-                where: { paymentIntentId: intent.id },
-                select: { cartItemId: true },
-              })
-            ).map((lock) => lock.cartItemId),
-          },
-        },
+        where: { lockedPaymentIntentId: intent.id },
       });
       await tx.paymentIntent.update({
         where: { id },
@@ -1062,7 +1066,10 @@ export class PaymentService implements OnModuleInit {
           data: { usedCount: { decrement: 1 } },
         });
       await this.pricing.release(tx, { paymentIntentId: id });
-      await tx.paymentCartLock.deleteMany({ where: { paymentIntentId: id } });
+      await tx.cartItem.updateMany({
+        where: { lockedPaymentIntentId: id },
+        data: { lockedPaymentIntentId: null },
+      });
     });
   }
 

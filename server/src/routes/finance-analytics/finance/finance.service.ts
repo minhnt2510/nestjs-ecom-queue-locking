@@ -274,9 +274,7 @@ export class FinanceService implements OnModuleInit {
       }
       return { bankName: dto.bankName.trim(), bankAccount, bankHolder };
     }
-    const saved = await this.prisma.shopPayoutAccount.findUnique({
-      where: { userId },
-    });
+    const { account: saved } = await this.getPayoutAccount(userId);
     if (!saved)
       throw new BadRequestException(
         'Shop chưa có tài khoản nhận tiền. Hãy lưu tài khoản ngân hàng trước khi rút.',
@@ -288,16 +286,26 @@ export class FinanceService implements OnModuleInit {
     };
   }
 
+  /** Tài khoản nhận tiền lưu trong cấu hình shop (ShopSetting.payout*). */
   async getPayoutAccount(userId: number) {
-    const account = await this.prisma.shopPayoutAccount.findUnique({
-      where: { userId },
+    const s = await this.prisma.shopSetting.findUnique({
+      where: { sellerId: userId },
       select: {
-        bankName: true,
-        accountNumber: true,
-        accountHolder: true,
-        updatedAt: true,
+        payoutBankName: true,
+        payoutAccountNumber: true,
+        payoutAccountHolder: true,
+        payoutUpdatedAt: true,
       },
     });
+    const account =
+      s?.payoutBankName && s.payoutAccountNumber && s.payoutAccountHolder
+        ? {
+            bankName: s.payoutBankName,
+            accountNumber: s.payoutAccountNumber,
+            accountHolder: s.payoutAccountHolder,
+            updatedAt: s.payoutUpdatedAt ?? new Date(0),
+          }
+        : null;
     return { account };
   }
 
@@ -309,14 +317,15 @@ export class FinanceService implements OnModuleInit {
     if (accountHolder.length < 2)
       throw new BadRequestException('Tên chủ tài khoản không hợp lệ.');
     const data = {
-      bankName: dto.bankName.trim(),
-      accountNumber,
-      accountHolder,
+      payoutBankName: dto.bankName.trim(),
+      payoutAccountNumber: accountNumber,
+      payoutAccountHolder: accountHolder,
+      payoutUpdatedAt: new Date(),
     };
-    await this.prisma.shopPayoutAccount.upsert({
-      where: { userId },
+    await this.prisma.shopSetting.upsert({
+      where: { sellerId: userId },
       update: data,
-      create: { userId, ...data },
+      create: { sellerId: userId, ...data },
     });
     return this.getPayoutAccount(userId);
   }

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { BaseRepository } from './base.repository.js';
+import { addRolePermissions } from './role.repository.js';
 import {
   PERMISSIONS,
   ROLES,
@@ -139,13 +140,11 @@ export class UserRepository extends BaseRepository {
       where: { name: { in: [...SELLER_PERMISSIONS] }, deletedAt: null },
       select: { id: true },
     });
-    await tx.permissionsRole.createMany({
-      data: permissions.map((permission) => ({
-        roleId,
-        permissionId: permission.id,
-      })),
-      skipDuplicates: true,
-    });
+    await addRolePermissions(
+      tx,
+      roleId,
+      permissions.map((p) => p.id),
+    );
   }
 
   async updateGoogleId(userId: number, googleId: string) {

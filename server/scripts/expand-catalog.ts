@@ -6,7 +6,9 @@ const adapter = new PrismaPg({ connectionString: process.env['DATABASE_URL'] });
 const prisma = new PrismaClient({ adapter });
 
 async function expand() {
-  console.log('🚀 Bắt đầu sửa ảnh sản phẩm bị sai và mở rộng danh mục / sản phẩm mới...');
+  console.log(
+    '🚀 Bắt đầu sửa ảnh sản phẩm bị sai và mở rộng danh mục / sản phẩm mới...',
+  );
 
   // 1. Sửa ảnh các sản phẩm bị sai ảnh (bút ký, kính mát, serum, đồng hồ)
   console.log('  → Sửa ảnh chính xác cho Bút ký, Kính mát, Serum, Đồng hồ...');
@@ -63,7 +65,9 @@ async function expand() {
     },
   });
 
-  console.log('  ✓ Đã sửa chuẩn xác 100% ảnh cho các sản phẩm 140, 141, 142, 144!');
+  console.log(
+    '  ✓ Đã sửa chuẩn xác 100% ảnh cho các sản phẩm 140, 141, 142, 144!',
+  );
 
   // 2. Tạo thêm các danh mục mới: Áo Thun, Quần Tây, Áo Sơ Mi, Bút Ký
   console.log('  → Bổ sung danh mục sản phẩm mới...');
@@ -86,7 +90,11 @@ async function expand() {
       cat = await prisma.category.create({
         data: {
           translations: {
-            create: { languageId: lang.id, name, description: `Bộ sưu tập ${name}` },
+            create: {
+              languageId: lang.id,
+              name,
+              description: `Bộ sưu tập ${name}`,
+            },
           },
         },
       });
@@ -237,7 +245,7 @@ async function expand() {
         translations: {
           create: { languageId: lang.id, name: np.name, description: np.desc },
         },
-        categories: { create: { categoryId: cat.id } },
+        categoryIds: [cat.id],
         skus: {
           create: {
             value: 'Tiêu chuẩn',
@@ -253,7 +261,9 @@ async function expand() {
   }
 
   // 4. Sửa các Seller Posts để trỏ đúng ảnh sản phẩm
-  console.log('  → Cập nhật Seller Posts sang ảnh bút ký và kính mát thực tế...');
+  console.log(
+    '  → Cập nhật Seller Posts sang ảnh bút ký và kính mát thực tế...',
+  );
   // Post 102: Trang Sức Bạc -> Nhẫn / Kính
   await prisma.sellerPost.updateMany({
     where: { id: 102 },

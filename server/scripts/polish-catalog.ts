@@ -12,13 +12,24 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client.js';
-import { BRANDS, brandLogoSvg, buildDescription, leadOf } from './catalog-content.js';
+import { storedVariants } from '../src/shared/repositories/product.includes.js';
+import {
+  BRANDS,
+  brandLogoSvg,
+  buildDescription,
+  leadOf,
+} from './catalog-content.js';
 
 const DRY = process.argv.includes('--dry-run');
-const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env['DATABASE_URL'] }) });
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env['DATABASE_URL'] }),
+});
 
 /** Logo cần có ở cả frontend (public/) lẫn backend (uploads/) vì hai nơi đều phục vụ đường dẫn /uploads/... */
-const LOGO_DIRS = [join(process.cwd(), 'uploads', 'brands'), join(process.cwd(), '..', 'client', 'my-app', 'public', 'uploads', 'brands')];
+const LOGO_DIRS = [
+  join(process.cwd(), 'uploads', 'brands'),
+  join(process.cwd(), '..', 'client', 'my-app', 'public', 'uploads', 'brands'),
+];
 
 interface VariantFix {
   /** Tên sản phẩm bắt đầu bằng chuỗi này */
@@ -28,8 +39,16 @@ interface VariantFix {
   options: Array<[from: string, to: string]>;
 }
 
-const CERAMIC = ['Men Hỏa Biến Men Ngọc (Cao 26cm)', 'Men Tro Nung Củi Cổ (Cao 32cm)', 'Men Rêu Loang Nâu Trầm Độc Bản (Cao 38cm)'] as const;
-const TEA_BOX = ['Hộp Thiếc 100g Thử Vị', 'Hộp Gỗ Hương 250g Cao Cấp', 'Bộ Quà Tặng Sơn Mài 500g Thượng Hạng'] as const;
+const CERAMIC = [
+  'Men Hỏa Biến Men Ngọc (Cao 26cm)',
+  'Men Tro Nung Củi Cổ (Cao 32cm)',
+  'Men Rêu Loang Nâu Trầm Độc Bản (Cao 38cm)',
+] as const;
+const TEA_BOX = [
+  'Hộp Thiếc 100g Thử Vị',
+  'Hộp Gỗ Hương 250g Cao Cấp',
+  'Bộ Quà Tặng Sơn Mài 500g Thượng Hạng',
+] as const;
 const BRACELET: Array<[string, string]> = [
   [CERAMIC[0], 'Size S (cổ tay 14–15 cm)'],
   [CERAMIC[1], 'Size M (cổ tay 15–16 cm)'],
@@ -57,8 +76,18 @@ const VARIANT_FIXES: VariantFix[] = [
       ['Size 43', 'VinFast'],
     ],
   },
-  { product: 'Vòng Tay Bạc Bản Rộng', variant: 'Men gốm & Kích thước', rename: 'Cỡ vòng tay', options: BRACELET },
-  { product: 'Vòng Bạc Khắc Thần Chú', variant: 'Men gốm & Kích thước', rename: 'Cỡ vòng tay', options: BRACELET },
+  {
+    product: 'Vòng Tay Bạc Bản Rộng',
+    variant: 'Men gốm & Kích thước',
+    rename: 'Cỡ vòng tay',
+    options: BRACELET,
+  },
+  {
+    product: 'Vòng Bạc Khắc Thần Chú',
+    variant: 'Men gốm & Kích thước',
+    rename: 'Cỡ vòng tay',
+    options: BRACELET,
+  },
   {
     product: 'Nhẫn Cặp Đôi Bạc',
     variant: 'Kích thước',
@@ -120,13 +149,21 @@ const VARIANT_FIXES: VariantFix[] = [
     product: 'Kính Râm Tròn Steampunk',
     variant: 'Quy cách đóng gói',
     rename: 'Màu tròng kính',
-    options: teaBoxTo('Tròng Đen Khói Chống UV400', 'Tròng Trà Gradient', 'Tròng Tráng Gương Ánh Bạc'),
+    options: teaBoxTo(
+      'Tròng Đen Khói Chống UV400',
+      'Tròng Trà Gradient',
+      'Tròng Tráng Gương Ánh Bạc',
+    ),
   },
   {
     product: 'Kính Phi Công Aviator Vàng Đồng',
     variant: 'Quy cách đóng gói',
     rename: 'Màu tròng kính',
-    options: teaBoxTo('Tròng Trà Polarized', 'Tròng Xanh Rêu Polarized', 'Tròng Đen Khói Chống UV400'),
+    options: teaBoxTo(
+      'Tròng Trà Polarized',
+      'Tròng Xanh Rêu Polarized',
+      'Tròng Đen Khói Chống UV400',
+    ),
   },
   {
     product: 'Áo Sơ Mi Denim Mềm',
@@ -157,21 +194,50 @@ const VARIANT_FIXES: VariantFix[] = [
       [CERAMIC[2], '200 × 300 cm'],
     ],
   },
-  { product: 'Tách Trà Gốm Thủ Công', variant: 'Quy cách đóng gói', rename: 'Quy cách', options: teaBoxTo('1 tách lẻ', 'Bộ 2 tách kèm hộp gỗ', 'Bộ 6 tách kèm khay tre') },
-  { product: 'Bộ Đĩa Gốm Ăn Dặm', variant: 'Quy cách đóng gói', rename: 'Quy cách', options: teaBoxTo('Bộ 3 đĩa', 'Bộ 6 đĩa', 'Bộ 12 đĩa kèm hộp quà') },
+  {
+    product: 'Tách Trà Gốm Thủ Công',
+    variant: 'Quy cách đóng gói',
+    rename: 'Quy cách',
+    options: teaBoxTo(
+      '1 tách lẻ',
+      'Bộ 2 tách kèm hộp gỗ',
+      'Bộ 6 tách kèm khay tre',
+    ),
+  },
+  {
+    product: 'Bộ Đĩa Gốm Ăn Dặm',
+    variant: 'Quy cách đóng gói',
+    rename: 'Quy cách',
+    options: teaBoxTo('Bộ 3 đĩa', 'Bộ 6 đĩa', 'Bộ 12 đĩa kèm hộp quà'),
+  },
   {
     product: 'Ấm Trà Đất Nung',
     variant: 'Quy cách đóng gói',
     rename: 'Dung tích ấm',
-    options: teaBoxTo('150 ml (1–2 người)', '250 ml (3–4 người)', 'Bộ ấm 250 ml kèm 4 chén'),
+    options: teaBoxTo(
+      '150 ml (1–2 người)',
+      '250 ml (3–4 người)',
+      'Bộ ấm 250 ml kèm 4 chén',
+    ),
   },
-  { product: 'Khay Trà Bằng Đá Tự Nhiên', variant: 'Quy cách đóng gói', rename: 'Kích thước khay', options: teaBoxTo('30 × 20 cm', '40 × 25 cm', '50 × 30 cm kèm hộp gỗ') },
+  {
+    product: 'Khay Trà Bằng Đá Tự Nhiên',
+    variant: 'Quy cách đóng gói',
+    rename: 'Kích thước khay',
+    options: teaBoxTo('30 × 20 cm', '40 × 25 cm', '50 × 30 cm kèm hộp gỗ'),
+  },
   // Ảnh sản phẩm là đầm champagne; phân loại màu cũ lại là đỏ Burgundy
-  { product: 'Đầm Lụa Dạ Hội Satin Silk', variant: 'Màu sắc', options: [['Đỏ Rượu Burgundy', 'Champagne Ánh Ngọc Trai']] },
+  {
+    product: 'Đầm Lụa Dạ Hội Satin Silk',
+    variant: 'Màu sắc',
+    options: [['Đỏ Rượu Burgundy', 'Champagne Ánh Ngọc Trai']],
+  },
 ];
 
 async function main() {
-  const vi = await prisma.language.findFirstOrThrow({ where: { code: 'vi', deletedAt: null } });
+  const vi = await prisma.language.findFirstOrThrow({
+    where: { code: 'vi', deletedAt: null },
+  });
   console.log(DRY ? '— DRY RUN: không ghi dữ liệu —' : '— Áp dụng thay đổi —');
 
   // 1. Thương hiệu theo xưởng
@@ -185,33 +251,70 @@ async function main() {
       }
     }
     const existing = await prisma.brandTranslation.findFirst({
-      where: { name: def.name, languageId: vi.id, deletedAt: null, brand: { deletedAt: null } },
+      where: {
+        name: def.name,
+        languageId: vi.id,
+        deletedAt: null,
+        brand: { deletedAt: null },
+      },
       select: { brandId: true },
     });
     let brandId = existing?.brandId;
     if (!DRY) {
       if (brandId) {
         await prisma.brand.update({ where: { id: brandId }, data: { logo } });
-        await prisma.brandTranslation.updateMany({ where: { brandId, languageId: vi.id }, data: { description: def.description } });
+        await prisma.brandTranslation.updateMany({
+          where: { brandId, languageId: vi.id },
+          data: { description: def.description },
+        });
       } else {
         const created = await prisma.brand.create({
-          data: { logo, translations: { create: { languageId: vi.id, name: def.name, description: def.description } } },
+          data: {
+            logo,
+            translations: {
+              create: {
+                languageId: vi.id,
+                name: def.name,
+                description: def.description,
+              },
+            },
+          },
         });
         brandId = created.id;
       }
     }
     const moved = brandId
       ? DRY
-        ? await prisma.product.count({ where: { createdById: def.shopId, deletedAt: null, brandId: { not: brandId } } })
-        : (await prisma.product.updateMany({ where: { createdById: def.shopId, brandId: { not: brandId } }, data: { brandId } })).count
-      : await prisma.product.count({ where: { createdById: def.shopId, deletedAt: null } });
+        ? await prisma.product.count({
+            where: {
+              createdById: def.shopId,
+              deletedAt: null,
+              brandId: { not: brandId },
+            },
+          })
+        : (
+            await prisma.product.updateMany({
+              where: { createdById: def.shopId, brandId: { not: brandId } },
+              data: { brandId },
+            })
+          ).count
+      : await prisma.product.count({
+          where: { createdById: def.shopId, deletedAt: null },
+        });
     if (brandId) houseBrandIds.push(brandId);
-    console.log(`  ✓ Thương hiệu "${def.name}" (#${brandId ?? 'mới'}): ${moved} sản phẩm chuyển sang`);
+    console.log(
+      `  ✓ Thương hiệu "${def.name}" (#${brandId ?? 'mới'}): ${moved} sản phẩm chuyển sang`,
+    );
   }
   // Ẩn thương hiệu giữ chỗ (không tên, không còn sản phẩm) — không đụng thương hiệu admin tạo có tên
   if (!DRY) {
     const retired = await prisma.brand.updateMany({
-      where: { id: { notIn: houseBrandIds }, deletedAt: null, products: { none: {} }, translations: { none: { deletedAt: null } } },
+      where: {
+        id: { notIn: houseBrandIds },
+        deletedAt: null,
+        products: { none: {} },
+        translations: { none: { deletedAt: null } },
+      },
       data: { deletedAt: new Date() },
     });
     console.log(`  ✓ Ẩn ${retired.count} thương hiệu giữ chỗ không tên`);
@@ -220,43 +323,71 @@ async function main() {
   // 2. Phân loại sai ngành
   const touchedProducts = new Set<number>();
   for (const fix of VARIANT_FIXES) {
-    const variants = await prisma.variant.findMany({
+    const products = await prisma.product.findMany({
       where: {
         deletedAt: null,
-        name: { in: [fix.variant, ...(fix.rename ? [fix.rename] : [])] },
-        product: { deletedAt: null, translations: { some: { name: { startsWith: fix.product }, deletedAt: null } } },
+        translations: {
+          some: { name: { startsWith: fix.product }, deletedAt: null },
+        },
       },
-      include: { options: { where: { deletedAt: null } } },
+      select: { id: true, variants: true },
     });
-    for (const v of variants) {
-      let changed = 0;
-      for (const [from, to] of fix.options) {
-        const opt = v.options.find((o) => o.value === from);
-        if (!opt) continue;
-        changed++;
-        if (!DRY) await prisma.variantOption.update({ where: { id: opt.id }, data: { value: to } });
+    for (const p of products) {
+      const variants = storedVariants(p.variants);
+      let touched = false;
+      for (const v of variants) {
+        if (
+          ![fix.variant, ...(fix.rename ? [fix.rename] : [])].includes(v.name)
+        )
+          continue;
+        let changed = 0;
+        for (const [from, to] of fix.options) {
+          const opt = v.options.find((o) => o.value === from);
+          if (!opt) continue;
+          changed++;
+          opt.value = to;
+        }
+        const renamed = !!fix.rename && v.name !== fix.rename;
+        const oldName = v.name;
+        if (renamed) v.name = fix.rename!;
+        if (changed || renamed) {
+          touched = true;
+          console.log(
+            `  ✓ #${p.id} ${fix.product}: "${oldName}"${renamed ? ` → "${fix.rename}"` : ''}, ${changed} lựa chọn`,
+          );
+        }
       }
-      const renamed = !!fix.rename && v.name !== fix.rename;
-      if (renamed && !DRY) await prisma.variant.update({ where: { id: v.id }, data: { name: fix.rename } });
-      if (changed || renamed) {
-        touchedProducts.add(v.productId);
-        console.log(`  ✓ #${v.productId} ${fix.product}: "${v.name}"${renamed ? ` → "${fix.rename}"` : ''}, ${changed} lựa chọn`);
+      if (touched) {
+        touchedProducts.add(p.id);
+        if (!DRY)
+          await prisma.product.update({
+            where: { id: p.id },
+            data: { variants: variants as never },
+          });
       }
     }
   }
   // Nhãn SKU = các lựa chọn theo thứ tự phân loại, nối bằng " / " (đúng định dạng đang dùng toàn catalog)
   for (const productId of touchedProducts) {
+    const product = await prisma.product.findUniqueOrThrow({
+      where: { id: productId },
+      select: { variants: true },
+    });
+    const valueById = new Map(
+      storedVariants(product.variants).flatMap((v) =>
+        v.options.map((o) => [o.id, o.value] as const),
+      ),
+    );
     const skus = await prisma.sKU.findMany({
       where: { productId, deletedAt: null },
-      include: { variantOptions: { include: { variantOption: { select: { value: true, variantId: true } } } } },
     });
     for (const sku of skus) {
-      const value = sku.variantOptions
-        .map((x) => x.variantOption)
-        .sort((a, b) => a.variantId - b.variantId)
-        .map((o) => o.value)
+      const value = sku.optionIds
+        .map((id) => valueById.get(id))
+        .filter((v): v is string => !!v)
         .join(' / ');
-      if (value && value !== sku.value && !DRY) await prisma.sKU.update({ where: { id: sku.id }, data: { value } });
+      if (value && value !== sku.value && !DRY)
+        await prisma.sKU.update({ where: { id: sku.id }, data: { value } });
     }
   }
 
@@ -265,33 +396,41 @@ async function main() {
     where: { deletedAt: null },
     select: {
       id: true,
-      translations: { where: { languageId: vi.id, deletedAt: null }, select: { id: true, name: true, description: true } },
-      categories: { select: { categoryId: true }, take: 1 },
-      variants: {
-        where: { deletedAt: null },
-        orderBy: { id: 'asc' },
-        select: { name: true, options: { where: { deletedAt: null }, orderBy: { id: 'asc' }, select: { value: true } } },
+      translations: {
+        where: { languageId: vi.id, deletedAt: null },
+        select: { id: true, name: true, description: true },
       },
+      categoryIds: true,
+      variants: true,
     },
     orderBy: { id: 'asc' },
   });
   let rewritten = 0;
   for (const p of products) {
     const t = p.translations[0];
-    if (!t || !p.categories[0]) continue;
+    if (!t || !p.categoryIds[0]) continue;
     const description = buildDescription({
       id: p.id,
       name: t.name,
-      categoryId: p.categories[0].categoryId,
+      categoryId: p.categoryIds[0],
       lead: leadOf(t.description),
-      variants: p.variants.map((v) => ({ name: v.name, options: v.options.map((o) => o.value) })),
+      variants: storedVariants(p.variants).map((v) => ({
+        name: v.name,
+        options: v.options.map((o) => o.value),
+      })),
     });
     if (description === t.description) continue;
     rewritten++;
     if (!DRY) {
       await prisma.$transaction([
-        prisma.productTranslation.update({ where: { id: t.id }, data: { description } }),
-        prisma.product.update({ where: { id: p.id }, data: { contentVersion: { increment: 1 } } }),
+        prisma.productTranslation.update({
+          where: { id: t.id },
+          data: { description },
+        }),
+        prisma.product.update({
+          where: { id: p.id },
+          data: { contentVersion: { increment: 1 } },
+        }),
       ]);
     }
   }
@@ -299,15 +438,18 @@ async function main() {
   if (DRY) {
     const sample = products.find((p) => p.id === 137);
     const t = sample?.translations[0];
-    if (sample && t && sample.categories[0]) {
+    if (sample && t && sample.categoryIds[0]) {
       console.log('\n— Mẫu mô tả #137 —\n');
       console.log(
         buildDescription({
           id: sample.id,
           name: t.name,
-          categoryId: sample.categories[0].categoryId,
+          categoryId: sample.categoryIds[0],
           lead: leadOf(t.description),
-          variants: sample.variants.map((v) => ({ name: v.name, options: v.options.map((o) => o.value) })),
+          variants: storedVariants(sample.variants).map((v) => ({
+            name: v.name,
+            options: v.options.map((o) => o.value),
+          })),
         }),
       );
     }

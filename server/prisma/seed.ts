@@ -24,89 +24,421 @@ const hash = (pwd: string) => bcrypt.hash(pwd, 10);
 
 const ALL_PERMISSIONS = [
   { name: 'role:read', description: 'Xem role', path: '/roles', method: 'GET' },
-  { name: 'role:create', description: 'Tạo role', path: '/roles', method: 'POST' },
-  { name: 'role:update', description: 'Sửa role', path: '/roles/:id', method: 'PUT' },
-  { name: 'role:delete', description: 'Xóa role', path: '/roles/:id', method: 'DELETE' },
-  { name: 'role:assign', description: 'Gán role', path: '/roles/assign', method: 'POST' },
-  { name: 'permission:read', description: 'Xem permission', path: '/permissions', method: 'GET' },
-  { name: 'permission:create', description: 'Tạo permission', path: '/permissions', method: 'POST' },
-  { name: 'permission:update', description: 'Sửa permission', path: '/permissions/:id', method: 'PUT' },
-  { name: 'permission:delete', description: 'Xóa permission', path: '/permissions/:id', method: 'DELETE' },
-  { name: 'language:create', description: 'Tạo ngôn ngữ', path: '/languages', method: 'POST' },
-  { name: 'language:update', description: 'Sửa ngôn ngữ', path: '/languages/:id', method: 'PUT' },
-  { name: 'language:delete', description: 'Xóa ngôn ngữ', path: '/languages/:id', method: 'DELETE' },
+  {
+    name: 'role:create',
+    description: 'Tạo role',
+    path: '/roles',
+    method: 'POST',
+  },
+  {
+    name: 'role:update',
+    description: 'Sửa role',
+    path: '/roles/:id',
+    method: 'PUT',
+  },
+  {
+    name: 'role:delete',
+    description: 'Xóa role',
+    path: '/roles/:id',
+    method: 'DELETE',
+  },
+  {
+    name: 'role:assign',
+    description: 'Gán role',
+    path: '/roles/assign',
+    method: 'POST',
+  },
+  {
+    name: 'permission:read',
+    description: 'Xem permission',
+    path: '/permissions',
+    method: 'GET',
+  },
+  {
+    name: 'permission:create',
+    description: 'Tạo permission',
+    path: '/permissions',
+    method: 'POST',
+  },
+  {
+    name: 'permission:update',
+    description: 'Sửa permission',
+    path: '/permissions/:id',
+    method: 'PUT',
+  },
+  {
+    name: 'permission:delete',
+    description: 'Xóa permission',
+    path: '/permissions/:id',
+    method: 'DELETE',
+  },
+  {
+    name: 'language:create',
+    description: 'Tạo ngôn ngữ',
+    path: '/languages',
+    method: 'POST',
+  },
+  {
+    name: 'language:update',
+    description: 'Sửa ngôn ngữ',
+    path: '/languages/:id',
+    method: 'PUT',
+  },
+  {
+    name: 'language:delete',
+    description: 'Xóa ngôn ngữ',
+    path: '/languages/:id',
+    method: 'DELETE',
+  },
   { name: 'user:read', description: 'Xem user', path: '/users', method: 'GET' },
-  { name: 'user:create', description: 'Tạo user', path: '/users', method: 'POST' },
-  { name: 'user:update', description: 'Sửa user', path: '/users/:id', method: 'PUT' },
-  { name: 'user:delete', description: 'Xóa user', path: '/users/:id', method: 'DELETE' },
-  { name: 'brand:read', description: 'Xem brand', path: '/brands', method: 'GET' },
-  { name: 'brand:create', description: 'Tạo brand', path: '/brands', method: 'POST' },
-  { name: 'brand:update', description: 'Sửa brand', path: '/brands/:id', method: 'PUT' },
-  { name: 'brand:delete', description: 'Xóa brand', path: '/brands/:id', method: 'DELETE' },
-  { name: 'category:read', description: 'Xem danh mục', path: '/categories', method: 'GET' },
-  { name: 'category:create', description: 'Tạo danh mục', path: '/categories', method: 'POST' },
-  { name: 'category:update', description: 'Sửa danh mục', path: '/categories/:id', method: 'PUT' },
-  { name: 'category:delete', description: 'Xóa danh mục', path: '/categories/:id', method: 'DELETE' },
-  { name: 'product:read', description: 'Xem sản phẩm', path: '/products', method: 'GET' },
-  { name: 'product:create', description: 'Tạo sản phẩm', path: '/products', method: 'POST' },
-  { name: 'product:update', description: 'Sửa sản phẩm', path: '/products/:id', method: 'PUT' },
-  { name: 'product:delete', description: 'Xóa sản phẩm', path: '/products/:id', method: 'DELETE' },
-  { name: 'product:moderate', description: 'Duyệt sản phẩm', path: '/products/:id/moderate', method: 'POST' },
-  { name: 'cart:read', description: 'Xem giỏ hàng', path: '/cart', method: 'GET' },
-  { name: 'cart:create', description: 'Thêm giỏ hàng', path: '/cart', method: 'POST' },
-  { name: 'cart:update', description: 'Sửa giỏ hàng', path: '/cart/:id', method: 'PUT' },
-  { name: 'cart:delete', description: 'Xóa giỏ hàng', path: '/cart/:id', method: 'DELETE' },
-  { name: 'order:read', description: 'Xem đơn hàng', path: '/orders', method: 'GET' },
-  { name: 'order:create', description: 'Tạo đơn hàng', path: '/orders', method: 'POST' },
-  { name: 'order:cancel', description: 'Hủy đơn hàng', path: '/orders/:id/cancel', method: 'POST' },
-  { name: 'order:updateStatus', description: 'Cập nhật trạng thái đơn', path: '/orders/:id/status', method: 'PUT' },
-  { name: 'order:manage', description: 'Quản lý đơn (seller)', path: '/orders/manage', method: 'GET' },
-  { name: 'review:read', description: 'Xem đánh giá', path: '/reviews', method: 'GET' },
-  { name: 'review:create', description: 'Tạo đánh giá', path: '/reviews', method: 'POST' },
-  { name: 'review:delete', description: 'Xóa đánh giá', path: '/reviews/:id', method: 'DELETE' },
-  { name: 'review:reply', description: 'Trả lời đánh giá', path: '/reviews/:id/reply', method: 'POST' },
-  { name: 'wishlist:read', description: 'Xem wishlist', path: '/wishlists', method: 'GET' },
-  { name: 'wishlist:create', description: 'Thêm wishlist', path: '/wishlists', method: 'POST' },
-  { name: 'wishlist:delete', description: 'Xóa wishlist', path: '/wishlists/:id', method: 'DELETE' },
-  { name: 'promotion:read', description: 'Xem khuyến mãi', path: '/promotions', method: 'GET' },
-  { name: 'promotion:create', description: 'Tạo khuyến mãi', path: '/promotions', method: 'POST' },
-  { name: 'promotion:update', description: 'Sửa khuyến mãi', path: '/promotions/:id', method: 'PUT' },
-  { name: 'promotion:delete', description: 'Xóa khuyến mãi', path: '/promotions/:id', method: 'DELETE' },
-  { name: 'finance:read', description: 'Xem tài chính', path: '/finance', method: 'GET' },
-  { name: 'finance:withdraw', description: 'Rút tiền', path: '/finance/withdraw', method: 'POST' },
-  { name: 'finance:manage', description: 'Quản lý tài chính (admin)', path: '/finance/manage', method: 'GET' },
-  { name: 'analytics:read', description: 'Xem thống kê', path: '/analytics', method: 'GET' },
-  { name: 'subAccount:read', description: 'Xem tài khoản phụ', path: '/sub-accounts', method: 'GET' },
-  { name: 'subAccount:create', description: 'Tạo tài khoản phụ', path: '/sub-accounts', method: 'POST' },
-  { name: 'subAccount:update', description: 'Sửa tài khoản phụ', path: '/sub-accounts/:id', method: 'PUT' },
-  { name: 'subAccount:delete', description: 'Xóa tài khoản phụ', path: '/sub-accounts/:id', method: 'DELETE' },
-  { name: 'notification:read', description: 'Xem thông báo', path: '/notifications', method: 'GET' },
-  { name: 'notification:manage', description: 'Quản lý thông báo', path: '/notifications/manage', method: 'POST' },
-  { name: 'address:read', description: 'Xem địa chỉ', path: '/addresses', method: 'GET' },
-  { name: 'address:create', description: 'Tạo địa chỉ', path: '/addresses', method: 'POST' },
-  { name: 'address:update', description: 'Sửa địa chỉ', path: '/addresses/:id', method: 'PUT' },
-  { name: 'address:delete', description: 'Xóa địa chỉ', path: '/addresses/:id', method: 'DELETE' },
+  {
+    name: 'user:create',
+    description: 'Tạo user',
+    path: '/users',
+    method: 'POST',
+  },
+  {
+    name: 'user:update',
+    description: 'Sửa user',
+    path: '/users/:id',
+    method: 'PUT',
+  },
+  {
+    name: 'user:delete',
+    description: 'Xóa user',
+    path: '/users/:id',
+    method: 'DELETE',
+  },
+  {
+    name: 'brand:read',
+    description: 'Xem brand',
+    path: '/brands',
+    method: 'GET',
+  },
+  {
+    name: 'brand:create',
+    description: 'Tạo brand',
+    path: '/brands',
+    method: 'POST',
+  },
+  {
+    name: 'brand:update',
+    description: 'Sửa brand',
+    path: '/brands/:id',
+    method: 'PUT',
+  },
+  {
+    name: 'brand:delete',
+    description: 'Xóa brand',
+    path: '/brands/:id',
+    method: 'DELETE',
+  },
+  {
+    name: 'category:read',
+    description: 'Xem danh mục',
+    path: '/categories',
+    method: 'GET',
+  },
+  {
+    name: 'category:create',
+    description: 'Tạo danh mục',
+    path: '/categories',
+    method: 'POST',
+  },
+  {
+    name: 'category:update',
+    description: 'Sửa danh mục',
+    path: '/categories/:id',
+    method: 'PUT',
+  },
+  {
+    name: 'category:delete',
+    description: 'Xóa danh mục',
+    path: '/categories/:id',
+    method: 'DELETE',
+  },
+  {
+    name: 'product:read',
+    description: 'Xem sản phẩm',
+    path: '/products',
+    method: 'GET',
+  },
+  {
+    name: 'product:create',
+    description: 'Tạo sản phẩm',
+    path: '/products',
+    method: 'POST',
+  },
+  {
+    name: 'product:update',
+    description: 'Sửa sản phẩm',
+    path: '/products/:id',
+    method: 'PUT',
+  },
+  {
+    name: 'product:delete',
+    description: 'Xóa sản phẩm',
+    path: '/products/:id',
+    method: 'DELETE',
+  },
+  {
+    name: 'product:moderate',
+    description: 'Duyệt sản phẩm',
+    path: '/products/:id/moderate',
+    method: 'POST',
+  },
+  {
+    name: 'cart:read',
+    description: 'Xem giỏ hàng',
+    path: '/cart',
+    method: 'GET',
+  },
+  {
+    name: 'cart:create',
+    description: 'Thêm giỏ hàng',
+    path: '/cart',
+    method: 'POST',
+  },
+  {
+    name: 'cart:update',
+    description: 'Sửa giỏ hàng',
+    path: '/cart/:id',
+    method: 'PUT',
+  },
+  {
+    name: 'cart:delete',
+    description: 'Xóa giỏ hàng',
+    path: '/cart/:id',
+    method: 'DELETE',
+  },
+  {
+    name: 'order:read',
+    description: 'Xem đơn hàng',
+    path: '/orders',
+    method: 'GET',
+  },
+  {
+    name: 'order:create',
+    description: 'Tạo đơn hàng',
+    path: '/orders',
+    method: 'POST',
+  },
+  {
+    name: 'order:cancel',
+    description: 'Hủy đơn hàng',
+    path: '/orders/:id/cancel',
+    method: 'POST',
+  },
+  {
+    name: 'order:updateStatus',
+    description: 'Cập nhật trạng thái đơn',
+    path: '/orders/:id/status',
+    method: 'PUT',
+  },
+  {
+    name: 'order:manage',
+    description: 'Quản lý đơn (seller)',
+    path: '/orders/manage',
+    method: 'GET',
+  },
+  {
+    name: 'review:read',
+    description: 'Xem đánh giá',
+    path: '/reviews',
+    method: 'GET',
+  },
+  {
+    name: 'review:create',
+    description: 'Tạo đánh giá',
+    path: '/reviews',
+    method: 'POST',
+  },
+  {
+    name: 'review:delete',
+    description: 'Xóa đánh giá',
+    path: '/reviews/:id',
+    method: 'DELETE',
+  },
+  {
+    name: 'review:reply',
+    description: 'Trả lời đánh giá',
+    path: '/reviews/:id/reply',
+    method: 'POST',
+  },
+  {
+    name: 'wishlist:read',
+    description: 'Xem wishlist',
+    path: '/wishlists',
+    method: 'GET',
+  },
+  {
+    name: 'wishlist:create',
+    description: 'Thêm wishlist',
+    path: '/wishlists',
+    method: 'POST',
+  },
+  {
+    name: 'wishlist:delete',
+    description: 'Xóa wishlist',
+    path: '/wishlists/:id',
+    method: 'DELETE',
+  },
+  {
+    name: 'promotion:read',
+    description: 'Xem khuyến mãi',
+    path: '/promotions',
+    method: 'GET',
+  },
+  {
+    name: 'promotion:create',
+    description: 'Tạo khuyến mãi',
+    path: '/promotions',
+    method: 'POST',
+  },
+  {
+    name: 'promotion:update',
+    description: 'Sửa khuyến mãi',
+    path: '/promotions/:id',
+    method: 'PUT',
+  },
+  {
+    name: 'promotion:delete',
+    description: 'Xóa khuyến mãi',
+    path: '/promotions/:id',
+    method: 'DELETE',
+  },
+  {
+    name: 'finance:read',
+    description: 'Xem tài chính',
+    path: '/finance',
+    method: 'GET',
+  },
+  {
+    name: 'finance:withdraw',
+    description: 'Rút tiền',
+    path: '/finance/withdraw',
+    method: 'POST',
+  },
+  {
+    name: 'finance:manage',
+    description: 'Quản lý tài chính (admin)',
+    path: '/finance/manage',
+    method: 'GET',
+  },
+  {
+    name: 'analytics:read',
+    description: 'Xem thống kê',
+    path: '/analytics',
+    method: 'GET',
+  },
+  {
+    name: 'subAccount:read',
+    description: 'Xem tài khoản phụ',
+    path: '/sub-accounts',
+    method: 'GET',
+  },
+  {
+    name: 'subAccount:create',
+    description: 'Tạo tài khoản phụ',
+    path: '/sub-accounts',
+    method: 'POST',
+  },
+  {
+    name: 'subAccount:update',
+    description: 'Sửa tài khoản phụ',
+    path: '/sub-accounts/:id',
+    method: 'PUT',
+  },
+  {
+    name: 'subAccount:delete',
+    description: 'Xóa tài khoản phụ',
+    path: '/sub-accounts/:id',
+    method: 'DELETE',
+  },
+  {
+    name: 'notification:read',
+    description: 'Xem thông báo',
+    path: '/notifications',
+    method: 'GET',
+  },
+  {
+    name: 'notification:manage',
+    description: 'Quản lý thông báo',
+    path: '/notifications/manage',
+    method: 'POST',
+  },
+  {
+    name: 'address:read',
+    description: 'Xem địa chỉ',
+    path: '/addresses',
+    method: 'GET',
+  },
+  {
+    name: 'address:create',
+    description: 'Tạo địa chỉ',
+    path: '/addresses',
+    method: 'POST',
+  },
+  {
+    name: 'address:update',
+    description: 'Sửa địa chỉ',
+    path: '/addresses/:id',
+    method: 'PUT',
+  },
+  {
+    name: 'address:delete',
+    description: 'Xóa địa chỉ',
+    path: '/addresses/:id',
+    method: 'DELETE',
+  },
 ];
 
 const SELLER_PERMS = [
-  'product:read','product:create','product:update','product:delete',
-  'order:read','order:manage','order:updateStatus',
-  'review:read','review:reply',
-  'wishlist:read','wishlist:create','wishlist:delete',
-  'promotion:read','promotion:create','promotion:update','promotion:delete',
-  'finance:read','finance:withdraw',
+  'product:read',
+  'product:create',
+  'product:update',
+  'product:delete',
+  'order:read',
+  'order:manage',
+  'order:updateStatus',
+  'review:read',
+  'review:reply',
+  'wishlist:read',
+  'wishlist:create',
+  'wishlist:delete',
+  'promotion:read',
+  'promotion:create',
+  'promotion:update',
+  'promotion:delete',
+  'finance:read',
+  'finance:withdraw',
   'analytics:read',
-  'subAccount:read','subAccount:create','subAccount:update','subAccount:delete',
+  'subAccount:read',
+  'subAccount:create',
+  'subAccount:update',
+  'subAccount:delete',
   'notification:read',
 ];
 
 const USER_PERMS = [
-  'cart:read','cart:create','cart:update','cart:delete',
-  'order:read','order:create','order:cancel',
-  'review:read','review:create','review:delete',
-  'wishlist:read','wishlist:create','wishlist:delete',
+  'cart:read',
+  'cart:create',
+  'cart:update',
+  'cart:delete',
+  'order:read',
+  'order:create',
+  'order:cancel',
+  'review:read',
+  'review:create',
+  'review:delete',
+  'wishlist:read',
+  'wishlist:create',
+  'wishlist:delete',
   'notification:read',
-  'address:read','address:create','address:update','address:delete',
+  'address:read',
+  'address:create',
+  'address:update',
+  'address:delete',
 ];
 
 async function main() {
@@ -122,32 +454,41 @@ async function main() {
 
   // ── Permissions & Roles ──────────────────────────────────────────────────
   console.log('  → Thiết lập quyền & vai trò...');
-  await prisma.permission.createMany({ data: ALL_PERMISSIONS, skipDuplicates: true });
+  await prisma.permission.createMany({
+    data: ALL_PERMISSIONS,
+    skipDuplicates: true,
+  });
   const allPerms = await prisma.permission.findMany();
   const permMap = new Map(allPerms.map((p) => [p.name, p.id]));
 
   const adminRole = await prisma.role.create({
     data: {
-      id: 1, name: 'ADMIN', description: 'Quản trị viên nền tảng',
-      permissions: { create: allPerms.map((p) => ({ permissionId: p.id })) },
+      id: 1,
+      name: 'ADMIN',
+      description: 'Quản trị viên nền tảng',
+      permissionIds: allPerms.map((p) => p.id),
     },
   });
 
   const sellerRole = await prisma.role.create({
     data: {
-      id: 2, name: 'SELLER', description: 'Thương hiệu / Nghệ nhân bán hàng',
-      permissions: {
-        create: SELLER_PERMS.filter((n) => permMap.has(n)).map((n) => ({ permissionId: permMap.get(n)! })),
-      },
+      id: 2,
+      name: 'SELLER',
+      description: 'Thương hiệu / Nghệ nhân bán hàng',
+      permissionIds: SELLER_PERMS.filter((n) => permMap.has(n)).map((n) =>
+        permMap.get(n)!,
+      ),
     },
   });
 
   const userRole = await prisma.role.create({
     data: {
-      id: 3, name: 'USER', description: 'Khách hàng thành viên',
-      permissions: {
-        create: USER_PERMS.filter((n) => permMap.has(n)).map((n) => ({ permissionId: permMap.get(n)! })),
-      },
+      id: 3,
+      name: 'USER',
+      description: 'Khách hàng thành viên',
+      permissionIds: USER_PERMS.filter((n) => permMap.has(n)).map((n) =>
+        permMap.get(n)!,
+      ),
     },
   });
 
@@ -191,7 +532,8 @@ async function main() {
       avatar: '/uploads/feed/artisan_stories/artisan_01.jpg',
       banner: '/uploads/products/fashion_silk/silk_11.jpg',
       logo: '/uploads/feed/artisan_stories/artisan_01.jpg',
-      description: 'Xưởng may đo lụa tơ tằm thủ công, áo dài cách tân và váy đầm thiết kế thanh lịch, gìn giữ nét duyên dáng Việt Nam.',
+      description:
+        'Xưởng may đo lụa tơ tằm thủ công, áo dài cách tân và váy đầm thiết kế thanh lịch, gìn giữ nét duyên dáng Việt Nam.',
       pickupProvinceCode: 'HA_NOI',
       pickupAddress: 'Số 12 Phố Tràng Tiền, Quận Hoàn Kiếm, Hà Nội',
     },
@@ -203,7 +545,8 @@ async function main() {
       avatar: '/uploads/feed/artisan_stories/artisan_02.jpg',
       banner: '/uploads/products/leather_bespoke/leather_15.jpg',
       logo: '/uploads/feed/artisan_stories/artisan_02.jpg',
-      description: 'Chế tác đồ da mộc thủ công từ da thảo mộc cao cấp. Từng đường kim mũi chỉ khâu tay tinh tế, bền bỉ theo năm tháng.',
+      description:
+        'Chế tác đồ da mộc thủ công từ da thảo mộc cao cấp. Từng đường kim mũi chỉ khâu tay tinh tế, bền bỉ theo năm tháng.',
       pickupProvinceCode: 'HA_NOI',
       pickupAddress: 'Số 88 Hàng Gai, Quận Hoàn Kiếm, Hà Nội',
     },
@@ -215,7 +558,8 @@ async function main() {
       avatar: '/uploads/products/jewelry_watches/jewel_01.jpg',
       banner: '/uploads/products/jewelry_watches/jewel_16.jpg',
       logo: '/uploads/products/jewelry_watches/jewel_02.jpg',
-      description: 'Trang sức bạc 925 thủ công và đá ngọc tự nhiên, thiết kế tối giản, tinh tế cho người yêu phong cách thanh lịch.',
+      description:
+        'Trang sức bạc 925 thủ công và đá ngọc tự nhiên, thiết kế tối giản, tinh tế cho người yêu phong cách thanh lịch.',
       pickupProvinceCode: 'DA_NANG',
       pickupAddress: 'Số 15 Lê Duẩn, Quận Hải Châu, Đà Nẵng',
     },
@@ -227,7 +571,8 @@ async function main() {
       avatar: '/uploads/feed/artisan_stories/artisan_03.jpg',
       banner: '/uploads/products/scent_tea/scent_17.jpg',
       logo: '/uploads/feed/artisan_stories/artisan_03.jpg',
-      description: 'Tuyển chọn các dòng trà sen Tây Hồ ướp bông gạo, Shan Tuyết cổ thụ Hà Giang và trà thảo mộc tự nhiên thơm ngọt thanh tao.',
+      description:
+        'Tuyển chọn các dòng trà sen Tây Hồ ướp bông gạo, Shan Tuyết cổ thụ Hà Giang và trà thảo mộc tự nhiên thơm ngọt thanh tao.',
       pickupProvinceCode: 'LAM_DONG',
       pickupAddress: 'Đồi Chè Cầu Đất, TP. Đà Lạt, Lâm Đồng',
     },
@@ -239,15 +584,24 @@ async function main() {
       avatar: '/uploads/feed/artisan_stories/artisan_04.jpg',
       banner: '/uploads/products/decor_ceramics/decor_17.jpg',
       logo: '/uploads/feed/artisan_stories/artisan_04.jpg',
-      description: 'Sản phẩm gốm mộc vuốt tay thủ công men hỏa biến, mang vẻ đẹp tự nhiên, mộc mạc và ấm áp cho không gian sống.',
+      description:
+        'Sản phẩm gốm mộc vuốt tay thủ công men hỏa biến, mang vẻ đẹp tự nhiên, mộc mạc và ấm áp cho không gian sống.',
       pickupProvinceCode: 'HO_CHI_MINH',
-      pickupAddress: 'Số 42 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
+      pickupAddress:
+        'Số 42 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
     },
   ];
 
   const createdSellers: any[] = [];
   for (const s of luxurySellers) {
-    const { banner, description, logo, pickupProvinceCode, pickupAddress, ...userData } = s;
+    const {
+      banner,
+      description,
+      logo,
+      pickupProvinceCode,
+      pickupAddress,
+      ...userData
+    } = s;
     const seller = await prisma.user.create({
       data: {
         ...userData,
@@ -289,7 +643,11 @@ async function main() {
     const cat = await prisma.category.create({
       data: {
         translations: {
-          create: { languageId: lang.id, name, description: `Bộ sưu tập ${name} cao cấp` },
+          create: {
+            languageId: lang.id,
+            name,
+            description: `Bộ sưu tập ${name} cao cấp`,
+          },
         },
       },
     });
@@ -297,7 +655,9 @@ async function main() {
   }
 
   // ── Products (Luxury E-commerce) ─────────────────────────────────────────
-  console.log('  → Tạo danh mục sản phẩm thời trang, công nghệ, đồng hồ, nội thất cao cấp...');
+  console.log(
+    '  → Tạo danh mục sản phẩm thời trang, công nghệ, đồng hồ, nội thất cao cấp...',
+  );
   const luxuryProducts = [
     // Shop 1: Thời trang cao cấp
     {
@@ -328,9 +688,7 @@ async function main() {
       price: 6200000,
       sellerIdx: 0,
       catIdx: 0,
-      images: [
-        '/uploads/products/fashion_silk/silk_08.jpg',
-      ],
+      images: ['/uploads/products/fashion_silk/silk_08.jpg'],
     },
 
     // Shop 2: Đồ da thủ công
@@ -351,9 +709,7 @@ async function main() {
       price: 7200000,
       sellerIdx: 1,
       catIdx: 1,
-      images: [
-        '/uploads/products/leather_bespoke/leather_05.jpg',
-      ],
+      images: ['/uploads/products/leather_bespoke/leather_05.jpg'],
     },
     {
       name: 'Ví Dài Cầm Tay Da Epsom Khâu Tay Tinh Tế',
@@ -361,9 +717,7 @@ async function main() {
       price: 2400000,
       sellerIdx: 1,
       catIdx: 1,
-      images: [
-        '/uploads/products/leather_bespoke/leather_09.jpg',
-      ],
+      images: ['/uploads/products/leather_bespoke/leather_09.jpg'],
     },
 
     // Shop 3: Đồng hồ & Trang sức
@@ -384,9 +738,7 @@ async function main() {
       price: 4200000,
       sellerIdx: 2,
       catIdx: 2,
-      images: [
-        '/uploads/products/jewelry_watches/jewel_04.jpg',
-      ],
+      images: ['/uploads/products/jewelry_watches/jewel_04.jpg'],
     },
     {
       name: 'Bút Ký Kim Loại Mạ Vàng Chạm Khắc Guilloché',
@@ -394,9 +746,7 @@ async function main() {
       price: 3100000,
       sellerIdx: 2,
       catIdx: 2,
-      images: [
-        '/uploads/products/jewelry_watches/jewel_07.jpg',
-      ],
+      images: ['/uploads/products/jewelry_watches/jewel_07.jpg'],
     },
 
     // Shop 4: Nước hoa & Mỹ phẩm Niche
@@ -417,9 +767,7 @@ async function main() {
       price: 2650000,
       sellerIdx: 3,
       catIdx: 3,
-      images: [
-        '/uploads/products/scent_tea/scent_07.jpg',
-      ],
+      images: ['/uploads/products/scent_tea/scent_07.jpg'],
     },
     {
       name: 'Nến Thơm Cao Cấp Tinh Dầu Oải Hương & Vanilla Grasse',
@@ -427,9 +775,7 @@ async function main() {
       price: 1200000,
       sellerIdx: 3,
       catIdx: 3,
-      images: [
-        '/uploads/products/scent_tea/scent_04.jpg',
-      ],
+      images: ['/uploads/products/scent_tea/scent_04.jpg'],
     },
 
     // Shop 5: Nội thất & Decor
@@ -439,9 +785,7 @@ async function main() {
       price: 6800000,
       sellerIdx: 4,
       catIdx: 4,
-      images: [
-        '/uploads/products/decor_ceramics/decor_01.jpg',
-      ],
+      images: ['/uploads/products/decor_ceramics/decor_01.jpg'],
     },
     {
       name: 'Bình Gốm Nghệ Thuật Wabi-Sabi Men Hỏa Biến',
@@ -449,9 +793,7 @@ async function main() {
       price: 1850000,
       sellerIdx: 4,
       catIdx: 4,
-      images: [
-        '/uploads/products/decor_ceramics/decor_04.jpg',
-      ],
+      images: ['/uploads/products/decor_ceramics/decor_04.jpg'],
     },
     {
       name: 'Thảm Dệt Tay Sợi Len Cừu Tự Nhiên Scandinavia',
@@ -459,9 +801,7 @@ async function main() {
       price: 5400000,
       sellerIdx: 4,
       catIdx: 4,
-      images: [
-        '/uploads/products/decor_ceramics/decor_07.jpg',
-      ],
+      images: ['/uploads/products/decor_ceramics/decor_07.jpg'],
     },
   ];
 
@@ -481,7 +821,7 @@ async function main() {
         translations: {
           create: { languageId: lang.id, name: p.name, description: p.desc },
         },
-        categories: { create: { categoryId: cat.id } },
+        categoryIds: [cat.id],
         skus: {
           create: {
             value: 'Phiên bản tiêu chuẩn',
@@ -497,13 +837,16 @@ async function main() {
   }
 
   // ── Seller Posts (Luxury Editorial Style) ─────────────────────────────────
-  console.log('  → Tạo bài đăng nhật ký thương hiệu phong cách Editorial cao cấp...');
+  console.log(
+    '  → Tạo bài đăng nhật ký thương hiệu phong cách Editorial cao cấp...',
+  );
   const luxuryPosts = [
     // Atelier Maison de Soie
     {
       sellerIdx: 0,
       type: SellerPostType.NEW_PRODUCT,
-      content: '✨ Kiệt tác mới nhất từ xưởng may: Đầm lụa dạ hội Satin Silk màu Champagne quý phái.\n\nTừng mét vải tơ tằm Mulberry được tuyển chọn kỹ lưỡng, đường may giấu chỉ tinh xảo giúp ôm trọn vóc dáng kiêu kỳ của quý cô. Số lượng giới hạn 15 thiết kế trong mùa lễ hội năm nay.',
+      content:
+        '✨ Kiệt tác mới nhất từ xưởng may: Đầm lụa dạ hội Satin Silk màu Champagne quý phái.\n\nTừng mét vải tơ tằm Mulberry được tuyển chọn kỹ lưỡng, đường may giấu chỉ tinh xảo giúp ôm trọn vóc dáng kiêu kỳ của quý cô. Số lượng giới hạn 15 thiết kế trong mùa lễ hội năm nay.',
       images: [
         '/uploads/products/fashion_silk/silk_01.jpg',
         '/uploads/products/fashion_silk/silk_02.jpg',
@@ -513,7 +856,8 @@ async function main() {
     {
       sellerIdx: 0,
       type: SellerPostType.STORY,
-      content: '🧵 Hậu trường xưởng may: Hơn 50 giờ làm việc tỉ mỉ của các nghệ nhân đính kết.\n\nĐối với Atelier Maison de Soie, mỗi chiếc đầm không đơn thuần là trang phục, mà là tác phẩm nghệ thuật tôn vinh tay nghề thủ công Việt Nam đương đại.',
+      content:
+        '🧵 Hậu trường xưởng may: Hơn 50 giờ làm việc tỉ mỉ của các nghệ nhân đính kết.\n\nĐối với Atelier Maison de Soie, mỗi chiếc đầm không đơn thuần là trang phục, mà là tác phẩm nghệ thuật tôn vinh tay nghề thủ công Việt Nam đương đại.',
       images: [
         '/uploads/feed/artisan_stories/artisan_05.jpg',
         '/uploads/feed/artisan_stories/artisan_06.jpg',
@@ -525,7 +869,8 @@ async function main() {
     {
       sellerIdx: 1,
       type: SellerPostType.NEW_PRODUCT,
-      content: '👞 Đẳng cấp quý ông cổ điển: Dòng giày Oxford Bespoke da bê Box Calf Pháp vừa hoàn thiện.\n\nCấu trúc Goodyear Welted trứ danh cho phép thay đế linh hoạt, cùng công nghệ thuộc da thảo mộc tạo nên ánh màu Patina biến chuyển độc nhất theo từng bước chân của chủ nhân.',
+      content:
+        '👞 Đẳng cấp quý ông cổ điển: Dòng giày Oxford Bespoke da bê Box Calf Pháp vừa hoàn thiện.\n\nCấu trúc Goodyear Welted trứ danh cho phép thay đế linh hoạt, cùng công nghệ thuộc da thảo mộc tạo nên ánh màu Patina biến chuyển độc nhất theo từng bước chân của chủ nhân.',
       images: [
         '/uploads/products/leather_bespoke/leather_01.jpg',
         '/uploads/products/leather_bespoke/leather_02.jpg',
@@ -535,10 +880,9 @@ async function main() {
     {
       sellerIdx: 1,
       type: SellerPostType.STORY,
-      content: '🪵 Nghệ thuật thuộc da tự nhiên: Chúng tôi chỉ chọn những tấm da bò đực tốt nhất từ các xưởng thuộc da gia đình lâu đời ở Florence, Ý.\n\nChính hương thơm tự nhiên và độ dẻo dai nguyên bản là minh chứng cho sự sang trọng không cần phô trương.',
-      images: [
-        '/uploads/products/leather_bespoke/leather_05.jpg',
-      ],
+      content:
+        '🪵 Nghệ thuật thuộc da tự nhiên: Chúng tôi chỉ chọn những tấm da bò đực tốt nhất từ các xưởng thuộc da gia đình lâu đời ở Florence, Ý.\n\nChính hương thơm tự nhiên và độ dẻo dai nguyên bản là minh chứng cho sự sang trọng không cần phô trương.',
+      images: ['/uploads/products/leather_bespoke/leather_05.jpg'],
       productIdx: null,
     },
 
@@ -546,7 +890,8 @@ async function main() {
     {
       sellerIdx: 2,
       type: SellerPostType.NEW_PRODUCT,
-      content: '⌚ Trái tim cơ khí chính xác: Giới thiệu cỗ máy Automatic Heritage Sapphire 41mm.\n\nVỏ thép 316L hoàn thiện phay xước tinh xảo kết hợp mặt kính Sapphire chống lóa hai mặt. Một biểu tượng vượt thời gian trên cổ tay quý ông lịch lãm.',
+      content:
+        '⌚ Trái tim cơ khí chính xác: Giới thiệu cỗ máy Automatic Heritage Sapphire 41mm.\n\nVỏ thép 316L hoàn thiện phay xước tinh xảo kết hợp mặt kính Sapphire chống lóa hai mặt. Một biểu tượng vượt thời gian trên cổ tay quý ông lịch lãm.',
       images: [
         '/uploads/products/jewelry_watches/jewel_01.jpg',
         '/uploads/products/jewelry_watches/jewel_02.jpg',
@@ -556,10 +901,9 @@ async function main() {
     {
       sellerIdx: 2,
       type: SellerPostType.ANNOUNCEMENT,
-      content: '👑 ĐẶC QUYỀN THÀNH VIÊN: Dành tặng dịch vụ bảo dưỡng và đánh bóng miễn phí trọn đời cho 20 khách hàng đầu tiên sở hữu đồng hồ trong tháng này.\n\nĐồng thời tặng kèm hộp xoay đồng hồ bọc da cao cấp khi thanh toán trực tiếp.',
-      images: [
-        '/uploads/products/jewelry_watches/jewel_08.jpg',
-      ],
+      content:
+        '👑 ĐẶC QUYỀN THÀNH VIÊN: Dành tặng dịch vụ bảo dưỡng và đánh bóng miễn phí trọn đời cho 20 khách hàng đầu tiên sở hữu đồng hồ trong tháng này.\n\nĐồng thời tặng kèm hộp xoay đồng hồ bọc da cao cấp khi thanh toán trực tiếp.',
+      images: ['/uploads/products/jewelry_watches/jewel_08.jpg'],
       productIdx: null,
     },
 
@@ -567,7 +911,8 @@ async function main() {
     {
       sellerIdx: 3,
       type: SellerPostType.NEW_PRODUCT,
-      content: '🌿 Tuyệt tác hương thơm mùa thu: Santal & Amberwood Extrait de Parfum 100ml.\n\nSự hòa quyện hoàn hảo giữa hương gỗ tuyết tùng hun khói, nhựa hổ phách ấm áp và hoa nhài đêm Grasse. Mùi hương của sự sang trọng bí ẩn và cuốn hút đầy tinh tế.',
+      content:
+        '🌿 Tuyệt tác hương thơm mùa thu: Santal & Amberwood Extrait de Parfum 100ml.\n\nSự hòa quyện hoàn hảo giữa hương gỗ tuyết tùng hun khói, nhựa hổ phách ấm áp và hoa nhài đêm Grasse. Mùi hương của sự sang trọng bí ẩn và cuốn hút đầy tinh tế.',
       images: [
         '/uploads/products/scent_tea/scent_01.jpg',
         '/uploads/products/scent_tea/scent_02.jpg',
@@ -579,10 +924,9 @@ async function main() {
     {
       sellerIdx: 4,
       type: SellerPostType.NEW_PRODUCT,
-      content: '🏛️ Tinh thần tối giản trong kiến trúc nội thất: Đèn sàn điêu khắc đá Travertine tự nhiên.\n\nĐá vôi Travertine nguyên khối với những lỗ khí tự nhiên độc bản kết hợp ánh sáng 3000K dịu nhẹ, biến không gian sống thành phòng trưng bày nghệ thuật đương đại.',
-      images: [
-        '/uploads/products/decor_ceramics/decor_01.jpg',
-      ],
+      content:
+        '🏛️ Tinh thần tối giản trong kiến trúc nội thất: Đèn sàn điêu khắc đá Travertine tự nhiên.\n\nĐá vôi Travertine nguyên khối với những lỗ khí tự nhiên độc bản kết hợp ánh sáng 3000K dịu nhẹ, biến không gian sống thành phòng trưng bày nghệ thuật đương đại.',
+      images: ['/uploads/products/decor_ceramics/decor_01.jpg'],
       productIdx: 12,
     },
   ];
@@ -594,7 +938,8 @@ async function main() {
         type: post.type,
         content: post.content,
         images: post.images,
-        productId: post.productIdx !== null ? createdProducts[post.productIdx].id : null,
+        productId:
+          post.productIdx !== null ? createdProducts[post.productIdx].id : null,
         // Bảng tin chỉ lấy bài đã đăng (publishedAt khác null); bài seed coi như đăng ngay.
         publishedAt: new Date(),
       },
@@ -617,23 +962,37 @@ async function main() {
       data: {
         userId: s.id,
         balance: 15000000,
-        transactions: { create: { type: 'OPENING', amount: 15000000, balanceAfter: 15000000, note: 'Số dư mở đầu (dữ liệu mẫu)' } },
+        transactions: {
+          create: {
+            type: 'OPENING',
+            amount: 15000000,
+            balanceAfter: 15000000,
+            note: 'Số dư mở đầu (dữ liệu mẫu)',
+          },
+        },
       },
     });
   }
 
   // ── User Address ─────────────────────────────────────────────────────────
-  await prisma.userAddress.create({
+  await prisma.user.update({
+    where: { id: mainUser.id },
     data: {
-      userId: mainUser.id,
-      fullName: 'Nguyễn Tấn Minh',
-      phone: '0901234567',
-      province: 'Hồ Chí Minh',
-      provinceCode: 'HO_CHI_MINH',
-      district: 'Quận 1',
-      ward: 'Phường Bến Nghé',
-      detail: 'Penthouse 18, Tòa nhà Saigon Landmark, Đường Lê Lợi',
-      isDefault: true,
+      addresses: [
+        {
+          id: 1,
+          fullName: 'Nguyễn Tấn Minh',
+          phone: '0901234567',
+          province: 'Hồ Chí Minh',
+          provinceCode: 'HO_CHI_MINH',
+          district: 'Quận 1',
+          ward: 'Phường Bến Nghé',
+          detail: 'Penthouse 18, Tòa nhà Saigon Landmark, Đường Lê Lợi',
+          isDefault: true,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+      ],
     },
   });
 
@@ -641,11 +1000,21 @@ async function main() {
   console.log('📋 Tài khoản đăng nhập:');
   console.log('  🔑 Admin  : admin@gmail.com        / Admin123!');
   console.log('  👤 Bạn    : minhnt2510@gmail.com   / Minh123!');
-  console.log('  🏪 Seller1: maison@atelier.com     / Seller123! (Atelier Maison de Soie)');
-  console.log('  🏪 Seller2: heritage@oxford.com    / Seller123! (Oxford & Heritage Leather)');
-  console.log('  🏪 Seller3: chrono@heritage.com    / Seller123! (Chrono & Co. Horlogerie)');
-  console.log('  🏪 Seller4: larome@perfume.com     / Seller123! (Maison de L’Arôme)');
-  console.log('  🏪 Seller5: nordic@living.com      / Seller123! (Nordic Art & Living)');
+  console.log(
+    '  🏪 Seller1: maison@atelier.com     / Seller123! (Atelier Maison de Soie)',
+  );
+  console.log(
+    '  🏪 Seller2: heritage@oxford.com    / Seller123! (Oxford & Heritage Leather)',
+  );
+  console.log(
+    '  🏪 Seller3: chrono@heritage.com    / Seller123! (Chrono & Co. Horlogerie)',
+  );
+  console.log(
+    '  🏪 Seller4: larome@perfume.com     / Seller123! (Maison de L’Arôme)',
+  );
+  console.log(
+    '  🏪 Seller5: nordic@living.com      / Seller123! (Nordic Art & Living)',
+  );
 }
 
 main()
