@@ -1,25 +1,22 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { errorMessage } from '../../auth/AuthContext';
-import { performanceControllerFunnel, performanceControllerPrograms } from '../../api/hooks';
+import { performanceControllerPrograms } from '../../api/hooks';
 import { formatVND } from '../../lib/format';
 
 const TYPE_LABEL: Record<string, string> = { VOUCHER: 'Voucher', DISCOUNT: 'Giảm giá', FLASH_SALE: 'Flash sale', COMBO: 'Combo' };
 
-/** GĐ7.8: phễu xem → giỏ → đặt → giao và hiệu quả từng chương trình. */
+/** GĐ7.8: hiệu quả từng chương trình khuyến mãi. */
 export function SellerPerformancePage() {
   const [days, setDays] = useState(30);
-  const funnel = useQuery({ queryKey: ['/seller/performance/funnel', days], queryFn: () => performanceControllerFunnel({ days }).then((r) => r.data) });
   const programs = useQuery({ queryKey: ['/seller/performance/programs', days], queryFn: () => performanceControllerPrograms({ days }).then((r) => r.data) });
-  const max = Math.max(1, ...(funnel.data?.steps.map((s) => s.value) ?? [1]));
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-ink">Hiệu quả bán hàng</h1>
-          <p className="mt-1 text-sm text-ink-soft">Phễu chuyển đổi và kết quả của từng chương trình khuyến mãi, bài đăng.</p>
+          <p className="mt-1 text-sm text-ink-soft">Kết quả của từng chương trình khuyến mãi.</p>
         </div>
         <select className="input" value={days} onChange={(e) => setDays(Number(e.target.value))}>
           <option value={7}>7 ngày</option>
@@ -28,30 +25,6 @@ export function SellerPerformancePage() {
         </select>
       </div>
 
-      <section className="rounded-xl bg-white p-5 shadow-[var(--shadow-card)]">
-        <div className="mb-4 flex items-baseline justify-between">
-          <h2 className="font-semibold text-ink">Phễu chuyển đổi</h2>
-          {funnel.data && <span className="text-sm text-ink-soft">Toàn phễu: {funnel.data.overall === null ? '—' : `${funnel.data.overall}%`}</span>}
-        </div>
-        {funnel.isError && <p className="text-sm text-error">{errorMessage(funnel.error)}</p>}
-        <div className="space-y-3">
-          {funnel.data?.steps.map((s) => (
-            <div key={s.key} className="grid grid-cols-[150px_1fr_110px] items-center gap-3 text-sm">
-              <span className="text-ink">{s.label}</span>
-              <div className="h-6 rounded bg-paper-emit">
-                <div className="h-6 rounded bg-accent/80" style={{ width: `${Math.max(2, (s.value / max) * 100)}%` }} />
-              </div>
-              <span className="text-right">
-                <span className="font-semibold text-ink">{s.value.toLocaleString('vi-VN')}</span>
-                {s.rate !== null && <span className="ml-1 text-xs text-ink-soft">({s.rate}%)</span>}
-              </span>
-            </div>
-          ))}
-        </div>
-        <p className="mt-3 text-xs text-ink-soft">
-          Tỉ lệ trong ngoặc = so với bước ngay trước ("—" khi chưa so được, vd đơn đặt trước khi bắt đầu đếm thêm giỏ). Lượt xem và thêm giỏ đếm theo ngày; đơn tính theo ngày đặt, "giao thành công" gồm cả đơn sau đó trả hàng.
-        </p>
-      </section>
 
       <section className="space-y-3">
         <h2 className="font-semibold text-ink">Theo chương trình</h2>

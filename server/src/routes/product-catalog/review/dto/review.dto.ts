@@ -5,7 +5,10 @@ import { z } from 'zod';
 const reviewImageUrl = z
   .string()
   .max(500)
-  .refine((u) => u.startsWith('/uploads/') || u.startsWith('https://'), 'Ảnh đánh giá không hợp lệ');
+  .refine(
+    (u) => u.startsWith('/uploads/') || u.startsWith('https://'),
+    'Ảnh đánh giá không hợp lệ',
+  );
 
 const createReviewSchema = z
   .object({
@@ -106,19 +109,12 @@ const myReviewResponseSchema = z.object({
 
 export class CreateReviewDto extends createZodDto(createReviewSchema) {}
 export class ReviewResponseDto extends createZodDto(reviewResponseSchema) {}
-export class ReviewListResponseDto extends createZodDto(reviewListResponseSchema) {}
+export class ReviewListResponseDto extends createZodDto(
+  reviewListResponseSchema,
+) {}
 
-/** "Khách hàng nói gì": tóm tắt đánh giá do AI viết. */
-const reviewAiSummarySchema = z.object({
-  status: z.enum(['READY', 'UPDATING', 'PENDING', 'NOT_ENOUGH']),
-  reviewCount: z.number(),
-  averageRating: z.number(),
-  summary: z.string().nullable(),
-  pros: z.array(z.string()),
-  cons: z.array(z.string()),
-  updatedAt: z.string().nullable(),
-});
-export class ReviewSummaryDto extends createZodDto(reviewAiSummarySchema) {}
 export class MyReviewResponseDto extends createZodDto(myReviewResponseSchema) {}
-export class ManageReviewListResponseDto extends createZodDto(manageReviewListResponseSchema) {}
+export class ManageReviewListResponseDto extends createZodDto(
+  manageReviewListResponseSchema,
+) {}
 export class ReviewReplyDto extends createZodDto(reviewReplySchema) {}

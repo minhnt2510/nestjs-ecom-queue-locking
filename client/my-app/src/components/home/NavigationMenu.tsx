@@ -11,7 +11,6 @@ const NAV_LINKS: Array<{
   { to: '/products', label: 'Bộ Sưu Tập' },
   { to: '/shops', label: 'Thương Hiệu' },
   { to: '/explore', label: 'Khám Phá' },
-  { to: '/curators', label: 'Curator' },
   { to: '/events/voucher', label: 'Đặc Quyền' },
 ];
 

@@ -15,7 +15,6 @@ import {
   Store,
   Phone,
   Truck,
-  Award,
 } from "lucide-react";
 import { useWishlistControllerFindAll } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
@@ -86,7 +85,6 @@ export function AppShell() {
     { to: "/?tab=store", label: "Sàn Mua Sắm", end: false },
     { to: "/products", label: "Bộ Sưu Tập", end: false },
     { to: "/shops", label: "Thương Hiệu", end: false },
-    { to: "/curators", label: "Curator", end: false },
     { to: "/explore", label: "Khám Phá", end: false },
     { to: "/orders", label: t("nav.orders"), end: false },
     ...(canAccessSeller
@@ -443,21 +441,6 @@ export function AppShell() {
                       }}
                     >
                       Sản phẩm yêu thích
-                    </DropdownItem>
-                    <DropdownItem
-                      icon={
-                        <Award
-                          size={15}
-                          className="text-accent"
-                          aria-hidden
-                        />
-                      }
-                      onClick={() => {
-                        close();
-                        navigate("/curator");
-                      }}
-                    >
-                      Tủ hàng Curator
                     </DropdownItem>
                     <div className="border-t border-line">
                       <DropdownItem

@@ -8,7 +8,6 @@ import { RequirePermissions } from '../../../shared/decorators/require-permissio
 import type { AuthUser } from '../../../shared/guards/auth.guard.js';
 import { ApiZodOkResponse } from '../../../shared/swagger/api-zod.decorators.js';
 import {
-  FunnelDto,
   PerformanceQueryDto,
   ProgramReportDto,
 } from './dto/performance.dto.js';
@@ -20,13 +19,6 @@ import { PerformanceService } from './performance.service.js';
 @UseGuards(SellerRoleGuard)
 export class PerformanceController {
   constructor(private readonly perf: PerformanceService) {}
-
-  @Get('funnel')
-  @RequirePermissions(PERMISSIONS.order.manage)
-  @ApiZodOkResponse(FunnelDto)
-  funnel(@Query() q: PerformanceQueryDto, @CurrentUser() user: AuthUser) {
-    return this.perf.funnel(user.shopId, q.days);
-  }
 
   @Get('programs')
   @RequirePermissions(PERMISSIONS.promotion.read)

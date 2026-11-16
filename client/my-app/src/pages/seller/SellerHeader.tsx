@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
-import { Bell, LogOut, Store, User } from 'lucide-react';
+import { LogOut, Store, User } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { Dropdown, DropdownItem } from '../../components/ui/Dropdown';
 import { NotificationDropdown } from '../../components/layout/NotificationDropdown';

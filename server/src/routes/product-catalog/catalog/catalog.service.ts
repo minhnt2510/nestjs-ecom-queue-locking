@@ -4,7 +4,6 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client.js';
-import { AuditLogService } from '../../../shared/audit/audit-log.service.js';
 import {
   DEFAULT_LOW_STOCK_THRESHOLD,
   InventoryService,
@@ -34,7 +33,6 @@ export class CatalogService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly inventory: InventoryService,
-    private readonly audit: AuditLogService,
     private readonly automation: CatalogAutomationService,
   ) {}
 
@@ -175,7 +173,7 @@ export class CatalogService {
     const note = reason ?? 'Sửa nhanh hàng loạt';
     return this.prisma.$transaction(
       async (tx) => {
-        const { rows, current } = await this.previewIn(tx, shopId, changes);
+        const { rows } = await this.previewIn(tx, shopId, changes);
         const bad = rows.filter((r) => !r.ok);
         if (bad.length) {
           throw new BadRequestException(
@@ -186,7 +184,6 @@ export class CatalogService {
         for (const row of rows) {
           if (!row.diff.length) continue;
           const change = changes.find((c) => c.skuId === row.skuId)!;
-          const cur = current.get(row.skuId)!;
           const data: Prisma.SKUUncheckedUpdateManyInput = {
             updatedById: actorId,
           };
@@ -219,29 +216,6 @@ export class CatalogService {
               reason: note,
               actorId,
               expectedStock: change.expectedStock,
-            });
-            await this.audit.log(tx, {
-              shopId,
-              actorId,
-              action: 'STOCK_ADJUSTED',
-              entityType: 'SKU',
-              entityId: row.skuId,
-              before: { stock: change.expectedStock },
-              after: { stock: change.stock },
-              note,
-            });
-          }
-          const priceDiff = row.diff.find((d) => d.field === 'price');
-          if (priceDiff) {
-            await this.audit.log(tx, {
-              shopId,
-              actorId,
-              action: 'SKU_PRICE_CHANGED',
-              entityType: 'SKU',
-              entityId: row.skuId,
-              before: { price: cur.price },
-              after: { price: priceDiff.after },
-              note,
             });
           }
           applied++;

@@ -5,22 +5,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
-import {
-  Camera,
-  User,
-  Package,
-  Lock,
-  Shield,
-  ChevronRight,
-  Store,
-} from "lucide-react";
+import { Camera, User, Package, ChevronRight, Store } from "lucide-react";
 import { useAuth, errorMessage } from "../../auth/AuthContext";
-import {
-  authControllerActivate2fa,
-  authControllerChangePassword,
-  authControllerDisable2fa,
-  authControllerEnable2fa,
-} from "../../api/hooks";
 import { tokenStore } from "../../api/token";
 import { imageUrl } from "../../lib/format";
 import { PasswordSection } from "./components/PasswordSection";

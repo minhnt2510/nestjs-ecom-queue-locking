@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Ticket, Check, Copy, Clock } from 'lucide-react';
 import { toast } from 'sonner';
 

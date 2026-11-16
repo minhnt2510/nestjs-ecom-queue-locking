@@ -148,12 +148,7 @@ export class CartService {
       dto.skuId,
       dto.quantity,
       dto.refPostId,
-      dto.refCuratorId,
     );
-    // GĐ7.8: đếm lượt thêm vào giỏ theo ngày (phễu); lỗi đếm không chặn thêm giỏ.
-    await this.cartRepository
-      .countCartAdd(sku.productId)
-      .catch(() => undefined);
     return item;
   }
 

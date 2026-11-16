@@ -5,24 +5,17 @@ import {
   CircleDollarSign,
   Package,
   ShoppingBag,
-  TriangleAlert,
   Store,
   TrendingUp,
-  ArrowRight,
   Bell,
   Box,
   Truck,
   RotateCcw,
   Ban,
   MessageSquare,
-  ChevronDown,
-  ChevronUp,
-  Eye,
-  Percent,
-  CheckCircle2,
   Zap,
   Sparkles,
-  ChevronRight
+  ChevronRight,
 } from "lucide-react";
 import {
   useManageProductControllerFindAll,
@@ -30,7 +23,7 @@ import {
   useChatControllerFindAll,
   useAnalyticsControllerOverview,
 } from "../../api/hooks";
-import { conversionText, formatVND } from "../../lib/format";
+import { formatVND } from "../../lib/format";
 import { SellerAiDigest } from "../../components/seller/SellerAiDigest";
 import { SellerOnboardingChecklist } from "../../components/seller/SellerOnboardingChecklist";
 
@@ -92,8 +85,6 @@ export function SellerHomePage() {
       ? stockAlerts 
       : rawAlerts;
 
-  const viewsSeries = analytics?.views?.series ?? [];
-  const maxViews = Math.max(...viewsSeries.map((s) => s.views), 1);
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
@@ -160,40 +151,7 @@ export function SellerHomePage() {
           </div>
         </div>
 
-        {/* KPI 3: Views */}
-        <div className="bg-white rounded-2xl border border-line p-5 shadow-xs hover:border-blue-300 transition-all">
-          <div className="flex items-center justify-between text-xs font-bold text-ink-soft mb-2">
-            <span>Lượt xem sản phẩm</span>
-            <span className="p-2 rounded-xl bg-blue-50 text-blue-600">
-              <Eye size={18} />
-            </span>
-          </div>
-          <div className="text-2xl font-black text-ink tracking-tight">
-            {(analytics?.views.total ?? 0).toLocaleString("vi-VN")}
-          </div>
-          <div className="mt-2 text-[11px] text-ink-soft flex items-center justify-between border-t border-line/60 pt-2">
-            <span>Kỳ thống kê:</span>
-            <span className="font-bold text-blue-700">7 ngày gần nhất</span>
-          </div>
-        </div>
 
-        {/* KPI 4: Conversion Rate */}
-        <div className="bg-white rounded-2xl border border-line p-5 shadow-xs hover:border-purple-300 transition-all">
-          <div className="flex items-center justify-between text-xs font-bold text-ink-soft mb-2">
-            <span>Tỷ lệ chuyển đổi</span>
-            <span className="p-2 rounded-xl bg-purple-50 text-purple-600">
-              <Percent size={18} />
-            </span>
-          </div>
-          <div className="text-2xl font-black text-ink tracking-tight text-purple-700">
-            {conversionText(analytics?.conversionRate)}
-          </div>
-          <div className="mt-2 text-[11px] text-ink-soft border-t border-line/60 pt-2">
-            {conversionText(analytics?.conversionRate) === "—"
-              ? "Chưa đủ lượt xem để tính"
-              : "Đơn hợp lệ / lượt xem sản phẩm"}
-          </div>
-        </div>
       </div>
 
       {/* 4. MAIN CONTENT GRID (2/3 vs 1/3) */}
@@ -248,78 +206,6 @@ export function SellerHomePage() {
             </div>
           </section>
 
-          {/* 7-Day Performance Visual Chart Section */}
-          <section className="bg-white rounded-2xl shadow-xs border border-line p-6">
-            <div className="flex items-center justify-between mb-5">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-blue-50 text-blue-600">
-                  <TrendingUp size={20} />
-                </div>
-                <div>
-                  <h2 className="text-base font-bold text-ink">Xu hướng Lượt xem (7 ngày qua)</h2>
-                  <p className="text-xs text-ink-soft">Lưu lượng truy cập sản phẩm thực tế theo thời gian.</p>
-                </div>
-              </div>
-              <Link to="/seller/analytics" className="text-xs font-bold text-accent hover:underline flex items-center gap-1">
-                Xem báo cáo
-                <ArrowRight size={14} />
-              </Link>
-            </div>
-
-            {viewsSeries.length > 0 ? (
-              <div className="pt-4">
-                <div className="flex h-36 items-end gap-2 border-b border-line pb-2">
-                  {viewsSeries.map((point, i) => {
-                    const height = point.views > 0 ? Math.max((point.views / maxViews) * 100, 8) : 4;
-                    const isToday = i === viewsSeries.length - 1;
-                    const dateParts = point.date.split("-");
-                    const shortDate = dateParts.length === 3 ? `${dateParts[2]}/${dateParts[1]}` : point.date;
-
-                    return (
-                      <div
-                        key={point.date}
-                        className="group relative flex flex-1 flex-col items-center gap-1.5 h-full justify-end"
-                      >
-                        {/* Hover Tooltip */}
-                        <div className="opacity-0 group-hover:opacity-100 pointer-events-none absolute -top-8 bg-ink text-white text-[10px] font-bold px-2 py-1 rounded shadow-md transition-opacity whitespace-nowrap z-20">
-                          {shortDate}: {point.views} lượt xem
-                        </div>
-                        <div
-                          className={clsx(
-                            "w-full rounded-t-md transition-all duration-300",
-                            point.views > 0
-                              ? isToday
-                                ? "bg-accent"
-                                : "bg-accent/40 group-hover:bg-accent/80"
-                              : "bg-slate-100"
-                          )}
-                          style={{ height: `${height}%` }}
-                        />
-                        <span className="text-[10px] font-medium text-ink-soft group-hover:text-ink transition-colors">
-                          {shortDate}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-ink-soft mt-3">
-                  <div className="flex items-center gap-3">
-                    <span className="flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded bg-accent/40 inline-block" /> Ngày trước
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded bg-accent inline-block" /> Hôm nay
-                    </span>
-                  </div>
-                  <span>Dữ liệu thời gian thực</span>
-                </div>
-              </div>
-            ) : (
-              <div className="py-10 text-center text-xs text-ink-soft">
-                Đang cập nhật biểu đồ phân tích 7 ngày qua...
-              </div>
-            )}
-          </section>
         </div>
 
         {/* RIGHT SIDEBAR (1/3 Width) */}

@@ -3,24 +3,17 @@ import clsx from "clsx";
 import { toast } from "sonner";
 import {
   Check,
-  Clipboard,
   FileText,
   DollarSign,
   MessageSquare,
-  Activity,
   Store,
   Sparkles,
   Loader2,
-  ArrowRight,
-  AlertTriangle,
-  TrendingUp,
   Tag,
   Star,
-  Zap,
   Bot,
   Copy,
   CheckCircle2,
-  HelpCircle,
   Cpu,
 } from "lucide-react";
 import {

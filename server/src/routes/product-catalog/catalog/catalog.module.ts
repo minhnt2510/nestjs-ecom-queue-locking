@@ -6,17 +6,12 @@ import { CatalogExcelService } from './catalog-excel.service.js';
 import {
   CatalogController,
   PublicCatalogController,
-  StockSubscriptionController,
 } from './catalog.controller.js';
 import { CatalogService } from './catalog.service.js';
 
 @Module({
   imports: [NotificationModule, ProductModule],
-  controllers: [
-    CatalogController,
-    PublicCatalogController,
-    StockSubscriptionController,
-  ],
+  controllers: [CatalogController, PublicCatalogController],
   providers: [CatalogService, CatalogAutomationService, CatalogExcelService],
 })
 export class CatalogModule {}

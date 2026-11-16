@@ -4,7 +4,16 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import clsx from 'clsx';
-import { ArrowLeft, Bot, CheckCircle2, Copy, ExternalLink, Loader2, MessageCircle, Percent, Send, ShoppingBag, Sparkles, Tag, XCircle } from 'lucide-react';
+import {
+  ArrowLeft,
+  Copy,
+  ExternalLink,
+  Loader2,
+  MessageCircle,
+  Percent,
+  Send,
+  ShoppingBag,
+} from 'lucide-react';
 import {
   cartControllerAddItem,
   chatControllerCreate,
@@ -13,7 +22,6 @@ import {
   chatControllerUpdateSettings,
   getCartControllerGetCartQueryKey,
   productControllerFindById,
-  promotionControllerCreate,
   useChatControllerFindAll,
   useChatControllerFindOne,
   useChatControllerMessages,
@@ -25,7 +33,7 @@ import {
 import { errorMessage, useAuth } from '../../auth/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { useChatConnection, useChatRealtime, onChatMessage } from '../../lib/socket';
-import { formatVND, imageUrl } from "../../lib/format";
+import { imageUrl } from "../../lib/format";
 
 function Avatar({ name, avatar, className }: { name: string; avatar: string | null; className?: string }) {
   return avatar ? (

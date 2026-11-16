@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { Store, ArrowRight, Package } from 'lucide-react';
 import { useShopsControllerSearchShops } from '../../api/hooks';

@@ -26,7 +26,7 @@ export function FollowButton({
   const { user, status } = useAuth();
   const [isHovered, setIsHovered] = useState(false);
 
-  const { data: statusData, isLoading: isStatusLoading } = useFollowStatus(
+  const { data: statusData } = useFollowStatus(
     sellerId,
     status === 'authenticated' && initialFollowing === undefined
   );

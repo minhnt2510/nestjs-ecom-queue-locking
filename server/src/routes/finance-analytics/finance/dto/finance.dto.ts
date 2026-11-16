@@ -37,22 +37,10 @@ const markPayoutSchema = z
     reason: z.string().trim().max(200).optional(),
   })
   .strict()
-  .refine((v) => v.result !== 'FAILED' || !!v.reason, { message: 'Nhập lý do chuyển tiền lỗi', path: ['reason'] });
-
-const createPayoutBatchSchema = z
-  .object({
-    /** Bỏ trống: gom mọi lệnh đã duyệt chưa vào đợt chi nào */
-    withdrawalIds: z.array(z.number().int().positive()).max(200).optional(),
-    note: z.string().trim().max(200).optional(),
-  })
-  .strict();
-
-const completePayoutBatchSchema = z
-  .object({
-    /** Mã giao dịch chung của lần chuyển khoản hàng loạt (ghi cho các lệnh chưa có mã riêng) */
-    bankReference: z.string().trim().max(100).optional(),
-  })
-  .strict();
+  .refine((v) => v.result !== 'FAILED' || !!v.reason, {
+    message: 'Nhập lý do chuyển tiền lỗi',
+    path: ['reason'],
+  });
 
 const reviewWithdrawalSchema = z
   .object({
@@ -72,7 +60,6 @@ const withdrawalResponseSchema = z.object({
   reviewedById: z.number().nullable().optional(),
   reviewedAt: z.coerce.string().nullable().optional(),
   note: z.string().nullable().optional(),
-  payoutBatchId: z.number().nullable().optional(),
   bankReference: z.string().nullable().optional(),
   paidAt: z.coerce.string().nullable().optional(),
   failureReason: z.string().nullable().optional(),
@@ -99,36 +86,6 @@ const withdrawalManageListResponseSchema = z.object({
   total: z.number(),
   page: z.number(),
   limit: z.number(),
-});
-
-const payoutBatchResponseSchema = z.object({
-  id: z.number(),
-  status: z.string(),
-  totalAmount: z.number(),
-  itemCount: z.number(),
-  paidCount: z.number(),
-  failedCount: z.number(),
-  note: z.string().nullable(),
-  createdById: z.number(),
-  createdAt: z.coerce.string(),
-  completedAt: z.coerce.string().nullable(),
-});
-
-const payoutBatchListResponseSchema = z.object({
-  data: z.array(payoutBatchResponseSchema),
-  total: z.number(),
-  page: z.number(),
-  limit: z.number(),
-});
-
-const payoutBatchDetailResponseSchema = payoutBatchResponseSchema.extend({
-  items: z.array(withdrawalManageResponseSchema),
-});
-
-const payoutBatchExportResponseSchema = z.object({
-  filename: z.string(),
-  csv: z.string(),
-  rows: z.number(),
 });
 
 const financeSummaryResponseSchema = z.object({
@@ -169,17 +126,26 @@ const transactionListResponseSchema = z.object({
 
 export class CreateWithdrawalDto extends createZodDto(createWithdrawalSchema) {}
 export class ReviewWithdrawalDto extends createZodDto(reviewWithdrawalSchema) {}
-export class WithdrawalResponseDto extends createZodDto(withdrawalResponseSchema) {}
-export class WithdrawalListResponseDto extends createZodDto(withdrawalListResponseSchema) {}
-export class WithdrawalManageListResponseDto extends createZodDto(withdrawalManageListResponseSchema) {}
+export class WithdrawalResponseDto extends createZodDto(
+  withdrawalResponseSchema,
+) {}
+export class WithdrawalListResponseDto extends createZodDto(
+  withdrawalListResponseSchema,
+) {}
+export class WithdrawalManageListResponseDto extends createZodDto(
+  withdrawalManageListResponseSchema,
+) {}
 export class PayoutAccountDto extends createZodDto(payoutAccountSchema) {}
-export class PayoutAccountResponseDto extends createZodDto(payoutAccountResponseSchema) {}
+export class PayoutAccountResponseDto extends createZodDto(
+  payoutAccountResponseSchema,
+) {}
 export class MarkPayoutDto extends createZodDto(markPayoutSchema) {}
-export class CreatePayoutBatchDto extends createZodDto(createPayoutBatchSchema) {}
-export class CompletePayoutBatchDto extends createZodDto(completePayoutBatchSchema) {}
-export class PayoutBatchListResponseDto extends createZodDto(payoutBatchListResponseSchema) {}
-export class PayoutBatchDetailResponseDto extends createZodDto(payoutBatchDetailResponseSchema) {}
-export class PayoutBatchExportResponseDto extends createZodDto(payoutBatchExportResponseSchema) {}
-export class WithdrawalManageResponseDto extends createZodDto(withdrawalManageResponseSchema) {}
-export class FinanceSummaryResponseDto extends createZodDto(financeSummaryResponseSchema) {}
-export class TransactionListResponseDto extends createZodDto(transactionListResponseSchema) {}
+export class WithdrawalManageResponseDto extends createZodDto(
+  withdrawalManageResponseSchema,
+) {}
+export class FinanceSummaryResponseDto extends createZodDto(
+  financeSummaryResponseSchema,
+) {}
+export class TransactionListResponseDto extends createZodDto(
+  transactionListResponseSchema,
+) {}

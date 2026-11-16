@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
 import {
@@ -12,13 +12,11 @@ import {
   Search,
   ExternalLink,
   ShoppingBag,
-  Clock,
   AlertTriangle,
   Sparkles,
   Layers,
   X,
   Lightbulb,
-  MessageSquare,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../auth/AuthContext';

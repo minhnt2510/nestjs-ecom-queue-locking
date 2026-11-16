@@ -2,7 +2,6 @@ import {
   BadRequestException,
   Body,
   Controller,
-  Delete,
   Get,
   HttpCode,
   Param,
@@ -43,11 +42,8 @@ import {
   CatalogSkuListDto,
   CatalogSkuQueryDto,
   FilterableAttributeDto,
-  MySubscriptionsDto,
-  MySubscriptionsQueryDto,
   ProductAttributeDto,
   SaveProductAttributesDto,
-  StockSubscriptionDto,
 } from './dto/catalog.dto.js';
 
 const XLSX_UPLOAD = {
@@ -249,47 +245,5 @@ export class PublicCatalogController {
   @ApiZodOkResponse(FilterableAttributeDto.schema.array())
   filters(@Param('id', ParseIntPipe) id: number) {
     return this.automation.filterableAttributes(id);
-  }
-}
-
-/** GĐ5.9: "Báo khi có hàng" của người mua. */
-@ApiTags('stock-subscriptions')
-@Controller('stock-subscriptions')
-export class StockSubscriptionController {
-  constructor(private readonly automation: CatalogAutomationService) {}
-
-  @Get()
-  @RequirePermissions(PERMISSIONS.wishlist.read)
-  @ApiZodOkResponse(MySubscriptionsDto)
-  async mine(
-    @CurrentUser() user: AuthUser,
-    @Query() q: MySubscriptionsQueryDto,
-  ) {
-    return {
-      skuIds: await this.automation.mySubscriptions(
-        user.sub,
-        q.skuIds?.split(',').map(Number),
-      ),
-    };
-  }
-
-  @Post(':skuId')
-  @RequirePermissions(PERMISSIONS.wishlist.create)
-  @ApiZodOkResponse(StockSubscriptionDto)
-  subscribe(
-    @CurrentUser() user: AuthUser,
-    @Param('skuId', ParseIntPipe) skuId: number,
-  ) {
-    return this.automation.subscribe(user.sub, skuId);
-  }
-
-  @Delete(':skuId')
-  @RequirePermissions(PERMISSIONS.wishlist.delete)
-  @ApiZodOkResponse(StockSubscriptionDto)
-  unsubscribe(
-    @CurrentUser() user: AuthUser,
-    @Param('skuId', ParseIntPipe) skuId: number,
-  ) {
-    return this.automation.unsubscribe(user.sub, skuId);
   }
 }

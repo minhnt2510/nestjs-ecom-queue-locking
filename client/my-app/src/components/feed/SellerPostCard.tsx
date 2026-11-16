@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Store,
   Clock,
@@ -20,7 +20,6 @@ import { FollowButton } from '../FollowButton';
 import { formatVND, formatDateTime, imageUrl } from '../../lib/format';
 
 export function SellerPostCard({ post }: { post: SellerPostItem }) {
-  const navigate = useNavigate();
   const [likes, setLikes] = useState(post.likesCount || 0);
   const [hasLiked, setHasLiked] = useState(!!post.liked);
 

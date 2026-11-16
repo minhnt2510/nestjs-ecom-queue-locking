@@ -1,16 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import {
-  Compass,
-  Search,
-  Store,
-  Package,
-  Users,
-  Star,
-  Sparkles,
-  ArrowRight,
-  TrendingUp,
-} from 'lucide-react';
+import { Compass, Search, Store, Package, Users, ArrowRight, TrendingUp } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { useExploreSellers, useFeaturedSocialSellers } from '../../api/social-feed';
 import { FollowButton } from '../../components/FollowButton';

@@ -2,8 +2,18 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { postRefFor, rememberPostRef } from '../../lib/postRef';
-import { curatorRefFor, rememberCuratorRef } from '../../api/curator';
-import { ArrowRight, MapPin, Maximize2, MessageCircle, Minus, Plus, ShoppingCart, Sparkles, Store, X, Zap } from 'lucide-react';
+import {
+  ArrowRight,
+  MapPin,
+  Maximize2,
+  MessageCircle,
+  Minus,
+  Plus,
+  ShoppingCart,
+  Store,
+  X,
+  Zap,
+} from 'lucide-react';
 import {
   useProductControllerFindAll,
   useProductControllerFindById,
@@ -17,7 +27,6 @@ import { ProductCard } from '../../components/ProductCard';
 import { ProductImage } from '../../components/ProductImage';
 import { ReviewSection } from '../../components/ReviewSection';
 import { WishlistButton } from '../../components/WishlistButton';
-import { BackInStockButton } from '../../components/BackInStockButton';
 import { ProductDescription } from '../../components/product/ProductDescription';
 import { SizeGuideButton } from '../../components/product/SizeGuide';
 import { sizeGuideKind } from '../../lib/sizeGuides';
@@ -38,7 +47,6 @@ export function ProductDetailPage() {
   useEffect(() => {
     if (id) {
       rememberPostRef(Number(id), refParam);
-      rememberCuratorRef(Number(id), refParam);
     }
   }, [id, refParam]);
   const navigate = useNavigate();
@@ -158,7 +166,6 @@ export function ProductDetailPage() {
       skuId,
       quantity,
       refPostId: postRefFor(product!.id),
-      refCuratorId: curatorRefFor(product!.id),
       product: {
         id: product!.id,
         sku: product!.sku,
@@ -464,7 +471,7 @@ export function ProductDetailPage() {
               Vui lòng chọn đầy đủ phân loại sản phẩm
             </p>
           ) : outOfStock ? (
-            <BackInStockButton skuId={currentSku.id} />
+            <p className="mt-5 text-sm font-semibold text-error">Phân loại này tạm hết hàng</p>
           ) : (
             <>
               <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">

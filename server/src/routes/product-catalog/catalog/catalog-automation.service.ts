@@ -17,9 +17,9 @@ import {
 } from './catalog.core.js';
 
 /**
- * Phần tự động của catalog (GĐ5.5, 5.6, 5.8, 5.9):
+ * Phần tự động của catalog (GĐ5.5, 5.6, 5.8):
  * - job `product:publish` đăng sản phẩm nháp đến giờ hẹn;
- * - SKU về 0 / có hàng lại → tự ẩn/hiện sản phẩm (nếu shop bật), báo người đăng ký "Báo khi có hàng";
+ * - SKU về 0 / có hàng lại → tự ẩn/hiện sản phẩm (nếu shop bật);
  * - gợi ý số lượng cần nhập;
  * - giá trị thuộc tính theo danh mục.
  */
@@ -99,57 +99,15 @@ export class CatalogAutomationService implements OnModuleInit {
   private async onRestocked(skuId: number) {
     const sku = await this.prisma.sKU.findUnique({
       where: { id: skuId },
-      select: {
-        value: true,
-        stock: true,
-        product: {
-          select: {
-            id: true,
-            autoHidden: true,
-            isPublic: true,
-            moderationStatus: true,
-            translations: {
-              where: { deletedAt: null },
-              orderBy: { languageId: 'asc' },
-              take: 1,
-              select: { name: true },
-            },
-          },
-        },
-      },
+      select: { product: { select: { id: true, autoHidden: true } } },
     });
     if (!sku) return;
     const p = sku.product;
     // Chỉ hiện lại sản phẩm do hệ thống tự ẩn; seller tự ẩn thì giữ nguyên.
-    let visible = p.isPublic;
     if (p.autoHidden) {
-      const shown = await this.prisma.product.updateMany({
+      await this.prisma.product.updateMany({
         where: { id: p.id, autoHidden: true },
         data: { isPublic: true, autoHidden: false },
-      });
-      visible = visible || shown.count > 0;
-    }
-    if (!visible || p.moderationStatus !== 'APPROVED' || sku.stock <= 0) return;
-    // GĐ5.9: báo một lần cho từng người đăng ký; đánh dấu trước để chạy lại (at-least-once) không gửi trùng.
-    const subs = await this.prisma.stockSubscription.findMany({
-      where: { skuId, notifiedAt: null },
-      select: { id: true, userId: true },
-      take: 1000,
-    });
-    const name = p.translations[0]?.name ?? `Sản phẩm #${p.id}`;
-    for (const s of subs) {
-      const claimed = await this.prisma.stockSubscription.updateMany({
-        where: { id: s.id, notifiedAt: null },
-        data: { notifiedAt: new Date() },
-      });
-      if (claimed.count !== 1) continue;
-      await this.notifications.notify({
-        userId: s.userId,
-        type: 'PRODUCT',
-        title: 'Sản phẩm bạn chờ đã có hàng',
-        message: `${name} (${sku.value}) đã có hàng trở lại. Đặt sớm kẻo hết!`,
-        referenceId: p.id,
-        referenceType: 'PRODUCT',
       });
     }
   }
@@ -199,49 +157,6 @@ export class CatalogAutomationService implements OnModuleInit {
   }
 
   // ---------- GĐ5.9 ----------
-
-  async subscribe(userId: number, skuId: number) {
-    const sku = await this.prisma.sKU.findFirst({
-      where: {
-        id: skuId,
-        deletedAt: null,
-        product: {
-          deletedAt: null,
-          isPublic: true,
-          moderationStatus: 'APPROVED',
-        },
-      },
-      select: { stock: true },
-    });
-    if (!sku) throw new NotFoundException('Không tìm thấy phân loại sản phẩm.');
-    if (sku.stock > 0)
-      throw new BadRequestException('Phân loại này đang còn hàng.');
-    await this.prisma.stockSubscription.upsert({
-      where: { userId_skuId: { userId, skuId } },
-      create: { userId, skuId },
-      update: { notifiedAt: null, createdAt: new Date() },
-    });
-    return { skuId, subscribed: true };
-  }
-
-  async unsubscribe(userId: number, skuId: number) {
-    await this.prisma.stockSubscription.deleteMany({
-      where: { userId, skuId },
-    });
-    return { skuId, subscribed: false };
-  }
-
-  async mySubscriptions(userId: number, skuIds?: number[]) {
-    const rows = await this.prisma.stockSubscription.findMany({
-      where: {
-        userId,
-        notifiedAt: null,
-        ...(skuIds?.length ? { skuId: { in: skuIds } } : {}),
-      },
-      select: { skuId: true },
-    });
-    return rows.map((r) => r.skuId);
-  }
 
   // ---------- GĐ5.5 ----------
 

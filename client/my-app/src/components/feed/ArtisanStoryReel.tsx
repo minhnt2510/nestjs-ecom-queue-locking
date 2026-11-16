@@ -1,5 +1,4 @@
-import React from 'react';
-import { Sparkles, Store, CheckCircle } from 'lucide-react';
+import { Sparkles, Store } from 'lucide-react';
 import { useFeaturedSocialSellers, type ExploreSellerItem } from '../../api/social-feed';
 
 interface ArtisanStoryReelProps {

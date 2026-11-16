@@ -115,7 +115,7 @@ export function RegisterSellerPage() {
                 </p>
                 <ul className="list-disc pl-5 space-y-1">
                   <li>Đăng bán sản phẩm xưởng may, thủ công, mỹ nghệ cao cấp</li>
-                  <li>Hưởng quyền tự tạo Voucher, Flash Sale và Live Studio</li>
+                  <li>Hưởng quyền tự tạo Voucher và Flash Sale</li>
                   <li>Truy cập kênh tài chính doanh thu và trợ lý dữ liệu AI</li>
                 </ul>
               </div>

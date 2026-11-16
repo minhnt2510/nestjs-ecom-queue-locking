@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '../../../generated/prisma/client.js';
 import { BaseRepository } from './base.repository.js';
 
 @Injectable()

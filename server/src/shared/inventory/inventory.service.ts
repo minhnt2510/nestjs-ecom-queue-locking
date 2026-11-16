@@ -5,8 +5,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { InventoryMovementType, Prisma } from '../../../generated/prisma/client.js';
-import { AuditLogService } from '../audit/audit-log.service.js';
+import {
+  InventoryMovementType,
+  Prisma,
+} from '../../../generated/prisma/client.js';
 import { DomainEventsService } from '../events/domain-events.service.js';
 import { MessageService } from '../messages/index.js';
 import { PrismaService } from '../services/prisma.service.js';
@@ -14,7 +16,8 @@ import { PrismaService } from '../services/prisma.service.js';
 /** Ngưỡng "sắp hết" mặc định khi SKU chưa đặt `lowStockThreshold`. */
 export const DEFAULT_LOW_STOCK_THRESHOLD = 5;
 
-export type InventoryReference = 'ORDER' | 'PAYMENT_INTENT' | 'PRODUCT' | 'SKU' | 'MANUAL' | 'RETURN_ITEM';
+export type InventoryReference =
+  'ORDER' | 'PAYMENT_INTENT' | 'PRODUCT' | 'SKU' | 'MANUAL' | 'RETURN_ITEM';
 
 export interface StockChange {
   skuId: number;
@@ -29,7 +32,11 @@ export interface StockChange {
   expectedStock?: number;
 }
 
-type SkuRow = { stock: number; shopId: number | null; lowStockThreshold: number | null };
+type SkuRow = {
+  stock: number;
+  shopId: number | null;
+  lowStockThreshold: number | null;
+};
 
 /**
  * Sổ kho (GĐ1.6). Mọi thay đổi `SKU.stock` phải đi qua `apply()`:
@@ -44,7 +51,6 @@ export class InventoryService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly events: DomainEventsService,
-    private readonly audit: AuditLogService,
     private readonly messages: MessageService,
   ) {}
 
@@ -74,7 +80,9 @@ export class InventoryService {
     const row = rows[0];
     if (!row) {
       if (change.expectedStock !== undefined) {
-        throw new ConflictException('Tồn kho đã thay đổi. Tải lại rồi thử lại.');
+        throw new ConflictException(
+          'Tồn kho đã thay đổi. Tải lại rồi thử lại.',
+        );
       }
       throw new BadRequestException(this.messages.t('insufficientStock'));
     }
@@ -92,26 +100,59 @@ export class InventoryService {
       });
     }
     if (change.delta < 0 && before > 0 && row.stock === 0) {
-      await this.events.emit(tx, { type: 'STOCK_OUT', aggregateType: 'SKU', aggregateId: change.skuId, shopId: row.shopId, payload: { before } });
+      await this.events.emit(tx, {
+        type: 'STOCK_OUT',
+        aggregateType: 'SKU',
+        aggregateId: change.skuId,
+        shopId: row.shopId,
+        payload: { before },
+      });
     }
     if (change.delta > 0 && before <= 0 && row.stock > 0) {
-      await this.events.emit(tx, { type: 'STOCK_RESTOCKED', aggregateType: 'SKU', aggregateId: change.skuId, shopId: row.shopId, payload: { after: row.stock } });
+      await this.events.emit(tx, {
+        type: 'STOCK_RESTOCKED',
+        aggregateType: 'SKU',
+        aggregateId: change.skuId,
+        shopId: row.shopId,
+        payload: { after: row.stock },
+      });
     }
     return { stockAfter: row.stock, shopId: row.shopId };
   }
 
   /** Ghi số dư đầu cho SKU vừa tạo (tồn đã được đặt khi tạo, không đổi thêm). */
-  async recordInitial(tx: Prisma.TransactionClient, skuId: number, stock: number, actorId?: number | null) {
-    const sku = await tx.sKU.findUnique({ where: { id: skuId }, select: { product: { select: { createdById: true } } } });
+  async recordInitial(
+    tx: Prisma.TransactionClient,
+    skuId: number,
+    stock: number,
+    actorId?: number | null,
+  ) {
+    const sku = await tx.sKU.findUnique({
+      where: { id: skuId },
+      select: { product: { select: { createdById: true } } },
+    });
     await this.record(
       tx,
-      { skuId, delta: stock, type: 'INITIAL', referenceType: 'SKU', referenceId: skuId, reason: 'Tồn ban đầu khi tạo SKU', actorId },
+      {
+        skuId,
+        delta: stock,
+        type: 'INITIAL',
+        referenceType: 'SKU',
+        referenceId: skuId,
+        reason: 'Tồn ban đầu khi tạo SKU',
+        actorId,
+      },
       stock,
       sku?.product.createdById ?? null,
     );
   }
 
-  private async record(tx: Prisma.TransactionClient, change: StockChange, stockAfter: number, shopId: number | null) {
+  private async record(
+    tx: Prisma.TransactionClient,
+    change: StockChange,
+    stockAfter: number,
+    shopId: number | null,
+  ) {
     try {
       await tx.inventoryMovement.create({
         data: {
@@ -128,8 +169,13 @@ export class InventoryService {
       });
     } catch (error) {
       // Unique theo sự kiện: sự kiện này đã tác động kho rồi → hủy cả transaction.
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new ConflictException('Thay đổi tồn kho của sự kiện này đã được ghi trước đó.');
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException(
+          'Thay đổi tồn kho của sự kiện này đã được ghi trước đó.',
+        );
       }
       throw error;
     }
@@ -138,7 +184,10 @@ export class InventoryService {
   // ─── Màn Kho của seller (GĐ1.8) ─────────────────────────────────────────
 
   /** SKU của shop kèm tồn có thể bán, đang giữ cho thanh toán và tồn thực. */
-  async overview(shopId: number, filter: { q?: string; lowOnly?: boolean; page: number; limit: number }) {
+  async overview(
+    shopId: number,
+    filter: { q?: string; lowOnly?: boolean; page: number; limit: number },
+  ) {
     const q = filter.q?.trim();
     const where: Prisma.SKUWhereInput = {
       deletedAt: null,
@@ -149,7 +198,13 @@ export class InventoryService {
               { value: { contains: q, mode: 'insensitive' } },
               { sellerSku: { contains: q, mode: 'insensitive' } },
               { barcode: { contains: q } },
-              { product: { translations: { some: { name: { contains: q, mode: 'insensitive' } } } } },
+              {
+                product: {
+                  translations: {
+                    some: { name: { contains: q, mode: 'insensitive' } },
+                  },
+                },
+              },
             ],
           }
         : {}),
@@ -167,7 +222,15 @@ export class InventoryService {
         lowStockThreshold: true,
         images: true,
         productId: true,
-        product: { select: { translations: { where: { deletedAt: null }, select: { name: true }, take: 1 } } },
+        product: {
+          select: {
+            translations: {
+              where: { deletedAt: null },
+              select: { name: true },
+              take: 1,
+            },
+          },
+        },
       },
     });
     const reserved = await this.reservedBySku(skus.map((s) => s.id));
@@ -192,7 +255,9 @@ export class InventoryService {
         };
       })
       .filter((r) => !filter.lowOnly || r.low);
-    const lowCount = filter.lowOnly ? rows.length : rows.filter((r) => r.low).length;
+    const lowCount = filter.lowOnly
+      ? rows.length
+      : rows.filter((r) => r.low).length;
     const start = (filter.page - 1) * filter.limit;
     return {
       items: rows.slice(start, start + filter.limit),
@@ -221,7 +286,12 @@ export class InventoryService {
     await this.assertOwned(this.prisma, shopId, skuId);
     const where = { skuId };
     const [items, total] = await Promise.all([
-      this.prisma.inventoryMovement.findMany({ where, orderBy: { id: 'desc' }, skip: (page - 1) * limit, take: limit }),
+      this.prisma.inventoryMovement.findMany({
+        where,
+        orderBy: { id: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
       this.prisma.inventoryMovement.count({ where }),
     ]);
     return { items, total, page, limit };
@@ -234,51 +304,65 @@ export class InventoryService {
   async adjust(
     shopId: number,
     actorId: number,
-    input: { skuId: number; mode: 'SET' | 'DELTA'; quantity: number; expectedStock: number; reason: string; type?: 'ADJUST' | 'IMPORT' },
+    input: {
+      skuId: number;
+      mode: 'SET' | 'DELTA';
+      quantity: number;
+      expectedStock: number;
+      reason: string;
+      type?: 'ADJUST' | 'IMPORT';
+    },
   ) {
     return this.prisma.$transaction(async (tx) => {
       const sku = await this.assertOwned(tx, shopId, input.skuId);
       if (sku.deletedAt) throw new BadRequestException('SKU đã ngừng bán.');
-      const target = input.mode === 'SET' ? input.quantity : input.expectedStock + input.quantity;
+      const target =
+        input.mode === 'SET'
+          ? input.quantity
+          : input.expectedStock + input.quantity;
       if (target < 0) throw new BadRequestException('Tồn kho không được âm.');
       const delta = target - input.expectedStock;
-      if (delta === 0) throw new BadRequestException('Số lượng không thay đổi.');
+      if (delta === 0)
+        throw new BadRequestException('Số lượng không thay đổi.');
       const result = await this.apply(tx, {
         skuId: input.skuId,
         delta,
-        type: input.type ?? (delta > 0 && input.mode === 'DELTA' ? 'IMPORT' : 'ADJUST'),
+        type:
+          input.type ??
+          (delta > 0 && input.mode === 'DELTA' ? 'IMPORT' : 'ADJUST'),
         referenceType: 'MANUAL',
         reason: input.reason,
         actorId,
         expectedStock: input.expectedStock,
       });
-      await this.audit.log(tx, {
-        shopId,
-        actorId,
-        action: 'STOCK_ADJUSTED',
-        entityType: 'SKU',
-        entityId: input.skuId,
-        before: { stock: input.expectedStock },
-        after: { stock: result?.stockAfter ?? target },
-        note: input.reason,
-      });
       return { skuId: input.skuId, stock: result?.stockAfter ?? target };
     });
   }
 
-  private async assertOwned(db: PrismaService | Prisma.TransactionClient, shopId: number, skuId: number) {
+  private async assertOwned(
+    db: PrismaService | Prisma.TransactionClient,
+    shopId: number,
+    skuId: number,
+  ) {
     const sku = await db.sKU.findUnique({
       where: { id: skuId },
-      select: { id: true, deletedAt: true, product: { select: { createdById: true } } },
+      select: {
+        id: true,
+        deletedAt: true,
+        product: { select: { createdById: true } },
+      },
     });
     if (!sku) throw new NotFoundException('Không tìm thấy SKU.');
-    if (sku.product.createdById !== shopId) throw new ForbiddenException(this.messages.t('permissionDenied'));
+    if (sku.product.createdById !== shopId)
+      throw new ForbiddenException(this.messages.t('permissionDenied'));
     return sku;
   }
 
   /** Đối chiếu sổ kho (GĐ1.10): SKU có `stock` khác tổng movement. */
   async reconcile(shopId?: number) {
-    return this.prisma.$queryRaw<{ skuId: number; stock: number; ledger: number }[]>`
+    return this.prisma.$queryRaw<
+      { skuId: number; stock: number; ledger: number }[]
+    >`
       SELECT s."id" AS "skuId", s."stock", COALESCE(SUM(m."quantity"), 0)::int AS "ledger"
         FROM "SKU" s
         JOIN "Product" p ON p."id" = s."productId"

@@ -1,8 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { Prisma } from '../../../../generated/prisma/client.js';
 import { ConfigService } from '../../../shared/config/config.service.js';
-import { MessageService } from '../../../shared/messages/index.js';
-import { AiGenerationLogRepository } from '../../../shared/repositories/ai-generation-log.repository.js';
 import { PrismaService } from '../../../shared/services/prisma.service.js';
 import {
   ChatReplyResponseDto,
@@ -31,8 +28,6 @@ export class AiService {
 
   constructor(
     private readonly configService: ConfigService,
-    private readonly messageService: MessageService,
-    private readonly aiLogRepo: AiGenerationLogRepository,
     private readonly prisma: PrismaService,
   ) {}
 
@@ -216,74 +211,7 @@ Không nhắc tên trường hay mã viết hoa trong dữ liệu (như shopEvid
       suggestion: suggestion as 'APPROVE_RETURN' | 'REJECT' | 'UNCLEAR',
       model,
     };
-    await this.aiLogRepo.create({
-      userId: adminId,
-      type: 'RETURN_DISPUTE_REVIEW',
-      input: caseFacts as Prisma.InputJsonValue,
-      output: review as unknown as Prisma.InputJsonValue,
-      model,
-    });
     return review;
-  }
-
-  /**
-   * Tóm tắt đánh giá sản phẩm cho người mua: một đoạn ngắn + ưu điểm + nhược điểm, chỉ từ nội dung đánh giá thật.
-   * AI không trả lời hoặc sai định dạng → null (bên gọi giữ bản cũ hoặc chỉ hiện số sao).
-   */
-  async summarizeProductReviews(
-    logUserId: number | null,
-    input: {
-      productName: string;
-      averageRating: number;
-      reviews: Array<{ rating: number; content: string }>;
-    },
-  ): Promise<{
-    summary: string;
-    pros: string[];
-    cons: string[];
-    model: string;
-  } | null> {
-    const systemPrompt = `Bạn tóm tắt đánh giá sản phẩm cho người mua trên sàn thương mại điện tử.
-Chỉ dựa trên nội dung các đánh giá được cung cấp, không bịa thêm tính năng hay số liệu. Nhận xét nào ít người nhắc thì nói "một số khách".
-Bỏ qua đánh giá vô nghĩa hoặc quảng cáo. Không nhắc tên người đánh giá.
-Trả về DUY NHẤT một JSON:
-{ "summary": "2-3 câu tổng quan khách hàng nói gì", "pros": ["ưu điểm, tối đa 4 ý, mỗi ý dưới 12 từ"], "cons": ["nhược điểm, tối đa 3 ý, có thể rỗng"] }
-Viết tiếng Việt.`;
-    const { text, model } = await this.queryLlm(
-      systemPrompt,
-      JSON.stringify(input),
-    );
-    const result = this.extractJson(text);
-    const list = (v: unknown, max: number) =>
-      Array.isArray(v)
-        ? v
-            .filter(
-              (x): x is string => typeof x === 'string' && x.trim() !== '',
-            )
-            .map((x) => x.trim())
-            .slice(0, max)
-        : [];
-    if (!result || typeof result.summary !== 'string' || !result.summary.trim())
-      return null;
-    const out = {
-      summary: result.summary.trim(),
-      pros: list(result.pros, 4),
-      cons: list(result.cons, 3),
-      model,
-    };
-    if (logUserId) {
-      await this.aiLogRepo.create({
-        userId: logUserId,
-        type: 'REVIEW_SUMMARY',
-        input: {
-          productName: input.productName,
-          reviewCount: input.reviews.length,
-        } as Prisma.InputJsonValue,
-        output: out as unknown as Prisma.InputJsonValue,
-        model,
-      });
-    }
-    return out;
   }
 
   /**
@@ -364,14 +292,6 @@ Viết tiếng Việt.`;
       suggestedTags: result.suggestedTags || [],
       modelUsed: model,
     };
-
-    await this.aiLogRepo.create({
-      userId,
-      type: 'PRODUCT_CONTENT',
-      input: dto as any,
-      output: response as any,
-      model,
-    });
 
     return response;
   }
@@ -467,14 +387,6 @@ Viết tiếng Việt.`;
       modelUsed: model,
     };
 
-    await this.aiLogRepo.create({
-      userId,
-      type: 'SUGGEST_PRICE',
-      input: dto as any,
-      output: response as any,
-      model,
-    });
-
     return response;
   }
 
@@ -534,14 +446,6 @@ Viết tiếng Việt.`;
       modelUsed: model,
     };
 
-    await this.aiLogRepo.create({
-      userId,
-      type: 'CHAT_REPLY',
-      input: dto as any,
-      output: response as any,
-      model,
-    });
-
     return response;
   }
 
@@ -586,14 +490,6 @@ Viết tiếng Việt.`;
       suggestedPolicies: result.suggestedPolicies || [],
       modelUsed: model,
     };
-
-    await this.aiLogRepo.create({
-      userId,
-      type: 'SHOP_DESCRIPTION',
-      input: dto as any,
-      output: response as any,
-      model,
-    });
 
     return response;
   }
@@ -1407,16 +1303,6 @@ Hãy trả về JSON đúng định dạng:
       suggestedVouchers,
       modelUsed: model,
     };
-
-    if (userId) {
-      await this.aiLogRepo.create({
-        userId,
-        type: 'SHOPPING_CONCIERGE',
-        input: dto as any,
-        output: response as any,
-        model,
-      });
-    }
 
     return response;
   }

@@ -7,8 +7,6 @@ const addCartItemSchema = z
     quantity: z.number().int().min(1),
     /** GĐ7.6: thêm từ bài đăng của shop (ref=post:<id>) để đo đơn đến từ bài đăng */
     refPostId: z.number().int().positive().optional(),
-    /** Curator: thêm từ tủ hàng curator (ref=curator:<id>) để quy kết đơn cho curator */
-    refCuratorId: z.number().int().positive().optional(),
   })
   .strict();
 
@@ -59,15 +57,30 @@ const cartGroupResponseSchema = z.object({
 
 export class AddCartItemDto extends createZodDto(addCartItemSchema) {}
 export class UpdateCartItemDto extends createZodDto(updateCartItemSchema) {}
-export class CartGroupResponseDto extends createZodDto(cartGroupResponseSchema) {}
+export class CartGroupResponseDto extends createZodDto(
+  cartGroupResponseSchema,
+) {}
 
 // ---- GĐ2: báo giá giỏ hàng
 
 const cartQuoteSchema = z
   .object({
     /** Bỏ trống = toàn bộ giỏ. */
-    cartItemIds: z.array(z.number().int().positive()).min(1).max(200).optional(),
-    voucherCodes: z.array(z.string().trim().toUpperCase().regex(/^[A-Z0-9]{4,20}$/)).max(20).optional(),
+    cartItemIds: z
+      .array(z.number().int().positive())
+      .min(1)
+      .max(200)
+      .optional(),
+    voucherCodes: z
+      .array(
+        z
+          .string()
+          .trim()
+          .toUpperCase()
+          .regex(/^[A-Z0-9]{4,20}$/),
+      )
+      .max(20)
+      .optional(),
     /** GĐ3: tỉnh/thành nhận hàng để tính phí ship; bỏ trống thì phí ship = 0 và `shipping.missingProvince`. */
     shippingProvinceCode: z.string().trim().min(2).max(40).optional(),
   })
@@ -92,7 +105,9 @@ const quoteLineSchema = z.object({
   productPromotionId: z.number().nullable(),
   flashSaleItemId: z.number().nullable(),
   flashPromotionId: z.number().nullable(),
-  flashNotice: z.object({ available: z.number(), salePrice: z.number() }).nullable(),
+  flashNotice: z
+    .object({ available: z.number(), salePrice: z.number() })
+    .nullable(),
   productDiscount: z.number(),
   comboPromotionId: z.number().nullable(),
   comboDiscount: z.number(),
@@ -153,7 +168,12 @@ const cartQuoteResponseSchema = z.object({
         shopId: z.number(),
         fromProvinceCode: z.string().nullable(),
         toProvinceCode: z.string(),
-        zone: z.enum(['SAME_PROVINCE', 'SAME_REGION', 'NEAR_REGION', 'CROSS_REGION']),
+        zone: z.enum([
+          'SAME_PROVINCE',
+          'SAME_REGION',
+          'NEAR_REGION',
+          'CROSS_REGION',
+        ]),
         weightGram: z.number(),
         fee: z.number(),
       }),
@@ -162,4 +182,6 @@ const cartQuoteResponseSchema = z.object({
 });
 
 export class CartQuoteDto extends createZodDto(cartQuoteSchema) {}
-export class CartQuoteResponseDto extends createZodDto(cartQuoteResponseSchema) {}
+export class CartQuoteResponseDto extends createZodDto(
+  cartQuoteResponseSchema,
+) {}

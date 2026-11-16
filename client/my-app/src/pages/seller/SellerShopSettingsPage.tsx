@@ -1,4 +1,3 @@
-import { ShopCollectionsEditor } from '../../components/seller/ShopCollectionsEditor';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -255,7 +254,6 @@ export function SellerShopSettingsPage() {
       </form>
 
       {/* GĐ7.7: bộ sưu tập (lưu riêng, ngoài form cài đặt) */}
-      <ShopCollectionsEditor />
     </div>
   );
 }

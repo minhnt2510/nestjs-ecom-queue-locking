@@ -1,17 +1,12 @@
 import { useState } from 'react';
 import { BuyerCancelDialog } from '../../components/orders/BuyerCancelDialog';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
-import { MessageCircle, Store, X } from 'lucide-react';
+import { MessageCircle, Store } from 'lucide-react';
 import clsx from 'clsx';
-import { errorMessage } from '../../auth/AuthContext';
 import {
   useBuyerOrderControllerFindAll,
 } from '../../api/hooks';
 import type { BuyerOrderControllerFindAll200Item } from '../../api/hooks';
-import { Button } from '../../components/ui/Button';
-import { Dialog } from '../../components/ui/Dialog';
 import { orderTotal } from '../../components/OrderTotals';
 import {
   formatDateTime,
@@ -23,7 +18,6 @@ import {
 type Order = BuyerOrderControllerFindAll200Item;
 
 export function OrdersPage() {
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const ordersQuery = useBuyerOrderControllerFindAll(
     { status: '' },

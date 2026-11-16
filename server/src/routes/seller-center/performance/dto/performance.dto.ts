@@ -1,16 +1,10 @@
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
-export const performanceQuerySchema = z.object({ days: z.coerce.number().int().min(1).max(90).default(30) });
-export class PerformanceQueryDto extends createZodDto(performanceQuerySchema) {}
-
-export const funnelSchema = z.object({
-  days: z.number(),
-  steps: z.array(z.object({ key: z.string(), label: z.string(), value: z.number(), rate: z.number().nullable() })),
-  overall: z.number().nullable(),
-  daily: z.array(z.object({ date: z.string(), views: z.number(), cartAdds: z.number() })),
+export const performanceQuerySchema = z.object({
+  days: z.coerce.number().int().min(1).max(90).default(30),
 });
-export class FunnelDto extends createZodDto(funnelSchema) {}
+export class PerformanceQueryDto extends createZodDto(performanceQuerySchema) {}
 
 export const programReportSchema = z.object({
   days: z.number(),
@@ -27,6 +21,8 @@ export const programReportSchema = z.object({
       returningBuyers: z.number(),
     }),
   ),
-  posts: z.array(z.object({ postId: z.number(), orders: z.number(), revenue: z.number() })),
+  posts: z.array(
+    z.object({ postId: z.number(), orders: z.number(), revenue: z.number() }),
+  ),
 });
 export class ProgramReportDto extends createZodDto(programReportSchema) {}

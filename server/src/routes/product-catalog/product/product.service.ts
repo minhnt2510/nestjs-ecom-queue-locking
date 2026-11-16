@@ -1,7 +1,6 @@
 import {
   ConflictException,
   Injectable,
-  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import {
@@ -14,7 +13,6 @@ import { BrandRepository } from '../../../shared/repositories/brand.repository.j
 import { CategoryRepository } from '../../../shared/repositories/category.repository.js';
 import { LanguageRepository } from '../../../shared/repositories/language.repository.js';
 import { ProductRepository } from '../../../shared/repositories/product.repository.js';
-import { AnalyticsService } from '../../finance-analytics/analytics/analytics.service.js';
 import { NotificationService } from '../../communication/notification/notification.service.js';
 import {
   CreateProductDto,
@@ -25,15 +23,12 @@ import { ProductListQueryDto } from './dto/product-query.dto.js';
 
 @Injectable()
 export class ProductService {
-  private readonly logger = new Logger(ProductService.name);
-
   constructor(
     private readonly productRepository: ProductRepository,
     private readonly brandRepository: BrandRepository,
     private readonly categoryRepository: CategoryRepository,
     private readonly languageRepository: LanguageRepository,
     private readonly messageService: MessageService,
-    private readonly analyticsService: AnalyticsService,
     private readonly notificationService: NotificationService,
   ) {}
 
@@ -85,14 +80,6 @@ export class ProductService {
       product.moderationStatus !== 'APPROVED'
     ) {
       throw new NotFoundException(this.messageService.t('productNotFound'));
-    }
-    // Đếm lượt xem — lỗi không được làm hỏng trang chi tiết
-    try {
-      await this.analyticsService.trackView(id);
-    } catch (err) {
-      this.logger.warn(
-        `trackView fail product ${id}: ${(err as Error).message}`,
-      );
     }
     return product;
   }

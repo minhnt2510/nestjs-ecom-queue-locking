@@ -1,0 +1,36 @@
+-- Gỡ các tính năng phụ: AI Studio, Curator, AI Insights, Broadcast, Tự động hóa shop, Bộ sưu tập,
+-- Báo khi có hàng, Lượt xem/phễu, Tóm tắt đánh giá AI, Đợt chi tiền, Nhật ký thao tác shop, Nhật ký AI.
+DROP TABLE IF EXISTS "AutomationLog" CASCADE;
+DROP TABLE IF EXISTS "ShopAutomation" CASCADE;
+DROP TYPE IF EXISTS "AutomationLogStatus";
+DROP TYPE IF EXISTS "AutomationRule";
+DROP TABLE IF EXISTS "CuratorShowcaseItem" CASCADE;
+DROP TABLE IF EXISTS "CuratorProfile" CASCADE;
+DROP TYPE IF EXISTS "CuratorStatus";
+DROP TABLE IF EXISTS "StockSubscription" CASCADE;
+DROP TABLE IF EXISTS "SellerAuditLog" CASCADE;
+DROP TABLE IF EXISTS "StudioBrandKit" CASCADE;
+DROP TABLE IF EXISTS "SellerInsightAction" CASCADE;
+DROP TABLE IF EXISTS "SellerInsightReport" CASCADE;
+DROP TABLE IF EXISTS "StudioTemplateAsset" CASCADE;
+DROP TABLE IF EXISTS "StudioTemplate" CASCADE;
+DROP TABLE IF EXISTS "StudioRevisionAsset" CASCADE;
+DROP TABLE IF EXISTS "StudioDesignRevision" CASCADE;
+DROP TABLE IF EXISTS "StudioDesign" CASCADE;
+DROP TABLE IF EXISTS "StudioBudgetEntry" CASCADE;
+DROP TABLE IF EXISTS "StudioJob" CASCADE;
+DROP TABLE IF EXISTS "StudioAsset" CASCADE;
+DROP TYPE IF EXISTS "StudioJobStatus";
+DROP TABLE IF EXISTS "ShopBroadcastRecipient" CASCADE;
+DROP TABLE IF EXISTS "ShopBroadcast" CASCADE;
+DROP TYPE IF EXISTS "ShopBroadcastStatus";
+DROP TYPE IF EXISTS "ShopBroadcastKind";
+DROP TABLE IF EXISTS "ShopCollection" CASCADE;
+DROP TABLE IF EXISTS "AiGenerationLog" CASCADE;
+DROP TABLE IF EXISTS "PayoutBatch" CASCADE;
+DROP TABLE IF EXISTS "ProductReviewSummary" CASCADE;
+DROP TABLE IF EXISTS "ProductView" CASCADE;
+DROP TYPE IF EXISTS "PayoutBatchStatus";
+ALTER TABLE "CartItem" DROP COLUMN IF EXISTS "refCuratorId";
+ALTER TABLE "Order" DROP COLUMN IF EXISTS "refCuratorId";
+ALTER TABLE "WithdrawalRequest" DROP COLUMN IF EXISTS "payoutBatchId";

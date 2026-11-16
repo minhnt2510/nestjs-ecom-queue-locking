@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../shared/services/prisma.service.js';
-import { funnel, programReport, type ProgramType } from './performance.core.js';
+import { programReport, type ProgramType } from './performance.core.js';
 
-/** Đo hiệu quả của shop (GĐ7.8): phễu và báo cáo từng chương trình trong `days` ngày gần nhất. */
+/** Đo hiệu quả của shop (GĐ7.8): báo cáo từng chương trình trong `days` ngày gần nhất. */
 @Injectable()
 export class PerformanceService {
   constructor(private readonly prisma: PrismaService) {}
@@ -15,47 +15,6 @@ export class PerformanceService {
     return {
       start: new Date(today.getTime() - (days - 1) * 86_400_000),
       at: new Date(Date.now() - days * 86_400_000),
-    };
-  }
-
-  async funnel(shopId: number, days: number) {
-    const { start, at } = this.since(days);
-    const [views, orders, delivered] = await Promise.all([
-      this.prisma.productView.aggregate({
-        where: { date: { gte: start }, product: { createdById: shopId } },
-        _sum: { views: true, cartAdds: true },
-      }),
-      this.prisma.order.count({
-        where: { createdById: shopId, deletedAt: null, createdAt: { gte: at } },
-      }),
-      this.prisma.order.count({
-        where: {
-          createdById: shopId,
-          deletedAt: null,
-          createdAt: { gte: at },
-          status: { in: ['DELIVERED', 'RETURNED'] },
-        },
-      }),
-    ]);
-    const daily = await this.prisma.productView.groupBy({
-      by: ['date'],
-      where: { date: { gte: start }, product: { createdById: shopId } },
-      _sum: { views: true, cartAdds: true },
-      orderBy: { date: 'asc' },
-    });
-    return {
-      days,
-      ...funnel({
-        views: views._sum.views ?? 0,
-        cartAdds: views._sum.cartAdds ?? 0,
-        orders,
-        delivered,
-      }),
-      daily: daily.map((d) => ({
-        date: d.date.toISOString().slice(0, 10),
-        views: d._sum.views ?? 0,
-        cartAdds: d._sum.cartAdds ?? 0,
-      })),
     };
   }
 

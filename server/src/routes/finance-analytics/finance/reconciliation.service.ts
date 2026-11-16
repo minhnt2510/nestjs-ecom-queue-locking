@@ -96,13 +96,11 @@ export class ReconciliationService {
       severity: 'ERROR',
       count: rows.length,
       amount: null,
-      items: rows
-        .slice(0, MAX_ITEMS)
-        .map((r) => ({
-          label: `Đơn #${r.orderId}`,
-          detail: `${r.n} bút toán doanh thu trong ví #${r.walletId}`,
-          link: `/admin/orders?order=${r.orderId}`,
-        })),
+      items: rows.slice(0, MAX_ITEMS).map((r) => ({
+        label: `Đơn #${r.orderId}`,
+        detail: `${r.n} bút toán doanh thu trong ví #${r.walletId}`,
+        link: `/admin/orders?order=${r.orderId}`,
+      })),
     };
   }
 
@@ -197,13 +195,11 @@ export class ReconciliationService {
       severity: 'ERROR',
       count: bad.length,
       amount: null,
-      items: bad
-        .slice(0, MAX_ITEMS)
-        .map(({ p, issues }) => ({
-          label: `Giao dịch #${p.id}`,
-          detail: issues.join('; '),
-          link: `/admin/payments`,
-        })),
+      items: bad.slice(0, MAX_ITEMS).map(({ p, issues }) => ({
+        label: `Giao dịch #${p.id}`,
+        detail: issues.join('; '),
+        link: `/admin/payments`,
+      })),
     };
   }
 
@@ -332,7 +328,6 @@ export class ReconciliationService {
         id: true,
         amount: true,
         reviewedAt: true,
-        payoutBatchId: true,
         seller: { select: { shopName: true, name: true } },
       },
       orderBy: { reviewedAt: 'asc' },
@@ -341,13 +336,13 @@ export class ReconciliationService {
       key: 'payout-overdue',
       title: `Lệnh rút đã duyệt chưa chuyển tiền quá ${PAYOUT_OVERDUE_DAYS} ngày`,
       description:
-        'Tiền đã trừ khỏi ví shop nhưng sàn chưa đánh dấu đã chuyển. Đưa vào đợt chi và chuyển khoản, hoặc đánh dấu lỗi để trả lại ví.',
+        'Tiền đã trừ khỏi ví shop nhưng sàn chưa đánh dấu đã chuyển. Chuyển khoản rồi đánh dấu đã chuyển, hoặc đánh dấu lỗi để trả lại ví.',
       severity: 'TODO',
       count: rows.length,
       amount: rows.reduce((s, r) => s + Number(r.amount), 0),
       items: rows.slice(0, MAX_ITEMS).map((r) => ({
         label: `Lệnh rút #${r.id} · ${r.seller.shopName ?? r.seller.name}`,
-        detail: `${Number(r.amount).toLocaleString('vi-VN')}đ, duyệt lúc ${r.reviewedAt?.toLocaleString('vi-VN') ?? '-'}${r.payoutBatchId ? `, đợt chi #${r.payoutBatchId}` : ', chưa vào đợt chi'}`,
+        detail: `${Number(r.amount).toLocaleString('vi-VN')}đ, duyệt lúc ${r.reviewedAt?.toLocaleString('vi-VN') ?? '-'}`,
         link: '/admin/withdrawals',
       })),
     };

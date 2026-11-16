@@ -6,17 +6,14 @@ import {
   ArrowUpRight,
   CheckCircle2,
   CircleDollarSign,
-  Eye,
-  Percent,
   Package,
   ShoppingBag,
   Star,
-  TrendingUp,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
 import { useAnalyticsControllerOverview } from "../../api/hooks";
-import { conversionText, formatVND } from "../../lib/format";
+import { formatVND } from "../../lib/format";
 
 const TIME_RANGES = [
   { label: "7 ngày", value: 7 },
@@ -35,7 +32,6 @@ export function SellerAnalyticsPage() {
     { query: { select: (res) => res.data } },
   );
 
-  const views = data?.views;
   const orders = data?.orders;
   const revenue = data?.revenue;
   const rating = data?.rating;
@@ -54,9 +50,6 @@ export function SellerAnalyticsPage() {
     completedOrders > 0
       ? Math.round(((orders?.cancelled ?? 0) / completedOrders) * 100)
       : 0;
-
-  const viewsSeries = views?.series ?? [];
-  const maxViews = Math.max(...viewsSeries.map((s) => s.views), 1);
 
   // Alert processing
   const opAlerts = alerts.filter(
@@ -273,7 +266,7 @@ export function SellerAnalyticsPage() {
           )}
 
           {/* Metric Cards */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
             {/* 1. Doanh thu */}
             <div className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-xs transition-all hover:border-accent/30">
               <div className="flex items-center justify-between gap-1 text-xs font-bold text-ink-soft">
@@ -299,27 +292,6 @@ export function SellerAnalyticsPage() {
               </p>
             </div>
 
-            {/* 2. Lượt xem */}
-            <div className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-xs transition-all hover:border-blue-300">
-              <div className="flex items-center justify-between gap-1 text-xs font-bold text-ink-soft">
-                <span className="truncate">Lượt xem sản phẩm</span>
-                <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600">
-                  <Eye size={16} aria-hidden />
-                </span>
-              </div>
-              <p className="tnum mt-3 truncate text-lg font-black tracking-tight text-ink xl:text-xl">
-                {(views?.total ?? 0).toLocaleString("vi-VN")}
-              </p>
-              <p className="mt-2 flex items-center justify-between border-t border-line/60 pt-2 text-[11px] text-ink-soft">
-                <span className="shrink-0">14 ngày gần nhất:</span>
-                <span className="truncate font-bold text-blue-700">
-                  {viewsSeries
-                    .reduce((s, d) => s + d.views, 0)
-                    .toLocaleString("vi-VN")}{" "}
-                  lượt
-                </span>
-              </p>
-            </div>
 
             {/* 3. Đơn hàng */}
             <div className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-xs transition-all hover:border-emerald-300">
@@ -343,23 +315,6 @@ export function SellerAnalyticsPage() {
               </p>
             </div>
 
-            {/* 4. Tỷ lệ chuyển đổi */}
-            <div className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-xs transition-all hover:border-purple-300">
-              <div className="flex items-center justify-between gap-1 text-xs font-bold text-ink-soft">
-                <span className="truncate">Tỷ lệ chuyển đổi</span>
-                <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-purple-50 text-purple-600">
-                  <Percent size={16} aria-hidden />
-                </span>
-              </div>
-              <p className="tnum mt-3 truncate text-lg font-black tracking-tight text-purple-700 xl:text-xl">
-                {conversionText(data.conversionRate)}
-              </p>
-              <p className="mt-2 truncate border-t border-line/60 pt-2 text-[11px] text-ink-soft">
-                {conversionText(data.conversionRate) === "—"
-                  ? "Chưa đủ lượt xem để tính"
-                  : "Đơn hợp lệ / lượt xem sản phẩm"}
-              </p>
-            </div>
 
             {/* 5. Đánh giá */}
             <div className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-xs transition-all hover:border-amber-300">
@@ -383,86 +338,7 @@ export function SellerAnalyticsPage() {
           </div>
 
           {/* Charts Row */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {/* Biểu đồ lượt xem 14 ngày */}
-            <div className="rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
-              <div className="flex items-baseline justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <TrendingUp size={16} className="text-accent" aria-hidden />
-                  <h2 className="text-sm font-bold text-ink">
-                    Lượt xem 14 ngày gần đây
-                  </h2>
-                </div>
-                <span className="text-xs text-ink-soft">
-                  Tổng:{" "}
-                  <span className="font-bold text-accent">
-                    {viewsSeries.reduce((s, d) => s + d.views, 0)}
-                  </span>{" "}
-                  lượt
-                </span>
-              </div>
-
-              <div
-                className="mt-6 flex h-36 items-end gap-1.5"
-                role="img"
-                aria-label="Biểu đồ lượt xem 14 ngày gần đây"
-              >
-                {viewsSeries.map((point, i) => {
-                  const height =
-                    point.views > 0
-                      ? Math.max((point.views / maxViews) * 100, 6)
-                      : 2;
-                  const isToday = i === viewsSeries.length - 1;
-                  const dateParts = point.date.split("-");
-                  const shortDate =
-                    dateParts.length === 3
-                      ? `${dateParts[2]}/${dateParts[1]}`
-                      : point.date;
-
-                  return (
-                    <div
-                      key={point.date}
-                      className="group relative flex flex-1 flex-col items-center gap-1"
-                      title={`${shortDate}: ${point.views} lượt xem`}
-                    >
-                      <span
-                        className={clsx(
-                          "w-full rounded-xs transition-all",
-                          point.views > 0
-                            ? isToday
-                              ? "bg-gold"
-                              : "bg-accent/75 group-hover:bg-accent"
-                            : "bg-line",
-                        )}
-                        style={{ height: `${height}%` }}
-                      />
-                      <span
-                        className={clsx(
-                          "text-[9px] tabular-nums",
-                          i % 2 === 0 ? "text-ink-soft" : "text-transparent",
-                        )}
-                      >
-                        {shortDate}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="mt-3 flex items-center justify-between text-xs text-ink-soft">
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center gap-1">
-                    <span className="size-2 rounded-xs bg-accent/75" /> Các ngày
-                    trước
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="size-2 rounded-xs bg-gold" /> Hôm nay
-                  </span>
-                </div>
-                <span>Tự động cập nhật theo lượt xem thực tế</span>
-              </div>
-            </div>
-
+          <div className="grid grid-cols-1 gap-6">
             {/* Sức khỏe vận hành & đơn hàng */}
             <div className="rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
               <div className="flex items-center justify-between">
@@ -601,16 +477,10 @@ export function SellerAnalyticsPage() {
                       <th className="px-4 py-3 font-semibold">#</th>
                       <th className="px-4 py-3 font-semibold">Tên sản phẩm</th>
                       <th className="px-4 py-3 text-right font-semibold">
-                        Lượt xem
-                      </th>
-                      <th className="px-4 py-3 text-right font-semibold">
                         Đã bán
                       </th>
                       <th className="px-4 py-3 text-right font-semibold">
                         Doanh thu
-                      </th>
-                      <th className="px-4 py-3 text-right font-semibold">
-                        Tỷ lệ mua/xem
                       </th>
                       <th className="px-4 py-3 text-center font-semibold">
                         Thao tác
@@ -619,10 +489,6 @@ export function SellerAnalyticsPage() {
                   </thead>
                   <tbody className="divide-y divide-line">
                     {topProducts.map((p, idx) => {
-                      const conv =
-                        p.views > 0
-                          ? ((p.sales / p.views) * 100).toFixed(1)
-                          : "—";
                       return (
                         <tr
                           key={p.productId}
@@ -637,17 +503,11 @@ export function SellerAnalyticsPage() {
                               #{p.productId}
                             </span>
                           </td>
-                          <td className="tnum px-4 py-3.5 text-right font-medium text-ink-soft">
-                            {p.views.toLocaleString("vi-VN")}
-                          </td>
                           <td className="tnum px-4 py-3.5 text-right font-bold text-accent">
                             {p.sales.toLocaleString("vi-VN")}
                           </td>
                           <td className="tnum px-4 py-3.5 text-right font-bold text-ink">
                             {formatVND(p.revenue)}
-                          </td>
-                          <td className="tnum px-4 py-3.5 text-right font-medium text-ink-soft">
-                            {conv !== "—" ? `${conv}%` : "—"}
                           </td>
                           <td className="px-4 py-3.5 text-center">
                             <Link

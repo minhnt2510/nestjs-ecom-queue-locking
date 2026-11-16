@@ -1,19 +1,9 @@
-import {
-  BadRequestException,
-  Injectable,
-  Logger,
-  NotFoundException,
-  OnModuleInit,
-} from '@nestjs/common';
-import { JobRunnerService } from '../../../shared/jobs/job-runner.service.js';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../shared/services/prisma.service.js';
-import { NotificationService } from '../../communication/notification/notification.service.js';
 import {
-  BROADCAST_LIMITS,
   SEGMENT_LABEL,
   SEGMENTS,
   segmentsOf,
-  withinCooldown,
   type Segment,
 } from './customers.core.js';
 
@@ -23,14 +13,6 @@ export interface CustomerQuery {
   sort?: 'spent' | 'orders' | 'lastOrder';
   page: number;
   limit: number;
-}
-
-export interface BroadcastInput {
-  segment: Segment;
-  kind: 'NOTICE' | 'VOUCHER';
-  promotionId?: number;
-  title: string;
-  message: string;
 }
 
 export interface CustomerRow {
@@ -51,20 +33,8 @@ export interface CustomerRow {
  * hồ sơ khách mở từ chat. Đơn tính cho khách = đơn của shop chưa hủy.
  */
 @Injectable()
-export class CustomersService implements OnModuleInit {
-  private readonly logger = new Logger(CustomersService.name);
-
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly jobs: JobRunnerService,
-    private readonly notifications: NotificationService,
-  ) {}
-
-  onModuleInit() {
-    this.jobs.register('broadcast:send', (payload) =>
-      this.send((payload as { broadcastId: number }).broadcastId),
-    );
-  }
+export class CustomersService {
+  constructor(private readonly prisma: PrismaService) {}
 
   // ---------- 7.1 / 7.2 ----------
 
@@ -218,182 +188,15 @@ export class CustomersService implements OnModuleInit {
         key: s,
         label: SEGMENT_LABEL[s],
       })),
-      recentOrders: orders
-        .slice(0, 5)
-        .map((o) => ({
-          id: o.id,
-          status: o.status,
-          totalAmount: o.totalAmount,
-          createdAt: o.createdAt,
-          items: o._count.snapshots,
-        })),
+      recentOrders: orders.slice(0, 5).map((o) => ({
+        id: o.id,
+        status: o.status,
+        totalAmount: o.totalAmount,
+        createdAt: o.createdAt,
+        items: o._count.snapshots,
+      })),
     };
   }
 
   // ---------- 7.3 ----------
-
-  async listBroadcasts(shopId: number) {
-    return this.prisma.shopBroadcast.findMany({
-      where: { shopId },
-      orderBy: { createdAt: 'desc' },
-      take: 50,
-    });
-  }
-
-  async createBroadcast(shopId: number, dto: BroadcastInput, actorId: number) {
-    const since = new Date(Date.now() - 86_400_000);
-    const today = await this.prisma.shopBroadcast.count({
-      where: { shopId, createdAt: { gte: since } },
-    });
-    if (today >= BROADCAST_LIMITS.perShopPerDay) {
-      throw new BadRequestException(
-        `Mỗi shop gửi tối đa ${BROADCAST_LIMITS.perShopPerDay} lượt trong 24 giờ.`,
-      );
-    }
-    let message = dto.message.trim();
-    if (dto.kind === 'VOUCHER') {
-      if (!dto.promotionId)
-        throw new BadRequestException('Chọn voucher để gửi.');
-      const now = new Date();
-      const promo = await this.prisma.promotion.findFirst({
-        where: {
-          id: dto.promotionId,
-          createdById: shopId,
-          type: 'VOUCHER',
-          deletedAt: null,
-          isActive: true,
-          code: { not: null },
-          AND: [{ OR: [{ endAt: null }, { endAt: { gt: now } }] }],
-        },
-        select: { code: true, name: true },
-      });
-      if (!promo)
-        throw new BadRequestException(
-          'Voucher không thuộc shop, đã hết hạn hoặc đang tắt.',
-        );
-      if (!message.includes(promo.code!))
-        message = `${message}\nMã: ${promo.code}`;
-    }
-    const recipients = (await this.allCustomers(shopId)).filter((c) =>
-      c.segments.includes(dto.segment),
-    );
-    if (!recipients.length)
-      throw new BadRequestException('Nhóm khách này hiện chưa có ai.');
-    if (recipients.length > BROADCAST_LIMITS.maxRecipients) {
-      throw new BadRequestException(
-        `Nhóm có ${recipients.length} khách, vượt giới hạn ${BROADCAST_LIMITS.maxRecipients} người mỗi lượt.`,
-      );
-    }
-    return this.prisma.$transaction(async (tx) => {
-      const b = await tx.shopBroadcast.create({
-        data: {
-          shopId,
-          segment: dto.segment,
-          kind: dto.kind,
-          promotionId: dto.kind === 'VOUCHER' ? dto.promotionId! : null,
-          title: dto.title.trim(),
-          message,
-          recipientCount: recipients.length,
-          createdById: actorId,
-        },
-      });
-      await this.jobs.enqueue(
-        'broadcast:send',
-        { broadcastId: b.id },
-        { dedupeKey: `broadcast:${b.id}`, maxAttempts: 5 },
-        tx,
-      );
-      return b;
-    });
-  }
-
-  /** Job: gửi lần lượt; khách đã nhận tin của shop trong 72 giờ thì bỏ qua. Chạy lại sau lỗi không gửi trùng. */
-  private async send(broadcastId: number) {
-    const b = await this.prisma.shopBroadcast.findUnique({
-      where: { id: broadcastId },
-    });
-    if (!b || b.status === 'DONE') return;
-    await this.prisma.shopBroadcast.update({
-      where: { id: b.id },
-      data: { status: 'SENDING' },
-    });
-    try {
-      const recipients = (await this.allCustomers(b.shopId))
-        .filter((c) => c.segments.includes(b.segment as Segment))
-        .slice(0, BROADCAST_LIMITS.maxRecipients);
-      const done = new Set(
-        (
-          await this.prisma.shopBroadcastRecipient.findMany({
-            where: { broadcastId: b.id },
-            select: { userId: true },
-          })
-        ).map((r) => r.userId),
-      );
-      for (const c of recipients) {
-        if (done.has(c.userId)) continue;
-        const last = await this.prisma.shopBroadcastRecipient.findFirst({
-          where: {
-            userId: c.userId,
-            status: 'SENT',
-            broadcastId: { not: b.id },
-            broadcast: { shopId: b.shopId },
-          },
-          orderBy: { createdAt: 'desc' },
-          select: { createdAt: true },
-        });
-        const skip = withinCooldown(last?.createdAt);
-        const inserted = await this.prisma.shopBroadcastRecipient.createMany({
-          data: [
-            {
-              broadcastId: b.id,
-              userId: c.userId,
-              status: skip ? 'SKIPPED_RECENT' : 'SENT',
-            },
-          ],
-          skipDuplicates: true,
-        });
-        if (inserted.count === 1 && !skip) {
-          await this.notifications.notify({
-            userId: c.userId,
-            type: b.kind === 'VOUCHER' ? 'PROMOTION' : 'SYSTEM',
-            title: b.title,
-            message: b.message,
-            referenceId: b.shopId,
-            referenceType: 'SHOP',
-          });
-        }
-      }
-      const [sent, skipped] = await Promise.all([
-        this.prisma.shopBroadcastRecipient.count({
-          where: { broadcastId: b.id, status: 'SENT' },
-        }),
-        this.prisma.shopBroadcastRecipient.count({
-          where: { broadcastId: b.id, status: 'SKIPPED_RECENT' },
-        }),
-      ]);
-      await this.prisma.shopBroadcast.update({
-        where: { id: b.id },
-        data: {
-          status: 'DONE',
-          sentCount: sent,
-          skippedCount: skipped,
-          recipientCount: sent + skipped,
-          finishedAt: new Date(),
-          lastError: null,
-        },
-      });
-      this.logger.log(
-        `Gửi tin #${b.id}: ${sent} gửi, ${skipped} bỏ qua (giới hạn tần suất)`,
-      );
-    } catch (err) {
-      await this.prisma.shopBroadcast.update({
-        where: { id: b.id },
-        data: {
-          status: 'FAILED',
-          lastError: err instanceof Error ? err.message : String(err),
-        },
-      });
-      throw err;
-    }
-  }
 }

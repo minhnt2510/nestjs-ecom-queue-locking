@@ -40,7 +40,6 @@ export function notificationLink(
     if (ref === 'RETURN' && id) return `/admin/returns/${id}`;
     if (ref === 'RETURN' || ref === 'RETURN_ITEM') return '/admin/returns';
     if (ref === 'WITHDRAWAL' || type === 'WALLET') return '/admin/withdrawals';
-    if (ref === 'CURATOR') return '/admin/curators';
     if (ref === 'CAMPAIGN') return '/admin/campaigns';
     if (ref === 'PRODUCT') return '/admin/moderation';
     if (ref === 'ORDER' || type === 'ORDER') return '/admin/orders';
@@ -58,7 +57,6 @@ export function notificationLink(
     if (ref === 'PROMOTION' || type === 'PROMOTION') return '/seller/promotions';
     if (ref === 'LOW_STOCK' || ref === 'SKU') return '/seller/inventory';
     if (ref === 'PRODUCT') return id ? `/seller/products/${id}/edit` : '/seller/products';
-    if (ref === 'CURATOR') return '/curator';
     if (ref === 'USER' || type === 'FOLLOW') return '/seller/customers';
     if (ref === 'SELLER_POST') return '/feed';
     if (type === 'ORDER') return '/seller/orders';
@@ -73,7 +71,6 @@ export function notificationLink(
   if (ref === 'PRODUCT' && id) return `/products/${id}`;
   if (ref === 'SHOP' && id) return `/shop/${id}`;
   if (ref === 'SELLER_POST') return '/feed';
-  if (ref === 'CURATOR') return '/curator';
   return '/notifications';
 }
 

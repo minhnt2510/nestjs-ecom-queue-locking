@@ -6,7 +6,6 @@ import { SharedModule } from './shared/shared.module.js';
 import { AuthGuard } from './shared/guards/auth.guard.js';
 import { PermissionGuard } from './shared/guards/permission.guard.js';
 // Tài khoản, phân quyền, nhật ký
-import { AuditModule } from './routes/identity/audit/audit.module.js';
 import { AuthModule } from './routes/identity/auth/auth.module.js';
 import { PermissionModule } from './routes/identity/permission/permission.module.js';
 import { ProfileModule } from './routes/identity/profile/profile.module.js';
@@ -33,11 +32,9 @@ import { ShippingModule } from './routes/logistics/shipping/shipping.module.js';
 // Khuyến mãi, chiến dịch, mạng xã hội
 import { AdminCampaignModule } from './routes/marketing/admin-campaign/admin-campaign.module.js';
 import { CampaignModule } from './routes/marketing/campaign/campaign.module.js';
-import { CuratorModule } from './routes/marketing/curator/curator.module.js';
 import { PromotionModule } from './routes/marketing/promotion/promotion.module.js';
 import { SellerSocialModule } from './routes/marketing/seller-social/seller-social.module.js';
 // Kênh người bán
-import { AutomationModule } from './routes/seller-center/automation/automation.module.js';
 import { CustomersModule } from './routes/seller-center/customers/customers.module.js';
 import { PerformanceModule } from './routes/seller-center/performance/performance.module.js';
 import { ShopPageModule } from './routes/seller-center/shop-page/shop-page.module.js';
@@ -49,9 +46,7 @@ import { RiskModule } from './routes/finance-analytics/risk/risk.module.js';
 // Dịch vụ AI
 import { AiModule } from './routes/ai-services/ai/ai.module.js';
 import { BuyerAssistantModule } from './routes/ai-services/buyer-assistant/buyer-assistant.module.js';
-import { InsightsModule } from './routes/ai-services/insights/insights.module.js';
 import { SellerAssistantModule } from './routes/ai-services/seller-assistant/seller-assistant.module.js';
-import { StudioModule } from './routes/ai-services/studio/studio.module.js';
 // Trò chuyện, thông báo
 import { ChatModule } from './routes/communication/chat/chat.module.js';
 import { NotificationModule } from './routes/communication/notification/notification.module.js';
@@ -88,14 +83,9 @@ import { MediaModule } from './routes/platform/media/media.module.js';
     PaymentModule,
     AiModule,
     SellerSocialModule,
-    CuratorModule,
-    AutomationModule,
     RiskModule,
-    StudioModule,
-    InsightsModule,
     InventoryModule,
     JobsModule,
-    AuditModule,
     ShippingModule,
     FulfillmentModule,
     CampaignModule,

@@ -5,20 +5,28 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma, OrderStatus, Promotion, ActorType } from '../../../generated/prisma/client.js';
+import {
+  Prisma,
+  OrderStatus,
+  ActorType,
+} from '../../../generated/prisma/client.js';
 import { ROLES } from '../constants/role.constants.js';
 import { MessageService } from '../messages/index.js';
 import { PrismaService } from '../services/prisma.service.js';
 import { BaseRepository } from './base.repository.js';
-import { PromotionRepository } from './promotion.repository.js';
 import { lockCheckout } from '../utils/checkout-lock.js';
 import { InventoryService } from '../inventory/inventory.service.js';
 import { DomainEventsService } from '../events/domain-events.service.js';
-import { AuditLogService } from '../audit/audit-log.service.js';
 import { PricingService } from '../pricing/pricing.service.js';
-import { appliedPromotionIds, refCuratorOf, refPostOf } from '../pricing/attribution.js';
+import { appliedPromotionIds, refPostOf } from '../pricing/attribution.js';
 import { ShippingService } from '../shipping/shipping.service.js';
-import { DEFAULT_SLA, ORDER_SLA, SLA_LIMITS, orderSla, type ShopSla } from '../orders/order-sla.js';
+import {
+  DEFAULT_SLA,
+  ORDER_SLA,
+  SLA_LIMITS,
+  orderSla,
+  type ShopSla,
+} from '../orders/order-sla.js';
 
 export interface ManageOrderFilters {
   status?: OrderStatus;
@@ -37,7 +45,9 @@ const orderInclude = {
   // productId của SKU để trang chi tiết đơn dẫn tới đúng trang sản phẩm (viết đánh giá)
   snapshots: { include: { sku: { select: { productId: true } } } },
   // GĐ3: vận đơn và hành trình (seller/buyer/admin cùng đọc)
-  shipment: { include: { events: { orderBy: { occurredAt: 'asc' as const } } } },
+  shipment: {
+    include: { events: { orderBy: { occurredAt: 'asc' as const } } },
+  },
   history: {
     orderBy: { createdAt: 'desc' },
   },
@@ -69,7 +79,11 @@ const STATUS_FLOW: Record<OrderStatus, OrderStatus[]> = {
 };
 
 /** Trạng thái đơn do hành trình vận đơn quyết định khi giao qua hãng (provider SIM). */
-const CARRIER_DRIVEN: OrderStatus[] = ['PENDING_DELIVERY', 'DELIVERED', 'DELIVERY_FAILED'];
+const CARRIER_DRIVEN: OrderStatus[] = [
+  'PENDING_DELIVERY',
+  'DELIVERED',
+  'DELIVERY_FAILED',
+];
 
 const isOrderStatus = (value: string): value is OrderStatus =>
   value in STATUS_FLOW;
@@ -79,10 +93,8 @@ export class OrderRepository extends BaseRepository {
   constructor(
     protected readonly prisma: PrismaService,
     private readonly messageService: MessageService,
-    private readonly promotionRepository: PromotionRepository,
     private readonly inventory: InventoryService,
     private readonly events: DomainEventsService,
-    private readonly audit: AuditLogService,
     private readonly pricing: PricingService,
     private readonly shipping: ShippingService,
   ) {
@@ -97,9 +109,12 @@ export class OrderRepository extends BaseRepository {
     actorId: number | null,
     reason: string,
   ) {
-    const snapshots = await tx.productSKUSnapshot.findMany({ where: { orderId } });
+    const snapshots = await tx.productSKUSnapshot.findMany({
+      where: { orderId },
+    });
     const bySku = new Map<number, number>();
-    for (const snap of snapshots) bySku.set(snap.skuId, (bySku.get(snap.skuId) ?? 0) + snap.quantity);
+    for (const snap of snapshots)
+      bySku.set(snap.skuId, (bySku.get(snap.skuId) ?? 0) + snap.quantity);
     for (const [skuId, quantity] of bySku) {
       await this.inventory.apply(tx, {
         skuId,
@@ -115,10 +130,16 @@ export class OrderRepository extends BaseRepository {
 
   async findByUserId(userId: number, status?: string) {
     if (status && !isOrderStatus(status)) {
-      throw new BadRequestException(this.messageService.t('invalidOrderStatus'));
+      throw new BadRequestException(
+        this.messageService.t('invalidOrderStatus'),
+      );
     }
     return this.prisma.order.findMany({
-      where: { userId, deletedAt: null, ...(status ? { status: status as OrderStatus } : {}) },
+      where: {
+        userId,
+        deletedAt: null,
+        ...(status ? { status: status as OrderStatus } : {}),
+      },
       include: orderInclude,
       orderBy: { createdAt: 'desc' },
     });
@@ -155,13 +176,19 @@ export class OrderRepository extends BaseRepository {
     };
     return this.prisma.order.findMany({
       where,
-      include: { ...orderInclude, user: { select: { id: true, name: true, email: true } } },
+      include: {
+        ...orderInclude,
+        user: { select: { id: true, name: true, email: true } },
+      },
       orderBy: { createdAt: 'desc' },
     });
   }
 
   /** Quyền xem đơn của shop: đơn do shop tạo (đã tách theo shop) hoặc đơn cũ chỉ chứa sản phẩm của shop. */
-  private manageScope(userId: number, roleName: string): Prisma.OrderWhereInput {
+  private manageScope(
+    userId: number,
+    roleName: string,
+  ): Prisma.OrderWhereInput {
     if (roleName === ROLES.ADMIN) return {};
     return {
       OR: [
@@ -172,14 +199,20 @@ export class OrderRepository extends BaseRepository {
   }
 
   /** Danh sách đơn quản lý có lọc, tìm kiếm, phân trang và đếm theo trạng thái (Đ1.5). */
-  async searchManage(userId: number, roleName: string, filters: ManageOrderFilters) {
+  async searchManage(
+    userId: number,
+    roleName: string,
+    filters: ManageOrderFilters,
+  ) {
     const q = filters.q?.trim();
     const qId = q && /^#?\d+$/.test(q) ? Number(q.replace('#', '')) : undefined;
     const base: Prisma.OrderWhereInput = {
       AND: [
         { deletedAt: null },
         this.manageScope(userId, roleName),
-        filters.shopId && roleName === ROLES.ADMIN ? { createdById: filters.shopId } : {},
+        filters.shopId && roleName === ROLES.ADMIN
+          ? { createdById: filters.shopId }
+          : {},
         filters.paymentMethod ? { paymentMethod: filters.paymentMethod } : {},
         filters.from || filters.to
           ? { createdAt: { gte: filters.from, lte: filters.to } }
@@ -187,11 +220,19 @@ export class OrderRepository extends BaseRepository {
         q
           ? {
               OR: [
-                ...(qId !== undefined && Number.isSafeInteger(qId) ? [{ id: qId }] : []),
+                ...(qId !== undefined && Number.isSafeInteger(qId)
+                  ? [{ id: qId }]
+                  : []),
                 { shippingName: { contains: q, mode: 'insensitive' as const } },
                 { shippingPhone: { contains: q } },
-                { user: { name: { contains: q, mode: 'insensitive' as const } } },
-                { user: { email: { contains: q, mode: 'insensitive' as const } } },
+                {
+                  user: { name: { contains: q, mode: 'insensitive' as const } },
+                },
+                {
+                  user: {
+                    email: { contains: q, mode: 'insensitive' as const },
+                  },
+                },
               ],
             }
           : {},
@@ -203,13 +244,20 @@ export class OrderRepository extends BaseRepository {
     const [items, total, grouped] = await Promise.all([
       this.prisma.order.findMany({
         where,
-        include: { ...orderInclude, user: { select: { id: true, name: true, email: true } } },
+        include: {
+          ...orderInclude,
+          user: { select: { id: true, name: true, email: true } },
+        },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: (filters.page - 1) * filters.limit,
         take: filters.limit,
       }),
       this.prisma.order.count({ where }),
-      this.prisma.order.groupBy({ by: ['status'], where: base, _count: { _all: true } }),
+      this.prisma.order.groupBy({
+        by: ['status'],
+        where: base,
+        _count: { _all: true },
+      }),
     ]);
     const countsByStatus = Object.fromEntries(
       Object.keys(STATUS_FLOW).map((s) => [s, 0]),
@@ -219,10 +267,14 @@ export class OrderRepository extends BaseRepository {
     // Shop xem đơn của mình → hạn của chính shop; Admin xem nhiều shop → hạn của shop bán từng đơn.
     const now = new Date();
     const isAdmin = roleName === ROLES.ADMIN;
-    const shopOf = (o: (typeof items)[number]) => (isAdmin ? (o.createdById ?? 0) : userId);
+    const shopOf = (o: (typeof items)[number]) =>
+      isAdmin ? (o.createdById ?? 0) : userId;
     const slas = await this.slaByShop(items.map(shopOf));
     return {
-      items: items.map((o) => ({ ...o, sla: orderSla(o, now, slas.get(shopOf(o))) })),
+      items: items.map((o) => ({
+        ...o,
+        sla: orderSla(o, now, slas.get(shopOf(o))),
+      })),
       total,
       page: filters.page,
       limit: filters.limit,
@@ -233,7 +285,19 @@ export class OrderRepository extends BaseRepository {
   /** GĐ8: đơn đã có yêu cầu trả một phần (đang mở hoặc đã hoàn). */
   async hasPartialReturn(orderId: number) {
     const n = await this.prisma.returnRequest.count({
-      where: { orderId, status: { in: ['REQUESTED', 'APPROVED', 'SHIPPING_BACK', 'RECEIVED', 'REFUNDED', 'DISPUTED'] } },
+      where: {
+        orderId,
+        status: {
+          in: [
+            'REQUESTED',
+            'APPROVED',
+            'SHIPPING_BACK',
+            'RECEIVED',
+            'REFUNDED',
+            'DISPUTED',
+          ],
+        },
+      },
     });
     return n > 0;
   }
@@ -242,21 +306,40 @@ export class OrderRepository extends BaseRepository {
   async slaByShop(shopIds: number[]): Promise<Map<number, ShopSla>> {
     const ids = [...new Set(shopIds)];
     const rows = ids.length
-      ? await this.prisma.shopSetting.findMany({ where: { sellerId: { in: ids } }, select: { sellerId: true, confirmHours: true, handoverHours: true } })
+      ? await this.prisma.shopSetting.findMany({
+          where: { sellerId: { in: ids } },
+          select: { sellerId: true, confirmHours: true, handoverHours: true },
+        })
       : [];
     const map = new Map<number, ShopSla>(ids.map((id) => [id, DEFAULT_SLA]));
-    for (const r of rows) map.set(r.sellerId, { confirmHours: r.confirmHours, handoverHours: r.handoverHours });
+    for (const r of rows)
+      map.set(r.sellerId, {
+        confirmHours: r.confirmHours,
+        handoverHours: r.handoverHours,
+      });
     return map;
   }
 
   /** GĐ4.6: đơn của shop đặt từ `since`, kèm lịch sử trạng thái, để tính chỉ số vận hành. */
   findForMetrics(userId: number, roleName: string, since: Date) {
     return this.prisma.order.findMany({
-      where: { AND: [{ deletedAt: null, createdAt: { gte: since } }, this.manageScope(userId, roleName)] },
+      where: {
+        AND: [
+          { deletedAt: null, createdAt: { gte: since } },
+          this.manageScope(userId, roleName),
+        ],
+      },
       select: {
         status: true,
         createdAt: true,
-        history: { select: { newStatus: true, createdAt: true, actorType: true, reason: true } },
+        history: {
+          select: {
+            newStatus: true,
+            createdAt: true,
+            actorType: true,
+            reason: true,
+          },
+        },
       },
     });
   }
@@ -265,28 +348,47 @@ export class OrderRepository extends BaseRepository {
    * GĐ4.5: đơn quá hạn xác nhận cần tự hủy (chỉ đơn đặt từ mốc áp dụng), theo hạn xác nhận của từng shop.
    * Lọc thô bằng hạn ngắn nhất cho phép, rồi so từng đơn với hạn của shop.
    */
-  async findOverdueUnconfirmed(now: Date, limit = 100): Promise<Array<{ id: number; confirmHours: number }>> {
+  async findOverdueUnconfirmed(
+    now: Date,
+    limit = 100,
+  ): Promise<Array<{ id: number; confirmHours: number }>> {
     const rows = await this.prisma.order.findMany({
       where: {
         deletedAt: null,
         status: 'PENDING_CONFIRMATION',
-        createdAt: { gte: ORDER_SLA.autoCancelFrom, lt: new Date(now.getTime() - SLA_LIMITS.confirmHours.min * 3_600_000) },
+        createdAt: {
+          gte: ORDER_SLA.autoCancelFrom,
+          lt: new Date(now.getTime() - SLA_LIMITS.confirmHours.min * 3_600_000),
+        },
       },
       select: {
         id: true,
         createdAt: true,
         createdById: true,
-        snapshots: { take: 1, select: { sku: { select: { product: { select: { createdById: true } } } } } },
+        snapshots: {
+          take: 1,
+          select: {
+            sku: { select: { product: { select: { createdById: true } } } },
+          },
+        },
       },
       orderBy: { createdAt: 'asc' },
       take: limit * 5,
     });
     // Shop bán = chủ sản phẩm trong đơn (đơn đã tách theo shop); thiếu thì dùng createdById.
-    const shopOf = (r: (typeof rows)[number]) => r.snapshots[0]?.sku.product.createdById ?? r.createdById ?? 0;
+    const shopOf = (r: (typeof rows)[number]) =>
+      r.snapshots[0]?.sku.product.createdById ?? r.createdById ?? 0;
     const slas = await this.slaByShop(rows.map(shopOf));
     return rows
-      .map((r) => ({ id: r.id, createdAt: r.createdAt, confirmHours: (slas.get(shopOf(r)) ?? DEFAULT_SLA).confirmHours }))
-      .filter((r) => r.createdAt.getTime() + r.confirmHours * 3_600_000 <= now.getTime())
+      .map((r) => ({
+        id: r.id,
+        createdAt: r.createdAt,
+        confirmHours: (slas.get(shopOf(r)) ?? DEFAULT_SLA).confirmHours,
+      }))
+      .filter(
+        (r) =>
+          r.createdAt.getTime() + r.confirmHours * 3_600_000 <= now.getTime(),
+      )
       .slice(0, limit)
       .map(({ id, confirmHours }) => ({ id, confirmHours }));
   }
@@ -310,12 +412,18 @@ export class OrderRepository extends BaseRepository {
     };
     return this.prisma.order.findFirst({
       where,
-      include: { ...orderInclude, user: { select: { id: true, name: true, email: true } } },
+      include: {
+        ...orderInclude,
+        user: { select: { id: true, name: true, email: true } },
+      },
     });
   }
 
   async findStatusById(id: number) {
-    return this.prisma.order.findUnique({ where: { id }, select: { status: true } });
+    return this.prisma.order.findUnique({
+      where: { id },
+      select: { status: true },
+    });
   }
 
   /** Kiểm tra quyền truy cập đơn hàng trong góc nhìn quản lý. */
@@ -329,7 +437,9 @@ export class OrderRepository extends BaseRepository {
       where: { id: orderId, deletedAt: null },
       include: {
         snapshots: {
-          select: { sku: { select: { product: { select: { createdById: true } } } } },
+          select: {
+            sku: { select: { product: { select: { createdById: true } } } },
+          },
         },
       },
     });
@@ -339,9 +449,7 @@ export class OrderRepository extends BaseRepository {
     if (roleName !== ROLES.ADMIN) {
       const ownsAll =
         order.createdById === userId ||
-        order.snapshots.every(
-          (s) => s.sku.product.createdById === userId,
-        );
+        order.snapshots.every((s) => s.sku.product.createdById === userId);
       if (!ownsAll) {
         throw new ForbiddenException(this.messageService.t('permissionDenied'));
       }
@@ -349,7 +457,12 @@ export class OrderRepository extends BaseRepository {
     return order;
   }
 
-  async updateOrderNote(orderId: number, sellerNote: string | null | undefined, shopId: number, roleName: string) {
+  async updateOrderNote(
+    orderId: number,
+    sellerNote: string | null | undefined,
+    shopId: number,
+    roleName: string,
+  ) {
     await this.assertManageAccess(this.prisma, orderId, shopId, roleName);
 
     return this.prisma.order.update({
@@ -367,29 +480,51 @@ export class OrderRepository extends BaseRepository {
     reason?: string,
     note?: string,
     /** GĐ3: cập nhật theo hành trình vận đơn (webhook hãng / Tự giao); ghi người thao tác là COURIER. */
-    opts: { courier?: boolean; system?: boolean; expectedFrom?: OrderStatus } = {},
+    opts: {
+      courier?: boolean;
+      system?: boolean;
+      expectedFrom?: OrderStatus;
+    } = {},
   ) {
     // GĐ4.5: tác vụ tự động (tự hủy đơn quá hạn) đi cùng nhánh với hãng vận chuyển: không kiểm quyền shop, không có người thao tác.
     const auto = !!(opts.courier || opts.system);
     if (!isOrderStatus(nextStatus)) {
-      throw new BadRequestException(this.messageService.t('invalidOrderStatus'));
+      throw new BadRequestException(
+        this.messageService.t('invalidOrderStatus'),
+      );
     }
     return this.prisma.$transaction(async (tx) => {
       const order = auto
         ? await tx.order.findFirst({ where: { id: orderId, deletedAt: null } })
         : await this.assertManageAccess(tx, orderId, userId, roleName);
-      if (!order) throw new NotFoundException(this.messageService.t('orderNotFound'));
+      if (!order)
+        throw new NotFoundException(this.messageService.t('orderNotFound'));
       if (opts.expectedFrom && order.status !== opts.expectedFrom) {
-        throw new ConflictException(this.messageService.t('orderStatusChanged'));
+        throw new ConflictException(
+          this.messageService.t('orderStatusChanged'),
+        );
       }
       // GĐ3: đơn đã có vận đơn qua hãng thì trạng thái giao hàng chạy theo hành trình, không đổi tay.
-      const shipment = await tx.shipment.findUnique({ where: { orderId }, select: { id: true, provider: true, status: true } });
+      const shipment = await tx.shipment.findUnique({
+        where: { orderId },
+        select: { id: true, provider: true, status: true },
+      });
       if (shipment && !auto && shipment.status !== 'CANCELLED') {
-        if (shipment.provider === 'SIM' && CARRIER_DRIVEN.includes(nextStatus)) {
-          throw new BadRequestException('Đơn giao qua hãng vận chuyển: trạng thái giao hàng được cập nhật theo hành trình vận đơn.');
+        if (
+          shipment.provider === 'SIM' &&
+          CARRIER_DRIVEN.includes(nextStatus)
+        ) {
+          throw new BadRequestException(
+            'Đơn giao qua hãng vận chuyển: trạng thái giao hàng được cập nhật theo hành trình vận đơn.',
+          );
         }
-        if (nextStatus === 'CANCELLED' && ['PICKING', 'IN_TRANSIT', 'RETURNING'].includes(shipment.status)) {
-          throw new BadRequestException('Hàng đang ở đơn vị vận chuyển, chưa hủy được đơn.');
+        if (
+          nextStatus === 'CANCELLED' &&
+          ['PICKING', 'IN_TRANSIT', 'RETURNING'].includes(shipment.status)
+        ) {
+          throw new BadRequestException(
+            'Hàng đang ở đơn vị vận chuyển, chưa hủy được đơn.',
+          );
         }
       }
       const allowed = STATUS_FLOW[order.status as OrderStatus] ?? [];
@@ -406,11 +541,20 @@ export class OrderRepository extends BaseRepository {
         data: { status: nextStatus, updatedById: auto ? null : userId },
       });
       if (claimed.count !== 1) {
-        throw new ConflictException(this.messageService.t('orderStatusChanged'));
+        throw new ConflictException(
+          this.messageService.t('orderStatusChanged'),
+        );
       }
       // Hủy đơn khi vận đơn chưa được lấy hàng: hủy luôn vận đơn.
-      if (nextStatus === 'CANCELLED' && shipment && shipment.status === 'CREATED') {
-        await tx.shipment.updateMany({ where: { id: shipment.id, status: 'CREATED' }, data: { status: 'CANCELLED' } });
+      if (
+        nextStatus === 'CANCELLED' &&
+        shipment &&
+        shipment.status === 'CREATED'
+      ) {
+        await tx.shipment.updateMany({
+          where: { id: shipment.id, status: 'CREATED' },
+          data: { status: 'CANCELLED' },
+        });
       }
 
       // Record Order History
@@ -420,7 +564,7 @@ export class OrderRepository extends BaseRepository {
       else if (roleName === ROLES.USER) actorType = ActorType.BUYER;
       if (opts.courier) actorType = ActorType.COURIER;
       if (opts.system) actorType = ActorType.SYSTEM;
-      
+
       await tx.orderHistory.create({
         data: {
           orderId,
@@ -429,8 +573,8 @@ export class OrderRepository extends BaseRepository {
           actorType,
           actorId: auto ? null : userId,
           reason,
-          note
-        }
+          note,
+        },
       });
 
       // GĐ2.4: hủy đơn thì trả lượt voucher và suất flash sale (trả hàng thì không).
@@ -454,24 +598,21 @@ export class OrderRepository extends BaseRepository {
         aggregateType: 'ORDER',
         aggregateId: orderId,
         shopId: order.createdById,
-        payload: { from: order.status, to: nextStatus, actorType, actorId: userId },
-      });
-      await this.audit.log(tx, {
-        shopId: order.createdById ?? userId,
-        actorId: auto ? null : userId,
-        action: 'ORDER_STATUS_CHANGED',
-        entityType: 'ORDER',
-        entityId: orderId,
-        before: { status: order.status },
-        after: { status: nextStatus },
-        note: reason ?? note ?? null,
+        payload: {
+          from: order.status,
+          to: nextStatus,
+          actorType,
+          actorId: userId,
+        },
       });
 
       const updated = await tx.order.findUniqueOrThrow({
         where: { id: orderId },
         include: orderInclude,
       });
-      return Object.assign(updated, { previousStatus: order.status as OrderStatus });
+      return Object.assign(updated, {
+        previousStatus: order.status as OrderStatus,
+      });
     });
   }
 
@@ -532,7 +673,9 @@ export class OrderRepository extends BaseRepository {
         throw new BadRequestException(this.messageService.t('cartEmpty'));
       }
       if (cartItemIds && items.length !== cartItemIds.length) {
-        throw new BadRequestException(this.messageService.t('cartItemNotFound'));
+        throw new BadRequestException(
+          this.messageService.t('cartItemNotFound'),
+        );
       }
       // Không đặt COD bằng cart item đang được giữ cho giao dịch VNPAY chưa kết thúc.
       const reserved = await tx.paymentCartLock.count({
@@ -542,13 +685,17 @@ export class OrderRepository extends BaseRepository {
         },
       });
       if (reserved > 0) {
-        throw new BadRequestException(this.messageService.t('cartItemReservedForPayment'));
+        throw new BadRequestException(
+          this.messageService.t('cartItemReservedForPayment'),
+        );
       }
 
       const totalBySku = new Map<number, { quantity: number; stock: number }>();
       for (const item of items) {
         if (item.sku.deletedAt || item.sku.product.deletedAt) {
-          throw new BadRequestException('Sản phẩm hoặc phiên bản đã ngừng bán. Vui lòng cập nhật giỏ hàng.');
+          throw new BadRequestException(
+            'Sản phẩm hoặc phiên bản đã ngừng bán. Vui lòng cập nhật giỏ hàng.',
+          );
         }
         const current = totalBySku.get(item.skuId);
         const next = (current?.quantity ?? 0) + item.quantity;
@@ -556,13 +703,17 @@ export class OrderRepository extends BaseRepository {
       }
       for (const { quantity, stock } of totalBySku.values()) {
         if (quantity > stock) {
-          throw new BadRequestException(this.messageService.t('insufficientStock'));
+          throw new BadRequestException(
+            this.messageService.t('insufficientStock'),
+          );
         }
       }
 
       // Khuyến mãi DISCOUNT/FLASH_SALE theo sản phẩm đang hiệu lực
       const shopIds = new Set(
-        items.map((i) => i.sku.product.createdById).filter((id): id is number => id != null),
+        items
+          .map((i) => i.sku.product.createdById)
+          .filter((id): id is number => id != null),
       );
 
       // Check vacation mode
@@ -572,14 +723,20 @@ export class OrderRepository extends BaseRepository {
       });
       if (shopsOnVacation.length > 0) {
         throw new BadRequestException(
-          `Cửa hàng ${shopsOnVacation[0].seller.shopName || shopsOnVacation[0].seller.name} đang trong chế độ tạm nghỉ, không thể đặt hàng.`
+          `Cửa hàng ${shopsOnVacation[0].seller.shopName || shopsOnVacation[0].seller.name} đang trong chế độ tạm nghỉ, không thể đặt hàng.`,
         );
       }
       // GĐ3: phí ship theo shop (tỉnh lấy hàng → tỉnh nhận, cân nặng SKU).
-      const provinceCode = await this.shipping.assertProvince(shipping?.shippingProvinceCode);
+      const provinceCode = await this.shipping.assertProvince(
+        shipping?.shippingProvinceCode,
+      );
       const shippingQuote = await this.shipping.quoteForLines(
         tx,
-        items.map((item) => ({ shopId: item.sku.product.createdById ?? 0, skuId: item.skuId, quantity: item.quantity })),
+        items.map((item) => ({
+          shopId: item.sku.product.createdById ?? 0,
+          skuId: item.skuId,
+          quantity: item.quantity,
+        })),
         provinceCode,
       );
       // GĐ2: tính giá qua PricingService (giảm giá/flash sale → combo → voucher → freeship).
@@ -612,7 +769,8 @@ export class OrderRepository extends BaseRepository {
         itemsByShop.get(shopId)!.push(item);
       }
 
-      const createdOrders: Array<Awaited<ReturnType<typeof tx.order.create>>> = [];
+      const createdOrders: Array<Awaited<ReturnType<typeof tx.order.create>>> =
+        [];
 
       for (const [shopId, shopItems] of itemsByShop.entries()) {
         const shopQuote = quote.shops.find((sq) => sq.shopId === (shopId ?? 0));
@@ -622,14 +780,20 @@ export class OrderRepository extends BaseRepository {
             productName: item.sku.product.translations[0]?.name ?? '',
             price: Math.round(priced.finalUnitPrice),
             lineTotal: priced.lineTotal,
-            discountAmount: priced.basePrice * priced.quantity - priced.lineTotal,
+            discountAmount:
+              priced.basePrice * priced.quantity - priced.lineTotal,
             images: item.sku.images as Prisma.InputJsonValue,
             skuValue: item.sku.value,
             quantity: item.quantity,
             skuId: item.skuId,
           };
         });
-        const appliedCodes = [shopQuote?.voucher?.code, shopQuote?.freeship?.code].filter(Boolean).join(',');
+        const appliedCodes = [
+          shopQuote?.voucher?.code,
+          shopQuote?.freeship?.code,
+        ]
+          .filter(Boolean)
+          .join(',');
 
         const order = await tx.order.create({
           data: {
@@ -651,7 +815,6 @@ export class OrderRepository extends BaseRepository {
             shippingProvinceCode: provinceCode,
             // GĐ7.6/7.8: quy kết bài đăng (ref) và khuyến mãi đã áp
             refPostId: refPostOf(shopItems),
-            refCuratorId: refCuratorOf(shopItems),
             promotionIds: appliedPromotionIds(quote, shopId ?? 0),
             snapshots: {
               create: shopSnapshotRows,
@@ -671,11 +834,15 @@ export class OrderRepository extends BaseRepository {
 
       // Giữ suất flash sale, lượt voucher có điều kiện; ghi lượt dùng theo đơn (GĐ2.4, GĐ2.7).
       await this.pricing.reserve(tx, quote, userId, {
-        orderIdByShop: new Map(createdOrders.map((o) => [o.createdById ?? 0, o.id])),
+        orderIdByShop: new Map(
+          createdOrders.map((o) => [o.createdById ?? 0, o.id]),
+        ),
       });
 
       // Xuất kho qua sổ kho: trừ có điều kiện stock >= số lượng, ghi movement SALE theo đơn.
-      const orderByShop = new Map(createdOrders.map((o) => [o.createdById ?? null, o.id]));
+      const orderByShop = new Map(
+        createdOrders.map((o) => [o.createdById ?? null, o.id]),
+      );
       for (const item of items) {
         const orderId = orderByShop.get(item.sku.product.createdById ?? null);
         await this.inventory.apply(tx, {
@@ -704,7 +871,11 @@ export class OrderRepository extends BaseRepository {
       }
       if (requestKey) {
         await tx.checkoutRequest.create({
-          data: { userId, requestKey, orderIds: createdOrders.map((o) => o.id) },
+          data: {
+            userId,
+            requestKey,
+            orderIds: createdOrders.map((o) => o.id),
+          },
         });
       }
 
@@ -731,11 +902,19 @@ export class OrderRepository extends BaseRepository {
         order.status !== 'PENDING_CONFIRMATION' &&
         order.status !== 'PENDING_PICKUP'
       ) {
-        throw new BadRequestException(this.messageService.t('cannotCancelOrder'));
+        throw new BadRequestException(
+          this.messageService.t('cannotCancelOrder'),
+        );
       }
       // Shop đã tạo vận đơn (hàng đang chờ hãng lấy) → người mua không tự hủy được, tránh vận đơn mồ côi.
-      if (order.status === 'PENDING_PICKUP' && order.shipment && order.shipment.status !== 'CANCELLED') {
-        throw new BadRequestException('Shop đã tạo vận đơn cho đơn này. Vui lòng liên hệ shop qua Chat để hủy.');
+      if (
+        order.status === 'PENDING_PICKUP' &&
+        order.shipment &&
+        order.shipment.status !== 'CANCELLED'
+      ) {
+        throw new BadRequestException(
+          'Shop đã tạo vận đơn cho đơn này. Vui lòng liên hệ shop qua Chat để hủy.',
+        );
       }
 
       // Claim theo trạng thái vừa đọc để seller/buyer hủy đồng thời không hoàn kho hai lần.
@@ -744,7 +923,9 @@ export class OrderRepository extends BaseRepository {
         data: { status: 'CANCELLED' },
       });
       if (claimed.count !== 1) {
-        throw new ConflictException(this.messageService.t('orderStatusChanged'));
+        throw new ConflictException(
+          this.messageService.t('orderStatusChanged'),
+        );
       }
       await tx.orderHistory.create({
         data: {
@@ -759,17 +940,31 @@ export class OrderRepository extends BaseRepository {
       });
 
       // Hoàn kho qua sổ kho
-      await this.restockOrder(tx, id, 'CANCEL_RESTOCK', userId, 'Người mua hủy đơn');
+      await this.restockOrder(
+        tx,
+        id,
+        'CANCEL_RESTOCK',
+        userId,
+        'Người mua hủy đơn',
+      );
       await this.pricing.release(tx, { orderId: id });
       await this.events.emit(tx, {
         type: 'ORDER_STATUS_CHANGED',
         aggregateType: 'ORDER',
         aggregateId: id,
         shopId: order.createdById,
-        payload: { from: order.status, to: 'CANCELLED', actorType: 'BUYER', actorId: userId },
+        payload: {
+          from: order.status,
+          to: 'CANCELLED',
+          actorType: 'BUYER',
+          actorId: userId,
+        },
       });
 
-      return tx.order.findUniqueOrThrow({ where: { id }, include: orderInclude });
+      return tx.order.findUniqueOrThrow({
+        where: { id },
+        include: orderInclude,
+      });
     });
   }
 
@@ -782,7 +977,9 @@ export class OrderRepository extends BaseRepository {
         throw new BadRequestException(this.messageService.t('orderNotFound'));
       }
       if (order.status !== 'PENDING_DELIVERY') {
-        throw new BadRequestException(this.messageService.t('invalidOrderTransition'));
+        throw new BadRequestException(
+          this.messageService.t('invalidOrderTransition'),
+        );
       }
 
       const claimed = await tx.order.updateMany({
@@ -790,7 +987,9 @@ export class OrderRepository extends BaseRepository {
         data: { status: 'DELIVERED' },
       });
       if (claimed.count !== 1) {
-        throw new ConflictException(this.messageService.t('orderStatusChanged'));
+        throw new ConflictException(
+          this.messageService.t('orderStatusChanged'),
+        );
       }
       await tx.orderHistory.create({
         data: {
@@ -807,9 +1006,17 @@ export class OrderRepository extends BaseRepository {
         aggregateType: 'ORDER',
         aggregateId: id,
         shopId: order.createdById,
-        payload: { from: order.status, to: 'DELIVERED', actorType: 'BUYER', actorId: userId },
+        payload: {
+          from: order.status,
+          to: 'DELIVERED',
+          actorType: 'BUYER',
+          actorId: userId,
+        },
       });
-      return tx.order.findUniqueOrThrow({ where: { id }, include: orderInclude });
+      return tx.order.findUniqueOrThrow({
+        where: { id },
+        include: orderInclude,
+      });
     });
   }
 
@@ -817,7 +1024,9 @@ export class OrderRepository extends BaseRepository {
   async getSellerIds(orderId: number): Promise<number[]> {
     const rows = await this.prisma.productSKUSnapshot.findMany({
       where: { orderId },
-      select: { sku: { select: { product: { select: { createdById: true } } } } },
+      select: {
+        sku: { select: { product: { select: { createdById: true } } } },
+      },
       distinct: ['skuId'],
     });
     return [

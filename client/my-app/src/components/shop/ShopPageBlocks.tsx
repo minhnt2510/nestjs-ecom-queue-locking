@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { publicShopPageControllerGet } from '../../api/hooks';
-import { formatVND, imageUrl } from '../../lib/format';
+import { formatVND } from '../../lib/format';
 
 const until = (iso: string | null) => (iso ? `HSD: ${new Date(iso).toLocaleDateString('vi-VN')}` : 'Không giới hạn thời gian');
 
@@ -79,28 +79,6 @@ export function ShopPageBlocks({ shopId }: { shopId: number }) {
         </section>
       )}
 
-      {data.collections.map((col) => (
-        <section key={col.id}>
-          <h2 className="mb-4 text-lg font-bold uppercase text-ink">{col.name}</h2>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-6">
-            {col.products.map((prod) => (
-              <Link
-                key={prod.id}
-                to={`/products/${prod.id}`}
-                className="group overflow-hidden rounded-xl border border-transparent bg-white shadow-sm hover:border-accent"
-              >
-                <div className="aspect-square bg-paper-emit">
-                  {prod.image && <img src={imageUrl(prod.image)} alt={prod.name} className="h-full w-full object-cover transition-transform group-hover:scale-105" />}
-                </div>
-                <div className="p-3">
-                  <div className="line-clamp-2 text-sm font-medium text-ink group-hover:text-accent">{prod.name}</div>
-                  <div className="mt-1 font-bold text-ink">{formatVND(prod.price)}</div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      ))}
     </div>
   );
 }

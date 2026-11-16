@@ -50,21 +50,32 @@ export class CartRepository extends BaseRepository {
 
   /** Shop của người dùng: chính họ (chủ shop) + shop cha nếu là tài khoản con. */
   private async ownShopIds(userId: number) {
-    const u = await this.prisma.user.findUnique({ where: { id: userId }, select: { parentSellerId: true } });
+    const u = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { parentSellerId: true },
+    });
     return [userId, ...(u?.parentSellerId ? [u.parentSellerId] : [])];
   }
 
   /** Chống tự mua: SKU thuộc shop của chính người dùng? */
   async isOwnShopSku(userId: number, skuId: number) {
     const shopIds = await this.ownShopIds(userId);
-    return (await this.prisma.sKU.count({ where: { id: skuId, product: { createdById: { in: shopIds } } } })) > 0;
+    return (
+      (await this.prisma.sKU.count({
+        where: { id: skuId, product: { createdById: { in: shopIds } } },
+      })) > 0
+    );
   }
 
   /** Chống tự mua: giỏ (hoặc các dòng được chọn) có sản phẩm của shop mình? */
   async hasOwnShopItems(userId: number, cartItemIds?: number[]) {
     const shopIds = await this.ownShopIds(userId);
     const count = await this.prisma.cartItem.count({
-      where: { userId, ...(cartItemIds?.length ? { id: { in: cartItemIds } } : {}), sku: { product: { createdById: { in: shopIds } } } },
+      where: {
+        userId,
+        ...(cartItemIds?.length ? { id: { in: cartItemIds } } : {}),
+        sku: { product: { createdById: { in: shopIds } } },
+      },
     });
     return count > 0;
   }
@@ -75,38 +86,33 @@ export class CartRepository extends BaseRepository {
     });
   }
 
-  async upsertItem(userId: number, skuId: number, quantity: number, refPostId?: number, refCuratorId?: number) {
+  async upsertItem(
+    userId: number,
+    skuId: number,
+    quantity: number,
+    refPostId?: number,
+  ) {
     // GĐ7.6: chỉ nhận ref là bài đăng của chính shop bán SKU (tránh gán nhầm bài của shop khác).
     let ref: number | undefined;
     if (refPostId) {
       const ok = await this.prisma.sellerPost.count({
-        where: { id: refPostId, deletedAt: null, seller: { createdProducts: { some: { skus: { some: { id: skuId } } } } } },
+        where: {
+          id: refPostId,
+          deletedAt: null,
+          seller: {
+            createdProducts: { some: { skus: { some: { id: skuId } } } },
+          },
+        },
       });
       if (ok) ref = refPostId;
     }
-    // Curator: chỉ nhận ref của curator đã duyệt, có sản phẩm này trong tủ hàng, và không phải chính người mua.
-    let curatorRef: number | undefined;
-    if (refCuratorId) {
-      const ok = await this.prisma.curatorProfile.count({
-        where: { id: refCuratorId, status: 'APPROVED', userId: { not: userId }, items: { some: { product: { skus: { some: { id: skuId } } } } } },
-      });
-      if (ok) curatorRef = refCuratorId;
-    }
     return this.prisma.cartItem.upsert({
       where: { userId_skuId: { userId, skuId } },
-      create: { userId, skuId, quantity, refPostId: ref ?? null, refCuratorId: curatorRef ?? null },
-      update: { quantity: { increment: quantity }, ...(ref ? { refPostId: ref } : {}), ...(curatorRef ? { refCuratorId: curatorRef } : {}) },
-    });
-  }
-
-  /** GĐ7.8: +1 lượt thêm giỏ của sản phẩm trong ngày (khớp ProductView.date). */
-  async countCartAdd(productId: number) {
-    const now = new Date();
-    const date = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())); // cùng cách tính với AnalyticsService.todayKey
-    await this.prisma.productView.upsert({
-      where: { productId_date: { productId, date } },
-      update: { cartAdds: { increment: 1 } },
-      create: { productId, date, views: 0, cartAdds: 1 },
+      create: { userId, skuId, quantity, refPostId: ref ?? null },
+      update: {
+        quantity: { increment: quantity },
+        ...(ref ? { refPostId: ref } : {}),
+      },
     });
   }
 

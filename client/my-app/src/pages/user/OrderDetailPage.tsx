@@ -12,7 +12,6 @@ import {
   useShopSettingsControllerGetPublicSettings,
 } from '../../api/hooks';
 import { Button } from '../../components/ui/Button';
-import { Dialog } from '../../components/ui/Dialog';
 import { ProductImage } from '../../components/ProductImage';
 import { OrderStatusTimeline } from '../../components/OrderStatusTimeline';
 import { ShipmentTracking } from '../../components/ShipmentTracking';

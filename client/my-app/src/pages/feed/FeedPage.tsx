@@ -1,6 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { toast } from 'sonner';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState, useMemo } from 'react';
 import {
   RefreshCw,
   Search,
@@ -11,18 +9,14 @@ import {
   Video,
   Star,
   Compass,
-  Plus,
-  Award,
   BookOpen,
 } from 'lucide-react';
-import { useAuth } from '../../auth/AuthContext';
 import { useSocialFeed, type SellerPostItem } from '../../api/social-feed';
 import { SocialFeedCard } from '../../components/feed/SocialFeedCard';
 import { FeedTrendingSidebar } from '../../components/feed/FeedTrendingSidebar';
 import { ArtisanStoryReel } from '../../components/feed/ArtisanStoryReel';
 import { TodayVouchersDrop } from '../../components/feed/TodayVouchersDrop';
 import { FlashSaleSection } from '../../components/feed/FlashSaleSection';
-import { useMyCurator } from '../../api/curator';
 import { SOCIAL_FEED_SEED_ITEMS } from '../../data/social-feed-seed';
 import type { SocialFeedItem, FeedContentType } from '../../types/social-feed-extended';
 
@@ -47,11 +41,6 @@ const TRENDING_HASHTAGS = [
 ];
 
 export function FeedPage() {
-  const { user } = useAuth();
-  const navigate = useNavigate();
-  // Curator: trạng thái hồ sơ thật từ backend (thay cờ localStorage của bản gốc)
-  const { data: myCurator } = useMyCurator(!!user);
-  const curatorStatus = myCurator?.profile?.status;
 
   // Primary Feed Tab
   const [activeTab, setActiveTab] = useState<SocialTab>('FOR_YOU');
@@ -196,14 +185,6 @@ export function FeedPage() {
     { key: 'FOLLOWING', label: 'ĐANG THEO DÕI', icon: Users },
   ] as const;
 
-  const handleOpenCreatorAction = () => {
-    if (!user) {
-      toast.info('Vui lòng đăng nhập để đăng ký curator');
-      return;
-    }
-    navigate('/curator');
-  };
-
   return (
     <div className="min-h-screen bg-body-bg py-6">
       <div className="mx-auto max-w-7xl px-4 space-y-5">
@@ -228,30 +209,6 @@ export function FeedPage() {
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-            {/* Nút Đăng Bài Ghim Tác Phẩm cho Curator */}
-            <button
-              type="button"
-              onClick={handleOpenCreatorAction}
-              className="inline-flex items-center gap-1.5 rounded-xs bg-accent px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white shadow-xs hover:bg-accent-strong transition-colors cursor-pointer"
-            >
-              <Plus size={14} />
-              <span>
-                {curatorStatus === 'APPROVED'
-                  ? 'Tủ hàng của tôi'
-                  : curatorStatus === 'PENDING'
-                    ? 'Hồ sơ curator đang chờ duyệt'
-                    : 'Đăng ký Curator'}
-              </span>
-            </button>
-
-            <Link
-              to="/curators"
-              className="inline-flex items-center gap-1.5 rounded-xs bg-white/10 hover:bg-white/20 px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white border border-white/20 transition-colors"
-            >
-              <Award size={13} />
-              <span>Khám phá Curator</span>
-            </Link>
-
             <button
               onClick={() => refetch()}
               disabled={isRefetching}

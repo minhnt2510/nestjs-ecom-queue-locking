@@ -1,11 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Store, Rss, Compass } from 'lucide-react';
-import {
-  useBrandControllerFindAll,
-  useCategoryControllerFindAll,
-  useProductControllerFindAll,
-} from '../../api/hooks';
+import { ArrowRight } from 'lucide-react';
+import { useCategoryControllerFindAll, useProductControllerFindAll } from '../../api/hooks';
 import type { ProductControllerFindAllParams } from '../../api/hooks';
 import { ProductCard } from '../../components/ProductCard';
 
@@ -23,7 +19,6 @@ import {
 } from '../../components/home/HomeSuggestionTabs';
 import { FeedPage } from '../feed/FeedPage';
 import { ExploreSellerPage } from '../feed/ExploreSellerPage';
-import clsx from 'clsx';
 
 /* ── suggestion tab params ── */
 const TAB_PARAMS: Record<

@@ -1,17 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  X,
-  Plus,
-  ShoppingBag,
-  Rss,
-  Sparkles,
-  Layers,
-  Image as ImageIcon,
-  Loader2,
-  Trash2,
-  Tag,
-  FileText,
-} from 'lucide-react';
+import { X, Rss, Sparkles, Layers, Loader2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../auth/AuthContext';
 import { useProductControllerFindAll } from '../../api/hooks';

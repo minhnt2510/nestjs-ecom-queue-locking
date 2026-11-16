@@ -17,7 +17,6 @@ import './api/http';
 import { AuthProvider } from './auth/AuthContext';
 import { RequireAuth } from './auth/RequireAuth';
 import { RequireRole } from './auth/RequireRole';
-import { SellerInsightsPage } from './pages/seller/SellerInsightsPage';
 import { I18nProvider } from './lib/i18n';
 import { AppShell } from './components/AppShell';
 import { AuthCallbackPage } from './pages/auth/AuthCallbackPage';
@@ -33,7 +32,6 @@ import { CartPage } from './pages/shop/CartPage';
 import { VnpayPaymentPage } from './pages/shop/VietQrPaymentPage';
 import { CheckoutResultPage } from './pages/shop/CheckoutResultPage';
 import { SellerInventoryPage } from './pages/seller/SellerInventoryPage';
-import { SellerAuditLogPage } from './pages/seller/SellerAuditLogPage';
 import { AdminJobsPage } from './pages/admin/AdminJobsPage';
 import { VnpayReturnPage } from './pages/shop/VnpayReturnPage';
 import { OrdersPage } from './pages/user/OrdersPage';
@@ -76,20 +74,14 @@ import { AdminNotificationsPage } from './pages/admin/AdminNotificationsPage';
 import { AdminLayout } from './pages/admin/AdminLayout';
 import { SellerShopSettingsPage } from './pages/seller/SellerShopSettingsPage';
 import { SellerAiPage } from './pages/seller/SellerAiPage';
-import { SellerStudioPage } from './pages/seller/SellerStudioPage';
 
 import { ShopsPage } from './pages/shop/ShopsPage';
 import { ShopFrontPage } from './pages/shop/ShopFrontPage';
 import { FeedPage } from './pages/feed/FeedPage';
 import { OrderVerifyPage } from './pages/shop/OrderVerifyPage';
 import { PolicyPage } from './pages/info/PolicyPage';
-import { CuratorHubPage } from './pages/curator/CuratorHubPage';
-import { CuratorsPage } from './pages/curator/CuratorsPage';
-import { CuratorShowcasePage } from './pages/curator/CuratorShowcasePage';
-import { AdminCuratorsPage } from './pages/admin/AdminCuratorsPage';
 import { AdminReturnsPage } from './pages/admin/AdminReturnsPage';
 import { AdminReturnDetailPage } from './pages/admin/AdminReturnDetailPage';
-import { SellerAutomationPage } from './pages/seller/SellerAutomationPage';
 import { ExploreSellerPage } from './pages/feed/ExploreSellerPage';
 import { SellerPostsPage } from './pages/seller/SellerPostsPage';
 
@@ -133,9 +125,6 @@ const router = createBrowserRouter([
           { path: 'feed', element: <FeedPage /> },
           { path: 'verify/order/:id', element: <OrderVerifyPage /> },
           { path: 'chinh-sach/:slug', element: <PolicyPage /> },
-          { path: 'curator', element: <CuratorHubPage /> },
-          { path: 'curators', element: <CuratorsPage /> },
-          { path: 'curators/:id', element: <CuratorShowcasePage /> },
           { path: 'explore', element: <ExploreSellerPage /> },
           { path: 'events/voucher', element: <VoucherPage /> },
           { path: 'events/coupon', element: <CouponPage /> },
@@ -180,7 +169,6 @@ const router = createBrowserRouter([
                       { path: 'moderation', element: <AdminModerationPage /> },
                       { path: 'campaigns', element: <AdminCampaignsPage /> },
                       { path: 'shops', element: <AdminShopsPage /> },
-                      { path: 'curators', element: <AdminCuratorsPage /> },
                       { path: 'returns', element: <AdminReturnsPage /> },
                       { path: 'returns/:id', element: <AdminReturnDetailPage /> },
                       { path: 'users', element: <UsersPage /> },
@@ -218,9 +206,7 @@ const router = createBrowserRouter([
                   { path: 'campaigns', element: <SellerCampaignsPage /> },
                   { path: 'customers', element: <SellerCustomersPage /> },
                   { path: 'performance', element: <SellerPerformancePage /> },
-                  { path: 'automation', element: <SellerAutomationPage /> },
                   { path: 'returns', element: <SellerReturnsPage /> },
-                  { path: 'audit-logs', element: <SellerAuditLogPage /> },
                   { path: 'posts', element: <SellerPostsPage /> },
                   { path: 'orders', element: <SellerOrdersPage /> },
                   { path: 'orders/:id', element: <SellerOrderDetailPage /> },
@@ -230,8 +216,6 @@ const router = createBrowserRouter([
                   { path: 'reviews', element: <SellerReviewsPage /> },
                   { path: 'chat', element: <ChatPage /> },
                   { path: 'ai', element: <SellerAiPage /> },
-                  { path: 'studio', element: <SellerStudioPage /> },
-                  { path: 'insights', element: <SellerInsightsPage /> },
                   { path: 'settings', element: <SellerShopSettingsPage /> },
                 ],
               },

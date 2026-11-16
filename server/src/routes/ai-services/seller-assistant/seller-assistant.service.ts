@@ -17,7 +17,6 @@ import { NotificationService } from '../../communication/notification/notificati
 import type { AssistantChatDto } from './dto/seller-assistant.dto.js';
 import {
   buildSuggestions,
-  CONVERSION_MIN_VIEWS,
   daysOfStock,
   fallbackAnswer,
   parseDays,
@@ -282,12 +281,10 @@ export class SellerAssistantService implements OnModuleInit {
           label: 'Đơn chờ xác nhận',
           to: '/seller/orders?status=PENDING_CONFIRMATION',
         },
-        ...urgent
-          .slice(0, 3)
-          .map((r) => ({
-            label: `Đơn #${r.id}`,
-            to: `/seller/orders/${r.id}`,
-          })),
+        ...urgent.slice(0, 3).map((r) => ({
+          label: `Đơn #${r.id}`,
+          to: `/seller/orders/${r.id}`,
+        })),
       ],
     };
   }
@@ -359,12 +356,10 @@ export class SellerAssistantService implements OnModuleInit {
       data: { items, skusSold: sold.size },
       links: [
         { label: 'Phân tích bán hàng', to: '/seller/analytics' },
-        ...items
-          .slice(0, 2)
-          .map((p) => ({
-            label: p.name,
-            to: `/seller/products/${p.productId}/edit`,
-          })),
+        ...items.slice(0, 2).map((p) => ({
+          label: p.name,
+          to: `/seller/products/${p.productId}/edit`,
+        })),
       ],
     };
   }
@@ -491,17 +486,15 @@ export class SellerAssistantService implements OnModuleInit {
         open: open.length,
         dueSoon: dueSoon.length,
         disputed: open.filter((r) => r.status === 'DISPUTED').length,
-        items: open
-          .slice(0, 8)
-          .map((r) => ({
-            returnId: r.id,
-            orderId: r.orderId,
-            status: r.status,
-            reason: r.reason,
-            refundAmount: r.refundAmount,
-            shopRespondBy:
-              r.status === 'REQUESTED' ? respondBy(r).toISOString() : null,
-          })),
+        items: open.slice(0, 8).map((r) => ({
+          returnId: r.id,
+          orderId: r.orderId,
+          status: r.status,
+          reason: r.reason,
+          refundAmount: r.refundAmount,
+          shopRespondBy:
+            r.status === 'REQUESTED' ? respondBy(r).toISOString() : null,
+        })),
       },
       links: [{ label: 'Yêu cầu trả hàng', to: '/seller/returns' }],
     };
@@ -546,7 +539,7 @@ export class SellerAssistantService implements OnModuleInit {
         },
       },
     } as const;
-    const [sla, stocks, ret, cur, prev, sla2, views, sold] = await Promise.all([
+    const [sla, stocks, ret, cur, prev, sla2] = await Promise.all([
       this.slaCounts(shopId),
       this.stockSignals(shopId),
       this.returnCounts(shopId),
@@ -569,35 +562,7 @@ export class SellerAssistantService implements OnModuleInit {
         take: 5000,
       }),
       this.shopSla(shopId),
-      this.prisma.productView.groupBy({
-        by: ['productId'],
-        where: {
-          date: { gte: new Date(now - SIGNAL_WINDOW_DAYS * DAY) },
-          product: { createdById: shopId, deletedAt: null },
-        },
-        _sum: { views: true },
-      }),
-      this.soldBySku(shopId, SIGNAL_WINDOW_DAYS),
     ]);
-    const ordersByProduct = new Map<number, Set<number>>();
-    for (const s of sold.values()) {
-      const set = ordersByProduct.get(s.productId) ?? new Set<number>();
-      s.orders.forEach((o) => set.add(o));
-      ordersByProduct.set(s.productId, set);
-    }
-    const popular = views.filter(
-      (v) => (v._sum.views ?? 0) >= CONVERSION_MIN_VIEWS,
-    );
-    const names = popular.length
-      ? await this.prisma.productTranslation.findMany({
-          where: {
-            productId: { in: popular.map((v) => v.productId) },
-            deletedAt: null,
-          },
-          select: { productId: true, name: true },
-          distinct: ['productId'],
-        })
-      : [];
     return {
       confirmOverdue: sla.confirmOverdue,
       confirmSoon: sla.confirmSoon,
@@ -608,14 +573,6 @@ export class SellerAssistantService implements OnModuleInit {
       returnsDueSoon: ret.dueSoon.length,
       cancelRate: operationMetrics(cur, sla2).shopCancelRate,
       previousCancelRate: operationMetrics(prev, sla2).shopCancelRate,
-      conversions: popular.map((v) => ({
-        productId: v.productId,
-        name:
-          names.find((n) => n.productId === v.productId)?.name ??
-          `Sản phẩm #${v.productId}`,
-        views: v._sum.views ?? 0,
-        orders: ordersByProduct.get(v.productId)?.size ?? 0,
-      })),
     };
   }
 

@@ -1,13 +1,5 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ShieldCheck,
-  Award,
-  Sparkles,
-  TrendingUp,
-  Clock,
-  Compass,
-} from 'lucide-react';
+import { ShieldCheck, Sparkles } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { useMyFollowing } from '../../api/social-feed';
 import { FollowButton } from '../FollowButton';

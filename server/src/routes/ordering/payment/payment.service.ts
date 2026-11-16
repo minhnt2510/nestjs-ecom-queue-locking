@@ -3,7 +3,6 @@ import {
   Injectable,
   Logger,
   NotFoundException,
-  OnModuleDestroy,
   OnModuleInit,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -16,7 +15,6 @@ import { ConfigService } from '../../../shared/config/config.service.js';
 import { MailService } from '../../../shared/services/mail.service.js';
 import { MessageService } from '../../../shared/messages/index.js';
 import { CartRepository } from '../../../shared/repositories/cart.repository.js';
-import { PromotionRepository } from '../../../shared/repositories/promotion.repository.js';
 import { PrismaService } from '../../../shared/services/prisma.service.js';
 import { lockCheckout } from '../../../shared/utils/checkout-lock.js';
 import { InventoryService } from '../../../shared/inventory/inventory.service.js';
@@ -58,13 +56,11 @@ type WebhookRow = {
 };
 
 @Injectable()
-export class PaymentService implements OnModuleInit, OnModuleDestroy {
+export class PaymentService implements OnModuleInit {
   private readonly logger = new Logger(PaymentService.name);
-  private expiryTimer: NodeJS.Timeout | undefined;
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly promotions: PromotionRepository,
     private readonly config: ConfigService,
     private readonly notification: NotificationService,
     private readonly mail: MailService,
@@ -89,10 +85,6 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
     this.jobs.registerRecurring('payment:expire-pending', 60_000, () =>
       this.expirePending(),
     );
-  }
-
-  onModuleDestroy() {
-    if (this.expiryTimer) clearInterval(this.expiryTimer);
   }
 
   async createVnpay(
@@ -690,7 +682,6 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
             items.map((item) => ({
               shopId: item.sku.product.createdById ?? 0,
               refPostId: item.refPostId,
-              refCuratorId: item.refCuratorId,
               updatedAt: item.updatedAt,
             })),
           ),
@@ -893,9 +884,6 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
             shippingProvinceCode: intentPricing?.shippingProvinceCode ?? null,
             refPostId:
               intentPricing?.attribution?.[String(shopId ?? 0)]?.refPostId ??
-              null,
-            refCuratorId:
-              intentPricing?.attribution?.[String(shopId ?? 0)]?.refCuratorId ??
               null,
             promotionIds:
               intentPricing?.attribution?.[String(shopId ?? 0)]?.promotionIds ??
