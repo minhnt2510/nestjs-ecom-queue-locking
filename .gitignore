@@ -2,3 +2,6 @@
 .agents/
 .hallmark/
 skills-lock.json
+
+# Sao lưu cục bộ
+_backup/

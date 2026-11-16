@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { AppController } from './app.controller.js';
 import { HealthController } from './health.controller.js';
-import { AppService } from './app.service.js';
 import { SharedModule } from './shared/shared.module.js';
 import { AuthGuard } from './shared/guards/auth.guard.js';
 import { PermissionGuard } from './shared/guards/permission.guard.js';
@@ -111,7 +110,6 @@ import { MediaModule } from './routes/platform/media/media.module.js';
   ],
   controllers: [AppController, HealthController],
   providers: [
-    AppService,
     {
       provide: APP_GUARD,
       useClass: AuthGuard,

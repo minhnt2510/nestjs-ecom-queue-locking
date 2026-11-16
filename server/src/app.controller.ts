@@ -1,17 +1,10 @@
 import { Controller, Get, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { IsPublic } from './shared/decorators/is-public.decorator.js';
-import { AppService } from './app.service.js';
 
+/** Google OAuth cũ trỏ về /api/auth/google/callback: chuyển tiếp sang /auth/google/callback. */
 @Controller()
 export class AppController {
-  constructor(private readonly appService: AppService) {}
-
-  @Get()
-  getHello(): string {
-    return this.appService.getHello();
-  }
-
   @IsPublic()
   @Get('api/auth/google/callback')
   apiGoogleCallback(@Req() req: Request, @Res() res: Response) {
