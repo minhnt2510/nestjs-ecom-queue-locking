@@ -82,7 +82,7 @@ export function ShipmentPanel({ order }: { order: ShipmentPanelOrder }) {
     if (!waitingCode) return;
     const t = window.setInterval(refresh, 2000);
     return () => window.clearInterval(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refresh tạo mới mỗi lần render; chỉ đặt lại bộ hẹn giờ khi trạng thái chờ đổi
   }, [waitingCode, order.id]);
 
   const onError = (err: unknown) => {

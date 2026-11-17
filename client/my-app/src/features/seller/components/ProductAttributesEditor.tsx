@@ -21,7 +21,8 @@ export function ProductAttributesEditor({ productId }: { productId: number }) {
   const [values, setValues] = useState<Record<number, Value>>({});
   useEffect(() => {
     setValues(Object.fromEntries(attrs.map((a) => [a.id, a.value])));
-  }, [query.data]); // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- attrs suy ra từ query.data, chỉ nạp lại khi dữ liệu server đổi
+  }, [query.data]);
 
   const save = useMutation({
     mutationFn: () =>

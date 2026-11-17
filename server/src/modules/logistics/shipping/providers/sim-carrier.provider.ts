@@ -17,7 +17,7 @@ export class SimCarrierProvider implements CarrierProvider {
 
   constructor(private readonly config: ConfigService) {}
 
-  // eslint-disable-next-line @typescript-eslint/require-await
+  // eslint-disable-next-line @typescript-eslint/require-await -- phải trả Promise theo interface hãng vận chuyển
   async createTrackingCode(shipmentId: number, now = new Date()) {
     const ymd = `${String(now.getUTCFullYear()).slice(2)}${String(now.getUTCMonth() + 1).padStart(2, '0')}${String(now.getUTCDate()).padStart(2, '0')}`;
     return `SIM${ymd}${String(shipmentId).padStart(6, '0')}${randomUUID().slice(0, 4).toUpperCase()}`;
