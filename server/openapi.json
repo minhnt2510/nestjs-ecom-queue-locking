@@ -3,7 +3,7 @@
   "paths": {
     "/api/auth/google/callback": {
       "get": {
-        "operationId": "AppController_apiGoogleCallback",
+        "operationId": "GoogleCallbackRedirectController_apiGoogleCallback",
         "parameters": [],
         "responses": {
           "200": {
@@ -11,7 +11,7 @@
           }
         },
         "tags": [
-          "App"
+          "GoogleCallbackRedirect"
         ]
       }
     },
@@ -32079,1117 +32079,6 @@
         ]
       }
     },
-    "/seller/campaigns": {
-      "get": {
-        "operationId": "SellerCampaignController_open",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "number"
-                      },
-                      "slug": {
-                        "type": "string"
-                      },
-                      "name": {
-                        "type": "string"
-                      },
-                      "description": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "bannerUrl": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "status": {
-                        "type": "string",
-                        "enum": [
-                          "DRAFT",
-                          "UPCOMING",
-                          "RUNNING",
-                          "ENDED",
-                          "CANCELLED"
-                        ]
-                      },
-                      "registerStartAt": {
-                        "type": "string"
-                      },
-                      "registerEndAt": {
-                        "type": "string"
-                      },
-                      "startAt": {
-                        "type": "string"
-                      },
-                      "endAt": {
-                        "type": "string"
-                      },
-                      "minDiscountPercent": {
-                        "type": "number"
-                      },
-                      "maxPrice": {
-                        "anyOf": [
-                          {
-                            "type": "number"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "categoryIds": {
-                        "type": "array",
-                        "items": {
-                          "type": "number"
-                        }
-                      },
-                      "maxSkusPerShop": {
-                        "type": "number"
-                      },
-                      "maxQuotaPerSku": {
-                        "type": "number"
-                      },
-                      "perUserLimit": {
-                        "type": "number"
-                      },
-                      "cancelReason": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "createdAt": {
-                        "type": "string"
-                      },
-                      "updatedAt": {
-                        "type": "string"
-                      },
-                      "slots": {
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "number"
-                            },
-                            "label": {
-                              "anyOf": [
-                                {
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "startAt": {
-                              "type": "string"
-                            },
-                            "endAt": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "id",
-                            "label",
-                            "startAt",
-                            "endAt"
-                          ],
-                          "additionalProperties": false
-                        }
-                      },
-                      "registrationOpen": {
-                        "type": "boolean"
-                      },
-                      "myRegistrations": {
-                        "type": "object",
-                        "propertyNames": {
-                          "type": "string"
-                        },
-                        "additionalProperties": {
-                          "type": "number"
-                        }
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "slug",
-                      "name",
-                      "description",
-                      "bannerUrl",
-                      "status",
-                      "registerStartAt",
-                      "registerEndAt",
-                      "startAt",
-                      "endAt",
-                      "minDiscountPercent",
-                      "maxPrice",
-                      "categoryIds",
-                      "maxSkusPerShop",
-                      "maxQuotaPerSku",
-                      "perUserLimit",
-                      "cancelReason",
-                      "createdAt",
-                      "updatedAt",
-                      "slots",
-                      "registrationOpen",
-                      "myRegistrations"
-                    ],
-                    "additionalProperties": false
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "seller-campaigns"
-        ]
-      }
-    },
-    "/seller/campaigns/registrations": {
-      "get": {
-        "operationId": "SellerCampaignController_mine",
-        "parameters": [
-          {
-            "name": "campaignId",
-            "required": false,
-            "in": "query",
-            "x-nestjs_zod-uses-3-point-1-syntax": true,
-            "schema": {
-              "maximum": 9007199254740991,
-              "exclusiveMinimum": 0,
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "number"
-                      },
-                      "campaignId": {
-                        "type": "number"
-                      },
-                      "slotId": {
-                        "type": "number"
-                      },
-                      "sellerId": {
-                        "type": "number"
-                      },
-                      "productId": {
-                        "type": "number"
-                      },
-                      "skuId": {
-                        "type": "number"
-                      },
-                      "campaignPrice": {
-                        "type": "number"
-                      },
-                      "quota": {
-                        "type": "number"
-                      },
-                      "originalPrice": {
-                        "type": "number"
-                      },
-                      "status": {
-                        "type": "string",
-                        "enum": [
-                          "PENDING",
-                          "APPROVED",
-                          "REJECTED",
-                          "WITHDRAWN",
-                          "CANCELLED"
-                        ]
-                      },
-                      "reviewNote": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "reviewedAt": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "createdAt": {
-                        "type": "string"
-                      },
-                      "slot": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "number"
-                          },
-                          "label": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
-                          "startAt": {
-                            "type": "string"
-                          },
-                          "endAt": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "label",
-                          "startAt",
-                          "endAt"
-                        ],
-                        "additionalProperties": false
-                      },
-                      "sku": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "number"
-                          },
-                          "value": {
-                            "type": "string"
-                          },
-                          "price": {
-                            "type": "number"
-                          },
-                          "stock": {
-                            "type": "number"
-                          },
-                          "images": {},
-                          "product": {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "number"
-                              },
-                              "translations": {
-                                "type": "array",
-                                "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "name": {
-                                      "type": "string"
-                                    }
-                                  },
-                                  "required": [
-                                    "name"
-                                  ],
-                                  "additionalProperties": false
-                                }
-                              }
-                            },
-                            "required": [
-                              "id",
-                              "translations"
-                            ],
-                            "additionalProperties": false
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "value",
-                          "price",
-                          "stock",
-                          "images",
-                          "product"
-                        ],
-                        "additionalProperties": false
-                      },
-                      "campaign": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "number"
-                          },
-                          "name": {
-                            "type": "string"
-                          },
-                          "slug": {
-                            "type": "string"
-                          },
-                          "status": {
-                            "type": "string",
-                            "enum": [
-                              "DRAFT",
-                              "UPCOMING",
-                              "RUNNING",
-                              "ENDED",
-                              "CANCELLED"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "name",
-                          "slug",
-                          "status"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "campaignId",
-                      "slotId",
-                      "sellerId",
-                      "productId",
-                      "skuId",
-                      "campaignPrice",
-                      "quota",
-                      "originalPrice",
-                      "status",
-                      "reviewNote",
-                      "reviewedAt",
-                      "createdAt",
-                      "slot",
-                      "sku"
-                    ],
-                    "additionalProperties": false
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "seller-campaigns"
-        ]
-      }
-    },
-    "/seller/campaigns/{id}/registrations": {
-      "post": {
-        "operationId": "SellerCampaignController_register",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "slotId": {
-                    "type": "integer",
-                    "exclusiveMinimum": 0,
-                    "maximum": 9007199254740991
-                  },
-                  "skuId": {
-                    "type": "integer",
-                    "exclusiveMinimum": 0,
-                    "maximum": 9007199254740991
-                  },
-                  "campaignPrice": {
-                    "type": "integer",
-                    "exclusiveMinimum": 0,
-                    "maximum": 9007199254740991
-                  },
-                  "quota": {
-                    "type": "integer",
-                    "exclusiveMinimum": 0,
-                    "maximum": 9007199254740991
-                  }
-                },
-                "required": [
-                  "slotId",
-                  "skuId",
-                  "campaignPrice",
-                  "quota"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "number"
-                    },
-                    "campaignId": {
-                      "type": "number"
-                    },
-                    "slotId": {
-                      "type": "number"
-                    },
-                    "sellerId": {
-                      "type": "number"
-                    },
-                    "productId": {
-                      "type": "number"
-                    },
-                    "skuId": {
-                      "type": "number"
-                    },
-                    "campaignPrice": {
-                      "type": "number"
-                    },
-                    "quota": {
-                      "type": "number"
-                    },
-                    "originalPrice": {
-                      "type": "number"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "PENDING",
-                        "APPROVED",
-                        "REJECTED",
-                        "WITHDRAWN",
-                        "CANCELLED"
-                      ]
-                    },
-                    "reviewNote": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "reviewedAt": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "createdAt": {
-                      "type": "string"
-                    },
-                    "slot": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "number"
-                        },
-                        "label": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "startAt": {
-                          "type": "string"
-                        },
-                        "endAt": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "label",
-                        "startAt",
-                        "endAt"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "sku": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "number"
-                        },
-                        "value": {
-                          "type": "string"
-                        },
-                        "price": {
-                          "type": "number"
-                        },
-                        "stock": {
-                          "type": "number"
-                        },
-                        "images": {},
-                        "product": {
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "number"
-                            },
-                            "translations": {
-                              "type": "array",
-                              "items": {
-                                "type": "object",
-                                "properties": {
-                                  "name": {
-                                    "type": "string"
-                                  }
-                                },
-                                "required": [
-                                  "name"
-                                ],
-                                "additionalProperties": false
-                              }
-                            }
-                          },
-                          "required": [
-                            "id",
-                            "translations"
-                          ],
-                          "additionalProperties": false
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "value",
-                        "price",
-                        "stock",
-                        "images",
-                        "product"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "campaign": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "number"
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "slug": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "DRAFT",
-                            "UPCOMING",
-                            "RUNNING",
-                            "ENDED",
-                            "CANCELLED"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "name",
-                        "slug",
-                        "status"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "campaignId",
-                    "slotId",
-                    "sellerId",
-                    "productId",
-                    "skuId",
-                    "campaignPrice",
-                    "quota",
-                    "originalPrice",
-                    "status",
-                    "reviewNote",
-                    "reviewedAt",
-                    "createdAt",
-                    "slot",
-                    "sku"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "seller-campaigns"
-        ]
-      }
-    },
-    "/seller/campaigns/registrations/{registrationId}/withdraw": {
-      "post": {
-        "operationId": "SellerCampaignController_withdraw",
-        "parameters": [
-          {
-            "name": "registrationId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "number"
-                    },
-                    "campaignId": {
-                      "type": "number"
-                    },
-                    "slotId": {
-                      "type": "number"
-                    },
-                    "sellerId": {
-                      "type": "number"
-                    },
-                    "productId": {
-                      "type": "number"
-                    },
-                    "skuId": {
-                      "type": "number"
-                    },
-                    "campaignPrice": {
-                      "type": "number"
-                    },
-                    "quota": {
-                      "type": "number"
-                    },
-                    "originalPrice": {
-                      "type": "number"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "PENDING",
-                        "APPROVED",
-                        "REJECTED",
-                        "WITHDRAWN",
-                        "CANCELLED"
-                      ]
-                    },
-                    "reviewNote": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "reviewedAt": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "createdAt": {
-                      "type": "string"
-                    },
-                    "slot": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "number"
-                        },
-                        "label": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "startAt": {
-                          "type": "string"
-                        },
-                        "endAt": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "label",
-                        "startAt",
-                        "endAt"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "sku": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "number"
-                        },
-                        "value": {
-                          "type": "string"
-                        },
-                        "price": {
-                          "type": "number"
-                        },
-                        "stock": {
-                          "type": "number"
-                        },
-                        "images": {},
-                        "product": {
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "number"
-                            },
-                            "translations": {
-                              "type": "array",
-                              "items": {
-                                "type": "object",
-                                "properties": {
-                                  "name": {
-                                    "type": "string"
-                                  }
-                                },
-                                "required": [
-                                  "name"
-                                ],
-                                "additionalProperties": false
-                              }
-                            }
-                          },
-                          "required": [
-                            "id",
-                            "translations"
-                          ],
-                          "additionalProperties": false
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "value",
-                        "price",
-                        "stock",
-                        "images",
-                        "product"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "campaign": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "number"
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "slug": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "DRAFT",
-                            "UPCOMING",
-                            "RUNNING",
-                            "ENDED",
-                            "CANCELLED"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "name",
-                        "slug",
-                        "status"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "campaignId",
-                    "slotId",
-                    "sellerId",
-                    "productId",
-                    "skuId",
-                    "campaignPrice",
-                    "quota",
-                    "originalPrice",
-                    "status",
-                    "reviewNote",
-                    "reviewedAt",
-                    "createdAt",
-                    "slot",
-                    "sku"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "seller-campaigns"
-        ]
-      }
-    },
-    "/campaigns/by-slug/{slug}": {
-      "get": {
-        "operationId": "PublicCampaignController_bySlug",
-        "parameters": [
-          {
-            "name": "slug",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "number"
-                        },
-                        "slug": {
-                          "type": "string"
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "description": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "bannerUrl": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "DRAFT",
-                            "UPCOMING",
-                            "RUNNING",
-                            "ENDED",
-                            "CANCELLED"
-                          ]
-                        },
-                        "startAt": {
-                          "type": "string"
-                        },
-                        "endAt": {
-                          "type": "string"
-                        },
-                        "slots": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "number"
-                              },
-                              "label": {
-                                "anyOf": [
-                                  {
-                                    "type": "string"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ]
-                              },
-                              "startAt": {
-                                "type": "string"
-                              },
-                              "endAt": {
-                                "type": "string"
-                              },
-                              "live": {
-                                "type": "boolean"
-                              }
-                            },
-                            "required": [
-                              "id",
-                              "label",
-                              "startAt",
-                              "endAt",
-                              "live"
-                            ],
-                            "additionalProperties": false
-                          }
-                        },
-                        "items": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "slotId": {
-                                "type": "number"
-                              },
-                              "productId": {
-                                "type": "number"
-                              },
-                              "skuId": {
-                                "type": "number"
-                              },
-                              "productName": {
-                                "type": "string"
-                              },
-                              "skuValue": {
-                                "type": "string"
-                              },
-                              "image": {
-                                "anyOf": [
-                                  {
-                                    "type": "string"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ]
-                              },
-                              "price": {
-                                "type": "number"
-                              },
-                              "campaignPrice": {
-                                "type": "number"
-                              },
-                              "quota": {
-                                "type": "number"
-                              },
-                              "sold": {
-                                "type": "number"
-                              }
-                            },
-                            "required": [
-                              "slotId",
-                              "productId",
-                              "skuId",
-                              "productName",
-                              "skuValue",
-                              "image",
-                              "price",
-                              "campaignPrice",
-                              "quota",
-                              "sold"
-                            ],
-                            "additionalProperties": false
-                          }
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "slug",
-                        "name",
-                        "description",
-                        "bannerUrl",
-                        "status",
-                        "startAt",
-                        "endAt",
-                        "slots",
-                        "items"
-                      ],
-                      "additionalProperties": false
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "campaigns"
-        ]
-      }
-    },
     "/manage/campaigns": {
       "get": {
         "operationId": "AdminCampaignController_list",
@@ -35232,6 +34121,1117 @@
         },
         "tags": [
           "admin-campaigns"
+        ]
+      }
+    },
+    "/seller/campaigns": {
+      "get": {
+        "operationId": "SellerCampaignController_open",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "number"
+                      },
+                      "slug": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "bannerUrl": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "DRAFT",
+                          "UPCOMING",
+                          "RUNNING",
+                          "ENDED",
+                          "CANCELLED"
+                        ]
+                      },
+                      "registerStartAt": {
+                        "type": "string"
+                      },
+                      "registerEndAt": {
+                        "type": "string"
+                      },
+                      "startAt": {
+                        "type": "string"
+                      },
+                      "endAt": {
+                        "type": "string"
+                      },
+                      "minDiscountPercent": {
+                        "type": "number"
+                      },
+                      "maxPrice": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "categoryIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "maxSkusPerShop": {
+                        "type": "number"
+                      },
+                      "maxQuotaPerSku": {
+                        "type": "number"
+                      },
+                      "perUserLimit": {
+                        "type": "number"
+                      },
+                      "cancelReason": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      },
+                      "updatedAt": {
+                        "type": "string"
+                      },
+                      "slots": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "number"
+                            },
+                            "label": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "startAt": {
+                              "type": "string"
+                            },
+                            "endAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "label",
+                            "startAt",
+                            "endAt"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "registrationOpen": {
+                        "type": "boolean"
+                      },
+                      "myRegistrations": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "slug",
+                      "name",
+                      "description",
+                      "bannerUrl",
+                      "status",
+                      "registerStartAt",
+                      "registerEndAt",
+                      "startAt",
+                      "endAt",
+                      "minDiscountPercent",
+                      "maxPrice",
+                      "categoryIds",
+                      "maxSkusPerShop",
+                      "maxQuotaPerSku",
+                      "perUserLimit",
+                      "cancelReason",
+                      "createdAt",
+                      "updatedAt",
+                      "slots",
+                      "registrationOpen",
+                      "myRegistrations"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "seller-campaigns"
+        ]
+      }
+    },
+    "/seller/campaigns/registrations": {
+      "get": {
+        "operationId": "SellerCampaignController_mine",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "required": false,
+            "in": "query",
+            "x-nestjs_zod-uses-3-point-1-syntax": true,
+            "schema": {
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "number"
+                      },
+                      "campaignId": {
+                        "type": "number"
+                      },
+                      "slotId": {
+                        "type": "number"
+                      },
+                      "sellerId": {
+                        "type": "number"
+                      },
+                      "productId": {
+                        "type": "number"
+                      },
+                      "skuId": {
+                        "type": "number"
+                      },
+                      "campaignPrice": {
+                        "type": "number"
+                      },
+                      "quota": {
+                        "type": "number"
+                      },
+                      "originalPrice": {
+                        "type": "number"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "PENDING",
+                          "APPROVED",
+                          "REJECTED",
+                          "WITHDRAWN",
+                          "CANCELLED"
+                        ]
+                      },
+                      "reviewNote": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "reviewedAt": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      },
+                      "slot": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "label": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "startAt": {
+                            "type": "string"
+                          },
+                          "endAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "startAt",
+                          "endAt"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "sku": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "price": {
+                            "type": "number"
+                          },
+                          "stock": {
+                            "type": "number"
+                          },
+                          "images": {},
+                          "product": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "number"
+                              },
+                              "translations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "name"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "translations"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "value",
+                          "price",
+                          "stock",
+                          "images",
+                          "product"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "campaign": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "slug": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "DRAFT",
+                              "UPCOMING",
+                              "RUNNING",
+                              "ENDED",
+                              "CANCELLED"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "slug",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "campaignId",
+                      "slotId",
+                      "sellerId",
+                      "productId",
+                      "skuId",
+                      "campaignPrice",
+                      "quota",
+                      "originalPrice",
+                      "status",
+                      "reviewNote",
+                      "reviewedAt",
+                      "createdAt",
+                      "slot",
+                      "sku"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "seller-campaigns"
+        ]
+      }
+    },
+    "/seller/campaigns/{id}/registrations": {
+      "post": {
+        "operationId": "SellerCampaignController_register",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "slotId": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "skuId": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "campaignPrice": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "quota": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "slotId",
+                  "skuId",
+                  "campaignPrice",
+                  "quota"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "campaignId": {
+                      "type": "number"
+                    },
+                    "slotId": {
+                      "type": "number"
+                    },
+                    "sellerId": {
+                      "type": "number"
+                    },
+                    "productId": {
+                      "type": "number"
+                    },
+                    "skuId": {
+                      "type": "number"
+                    },
+                    "campaignPrice": {
+                      "type": "number"
+                    },
+                    "quota": {
+                      "type": "number"
+                    },
+                    "originalPrice": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "APPROVED",
+                        "REJECTED",
+                        "WITHDRAWN",
+                        "CANCELLED"
+                      ]
+                    },
+                    "reviewNote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "reviewedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "slot": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "label": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "startAt": {
+                          "type": "string"
+                        },
+                        "endAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "startAt",
+                        "endAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "sku": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "price": {
+                          "type": "number"
+                        },
+                        "stock": {
+                          "type": "number"
+                        },
+                        "images": {},
+                        "product": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "number"
+                            },
+                            "translations": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "translations"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "value",
+                        "price",
+                        "stock",
+                        "images",
+                        "product"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "campaign": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "DRAFT",
+                            "UPCOMING",
+                            "RUNNING",
+                            "ENDED",
+                            "CANCELLED"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "slug",
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "campaignId",
+                    "slotId",
+                    "sellerId",
+                    "productId",
+                    "skuId",
+                    "campaignPrice",
+                    "quota",
+                    "originalPrice",
+                    "status",
+                    "reviewNote",
+                    "reviewedAt",
+                    "createdAt",
+                    "slot",
+                    "sku"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "seller-campaigns"
+        ]
+      }
+    },
+    "/seller/campaigns/registrations/{registrationId}/withdraw": {
+      "post": {
+        "operationId": "SellerCampaignController_withdraw",
+        "parameters": [
+          {
+            "name": "registrationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "campaignId": {
+                      "type": "number"
+                    },
+                    "slotId": {
+                      "type": "number"
+                    },
+                    "sellerId": {
+                      "type": "number"
+                    },
+                    "productId": {
+                      "type": "number"
+                    },
+                    "skuId": {
+                      "type": "number"
+                    },
+                    "campaignPrice": {
+                      "type": "number"
+                    },
+                    "quota": {
+                      "type": "number"
+                    },
+                    "originalPrice": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "APPROVED",
+                        "REJECTED",
+                        "WITHDRAWN",
+                        "CANCELLED"
+                      ]
+                    },
+                    "reviewNote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "reviewedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "slot": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "label": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "startAt": {
+                          "type": "string"
+                        },
+                        "endAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "startAt",
+                        "endAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "sku": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "price": {
+                          "type": "number"
+                        },
+                        "stock": {
+                          "type": "number"
+                        },
+                        "images": {},
+                        "product": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "number"
+                            },
+                            "translations": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "translations"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "value",
+                        "price",
+                        "stock",
+                        "images",
+                        "product"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "campaign": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "DRAFT",
+                            "UPCOMING",
+                            "RUNNING",
+                            "ENDED",
+                            "CANCELLED"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "slug",
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "campaignId",
+                    "slotId",
+                    "sellerId",
+                    "productId",
+                    "skuId",
+                    "campaignPrice",
+                    "quota",
+                    "originalPrice",
+                    "status",
+                    "reviewNote",
+                    "reviewedAt",
+                    "createdAt",
+                    "slot",
+                    "sku"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "seller-campaigns"
+        ]
+      }
+    },
+    "/campaigns/by-slug/{slug}": {
+      "get": {
+        "operationId": "PublicCampaignController_bySlug",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "bannerUrl": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "DRAFT",
+                            "UPCOMING",
+                            "RUNNING",
+                            "ENDED",
+                            "CANCELLED"
+                          ]
+                        },
+                        "startAt": {
+                          "type": "string"
+                        },
+                        "endAt": {
+                          "type": "string"
+                        },
+                        "slots": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "number"
+                              },
+                              "label": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "startAt": {
+                                "type": "string"
+                              },
+                              "endAt": {
+                                "type": "string"
+                              },
+                              "live": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "label",
+                              "startAt",
+                              "endAt",
+                              "live"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "slotId": {
+                                "type": "number"
+                              },
+                              "productId": {
+                                "type": "number"
+                              },
+                              "skuId": {
+                                "type": "number"
+                              },
+                              "productName": {
+                                "type": "string"
+                              },
+                              "skuValue": {
+                                "type": "string"
+                              },
+                              "image": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "price": {
+                                "type": "number"
+                              },
+                              "campaignPrice": {
+                                "type": "number"
+                              },
+                              "quota": {
+                                "type": "number"
+                              },
+                              "sold": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "slotId",
+                              "productId",
+                              "skuId",
+                              "productName",
+                              "skuValue",
+                              "image",
+                              "price",
+                              "campaignPrice",
+                              "quota",
+                              "sold"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "slug",
+                        "name",
+                        "description",
+                        "bannerUrl",
+                        "status",
+                        "startAt",
+                        "endAt",
+                        "slots",
+                        "items"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "campaigns"
         ]
       }
     },

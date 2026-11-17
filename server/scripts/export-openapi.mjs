@@ -13,7 +13,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 async function exportOpenApi() {
   const { AppModule } = await import('../dist/src/app.module.js');
-  const { buildSwaggerConfig } = await import('../dist/src/shared/swagger/swagger-config.js');
+  const { buildSwaggerConfig } = await import('../dist/src/core/swagger/swagger-config.js');
 
   const app = await NestFactory.create(AppModule, { logger: false });
   const document = SwaggerModule.createDocument(app, buildSwaggerConfig());
