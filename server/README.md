@@ -5,12 +5,34 @@ Xây dựng trên NestJS 11, Prisma 7 (PostgreSQL), Zod (validate + serialize) v
 
 ## Công nghệ
 
-- **NestJS 11** + TypeScript, kiến trúc module theo route (`src/routes/*`)
-- **Prisma 7** với PostgreSQL, quản lý migration (`prisma/migrations`)
-- **nestjs-zod**: validate mọi input bằng DTO Zod + interceptor serialize response
-- **JWT** access (15m) + refresh token (7d) lưu DB, rotation khi refresh
-- **Google OAuth**, **OTP qua email** (Resend + React Email), **TOTP 2FA** (otplib)
-- Swagger/OpenAPI tự động (`/swagger`), generate client FE bằng orval
+- **NestJS 11** + TypeScript
+- **Prisma 7** với PostgreSQL (45 bảng, migration trong `prisma/migrations`)
+- **nestjs-zod**: validate input bằng DTO Zod + serialize response
+- **JWT** access (15 phút) + refresh token (7 ngày) lưu DB, xoay vòng khi refresh
+- **Google OAuth**, **OTP qua email** (Resend / SMTP), **TOTP 2FA** (otplib)
+- Thanh toán **VNPAY** và **VietQR**
+- Swagger/OpenAPI (`/swagger`), FE sinh client bằng orval
+
+## Cấu trúc `src/`
+
+```
+src/
+├── main.ts, app.module.ts
+├── core/      # hạ tầng dùng chung: config, prisma, guards, decorators, filters, pipes, i18n, mail, jobs, events, swagger
+├── domain/    # nghiệp vụ lõi nhiều module cùng dùng: repositories, pricing, inventory, shipping, orders, catalog
+├── common/    # hằng số và hàm tiện ích thuần
+└── modules/   # mỗi nhóm nghiệp vụ một thư mục, bên trong là các module NestJS
+    ├── identity/       auth, user, profile, access-control, sub-account
+    ├── catalog/        product, category, brand, inventory, review, wishlist, bulk
+    ├── ordering/       cart, order, payment, address
+    ├── logistics/      shipping, fulfillment, returns
+    ├── marketing/      promotion, campaign, social
+    ├── finance/        wallet, analytics, risk
+    ├── shop/           settings, page, customers, performance
+    ├── communication/  chat, notification
+    ├── ai/             core, buyer-assistant, seller-assistant
+    └── platform/       media, language, jobs, health
+```
 
 ## Chức năng chính
 
@@ -28,37 +50,18 @@ Xây dựng trên NestJS 11, Prisma 7 (PostgreSQL), Zod (validate + serialize) v
 ## Cài đặt & chạy
 
 ```bash
-npm install                 # + prisma generate (postinstall)
-cp .env.example .env        # điền DATABASE_URL, JWT_SECRET...
-npx prisma migrate dev      # áp migration (hoặc: node scripts/apply-migration.mjs)
+docker compose up -d        # PostgreSQL cho dev
+cp .env.example .env        # điền JWT_SECRET...
+npm ci                      # kèm prisma generate (postinstall)
+npx prisma migrate deploy   # áp toàn bộ migration
+npm run db:seed             # dữ liệu mẫu, tài khoản ghi ở đầu prisma/seed.ts
 npm run start:dev           # watch mode, mặc định :3000
 ```
 
-## Seed dữ liệu demo
+## Lệnh thường dùng
 
-```bash
-# Biên dịch script sang dist rồi chạy (môi trường sandbox không dùng được tsx/esbuild)
-npx tsc scripts/seed-demo.ts --outDir dist --module nodenext --moduleResolution nodenext \
-  --target ES2023 --esModuleInterop --skipLibCheck --declaration false --sourceMap false \
-  --incremental false --experimentalDecorators --emitDecoratorMetadata --types node
-node dist/scripts/seed-demo.js
-```
-
-Seed tạo: 15 thương hiệu, 20 danh mục, ~53 sản phẩm có ảnh thật, 70+ đánh giá,
-~60 đơn hàng lịch sử (biểu đồ doanh thu), seller demo, permission đầy đủ.
-**Idempotent** — chạy lại an toàn.
-
-Tài khoản demo (mật khẩu `123456`):
-
-| Email | Vai trò |
-|---|---|
-| admin@test.com | ADMIN |
-| seller@test.com | SELLER (shop "Seller A") |
-| minh@test.com | USER (có đơn đã giao → đánh giá được) |
-
-## Tiện ích
-
-- `npm run swagger:export` — xuất `openapi.json` (FE dùng orval sinh hooks)
-- `scripts/seed-demo.ts` — seed dữ liệu demo
-- `scripts/apply-migration.mjs` — áp migration thủ công (khi sandbox chặn prisma engine)
-- `scripts/assign-admin-perms.ts` — đồng bộ mọi permission cho ADMIN
+- `npm run lint` — ESLint (kèm `--fix`)
+- `npm run build` — biên dịch ra `dist/`
+- `npm run swagger:export` — xuất `openapi.json` (chạy sau `npm run build`)
+- `npx tsx scripts/<tên>.ts` — các script dữ liệu demo (`seed-demo`, `seed-rich-skus`, `polish-catalog`...)
+- `node scripts/reconcile-inventory.mjs`, `node scripts/reconcile-wallets.mjs` — đối soát tồn kho / ví

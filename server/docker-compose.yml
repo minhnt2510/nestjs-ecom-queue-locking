@@ -1,38 +1,25 @@
+# Database cho môi trường phát triển:  docker compose up -d
+# Giá trị mặc định khớp với DATABASE_URL trong .env.example; đổi bằng biến môi trường
+# (vd. POSTGRES_PORT=5433 docker compose up -d khi cổng 5432 đã bị chiếm).
+# Chạy cả hệ thống (database + backend + frontend + HTTPS): xem deploy/docker-compose.yml.
 services:
   postgres:
     image: postgres:16-alpine
     container_name: khoaluan-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: nguyentanminh
-      POSTGRES_PASSWORD: "123456"
-      POSTGRES_DB: nestjs_ecom_KhoaLuanTotNghiep
+      POSTGRES_USER: ${POSTGRES_USER:-nguyentanminh}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-123456}
+      POSTGRES_DB: ${POSTGRES_DB:-nestjs_ecom_KhoaLuanTotNghiep}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U nguyentanminh -d nestjs_ecom_KhoaLuanTotNghiep"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
 
-  # ─────────────────────────────────────────────────
-  # Khi deploy backend bằng Docker, thêm service sau
-  # và mount volume uploads để ảnh không bị mất:
-  #
-  # server:
-  #   build: .
-  #   ports:
-  #     - "3000:3000"
-  #   volumes:
-  #     - server_uploads:/app/uploads   # <-- QUAN TRỌNG: persist local uploads
-  #   env_file: .env
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  # ─────────────────────────────────────────────────
-
 volumes:
   postgres_data:
-  # server_uploads:  # bỏ comment khi thêm service backend vào compose

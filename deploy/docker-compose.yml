@@ -30,9 +30,8 @@ services:
       PORT: 3000
       FRONTEND_URL: https://${WEB_DOMAIN:?Thiếu WEB_DOMAIN trong deploy/.env}
     volumes:
-      # Ảnh upload và file Studio phải nằm ngoài container để không mất khi deploy lại.
+      # Ảnh upload phải nằm ngoài container để không mất khi deploy lại.
       - uploads:/app/uploads
-      - private_storage:/app/private-storage
     depends_on:
       db:
         condition: service_healthy
@@ -60,6 +59,5 @@ services:
 volumes:
   db_data:
   uploads:
-  private_storage:
   caddy_data:
   caddy_config:

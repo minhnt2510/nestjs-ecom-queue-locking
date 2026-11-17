@@ -10,7 +10,7 @@ design system riêng (warm ivory, garnet + gold, serif Cormorant Garamond).
 - **Tailwind CSS 4** + `tokens.css` (design tokens theo `design.md`)
 - **TanStack Query** — cache server state, mutation, invalidation
 - **React Router 7** — route guard theo role (`RequireRole`)
-- **orval** — sinh toàn bộ `src/api/hooks.ts` từ `server/openapi.json`
+- **orval** — sinh `src/api/generated/*` từ `server/openapi.json` (`src/api/hooks.ts` gom lại để import)
 - **react-hook-form + zod**, **sonner** (toast), **lucide-react** (icon)
 
 ## Chức năng theo đối tượng
@@ -33,18 +33,22 @@ npm run dev          # Vite dev server (mặc định :5173, proxy API tới :30
 
 ```bash
 cd ../server && npm run swagger:export   # xuất openapi.json
-cd ../client/my-app && npm run api:gen   # orval → src/api/hooks.ts
+cd ../client/my-app && npm run api:gen   # orval → src/api/generated + src/api/hooks.ts
 ```
 
 ## Cấu trúc
 
 ```
 src/
-├── api/          # hooks.ts (orval), http.ts (axios + refresh token), token.ts
-├── auth/         # AuthContext (login/register/logout, gộp giỏ khách), RequireAuth, RequireRole
-├── components/   # AppShell, ProductCard, ReviewSection, WishlistButton, RevenueBars, ui/*
-├── lib/          # format, useCart (giỏ server + guest), useWishlist, guestCart
-└── pages/        # Home, Products, ProductDetail, Cart, Orders, Profile, Wishlist, ...
-    ├── seller/   # kênh người bán
-    └── admin/    # quản trị
+├── main.tsx, index.css
+├── app/        # routes.tsx (bảng định tuyến), layout/ (AppShell, footer, menu, chuông thông báo)
+├── api/        # http.ts (axios + refresh token), token.ts, hooks.ts, generated/ (orval — không sửa tay)
+├── shared/     # ui/ (Button, Dialog, Field...), components/, lib/ (format, i18n, socket, qr...)
+└── features/   # mỗi tính năng một thư mục, bên trong chia pages/ components/ lib/ api/
+    ├── auth, account, home, catalog, reviews, checkout, orders, returns
+    ├── feed, events, storefront, chat, notifications, assistant, info
+    ├── seller/     # kênh người bán
+    └── admin/      # quản trị
 ```
+
+Quy ước: file trang nằm trong `pages/`, thành phần giao diện trong `components/`, hook và hàm trong `lib/`.

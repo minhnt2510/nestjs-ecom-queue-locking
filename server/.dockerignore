@@ -3,7 +3,6 @@ dist
 generated
 coverage
 uploads
-private-storage
 logs
 *.log
 *.dump
