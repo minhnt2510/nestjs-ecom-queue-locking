@@ -32,7 +32,17 @@ async function main() {
   // Seller 52: Gốm Mộc Sài Gòn -> GOMMOC200K (200k off min 1.5M) & FREESHIPGOM (Freeship max 40k)
 
   const sellers = await prisma.user.findMany({
-    where: { email: { in: ['maison@atelier.com', 'heritage@oxford.com', 'chrono@heritage.com', 'larome@perfume.com', 'nordic@living.com'] } },
+    where: {
+      email: {
+        in: [
+          'maison@atelier.com',
+          'heritage@oxford.com',
+          'chrono@heritage.com',
+          'larome@perfume.com',
+          'nordic@living.com',
+        ],
+      },
+    },
     select: { id: true, email: true, shopName: true },
   });
 
@@ -110,7 +120,9 @@ async function main() {
   for (const v of sampleVouchers) {
     const sellerId = sellerMap.get(v.email);
     if (!sellerId) continue;
-    const existing = await prisma.promotion.findFirst({ where: { code: v.code } });
+    const existing = await prisma.promotion.findFirst({
+      where: { code: v.code },
+    });
     if (!existing) {
       await prisma.promotion.create({
         data: {

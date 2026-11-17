@@ -14,10 +14,7 @@
     "jsx": "react-jsx",
     "sourceMap": true,
     "outDir": "./dist",
-    "types": [
-      "node",
-      "jest"
-    ],
+    "types": ["node"],
     "incremental": true,
     "skipLibCheck": true,
     "strictNullChecks": true,

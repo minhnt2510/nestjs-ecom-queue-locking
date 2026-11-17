@@ -6,10 +6,14 @@ const adapter = new PrismaPg({ connectionString: process.env['DATABASE_URL'] });
 const prisma = new PrismaClient({ adapter });
 
 async function applyAssets() {
-  console.log('🚀 Bắt đầu cập nhật toàn bộ ảnh & video Pinterest cục bộ vào Database...');
+  console.log(
+    '🚀 Bắt đầu cập nhật toàn bộ ảnh & video Pinterest cục bộ vào Database...',
+  );
 
   // 1. Cập nhật User & Shop Settings
-  console.log('  → Cập nhật logo, avatar, banner cho các shop và người dùng...');
+  console.log(
+    '  → Cập nhật logo, avatar, banner cho các shop và người dùng...',
+  );
   await prisma.user.updateMany({
     where: { email: 'minhnt2510@gmail.com' },
     data: { avatar: '/uploads/feed/koc_reviews/rev_img_01.jpg' },
@@ -213,7 +217,9 @@ async function applyAssets() {
     });
   }
 
-  console.log('✅ Đã cập nhật thành công 100% tài nguyên ảnh thực tế vào Database!');
+  console.log(
+    '✅ Đã cập nhật thành công 100% tài nguyên ảnh thực tế vào Database!',
+  );
   await prisma.$disconnect();
 }
 

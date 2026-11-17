@@ -3,8 +3,8 @@ import bcrypt from 'bcrypt';
 import {
   SELLER_PERMISSIONS,
   USER_PERMISSIONS,
-} from '../src/shared/constants/role.constants.js';
-import { PrismaService } from '../src/shared/services/prisma.service.js';
+} from '../src/common/constants/role.constants.js';
+import { PrismaService } from '../src/core/prisma/prisma.service.js';
 
 const prisma = new PrismaService();
 

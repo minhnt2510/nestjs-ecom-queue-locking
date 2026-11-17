@@ -12,7 +12,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client.js';
-import { storedVariants } from '../src/shared/repositories/product.includes.js';
+import { storedVariants } from '../src/domain/repositories/product.includes.js';
 import {
   BRANDS,
   brandLogoSvg,

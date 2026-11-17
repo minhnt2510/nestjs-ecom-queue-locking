@@ -1598,10 +1598,11 @@ async function seed() {
   });
 
   for (const ep of existingProducts) {
-    if (ep.skus.length > 0 && ep.skus[0].images.length > 2) {
+    const images = ep.skus[0]?.images;
+    if (Array.isArray(images) && images.length > 2) {
       await prisma.sKU.update({
         where: { id: ep.skus[0].id },
-        data: { images: [ep.skus[0].images[0]] },
+        data: { images: [images[0]] as never },
       });
     }
   }

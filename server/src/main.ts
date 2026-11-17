@@ -5,9 +5,9 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { SwaggerModule } from '@nestjs/swagger';
 import { join } from 'path';
 import { AppModule } from './app.module.js';
-import { ConfigService } from './shared/config/config.service.js';
-import { buildSwaggerConfig } from './shared/swagger/swagger-config.js';
-import { CatchEverythingFilter } from './shared/filters/catch-everything.filter.js';
+import { ConfigService } from './core/config/config.service.js';
+import { buildSwaggerConfig } from './core/swagger/swagger-config.js';
+import { CatchEverythingFilter } from './core/filters/catch-everything.filter.js';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);

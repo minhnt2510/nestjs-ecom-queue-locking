@@ -16,7 +16,7 @@ import 'dotenv/config';
 import bcrypt from 'bcrypt';
 import { Prisma } from '../generated/prisma/client.js';
 import { buildVariants } from './lib/variants.js';
-import { PrismaService } from '../src/shared/services/prisma.service.js';
+import { PrismaService } from '../src/core/prisma/prisma.service.js';
 
 const prisma = new PrismaService();
 

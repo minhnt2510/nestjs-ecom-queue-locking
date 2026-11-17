@@ -1,67 +1,66 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
-import { AppController } from './app.controller.js';
-import { HealthController } from './health.controller.js';
-import { SharedModule } from './shared/shared.module.js';
-import { AuthGuard } from './shared/guards/auth.guard.js';
-import { PermissionGuard } from './shared/guards/permission.guard.js';
+import { GoogleCallbackRedirectController } from './modules/identity/auth/google-callback-redirect.controller.js';
+import { HealthController } from './modules/platform/health/health.controller.js';
+import { CoreModule } from './core/core.module.js';
+import { DomainModule } from './domain/domain.module.js';
+import { AuthGuard } from './core/guards/auth.guard.js';
+import { PermissionGuard } from './core/guards/permission.guard.js';
 // Tài khoản, phân quyền, nhật ký
-import { AuthModule } from './routes/identity/auth/auth.module.js';
-import { PermissionModule } from './routes/identity/permission/permission.module.js';
-import { ProfileModule } from './routes/identity/profile/profile.module.js';
-import { RoleModule } from './routes/identity/role/role.module.js';
-import { SubAccountModule } from './routes/identity/sub-account/sub-account.module.js';
-import { UserModule } from './routes/identity/user/user.module.js';
+import { AuthModule } from './modules/identity/auth/auth.module.js';
+import { ProfileModule } from './modules/identity/profile/profile.module.js';
+import { AccessControlModule } from './modules/identity/access-control/access-control.module.js';
+import { SubAccountModule } from './modules/identity/sub-account/sub-account.module.js';
+import { UserModule } from './modules/identity/user/user.module.js';
 // Sản phẩm, danh mục, kho
-import { BrandModule } from './routes/product-catalog/brand/brand.module.js';
-import { CatalogModule } from './routes/product-catalog/catalog/catalog.module.js';
-import { CategoryModule } from './routes/product-catalog/category/category.module.js';
-import { InventoryModule } from './routes/product-catalog/inventory/inventory.module.js';
-import { ProductModule } from './routes/product-catalog/product/product.module.js';
-import { ReviewModule } from './routes/product-catalog/review/review.module.js';
-import { WishlistModule } from './routes/product-catalog/wishlist/wishlist.module.js';
+import { BrandModule } from './modules/catalog/brand/brand.module.js';
+import { CatalogModule } from './modules/catalog/bulk/catalog.module.js';
+import { CategoryModule } from './modules/catalog/category/category.module.js';
+import { InventoryModule } from './modules/catalog/inventory/inventory.module.js';
+import { ProductModule } from './modules/catalog/product/product.module.js';
+import { ReviewModule } from './modules/catalog/review/review.module.js';
+import { WishlistModule } from './modules/catalog/wishlist/wishlist.module.js';
 // Giỏ hàng, đặt hàng, thanh toán
-import { AddressModule } from './routes/ordering/address/address.module.js';
-import { CartModule } from './routes/ordering/cart/cart.module.js';
-import { OrderModule } from './routes/ordering/order/order.module.js';
-import { PaymentModule } from './routes/ordering/payment/payment.module.js';
+import { AddressModule } from './modules/ordering/address/address.module.js';
+import { CartModule } from './modules/ordering/cart/cart.module.js';
+import { OrderModule } from './modules/ordering/order/order.module.js';
+import { PaymentModule } from './modules/ordering/payment/payment.module.js';
 // Vận chuyển, giao nhận, trả hàng
-import { FulfillmentModule } from './routes/logistics/fulfillment/fulfillment.module.js';
-import { ReturnsModule } from './routes/logistics/returns/returns.module.js';
-import { ShippingModule } from './routes/logistics/shipping/shipping.module.js';
+import { FulfillmentModule } from './modules/logistics/fulfillment/fulfillment.module.js';
+import { ReturnsModule } from './modules/logistics/returns/returns.module.js';
+import { ShippingModule } from './modules/logistics/shipping/shipping.module.js';
 // Khuyến mãi, chiến dịch, mạng xã hội
-import { AdminCampaignModule } from './routes/marketing/admin-campaign/admin-campaign.module.js';
-import { CampaignModule } from './routes/marketing/campaign/campaign.module.js';
-import { PromotionModule } from './routes/marketing/promotion/promotion.module.js';
-import { SellerSocialModule } from './routes/marketing/seller-social/seller-social.module.js';
+import { CampaignModule } from './modules/marketing/campaign/campaign.module.js';
+import { PromotionModule } from './modules/marketing/promotion/promotion.module.js';
+import { SellerSocialModule } from './modules/marketing/social/seller-social.module.js';
 // Kênh người bán
-import { CustomersModule } from './routes/seller-center/customers/customers.module.js';
-import { PerformanceModule } from './routes/seller-center/performance/performance.module.js';
-import { ShopPageModule } from './routes/seller-center/shop-page/shop-page.module.js';
-import { ShopSettingsModule } from './routes/seller-center/shop-settings/shop-settings.module.js';
+import { CustomersModule } from './modules/shop/customers/customers.module.js';
+import { PerformanceModule } from './modules/shop/performance/performance.module.js';
+import { ShopPageModule } from './modules/shop/page/shop-page.module.js';
+import { ShopSettingsModule } from './modules/shop/settings/shop-settings.module.js';
 // Tài chính, thống kê, rủi ro
-import { AnalyticsModule } from './routes/finance-analytics/analytics/analytics.module.js';
-import { FinanceModule } from './routes/finance-analytics/finance/finance.module.js';
-import { RiskModule } from './routes/finance-analytics/risk/risk.module.js';
+import { AnalyticsModule } from './modules/finance/analytics/analytics.module.js';
+import { FinanceModule } from './modules/finance/wallet/finance.module.js';
+import { RiskModule } from './modules/finance/risk/risk.module.js';
 // Dịch vụ AI
-import { AiModule } from './routes/ai-services/ai/ai.module.js';
-import { BuyerAssistantModule } from './routes/ai-services/buyer-assistant/buyer-assistant.module.js';
-import { SellerAssistantModule } from './routes/ai-services/seller-assistant/seller-assistant.module.js';
+import { AiModule } from './modules/ai/core/ai.module.js';
+import { BuyerAssistantModule } from './modules/ai/buyer-assistant/buyer-assistant.module.js';
+import { SellerAssistantModule } from './modules/ai/seller-assistant/seller-assistant.module.js';
 // Trò chuyện, thông báo
-import { ChatModule } from './routes/communication/chat/chat.module.js';
-import { NotificationModule } from './routes/communication/notification/notification.module.js';
+import { ChatModule } from './modules/communication/chat/chat.module.js';
+import { NotificationModule } from './modules/communication/notification/notification.module.js';
 // Hạ tầng dùng chung: media, ngôn ngữ, hàng đợi
-import { JobsModule } from './routes/platform/jobs/jobs.module.js';
-import { LanguageModule } from './routes/platform/language/language.module.js';
-import { MediaModule } from './routes/platform/media/media.module.js';
+import { JobsModule } from './modules/platform/jobs/jobs.module.js';
+import { LanguageModule } from './modules/platform/language/language.module.js';
+import { MediaModule } from './modules/platform/media/media.module.js';
 
 @Module({
   imports: [
-    SharedModule,
+    CoreModule,
+    DomainModule,
     AuthModule,
     LanguageModule,
-    RoleModule,
-    PermissionModule,
+    AccessControlModule,
     ProfileModule,
     UserModule,
     MediaModule,
@@ -89,7 +88,6 @@ import { MediaModule } from './routes/platform/media/media.module.js';
     ShippingModule,
     FulfillmentModule,
     CampaignModule,
-    AdminCampaignModule,
     CustomersModule,
     ShopPageModule,
     PerformanceModule,
@@ -98,7 +96,7 @@ import { MediaModule } from './routes/platform/media/media.module.js';
     SellerAssistantModule,
     BuyerAssistantModule,
   ],
-  controllers: [AppController, HealthController],
+  controllers: [GoogleCallbackRedirectController, HealthController],
   providers: [
     {
       provide: APP_GUARD,

@@ -8,7 +8,9 @@ export interface StoredVariant {
   options: Array<{ id: number; value: string }>;
 }
 
-export function buildVariants(defs: Array<{ name: string; options: string[] }>) {
+export function buildVariants(
+  defs: Array<{ name: string; options: string[] }>,
+) {
   let next = 1;
   const variants: StoredVariant[] = defs.map((d) => ({
     id: next++,
@@ -16,6 +18,8 @@ export function buildVariants(defs: Array<{ name: string; options: string[] }>) 
     options: d.options.map((value) => ({ id: next++, value })),
   }));
   const optionId = (variantName: string, value: string) =>
-    variants.find((v) => v.name === variantName)?.options.find((o) => o.value === value)?.id;
+    variants
+      .find((v) => v.name === variantName)
+      ?.options.find((o) => o.value === value)?.id;
   return { variants, optionId };
 }

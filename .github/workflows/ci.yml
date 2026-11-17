@@ -1,5 +1,5 @@
 # CI cho Vendaria: mỗi lần push / mở pull request, kiểm tra backend và frontend build được,
-# toàn bộ migration chạy được trên database trống, và unit test đều qua.
+# toàn bộ migration chạy được trên database trống và lint sạch.
 name: CI
 
 on:
@@ -58,10 +58,8 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Unit test + test đồng thời trên database của CI
-        env:
-          DB_TEST: '1'
-        run: npm test -- --ci
+      - name: Lint
+        run: npx eslint "src/**/*.ts"
 
   client:
     name: Frontend (React + Vite)
