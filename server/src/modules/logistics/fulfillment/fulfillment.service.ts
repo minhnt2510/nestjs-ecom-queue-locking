@@ -26,7 +26,7 @@ const errorText = (err: unknown) => {
     const msg = typeof body === 'string' ? body : body.message;
     return Array.isArray(msg) ? msg.join('; ') : (msg ?? err.message);
   }
-  return 'Lỗi không xác định';
+  return err instanceof Error ? err.message : 'Lỗi không xác định';
 };
 
 /**
