@@ -550,7 +550,6 @@ model PaymentIntent {
   userId               Int
   status               PaymentIntentStatus @default(PENDING)
   amount               Int
-  idempotencyKey       String              @unique @default(uuid())
   provider             String              @default("mock")
   voucherCode          String?
   voucherPromotionId   Int?

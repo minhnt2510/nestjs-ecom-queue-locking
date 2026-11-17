@@ -23,6 +23,7 @@ import {
   SuggestPriceDto,
 } from './dto/ai.dto.js';
 import { ShoppingAssistantService } from './shopping-assistant.service.js';
+import { SearchIntentService } from './search-intent.service.js';
 
 @ApiTags('ai')
 @ApiBearerAuth()
@@ -32,6 +33,7 @@ export class AiController {
   constructor(
     private readonly aiService: AiService,
     private readonly shopping: ShoppingAssistantService,
+    private readonly searchIntentService: SearchIntentService,
   ) {}
 
   @Post('shopping-assistant')
@@ -56,7 +58,7 @@ export class AiController {
   })
   @ZodSerializerDto(SearchIntentResponseDto)
   searchIntent(@Body() dto: SearchIntentDto) {
-    return this.shopping.parseSearchQuery(dto.query);
+    return this.searchIntentService.parseSearchQuery(dto.query);
   }
 
   @Post('generate-product-content')
