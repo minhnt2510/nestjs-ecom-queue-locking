@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { BaseRepository } from './base.repository.js';
+import { PrismaService } from '../services/prisma.service.js';
 
 @Injectable()
-export class BrandTranslationRepository extends BaseRepository {
+export class BrandTranslationRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
   async findByBrand(brandId: number) {
     return this.prisma.brandTranslation.findMany({
       where: { brandId },

@@ -33,7 +33,7 @@ export class SubAccountController {
   @Get()
   @RequirePermissions(PERMISSIONS.subAccount.read)
   @ApiZodOkResponse(SubAccountResponseDto.schema.array())
-  @ZodSerializerDto(SubAccountResponseDto)
+  @ZodSerializerDto([SubAccountResponseDto])
   findAll(@CurrentUser() user: AuthUser) {
     this.subAccountService.assertMainSeller(user);
     return this.subAccountService.findAll(user.shopId);

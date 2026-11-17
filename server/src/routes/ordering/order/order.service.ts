@@ -17,9 +17,8 @@ import { CartRepository } from '../../../shared/repositories/cart.repository.js'
 import { OrderRepository } from '../../../shared/repositories/order.repository.js';
 import { UserRepository } from '../../../shared/repositories/user.repository.js';
 import { MailService } from '../../../shared/services/mail.service.js';
-import { FinanceService } from '../../finance-analytics/finance/finance.service.js';
 import { NotificationService } from '../../communication/notification/notification.service.js';
-import { PaymentService } from '../payment/payment.service.js';
+import { PaymentRefundService } from '../payment/payment-refund.service.js';
 import { RiskService } from '../../finance-analytics/risk/risk.service.js';
 import {
   CreateOrderDto,
@@ -27,6 +26,9 @@ import {
   UpdateOrderStatusDto,
 } from './dto/order.dto.js';
 import { lineAmount } from '../../../shared/utils/money.js';
+import { OrderCheckoutRepository } from '../../../shared/repositories/order-checkout.repository.js';
+import { OrderStatusRepository } from '../../../shared/repositories/order-status.repository.js';
+import { WalletRevenueService } from '../../finance-analytics/finance/wallet-revenue.service.js';
 
 interface OrderWithSnapshots {
   id: number;
@@ -68,12 +70,14 @@ const STATUS_LABELS: Record<string, { label: string; note: string }> = {
 export class OrderService {
   constructor(
     private readonly orderRepository: OrderRepository,
+    private readonly checkout: OrderCheckoutRepository,
+    private readonly statuses: OrderStatusRepository,
     private readonly userRepository: UserRepository,
     private readonly mailService: MailService,
     private readonly messageService: MessageService,
-    private readonly financeService: FinanceService,
+    private readonly revenue: WalletRevenueService,
     private readonly notificationService: NotificationService,
-    private readonly paymentService: PaymentService,
+    private readonly paymentRefunds: PaymentRefundService,
     private readonly riskService: RiskService,
     private readonly cartRepository: CartRepository,
   ) {}
@@ -138,7 +142,7 @@ export class OrderService {
         'Đơn đang/đã trả hàng một phần. Xử lý trong mục Trả hàng của đơn.',
       );
     }
-    const updated = await this.orderRepository.updateStatus(
+    const updated = await this.statuses.updateStatus(
       id,
       dto.status,
       userId,
@@ -160,7 +164,7 @@ export class OrderService {
     expectedFrom: OrderStatus,
     reason: string,
   ) {
-    const updated = await this.orderRepository.updateStatus(
+    const updated = await this.statuses.updateStatus(
       orderId,
       status,
       0,
@@ -181,7 +185,7 @@ export class OrderService {
     orderId: number,
     confirmHours = DEFAULT_SLA.confirmHours,
   ) {
-    const updated = await this.orderRepository.updateStatus(
+    const updated = await this.statuses.updateStatus(
       orderId,
       'CANCELLED',
       0,
@@ -199,7 +203,7 @@ export class OrderService {
 
   /** Tự động hoá: hệ thống xác nhận đơn thay shop (ghi người thao tác SYSTEM; đơn đã đổi trạng thái thì báo Conflict). */
   async autoConfirmBySystem(orderId: number, note: string) {
-    const updated = await this.orderRepository.updateStatus(
+    const updated = await this.statuses.updateStatus(
       orderId,
       'PENDING_PICKUP',
       0,
@@ -217,7 +221,9 @@ export class OrderService {
 
   private async afterStatusChange(
     updated:
-      Awaited<ReturnType<OrderRepository['updateStatus']>> | null | undefined,
+      | Awaited<ReturnType<OrderStatusRepository['updateStatus']>>
+      | null
+      | undefined,
     status: string,
   ) {
     const dto = { status };
@@ -226,18 +232,18 @@ export class OrderService {
         this.riskService.evaluateOrderSafely(updated.id);
       // Ghi nhận doanh thu khi giao hàng; hoàn lại nếu trả hàng từ DELIVERED
       if (dto.status === 'DELIVERED') {
-        await this.financeService.creditOrderRevenue(updated.id);
+        await this.revenue.creditOrderRevenue(updated.id);
       } else if (
         dto.status === 'RETURNED' &&
         updated.previousStatus === 'DELIVERED'
       ) {
-        await this.financeService.refundOrderRevenue(updated.id);
-        await this.paymentService.requireRefundForOrder(
+        await this.revenue.refundOrderRevenue(updated.id);
+        await this.paymentRefunds.requireRefundForOrder(
           updated.id,
           'Đơn hàng đã trả hàng.',
         );
       } else if (dto.status === 'CANCELLED') {
-        await this.paymentService.requireRefundForOrder(
+        await this.paymentRefunds.requireRefundForOrder(
           updated.id,
           'Đơn hàng đã bị hủy.',
         );
@@ -269,7 +275,7 @@ export class OrderService {
         'Bạn không thể mua sản phẩm của chính gian hàng mình.',
       );
     }
-    const { orders, replayed } = await this.orderRepository.createOrder(
+    const { orders, replayed } = await this.checkout.createOrder(
       userId,
       dto.cartItemIds,
       {
@@ -305,14 +311,10 @@ export class OrderService {
     dto: { reasonCode: BuyerCancelReason; note?: string },
   ) {
     const reasonText = buyerCancelText(dto.reasonCode, dto.note);
-    const cancelled = await this.orderRepository.cancelOrder(
-      id,
-      userId,
-      reasonText,
-    );
+    const cancelled = await this.statuses.cancelOrder(id, userId, reasonText);
     if (cancelled) {
       this.riskService.evaluateOrderSafely(id);
-      await this.paymentService.requireRefundForOrder(
+      await this.paymentRefunds.requireRefundForOrder(
         id,
         `Người mua đã hủy đơn hàng: ${reasonText}.`,
       );
@@ -335,9 +337,9 @@ export class OrderService {
   }
 
   async confirmReceived(id: number, userId: number) {
-    const updated = await this.orderRepository.buyerConfirmReceived(id, userId);
+    const updated = await this.statuses.buyerConfirmReceived(id, userId);
     if (updated) {
-      await this.financeService.creditOrderRevenue(updated.id);
+      await this.revenue.creditOrderRevenue(updated.id);
 
       const meta = STATUS_LABELS['DELIVERED'];
       if (meta) {
@@ -376,12 +378,7 @@ export class OrderService {
     role: string,
   ) {
     // Only verify access, then update
-    return this.orderRepository.updateOrderNote(
-      id,
-      dto.sellerNote,
-      shopId,
-      role,
-    );
+    return this.statuses.updateOrderNote(id, dto.sellerNote, shopId, role);
   }
 
   /** Thông báo cho seller khi có đơn mới */

@@ -1,13 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { MessageService } from '../../../shared/messages/index.js';
 import { WishlistRepository } from '../../../shared/repositories/wishlist.repository.js';
-import { ProductRepository } from '../../../shared/repositories/product.repository.js';
+import { ProductReadRepository } from '../../../shared/repositories/product-read.repository.js';
 
 @Injectable()
 export class WishlistService {
   constructor(
     private readonly wishlistRepository: WishlistRepository,
-    private readonly productRepository: ProductRepository,
+    private readonly reads: ProductReadRepository,
     private readonly messageService: MessageService,
   ) {}
 
@@ -16,7 +16,7 @@ export class WishlistService {
   }
 
   async add(userId: number, productId: number) {
-    const product = await this.productRepository.findById(productId);
+    const product = await this.reads.findById(productId);
     if (!product || !product.isPublic) {
       throw new NotFoundException(this.messageService.t('productNotFound'));
     }

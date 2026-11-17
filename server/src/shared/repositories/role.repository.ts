@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client.js';
-import { BaseRepository } from './base.repository.js';
 import { PERMISSIONS } from '../constants/role.constants.js';
 import { withAdminAccessMutation } from './admin-access-policy.js';
 import { NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../services/prisma.service.js';
 
 /** Gán thêm quyền cho vai trò (bỏ trùng) bằng một câu UPDATE. Trả về { count } như createMany. */
 export async function addRolePermissions(
@@ -20,7 +20,9 @@ export async function addRolePermissions(
 }
 
 @Injectable()
-export class RoleRepository extends BaseRepository {
+export class RoleRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
   async findAll() {
     return this.prisma.role.findMany({
       where: { deletedAt: null },

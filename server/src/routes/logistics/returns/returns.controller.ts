@@ -36,6 +36,9 @@ import {
   ReturnListQueryDto,
 } from './dto/returns.dto.js';
 import { ReturnsService } from './returns.service.js';
+import { ReturnDisputeService } from './return-dispute.service.js';
+import { ReturnRefundService } from './return-refund.service.js';
+import { ShopReturnsService } from './shop-returns.service.js';
 
 /** Người mua trả hàng một phần (GĐ8.2). */
 @ApiTags('returns')
@@ -97,20 +100,23 @@ export class BuyerReturnsController {
 @Controller('seller/returns')
 @UseGuards(SellerRoleGuard)
 export class SellerReturnsController {
-  constructor(private readonly returns: ReturnsService) {}
+  constructor(
+    private readonly refunds: ReturnRefundService,
+    private readonly shopReturns: ShopReturnsService,
+  ) {}
 
   @Get()
   @RequirePermissions(PERMISSIONS.order.manage)
   @ApiZodOkResponse(ReturnDto.schema.array())
   list(@Query() q: ReturnListQueryDto, @CurrentUser() user: AuthUser) {
-    return this.returns.listForShop(user.shopId, q.status);
+    return this.shopReturns.listForShop(user.shopId, q.status);
   }
 
   @Get(':id')
   @RequirePermissions(PERMISSIONS.order.manage)
   @ApiZodOkResponse(ReturnDto)
   detail(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
-    return this.returns.detailForShop(id, user.shopId);
+    return this.shopReturns.detailForShop(id, user.shopId);
   }
 
   /** Shop mở hội thoại với người mua của yêu cầu trả hàng (để hỏi thêm thông tin trước khi duyệt/từ chối) */
@@ -121,7 +127,7 @@ export class SellerReturnsController {
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.returns.openChatForShop(id, user.shopId);
+    return this.shopReturns.openChatForShop(id, user.shopId);
   }
 
   @Post(':id/approve')
@@ -133,7 +139,7 @@ export class SellerReturnsController {
     @Body() dto: ApproveReturnDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.returns.approve(id, user.shopId, dto.note);
+    return this.shopReturns.approve(id, user.shopId, dto.note);
   }
 
   @Post(':id/reject')
@@ -145,7 +151,7 @@ export class SellerReturnsController {
     @Body() dto: RejectReturnDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.returns.reject(id, user.shopId, dto.reason);
+    return this.shopReturns.reject(id, user.shopId, dto.reason);
   }
 
   /** UC25: shop khiếu nại yêu cầu trả hàng lên sàn (chờ sàn phân xử). */
@@ -158,7 +164,7 @@ export class SellerReturnsController {
     @Body() dto: ShopDisputeReturnDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.returns.shopDispute(
+    return this.shopReturns.shopDispute(
       id,
       user.shopId,
       dto.note,
@@ -175,7 +181,7 @@ export class SellerReturnsController {
     @Body() dto: ReceiveReturnDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.returns.receive(id, user.shopId, user.sub, dto.items);
+    return this.shopReturns.receive(id, user.shopId, user.sub, dto.items);
   }
 
   /** Đơn COD: shop chuyển khoản hoàn cho người mua rồi ghi mã giao dịch. */
@@ -189,7 +195,7 @@ export class SellerReturnsController {
     @Body() dto: MarkRefundPaidDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.returns.markRefundPaid(
+    return this.refunds.markRefundPaid(
       id,
       refundId,
       { kind: 'SHOP', shopId: user.shopId },
@@ -205,23 +211,26 @@ export class SellerReturnsController {
 @Controller('manage/returns')
 @UseGuards(AdminManagementGuard)
 export class ManageReturnsController {
-  constructor(private readonly returns: ReturnsService) {}
+  constructor(
+    private readonly disputes: ReturnDisputeService,
+    private readonly refunds: ReturnRefundService,
+  ) {}
 
   @Get()
   list(@Query() q: ReturnListQueryDto) {
-    return this.returns.listForAdmin(q.status);
+    return this.disputes.listForAdmin(q.status);
   }
 
   @Get(':id')
   detail(@Param('id', ParseIntPipe) id: number) {
-    return this.returns.detailForAdmin(id);
+    return this.disputes.detailForAdmin(id);
   }
 
   /** Hồ sơ phân xử đầy đủ (trang chi tiết khiếu nại) */
   @Get(':id/case')
   @ApiZodOkResponse(ReturnCaseDto)
   caseFile(@Param('id', ParseIntPipe) id: number) {
-    return this.returns.caseForAdmin(id);
+    return this.disputes.caseForAdmin(id);
   }
 
   /** AI tóm tắt hồ sơ và đề xuất kết luận (chỉ tham khảo, admin vẫn tự bấm phân xử). */
@@ -231,7 +240,7 @@ export class ManageReturnsController {
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() admin: AuthUser,
   ) {
-    return this.returns.aiReviewForAdmin(id, admin.sub);
+    return this.disputes.aiReviewForAdmin(id, admin.sub);
   }
 
   @Post(':id/resolve')
@@ -241,7 +250,7 @@ export class ManageReturnsController {
     @Body() dto: ResolveDisputeDto,
     @CurrentUser() admin: AuthUser,
   ) {
-    return this.returns.resolveDispute(id, dto.decision, admin.sub, dto.note);
+    return this.disputes.resolveDispute(id, dto.decision, admin.sub, dto.note);
   }
 
   /** Đơn VNPAY: sàn hoàn qua cổng thanh toán rồi ghi mã hoàn. */
@@ -254,7 +263,7 @@ export class ManageReturnsController {
     @Body() dto: MarkRefundPaidDto,
     @CurrentUser() admin: AuthUser,
   ) {
-    return this.returns.markRefundPaid(
+    return this.refunds.markRefundPaid(
       id,
       refundId,
       { kind: 'ADMIN' },

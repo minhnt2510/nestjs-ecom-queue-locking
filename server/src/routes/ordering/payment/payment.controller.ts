@@ -29,12 +29,17 @@ import {
   PaymentResponseDto,
   ReviewRefundDto,
 } from './dto/payment.dto.js';
+import { PaymentRefundService } from './payment-refund.service.js';
+import { PaymentWebhookService } from './payment-webhook.service.js';
 import { PaymentService } from './payment.service.js';
 
 @ApiTags('payments')
 @Controller('buyer/payments')
 export class BuyerPaymentController {
-  constructor(private readonly payments: PaymentService) {}
+  constructor(
+    private readonly payments: PaymentService,
+    private readonly webhooks: PaymentWebhookService,
+  ) {}
 
   @Post('vnpay')
   @RequirePermissions(PERMISSIONS.order.create)
@@ -71,7 +76,7 @@ export class BuyerPaymentController {
   @IsPublic()
   @ApiZodOkResponse(PaymentResponseDto)
   handleVnpayReturn(@Query() query: Record<string, string | undefined>) {
-    return this.payments.handleVnpayReturn(query);
+    return this.webhooks.handleVnpayReturn(query);
   }
 
   @Get(':id')
@@ -109,7 +114,7 @@ export class BuyerPaymentController {
 @ApiTags('VNPAY IPN')
 @Controller('webhooks/vnpay')
 export class VnpayWebhookController {
-  constructor(private readonly payments: PaymentService) {}
+  constructor(private readonly webhooks: PaymentWebhookService) {}
 
   @Post('return')
   @IsPublic()
@@ -119,7 +124,7 @@ export class VnpayWebhookController {
     @Res({ passthrough: true }) res: Response,
   ) {
     res.setHeader('cache-control', 'no-store');
-    return this.payments.receiveVnpayReturn(body ?? {});
+    return this.webhooks.receiveVnpayReturn(body ?? {});
   }
 
   @Get()
@@ -129,7 +134,7 @@ export class VnpayWebhookController {
     @Res({ passthrough: true }) res: Response,
   ) {
     res.setHeader('cache-control', 'no-store');
-    return this.payments.receiveVnpayIpn(query);
+    return this.webhooks.receiveVnpayIpn(query);
   }
 
   @Post()
@@ -147,7 +152,7 @@ export class VnpayWebhookController {
       ...(query ?? {}),
       ...((body as Record<string, string | undefined>) ?? {}),
     };
-    return this.payments.receiveVnpayIpn(merged);
+    return this.webhooks.receiveVnpayIpn(merged);
   }
 }
 
@@ -155,7 +160,7 @@ export class VnpayWebhookController {
 @ApiTags('SePay webhook')
 @Controller('webhooks/sepay')
 export class SepayWebhookController {
-  constructor(private readonly payments: PaymentService) {}
+  constructor(private readonly webhooks: PaymentWebhookService) {}
 
   @Post()
   @IsPublic()
@@ -164,19 +169,19 @@ export class SepayWebhookController {
     @Headers('authorization') authorization: string | undefined,
     @Body() body: Record<string, unknown> | undefined,
   ) {
-    return this.payments.receiveSepayWebhook(authorization, body ?? {});
+    return this.webhooks.receiveSepayWebhook(authorization, body ?? {});
   }
 }
 
 @ApiTags('manage payments')
 @Controller('manage/payments')
 export class ManagePaymentController {
-  constructor(private readonly payments: PaymentService) {}
+  constructor(private readonly refunds: PaymentRefundService) {}
 
   @Get()
   @RequirePermissions(PERMISSIONS.finance.manage)
   findAll(@Query('status') status?: string) {
-    return this.payments.findManage(status);
+    return this.refunds.findManage(status);
   }
 
   @Patch(':id/refund')
@@ -187,6 +192,6 @@ export class ManagePaymentController {
     @Body() dto: ReviewRefundDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.payments.markRefunded(id, dto.note, user.sub);
+    return this.refunds.markRefunded(id, dto.note, user.sub);
   }
 }

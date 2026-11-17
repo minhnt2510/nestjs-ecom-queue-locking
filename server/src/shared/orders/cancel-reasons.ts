@@ -15,9 +15,15 @@ export const BUYER_CANCEL_REASONS = {
 } as const;
 
 export type BuyerCancelReason = keyof typeof BUYER_CANCEL_REASONS;
-export const BUYER_CANCEL_REASON_CODES = Object.keys(BUYER_CANCEL_REASONS) as [BuyerCancelReason, ...BuyerCancelReason[]];
+export const BUYER_CANCEL_REASON_CODES = Object.keys(BUYER_CANCEL_REASONS) as [
+  BuyerCancelReason,
+  ...BuyerCancelReason[],
+];
 
-export function buyerCancelText(code: BuyerCancelReason, note?: string | null): string {
+export function buyerCancelText(
+  code: BuyerCancelReason,
+  note?: string | null,
+): string {
   const label = BUYER_CANCEL_REASONS[code] ?? 'Lý do khác';
   const n = note?.trim();
   return n ? `${label} — ${n}` : label;

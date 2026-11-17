@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { NotificationType } from '../../../generated/prisma/client.js';
-import { BaseRepository } from './base.repository.js';
+import { PrismaService } from '../services/prisma.service.js';
 
 @Injectable()
-export class NotificationRepository extends BaseRepository {
+export class NotificationRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
   create(data: {
     userId: number;
     type: NotificationType;

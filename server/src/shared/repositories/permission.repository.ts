@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client.js';
-import { BaseRepository } from './base.repository.js';
 import { PERMISSIONS } from '../constants/role.constants.js';
 import { withAdminAccessMutation } from './admin-access-policy.js';
+import { PrismaService } from '../services/prisma.service.js';
 
 @Injectable()
-export class PermissionRepository extends BaseRepository {
+export class PermissionRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
   async findAll() {
     return this.prisma.permission.findMany({
       where: { deletedAt: null },

@@ -37,4 +37,6 @@ const permissionResponseSchema = z.object({
 
 export class CreatePermissionDto extends createZodDto(createPermissionSchema) {}
 export class UpdatePermissionDto extends createZodDto(updatePermissionSchema) {}
-export class PermissionResponseDto extends createZodDto(permissionResponseSchema) {}
+export class PermissionResponseDto extends createZodDto(
+  permissionResponseSchema,
+) {}

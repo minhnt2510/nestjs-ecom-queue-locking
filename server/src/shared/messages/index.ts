@@ -3,7 +3,8 @@ import { Injectable } from '@nestjs/common';
 const vi = {
   emailExists: 'Email đã tồn tại',
   invalidCredentials: 'Email hoặc mật khẩu không đúng',
-  accountBlocked: 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên',
+  accountBlocked:
+    'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên',
   userNotFound: 'Không tìm thấy người dùng',
   invalidRefreshToken: 'Refresh token không hợp lệ hoặc đã hết hạn',
   roleNotFound: 'Không tìm thấy role',
@@ -17,7 +18,8 @@ const vi = {
   resetPasswordSuccess: 'Mật khẩu đã được đặt lại',
   passwordChanged: 'Đã đổi mật khẩu thành công',
   alreadySeller: 'Bạn đã là người bán',
-  sellerUpgraded: 'Chúc mừng! Bạn đã trở thành người bán. Hãy thêm sản phẩm đầu tiên',
+  sellerUpgraded:
+    'Chúc mừng! Bạn đã trở thành người bán. Hãy thêm sản phẩm đầu tiên',
   totpRequired: 'Vui lòng nhập mã 2FA',
   totpInvalid: 'Mã 2FA không đúng',
   totpActivated: 'Bật 2FA thành công',
@@ -74,21 +76,27 @@ const vi = {
   withdrawalNotFound: 'Không tìm thấy lệnh rút tiền',
   withdrawalAlreadyReviewed: 'Lệnh rút tiền đã được xử lý',
   shopNotFound: 'Không tìm thấy cài đặt shop',
-  onlyMainSellerCanManageSubAccounts: 'Chỉ chủ shop mới có quyền quản lý tài khoản phụ',
+  onlyMainSellerCanManageSubAccounts:
+    'Chỉ chủ shop mới có quyền quản lý tài khoản phụ',
   subAccountNotFound: 'Không tìm thấy tài khoản phụ',
-  subAccountRoleInvalid: 'Role không hợp lệ — tài khoản phụ phải dùng role SELLER',
+  subAccountRoleInvalid:
+    'Role không hợp lệ — tài khoản phụ phải dùng role SELLER',
   notificationNotFound: 'Không tìm thấy thông báo',
   addressNotFound: 'Không tìm thấy địa chỉ',
   addressLimitReached: 'Số lượng địa chỉ đã đạt giới hạn tối đa',
-  orderStatusChanged: 'Đơn hàng vừa được thay đổi bởi thao tác khác. Vui lòng tải lại rồi thử lại',
-  cartItemReservedForPayment: 'Một số sản phẩm trong giỏ đang được giữ cho giao dịch VNPAY chưa hoàn tất. Hãy hoàn tất hoặc chờ giao dịch đó hết hạn',
-  withdrawalExceedsAvailable: 'Số tiền rút vượt số dư khả dụng (đã trừ các yêu cầu rút đang chờ duyệt)',
+  orderStatusChanged:
+    'Đơn hàng vừa được thay đổi bởi thao tác khác. Vui lòng tải lại rồi thử lại',
+  cartItemReservedForPayment:
+    'Một số sản phẩm trong giỏ đang được giữ cho giao dịch VNPAY chưa hoàn tất. Hãy hoàn tất hoặc chờ giao dịch đó hết hạn',
+  withdrawalExceedsAvailable:
+    'Số tiền rút vượt số dư khả dụng (đã trừ các yêu cầu rút đang chờ duyệt)',
 } as const;
 
 const en: Record<keyof typeof vi, string> = {
   emailExists: 'Email already exists',
   invalidCredentials: 'Invalid credentials',
-  accountBlocked: 'Your account has been blocked. Please contact the administrator',
+  accountBlocked:
+    'Your account has been blocked. Please contact the administrator',
   userNotFound: 'User not found',
   invalidRefreshToken: 'Invalid or expired refresh token',
   roleNotFound: 'Role not found',
@@ -102,7 +110,8 @@ const en: Record<keyof typeof vi, string> = {
   resetPasswordSuccess: 'Password reset successfully',
   passwordChanged: 'Password changed successfully',
   alreadySeller: 'You are already a seller',
-  sellerUpgraded: 'Congratulations! You are now a seller. Add your first product',
+  sellerUpgraded:
+    'Congratulations! You are now a seller. Add your first product',
   totpRequired: '2FA code required',
   totpInvalid: 'Invalid 2FA code',
   totpActivated: '2FA enabled successfully',
@@ -159,15 +168,19 @@ const en: Record<keyof typeof vi, string> = {
   withdrawalNotFound: 'Withdrawal request not found',
   withdrawalAlreadyReviewed: 'Withdrawal request has already been reviewed',
   shopNotFound: 'Shop settings not found',
-  onlyMainSellerCanManageSubAccounts: 'Only the main shop owner can manage sub-accounts',
+  onlyMainSellerCanManageSubAccounts:
+    'Only the main shop owner can manage sub-accounts',
   subAccountNotFound: 'Sub-account not found',
   subAccountRoleInvalid: 'Invalid role — sub-account must use SELLER role',
   notificationNotFound: 'Notification not found',
   addressNotFound: 'Address not found',
   addressLimitReached: 'Maximum number of addresses reached',
-  orderStatusChanged: 'This order was just changed by another action. Please reload and try again',
-  cartItemReservedForPayment: 'Some cart items are reserved for an unfinished VNPAY payment. Complete or wait for that payment to expire',
-  withdrawalExceedsAvailable: 'Amount exceeds the available balance (pending withdrawal requests are already deducted)',
+  orderStatusChanged:
+    'This order was just changed by another action. Please reload and try again',
+  cartItemReservedForPayment:
+    'Some cart items are reserved for an unfinished VNPAY payment. Complete or wait for that payment to expire',
+  withdrawalExceedsAvailable:
+    'Amount exceeds the available balance (pending withdrawal requests are already deducted)',
 };
 
 import { getCurrentLang } from '../language/language-context.js';

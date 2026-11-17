@@ -19,11 +19,17 @@ import {
   PostClickDto,
   UpdateSellerPostDto,
 } from './dto/seller-social.dto.js';
+import { SellerFollowService } from './seller-follow.service.js';
+import { SocialFeedService } from './social-feed.service.js';
 
 @ApiTags('seller-social')
 @Controller()
 export class SellerSocialController {
-  constructor(private readonly service: SellerSocialService) {}
+  constructor(
+    private readonly service: SellerSocialService,
+    private readonly follows: SellerFollowService,
+    private readonly feed: SocialFeedService,
+  ) {}
 
   // ── FOLLOW ────────────────────────────────────────────────────────────────
 
@@ -33,7 +39,7 @@ export class SellerSocialController {
     @Param('id', ParseIntPipe) sellerId: number,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.service.follow(sellerId, user);
+    return this.follows.follow(sellerId, user);
   }
 
   /** Unfollow một seller */
@@ -42,7 +48,7 @@ export class SellerSocialController {
     @Param('id', ParseIntPipe) sellerId: number,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.service.unfollow(sellerId, user);
+    return this.follows.unfollow(sellerId, user);
   }
 
   /** Trạng thái follow của tôi với shop này */
@@ -51,13 +57,13 @@ export class SellerSocialController {
     @Param('id', ParseIntPipe) sellerId: number,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.service.getFollowStatus(sellerId, user.sub);
+    return this.follows.getFollowStatus(sellerId, user.sub);
   }
 
   /** Danh sách seller tôi đang follow */
   @Get('me/following')
   myFollowing(@CurrentUser() user: AuthUser) {
-    return this.service.getMyFollowing(user.sub);
+    return this.follows.getMyFollowing(user.sub);
   }
 
   // ── POSTS (SELLER) ────────────────────────────────────────────────────────
@@ -140,7 +146,7 @@ export class SellerSocialController {
     @Query('limit') limit?: string,
     @Query('userId') userId?: string,
   ) {
-    return this.service.getSellerPosts(
+    return this.feed.getSellerPosts(
       sellerId,
       Number(page ?? 1),
       Number(limit ?? 10),
@@ -159,7 +165,7 @@ export class SellerSocialController {
     @Query('cursor') cursor?: string,
     @Query('limit') limit?: string,
   ) {
-    return this.service.getFeed(
+    return this.feed.getFeed(
       user?.sub,
       tab ?? 'FOR_YOU',
       cursor ? Number(cursor) : undefined,
@@ -176,13 +182,13 @@ export class SellerSocialController {
     @CurrentUser() user: AuthUser | undefined,
     @Query('keyword') keyword?: string,
   ) {
-    return this.service.exploreSellers(user?.sub, keyword);
+    return this.follows.exploreSellers(user?.sub, keyword);
   }
 
   /** Featured sellers cho trang chủ (public) */
   @IsPublic()
   @Get('sellers/featured-social')
   featuredSellers(@Query('userId') userId?: string) {
-    return this.service.getFeaturedSellers(userId ? Number(userId) : undefined);
+    return this.follows.getFeaturedSellers(userId ? Number(userId) : undefined);
   }
 }

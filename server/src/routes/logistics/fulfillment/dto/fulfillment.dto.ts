@@ -15,7 +15,10 @@ const bulkActionSchema = z
     reason: z.string().trim().min(1).max(300).optional(),
   })
   .strict()
-  .refine((d) => d.action !== 'CANCEL' || !!d.reason, { path: ['reason'], message: 'Hủy đơn cần lý do' });
+  .refine((d) => d.action !== 'CANCEL' || !!d.reason, {
+    path: ['reason'],
+    message: 'Hủy đơn cần lý do',
+  });
 
 const bulkResultSchema = z.object({
   action: z.enum(['CONFIRM', 'CREATE_SHIPMENT', 'CANCEL']),
@@ -37,7 +40,12 @@ const printRequestSchema = z.object({ orderIds }).strict();
 const printOrderSchema = z.object({
   id: z.number(),
   /** Người gửi: shop và địa chỉ lấy hàng */
-  sender: z.object({ shopName: z.string(), phone: z.string().nullable(), address: z.string().nullable(), provinceCode: z.string().nullable() }),
+  sender: z.object({
+    shopName: z.string(),
+    phone: z.string().nullable(),
+    address: z.string().nullable(),
+    provinceCode: z.string().nullable(),
+  }),
   subtotal: z.number(),
   shippingFee: z.number(),
   /** Mã xác minh in trong QR (HMAC của máy chủ) */
@@ -60,7 +68,16 @@ const printOrderSchema = z.object({
       toProvinceCode: z.string().nullable(),
     })
     .nullable(),
-  items: z.array(z.object({ skuId: z.number(), productName: z.string(), skuValue: z.string(), quantity: z.number(), price: z.number(), sellerSku: z.string().nullable() })),
+  items: z.array(
+    z.object({
+      skuId: z.number(),
+      productName: z.string(),
+      skuValue: z.string(),
+      quantity: z.number(),
+      price: z.number(),
+      sellerSku: z.string().nullable(),
+    }),
+  ),
 });
 
 const printResponseSchema = z.object({
@@ -77,7 +94,9 @@ const printResponseSchema = z.object({
   missing: z.array(z.number()),
 });
 
-const metricsQuerySchema = z.object({ days: z.coerce.number().int().min(7).max(90).default(30) });
+const metricsQuerySchema = z.object({
+  days: z.coerce.number().int().min(7).max(90).default(30),
+});
 
 const metricsResponseSchema = z.object({
   days: z.number(),
@@ -95,5 +114,7 @@ export class BulkOrderActionDto extends createZodDto(bulkActionSchema) {}
 export class BulkOrderResultDto extends createZodDto(bulkResultSchema) {}
 export class PrintOrdersDto extends createZodDto(printRequestSchema) {}
 export class PrintOrdersResponseDto extends createZodDto(printResponseSchema) {}
-export class OperationMetricsQueryDto extends createZodDto(metricsQuerySchema) {}
+export class OperationMetricsQueryDto extends createZodDto(
+  metricsQuerySchema,
+) {}
 export class OperationMetricsDto extends createZodDto(metricsResponseSchema) {}

@@ -3,10 +3,12 @@ import {
   Prisma,
   VerificationCodeType,
 } from '../../../generated/prisma/client.js';
-import { BaseRepository } from './base.repository.js';
+import { PrismaService } from '../services/prisma.service.js';
 
 @Injectable()
-export class VerificationCodeRepository extends BaseRepository {
+export class VerificationCodeRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
   async create(data: Prisma.VerificationCodeCreateInput) {
     return this.prisma.verificationCode.create({ data });
   }

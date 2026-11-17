@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../services/prisma.service.js';
-import { BaseRepository } from './base.repository.js';
 
 const conversationScalarSelect = {
   id: true,
@@ -35,6 +34,7 @@ const productContextSelect = {
     select: { name: true, language: { select: { code: true } } },
   },
   skus: {
+    orderBy: { id: 'asc' },
     where: { deletedAt: null },
     take: 1,
     select: { images: true },
@@ -42,10 +42,8 @@ const productContextSelect = {
 } satisfies Prisma.ProductSelect;
 
 @Injectable()
-export class ConversationRepository extends BaseRepository {
-  constructor(protected readonly prisma: PrismaService) {
-    super(prisma);
-  }
+export class ConversationRepository {
+  constructor(private readonly prisma: PrismaService) {}
 
   async findByUser(userId: number) {
     return this.prisma.conversation.findMany({
@@ -57,7 +55,9 @@ export class ConversationRepository extends BaseRepository {
           orderBy: { createdAt: 'desc' },
           take: 1,
           include: {
-            fromUser: { select: { id: true, name: true, avatar: true, shopName: true } },
+            fromUser: {
+              select: { id: true, name: true, avatar: true, shopName: true },
+            },
           },
         },
       },
@@ -116,7 +116,9 @@ export class ConversationRepository extends BaseRepository {
       this.prisma.message.findMany({
         where,
         include: {
-          fromUser: { select: { id: true, name: true, avatar: true, shopName: true } },
+          fromUser: {
+            select: { id: true, name: true, avatar: true, shopName: true },
+          },
         },
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * limit,
@@ -131,7 +133,9 @@ export class ConversationRepository extends BaseRepository {
     return this.prisma.message.create({
       data,
       include: {
-        fromUser: { select: { id: true, name: true, avatar: true, shopName: true } },
+        fromUser: {
+          select: { id: true, name: true, avatar: true, shopName: true },
+        },
       },
     });
   }

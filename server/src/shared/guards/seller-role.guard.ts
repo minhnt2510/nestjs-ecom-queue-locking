@@ -1,4 +1,9 @@
-import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
 import type { Request } from 'express';
 import { ROLES } from '../constants/role.constants.js';
 import type { AuthUser } from './auth.guard.js';
@@ -7,9 +12,12 @@ import type { AuthUser } from './auth.guard.js';
 @Injectable()
 export class SellerRoleGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
-    const user = context.switchToHttp().getRequest<Request>()['user'] as AuthUser | undefined;
+    const user = context.switchToHttp().getRequest<Request>()['user'] as
+      AuthUser | undefined;
     if (user?.roleName !== ROLES.SELLER) {
-      throw new ForbiddenException('Chỉ tài khoản người bán được truy cập chức năng của shop.');
+      throw new ForbiddenException(
+        'Chỉ tài khoản người bán được truy cập chức năng của shop.',
+      );
     }
     return true;
   }

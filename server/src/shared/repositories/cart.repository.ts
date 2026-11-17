@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client.js';
-import { BaseRepository } from './base.repository.js';
+import { PrismaService } from '../services/prisma.service.js';
 
 const cartItemInclude = {
   sku: {
@@ -26,7 +26,9 @@ export type CartItemWithRelations = Prisma.CartItemGetPayload<{
 }>;
 
 @Injectable()
-export class CartRepository extends BaseRepository {
+export class CartRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
   async findByUserId(userId: number) {
     return this.prisma.cartItem.findMany({
       where: { userId },

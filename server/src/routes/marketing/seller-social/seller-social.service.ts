@@ -4,7 +4,6 @@ import {
   Logger,
   NotFoundException,
   ForbiddenException,
-  ConflictException,
   OnModuleInit,
 } from '@nestjs/common';
 import { JobRunnerService } from '../../../shared/jobs/job-runner.service.js';
@@ -15,34 +14,7 @@ import type {
   CreateSellerPostDto,
   UpdateSellerPostDto,
 } from './dto/seller-social.dto.js';
-
-const POST_INCLUDE = {
-  seller: {
-    select: {
-      id: true,
-      shopName: true,
-      name: true,
-      avatar: true,
-      shopSetting: { select: { logo: true, banner: true } },
-      _count: { select: { sellerFollowers: true } },
-    },
-  },
-  product: {
-    select: {
-      id: true,
-      basePrice: true,
-      translations: { select: { name: true }, take: 1 },
-      skus: {
-        select: { images: true, price: true },
-        where: { deletedAt: null },
-        take: 1,
-      },
-    },
-  },
-} as const;
-
-/** GĐ7.5: bài đã đăng (bài hẹn giờ chưa tới giờ không hiện với người mua). */
-const PUBLISHED = { publishedAt: { not: null } } as const;
+import { POST_INCLUDE } from './seller-social.types.js';
 const MAX_SCHEDULE_DAYS = 30;
 
 type PostProduct = {
@@ -159,7 +131,7 @@ export class SellerSocialService implements OnModuleInit {
   }
 
   /** GĐ7.5: gắn danh sách sản phẩm của bài (tên, giá, ảnh) và trạng thái đã thích của người xem. */
-  private async enrich<T extends { id: number; productIds: number[] }>(
+  async enrich<T extends { id: number; productIds: number[] }>(
     posts: T[],
     viewerId?: number,
   ) {
@@ -172,6 +144,7 @@ export class SellerSocialService implements OnModuleInit {
             basePrice: true,
             translations: { select: { name: true }, take: 1 },
             skus: {
+              orderBy: { id: 'asc' },
               select: { images: true, price: true },
               where: { deletedAt: null },
               take: 1,
@@ -219,89 +192,6 @@ export class SellerSocialService implements OnModuleInit {
   }
 
   // ── FOLLOW ────────────────────────────────────────────────────────────────
-
-  async follow(sellerId: number, user: AuthUser) {
-    const seller = await this.prisma.user.findFirst({
-      where: { id: sellerId, role: { name: 'SELLER' }, status: 'ACTIVE' },
-      select: { id: true, shopName: true, name: true },
-    });
-    if (!seller) throw new NotFoundException('Seller không tồn tại');
-    if (seller.id === user.sub)
-      throw new ForbiddenException('Không thể tự follow chính mình');
-
-    const existing = await this.prisma.sellerFollow.findUnique({
-      where: { followerId_sellerId: { followerId: user.sub, sellerId } },
-    });
-    if (existing) throw new ConflictException('Đã follow shop này rồi');
-
-    await this.prisma.sellerFollow.create({
-      data: { followerId: user.sub, sellerId },
-    });
-
-    // Thông báo cho seller biết có người follow
-    await this.notificationService.notify({
-      userId: sellerId,
-      type: 'FOLLOW',
-      title: 'Có người theo dõi shop của bạn',
-      message: `Một khách hàng vừa theo dõi ${seller.shopName ?? seller.name}`,
-      referenceId: user.sub,
-      referenceType: 'USER',
-    });
-
-    const count = await this.prisma.sellerFollow.count({ where: { sellerId } });
-    return { following: true, followersCount: count };
-  }
-
-  async unfollow(sellerId: number, user: AuthUser) {
-    const existing = await this.prisma.sellerFollow.findUnique({
-      where: { followerId_sellerId: { followerId: user.sub, sellerId } },
-    });
-    if (!existing) throw new NotFoundException('Chưa follow shop này');
-
-    await this.prisma.sellerFollow.delete({
-      where: { followerId_sellerId: { followerId: user.sub, sellerId } },
-    });
-
-    const count = await this.prisma.sellerFollow.count({ where: { sellerId } });
-    return { following: false, followersCount: count };
-  }
-
-  async getFollowStatus(sellerId: number, userId: number) {
-    const [following, count] = await Promise.all([
-      this.prisma.sellerFollow.findUnique({
-        where: { followerId_sellerId: { followerId: userId, sellerId } },
-      }),
-      this.prisma.sellerFollow.count({ where: { sellerId } }),
-    ]);
-    return { following: !!following, followersCount: count };
-  }
-
-  async getMyFollowing(userId: number) {
-    const follows = await this.prisma.sellerFollow.findMany({
-      where: { followerId: userId },
-      include: {
-        seller: {
-          select: {
-            id: true,
-            shopName: true,
-            name: true,
-            avatar: true,
-            shopSetting: {
-              select: { logo: true, banner: true, description: true },
-            },
-            _count: {
-              select: {
-                sellerFollowers: true,
-                createdProducts: { where: { deletedAt: null, isPublic: true } },
-              },
-            },
-          },
-        },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
-    return follows.map((f) => ({ ...f.seller, isFollowing: true }));
-  }
 
   // ── POSTS ─────────────────────────────────────────────────────────────────
 
@@ -373,44 +263,6 @@ export class SellerSocialService implements OnModuleInit {
           ...(statOf.get(p.id) ?? { orders: 0, revenue: 0 }),
         },
         scheduled: !p.publishedAt,
-      })),
-      total,
-      page,
-      limit,
-    };
-  }
-
-  async getSellerPosts(
-    sellerId: number,
-    page: number,
-    limit: number,
-    currentUserId?: number,
-  ) {
-    const [data, total] = await Promise.all([
-      this.prisma.sellerPost.findMany({
-        where: { sellerId, deletedAt: null, ...PUBLISHED },
-        include: POST_INCLUDE,
-        orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      this.prisma.sellerPost.count({
-        where: { sellerId, deletedAt: null, ...PUBLISHED },
-      }),
-    ]);
-
-    let isFollowing = false;
-    if (currentUserId) {
-      const follow = await this.prisma.sellerFollow.findUnique({
-        where: { followerId_sellerId: { followerId: currentUserId, sellerId } },
-      });
-      isFollowing = !!follow;
-    }
-
-    return {
-      data: (await this.enrich(data, currentUserId)).map((p) => ({
-        ...p,
-        isFollowing,
       })),
       total,
       page,
@@ -536,161 +388,5 @@ export class SellerSocialService implements OnModuleInit {
 
   // ── FEED (TIER 3 TAB SEGMENTATION & DIVERSITY ALGORITHM) ─────────────────
 
-  async getFeed(
-    userId?: number,
-    tab: 'FOR_YOU' | 'FOLLOWING' = 'FOR_YOU',
-    cursor?: number,
-    limit = 20,
-  ) {
-    let followingIds: number[] = [];
-    if (userId) {
-      const following = await this.prisma.sellerFollow.findMany({
-        where: { followerId: userId },
-        select: { sellerId: true },
-      });
-      followingIds = following.map((f) => f.sellerId);
-    }
-
-    const followSet = new Set(followingIds);
-
-    // Nếu chọn tab FOLLOWING mà chưa follow ai hoặc chưa đăng nhập
-    if (tab === 'FOLLOWING') {
-      if (!userId || followingIds.length === 0) {
-        return {
-          data: [],
-          nextCursor: null,
-          hasMore: false,
-          isFollowingEmpty: true,
-        };
-      }
-    }
-
-    // Xác định tập bài cần lấy
-    const whereCondition: any = { deletedAt: null, ...PUBLISHED };
-    if (tab === 'FOLLOWING') {
-      whereCondition.sellerId = { in: followingIds };
-    }
-    if (cursor) {
-      whereCondition.id = { lt: cursor };
-    }
-
-    // Lấy bài đăng sắp xếp theo Ghim trước, sau đó là thời gian
-    const rawPosts = await this.prisma.sellerPost.findMany({
-      where: whereCondition,
-      include: POST_INCLUDE,
-      orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
-      take: (limit + 1) * 2, // Lấy dư để chạy thuật toán Diversity interleaving
-    });
-
-    // Thuật toán Diversity: Tránh để 2 bài của cùng 1 shop đứng cạnh nhau liên tiếp
-    const diversified: typeof rawPosts = [];
-    const pool = [...rawPosts];
-
-    while (pool.length > 0 && diversified.length < limit + 1) {
-      const lastSellerId =
-        diversified.length > 0
-          ? diversified[diversified.length - 1].sellerId
-          : null;
-      const nextIdx = pool.findIndex((p) => p.sellerId !== lastSellerId);
-      if (nextIdx !== -1) {
-        diversified.push(pool.splice(nextIdx, 1)[0]);
-      } else {
-        diversified.push(pool.shift()!);
-      }
-    }
-
-    const hasMore = diversified.length > limit;
-    const data = hasMore ? diversified.slice(0, limit) : diversified;
-    const nextCursor =
-      hasMore && data.length > 0 ? data[data.length - 1].id : null;
-
-    const enriched = (await this.enrich(data, userId)).map((p) => ({
-      ...p,
-      isFollowing: followSet.has(p.sellerId),
-    }));
-
-    return { data: enriched, nextCursor, hasMore, isFollowingEmpty: false };
-  }
-
   // ── EXPLORE ───────────────────────────────────────────────────────────────
-
-  async exploreSellers(userId?: number, keyword?: string) {
-    const following = userId
-      ? await this.prisma.sellerFollow.findMany({
-          where: { followerId: userId },
-          select: { sellerId: true },
-        })
-      : [];
-    const followingIds = following.map((f) => f.sellerId);
-    const excludeIds = userId ? [...followingIds, userId] : followingIds;
-
-    const where: any = {
-      role: { name: 'SELLER' },
-      status: 'ACTIVE',
-      ...(excludeIds.length > 0 ? { id: { notIn: excludeIds } } : {}),
-    };
-
-    if (keyword?.trim()) {
-      where.shopName = { contains: keyword.trim(), mode: 'insensitive' };
-    }
-
-    const sellers = await this.prisma.user.findMany({
-      where,
-      select: {
-        id: true,
-        shopName: true,
-        name: true,
-        avatar: true,
-        shopSetting: {
-          select: { logo: true, banner: true, description: true },
-        },
-        _count: {
-          select: {
-            sellerFollowers: true,
-            createdProducts: { where: { deletedAt: null, isPublic: true } },
-          },
-        },
-      },
-      orderBy: { sellerFollowers: { _count: 'desc' } },
-      take: 20,
-    });
-
-    return sellers.map((s) => ({ ...s, isFollowing: false }));
-  }
-
-  async getFeaturedSellers(userId?: number) {
-    const following = userId
-      ? await this.prisma.sellerFollow.findMany({
-          where: { followerId: userId },
-          select: { sellerId: true },
-        })
-      : [];
-    const followingIds = new Set(following.map((f) => f.sellerId));
-
-    const sellers = await this.prisma.user.findMany({
-      where: { role: { name: 'SELLER' }, status: 'ACTIVE' },
-      select: {
-        id: true,
-        shopName: true,
-        name: true,
-        avatar: true,
-        shopSetting: {
-          select: { logo: true, banner: true, description: true },
-        },
-        _count: {
-          select: {
-            sellerFollowers: true,
-            createdProducts: { where: { deletedAt: null, isPublic: true } },
-          },
-        },
-      },
-      orderBy: [
-        { sellerFollowers: { _count: 'desc' } },
-        { createdProducts: { _count: 'desc' } },
-      ],
-      take: 8,
-    });
-
-    return sellers.map((s) => ({ ...s, isFollowing: followingIds.has(s.id) }));
-  }
 }

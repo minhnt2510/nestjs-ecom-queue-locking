@@ -44,6 +44,12 @@ const assistantDigestResponseSchema = z.object({
 });
 
 export class AssistantChatDto extends createZodDto(assistantChatSchema) {}
-export class AssistantChatResponseDto extends createZodDto(assistantChatResponseSchema) {}
-export class AssistantSamplesResponseDto extends createZodDto(assistantSamplesResponseSchema) {}
-export class AssistantDigestResponseDto extends createZodDto(assistantDigestResponseSchema) {}
+export class AssistantChatResponseDto extends createZodDto(
+  assistantChatResponseSchema,
+) {}
+export class AssistantSamplesResponseDto extends createZodDto(
+  assistantSamplesResponseSchema,
+) {}
+export class AssistantDigestResponseDto extends createZodDto(
+  assistantDigestResponseSchema,
+) {}

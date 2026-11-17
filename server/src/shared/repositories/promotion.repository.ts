@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma, PromotionType } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../services/prisma.service.js';
-import { BaseRepository } from './base.repository.js';
 
 const promotionInclude = {
   // GĐ2: SKU của flash sale (giá sale, suất, đã bán)
@@ -32,10 +31,8 @@ const activeWhere = (now: Date): Prisma.PromotionWhereInput => ({
 });
 
 @Injectable()
-export class PromotionRepository extends BaseRepository {
-  constructor(protected readonly prisma: PrismaService) {
-    super(prisma);
-  }
+export class PromotionRepository {
+  constructor(private readonly prisma: PrismaService) {}
 
   /**
    * Gắn thông tin sản phẩm áp dụng (Promotion.productIds) theo dạng `{ productId, product }`

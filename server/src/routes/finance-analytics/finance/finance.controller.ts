@@ -19,11 +19,15 @@ import {
   WithdrawalResponseDto,
 } from './dto/finance.dto.js';
 import { FinanceService } from './finance.service.js';
+import { WithdrawalService } from './withdrawal.service.js';
 
 @ApiTags('finance')
 @Controller('finance')
 export class FinanceController {
-  constructor(private readonly financeService: FinanceService) {}
+  constructor(
+    private readonly financeService: FinanceService,
+    private readonly withdrawalService: WithdrawalService,
+  ) {}
 
   @Get('summary')
   @RequirePermissions(PERMISSIONS.finance.read)
@@ -79,7 +83,7 @@ export class FinanceController {
     @Body() dto: CreateWithdrawalDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.financeService.createWithdrawal(user.shopId, dto);
+    return this.withdrawalService.createWithdrawal(user.shopId, dto);
   }
 
   @Get('withdrawals')
@@ -91,7 +95,7 @@ export class FinanceController {
     @Query('limit') limit?: string,
     @CurrentUser() user?: AuthUser,
   ) {
-    return this.financeService.listWithdrawals(
+    return this.withdrawalService.listWithdrawals(
       user!.sub,
       Number(page ?? 1),
       Number(limit ?? 10),

@@ -1,14 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../services/prisma.service.js';
-import { BaseRepository } from './base.repository.js';
 import { getProductIncludes } from './product.includes.js';
 
 /** Sản phẩm yêu thích lưu ở `User.wishlistProductIds` (mới nhất đứng đầu). */
 @Injectable()
-export class WishlistRepository extends BaseRepository {
-  constructor(protected readonly prisma: PrismaService) {
-    super(prisma);
-  }
+export class WishlistRepository {
+  constructor(private readonly prisma: PrismaService) {}
 
   private async productIds(userId: number) {
     const user = await this.prisma.user.findUnique({

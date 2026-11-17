@@ -7,7 +7,6 @@ import {
 import { Prisma } from '../../../../generated/prisma/client.js';
 import { ROLES } from '../../../shared/constants/role.constants.js';
 import { MessageService } from '../../../shared/messages/index.js';
-import { ProductRepository } from '../../../shared/repositories/product.repository.js';
 import { PromotionRepository } from '../../../shared/repositories/promotion.repository.js';
 import { PrismaService } from '../../../shared/services/prisma.service.js';
 import {
@@ -16,6 +15,7 @@ import {
   UpdatePromotionDto,
   type PromotionShape,
 } from './dto/promotion.dto.js';
+import { ProductReadRepository } from '../../../shared/repositories/product-read.repository.js';
 
 type FlashItemInput = NonNullable<CreatePromotionDto['flashItems']>[number];
 
@@ -23,7 +23,7 @@ type FlashItemInput = NonNullable<CreatePromotionDto['flashItems']>[number];
 export class PromotionService {
   constructor(
     private readonly promotionRepository: PromotionRepository,
-    private readonly productRepository: ProductRepository,
+    private readonly reads: ProductReadRepository,
     private readonly messageService: MessageService,
     private readonly prisma: PrismaService,
   ) {}
@@ -61,10 +61,7 @@ export class PromotionService {
 
   private async assertProducts(productIds: number[], userId: number) {
     for (const productId of productIds) {
-      const product = await this.productRepository.findOneByOwner(
-        productId,
-        userId,
-      );
+      const product = await this.reads.findOneByOwner(productId, userId);
       if (!product) {
         throw new BadRequestException(this.messageService.t('productNotFound'));
       }

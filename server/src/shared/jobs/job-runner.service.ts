@@ -1,4 +1,9 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
 import { hostname } from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { Prisma } from '../../../generated/prisma/client.js';
@@ -71,7 +76,8 @@ export class JobRunnerService implements OnModuleInit, OnModuleDestroy {
 
   /** Đăng ký hàm xử lý cho một loại job. Gọi trong onModuleInit của module sở hữu. */
   register(type: string, handler: JobHandler) {
-    if (this.handlers.has(type)) throw new Error(`Job handler "${type}" đã được đăng ký`);
+    if (this.handlers.has(type))
+      throw new Error(`Job handler "${type}" đã được đăng ký`);
     this.handlers.set(type, handler);
   }
 
@@ -115,7 +121,11 @@ export class JobRunnerService implements OnModuleInit, OnModuleDestroy {
       const slot = Math.floor(now / job.everyMs);
       // Mỗi khung thời gian chỉ thử tạo một lần trong tiến trình này; dedupeKey lo phần nhiều tiến trình.
       if (this.lastSlot.get(job.type) === slot) continue;
-      await this.enqueue(job.type, {}, { dedupeKey: `${job.type}@${slot}`, maxAttempts: 1 });
+      await this.enqueue(
+        job.type,
+        {},
+        { dedupeKey: `${job.type}@${slot}`, maxAttempts: 1 },
+      );
       this.lastSlot.set(job.type, slot);
     }
   }
@@ -144,7 +154,9 @@ export class JobRunnerService implements OnModuleInit, OnModuleDestroy {
     this.busy = true;
     try {
       await this.scheduleRecurring();
-      const jobs = await this.claim();
+      // UPDATE … RETURNING không giữ thứ tự của ORDER BY: xếp lại theo id để chạy đúng thứ tự tạo
+      // (sự kiện miền của cùng một đơn/vận đơn phải được xử lý tuần tự).
+      const jobs = (await this.claim()).sort((a, b) => a.id - b.id);
       for (const job of jobs) await this.run(job);
     } catch (error) {
       this.logger.warn(`Job runner tick failed: ${String(error)}`);
@@ -157,15 +169,28 @@ export class JobRunnerService implements OnModuleInit, OnModuleDestroy {
     const handler = this.handlers.get(job.type);
     try {
       if (!handler) throw new Error(`Chưa đăng ký handler cho "${job.type}"`);
-      await handler(job.payload, { jobId: job.id, attempt: job.attempts, type: job.type });
+      await handler(job.payload, {
+        jobId: job.id,
+        attempt: job.attempts,
+        type: job.type,
+      });
       await this.prisma.backgroundJob.updateMany({
         where: { id: job.id, lockedBy: this.workerId },
-        data: { status: 'SUCCEEDED', finishedAt: new Date(), lockedBy: null, lockedUntil: null, lastError: null },
+        data: {
+          status: 'SUCCEEDED',
+          finishedAt: new Date(),
+          lockedBy: null,
+          lockedUntil: null,
+          lastError: null,
+        },
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       const dead = !handler || job.attempts >= job.maxAttempts;
-      const wait = BACKOFF_SECONDS[Math.min(job.attempts - 1, BACKOFF_SECONDS.length - 1)] ?? 60;
+      const wait =
+        BACKOFF_SECONDS[
+          Math.min(job.attempts - 1, BACKOFF_SECONDS.length - 1)
+        ] ?? 60;
       await this.prisma.backgroundJob.updateMany({
         where: { id: job.id, lockedBy: this.workerId },
         data: {
@@ -177,7 +202,10 @@ export class JobRunnerService implements OnModuleInit, OnModuleDestroy {
           lastError: message.slice(0, 2000),
         },
       });
-      if (dead) this.logger.error(`Job #${job.id} (${job.type}) DEAD sau ${job.attempts} lần: ${message}`);
+      if (dead)
+        this.logger.error(
+          `Job #${job.id} (${job.type}) DEAD sau ${job.attempts} lần: ${message}`,
+        );
     }
   }
 
@@ -188,10 +216,19 @@ export class JobRunnerService implements OnModuleInit, OnModuleDestroy {
       by: ['type', 'status'],
       _count: { _all: true },
     });
-    return rows.map((r) => ({ type: r.type, status: r.status, count: r._count._all }));
+    return rows.map((r) => ({
+      type: r.type,
+      status: r.status,
+      count: r._count._all,
+    }));
   }
 
-  async list(filter: { status?: 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'DEAD'; type?: string; page: number; limit: number }) {
+  async list(filter: {
+    status?: 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'DEAD';
+    type?: string;
+    page: number;
+    limit: number;
+  }) {
     const where: Prisma.BackgroundJobWhereInput = {
       ...(filter.status ? { status: filter.status } : {}),
       ...(filter.type ? { type: filter.type } : {}),
@@ -212,7 +249,13 @@ export class JobRunnerService implements OnModuleInit, OnModuleDestroy {
   async retry(id: number) {
     const updated = await this.prisma.backgroundJob.updateMany({
       where: { id, status: 'DEAD' },
-      data: { status: 'QUEUED', attempts: 0, runAt: new Date(), finishedAt: null, lastError: null },
+      data: {
+        status: 'QUEUED',
+        attempts: 0,
+        runAt: new Date(),
+        finishedAt: null,
+        lastError: null,
+      },
     });
     return { retried: updated.count === 1 };
   }

@@ -20,11 +20,13 @@ import {
   UpsertProductTranslationDto,
 } from './dto/product.dto.js';
 import { ProductListQueryDto } from './dto/product-query.dto.js';
+import { ProductReadRepository } from '../../../shared/repositories/product-read.repository.js';
 
 @Injectable()
 export class ProductService {
   constructor(
     private readonly productRepository: ProductRepository,
+    private readonly reads: ProductReadRepository,
     private readonly brandRepository: BrandRepository,
     private readonly categoryRepository: CategoryRepository,
     private readonly languageRepository: LanguageRepository,
@@ -33,7 +35,7 @@ export class ProductService {
   ) {}
 
   async findAllPublic(query: ProductListQueryDto) {
-    return this.productRepository.findAllPublic({
+    return this.reads.findAllPublic({
       brandId: query.brandId,
       sellerId: query.sellerId,
       categoryIds: query.categoryId
@@ -73,7 +75,7 @@ export class ProductService {
   }
 
   async findPublicById(id: number) {
-    const product = await this.productRepository.findById(id);
+    const product = await this.reads.findById(id);
     if (
       !product ||
       !product.isPublic ||
@@ -86,16 +88,16 @@ export class ProductService {
 
   async findAllManage(userId: number, roleName: string) {
     if (roleName === ROLES.ADMIN) {
-      return this.productRepository.findAll();
+      return this.reads.findAll();
     }
-    return this.productRepository.findAllByOwner(userId);
+    return this.reads.findAllByOwner(userId);
   }
 
   async findOneManage(id: number, userId: number, roleName: string) {
     const product =
       roleName === ROLES.ADMIN
-        ? await this.productRepository.findById(id)
-        : await this.productRepository.findOneByOwner(id, userId);
+        ? await this.reads.findById(id)
+        : await this.reads.findOneByOwner(id, userId);
     if (!product) {
       throw new NotFoundException(this.messageService.t('productNotFound'));
     }
@@ -271,7 +273,7 @@ export class ProductService {
     contentVersion: number,
     note?: string,
   ) {
-    const product = await this.productRepository.findById(id);
+    const product = await this.reads.findById(id);
     if (!product) {
       throw new NotFoundException(this.messageService.t('productNotFound'));
     }
@@ -287,12 +289,12 @@ export class ProductService {
       status,
     );
     if (!changed) {
-      const now = await this.productRepository.findById(id);
+      const now = await this.reads.findById(id);
       if (now && now.contentVersion !== contentVersion)
         throw new ConflictException(staleMessage(now.contentVersion));
       return now; // Admin khác vừa ra cùng quyết định
     }
-    const updated = await this.productRepository.findById(id);
+    const updated = await this.reads.findById(id);
 
     if (updated?.createdById && status !== 'PENDING') {
       const name = product.translations[0]?.name ?? product.sku;

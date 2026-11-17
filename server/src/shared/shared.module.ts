@@ -12,8 +12,12 @@ import { BrandTranslationRepository } from './repositories/brand-translation.rep
 import { CategoryRepository } from './repositories/category.repository.js';
 import { CategoryTranslationRepository } from './repositories/category-translation.repository.js';
 import { ProductRepository } from './repositories/product.repository.js';
+import { ProductReadRepository } from './repositories/product-read.repository.js';
+import { ProductSkuRepository } from './repositories/product-sku.repository.js';
 import { CartRepository } from './repositories/cart.repository.js';
 import { OrderRepository } from './repositories/order.repository.js';
+import { OrderCheckoutRepository } from './repositories/order-checkout.repository.js';
+import { OrderStatusRepository } from './repositories/order-status.repository.js';
 import { ReviewRepository } from './repositories/review.repository.js';
 import { WishlistRepository } from './repositories/wishlist.repository.js';
 import { PromotionRepository } from './repositories/promotion.repository.js';
@@ -43,8 +47,12 @@ const sharedServices = [
   CategoryRepository,
   CategoryTranslationRepository,
   ProductRepository,
+  ProductReadRepository,
+  ProductSkuRepository,
   CartRepository,
   OrderRepository,
+  OrderCheckoutRepository,
+  OrderStatusRepository,
   ReviewRepository,
   WishlistRepository,
   PromotionRepository,

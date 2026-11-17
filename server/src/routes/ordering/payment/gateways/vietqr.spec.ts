@@ -1,17 +1,35 @@
-import { isPlatformPaid, parseIntentId, sepayAuthOk, transferContentFor, vietQrImageUrl } from './vietqr.js';
+import {
+  isPlatformPaid,
+  parseIntentId,
+  sepayAuthOk,
+  transferContentFor,
+  vietQrImageUrl,
+} from './vietqr.js';
 
 describe('VietQR + SePay', () => {
   it('nội dung chuyển khoản và đọc lại mã giao dịch', () => {
     expect(transferContentFor(123)).toBe('VDR123');
     expect(parseIntentId('VDR123', null)).toBe(123);
     // Ngân hàng chèn thêm chữ, viết thường, có dấu cách
-    expect(parseIntentId(null, 'MBVCB.123456.vdr 45.CT tu 0123 toi 0456')).toBe(45);
+    expect(parseIntentId(null, 'MBVCB.123456.vdr 45.CT tu 0123 toi 0456')).toBe(
+      45,
+    );
     expect(parseIntentId(null, 'chuyen tien an trua')).toBeNull();
   });
 
   it('ảnh QR có số tiền và nội dung', () => {
-    const url = vietQrImageUrl({ bankBin: '970422', accountNo: '0123456789', accountName: 'HO GIA PHU', amount: 150000, content: 'VDR7' });
-    expect(url.startsWith('https://img.vietqr.io/image/970422-0123456789-compact2.png?')).toBe(true);
+    const url = vietQrImageUrl({
+      bankBin: '970422',
+      accountNo: '0123456789',
+      accountName: 'HO GIA PHU',
+      amount: 150000,
+      content: 'VDR7',
+    });
+    expect(
+      url.startsWith(
+        'https://img.vietqr.io/image/970422-0123456789-compact2.png?',
+      ),
+    ).toBe(true);
     expect(url.includes('amount=150000')).toBe(true);
     expect(url.includes('addInfo=VDR7')).toBe(true);
   });

@@ -6,11 +6,23 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
  * Không gắn mã vận đơn để nhãn in trước khi có vận đơn vẫn hợp lệ.
  */
 export function orderVerifyCode(orderId: number, secret: string): string {
-  return createHmac('sha256', secret).update(`order-verify:${orderId}`).digest('hex').slice(0, 12).toUpperCase();
+  return createHmac('sha256', secret)
+    .update(`order-verify:${orderId}`)
+    .digest('hex')
+    .slice(0, 12)
+    .toUpperCase();
 }
 
-export function checkOrderVerifyCode(orderId: number, code: string, secret: string): boolean {
+export function checkOrderVerifyCode(
+  orderId: number,
+  code: string,
+  secret: string,
+): boolean {
   const expected = Buffer.from(orderVerifyCode(orderId, secret));
-  const got = Buffer.from(String(code ?? '').trim().toUpperCase());
+  const got = Buffer.from(
+    String(code ?? '')
+      .trim()
+      .toUpperCase(),
+  );
   return got.length === expected.length && timingSafeEqual(got, expected);
 }

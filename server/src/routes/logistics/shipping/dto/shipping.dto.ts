@@ -1,7 +1,16 @@
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
-export const SHIPMENT_STATUSES = ['CREATED', 'PICKING', 'IN_TRANSIT', 'DELIVERED', 'FAILED', 'RETURNING', 'RETURNED', 'CANCELLED'] as const;
+export const SHIPMENT_STATUSES = [
+  'CREATED',
+  'PICKING',
+  'IN_TRANSIT',
+  'DELIVERED',
+  'FAILED',
+  'RETURNING',
+  'RETURNED',
+  'CANCELLED',
+] as const;
 export type ShipmentStatusValue = (typeof SHIPMENT_STATUSES)[number];
 
 const areaSchema = z.object({
@@ -26,7 +35,14 @@ const carrierEventSchema = z
 /** Shop bấm mô phỏng một mốc hành trình (chỉ môi trường phát triển/demo). */
 const simulateEventSchema = z
   .object({
-    status: z.enum(['PICKING', 'IN_TRANSIT', 'DELIVERED', 'FAILED', 'RETURNING', 'RETURNED']),
+    status: z.enum([
+      'PICKING',
+      'IN_TRANSIT',
+      'DELIVERED',
+      'FAILED',
+      'RETURNING',
+      'RETURNED',
+    ]),
     note: z.string().trim().max(300).optional(),
   })
   .strict();
@@ -64,6 +80,10 @@ const carrierEventResultSchema = z.object({
 
 export class AreaDto extends createZodDto(areaSchema) {}
 export class CarrierEventDto extends createZodDto(carrierEventSchema) {}
-export class SimulateShipmentEventDto extends createZodDto(simulateEventSchema) {}
+export class SimulateShipmentEventDto extends createZodDto(
+  simulateEventSchema,
+) {}
 export class ShipmentResponseDto extends createZodDto(shipmentResponseSchema) {}
-export class CarrierEventResultDto extends createZodDto(carrierEventResultSchema) {}
+export class CarrierEventResultDto extends createZodDto(
+  carrierEventResultSchema,
+) {}

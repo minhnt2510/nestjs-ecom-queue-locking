@@ -9,7 +9,13 @@ const reconcileCheckSchema = z.object({
   severity: z.enum(['ERROR', 'TODO']),
   count: z.number(),
   amount: z.number().nullable(),
-  items: z.array(z.object({ label: z.string(), detail: z.string(), link: z.string().nullable() })),
+  items: z.array(
+    z.object({
+      label: z.string(),
+      detail: z.string(),
+      link: z.string().nullable(),
+    }),
+  ),
 });
 
 const reconciliationReportSchema = z.object({
@@ -20,4 +26,6 @@ const reconciliationReportSchema = z.object({
   checks: z.array(reconcileCheckSchema),
 });
 
-export class ReconciliationReportDto extends createZodDto(reconciliationReportSchema) {}
+export class ReconciliationReportDto extends createZodDto(
+  reconciliationReportSchema,
+) {}

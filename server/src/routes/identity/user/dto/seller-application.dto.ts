@@ -6,15 +6,29 @@ const applicationStatus = z.enum(['PENDING', 'APPROVED', 'REJECTED']);
 export const sellerApplicationQuerySchema = z.object({
   status: applicationStatus.optional().default('PENDING'),
 });
-export class SellerApplicationQueryDto extends createZodDto(sellerApplicationQuerySchema) {}
+export class SellerApplicationQueryDto extends createZodDto(
+  sellerApplicationQuerySchema,
+) {}
 
-export const approveSellerApplicationSchema = z.object({ note: z.string().trim().max(300).optional() }).strict();
-export class ApproveSellerApplicationDto extends createZodDto(approveSellerApplicationSchema) {}
+export const approveSellerApplicationSchema = z
+  .object({ note: z.string().trim().max(300).optional() })
+  .strict();
+export class ApproveSellerApplicationDto extends createZodDto(
+  approveSellerApplicationSchema,
+) {}
 
 export const rejectSellerApplicationSchema = z
-  .object({ reason: z.string().trim().min(5, 'Nhập lý do từ chối (ít nhất 5 ký tự)').max(300) })
+  .object({
+    reason: z
+      .string()
+      .trim()
+      .min(5, 'Nhập lý do từ chối (ít nhất 5 ký tự)')
+      .max(300),
+  })
   .strict();
-export class RejectSellerApplicationDto extends createZodDto(rejectSellerApplicationSchema) {}
+export class RejectSellerApplicationDto extends createZodDto(
+  rejectSellerApplicationSchema,
+) {}
 
 export const sellerApplicationSchema = z.object({
   id: z.number(),
@@ -32,10 +46,18 @@ export const sellerApplicationSchema = z.object({
   /** Có tài khoản khác dùng cùng số điện thoại (dấu hiệu cần kiểm tra kỹ) */
   duplicatePhone: z.boolean(),
 });
-export class SellerApplicationDto extends createZodDto(sellerApplicationSchema) {}
+export class SellerApplicationDto extends createZodDto(
+  sellerApplicationSchema,
+) {}
 
 export const sellerApplicationListSchema = z.object({
   data: z.array(sellerApplicationSchema),
-  counts: z.object({ PENDING: z.number(), APPROVED: z.number(), REJECTED: z.number() }),
+  counts: z.object({
+    PENDING: z.number(),
+    APPROVED: z.number(),
+    REJECTED: z.number(),
+  }),
 });
-export class SellerApplicationListDto extends createZodDto(sellerApplicationListSchema) {}
+export class SellerApplicationListDto extends createZodDto(
+  sellerApplicationListSchema,
+) {}

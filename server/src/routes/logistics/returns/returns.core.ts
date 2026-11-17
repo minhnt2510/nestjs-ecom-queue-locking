@@ -13,9 +13,22 @@ export function isShopOverdue(createdAt: Date, now = new Date()) {
 }
 
 /** Trạng thái còn "mở": chặn tạo yêu cầu mới chồng lên cùng đơn. */
-export const OPEN_STATUSES = ['REQUESTED', 'APPROVED', 'SHIPPING_BACK', 'RECEIVED', 'DISPUTED'] as const;
+export const OPEN_STATUSES = [
+  'REQUESTED',
+  'APPROVED',
+  'SHIPPING_BACK',
+  'RECEIVED',
+  'DISPUTED',
+] as const;
 /** Trạng thái giữ số lượng (đã trả hoặc đang trả) khi tính phần còn trả được. */
-export const HOLDING_STATUSES = ['REQUESTED', 'APPROVED', 'SHIPPING_BACK', 'RECEIVED', 'REFUNDED', 'DISPUTED'] as const;
+export const HOLDING_STATUSES = [
+  'REQUESTED',
+  'APPROVED',
+  'SHIPPING_BACK',
+  'RECEIVED',
+  'REFUNDED',
+  'DISPUTED',
+] as const;
 
 /** Luồng trạng thái hợp lệ. */
 export const RETURN_FLOW: Record<string, string[]> = {
@@ -54,10 +67,19 @@ export function notReceivedRequest(
   order: { totalAmount: number; shippingFee: number; shippingDiscount: number },
 ): { items: RequestedLine[]; shippingRefund: number; error: string | null } {
   const anyHeld = snapshots.some((s) => (held.get(s.id) ?? 0) > 0);
-  if (anyHeld) return { items: [], shippingRefund: 0, error: 'Đơn đã có sản phẩm được trả hàng nên không thể báo chưa nhận được hàng.' };
+  if (anyHeld)
+    return {
+      items: [],
+      shippingRefund: 0,
+      error:
+        'Đơn đã có sản phẩm được trả hàng nên không thể báo chưa nhận được hàng.',
+    };
   return {
     items: snapshots.map((s) => ({ snapshotId: s.id, quantity: s.quantity })),
-    shippingRefund: Math.max(0, Math.min(order.totalAmount, order.shippingFee - order.shippingDiscount)),
+    shippingRefund: Math.max(
+      0,
+      Math.min(order.totalAmount, order.shippingFee - order.shippingDiscount),
+    ),
     error: null,
   };
 }
@@ -124,15 +146,28 @@ export function buildReturnLines(
     }
     seen.add(r.snapshotId);
     const left = s.quantity - (held.get(s.id) ?? 0);
-    if (!Number.isInteger(r.quantity) || r.quantity < 1) errors.push(`Số lượng trả của dòng #${s.id} phải từ 1.`);
-    else if (r.quantity > left) errors.push(`Dòng #${s.id} chỉ còn trả được ${Math.max(0, left)} sản phẩm.`);
-    else lines.push({ snapshotId: s.id, skuId: s.skuId, quantity: r.quantity, refund: lineRefund(s, r.quantity, held.get(s.id) ?? 0) });
+    if (!Number.isInteger(r.quantity) || r.quantity < 1)
+      errors.push(`Số lượng trả của dòng #${s.id} phải từ 1.`);
+    else if (r.quantity > left)
+      errors.push(
+        `Dòng #${s.id} chỉ còn trả được ${Math.max(0, left)} sản phẩm.`,
+      );
+    else
+      lines.push({
+        snapshotId: s.id,
+        skuId: s.skuId,
+        quantity: r.quantity,
+        refund: lineRefund(s, r.quantity, held.get(s.id) ?? 0),
+      });
   }
   let total = lines.reduce((sum, l) => sum + l.refund, 0);
   if (total > maxRefund && lines.length) {
     // Làm tròn từng dòng có thể vượt tiền hàng của đơn vài đồng: trừ phần dư vào dòng cuối.
     const over = total - maxRefund;
-    lines[lines.length - 1].refund = Math.max(0, lines[lines.length - 1].refund - over);
+    lines[lines.length - 1].refund = Math.max(
+      0,
+      lines[lines.length - 1].refund - over,
+    );
     total = maxRefund;
   }
   return { lines, total, errors };
@@ -140,12 +175,18 @@ export function buildReturnLines(
 
 /** Còn trong hạn 7 ngày kể từ lúc giao. */
 export function withinWindow(deliveredAt: Date | null, now = new Date()) {
-  return !!deliveredAt && now.getTime() - deliveredAt.getTime() <= RETURN_WINDOW_DAYS * 86_400_000;
+  return (
+    !!deliveredAt &&
+    now.getTime() - deliveredAt.getTime() <= RETURN_WINDOW_DAYS * 86_400_000
+  );
 }
 
 /** UC25: shop được khiếu nại lên sàn khi yêu cầu đang chờ shop xử lý hoặc hàng trả đang về shop. */
 export const SHOP_DISPUTABLE = ['REQUESTED', 'SHIPPING_BACK'] as const;
 
-export function canShopDispute(status: string, resolution: string | null | undefined) {
+export function canShopDispute(
+  status: string,
+  resolution: string | null | undefined,
+) {
   return !resolution && (SHOP_DISPUTABLE as readonly string[]).includes(status);
 }

@@ -178,7 +178,10 @@ export function allocate(amount: number, weights: number[]): number[] {
 }
 
 /** Tiền giảm của một combo trên tập đơn giá (mỗi phần tử là một món). */
-export function comboDiscountFor(combo: ComboInput, unitPrices: number[]): number {
+export function comboDiscountFor(
+  combo: ComboInput,
+  unitPrices: number[],
+): number {
   const n = unitPrices.length;
   if (n === 0) return 0;
   switch (combo.kind) {
@@ -206,7 +209,9 @@ export function comboDiscountFor(combo: ComboInput, unitPrices: number[]): numbe
       const groups = Math.floor(n / size);
       let discount = 0;
       for (let g = 0; g < groups; g++) {
-        const sum = desc.slice(g * size, (g + 1) * size).reduce((a, b) => a + b, 0);
+        const sum = desc
+          .slice(g * size, (g + 1) * size)
+          .reduce((a, b) => a + b, 0);
         discount += Math.max(0, sum - price);
       }
       return discount;
@@ -218,25 +223,35 @@ export function comboDiscountFor(combo: ComboInput, unitPrices: number[]): numbe
 
 /** Tính báo giá cho giỏ hàng. */
 export function computeQuote(input: PricingInput): Quote {
-  const voucherErrors: VoucherError[] = (input.unknownCodes ?? []).map((code) => ({
-    code,
-    reason: 'Mã giảm giá không tồn tại.',
-  }));
+  const voucherErrors: VoucherError[] = (input.unknownCodes ?? []).map(
+    (code) => ({
+      code,
+      reason: 'Mã giảm giá không tồn tại.',
+    }),
+  );
 
   // ---- Bước 1: giảm giá sản phẩm / flash sale
-  const bestPercent = new Map<number, { promotionId: number; percent: number }>();
+  const bestPercent = new Map<
+    number,
+    { promotionId: number; percent: number }
+  >();
   for (const d of input.productDiscounts) {
     if (d.percent <= 0) continue;
     for (const pid of d.productIds) {
       const cur = bestPercent.get(pid);
-      if (!cur || d.percent > cur.percent) bestPercent.set(pid, { promotionId: d.promotionId, percent: d.percent });
+      if (!cur || d.percent > cur.percent)
+        bestPercent.set(pid, {
+          promotionId: d.promotionId,
+          percent: d.percent,
+        });
     }
   }
   // Flash sale tốt nhất theo SKU (giá thấp nhất); suất dùng dần nếu SKU xuất hiện ở nhiều dòng.
   const flashBySku = new Map<number, FlashSaleInput & { usedHere: number }>();
   for (const f of input.flashSales) {
     const cur = flashBySku.get(f.skuId);
-    if (!cur || f.salePrice < cur.salePrice) flashBySku.set(f.skuId, { ...f, usedHere: 0 });
+    if (!cur || f.salePrice < cur.salePrice)
+      flashBySku.set(f.skuId, { ...f, usedHere: 0 });
   }
 
   const lines: PricedLine[] = input.lines.map((l) => {
@@ -256,7 +271,10 @@ export function computeQuote(input: PricingInput): Quote {
     }
     const flash = flashBySku.get(l.skuId);
     if (flash && flash.salePrice < base) {
-      const available = Math.max(0, Math.min(flash.remaining, flash.userRemaining) - flash.usedHere);
+      const available = Math.max(
+        0,
+        Math.min(flash.remaining, flash.userRemaining) - flash.usedHere,
+      );
       if (l.quantity <= available) {
         if (flash.salePrice < unit) {
           unit = flash.salePrice;
@@ -302,14 +320,21 @@ export function computeQuote(input: PricingInput): Quote {
   const freeshipCandidates = new Map<number, VoucherInput[]>();
   for (const v of input.vouchers) {
     if (!shopIds.includes(v.shopId)) {
-      voucherErrors.push({ code: v.code, reason: 'Mã không áp dụng cho sản phẩm nào trong đơn.' });
+      voucherErrors.push({
+        code: v.code,
+        reason: 'Mã không áp dụng cho sản phẩm nào trong đơn.',
+      });
       continue;
     }
     if (!v.eligible) {
-      voucherErrors.push({ code: v.code, reason: v.ineligibleReason ?? 'Mã không dùng được.' });
+      voucherErrors.push({
+        code: v.code,
+        reason: v.ineligibleReason ?? 'Mã không dùng được.',
+      });
       continue;
     }
-    const bucket = v.kind === 'FREESHIP' ? freeshipCandidates : discountCandidates;
+    const bucket =
+      v.kind === 'FREESHIP' ? freeshipCandidates : discountCandidates;
     bucket.set(v.shopId, [...(bucket.get(v.shopId) ?? []), v]);
   }
   const oneOnly = (v: VoucherInput) =>
@@ -329,25 +354,43 @@ export function computeQuote(input: PricingInput): Quote {
     const combos = input.combos.filter((c) => c.shopId === shopId);
     const usedKeys = new Set<number>();
     for (;;) {
-      let best: { combo: ComboInput; discount: number; members: PricedLine[] } | null = null;
+      let best: {
+        combo: ComboInput;
+        discount: number;
+        members: PricedLine[];
+      } | null = null;
       for (const combo of combos) {
-        if (appliedCombos.some((a) => a.promotionId === combo.promotionId)) continue;
+        if (appliedCombos.some((a) => a.promotionId === combo.promotionId))
+          continue;
         const members = shopLines.filter(
-          (l) => !usedKeys.has(l.key) && l.priceSource !== 'FLASH_SALE' && combo.productIds.includes(l.productId),
+          (l) =>
+            !usedKeys.has(l.key) &&
+            l.priceSource !== 'FLASH_SALE' &&
+            combo.productIds.includes(l.productId),
         );
-        const units = members.flatMap((l) => Array<number>(l.quantity).fill(l.unitPrice));
+        const units = members.flatMap((l) =>
+          Array<number>(l.quantity).fill(l.unitPrice),
+        );
         const discount = comboDiscountFor(combo, units);
-        if (discount > 0 && (!best || discount > best.discount)) best = { combo, discount, members };
+        if (discount > 0 && (!best || discount > best.discount))
+          best = { combo, discount, members };
       }
       if (!best) break;
-      const shares = allocate(best.discount, best.members.map((l) => l.lineTotal));
+      const shares = allocate(
+        best.discount,
+        best.members.map((l) => l.lineTotal),
+      );
       best.members.forEach((l, i) => {
         l.comboDiscount = shares[i];
         l.comboPromotionId = best.combo.promotionId;
         l.lineTotal -= shares[i];
         usedKeys.add(l.key);
       });
-      appliedCombos.push({ promotionId: best.combo.promotionId, name: best.combo.name, discount: best.discount });
+      appliedCombos.push({
+        promotionId: best.combo.promotionId,
+        name: best.combo.name,
+        discount: best.discount,
+      });
     }
 
     const afterCombo = shopLines.reduce((a, l) => a + l.lineTotal, 0);
@@ -364,7 +407,10 @@ export function computeQuote(input: PricingInput): Quote {
         : shopLines;
       const scopeTotal = scope.reduce((a, l) => a + l.lineTotal, 0);
       if (scope.length === 0) {
-        voucherErrors.push({ code: voucher.code, reason: 'Mã không áp dụng cho sản phẩm nào trong đơn.' });
+        voucherErrors.push({
+          code: voucher.code,
+          reason: 'Mã không áp dụng cho sản phẩm nào trong đơn.',
+        });
       } else if (scopeTotal < voucher.minOrderValue) {
         voucherErrors.push({
           code: voucher.code,
@@ -375,17 +421,28 @@ export function computeQuote(input: PricingInput): Quote {
           voucher.kind === 'AMOUNT'
             ? money(voucher.amount ?? 0)
             : money((scopeTotal * (voucher.percent ?? 0)) / 100);
-        if (voucher.maxDiscount != null) discount = Math.min(discount, voucher.maxDiscount);
+        if (voucher.maxDiscount != null)
+          discount = Math.min(discount, voucher.maxDiscount);
         discount = Math.max(0, Math.min(discount, scopeTotal));
         if (discount > 0) {
-          const shares = allocate(discount, scope.map((l) => l.lineTotal));
+          const shares = allocate(
+            discount,
+            scope.map((l) => l.lineTotal),
+          );
           scope.forEach((l, i) => {
             l.voucherDiscount = shares[i];
             l.lineTotal -= shares[i];
           });
-          voucherApplied = { promotionId: voucher.promotionId, code: voucher.code, discount };
+          voucherApplied = {
+            promotionId: voucher.promotionId,
+            code: voucher.code,
+            discount,
+          };
         } else {
-          voucherErrors.push({ code: voucher.code, reason: 'Mã không giảm được cho đơn này.' });
+          voucherErrors.push({
+            code: voucher.code,
+            reason: 'Mã không giảm được cho đơn này.',
+          });
         }
       }
     }
@@ -405,18 +462,34 @@ export function computeQuote(input: PricingInput): Quote {
           reason: `Đơn tối thiểu ${formatVnd(freeship.minOrderValue)} (hiện ${formatVnd(afterCombo)}).`,
         });
       } else {
-        shippingDiscount = freeship.maxDiscount != null ? Math.min(shippingFee, freeship.maxDiscount) : shippingFee;
+        shippingDiscount =
+          freeship.maxDiscount != null
+            ? Math.min(shippingFee, freeship.maxDiscount)
+            : shippingFee;
         // Phí ship = 0 (chưa có GĐ3) vẫn ghi nhận mã để người mua thấy mã hợp lệ.
-        freeshipApplied = { promotionId: freeship.promotionId, code: freeship.code, discount: shippingDiscount };
+        freeshipApplied = {
+          promotionId: freeship.promotionId,
+          code: freeship.code,
+          discount: shippingDiscount,
+        };
       }
     }
 
     for (const l of shopLines) l.finalUnitPrice = l.lineTotal / l.quantity;
 
-    const itemsSubtotal = shopLines.reduce((a, l) => a + l.basePrice * l.quantity, 0);
-    const productDiscount = shopLines.reduce((a, l) => a + l.productDiscount, 0);
+    const itemsSubtotal = shopLines.reduce(
+      (a, l) => a + l.basePrice * l.quantity,
+      0,
+    );
+    const productDiscount = shopLines.reduce(
+      (a, l) => a + l.productDiscount,
+      0,
+    );
     const comboDiscount = shopLines.reduce((a, l) => a + l.comboDiscount, 0);
-    const voucherDiscount = shopLines.reduce((a, l) => a + l.voucherDiscount, 0);
+    const voucherDiscount = shopLines.reduce(
+      (a, l) => a + l.voucherDiscount,
+      0,
+    );
     const merchandise = shopLines.reduce((a, l) => a + l.lineTotal, 0);
     shops.push({
       shopId,
@@ -433,7 +506,8 @@ export function computeQuote(input: PricingInput): Quote {
     });
   }
 
-  const sum = (k: keyof PricedShop) => shops.reduce((a, s) => a + (s[k] as number), 0);
+  const sum = (k: keyof PricedShop) =>
+    shops.reduce((a, s) => a + (s[k] as number), 0);
   return {
     lines,
     shops,

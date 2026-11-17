@@ -4,7 +4,10 @@
  */
 
 /** Số tiền còn phải hoàn cho một đơn: tổng đơn trừ phần đã ghi hoàn trước đó (vd. trả hàng một phần). */
-export function orderRefundAmount(orderTotal: number, alreadyRecorded: number): number {
+export function orderRefundAmount(
+  orderTotal: number,
+  alreadyRecorded: number,
+): number {
   const total = Math.max(0, Math.round(orderTotal));
   return Math.max(0, total - Math.max(0, Math.round(alreadyRecorded)));
 }

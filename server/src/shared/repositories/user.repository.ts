@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client.js';
-import { BaseRepository } from './base.repository.js';
 import { addRolePermissions } from './role.repository.js';
 import {
   PERMISSIONS,
@@ -12,9 +11,12 @@ import {
   withAdminAccessMutation,
 } from './admin-access-policy.js';
 import { ConflictException, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../services/prisma.service.js';
 
 @Injectable()
-export class UserRepository extends BaseRepository {
+export class UserRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
   /** Minimal current identity for HTTP authorization; never load credentials here. */
   async findAuthStateById(id: number) {
     return this.prisma.user.findUnique({

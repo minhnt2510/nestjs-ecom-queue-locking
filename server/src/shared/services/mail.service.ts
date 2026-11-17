@@ -43,8 +43,8 @@ export class MailService {
       type === 'PASSWORD_RESET'
         ? 'Mã xác thực đặt lại mật khẩu'
         : type === 'LOGIN_OTP'
-        ? 'Mã OTP đăng nhập tài khoản'
-        : `Mã xác thực ${type}`;
+          ? 'Mã OTP đăng nhập tài khoản'
+          : `Mã xác thực ${type}`;
 
     if (this.transporter) {
       try {
@@ -81,7 +81,9 @@ export class MailService {
 
     // Chưa cấu hình SMTP/Resend: chỉ môi trường phát triển mới in mã ra console để test.
     if (this.configService.get('NODE_ENV') === 'production') {
-      this.logger.error(`Chưa cấu hình gửi email (SMTP/Resend) — không gửi được OTP (${type}) tới ${email}`);
+      this.logger.error(
+        `Chưa cấu hình gửi email (SMTP/Resend) — không gửi được OTP (${type}) tới ${email}`,
+      );
       return;
     }
     this.logger.log(`[DEV] OTP for ${email} (${type}): ${code}`);
@@ -119,10 +121,14 @@ export class MailService {
           subject,
           html,
         });
-        this.logger.log(`[SMTP] Order confirmation #${data.orderId} sent to ${email}`);
+        this.logger.log(
+          `[SMTP] Order confirmation #${data.orderId} sent to ${email}`,
+        );
         return;
       } catch (err: any) {
-        this.logger.error(`[SMTP] Failed to send order confirmation email: ${err.message}`);
+        this.logger.error(
+          `[SMTP] Failed to send order confirmation email: ${err.message}`,
+        );
       }
     }
 
@@ -148,7 +154,12 @@ export class MailService {
   /** Gửi email thông báo trạng thái đơn hàng — không throw khi chưa cấu hình Resend / SMTP. */
   async sendOrderStatusEmail(
     email: string,
-    data: { name: string; orderId: number; statusLabel: string; statusNote: string },
+    data: {
+      name: string;
+      orderId: number;
+      statusLabel: string;
+      statusNote: string;
+    },
   ) {
     const html = await render(
       OrderStatusEmail({
@@ -172,10 +183,14 @@ export class MailService {
           subject,
           html,
         });
-        this.logger.log(`[SMTP] Order #${data.orderId} status sent to ${email}`);
+        this.logger.log(
+          `[SMTP] Order #${data.orderId} status sent to ${email}`,
+        );
         return;
       } catch (err: any) {
-        this.logger.error(`[SMTP] Failed to send order status email: ${err.message}`);
+        this.logger.error(
+          `[SMTP] Failed to send order status email: ${err.message}`,
+        );
       }
     }
 
@@ -201,7 +216,13 @@ export class MailService {
   /** UC36: email báo biến động số dư ví shop (nhận doanh thu, trừ hoàn tiền, duyệt/từ chối/chi lệnh rút). */
   async sendWalletChangeEmail(
     email: string,
-    data: { name: string; title: string; message: string; amount: number; balanceAfter?: number | null },
+    data: {
+      name: string;
+      title: string;
+      message: string;
+      amount: number;
+      balanceAfter?: number | null;
+    },
   ) {
     const link = `${this.configService.get('FRONTEND_URL') || 'http://localhost:5173'}/seller/finance`;
     const html = await render(WalletChangeEmail({ ...data, link }));
@@ -216,7 +237,9 @@ export class MailService {
         this.logger.log(`[SMTP] Wallet change email sent to ${email}`);
         return;
       } catch (err: any) {
-        this.logger.error(`[SMTP] Failed to send wallet change email: ${err.message}`);
+        this.logger.error(
+          `[SMTP] Failed to send wallet change email: ${err.message}`,
+        );
       }
     }
 
@@ -231,20 +254,30 @@ export class MailService {
       return;
     }
 
-    this.logger.log(`[DEV] Wallet change for ${email}: ${data.title} (${data.amount})`);
+    this.logger.log(
+      `[DEV] Wallet change for ${email}: ${data.title} (${data.amount})`,
+    );
   }
 
   /** Email thông báo ngắn (vd. UC28 kết quả duyệt hồ sơ mở shop). `cta.path` là đường dẫn trên frontend. */
   async sendNoticeEmail(
     email: string,
-    data: { subject: string; heading: string; lines: string[]; cta?: { label: string; path: string } },
+    data: {
+      subject: string;
+      heading: string;
+      lines: string[];
+      cta?: { label: string; path: string };
+    },
   ) {
-    const base = this.configService.get('FRONTEND_URL') || 'http://localhost:5173';
+    const base =
+      this.configService.get('FRONTEND_URL') || 'http://localhost:5173';
     const html = await render(
       NoticeEmail({
         heading: data.heading,
         lines: data.lines,
-        cta: data.cta ? { label: data.cta.label, href: `${base}${data.cta.path}` } : undefined,
+        cta: data.cta
+          ? { label: data.cta.label, href: `${base}${data.cta.path}` }
+          : undefined,
       }),
     );
 
@@ -253,7 +286,12 @@ export class MailService {
         const from =
           this.configService.get('SMTP_FROM') ||
           `"Sàn Thương Mại Điện Tử" <${this.configService.get('SMTP_USER')}>`;
-        await this.transporter.sendMail({ from, to: email, subject: data.subject, html });
+        await this.transporter.sendMail({
+          from,
+          to: email,
+          subject: data.subject,
+          html,
+        });
         this.logger.log(`[SMTP] Notice "${data.subject}" sent to ${email}`);
         return;
       } catch (err: any) {

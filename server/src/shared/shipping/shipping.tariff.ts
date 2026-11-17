@@ -25,7 +25,8 @@ export interface AreaRef {
   region: Region;
 }
 
-export type Zone = 'SAME_PROVINCE' | 'SAME_REGION' | 'NEAR_REGION' | 'CROSS_REGION';
+export type Zone =
+  'SAME_PROVINCE' | 'SAME_REGION' | 'NEAR_REGION' | 'CROSS_REGION';
 
 export function zoneOf(from: AreaRef | null | undefined, to: AreaRef): Zone {
   if (!from) return 'CROSS_REGION';
@@ -43,8 +44,18 @@ export function zoneOf(from: AreaRef | null | undefined, to: AreaRef): Zone {
 }
 
 /** Tổng khối lượng của các dòng hàng (gram). */
-export function totalWeight(lines: Array<{ weightGram?: number | null; quantity: number }>): number {
-  return lines.reduce((sum, l) => sum + (l.weightGram && l.weightGram > 0 ? l.weightGram : TARIFF.defaultSkuGram) * l.quantity, 0);
+export function totalWeight(
+  lines: Array<{ weightGram?: number | null; quantity: number }>,
+): number {
+  return lines.reduce(
+    (sum, l) =>
+      sum +
+      (l.weightGram && l.weightGram > 0
+        ? l.weightGram
+        : TARIFF.defaultSkuGram) *
+        l.quantity,
+    0,
+  );
 }
 
 export function shippingFee(zone: Zone, weightGram: number): number {
@@ -52,10 +63,10 @@ export function shippingFee(zone: Zone, weightGram: number): number {
     zone === 'SAME_PROVINCE'
       ? TARIFF.sameProvince
       : zone === 'SAME_REGION'
-      ? TARIFF.sameRegion
-      : zone === 'NEAR_REGION'
-      ? TARIFF.nearRegion
-      : TARIFF.crossRegion;
+        ? TARIFF.sameRegion
+        : zone === 'NEAR_REGION'
+          ? TARIFF.nearRegion
+          : TARIFF.crossRegion;
   const extra = Math.max(0, weightGram - TARIFF.includedGram);
   return base + Math.ceil(extra / TARIFF.stepGram) * TARIFF.stepFee;
 }

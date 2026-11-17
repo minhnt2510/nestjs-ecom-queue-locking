@@ -1,29 +1,46 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma, WalletTransactionType, WithdrawalStatus } from '../../../generated/prisma/client.js';
+import {
+  Prisma,
+  WalletTransactionType,
+  WithdrawalStatus,
+} from '../../../generated/prisma/client.js';
 import { PrismaService } from '../services/prisma.service.js';
 import { toDong } from '../utils/money.js';
-import { BaseRepository } from './base.repository.js';
 
 type Db = PrismaService | Prisma.TransactionClient;
 
 /** Cột tiền của ví lưu BIGINT; ra khỏi repository luôn là number (đồng). */
-const walletOut = <T extends { balance: bigint }>(w: T): Omit<T, 'balance'> & { balance: number } => ({ ...w, balance: toDong(w.balance) });
-const txOut = <T extends { amount: bigint; balanceAfter: bigint }>(t: T): Omit<T, 'amount' | 'balanceAfter'> & { amount: number; balanceAfter: number } =>
-  ({ ...t, amount: toDong(t.amount), balanceAfter: toDong(t.balanceAfter) });
-const withdrawalOut = <T extends { amount: bigint }>(w: T): Omit<T, 'amount'> & { amount: number } => ({ ...w, amount: toDong(w.amount) });
+const walletOut = <T extends { balance: bigint }>(
+  w: T,
+): Omit<T, 'balance'> & { balance: number } => ({
+  ...w,
+  balance: toDong(w.balance),
+});
+const txOut = <T extends { amount: bigint; balanceAfter: bigint }>(
+  t: T,
+): Omit<T, 'amount' | 'balanceAfter'> & {
+  amount: number;
+  balanceAfter: number;
+} => ({ ...t, amount: toDong(t.amount), balanceAfter: toDong(t.balanceAfter) });
+const withdrawalOut = <T extends { amount: bigint }>(
+  w: T,
+): Omit<T, 'amount'> & { amount: number } => ({
+  ...w,
+  amount: toDong(w.amount),
+});
 
 @Injectable()
-export class WalletRepository extends BaseRepository {
-  constructor(protected readonly prisma: PrismaService) {
-    super(prisma);
-  }
+export class WalletRepository {
+  constructor(private readonly prisma: PrismaService) {}
 
   async getOrCreate(userId: number, db: Db = this.prisma) {
-    return walletOut(await db.wallet.upsert({
-      where: { userId },
-      update: {},
-      create: { userId },
-    }));
+    return walletOut(
+      await db.wallet.upsert({
+        where: { userId },
+        update: {},
+        create: { userId },
+      }),
+    );
   }
 
   /**
@@ -33,7 +50,9 @@ export class WalletRepository extends BaseRepository {
   async lockForUpdate(userId: number, tx: Prisma.TransactionClient) {
     const wallet = await this.getOrCreate(userId, tx);
     await tx.$queryRaw`SELECT id FROM "Wallet" WHERE id = ${wallet.id} FOR UPDATE`;
-    return walletOut(await tx.wallet.findUniqueOrThrow({ where: { id: wallet.id } }));
+    return walletOut(
+      await tx.wallet.findUniqueOrThrow({ where: { id: wallet.id } }),
+    );
   }
 
   /** Tổng tiền đang chờ duyệt rút — phần này không còn khả dụng để rút tiếp. */
@@ -71,14 +90,33 @@ export class WalletRepository extends BaseRepository {
    * Phần doanh thu của một đơn còn nằm trong ví shop: doanh thu đã ghi (REVENUE) trừ các lần đã hoàn
    * (hoàn cả đơn theo ORDER và hoàn từng yêu cầu trả hàng theo RETURN). Không bao giờ trừ quá số này.
    */
-  async orderRevenueRemaining(walletId: number, orderId: number, db: Db = this.prisma) {
-    const returns = await db.returnRequest.findMany({ where: { orderId }, select: { id: true } });
+  async orderRevenueRemaining(
+    walletId: number,
+    orderId: number,
+    db: Db = this.prisma,
+  ) {
+    const returns = await db.returnRequest.findMany({
+      where: { orderId },
+      select: { id: true },
+    });
     const agg = await db.walletTransaction.aggregate({
       where: {
         walletId,
         OR: [
-          { referenceType: 'ORDER', referenceId: orderId, type: { in: ['REVENUE', 'REFUND'] } },
-          ...(returns.length ? [{ referenceType: 'RETURN', referenceId: { in: returns.map((r) => r.id) }, type: 'REFUND' as const }] : []),
+          {
+            referenceType: 'ORDER',
+            referenceId: orderId,
+            type: { in: ['REVENUE', 'REFUND'] },
+          },
+          ...(returns.length
+            ? [
+                {
+                  referenceType: 'RETURN',
+                  referenceId: { in: returns.map((r) => r.id) },
+                  type: 'REFUND' as const,
+                },
+              ]
+            : []),
         ],
       },
       _sum: { amount: true },
@@ -86,14 +124,17 @@ export class WalletRepository extends BaseRepository {
     return Math.max(0, toDong(agg._sum.amount));
   }
 
-  async createWithdrawal(data: {
-    walletId: number;
-    sellerId: number;
-    amount: number;
-    bankName: string;
-    bankAccount: string;
-    bankHolder: string;
-  }, db: Db = this.prisma) {
+  async createWithdrawal(
+    data: {
+      walletId: number;
+      sellerId: number;
+      amount: number;
+      bankName: string;
+      bankAccount: string;
+      bankHolder: string;
+    },
+    db: Db = this.prisma,
+  ) {
     return withdrawalOut(await db.withdrawalRequest.create({ data }));
   }
 
@@ -118,7 +159,9 @@ export class WalletRepository extends BaseRepository {
     const [rows, total] = await Promise.all([
       this.prisma.withdrawalRequest.findMany({
         where,
-        include: { seller: { select: { id: true, name: true, shopName: true } } },
+        include: {
+          seller: { select: { id: true, name: true, shopName: true } },
+        },
         orderBy: { createdAt: 'desc' },
         skip: (params.page - 1) * params.limit,
         take: params.limit,

@@ -9,13 +9,13 @@ import { CurrentUser } from '../../../shared/decorators/current-user.decorator.j
 import { RequirePermissions } from '../../../shared/decorators/require-permissions.decorator.js';
 import type { AuthUser } from '../../../shared/guards/auth.guard.js';
 import { ApiZodOkResponse } from '../../../shared/swagger/api-zod.decorators.js';
-import { AnalyticsService } from './analytics.service.js';
 import { AdminDashboardResponseDto } from './dto/analytics.dto.js';
+import { AdminDashboardService } from './admin-dashboard.service.js';
 
 @ApiTags('manage admin dashboard')
 @Controller('manage/admin')
 export class AdminDashboardController {
-  constructor(private readonly analyticsService: AnalyticsService) {}
+  constructor(private readonly dashboardService: AdminDashboardService) {}
 
   @Get('dashboard')
   @RequirePermissions(PERMISSIONS.analytics.read)
@@ -27,6 +27,6 @@ export class AdminDashboardController {
         'Chỉ quản trị viên được xem bảng điều khiển toàn sàn',
       );
     }
-    return this.analyticsService.adminDashboard(Number(days ?? 14));
+    return this.dashboardService.adminDashboard(Number(days ?? 14));
   }
 }

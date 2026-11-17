@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../shared/services/prisma.service.js';
-import { AiService } from '../ai/ai.service.js';
 import {
   RETURN_WINDOW_DAYS,
   SHOP_RESPONSE_HOURS,
@@ -19,6 +18,8 @@ import {
   type BuyerTool,
   type BuyerToolResult,
 } from './buyer-assistant.core.js';
+import { LlmClient } from '../ai/llm.client.js';
+import { ShoppingAssistantService } from '../ai/shopping-assistant.service.js';
 
 const ROUTER_PROMPT = [
   'Bạn là bộ định tuyến cho trợ lý mua sắm của người mua trên sàn thương mại điện tử Vendaria.',
@@ -38,7 +39,8 @@ const ANSWER_PROMPT = [
 export class BuyerAssistantService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly ai: AiService,
+    private readonly llm: LlmClient,
+    private readonly shopping: ShoppingAssistantService,
   ) {}
 
   async chat(userId: number, dto: BuyerAssistantChatDto) {
@@ -55,14 +57,14 @@ export class BuyerAssistantService {
             `${m.role === 'user' ? 'Khách' : 'Trợ lý'}: ${m.content.slice(0, 300)}`,
         )
         .join('\n');
-      const routed = await this.ai.complete(ROUTER_PROMPT, transcript);
+      const routed = await this.llm.complete(ROUTER_PROMPT, transcript);
       const choice = parseToolChoice(routed.text);
       tool = choice?.tool ?? routeByKeywords(question);
       orderId = orderId ?? choice?.orderId ?? null;
     }
 
     if (tool === 'products') {
-      const res = await this.ai.shoppingAssistant(userId, {
+      const res = await this.shopping.shoppingAssistant(userId, {
         message: dto.message,
         imageBase64: dto.imageBase64,
         imageName: dto.imageName,
@@ -73,7 +75,7 @@ export class BuyerAssistantService {
     }
 
     const result = await this.runTool(userId, tool, orderId);
-    const answered = await this.ai.complete(
+    const answered = await this.llm.complete(
       ANSWER_PROMPT,
       JSON.stringify({ question, tool, data: result.data }),
     );
@@ -226,12 +228,10 @@ export class BuyerAssistantService {
     return {
       tool: 'my_returns',
       data: { returns, returnWindowDays: RETURN_WINDOW_DAYS },
-      links: returns
-        .slice(0, 3)
-        .map((r) => ({
-          label: `Trả hàng đơn #${r.orderId}`,
-          to: `/returns/${r.id}`,
-        })),
+      links: returns.slice(0, 3).map((r) => ({
+        label: `Trả hàng đơn #${r.orderId}`,
+        to: `/returns/${r.id}`,
+      })),
     };
   }
 }

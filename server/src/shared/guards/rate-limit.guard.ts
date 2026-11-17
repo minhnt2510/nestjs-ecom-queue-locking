@@ -23,7 +23,8 @@ export interface RateLimitOptions {
 }
 
 export const RATE_LIMIT_KEY = 'rateLimit';
-export const RateLimit = (options: RateLimitOptions) => SetMetadata(RATE_LIMIT_KEY, options);
+export const RateLimit = (options: RateLimitOptions) =>
+  SetMetadata(RATE_LIMIT_KEY, options);
 
 type Bucket = { count: number; resetAt: number };
 const buckets = new Map<string, Bucket>();
@@ -53,7 +54,10 @@ export class RateLimitGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const opts = this.reflector.get<RateLimitOptions | undefined>(RATE_LIMIT_KEY, context.getHandler());
+    const opts = this.reflector.get<RateLimitOptions | undefined>(
+      RATE_LIMIT_KEY,
+      context.getHandler(),
+    );
     if (!opts) return true;
     const req = context.switchToHttp().getRequest<Request>();
     const route = `${req.method}:${req.route?.path ?? req.path}`;
@@ -62,16 +66,22 @@ export class RateLimitGuard implements CanActivate {
     const windowMs = opts.windowSec * 1000;
 
     // Theo email: đúng `limit`. Theo IP: nới gấp 3 khi có giới hạn theo email (nhiều người dùng chung mạng/NAT).
-    const keys: Array<[string, number]> = [[`${route}|ip:${ip}`, opts.byEmail ? opts.limit * 3 : opts.limit]];
+    const keys: Array<[string, number]> = [
+      [`${route}|ip:${ip}`, opts.byEmail ? opts.limit * 3 : opts.limit],
+    ];
     const email = (req.body as { email?: unknown } | undefined)?.email;
-    if (opts.byEmail && typeof email === 'string' && email) keys.push([`${route}|email:${email.trim().toLowerCase()}`, opts.limit]);
+    if (opts.byEmail && typeof email === 'string' && email)
+      keys.push([`${route}|email:${email.trim().toLowerCase()}`, opts.limit]);
 
     for (const [key, limit] of keys) {
       const b = hit(key, windowMs, now);
       if (b.count > limit) {
         const wait = Math.max(1, Math.ceil((b.resetAt - now) / 1000));
         throw new HttpException(
-          { statusCode: HttpStatus.TOO_MANY_REQUESTS, message: `Bạn thao tác quá nhiều lần, vui lòng thử lại sau ${wait} giây.` },
+          {
+            statusCode: HttpStatus.TOO_MANY_REQUESTS,
+            message: `Bạn thao tác quá nhiều lần, vui lòng thử lại sau ${wait} giây.`,
+          },
           HttpStatus.TOO_MANY_REQUESTS,
         );
       }

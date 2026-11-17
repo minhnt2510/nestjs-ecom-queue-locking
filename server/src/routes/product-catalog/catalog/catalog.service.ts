@@ -265,6 +265,7 @@ export class CatalogService {
         },
         categoryIds: true,
         skus: {
+          orderBy: { id: 'asc' },
           where: { deletedAt: null },
           select: {
             images: true,

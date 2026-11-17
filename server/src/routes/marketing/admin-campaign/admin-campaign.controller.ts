@@ -32,6 +32,7 @@ import {
   ReviewRegistrationDto,
   UpdateCampaignDto,
 } from '../campaign/dto/campaign.dto.js';
+import { CampaignReviewService } from '../campaign/campaign-review.service.js';
 
 class RegistrationFilterDto extends createZodDto(
   z
@@ -47,7 +48,10 @@ class RegistrationFilterDto extends createZodDto(
 @Controller('manage/campaigns')
 @UseGuards(AdminManagementGuard)
 export class AdminCampaignController {
-  constructor(private readonly campaigns: CampaignService) {}
+  constructor(
+    private readonly campaigns: CampaignService,
+    private readonly reviews: CampaignReviewService,
+  ) {}
 
   @Get()
   @RequirePermissions(PERMISSIONS.promotion.read)
@@ -120,6 +124,6 @@ export class AdminCampaignController {
     @Body() dto: ReviewRegistrationDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.campaigns.review(id, dto.decision, user.sub, dto.note);
+    return this.reviews.review(id, dto.decision, user.sub, dto.note);
   }
 }

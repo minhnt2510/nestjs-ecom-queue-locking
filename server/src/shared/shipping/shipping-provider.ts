@@ -43,7 +43,10 @@ export const selfDeliveryProvider: ShippingProvider = {
 };
 
 /** Bảng giá theo cách giao (dùng ở báo giá giỏ hàng, không cần DI). */
-export const QUOTE_BY_PROVIDER: Record<ShippingProviderCode, (zone: Zone, weightGram: number) => number> = {
+export const QUOTE_BY_PROVIDER: Record<
+  ShippingProviderCode,
+  (zone: Zone, weightGram: number) => number
+> = {
   SELF: selfDeliveryProvider.quote,
   SIM: shippingFee,
 };

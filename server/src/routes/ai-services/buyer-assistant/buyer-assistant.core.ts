@@ -6,29 +6,49 @@
  * AI lỗi thì chọn công cụ theo từ khóa và trả lời bằng mẫu dựng từ dữ liệu.
  */
 
-export const BUYER_TOOLS = ['products', 'my_orders', 'order_status', 'my_returns', 'policy'] as const;
+export const BUYER_TOOLS = [
+  'products',
+  'my_orders',
+  'order_status',
+  'my_returns',
+  'policy',
+] as const;
 export type BuyerTool = (typeof BUYER_TOOLS)[number];
 
 export const BUYER_TOOL_CATALOG: Record<BuyerTool, string> = {
-  products: 'Tìm và tư vấn sản phẩm, so sánh giá, voucher (mặc định cho mọi câu hỏi mua sắm)',
+  products:
+    'Tìm và tư vấn sản phẩm, so sánh giá, voucher (mặc định cho mọi câu hỏi mua sắm)',
   my_orders: 'Danh sách đơn hàng gần đây của chính người hỏi và trạng thái',
   order_status: 'Trạng thái, hành trình giao hàng của MỘT đơn cụ thể có mã số',
   my_returns: 'Yêu cầu trả hàng / hoàn tiền của chính người hỏi',
-  policy: 'Chính sách của sàn: đổi trả, hoàn tiền, thanh toán, giao hàng, giữ hàng khi thanh toán online',
+  policy:
+    'Chính sách của sàn: đổi trả, hoàn tiền, thanh toán, giao hàng, giữ hàng khi thanh toán online',
 };
 
 /** Mã đơn trong câu hỏi: "đơn #123", "đơn 123", "mã đơn 123", "#123". */
 export function extractOrderId(question: string): number | null {
-  const m = /(?:đơn(?:\s*hàng)?\s*(?:số|mã)?\s*#?|mã\s*đơn\s*#?|#)\s*(\d{1,9})\b/i.exec(question);
+  const m =
+    /(?:đơn(?:\s*hàng)?\s*(?:số|mã)?\s*#?|mã\s*đơn\s*#?|#)\s*(\d{1,9})\b/i.exec(
+      question,
+    );
   if (!m) return null;
   const n = Number(m[1]);
   return Number.isSafeInteger(n) && n > 0 ? n : null;
 }
 
 const KEYWORDS: Array<[BuyerTool, RegExp]> = [
-  ['my_returns', /(yêu cầu|đơn)\s*(trả hàng|hoàn tiền)|trả hàng của (tôi|mình|em)|hoàn tiền (của tôi|chưa|tới đâu|đến đâu)|khiếu nại của/],
-  ['policy', /chính sách|đổi trả|bao (lâu|nhiêu ngày)|mấy ngày|được trả|phí (ship|vận chuyển)|thanh toán (như thế nào|bằng gì|ra sao)|cod|vnpay|vietqr|chuyển khoản|giữ hàng|bảo hành/],
-  ['my_orders', /đơn( hàng)? (của tôi|của mình|của em|gần đây|đã đặt)|đơn hàng nào|tôi đã (đặt|mua)|lịch sử (mua|đơn)|đang giao|bao giờ (tới|đến|giao)/],
+  [
+    'my_returns',
+    /(yêu cầu|đơn)\s*(trả hàng|hoàn tiền)|trả hàng của (tôi|mình|em)|hoàn tiền (của tôi|chưa|tới đâu|đến đâu)|khiếu nại của/,
+  ],
+  [
+    'policy',
+    /chính sách|đổi trả|bao (lâu|nhiêu ngày)|mấy ngày|được trả|phí (ship|vận chuyển)|thanh toán (như thế nào|bằng gì|ra sao)|cod|vnpay|vietqr|chuyển khoản|giữ hàng|bảo hành/,
+  ],
+  [
+    'my_orders',
+    /đơn( hàng)? (của tôi|của mình|của em|gần đây|đã đặt)|đơn hàng nào|tôi đã (đặt|mua)|lịch sử (mua|đơn)|đang giao|bao giờ (tới|đến|giao)/,
+  ],
 ];
 
 /** Chọn công cụ theo từ khóa (dùng khi AI không phản hồi hoặc trả JSON sai). */
@@ -40,14 +60,28 @@ export function routeByKeywords(question: string): BuyerTool {
 }
 
 /** Đọc lựa chọn AI trả về; chỉ nhận tool trong danh sách cho phép, sai định dạng thì null. */
-export function parseToolChoice(text: string): { tool: BuyerTool; orderId: number | null } | null {
+export function parseToolChoice(
+  text: string,
+): { tool: BuyerTool; orderId: number | null } | null {
   const m = /\{[\s\S]*\}/.exec(text);
   if (!m) return null;
   try {
     const raw = JSON.parse(m[0]) as { tool?: unknown; orderId?: unknown };
-    if (typeof raw.tool !== 'string' || !(BUYER_TOOLS as readonly string[]).includes(raw.tool)) return null;
-    const id = typeof raw.orderId === 'number' ? raw.orderId : typeof raw.orderId === 'string' ? Number(raw.orderId) : NaN;
-    return { tool: raw.tool as BuyerTool, orderId: Number.isSafeInteger(id) && id > 0 ? id : null };
+    if (
+      typeof raw.tool !== 'string' ||
+      !(BUYER_TOOLS as readonly string[]).includes(raw.tool)
+    )
+      return null;
+    const id =
+      typeof raw.orderId === 'number'
+        ? raw.orderId
+        : typeof raw.orderId === 'string'
+          ? Number(raw.orderId)
+          : NaN;
+    return {
+      tool: raw.tool as BuyerTool,
+      orderId: Number.isSafeInteger(id) && id > 0 ? id : null,
+    };
   } catch {
     return null;
   }
@@ -75,7 +109,10 @@ export const RETURN_STATUS_LABEL: Record<string, string> = {
 };
 
 /** Các quy định cố định của sàn, lấy từ hằng số trong code (không để AI tự nghĩ ra chính sách). */
-export function policyFacts(returnWindowDays: number, shopResponseHours: number) {
+export function policyFacts(
+  returnWindowDays: number,
+  shopResponseHours: number,
+) {
   return [
     `Được yêu cầu trả hàng trong ${returnWindowDays} ngày kể từ khi đơn được giao, kèm ảnh hoặc video minh chứng.`,
     `Shop phản hồi yêu cầu trả hàng trong ${shopResponseHours} giờ; quá hạn hoặc bị từ chối, bạn có thể khiếu nại để sàn phân xử.`,
@@ -106,21 +143,48 @@ export function fallbackAnswer(r: BuyerToolResult): string {
   const d = r.data as Record<string, any>;
   switch (r.tool) {
     case 'my_orders': {
-      const orders = (d.orders ?? []) as Array<{ id: number; status: string; total: number; shop: string }>;
+      const orders = (d.orders ?? []) as Array<{
+        id: number;
+        status: string;
+        total: number;
+        shop: string;
+      }>;
       if (!orders.length) return 'Bạn chưa có đơn hàng nào.';
-      return ['Các đơn gần đây của bạn:', ...orders.map((o) => `• Đơn #${o.id} (${o.shop}): ${ORDER_STATUS_LABEL[o.status] ?? o.status}, ${vnd(o.total)}`)].join('\n');
+      return [
+        'Các đơn gần đây của bạn:',
+        ...orders.map(
+          (o) =>
+            `• Đơn #${o.id} (${o.shop}): ${ORDER_STATUS_LABEL[o.status] ?? o.status}, ${vnd(o.total)}`,
+        ),
+      ].join('\n');
     }
     case 'order_status': {
-      if (!d.found) return d.orderId ? `Không tìm thấy đơn #${d.orderId} trong tài khoản của bạn.` : 'Bạn cho mình mã đơn (ví dụ "đơn #123") để tra cứu nhé.';
-      const lines = [`Đơn #${d.id}: ${ORDER_STATUS_LABEL[d.status] ?? d.status}, tổng ${vnd(d.total)}.`];
+      if (!d.found)
+        return d.orderId
+          ? `Không tìm thấy đơn #${d.orderId} trong tài khoản của bạn.`
+          : 'Bạn cho mình mã đơn (ví dụ "đơn #123") để tra cứu nhé.';
+      const lines = [
+        `Đơn #${d.id}: ${ORDER_STATUS_LABEL[d.status] ?? d.status}, tổng ${vnd(d.total)}.`,
+      ];
       if (d.trackingCode) lines.push(`Mã vận đơn ${d.trackingCode}.`);
       if (d.lastUpdate) lines.push(`Cập nhật gần nhất: ${d.lastUpdate}.`);
       return lines.join(' ');
     }
     case 'my_returns': {
-      const items = (d.returns ?? []) as Array<{ id: number; orderId: number; status: string; refundAmount: number }>;
+      const items = (d.returns ?? []) as Array<{
+        id: number;
+        orderId: number;
+        status: string;
+        refundAmount: number;
+      }>;
       if (!items.length) return 'Bạn chưa có yêu cầu trả hàng nào.';
-      return ['Yêu cầu trả hàng của bạn:', ...items.map((x) => `• Đơn #${x.orderId}: ${RETURN_STATUS_LABEL[x.status] ?? x.status}, hoàn ${vnd(x.refundAmount)}`)].join('\n');
+      return [
+        'Yêu cầu trả hàng của bạn:',
+        ...items.map(
+          (x) =>
+            `• Đơn #${x.orderId}: ${RETURN_STATUS_LABEL[x.status] ?? x.status}, hoàn ${vnd(x.refundAmount)}`,
+        ),
+      ].join('\n');
     }
     case 'policy':
       return ((d.facts ?? []) as string[]).map((f) => `• ${f}`).join('\n');

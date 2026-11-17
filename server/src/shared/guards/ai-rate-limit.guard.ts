@@ -1,6 +1,17 @@
-import { CanActivate, ExecutionContext, HttpException, HttpStatus, Injectable, UseGuards } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  UseGuards,
+} from '@nestjs/common';
 import type { Request } from 'express';
-import { pruneRateStore, takeRateToken, type RateWindow } from '../utils/ai-safety.js';
+import {
+  pruneRateStore,
+  takeRateToken,
+  type RateWindow,
+} from '../utils/ai-safety.js';
 import type { AuthUser } from './auth.guard.js';
 
 /** Mỗi tài khoản (hoặc IP nếu chưa đăng nhập) được gọi các API AI tối đa LIMIT lần trong WINDOW_MS. */
@@ -12,13 +23,17 @@ let lastPrune = 0;
 @Injectable()
 export class AiRateLimitGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
-    const req = context.switchToHttp().getRequest<Request & { user?: AuthUser }>();
+    const req = context
+      .switchToHttp()
+      .getRequest<Request & { user?: AuthUser }>();
     const now = Date.now();
     if (now - lastPrune > WINDOW_MS) {
       pruneRateStore(store, now);
       lastPrune = now;
     }
-    const key = req.user?.sub ? `u:${req.user.sub}` : `ip:${req.ip ?? 'unknown'}`;
+    const key = req.user?.sub
+      ? `u:${req.user.sub}`
+      : `ip:${req.ip ?? 'unknown'}`;
     const wait = takeRateToken(store, key, now, LIMIT, WINDOW_MS);
     if (wait > 0) {
       throw new HttpException(

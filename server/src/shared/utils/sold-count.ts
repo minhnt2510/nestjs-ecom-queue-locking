@@ -4,10 +4,15 @@ import type { PrismaService } from '../services/prisma.service.js';
  * "Đã bán" thật: số lượng trong các đơn ĐÃ GIAO trừ số lượng đã được hoàn trả (yêu cầu trả hàng REFUNDED).
  * Đơn hủy, đang giao, giao thất bại không tính.
  */
-export async function soldByProduct(prisma: PrismaService, productIds: number[]): Promise<Map<number, number>> {
+export async function soldByProduct(
+  prisma: PrismaService,
+  productIds: number[],
+): Promise<Map<number, number>> {
   const ids = [...new Set(productIds)];
   if (!ids.length) return new Map();
-  const rows = await prisma.$queryRaw<Array<{ productId: number; sold: number }>>`
+  const rows = await prisma.$queryRaw<
+    Array<{ productId: number; sold: number }>
+  >`
     WITH sold AS (
       SELECT k."productId", SUM(s.quantity) AS qty
         FROM "ProductSKUSnapshot" s
@@ -28,7 +33,10 @@ export async function soldByProduct(prisma: PrismaService, productIds: number[])
 }
 
 /** Tổng "Đã bán" của một shop (mọi sản phẩm shop tạo, kể cả sản phẩm đã ẩn). */
-export async function soldByShop(prisma: PrismaService, sellerId: number): Promise<number> {
+export async function soldByShop(
+  prisma: PrismaService,
+  sellerId: number,
+): Promise<number> {
   const [row] = await prisma.$queryRaw<Array<{ sold: number }>>`
     WITH sold AS (
       SELECT COALESCE(SUM(s.quantity), 0) AS qty

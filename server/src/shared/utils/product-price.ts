@@ -5,7 +5,10 @@ import type { Prisma } from '../../../generated/prisma/client.js';
  * virtualPrice = giá SKU thấp nhất đang bán, basePrice (giá gạch) không thấp hơn giá đó.
  * Gọi sau mọi lần đổi giá hoặc thêm/bớt SKU, trong cùng giao dịch.
  */
-export async function syncProductDisplayPrice(tx: Prisma.TransactionClient, productIds: number[]) {
+export async function syncProductDisplayPrice(
+  tx: Prisma.TransactionClient,
+  productIds: number[],
+) {
   const ids = [...new Set(productIds)];
   if (!ids.length) return;
   await tx.$executeRaw`

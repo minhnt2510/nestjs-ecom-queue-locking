@@ -25,10 +25,18 @@ const adjustStockSchema = z
   .strict()
   .superRefine((v, ctx) => {
     if (v.mode === 'SET' && v.quantity < 0) {
-      ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Tồn kho không được âm' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['quantity'],
+        message: 'Tồn kho không được âm',
+      });
     }
     if (v.mode === 'DELTA' && v.quantity === 0) {
-      ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Số lượng thay đổi phải khác 0' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['quantity'],
+        message: 'Số lượng thay đổi phải khác 0',
+      });
     }
   });
 
@@ -62,7 +70,16 @@ const inventoryListSchema = z.object({
 const movementSchema = z.object({
   id: z.number(),
   skuId: z.number(),
-  type: z.enum(['INITIAL', 'IMPORT', 'ADJUST', 'SALE', 'RESERVE', 'RELEASE', 'CANCEL_RESTOCK', 'RETURN_RESTOCK']),
+  type: z.enum([
+    'INITIAL',
+    'IMPORT',
+    'ADJUST',
+    'SALE',
+    'RESERVE',
+    'RELEASE',
+    'CANCEL_RESTOCK',
+    'RETURN_RESTOCK',
+  ]),
   quantity: z.number(),
   stockAfter: z.number(),
   reason: z.string().nullable(),
@@ -82,8 +99,14 @@ const movementListSchema = z.object({
 const adjustResultSchema = z.object({ skuId: z.number(), stock: z.number() });
 
 export class InventoryQueryDto extends createZodDto(inventoryQuerySchema) {}
-export class InventoryHistoryQueryDto extends createZodDto(historyQuerySchema) {}
+export class InventoryHistoryQueryDto extends createZodDto(
+  historyQuerySchema,
+) {}
 export class AdjustStockDto extends createZodDto(adjustStockSchema) {}
-export class InventoryListResponseDto extends createZodDto(inventoryListSchema) {}
-export class InventoryMovementListResponseDto extends createZodDto(movementListSchema) {}
+export class InventoryListResponseDto extends createZodDto(
+  inventoryListSchema,
+) {}
+export class InventoryMovementListResponseDto extends createZodDto(
+  movementListSchema,
+) {}
 export class AdjustStockResponseDto extends createZodDto(adjustResultSchema) {}

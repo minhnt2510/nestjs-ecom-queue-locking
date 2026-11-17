@@ -2,9 +2,23 @@ import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
 /** Ngày giờ ISO (giữ dạng chuỗi để sinh được OpenAPI; CampaignService đổi sang Date). */
-const date = z.string().refine((v) => !Number.isNaN(Date.parse(v)), 'Ngày giờ không hợp lệ');
-const statusEnum = z.enum(['DRAFT', 'UPCOMING', 'RUNNING', 'ENDED', 'CANCELLED']);
-const regStatusEnum = z.enum(['PENDING', 'APPROVED', 'REJECTED', 'WITHDRAWN', 'CANCELLED']);
+const date = z
+  .string()
+  .refine((v) => !Number.isNaN(Date.parse(v)), 'Ngày giờ không hợp lệ');
+const statusEnum = z.enum([
+  'DRAFT',
+  'UPCOMING',
+  'RUNNING',
+  'ENDED',
+  'CANCELLED',
+]);
+const regStatusEnum = z.enum([
+  'PENDING',
+  'APPROVED',
+  'REJECTED',
+  'WITHDRAWN',
+  'CANCELLED',
+]);
 
 /** Trang sự kiện có sẵn ở FE (`/events/<slug>`). */
 export const CAMPAIGN_SLUGS = [
@@ -23,7 +37,13 @@ export const CAMPAIGN_SLUGS = [
   'loyalty',
 ] as const;
 
-const slotInput = z.object({ label: z.string().trim().max(60).nullable().optional(), startAt: date, endAt: date }).strict();
+const slotInput = z
+  .object({
+    label: z.string().trim().max(60).nullable().optional(),
+    startAt: date,
+    endAt: date,
+  })
+  .strict();
 
 /** Admin tạo chiến dịch (A5 — Codex dùng cho API Admin). */
 export const createCampaignSchema = z
@@ -50,14 +70,24 @@ export class CreateCampaignDto extends createZodDto(createCampaignSchema) {}
 export const updateCampaignSchema = createCampaignSchema.partial().strict();
 export class UpdateCampaignDto extends createZodDto(updateCampaignSchema) {}
 
-export const cancelCampaignSchema = z.object({ reason: z.string().trim().min(3).max(300) }).strict();
+export const cancelCampaignSchema = z
+  .object({ reason: z.string().trim().min(3).max(300) })
+  .strict();
 export class CancelCampaignDto extends createZodDto(cancelCampaignSchema) {}
 
 export const reviewRegistrationSchema = z
-  .object({ decision: z.enum(['APPROVE', 'REJECT']), note: z.string().trim().max(300).nullable().optional() })
+  .object({
+    decision: z.enum(['APPROVE', 'REJECT']),
+    note: z.string().trim().max(300).nullable().optional(),
+  })
   .strict()
-  .refine((d) => d.decision !== 'REJECT' || !!d.note?.trim(), { path: ['note'], message: 'Từ chối cần lý do' });
-export class ReviewRegistrationDto extends createZodDto(reviewRegistrationSchema) {}
+  .refine((d) => d.decision !== 'REJECT' || !!d.note?.trim(), {
+    path: ['note'],
+    message: 'Từ chối cần lý do',
+  });
+export class ReviewRegistrationDto extends createZodDto(
+  reviewRegistrationSchema,
+) {}
 
 export const campaignListQuerySchema = z.object({
   status: statusEnum.optional(),
@@ -65,9 +95,16 @@ export const campaignListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
-export class CampaignListQueryDto extends createZodDto(campaignListQuerySchema) {}
+export class CampaignListQueryDto extends createZodDto(
+  campaignListQuerySchema,
+) {}
 
-const slotSchema = z.object({ id: z.number(), label: z.string().nullable(), startAt: z.coerce.string(), endAt: z.coerce.string() });
+const slotSchema = z.object({
+  id: z.number(),
+  label: z.string().nullable(),
+  startAt: z.coerce.string(),
+  endAt: z.coerce.string(),
+});
 
 const campaignBase = z.object({
   id: z.number(),
@@ -103,7 +140,9 @@ export const campaignListResponseSchema = z.object({
   page: z.number(),
   limit: z.number(),
 });
-export class CampaignListResponseDto extends createZodDto(campaignListResponseSchema) {}
+export class CampaignListResponseDto extends createZodDto(
+  campaignListResponseSchema,
+) {}
 
 export const sellerCampaignSchema = campaignBase.extend({
   registrationOpen: z.boolean(),
@@ -132,11 +171,23 @@ export const registrationResponseSchema = z.object({
     price: z.number(),
     stock: z.number(),
     images: z.any(),
-    product: z.object({ id: z.number(), translations: z.array(z.object({ name: z.string() })) }),
+    product: z.object({
+      id: z.number(),
+      translations: z.array(z.object({ name: z.string() })),
+    }),
   }),
-  campaign: z.object({ id: z.number(), name: z.string(), slug: z.string(), status: statusEnum }).optional(),
+  campaign: z
+    .object({
+      id: z.number(),
+      name: z.string(),
+      slug: z.string(),
+      status: statusEnum,
+    })
+    .optional(),
 });
-export class CampaignRegistrationDto extends createZodDto(registrationResponseSchema) {}
+export class CampaignRegistrationDto extends createZodDto(
+  registrationResponseSchema,
+) {}
 
 export const registerSchema = z
   .object({
@@ -148,8 +199,12 @@ export const registerSchema = z
   .strict();
 export class RegisterCampaignDto extends createZodDto(registerSchema) {}
 
-export const myRegistrationsQuerySchema = z.object({ campaignId: z.coerce.number().int().positive().optional() });
-export class MyRegistrationsQueryDto extends createZodDto(myRegistrationsQuerySchema) {}
+export const myRegistrationsQuerySchema = z.object({
+  campaignId: z.coerce.number().int().positive().optional(),
+});
+export class MyRegistrationsQueryDto extends createZodDto(
+  myRegistrationsQuerySchema,
+) {}
 
 export const publicCampaignSchema = z.object({
   id: z.number(),

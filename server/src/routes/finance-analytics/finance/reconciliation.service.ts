@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../shared/services/prisma.service.js';
-import { PLATFORM_PAID_METHODS } from '../../ordering/payment/vietqr.js';
+import { PLATFORM_PAID_METHODS } from '../../ordering/payment/gateways/vietqr.js';
 import {
   buildReport,
   MAX_ITEMS,

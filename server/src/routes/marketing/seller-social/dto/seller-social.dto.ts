@@ -3,14 +3,19 @@ import { createZodDto } from 'nestjs-zod';
 
 // ── Create Post ────────────────────────────────────────────────────────────
 export const createSellerPostSchema = z.object({
-  type: z.enum(['NEW_PRODUCT', 'ANNOUNCEMENT', 'STORY']).default('ANNOUNCEMENT'),
+  type: z
+    .enum(['NEW_PRODUCT', 'ANNOUNCEMENT', 'STORY'])
+    .default('ANNOUNCEMENT'),
   content: z.string().min(1).max(2000),
   images: z.array(z.string().url()).max(5).default([]),
   productId: z.number().int().positive().optional(),
   /** GĐ7.5: tối đa 6 sản phẩm trong bài */
   productIds: z.array(z.number().int().positive()).max(6).optional(),
   /** GĐ7.5: hẹn giờ đăng (tương lai, tối đa 30 ngày); bỏ trống = đăng ngay */
-  publishAt: z.string().refine((v) => !Number.isNaN(Date.parse(v)), 'Ngày giờ không hợp lệ').optional(),
+  publishAt: z
+    .string()
+    .refine((v) => !Number.isNaN(Date.parse(v)), 'Ngày giờ không hợp lệ')
+    .optional(),
 });
 export class CreateSellerPostDto extends createZodDto(createSellerPostSchema) {}
 
@@ -22,12 +27,18 @@ export const updateSellerPostSchema = z.object({
   productId: z.number().int().positive().nullable().optional(),
   productIds: z.array(z.number().int().positive()).max(6).optional(),
   /** Chỉ đổi được khi bài chưa đăng; null = đăng ngay */
-  publishAt: z.string().refine((v) => !Number.isNaN(Date.parse(v)), 'Ngày giờ không hợp lệ').nullable().optional(),
+  publishAt: z
+    .string()
+    .refine((v) => !Number.isNaN(Date.parse(v)), 'Ngày giờ không hợp lệ')
+    .nullable()
+    .optional(),
   isPinned: z.boolean().optional(),
 });
 
 /** GĐ7.6: người mua bấm vào sản phẩm trong bài đăng */
-export const postClickSchema = z.object({ productId: z.number().int().positive().optional() }).strict();
+export const postClickSchema = z
+  .object({ productId: z.number().int().positive().optional() })
+  .strict();
 export class PostClickDto extends createZodDto(postClickSchema) {}
 export class UpdateSellerPostDto extends createZodDto(updateSellerPostSchema) {}
 
@@ -48,21 +59,27 @@ export const sellerPostResponseSchema = z.object({
     shopName: z.string().nullable(),
     name: z.string(),
     avatar: z.string().nullable(),
-    shopSetting: z.object({
-      logo: z.string().nullable(),
-      banner: z.string().nullable(),
-    }).nullable(),
+    shopSetting: z
+      .object({
+        logo: z.string().nullable(),
+        banner: z.string().nullable(),
+      })
+      .nullable(),
     _count: z.object({ sellerFollowers: z.number() }).optional(),
   }),
-  product: z.object({
-    id: z.number(),
-    basePrice: z.number(),
-    translations: z.array(z.object({ name: z.string() })),
-    skus: z.array(z.object({ images: z.any(), price: z.number() })),
-  }).nullable(),
+  product: z
+    .object({
+      id: z.number(),
+      basePrice: z.number(),
+      translations: z.array(z.object({ name: z.string() })),
+      skus: z.array(z.object({ images: z.any(), price: z.number() })),
+    })
+    .nullable(),
   isFollowing: z.boolean().optional(),
 });
-export class SellerPostResponseDto extends createZodDto(sellerPostResponseSchema) {}
+export class SellerPostResponseDto extends createZodDto(
+  sellerPostResponseSchema,
+) {}
 
 // ── Feed Response ──────────────────────────────────────────────────────────
 export const feedResponseSchema = z.object({
@@ -85,11 +102,13 @@ export const exploreSellerSchema = z.object({
   shopName: z.string().nullable(),
   name: z.string(),
   avatar: z.string().nullable(),
-  shopSetting: z.object({
-    logo: z.string().nullable(),
-    banner: z.string().nullable(),
-    description: z.string().nullable(),
-  }).nullable(),
+  shopSetting: z
+    .object({
+      logo: z.string().nullable(),
+      banner: z.string().nullable(),
+      description: z.string().nullable(),
+    })
+    .nullable(),
   _count: z.object({
     sellerFollowers: z.number(),
     createdProducts: z.number(),

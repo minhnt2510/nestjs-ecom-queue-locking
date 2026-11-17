@@ -33,4 +33,6 @@ const subAccountResponseSchema = z.object({
 
 export class CreateSubAccountDto extends createZodDto(createSubAccountSchema) {}
 export class UpdateSubAccountDto extends createZodDto(updateSubAccountSchema) {}
-export class SubAccountResponseDto extends createZodDto(subAccountResponseSchema) {}
+export class SubAccountResponseDto extends createZodDto(
+  subAccountResponseSchema,
+) {}

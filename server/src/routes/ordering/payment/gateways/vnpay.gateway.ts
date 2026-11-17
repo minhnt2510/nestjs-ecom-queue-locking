@@ -1,6 +1,15 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { createHmac } from 'node:crypto';
-import { ConfigService } from '../../../shared/config/config.service.js';
+import { ConfigService } from '../../../../shared/config/config.service.js';
+
+/** Kết quả VNPAY gửi về (IPN hoặc return URL) sau khi đã kiểm tra dữ liệu. */
+export interface VnpayCallback {
+  orderCode: number;
+  amount: number;
+  reference: string;
+  success: boolean;
+  responseCode: string | undefined;
+}
 
 type VnpayPaymentInput = {
   orderCode: number;
@@ -10,7 +19,7 @@ type VnpayPaymentInput = {
 };
 
 @Injectable()
-export class VnpayPaymentProvider {
+export class VnpayGateway {
   constructor(private readonly config: ConfigService) {}
 
   createPayment(input: VnpayPaymentInput) {
@@ -53,6 +62,39 @@ export class VnpayPaymentProvider {
     return {
       providerPaymentId: String(input.orderCode),
       checkoutUrl: `${this.config.get('VNPAY_PAYMENT_URL')}?${sorted}&vnp_SecureHash=${hash}`,
+    };
+  }
+
+  /** Đọc mã giao dịch, số tiền (đồng) và kết quả từ tham số VNPAY; null nếu thiếu/sai định dạng. */
+  parseCallback(
+    query: Record<string, string | undefined>,
+  ): VnpayCallback | null {
+    const orderCode = Number(query.vnp_TxnRef);
+    const amount = Number(query.vnp_Amount) / 100;
+    if (
+      !Number.isInteger(orderCode) ||
+      !Number.isInteger(amount) ||
+      !query.vnp_TransactionNo
+    )
+      return null;
+    return {
+      orderCode,
+      amount,
+      reference: query.vnp_TransactionNo,
+      success:
+        query.vnp_ResponseCode === '00' && query.vnp_TransactionStatus === '00',
+      responseCode: query.vnp_ResponseCode,
+    };
+  }
+
+  /** Dòng dữ liệu cho luồng xác nhận chung (code '00' = thành công). */
+  toWebhookRow(callback: VnpayCallback) {
+    return {
+      orderCode: callback.orderCode,
+      amount: callback.amount,
+      reference: callback.reference,
+      code: callback.success ? '00' : (callback.responseCode ?? '99'),
+      accountNumber: '',
     };
   }
 

@@ -9,9 +9,15 @@
 export const PLATFORM_FEE_PERCENT = 5;
 
 /** Kiểm một giá trị là số nguyên đồng hợp lệ (không âm nếu `allowNegative` = false). */
-export function assertDong(value: number, label = 'Số tiền', allowNegative = false): number {
-  if (!Number.isSafeInteger(value)) throw new Error(`${label} phải là số nguyên đồng (nhận ${value}).`);
-  if (!allowNegative && value < 0) throw new Error(`${label} không được âm (nhận ${value}).`);
+export function assertDong(
+  value: number,
+  label = 'Số tiền',
+  allowNegative = false,
+): number {
+  if (!Number.isSafeInteger(value))
+    throw new Error(`${label} phải là số nguyên đồng (nhận ${value}).`);
+  if (!allowNegative && value < 0)
+    throw new Error(`${label} không được âm (nhận ${value}).`);
   return value;
 }
 
@@ -27,22 +33,36 @@ export function sellerNet(gross: number): number {
 }
 
 /** Doanh thu (tiền hàng sau giảm, không gồm phí ship) của một đơn thuộc một shop. */
-export function orderMerchandiseTotal(order: { totalAmount: number; shippingFee: number; shippingDiscount: number }): number {
-  return Math.max(0, order.totalAmount - order.shippingFee + order.shippingDiscount);
+export function orderMerchandiseTotal(order: {
+  totalAmount: number;
+  shippingFee: number;
+  shippingDiscount: number;
+}): number {
+  return Math.max(
+    0,
+    order.totalAmount - order.shippingFee + order.shippingDiscount,
+  );
 }
 
 /**
  * Thành tiền thực trả của một dòng hàng. Dòng tạo sau khi chuẩn hóa tiền có `lineTotal` chính xác;
  * `price` chỉ là đơn giá làm tròn để hiển thị nên không nhân lại khi đã có `lineTotal`.
  */
-export function lineAmount(line: { price: number; quantity: number; lineTotal?: number | null }): number {
-  return line.lineTotal && line.lineTotal > 0 ? line.lineTotal : Math.round(line.price * line.quantity);
+export function lineAmount(line: {
+  price: number;
+  quantity: number;
+  lineTotal?: number | null;
+}): number {
+  return line.lineTotal && line.lineTotal > 0
+    ? line.lineTotal
+    : Math.round(line.price * line.quantity);
 }
 
 /** Đổi BigInt (cột ví) sang number. An toàn tới 9 triệu tỷ đồng. */
 export function toDong(value: bigint | number | null | undefined): number {
   if (value === null || value === undefined) return 0;
   const n = typeof value === 'bigint' ? Number(value) : value;
-  if (!Number.isSafeInteger(n)) throw new Error(`Số tiền vượt giới hạn an toàn: ${value}`);
+  if (!Number.isSafeInteger(n))
+    throw new Error(`Số tiền vượt giới hạn an toàn: ${value}`);
   return n;
 }

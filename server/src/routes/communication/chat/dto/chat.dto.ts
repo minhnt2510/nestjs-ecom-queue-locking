@@ -86,11 +86,23 @@ const chatSettingsResponseSchema = z.object({
   autoReplyMessage: z.string().nullable(),
 });
 
-export class CreateConversationDto extends createZodDto(createConversationSchema) {}
+export class CreateConversationDto extends createZodDto(
+  createConversationSchema,
+) {}
 export class CreateMessageDto extends createZodDto(createMessageSchema) {}
-export class UpdateChatSettingsDto extends createZodDto(updateChatSettingsSchema) {}
+export class UpdateChatSettingsDto extends createZodDto(
+  updateChatSettingsSchema,
+) {}
 export class MessageResponseDto extends createZodDto(messageResponseSchema) {}
-export class MessageListResponseDto extends createZodDto(messageListResponseSchema) {}
-export class ConversationResponseDto extends createZodDto(conversationResponseSchema) {}
-export class ConversationListResponseDto extends createZodDto(conversationListResponseSchema) {}
-export class ChatSettingsResponseDto extends createZodDto(chatSettingsResponseSchema) {}
+export class MessageListResponseDto extends createZodDto(
+  messageListResponseSchema,
+) {}
+export class ConversationResponseDto extends createZodDto(
+  conversationResponseSchema,
+) {}
+export class ConversationListResponseDto extends createZodDto(
+  conversationListResponseSchema,
+) {}
+export class ChatSettingsResponseDto extends createZodDto(
+  chatSettingsResponseSchema,
+) {}

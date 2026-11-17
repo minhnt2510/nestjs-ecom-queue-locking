@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { BaseRepository } from './base.repository.js';
+import { PrismaService } from '../services/prisma.service.js';
 
 @Injectable()
-export class CategoryTranslationRepository extends BaseRepository {
+export class CategoryTranslationRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
   async findByCategory(categoryId: number) {
     return this.prisma.categoryTranslation.findMany({
       where: { categoryId },
@@ -21,7 +23,10 @@ export class CategoryTranslationRepository extends BaseRepository {
     languageId: number,
     data: { name: string; description: string },
   ) {
-    const existing = await this.findByCategoryAndLanguage(categoryId, languageId);
+    const existing = await this.findByCategoryAndLanguage(
+      categoryId,
+      languageId,
+    );
 
     if (existing) {
       return this.prisma.categoryTranslation.update({

@@ -26,27 +26,28 @@ import {
   RegisterCampaignDto,
   SellerCampaignDto,
 } from './dto/campaign.dto.js';
-import { CampaignService } from './campaign.service.js';
+import { CampaignPublicService } from './campaign-public.service.js';
+import { CampaignRegistrationService } from './campaign-registration.service.js';
 
 /** Shop xem chiến dịch sàn và đăng ký SKU (GĐ6.3). API Admin tạo/duyệt: Codex (A5). */
 @ApiTags('seller-campaigns')
 @Controller('seller/campaigns')
 @UseGuards(SellerRoleGuard)
 export class SellerCampaignController {
-  constructor(private readonly campaigns: CampaignService) {}
+  constructor(private readonly registrations: CampaignRegistrationService) {}
 
   @Get()
   @RequirePermissions(PERMISSIONS.promotion.read)
   @ApiZodOkResponse(SellerCampaignDto.schema.array())
   open(@CurrentUser() user: AuthUser) {
-    return this.campaigns.openForSeller(user.shopId);
+    return this.registrations.openForSeller(user.shopId);
   }
 
   @Get('registrations')
   @RequirePermissions(PERMISSIONS.promotion.read)
   @ApiZodOkResponse(CampaignRegistrationDto.schema.array())
   mine(@Query() query: MyRegistrationsQueryDto, @CurrentUser() user: AuthUser) {
-    return this.campaigns.myRegistrations(user.shopId, query.campaignId);
+    return this.registrations.myRegistrations(user.shopId, query.campaignId);
   }
 
   @Post(':id/registrations')
@@ -58,7 +59,7 @@ export class SellerCampaignController {
     @Body() dto: RegisterCampaignDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.campaigns.register(id, dto, user.shopId);
+    return this.registrations.register(id, dto, user.shopId);
   }
 
   @Post('registrations/:registrationId/withdraw')
@@ -68,7 +69,7 @@ export class SellerCampaignController {
     @Param('registrationId', ParseIntPipe) registrationId: number,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.campaigns.withdraw(registrationId, user.shopId);
+    return this.registrations.withdraw(registrationId, user.shopId);
   }
 }
 
@@ -76,12 +77,12 @@ export class SellerCampaignController {
 @ApiTags('campaigns')
 @Controller('campaigns')
 export class PublicCampaignController {
-  constructor(private readonly campaigns: CampaignService) {}
+  constructor(private readonly publicCampaigns: CampaignPublicService) {}
 
   @Get('by-slug/:slug')
   @IsPublic()
   @ApiZodOkResponse(PublicCampaignDto.schema.nullable())
   bySlug(@Param('slug') slug: string) {
-    return this.campaigns.publicBySlug(slug);
+    return this.publicCampaigns.publicBySlug(slug);
   }
 }

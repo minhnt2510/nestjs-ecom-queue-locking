@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client.js';
-import type { PrismaService } from '../services/prisma.service.js';
-import { BaseRepository } from './base.repository.js';
+import { PrismaService } from '../services/prisma.service.js';
 
 /** Một địa chỉ trong sổ địa chỉ, lưu trong cột JSON `User.addresses`. */
 export interface UserAddress {
@@ -43,7 +42,9 @@ const byDefaultThenNewest = (a: UserAddress, b: UserAddress) =>
  * Mỗi lần ghi khóa dòng User (FOR UPDATE) nên hai yêu cầu đồng thời không ghi đè nhau.
  */
 @Injectable()
-export class UserAddressRepository extends BaseRepository {
+export class UserAddressRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
   private async load(
     db: Prisma.TransactionClient | PrismaService,
     userId: number,

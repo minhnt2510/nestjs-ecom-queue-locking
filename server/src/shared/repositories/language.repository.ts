@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client.js';
-import { BaseRepository } from './base.repository.js';
+import { PrismaService } from '../services/prisma.service.js';
 
 @Injectable()
-export class LanguageRepository extends BaseRepository {
+export class LanguageRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
   async findAll() {
     return this.prisma.language.findMany({
       where: { deletedAt: null },

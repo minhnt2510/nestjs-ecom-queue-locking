@@ -23,12 +23,12 @@ import {
   WithdrawalManageListResponseDto,
   WithdrawalResponseDto,
 } from './dto/finance.dto.js';
-import { FinanceService } from './finance.service.js';
+import { WithdrawalService } from './withdrawal.service.js';
 
 @ApiTags('manage withdrawals')
 @Controller('manage/withdrawals')
 export class ManageWithdrawalController {
-  constructor(private readonly financeService: FinanceService) {}
+  constructor(private readonly withdrawals: WithdrawalService) {}
 
   @Get()
   @RequirePermissions(PERMISSIONS.finance.manage)
@@ -39,7 +39,7 @@ export class ManageWithdrawalController {
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
-    return this.financeService.listAllWithdrawals(
+    return this.withdrawals.listAllWithdrawals(
       status,
       Number(page ?? 1),
       Number(limit ?? 10),
@@ -56,7 +56,7 @@ export class ManageWithdrawalController {
     @Body() dto: ReviewWithdrawalDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.financeService.reviewWithdrawal(id, dto, user.sub);
+    return this.withdrawals.reviewWithdrawal(id, dto, user.sub);
   }
 
   /** Kết quả chuyển tiền của một lệnh đã duyệt: đã chi (kèm mã giao dịch) hoặc lỗi (trả lại ví). */
@@ -70,6 +70,6 @@ export class ManageWithdrawalController {
     @Body() dto: MarkPayoutDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.financeService.markPayout(id, dto, user.sub);
+    return this.withdrawals.markPayout(id, dto, user.sub);
   }
 }

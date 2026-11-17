@@ -60,8 +60,16 @@ const createProductSchema = z
 
 const updateProductSchema = z
   .object({
-    basePrice: z.number().int('Giá phải là số nguyên đồng').positive().optional(),
-    virtualPrice: z.number().int('Giá phải là số nguyên đồng').positive().optional(),
+    basePrice: z
+      .number()
+      .int('Giá phải là số nguyên đồng')
+      .positive()
+      .optional(),
+    virtualPrice: z
+      .number()
+      .int('Giá phải là số nguyên đồng')
+      .positive()
+      .optional(),
     brandId: z.number().int().positive().optional(),
     isPublic: z.boolean().optional(),
     isDraft: z.boolean().optional(),
@@ -157,7 +165,10 @@ const productResponseSchema = z.object({
   moderationStatus: z.enum(['PENDING', 'APPROVED', 'REJECTED']),
   // GĐ5.6
   isDraft: z.boolean().optional(),
-  publishAt: z.preprocess((v) => (v instanceof Date ? v.toISOString() : v), z.string().nullable().optional()),
+  publishAt: z.preprocess(
+    (v) => (v instanceof Date ? v.toISOString() : v),
+    z.string().nullable().optional(),
+  ),
   contentVersion: z.number().optional(),
   brandId: z.number(),
   createdById: z.number().nullable(),

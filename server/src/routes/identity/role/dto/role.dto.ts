@@ -49,6 +49,10 @@ const roleDetailResponseSchema = roleResponseSchema.extend({
 
 export class CreateRoleDto extends createZodDto(createRoleSchema) {}
 export class UpdateRoleDto extends createZodDto(updateRoleSchema) {}
-export class AssignPermissionsDto extends createZodDto(assignPermissionsSchema) {}
+export class AssignPermissionsDto extends createZodDto(
+  assignPermissionsSchema,
+) {}
 export class RoleResponseDto extends createZodDto(roleResponseSchema) {}
-export class RoleDetailResponseDto extends createZodDto(roleDetailResponseSchema) {}
+export class RoleDetailResponseDto extends createZodDto(
+  roleDetailResponseSchema,
+) {}

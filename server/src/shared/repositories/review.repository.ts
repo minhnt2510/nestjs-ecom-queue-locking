@@ -2,17 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { ROLES } from '../constants/role.constants.js';
 import { PrismaService } from '../services/prisma.service.js';
-import { BaseRepository } from './base.repository.js';
 
 const reviewInclude = {
   user: { select: { id: true, name: true, avatar: true } },
 } satisfies Prisma.ReviewInclude;
 
 @Injectable()
-export class ReviewRepository extends BaseRepository {
-  constructor(protected readonly prisma: PrismaService) {
-    super(prisma);
-  }
+export class ReviewRepository {
+  constructor(private readonly prisma: PrismaService) {}
 
   async findByProduct(productId: number, page: number, limit: number) {
     const where: Prisma.ReviewWhereInput = { productId };
@@ -44,7 +41,13 @@ export class ReviewRepository extends BaseRepository {
       }),
     ]);
 
-    const distribution: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    const distribution: Record<number, number> = {
+      1: 0,
+      2: 0,
+      3: 0,
+      4: 0,
+      5: 0,
+    };
     for (const g of groups) {
       distribution[g.rating] = g._count._all;
     }
@@ -67,7 +70,11 @@ export class ReviewRepository extends BaseRepository {
               where: { deletedAt: null },
               include: { language: true },
             },
-            skus: { where: { deletedAt: null }, select: { id: true, images: true } },
+            skus: {
+              orderBy: { id: 'asc' },
+              where: { deletedAt: null },
+              select: { id: true, images: true },
+            },
           },
         },
       },
@@ -86,7 +93,13 @@ export class ReviewRepository extends BaseRepository {
     return this.prisma.review.findFirst({ where: { userId, productId } });
   }
 
-  async create(productId: number, userId: number, rating: number, content: string, images: string[] = []) {
+  async create(
+    productId: number,
+    userId: number,
+    rating: number,
+    content: string,
+    images: string[] = [],
+  ) {
     return this.prisma.review.create({
       data: { productId, userId, rating, content, images },
       include: reviewInclude,
@@ -120,6 +133,7 @@ export class ReviewRepository extends BaseRepository {
                 select: { name: true, language: { select: { code: true } } },
               },
               skus: {
+                orderBy: { id: 'asc' },
                 where: { deletedAt: null },
                 take: 1,
                 select: { images: true },

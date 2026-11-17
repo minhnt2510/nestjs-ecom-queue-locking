@@ -30,7 +30,10 @@ export interface ShopSla {
   handoverHours: number;
 }
 
-export const DEFAULT_SLA: ShopSla = { confirmHours: ORDER_SLA.confirmHours, handoverHours: ORDER_SLA.handoverHours };
+export const DEFAULT_SLA: ShopSla = {
+  confirmHours: ORDER_SLA.confirmHours,
+  handoverHours: ORDER_SLA.handoverHours,
+};
 
 /** Lý do ghi vào lịch sử khi hệ thống tự hủy; chỉ số vận hành nhận diện theo tiền tố. */
 export const AUTO_CANCEL_PREFIX = 'Quá hạn xác nhận:';
@@ -64,7 +67,11 @@ export function enteredAt(order: SlaOrder, status: string): Date | null {
 }
 
 /** Hạn đang áp cho đơn (chỉ đơn chờ xác nhận / chờ lấy hàng), null nếu không còn hạn nào. */
-export function orderSla(order: SlaOrder, now = new Date(), sla: ShopSla = DEFAULT_SLA): OrderSla | null {
+export function orderSla(
+  order: SlaOrder,
+  now = new Date(),
+  sla: ShopSla = DEFAULT_SLA,
+): OrderSla | null {
   let kind: OrderSla['kind'];
   let deadline: Date;
   let soonHours: number;
@@ -81,12 +88,18 @@ export function orderSla(order: SlaOrder, now = new Date(), sla: ShopSla = DEFAU
     return null;
   }
   const left = deadline.getTime() - now.getTime();
-  const state: SlaState = left <= 0 ? 'OVERDUE' : left <= soonHours * HOUR ? 'SOON' : 'OK';
+  const state: SlaState =
+    left <= 0 ? 'OVERDUE' : left <= soonHours * HOUR ? 'SOON' : 'OK';
   return { kind, deadline, state };
 }
 
 export interface MetricsOrder extends SlaOrder {
-  history: Array<{ newStatus: string; createdAt: Date; actorType: string; reason: string | null }>;
+  history: Array<{
+    newStatus: string;
+    createdAt: Date;
+    actorType: string;
+    reason: string | null;
+  }>;
 }
 
 /**
@@ -95,7 +108,10 @@ export interface MetricsOrder extends SlaOrder {
  * - Xử lý trễ: trong các đơn đã bàn giao, đơn xác nhận hoặc bàn giao quá hạn của shop (`sla`).
  * - Thời gian xử lý: từ lúc đặt đến lúc bàn giao (sang Đang giao), trung bình theo giờ.
  */
-export function operationMetrics(orders: MetricsOrder[], sla: ShopSla = DEFAULT_SLA) {
+export function operationMetrics(
+  orders: MetricsOrder[],
+  sla: ShopSla = DEFAULT_SLA,
+) {
   let shopCancelled = 0;
   let handedOver = 0;
   let late = 0;
@@ -104,7 +120,9 @@ export function operationMetrics(orders: MetricsOrder[], sla: ShopSla = DEFAULT_
     const cancel = o.history.find((h) => h.newStatus === 'CANCELLED');
     if (
       cancel &&
-      (cancel.actorType === 'SELLER' || (cancel.actorType === 'SYSTEM' && !!cancel.reason?.startsWith(AUTO_CANCEL_PREFIX)))
+      (cancel.actorType === 'SELLER' ||
+        (cancel.actorType === 'SYSTEM' &&
+          !!cancel.reason?.startsWith(AUTO_CANCEL_PREFIX)))
     ) {
       shopCancelled++;
     }
@@ -112,13 +130,20 @@ export function operationMetrics(orders: MetricsOrder[], sla: ShopSla = DEFAULT_
     const handoverAt = firstEntered(o, 'PENDING_DELIVERY');
     if (handoverAt) {
       handedOver++;
-      const confirmLate = confirmedAt ? confirmedAt.getTime() - o.createdAt.getTime() > sla.confirmHours * HOUR : false;
-      const handoverLate = confirmedAt ? handoverAt.getTime() - confirmedAt.getTime() > sla.handoverHours * HOUR : false;
+      const confirmLate = confirmedAt
+        ? confirmedAt.getTime() - o.createdAt.getTime() >
+          sla.confirmHours * HOUR
+        : false;
+      const handoverLate = confirmedAt
+        ? handoverAt.getTime() - confirmedAt.getTime() >
+          sla.handoverHours * HOUR
+        : false;
       if (confirmLate || handoverLate) late++;
       totalHours += (handoverAt.getTime() - o.createdAt.getTime()) / HOUR;
     }
   }
-  const pct = (n: number, d: number) => (d ? Math.round((n / d) * 1000) / 10 : 0);
+  const pct = (n: number, d: number) =>
+    d ? Math.round((n / d) * 1000) / 10 : 0;
   return {
     totalOrders: orders.length,
     shopCancelled,
@@ -126,7 +151,9 @@ export function operationMetrics(orders: MetricsOrder[], sla: ShopSla = DEFAULT_
     handedOver,
     lateOrders: late,
     lateRate: pct(late, handedOver),
-    avgProcessingHours: handedOver ? Math.round((totalHours / handedOver) * 10) / 10 : null,
+    avgProcessingHours: handedOver
+      ? Math.round((totalHours / handedOver) * 10) / 10
+      : null,
   };
 }
 

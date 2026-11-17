@@ -22,7 +22,12 @@ const flashItemInputSchema = z
 const promotionFields = {
   name: z.string().trim().min(1).max(100),
   discountPercent: z.number().min(0).max(90).optional(),
-  code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{4,20}$/).optional(),
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9]{4,20}$/)
+    .optional(),
   startAt: z.coerce.date().nullish(),
   endAt: z.coerce.date().nullish(),
   maxUses: z.number().int().min(1).nullish(),
@@ -66,35 +71,70 @@ export interface PromotionShape {
 export function promotionIssues(d: PromotionShape): Array<[string, string]> {
   const issues: Array<[string, string]> = [];
   const pct = d.discountPercent ?? 0;
-  if (d.startAt && d.endAt && d.startAt >= d.endAt) issues.push(['endAt', 'Thời gian kết thúc phải sau thời gian bắt đầu']);
-  if (d.type !== 'VOUCHER' && d.code) issues.push(['code', 'Chỉ VOUCHER mới có mã giảm giá']);
+  if (d.startAt && d.endAt && d.startAt >= d.endAt)
+    issues.push(['endAt', 'Thời gian kết thúc phải sau thời gian bắt đầu']);
+  if (d.type !== 'VOUCHER' && d.code)
+    issues.push(['code', 'Chỉ VOUCHER mới có mã giảm giá']);
   switch (d.type) {
     case 'VOUCHER': {
       if (!d.code) issues.push(['code', 'Mã giảm giá bắt buộc cho VOUCHER']);
       const kind = d.discountType ?? 'PERCENT';
-      if (kind === 'PERCENT' && (pct < 1 || pct > 90)) issues.push(['discountPercent', 'Voucher giảm % cần từ 1 đến 90']);
-      if (kind === 'AMOUNT' && !(d.discountAmount && d.discountAmount > 0)) issues.push(['discountAmount', 'Voucher giảm tiền cần số tiền giảm']);
+      if (kind === 'PERCENT' && (pct < 1 || pct > 90))
+        issues.push(['discountPercent', 'Voucher giảm % cần từ 1 đến 90']);
+      if (kind === 'AMOUNT' && !(d.discountAmount && d.discountAmount > 0))
+        issues.push(['discountAmount', 'Voucher giảm tiền cần số tiền giảm']);
       break;
     }
     case 'DISCOUNT':
-      if (pct < 1 || pct > 90) issues.push(['discountPercent', 'Giảm giá cần từ 1 đến 90%']);
-      if (!d.productIds?.length) issues.push(['productIds', 'Cần chọn ít nhất một sản phẩm']);
+      if (pct < 1 || pct > 90)
+        issues.push(['discountPercent', 'Giảm giá cần từ 1 đến 90%']);
+      if (!d.productIds?.length)
+        issues.push(['productIds', 'Cần chọn ít nhất một sản phẩm']);
       break;
     case 'FLASH_SALE':
-      if (!d.startAt || !d.endAt) issues.push(['startAt', 'Flash Sale bắt buộc có thời gian bắt đầu và kết thúc']);
+      if (!d.startAt || !d.endAt)
+        issues.push([
+          'startAt',
+          'Flash Sale bắt buộc có thời gian bắt đầu và kết thúc',
+        ]);
       if (!d.flashItems?.length && !(pct >= 1 && d.productIds?.length)) {
-        issues.push(['flashItems', 'Flash Sale cần ít nhất một SKU với giá sale và số suất']);
+        issues.push([
+          'flashItems',
+          'Flash Sale cần ít nhất một SKU với giá sale và số suất',
+        ]);
       }
-      if (d.flashItems && new Set(d.flashItems.map((f) => f.skuId)).size !== d.flashItems.length) {
-        issues.push(['flashItems', 'Mỗi SKU chỉ xuất hiện một lần trong flash sale']);
+      if (
+        d.flashItems &&
+        new Set(d.flashItems.map((f) => f.skuId)).size !== d.flashItems.length
+      ) {
+        issues.push([
+          'flashItems',
+          'Mỗi SKU chỉ xuất hiện một lần trong flash sale',
+        ]);
       }
       break;
     case 'COMBO':
-      if (!d.productIds?.length) issues.push(['productIds', 'Combo cần chọn sản phẩm áp dụng']);
+      if (!d.productIds?.length)
+        issues.push(['productIds', 'Combo cần chọn sản phẩm áp dụng']);
       if (!d.comboType) issues.push(['comboType', 'Chọn kiểu combo']);
-      if (d.comboType === 'BUY_X_GET_Y' && !(d.comboBuyQty && d.comboGetQty)) issues.push(['comboBuyQty', 'Mua X tặng Y cần X và Y']);
-      if (d.comboType === 'MULTI_BUY' && !((d.comboBuyQty ?? 0) >= 2 && d.comboPercent)) issues.push(['comboPercent', 'Mua nhiều giảm thêm cần số món tối thiểu (≥ 2) và % giảm']);
-      if (d.comboType === 'BUNDLE_PRICE' && !((d.comboBuyQty ?? 0) >= 2 && d.comboPrice)) issues.push(['comboPrice', 'Gói giá cố định cần số món mỗi gói (≥ 2) và giá gói']);
+      if (d.comboType === 'BUY_X_GET_Y' && !(d.comboBuyQty && d.comboGetQty))
+        issues.push(['comboBuyQty', 'Mua X tặng Y cần X và Y']);
+      if (
+        d.comboType === 'MULTI_BUY' &&
+        !((d.comboBuyQty ?? 0) >= 2 && d.comboPercent)
+      )
+        issues.push([
+          'comboPercent',
+          'Mua nhiều giảm thêm cần số món tối thiểu (≥ 2) và % giảm',
+        ]);
+      if (
+        d.comboType === 'BUNDLE_PRICE' &&
+        !((d.comboBuyQty ?? 0) >= 2 && d.comboPrice)
+      )
+        issues.push([
+          'comboPrice',
+          'Gói giá cố định cần số món mỗi gói (≥ 2) và giá gói',
+        ]);
       break;
   }
   return issues;
@@ -104,7 +144,8 @@ const createPromotionSchema = z
   .object({ type: z.enum(PROMOTION_TYPES), ...promotionFields })
   .strict()
   .superRefine((data, ctx) => {
-    for (const [path, message] of promotionIssues(data)) ctx.addIssue({ code: 'custom', path: [path], message });
+    for (const [path, message] of promotionIssues(data))
+      ctx.addIssue({ code: 'custom', path: [path], message });
   });
 
 const { name: _name, ...updatableFields } = promotionFields;
@@ -207,5 +248,7 @@ const publicFlashSaleSchema = z.object({
 
 export class CreatePromotionDto extends createZodDto(createPromotionSchema) {}
 export class UpdatePromotionDto extends createZodDto(updatePromotionSchema) {}
-export class PromotionResponseDto extends createZodDto(promotionResponseSchema) {}
+export class PromotionResponseDto extends createZodDto(
+  promotionResponseSchema,
+) {}
 export class PublicFlashSaleDto extends createZodDto(publicFlashSaleSchema) {}

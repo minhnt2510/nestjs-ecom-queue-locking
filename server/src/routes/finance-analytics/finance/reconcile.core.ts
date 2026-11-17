@@ -28,22 +28,39 @@ export interface ReconcileCheck {
 export const MAX_ITEMS = 20;
 
 /** Ví đúng khi số dư = tổng bút toán = balanceAfter của bút toán mới nhất. Số truyền vào dạng chuỗi (BigInt). */
-export function walletIssues(w: { balance: string; sum: string; last: string | null }): string[] {
+export function walletIssues(w: {
+  balance: string;
+  sum: string;
+  last: string | null;
+}): string[] {
   const issues: string[] = [];
-  if (BigInt(w.balance) !== BigInt(w.sum)) issues.push(`số dư ${fmt(w.balance)} ≠ tổng bút toán ${fmt(w.sum)}`);
-  if (w.last !== null && BigInt(w.balance) !== BigInt(w.last)) issues.push(`số dư ${fmt(w.balance)} ≠ số dư sau bút toán mới nhất ${fmt(w.last)}`);
+  if (BigInt(w.balance) !== BigInt(w.sum))
+    issues.push(`số dư ${fmt(w.balance)} ≠ tổng bút toán ${fmt(w.sum)}`);
+  if (w.last !== null && BigInt(w.balance) !== BigInt(w.last))
+    issues.push(
+      `số dư ${fmt(w.balance)} ≠ số dư sau bút toán mới nhất ${fmt(w.last)}`,
+    );
   return issues;
 }
 
 /** Giao dịch VNPAY khớp khi số tiền nhận = số tiền giao dịch = tổng các đơn con tạo ra từ nó. */
-export function paymentIssues(p: { status: string; amount: number; receivedAmount: number | null; ordersTotal: number; orderCount: number }): string[] {
+export function paymentIssues(p: {
+  status: string;
+  amount: number;
+  receivedAmount: number | null;
+  ordersTotal: number;
+  orderCount: number;
+}): string[] {
   const issues: string[] = [];
-  if (p.receivedAmount !== null && p.receivedAmount !== p.amount) issues.push(`nhận ${fmt(p.receivedAmount)} ≠ cần thu ${fmt(p.amount)}`);
+  if (p.receivedAmount !== null && p.receivedAmount !== p.amount)
+    issues.push(`nhận ${fmt(p.receivedAmount)} ≠ cần thu ${fmt(p.amount)}`);
   // Tiền đến sau khi QR hết hạn không tạo đơn (chuyển thẳng sang chờ hoàn), nên chỉ PAID mới bắt buộc có đơn.
   if (p.orderCount === 0) {
     if (p.status === 'PAID') issues.push('đã nhận tiền nhưng không có đơn nào');
   } else if (p.ordersTotal !== p.amount) {
-    issues.push(`tổng ${p.orderCount} đơn ${fmt(p.ordersTotal)} ≠ giao dịch ${fmt(p.amount)}`);
+    issues.push(
+      `tổng ${p.orderCount} đơn ${fmt(p.ordersTotal)} ≠ giao dịch ${fmt(p.amount)}`,
+    );
   }
   return issues;
 }

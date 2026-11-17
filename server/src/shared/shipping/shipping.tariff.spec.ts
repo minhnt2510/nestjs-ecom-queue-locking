@@ -19,7 +19,12 @@ describe('zoneOf', () => {
 
 describe('totalWeight', () => {
   it('SKU chưa khai cân nặng tính 500 g', () => {
-    expect(totalWeight([{ weightGram: null, quantity: 2 }, { weightGram: 220, quantity: 1 }])).toBe(1_220);
+    expect(
+      totalWeight([
+        { weightGram: null, quantity: 2 },
+        { weightGram: 220, quantity: 1 },
+      ]),
+    ).toBe(1_220);
   });
 });
 
@@ -33,6 +38,8 @@ describe('shippingFee', () => {
   it('mỗi 500 g tiếp theo (làm tròn lên) +5.000đ', () => {
     expect(shippingFee('SAME_PROVINCE', 1_001)).toBe(25_000);
     expect(shippingFee('SAME_PROVINCE', 1_500)).toBe(25_000);
-    expect(shippingFee('CROSS_REGION', 2_600)).toBe(45_000 + 4 * TARIFF.stepFee);
+    expect(shippingFee('CROSS_REGION', 2_600)).toBe(
+      45_000 + 4 * TARIFF.stepFee,
+    );
   });
 });

@@ -32,7 +32,10 @@ const int = (s: string | undefined): number | null | undefined => {
 };
 
 /** Ghép tiêu đề cột (không phân biệt hoa thường/khoảng trắng) → khóa. Trả cột bắt buộc còn thiếu. */
-export function mapHeaders(headers: string[]): { index: Partial<Record<ExcelKey, number>>; missing: string[] } {
+export function mapHeaders(headers: string[]): {
+  index: Partial<Record<ExcelKey, number>>;
+  missing: string[];
+} {
   const norm = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
   const index: Partial<Record<ExcelKey, number>> = {};
   headers.forEach((h, i) => {
@@ -40,7 +43,12 @@ export function mapHeaders(headers: string[]): { index: Partial<Record<ExcelKey,
     if (col) index[col.key] = i;
   });
   const required: ExcelKey[] = ['skuId', 'name', 'price', 'stock'];
-  return { index, missing: required.filter((k) => index[k] === undefined).map((k) => EXCEL_COLUMNS.find((c) => c.key === k)!.header) };
+  return {
+    index,
+    missing: required
+      .filter((k) => index[k] === undefined)
+      .map((k) => EXCEL_COLUMNS.find((c) => c.key === k)!.header),
+  };
 }
 
 export interface ParsedUpdate {
@@ -66,7 +74,11 @@ export interface ParsedCreate {
   sellerSku: string | null;
   images: string[];
 }
-export type ParsedRow = { row: number; errors: string[]; data: ParsedUpdate | ParsedCreate | null };
+export type ParsedRow = {
+  row: number;
+  errors: string[];
+  data: ParsedUpdate | ParsedCreate | null;
+};
 
 /** Kiểm định dạng một dòng (chưa đối chiếu DB: SKU có thuộc shop, thương hiệu có tồn tại… làm ở service). */
 export function parseRow(rowNumber: number, r: RawRow): ParsedRow {
@@ -78,20 +90,41 @@ export function parseRow(rowNumber: number, r: RawRow): ParsedRow {
   const stock = int(r.stock);
   const threshold = int(r.lowStockThreshold);
   const weight = int(r.weightGram);
-  const sellerSku = r.sellerSku === undefined ? undefined : r.sellerSku.trim() || null;
-  if (Number.isNaN(price) || (price !== null && price !== undefined && price <= 0)) errors.push('Giá phải là số nguyên > 0');
-  if (Number.isNaN(stock) || (stock !== null && stock !== undefined && stock < 0)) errors.push('Tồn kho phải là số nguyên ≥ 0');
-  if (Number.isNaN(threshold) || (threshold !== null && threshold !== undefined && threshold < 0)) errors.push('Ngưỡng sắp hết phải ≥ 0');
-  if (Number.isNaN(weight) || (weight !== null && weight !== undefined && (weight <= 0 || weight > 100_000))) errors.push('Cân nặng 1–100.000 g');
+  const sellerSku =
+    r.sellerSku === undefined ? undefined : r.sellerSku.trim() || null;
+  if (
+    Number.isNaN(price) ||
+    (price !== null && price !== undefined && price <= 0)
+  )
+    errors.push('Giá phải là số nguyên > 0');
+  if (
+    Number.isNaN(stock) ||
+    (stock !== null && stock !== undefined && stock < 0)
+  )
+    errors.push('Tồn kho phải là số nguyên ≥ 0');
+  if (
+    Number.isNaN(threshold) ||
+    (threshold !== null && threshold !== undefined && threshold < 0)
+  )
+    errors.push('Ngưỡng sắp hết phải ≥ 0');
+  if (
+    Number.isNaN(weight) ||
+    (weight !== null &&
+      weight !== undefined &&
+      (weight <= 0 || weight > 100_000))
+  )
+    errors.push('Cân nặng 1–100.000 g');
   if (sellerSku && sellerSku.length > 64) errors.push('Mã SKU tối đa 64 ký tự');
 
   if (skuId !== null && skuId !== undefined) {
-    if (Number.isNaN(skuId) || skuId <= 0) return { row: rowNumber, errors: ['ID SKU không hợp lệ'], data: null };
+    if (Number.isNaN(skuId) || skuId <= 0)
+      return { row: rowNumber, errors: ['ID SKU không hợp lệ'], data: null };
     if (errors.length) return { row: rowNumber, errors, data: null };
     const u: ParsedUpdate = { kind: 'UPDATE', skuId };
     if (typeof price === 'number') u.price = price;
     if (typeof stock === 'number') u.stock = stock;
-    if (threshold !== undefined) u.lowStockThreshold = threshold as number | null;
+    if (threshold !== undefined)
+      u.lowStockThreshold = threshold as number | null;
     if (weight !== undefined) u.weightGram = weight as number | null;
     if (sellerSku !== undefined) u.sellerSku = sellerSku;
     return { row: rowNumber, errors, data: u };
@@ -99,7 +132,8 @@ export function parseRow(rowNumber: number, r: RawRow): ParsedRow {
 
   const name = (r.name ?? '').trim();
   const brand = (r.brand ?? '').trim();
-  if (name.length < 2 || name.length > 200) errors.push('Sản phẩm mới cần tên 2–200 ký tự');
+  if (name.length < 2 || name.length > 200)
+    errors.push('Sản phẩm mới cần tên 2–200 ký tự');
   if (typeof price !== 'number') errors.push('Sản phẩm mới cần giá');
   if (typeof stock !== 'number') errors.push('Sản phẩm mới cần tồn kho');
   if (!brand) errors.push('Sản phẩm mới cần thương hiệu');
