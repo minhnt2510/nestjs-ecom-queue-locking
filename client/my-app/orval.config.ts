@@ -7,10 +7,11 @@ export default defineConfig({
       validation: false,
     },
     output: {
-      target: './src/api/hooks.ts',
+      target: './src/api/generated/api.ts',
       client: 'react-query',
       httpClient: 'axios',
-      mode: 'single',
+      mode: 'tags',
+      clean: true,
       override: {
         query: {
           useQuery: true,
