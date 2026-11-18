@@ -64,21 +64,12 @@ export function FeedPage() {
   const convertedBackendPosts: SocialFeedItem[] = useMemo(() => {
     if (!feedData?.data) return [];
     return feedData.data.map((post: SellerPostItem) => {
-      const type: FeedContentType = post.type === 'STORY' ? 'KOC_REVIEW' : 'BRAND_POST';
-      const postDate = new Date(post.publishedAt ?? post.createdAt);
+      const type: FeedContentType = 'BRAND_POST';
+      const postDate = new Date(post.createdAt);
       const diffHours = Math.max(1, Math.floor((Date.now() - postDate.getTime()) / 3_600_000));
       const timeLabel = diffHours < 24 ? `${diffHours} giờ trước` : `${Math.floor(diffHours / 24)} ngày trước`;
       const first = post.products?.[0];
-      const legacyImage = (() => {
-        const imgs = post.product?.skus?.[0]?.images;
-        try {
-          const parsed = typeof imgs === 'string' ? JSON.parse(imgs) : imgs;
-          return Array.isArray(parsed) && parsed.length ? String(parsed[0]) : '';
-        } catch {
-          return '';
-        }
-      })();
-      const shopName = post.seller.shopName || post.seller.name;
+      const shopName = post.seller.shop?.name || post.seller.name;
       return {
         id: `post-${post.id}`,
         backendPostId: post.id,
@@ -87,9 +78,9 @@ export function FeedPage() {
           id: post.seller.id,
           name: post.seller.name,
           shopName,
-          avatar: post.seller.shopSetting?.logo || post.seller.avatar || '',
+          avatar: post.seller.shop?.logo || post.seller.avatar || '',
           badgeText: 'Gian hàng',
-          followersCount: post.seller._count?.sellerFollowers ?? 0,
+          followersCount: post.seller._count?.followers ?? 0,
           isFollowing: post.isFollowing || false,
         },
         content: post.content,
@@ -103,16 +94,7 @@ export function FeedPage() {
         comments: [],
         pinnedProduct: first
           ? { id: first.id, name: first.name, price: first.price, image: first.image ?? '', shopName, shopId: post.seller.id }
-          : post.product
-            ? {
-                id: post.product.id,
-                name: post.product.translations?.[0]?.name || `Sản phẩm #${post.product.id}`,
-                price: post.product.skus?.[0]?.price ?? post.product.basePrice,
-                image: legacyImage,
-                shopName,
-                shopId: post.seller.id,
-              }
-            : undefined,
+          : undefined,
         brandData: post.images?.length ? { carouselImages: post.images, lookbookTitle: '', followerBonus: '' } : undefined,
       };
     });

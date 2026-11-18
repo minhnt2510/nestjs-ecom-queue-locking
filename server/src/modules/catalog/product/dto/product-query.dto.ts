@@ -16,7 +16,7 @@ const productListQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(48).optional().default(12),
   isFlashSale: z.coerce.boolean().optional(),
   /**
-   * GĐ5.5: lọc theo thuộc tính, dạng `id:giá trị` cách nhau dấu `;` — ví dụ `12:Cotton;15:true;20:6-8`
+   * GĐ5.5: lọc theo thuộc tính, dạng `code:giá trị` cách nhau dấu `;` — ví dụ `chat_lieu:Cotton;chong_nuoc:true;size:6-8`
    * (SELECT/TEXT so khớp chính xác, BOOLEAN true/false, NUMBER một số hoặc khoảng `min-max`).
    */
   attrs: z.string().max(500).optional(),

@@ -29,6 +29,11 @@ export class CatchEverythingFilter implements ExceptionFilter {
       this.logger.error(
         exception instanceof Error ? exception.stack : String(exception),
       );
+      // Lỗi serialize response (nestjs-zod): in chi tiết field lệch để sửa DTO.
+      const zodError = (
+        exception as { getZodError?: () => unknown } | null
+      )?.getZodError?.();
+      if (zodError) this.logger.error(JSON.stringify(zodError));
     } else {
       this.logger.warn(`4xx Error: ${JSON.stringify(body)}`);
     }

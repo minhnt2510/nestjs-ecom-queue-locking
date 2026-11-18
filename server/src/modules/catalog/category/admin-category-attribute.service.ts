@@ -7,24 +7,18 @@ import {
 import { Prisma } from '../../../../generated/prisma/client.js';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import {
+  attributeDefs,
+  type CategoryAttributeDef,
+} from '../../../domain/catalog/category-attributes.js';
+import {
   CreateAdminCategoryAttributeDto,
   UpdateAdminCategoryAttributeDto,
 } from './dto/admin-category-attribute.dto.js';
 
+/** Admin khai báo thuộc tính theo danh mục (lưu Json trong Category.attributes). */
 @Injectable()
 export class AdminCategoryAttributeService {
   constructor(private readonly prisma: PrismaService) {}
-
-  private async category(tx: Prisma.TransactionClient, categoryId: number) {
-    if (
-      !(await tx.category.findFirst({
-        where: { id: categoryId, deletedAt: null },
-        select: { id: true },
-      }))
-    ) {
-      throw new NotFoundException('Danh mục không tồn tại hoặc đã bị xóa.');
-    }
-  }
 
   private validate(type: string, options: string[], unit: string | null) {
     if (
@@ -42,108 +36,102 @@ export class AdminCategoryAttributeService {
       throw new BadRequestException('Đơn vị chỉ dùng cho thuộc tính dạng Số.');
   }
 
-  private async write<T>(
-    fn: (tx: Prisma.TransactionClient) => Promise<T>,
-  ): Promise<T> {
-    try {
-      return await this.prisma.$transaction(fn, {
-        isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+  /** Đọc - sửa - ghi danh sách thuộc tính trong một giao dịch, khóa dòng danh mục. */
+  private async mutate(
+    categoryId: number,
+    fn: (
+      defs: CategoryAttributeDef[],
+      tx: Prisma.TransactionClient,
+    ) => CategoryAttributeDef[] | Promise<CategoryAttributeDef[]>,
+  ) {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Category" WHERE id = ${categoryId} FOR UPDATE`;
+      const cat = await tx.category.findUnique({ where: { id: categoryId } });
+      if (!cat) throw new NotFoundException('Danh mục không tồn tại.');
+      const next = await fn(attributeDefs(cat.attributes), tx);
+      await tx.category.update({
+        where: { id: categoryId },
+        data: { attributes: next as unknown as Prisma.InputJsonValue },
       });
-    } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError) {
-        if (e.code === 'P2002')
-          throw new ConflictException(
-            'Mã thuộc tính đã tồn tại, kể cả thuộc tính đã ẩn. Hãy chọn mã khác.',
-          );
-        if (e.code === 'P2034')
-          throw new ConflictException(
-            'Dữ liệu vừa thay đổi. Hãy tải lại trước khi lưu.',
-          );
-      }
-      throw e;
-    }
+    });
+    return this.list(categoryId);
+  }
+
+  private async usage(tx: Prisma.TransactionClient, code: string) {
+    const [row] = await tx.$queryRaw<{ n: bigint }[]>`
+      SELECT count(*) AS n FROM "Product" WHERE "deletedAt" IS NULL AND attributes ? ${code}`;
+    return Number(row?.n ?? 0);
   }
 
   async list(categoryId: number) {
-    await this.category(this.prisma, categoryId);
-    const rows = await this.prisma.categoryAttribute.findMany({
-      where: { categoryId, deletedAt: null },
-      orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
-      include: { _count: { select: { values: true } } },
+    const cat = await this.prisma.category.findUnique({
+      where: { id: categoryId },
     });
-    return rows.map(({ _count, ...row }) => ({
-      ...row,
-      options: Array.isArray(row.options) ? row.options.map(String) : [],
-      updatedAt: row.updatedAt.toISOString(),
-      usageCount: _count.values,
-    }));
+    if (!cat) throw new NotFoundException('Danh mục không tồn tại.');
+    const defs = attributeDefs(cat.attributes);
+    return Promise.all(
+      defs.map(async (d, i) => ({
+        ...d,
+        categoryId,
+        sortOrder: i,
+        usageCount: await this.usage(this.prisma, d.code),
+      })),
+    );
   }
 
   async create(categoryId: number, dto: CreateAdminCategoryAttributeDto) {
     this.validate(dto.type, dto.options, dto.unit);
-    await this.write(async (tx) => {
-      await this.category(tx, categoryId);
-      await tx.categoryAttribute.create({ data: { ...dto, categoryId } });
+    return this.mutate(categoryId, (defs) => {
+      if (defs.some((d) => d.code === dto.code))
+        throw new ConflictException(
+          'Mã thuộc tính đã tồn tại. Hãy chọn mã khác.',
+        );
+      const { sortOrder, ...def } = dto;
+      const next = [...defs];
+      next.splice(Math.min(sortOrder ?? next.length, next.length), 0, def);
+      return next;
     });
-    return this.list(categoryId);
   }
 
   async update(
     categoryId: number,
-    id: number,
+    code: string,
     dto: UpdateAdminCategoryAttributeDto,
   ) {
-    await this.write(async (tx) => {
-      await this.category(tx, categoryId);
-      const row = await tx.categoryAttribute.findFirst({
-        where: { id, categoryId, deletedAt: null },
-      });
-      if (!row)
+    return this.mutate(categoryId, (defs) => {
+      const i = defs.findIndex((d) => d.code === code);
+      if (i < 0)
         throw new NotFoundException(
           'Không tìm thấy thuộc tính trong danh mục này.',
         );
-      if (row.updatedAt.toISOString() !== dto.expectedUpdatedAt)
-        throw new ConflictException(
-          'Thuộc tính đã thay đổi. Hãy tải lại trước khi sửa.',
-        );
+      const row = defs[i];
       this.validate(row.type, dto.options, dto.unit);
-      const previous = Array.isArray(row.options)
-        ? row.options.map(String)
-        : [];
-      if (previous.some((option) => !dto.options.includes(option))) {
+      if (row.options.some((o) => !dto.options.includes(o))) {
         throw new ConflictException(
           'Không xóa hoặc đổi tên lựa chọn cũ vì Seller có thể đang sử dụng. Có thể bổ sung lựa chọn mới.',
         );
       }
-      const { expectedUpdatedAt: _expected, ...data } = dto;
-      await tx.categoryAttribute.update({ where: { id }, data });
+      const { sortOrder, ...rest } = dto;
+      const next = defs.filter((_, j) => j !== i);
+      next.splice(Math.min(sortOrder ?? i, next.length), 0, {
+        ...row,
+        ...rest,
+      });
+      return next;
     });
-    return this.list(categoryId);
   }
 
-  async remove(categoryId: number, id: number, expectedUpdatedAt: string) {
-    await this.write(async (tx) => {
-      await this.category(tx, categoryId);
-      const row = await tx.categoryAttribute.findFirst({
-        where: { id, categoryId, deletedAt: null },
-        include: { _count: { select: { values: true } } },
-      });
-      if (!row)
+  async remove(categoryId: number, code: string) {
+    await this.mutate(categoryId, async (defs, tx) => {
+      if (!defs.some((d) => d.code === code))
         throw new NotFoundException(
           'Không tìm thấy thuộc tính trong danh mục này.',
         );
-      if (row.updatedAt.toISOString() !== expectedUpdatedAt)
-        throw new ConflictException(
-          'Thuộc tính đã thay đổi. Hãy tải lại trước khi xóa.',
-        );
-      if (row._count.values > 0)
+      if ((await this.usage(tx, code)) > 0)
         throw new ConflictException(
           'Thuộc tính đang có giá trị trên sản phẩm. Không thể xóa; có thể tắt hiển thị bộ lọc.',
         );
-      await tx.categoryAttribute.update({
-        where: { id },
-        data: { deletedAt: new Date() },
-      });
+      return defs.filter((d) => d.code !== code);
     });
     return { deleted: true };
   }

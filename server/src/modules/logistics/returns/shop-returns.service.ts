@@ -12,7 +12,12 @@ import type {
 import { InventoryService } from '../../../domain/inventory/inventory.service.js';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import { NotificationService } from '../../communication/notification/notification.service.js';
-import { canMove, canShopDispute, isNoGoodsReason } from './returns.core.js';
+import {
+  canMove,
+  canShopDispute,
+  isNoGoodsReason,
+  SHOP_DISPUTE_PREFIX,
+} from './returns.core.js';
 import { ReturnRefundService } from './return-refund.service.js';
 import { ReturnsSupportService } from './returns-support.service.js';
 import { returnInclude } from './returns.types.js';
@@ -30,17 +35,18 @@ export class ShopReturnsService {
     private readonly support: ReturnsSupportService,
   ) {}
 
-  listForShop(shopId: number, status?: ReturnStatus) {
-    return this.prisma.returnRequest.findMany({
-      where: { shopId, ...(status ? { status } : {}) },
+  async listForShop(shopId: number, status?: ReturnStatus) {
+    const rows = await this.prisma.returnRequest.findMany({
+      where: { sellerId: shopId, ...(status ? { status } : {}) },
       include: returnInclude,
       orderBy: { createdAt: 'desc' },
       take: 100,
     });
+    return this.support.shapeList(rows);
   }
 
   async detailForShop(id: number, shopId: number) {
-    await this.support.mustGet(id, { shopId });
+    await this.support.mustGet(id, { sellerId: shopId });
     return this.support.withDetail(id);
   }
 
@@ -49,7 +55,7 @@ export class ShopReturnsService {
    * mỗi cặp người mua – shop có một hội thoại duy nhất nên dùng lại nếu đã có.
    */
   async openChatForShop(id: number, shopId: number) {
-    const r = await this.support.mustGet(id, { shopId });
+    const r = await this.support.mustGet(id, { sellerId: shopId });
     const conversation = await this.prisma.conversation.upsert({
       where: { buyerId_sellerId: { buyerId: r.buyerId, sellerId: shopId } },
       create: { buyerId: r.buyerId, sellerId: shopId },
@@ -65,12 +71,11 @@ export class ShopReturnsService {
 
   /** Duyệt: cấp mã vận đơn chiều về (hãng mô phỏng). */
   async approve(id: number, shopId: number, note?: string) {
-    const r = await this.support.mustGet(id, { shopId });
+    const r = await this.support.mustGet(id, { sellerId: shopId });
     if (isNoGoodsReason(r.reason)) {
       // Chưa nhận được hàng: không có gì để gửi trả, shop đồng ý là hoàn tiền luôn.
-      await this.refunds.refundWithoutReturn(r, shopId, {
-        sellerNote: note?.trim() || null,
-      });
+      void note;
+      await this.refunds.refundWithoutReturn(r, shopId);
       await this.support.notifyBuyer(
         r.buyerId,
         'Shop đồng ý hoàn tiền',
@@ -81,9 +86,7 @@ export class ShopReturnsService {
     }
     const code = `RT${String(r.id).padStart(6, '0')}${randomUUID().slice(0, 4).toUpperCase()}`;
     await this.support.move(r, 'APPROVED', {
-      sellerNote: note?.trim() || null,
       returnTrackingCode: code,
-      approvedAt: new Date(),
     });
     await this.support.notifyBuyer(
       r.buyerId,
@@ -100,23 +103,15 @@ export class ShopReturnsService {
    * - Hàng trả đang về (SHIPPING_BACK): hàng nhận lại không đúng / bị hư do người mua → chưa hoàn tiền, chờ sàn.
    * Tiền vẫn bị giữ (DISPUTED nằm trong trạng thái mở) cho tới khi sàn phân xử (UC30).
    */
-  async shopDispute(
-    id: number,
-    shopId: number,
-    note: string,
-    images: string[] = [],
-  ) {
-    const r = await this.support.mustGet(id, { shopId });
+  async shopDispute(id: number, shopId: number, note: string) {
+    const r = await this.support.mustGet(id, { sellerId: shopId });
     if (!canShopDispute(r.status, r.resolution)) {
       throw new BadRequestException(
         'Chỉ khiếu nại được khi yêu cầu đang chờ shop xử lý hoặc hàng trả đang gửi về shop, và sàn chưa kết luận.',
       );
     }
     await this.support.move(r, 'DISPUTED', {
-      disputedBy: 'SHOP',
-      disputedFrom: r.status,
-      shopDisputeNote: note.trim(),
-      shopDisputeImages: images,
+      disputeNote: `${SHOP_DISPUTE_PREFIX}${note.trim()}`,
     });
     await this.support.notifyBuyer(
       r.buyerId,
@@ -143,8 +138,8 @@ export class ShopReturnsService {
   }
 
   async reject(id: number, shopId: number, reason: string) {
-    const r = await this.support.mustGet(id, { shopId });
-    await this.support.move(r, 'REJECTED', { sellerNote: reason.trim() });
+    const r = await this.support.mustGet(id, { sellerId: shopId });
+    await this.support.move(r, 'REJECTED', {});
     await this.support.notifyBuyer(
       r.buyerId,
       'Shop từ chối trả hàng',
@@ -164,7 +159,7 @@ export class ShopReturnsService {
     actorId: number,
     dispositions: Array<{ itemId: number; disposition: 'RESTOCK' | 'DISCARD' }>,
   ) {
-    const r = await this.support.mustGet(id, { shopId });
+    const r = await this.support.mustGet(id, { sellerId: shopId });
     if (!canMove(r.status, 'RECEIVED'))
       throw new BadRequestException(
         'Chỉ nhận hàng khi người mua đã gửi hàng về.',
@@ -177,7 +172,7 @@ export class ShopReturnsService {
     const deduction = await this.prisma.$transaction(async (tx) => {
       const set = await tx.returnRequest.updateMany({
         where: { id, status: r.status },
-        data: { status: 'RECEIVED', receivedAt: new Date() },
+        data: { status: 'RECEIVED' },
       });
       if (set.count !== 1)
         throw new ConflictException(
@@ -191,7 +186,7 @@ export class ShopReturnsService {
         });
         if (disposition === 'RESTOCK') {
           await this.inventory.apply(tx, {
-            skuId: item.skuId,
+            skuId: item.orderItem.skuId,
             delta: item.quantity,
             type: 'RETURN_RESTOCK',
             referenceType: 'RETURN_ITEM',

@@ -22,7 +22,7 @@ import {
 import { Button } from '../../../shared/ui/Button';
 import { Dialog } from '../../../shared/ui/Dialog';
 import { ProductImage } from '../../../shared/components/ProductImage';
-import { formatVND, imageUrl, pickName } from '../../../shared/lib/format';
+import { formatVND, imageUrl } from '../../../shared/lib/format';
 
 type FilterTab = 'all' | 'public' | 'hidden' | 'low_stock' | 'pending';
 
@@ -65,10 +65,9 @@ export function SellerProductsPage() {
 
   // Filter logic
   const filteredProducts = products.filter((p) => {
-    const name = pickName(p.translations) ?? p.sku;
+    const name = p.name;
     const matchesSearch =
       name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.sku.toLowerCase().includes(searchQuery.toLowerCase()) ||
       String(p.id).includes(searchQuery);
 
     if (!matchesSearch) return false;
@@ -210,15 +209,13 @@ export function SellerProductsPage() {
               </thead>
               <tbody className="divide-y divide-line/70">
                 {filteredProducts.map((product) => {
-                  const name = pickName(product.translations) ?? product.sku;
+                  const name = product.name;
                   const stock = product.skus.reduce(
                     (sum, sku) => sum + sku.stock,
                     0,
                   );
                   const lowStock = product.skus.some((sku) => sku.stock <= 5);
-                  const firstImage = product.skus
-                    .flatMap((s) => Array.isArray(s.images) ? s.images : [])
-                    .find((image): image is string => typeof image === 'string' && image.length > 0);
+                  const firstImage = product.skus.find((s) => s.image)?.image ?? undefined;
 
                   return (
                     <tr
@@ -238,7 +235,7 @@ export function SellerProductsPage() {
                               {name}
                             </p>
                             <p className="text-[11px] text-ink-soft/70 font-mono mt-0.5 tracking-tight truncate">
-                              SKU: {product.sku}
+                              Mã: SP{product.id}
                             </p>
                           </div>
                         </div>
@@ -247,7 +244,7 @@ export function SellerProductsPage() {
                       {/* Price */}
                       <td className="px-4 py-3 align-middle whitespace-nowrap">
                         <div className="font-bold text-ink text-xs tracking-tight tabular-nums">
-                          {formatVND(product.virtualPrice)}
+                          {formatVND(product.price)}
                         </div>
                         {product.skus.length > 1 ? (
                           <div className="text-[11px] text-ink-soft mt-0.5">

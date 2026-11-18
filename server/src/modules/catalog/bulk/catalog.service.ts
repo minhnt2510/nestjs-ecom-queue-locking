@@ -17,12 +17,8 @@ import {
   type SkuCurrent,
 } from './catalog.core.js';
 import type { CatalogBulkProductDto } from './dto/catalog.dto.js';
-import { syncProductDisplayPrice } from '../../../common/utils/product-price.js';
 
 const MAX_ROWS = 5000;
-
-const nameOf = (translations: Array<{ name: string; description?: string }>) =>
-  translations[0]?.name ?? '(chưa đặt tên)';
 
 /**
  * Catalog quy mô lớn của shop (GĐ5): lưới sửa nhanh giá/tồn, thao tác hàng loạt, điểm hoàn thiện.
@@ -41,27 +37,19 @@ export class CatalogService {
     shopId: number,
   ) {
     return db.sKU.findMany({
-      where: { product: { createdById: shopId, deletedAt: null } },
+      where: { product: { sellerId: shopId, deletedAt: null } },
       select: {
         id: true,
         value: true,
         price: true,
         stock: true,
-        sellerSku: true,
-        lowStockThreshold: true,
-        weightGram: true,
         deletedAt: true,
         productId: true,
         product: {
           select: {
+            name: true,
             isPublic: true,
             moderationStatus: true,
-            translations: {
-              where: { deletedAt: null },
-              orderBy: { languageId: 'asc' },
-              select: { name: true },
-              take: 1,
-            },
           },
         },
       },
@@ -81,28 +69,21 @@ export class CatalogService {
       .map((s) => ({
         skuId: s.id,
         productId: s.productId,
-        productName: nameOf(s.product.translations),
+        productName: s.product.name,
         value: s.value,
-        sellerSku: s.sellerSku,
         price: s.price,
         stock: s.stock,
-        lowStockThreshold: s.lowStockThreshold,
-        weightGram: s.weightGram,
         isPublic: s.product.isPublic,
         moderationStatus: s.product.moderationStatus,
       }))
       .filter(
         (r) =>
           !needle ||
-          `${r.productName} ${r.value} ${r.sellerSku ?? ''} #${r.skuId}`
+          `${r.productName} ${r.value} #${r.skuId}`
             .toLowerCase()
             .includes(needle),
       )
-      .filter(
-        (r) =>
-          !q.lowOnly ||
-          r.stock <= (r.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD),
-      );
+      .filter((r) => !q.lowOnly || r.stock <= DEFAULT_LOW_STOCK_THRESHOLD);
     const start = (q.page - 1) * q.limit;
     const pageRows = rows.slice(start, start + q.limit);
     // GĐ5.8: gợi ý nhập hàng theo lượng bán 14/30 ngày
@@ -139,17 +120,11 @@ export class CatalogService {
           id: s.id,
           price: s.price,
           stock: s.stock,
-          lowStockThreshold: s.lowStockThreshold,
-          weightGram: s.weightGram,
-          sellerSku: s.sellerSku,
           deleted: !!s.deletedAt,
         },
       ]),
     );
-    const taken = new Map<string, number>();
-    for (const s of skus)
-      if (s.sellerSku && !s.deletedAt) taken.set(s.sellerSku, s.id);
-    const rows = previewChanges(changes, current, taken);
+    const rows = previewChanges(changes, current);
     return { rows, current };
   }
 
@@ -184,18 +159,9 @@ export class CatalogService {
         for (const row of rows) {
           if (!row.diff.length) continue;
           const change = changes.find((c) => c.skuId === row.skuId)!;
-          const data: Prisma.SKUUncheckedUpdateManyInput = {
-            updatedById: actorId,
-          };
-          for (const d of row.diff) {
+          const data: Prisma.SKUUncheckedUpdateManyInput = {};
+          for (const d of row.diff)
             if (d.field === 'price') data.price = d.after as number;
-            if (d.field === 'lowStockThreshold')
-              data.lowStockThreshold = d.after as number | null;
-            if (d.field === 'weightGram')
-              data.weightGram = d.after as number | null;
-            if (d.field === 'sellerSku')
-              data.sellerSku = d.after as string | null;
-          }
           const upd = await tx.sKU.updateMany({
             where: { id: row.skuId, deletedAt: null },
             data,
@@ -220,20 +186,6 @@ export class CatalogService {
           }
           applied++;
         }
-        // Giá SKU đổi → cập nhật giá hiển thị của sản phẩm trong cùng giao dịch
-        const priced = rows
-          .filter((r) => r.diff.some((d) => d.field === 'price'))
-          .map((r) => r.skuId);
-        if (priced.length) {
-          const skus = await tx.sKU.findMany({
-            where: { id: { in: priced } },
-            select: { productId: true },
-          });
-          await syncProductDisplayPrice(
-            tx,
-            skus.map((k) => k.productId),
-          );
-        }
         return { applied, rows };
       },
       { timeout: 30_000 },
@@ -251,26 +203,20 @@ export class CatalogService {
     },
   ) {
     const products = await this.prisma.product.findMany({
-      where: { createdById: shopId, deletedAt: null },
+      where: { sellerId: shopId, deletedAt: null },
       select: {
         id: true,
+        name: true,
+        description: true,
         isPublic: true,
         moderationStatus: true,
         createdAt: true,
-        translations: {
-          where: { deletedAt: null },
-          orderBy: { languageId: 'asc' },
-          select: { name: true, description: true },
-          take: 1,
-        },
         categoryIds: true,
         skus: {
           orderBy: { id: 'asc' },
           where: { deletedAt: null },
           select: {
-            images: true,
-            weightGram: true,
-            sellerSku: true,
+            image: true,
             stock: true,
             price: true,
           },
@@ -282,10 +228,10 @@ export class CatalogService {
     const needle = q.q?.toLowerCase();
     const rows = products
       .map((p) => {
-        const name = nameOf(p.translations);
+        const name = p.name;
         const c = completeness({
           name,
-          description: p.translations[0]?.description ?? '',
+          description: p.description,
           categoryCount: p.categoryIds.length,
           skus: p.skus,
         });
@@ -337,7 +283,7 @@ export class CatalogService {
     const owned = await this.prisma.product.findMany({
       where: {
         id: { in: dto.productIds },
-        createdById: shopId,
+        sellerId: shopId,
         deletedAt: null,
       },
       select: { id: true },
@@ -356,7 +302,7 @@ export class CatalogService {
       changed = (
         await this.prisma.product.updateMany({
           where: { id: { in: ownedIds } },
-          data: { isPublic: dto.action === 'SHOW', updatedById: actorId },
+          data: { isPublic: dto.action === 'SHOW' },
         })
       ).count;
     } else if (
@@ -364,7 +310,7 @@ export class CatalogService {
       dto.action === 'REMOVE_CATEGORY'
     ) {
       const cat = await this.prisma.category.findFirst({
-        where: { id: dto.categoryId, deletedAt: null },
+        where: { id: dto.categoryId },
         select: { id: true },
       });
       if (!cat) throw new BadRequestException('Danh mục không tồn tại.');
@@ -378,7 +324,7 @@ export class CatalogService {
                  WHERE "id" = ANY(${ownedIds}::int[]) AND ${cat.id}::int = ANY("categoryIds")`;
     } else {
       const promo = await this.prisma.promotion.findFirst({
-        where: { id: dto.promotionId, createdById: shopId, deletedAt: null },
+        where: { id: dto.promotionId, sellerId: shopId },
         select: { id: true, type: true },
       });
       if (!promo)

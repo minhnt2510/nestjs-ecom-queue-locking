@@ -33,7 +33,7 @@ export class FinanceService {
       this.walletRepository.sumAmount(wallet.id, 'WITHDRAW_REVERSAL'),
       this.walletRepository.pendingWithdrawalSum(wallet.id),
       this.prisma.withdrawalRequest.aggregate({
-        where: { walletId: wallet.id, status: 'APPROVED' },
+        where: { sellerId: userId, status: 'APPROVED' },
         _sum: { amount: true },
       }),
       this.revenue.heldRevenue(userId, wallet.id),
@@ -63,24 +63,24 @@ export class FinanceService {
     return { data: rows, total, page, limit };
   }
 
-  /** Tài khoản nhận tiền lưu trong cấu hình shop (ShopSetting.payout*). */
+  /** Tài khoản nhận tiền lưu trong cấu hình shop (Shop.payout*). */
   async getPayoutAccount(userId: number) {
-    const s = await this.prisma.shopSetting.findUnique({
+    const s = await this.prisma.shop.findUnique({
       where: { sellerId: userId },
       select: {
-        payoutBankName: true,
-        payoutAccountNumber: true,
-        payoutAccountHolder: true,
-        payoutUpdatedAt: true,
+        payoutBank: true,
+        payoutAccount: true,
+        payoutHolder: true,
+        updatedAt: true,
       },
     });
     const account =
-      s?.payoutBankName && s.payoutAccountNumber && s.payoutAccountHolder
+      s?.payoutBank && s.payoutAccount && s.payoutHolder
         ? {
-            bankName: s.payoutBankName,
-            accountNumber: s.payoutAccountNumber,
-            accountHolder: s.payoutAccountHolder,
-            updatedAt: s.payoutUpdatedAt ?? new Date(0),
+            bankName: s.payoutBank,
+            accountNumber: s.payoutAccount,
+            accountHolder: s.payoutHolder,
+            updatedAt: s.updatedAt,
           }
         : null;
     return { account };
@@ -93,16 +93,14 @@ export class FinanceService {
     const accountHolder = normalizeHolderName(dto.accountHolder);
     if (accountHolder.length < 2)
       throw new BadRequestException('Tên chủ tài khoản không hợp lệ.');
-    const data = {
-      payoutBankName: dto.bankName.trim(),
-      payoutAccountNumber: accountNumber,
-      payoutAccountHolder: accountHolder,
-      payoutUpdatedAt: new Date(),
-    };
-    await this.prisma.shopSetting.upsert({
+    // Shop luôn có sẵn (tạo lúc đăng ký bán hàng).
+    await this.prisma.shop.update({
       where: { sellerId: userId },
-      update: data,
-      create: { sellerId: userId, ...data },
+      data: {
+        payoutBank: dto.bankName.trim(),
+        payoutAccount: accountNumber,
+        payoutHolder: accountHolder,
+      },
     });
     return this.getPayoutAccount(userId);
   }

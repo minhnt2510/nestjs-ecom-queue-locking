@@ -1,53 +1,29 @@
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
-const createBrandSchema = z.object({
-  logo: z.string(),
-});
-
-const updateBrandSchema = z
-  .object({
-    logo: z.string().optional(),
-  })
-  .strict()
-  .refine((data) => data.logo !== undefined, {
-    message: 'Ít nhất một trường cần được cập nhật',
-  });
-
-const upsertBrandTranslationSchema = z
+const createBrandSchema = z
   .object({
     name: z.string().min(1),
-    description: z.string().default(''),
+    logo: z.string(),
   })
   .strict();
 
-const brandTranslationResponseSchema = z.object({
-  id: z.number(),
-  brandId: z.number(),
-  languageId: z.number(),
-  name: z.string(),
-  description: z.string(),
-  createdAt: z.coerce.string(),
-  updatedAt: z.coerce.string(),
-});
+const updateBrandSchema = z
+  .object({
+    name: z.string().min(1).optional(),
+    logo: z.string().optional(),
+  })
+  .strict()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'Ít nhất một trường cần được cập nhật',
+  });
 
 const brandResponseSchema = z.object({
   id: z.number(),
+  name: z.string(),
   logo: z.string(),
-  createdById: z.number().nullable(),
-  updatedById: z.number().nullable(),
-  deletedAt: z.coerce.string().nullable(),
-  createdAt: z.coerce.string(),
-  updatedAt: z.coerce.string(),
-  translations: z.array(brandTranslationResponseSchema),
 });
 
 export class CreateBrandDto extends createZodDto(createBrandSchema) {}
 export class UpdateBrandDto extends createZodDto(updateBrandSchema) {}
-export class UpsertBrandTranslationDto extends createZodDto(
-  upsertBrandTranslationSchema,
-) {}
 export class BrandResponseDto extends createZodDto(brandResponseSchema) {}
-export class BrandTranslationResponseDto extends createZodDto(
-  brandTranslationResponseSchema,
-) {}

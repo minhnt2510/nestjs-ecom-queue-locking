@@ -12,6 +12,7 @@ import type {
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import { NotificationService } from '../../communication/notification/notification.service.js';
 import {
+  slotOf,
   statusAt,
   validateSchedule,
   type CampaignRules,
@@ -21,26 +22,16 @@ import {
   ACTIVE_REG,
   CampaignFilter,
   CampaignInput,
-  CampaignSlotInput,
   registrationInclude,
+  shapeRegistration,
 } from './campaign.types.js';
 
 type DateLike = Date | string;
 type Loose<T> = {
-  [K in keyof T]: T[K] extends Date
-    ? DateLike
-    : T[K] extends CampaignSlotInput[] | undefined
-      ? | Array<{ label?: string | null; startAt: DateLike; endAt: DateLike }>
-        | undefined
-      : T[K];
+  [K in keyof T]: T[K] extends Date ? DateLike : T[K];
 };
 
-const DATE_KEYS = [
-  'registerStartAt',
-  'registerEndAt',
-  'startAt',
-  'endAt',
-] as const;
+const DATE_KEYS = ['registerEndAt', 'startAt', 'endAt'] as const;
 
 /** DTO gửi ngày giờ dạng chuỗi ISO; đổi về Date trước khi xử lý. */
 function toDates<T extends Partial<Loose<CampaignInput>>>(
@@ -49,21 +40,19 @@ function toDates<T extends Partial<Loose<CampaignInput>>>(
   const out: Record<string, unknown> = { ...dto };
   for (const k of DATE_KEYS)
     if (dto[k] !== undefined) out[k] = new Date(dto[k]);
-  if (dto.slots)
-    out.slots = dto.slots.map((s) => ({
-      label: s.label ?? null,
-      startAt: new Date(s.startAt),
-      endAt: new Date(s.endAt),
-    }));
   return out;
 }
 
 const campaignInclude = {
-  slots: { orderBy: { startAt: 'asc' as const } },
   _count: {
     select: { registrations: { where: { status: { in: ACTIVE_REG } } } },
   },
 } satisfies Prisma.CampaignInclude;
+
+/** Chiến dịch trả ra API kèm danh sách khung giờ (chỉ một khung = cả chiến dịch). */
+function withSlots<C extends { id: number; startAt: Date; endAt: Date }>(c: C) {
+  return { ...c, slots: [slotOf(c)] };
+}
 
 /**
  * Chiến dịch sàn (GĐ6). Service dùng chung:
@@ -86,109 +75,70 @@ export class CampaignService {
 
   // ===================== Admin (A5) =====================
 
-  async create(input: Loose<CampaignInput>, adminId: number) {
+  async create(input: Loose<CampaignInput>, _adminId: number) {
     const dto = toDates(input) as CampaignInput;
-    const slots = this.slotsOf(dto);
-    this.assertSchedule(dto, slots);
-    return this.prisma.campaign.create({
-      data: {
-        ...this.campaignData(dto),
-        createdById: adminId,
-        slots: {
-          create: slots.map((s) => ({
-            label: s.label ?? null,
-            startAt: s.startAt,
-            endAt: s.endAt,
-          })),
-        },
-      },
-      include: campaignInclude,
-    });
+    this.assertSchedule(dto);
+    return withSlots(
+      await this.prisma.campaign.create({
+        data: this.campaignData(dto),
+        include: campaignInclude,
+      }),
+    );
   }
 
   /**
-   * Sửa chiến dịch. DRAFT/UPCOMING chưa có đăng ký được duyệt: sửa được tất cả; có đăng ký rồi thì không đổi
-   * khung giờ. Đang chạy/đã kết thúc/đã hủy: chỉ sửa tên, mô tả, banner.
+   * Sửa chiến dịch. DRAFT/UPCOMING chưa có đăng ký: sửa được tất cả; có đăng ký rồi thì không đổi
+   * thời gian chạy. Đang chạy/đã kết thúc/đã hủy: chỉ sửa tên, banner.
    */
   async update(id: number, input: Partial<Loose<CampaignInput>>) {
     const dto = toDates(input);
     const current = await this.findOne(id);
-    const textOnly = {
-      name: dto.name,
-      description: dto.description,
-      bannerUrl: dto.bannerUrl,
-    };
     if (current.status !== 'DRAFT' && current.status !== 'UPCOMING') {
       const extra = Object.keys(dto).filter(
-        (k) => !['name', 'description', 'bannerUrl'].includes(k),
+        (k) => !['name', 'bannerUrl'].includes(k),
       );
       if (extra.length)
         throw new BadRequestException(
-          'Chiến dịch đã chạy/kết thúc chỉ sửa được tên, mô tả, banner.',
+          'Chiến dịch đã chạy/kết thúc chỉ sửa được tên, banner.',
         );
-      return this.prisma.campaign.update({
-        where: { id },
-        data: textOnly,
-        include: campaignInclude,
-      });
+      return withSlots(
+        await this.prisma.campaign.update({
+          where: { id },
+          data: { name: dto.name, bannerUrl: dto.bannerUrl },
+          include: campaignInclude,
+        }),
+      );
     }
-    const approved = await this.prisma.campaignRegistration.count({
-      where: { campaignId: id, status: 'APPROVED' },
-    });
     const merged: CampaignInput = {
       slug: dto.slug ?? current.slug,
       name: dto.name ?? current.name,
-      description:
-        dto.description === undefined ? current.description : dto.description,
       bannerUrl:
         dto.bannerUrl === undefined ? current.bannerUrl : dto.bannerUrl,
-      registerStartAt: dto.registerStartAt ?? current.registerStartAt,
       registerEndAt: dto.registerEndAt ?? current.registerEndAt,
       startAt: dto.startAt ?? current.startAt,
       endAt: dto.endAt ?? current.endAt,
       minDiscountPercent: dto.minDiscountPercent ?? current.minDiscountPercent,
-      maxPrice: dto.maxPrice === undefined ? current.maxPrice : dto.maxPrice,
-      categoryIds: dto.categoryIds ?? current.categoryIds,
-      maxSkusPerShop: dto.maxSkusPerShop ?? current.maxSkusPerShop,
-      maxQuotaPerSku: dto.maxQuotaPerSku ?? current.maxQuotaPerSku,
       perUserLimit: dto.perUserLimit ?? current.perUserLimit,
     };
     const timeChanged =
-      !!dto.slots ||
       merged.startAt.getTime() !== current.startAt.getTime() ||
       merged.endAt.getTime() !== current.endAt.getTime();
     const anyRegs = await this.prisma.campaignRegistration.count({
       where: { campaignId: id },
     });
-    if (timeChanged && (approved > 0 || anyRegs > 0)) {
+    if (timeChanged && anyRegs > 0) {
       throw new BadRequestException(
-        'Chiến dịch đã có shop đăng ký, không đổi được thời gian chạy/khung giờ.',
+        'Chiến dịch đã có shop đăng ký, không đổi được thời gian chạy.',
       );
     }
-    const slots = dto.slots
-      ? this.slotsOf({ ...merged, slots: dto.slots })
-      : timeChanged && current.slots.length === 1
-        ? this.slotsOf(merged)
-        : current.slots;
-    this.assertSchedule(merged, slots);
-    return this.prisma.$transaction(async (tx) => {
-      if (dto.slots || (timeChanged && current.slots.length === 1)) {
-        await tx.campaignSlot.deleteMany({ where: { campaignId: id } });
-        await tx.campaignSlot.createMany({
-          data: slots.map((s) => ({
-            campaignId: id,
-            label: s.label ?? null,
-            startAt: s.startAt,
-            endAt: s.endAt,
-          })),
-        });
-      }
-      return tx.campaign.update({
+    this.assertSchedule(merged);
+    return withSlots(
+      await this.prisma.campaign.update({
         where: { id },
         data: this.campaignData(merged),
         include: campaignInclude,
-      });
-    });
+      }),
+    );
   }
 
   /** Công bố: DRAFT → UPCOMING (hoặc RUNNING nếu đã đến giờ). */
@@ -220,14 +170,14 @@ export class CampaignService {
     const sellers = await this.prisma.$transaction(async (tx) => {
       const set = await tx.campaign.updateMany({
         where: { id, status: c.status },
-        data: { status: 'CANCELLED', cancelReason: reason },
+        data: { status: 'CANCELLED' },
       });
       if (set.count !== 1)
         throw new ConflictException(
           'Chiến dịch vừa được cập nhật, vui lòng tải lại.',
         );
       await tx.promotion.updateMany({
-        where: { campaignSlot: { campaignId: id } },
+        where: { campaignId: id },
         data: { isActive: false },
       });
       const regs = await tx.campaignRegistration.findMany({
@@ -238,7 +188,6 @@ export class CampaignService {
         where: { campaignId: id, status: { in: ACTIVE_REG } },
         data: {
           status: 'CANCELLED',
-          reviewNote: `Chiến dịch bị hủy: ${reason}`,
         },
       });
       return [...new Set(regs.map((r) => r.sellerId))];
@@ -271,7 +220,7 @@ export class CampaignService {
       }),
       this.prisma.campaign.count({ where }),
     ]);
-    return { items, total, page, limit };
+    return { items: items.map(withSlots), total, page, limit };
   }
 
   async findOne(id: number) {
@@ -280,15 +229,19 @@ export class CampaignService {
       include: campaignInclude,
     });
     if (!c) throw new NotFoundException('Không tìm thấy chiến dịch.');
-    return c;
+    return withSlots(c);
   }
 
-  listRegistrations(campaignId: number, status?: CampaignRegistrationStatus) {
-    return this.prisma.campaignRegistration.findMany({
+  async listRegistrations(
+    campaignId: number,
+    status?: CampaignRegistrationStatus,
+  ) {
+    const rows = await this.prisma.campaignRegistration.findMany({
       where: { campaignId, ...(status ? { status } : {}) },
       include: registrationInclude,
       orderBy: [{ status: 'asc' }, { createdAt: 'asc' }],
     });
+    return rows.map(shapeRegistration);
   }
 
   // ===================== Seller (GĐ6.3) =====================
@@ -299,22 +252,10 @@ export class CampaignService {
 
   // ===================== nội bộ =====================
 
-  private slotsOf(
-    dto: Pick<CampaignInput, 'startAt' | 'endAt' | 'slots'>,
-  ): CampaignSlotInput[] {
-    return dto.slots?.length
-      ? dto.slots
-      : [{ label: null, startAt: dto.startAt, endAt: dto.endAt }];
-  }
-
   private assertSchedule(
-    dto: Pick<
-      CampaignInput,
-      'registerStartAt' | 'registerEndAt' | 'startAt' | 'endAt'
-    >,
-    slots: CampaignSlotInput[],
+    dto: Pick<CampaignInput, 'registerEndAt' | 'startAt' | 'endAt'>,
   ) {
-    const issues = validateSchedule(dto, slots);
+    const issues = validateSchedule(dto, [dto]);
     if (issues.length) throw new BadRequestException(issues.join(' '));
   }
 
@@ -322,17 +263,11 @@ export class CampaignService {
     return {
       slug: dto.slug.trim().toLowerCase(),
       name: dto.name.trim(),
-      description: dto.description ?? null,
       bannerUrl: dto.bannerUrl ?? null,
-      registerStartAt: dto.registerStartAt,
       registerEndAt: dto.registerEndAt,
       startAt: dto.startAt,
       endAt: dto.endAt,
       minDiscountPercent: dto.minDiscountPercent ?? 0,
-      maxPrice: dto.maxPrice ?? null,
-      categoryIds: dto.categoryIds ?? [],
-      maxSkusPerShop: dto.maxSkusPerShop ?? 20,
-      maxQuotaPerSku: dto.maxQuotaPerSku ?? 100,
       perUserLimit: dto.perUserLimit ?? 3,
     };
   }
@@ -355,9 +290,8 @@ export class CampaignService {
         product: {
           select: {
             id: true,
-            createdById: true,
+            sellerId: true,
             isPublic: true,
-            isDraft: true,
             moderationStatus: true,
             deletedAt: true,
             categoryIds: true,
@@ -368,26 +302,25 @@ export class CampaignService {
     if (!sku) throw new NotFoundException('Không tìm thấy SKU.');
     const p = sku.product;
     return {
-      sellerId: p.createdById,
+      sellerId: p.sellerId,
       productId: p.id,
       facts: {
         price: Math.round(sku.price),
         stock: sku.stock,
         categoryIds: p.categoryIds,
         sellable:
-          p.isPublic &&
-          !p.isDraft &&
-          !p.deletedAt &&
-          p.moderationStatus === 'APPROVED',
+          p.isPublic && !p.deletedAt && p.moderationStatus === 'APPROVED',
       },
     };
   }
 
-  registration(id: number) {
-    return this.prisma.campaignRegistration.findUniqueOrThrow({
-      where: { id },
-      include: registrationInclude,
-    });
+  async registration(id: number) {
+    return shapeRegistration(
+      await this.prisma.campaignRegistration.findUniqueOrThrow({
+        where: { id },
+        include: registrationInclude,
+      }),
+    );
   }
 
   async notifyShop(

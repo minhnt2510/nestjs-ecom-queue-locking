@@ -32,12 +32,9 @@ const ACTOR_LABELS: Record<string, string> = {
 };
 
 const MONEY_COMPONENTS = [
-  { key: 'itemsSubtotal', label: 'Tiền hàng trước ưu đãi', discount: false },
-  { key: 'productDiscount', label: 'Giảm giá sản phẩm', discount: true },
-  { key: 'comboDiscount', label: 'Giảm combo', discount: true },
-  { key: 'voucherDiscount', label: 'Giảm voucher', discount: true },
-  { key: 'shippingFee', label: 'Phí vận chuyển', discount: false },
-  { key: 'shippingDiscount', label: 'Giảm phí vận chuyển', discount: true },
+  { key: 'subtotal', label: 'Tiền hàng trước ưu đãi', discount: false },
+  { key: 'discount', label: 'Giảm giá (khuyến mãi, combo, voucher)', discount: true },
+  { key: 'shippingFee', label: 'Phí vận chuyển (sau giảm phí ship)', discount: false },
 ] as const;
 
 function storedMoney(value: number | undefined, discount = false) {
@@ -62,7 +59,7 @@ export function AdminOrderDetails({ id, onBack, onAction, busy }: {
     if (carrierActive && (action.status === 'PENDING_DELIVERY' || action.status === 'DELIVERED')) return false;
     return !(action.status === 'CANCELLED' && shipment && ['PICKING', 'IN_TRANSIT', 'RETURNING'].includes(shipment.status));
   });
-  const itemValue = order?.snapshots.reduce((sum, item) => sum + item.price * item.quantity, 0) ?? 0;
+  const itemValue = order?.items.reduce((sum, item) => sum + item.price * item.quantity, 0) ?? 0;
 
   return <section className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -85,10 +82,9 @@ export function AdminOrderDetails({ id, onBack, onAction, busy }: {
             <dl className="mt-4 space-y-3 text-sm">
               <div><dt className="text-ink-soft">Trạng thái giao nhận</dt><dd className="mt-1"><span className={clsx('badge', orderStatusClass(order.status))}>{orderStatusLabel(order.status)}</span></dd></div>
               <div><dt className="text-ink-soft">Phương thức thanh toán</dt><dd>{adminPaymentMethodLabel(order.paymentMethod)}</dd></div>
-              <div><dt className="text-ink-soft">Shop</dt><dd>{order.createdBy ? <Link className="text-accent underline" to={`/admin/shops?q=${order.createdBy.id}`}>{order.createdBy.shopName || `Shop #${order.createdBy.id}`}</Link> : 'Chưa xác định từ dữ liệu đơn'}</dd></div>
+              <div><dt className="text-ink-soft">Shop</dt><dd>{order.seller ? <Link className="text-accent underline" to={`/admin/shops?q=${order.seller.id}`}>{order.seller.shop?.name || `Shop #${order.seller.id}`}</Link> : 'Chưa xác định từ dữ liệu đơn'}</dd></div>
               <div><dt className="text-ink-soft">Đặt lúc</dt><dd>{formatDateTime(order.createdAt)}</dd></div>
               <div><dt className="text-ink-soft">Cập nhật gần nhất</dt><dd>{formatDateTime(order.updatedAt)}</dd></div>
-              {order.voucherCode && <div><dt className="text-ink-soft">Mã ưu đãi</dt><dd className="mt-1 flex flex-wrap gap-2">{order.voucherCode.split(',').map((code, index) => <span key={index} className="max-w-full break-words rounded bg-paper-emit px-2 py-1">{code.trim()}</span>)}</dd></div>}
             </dl>
           </section>
           <section className="rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
@@ -98,7 +94,6 @@ export function AdminOrderDetails({ id, onBack, onAction, busy }: {
               <div><dt className="text-ink-soft">Người nhận</dt><dd>{order.shippingName || 'Chưa có dữ liệu'}</dd></div>
               <div><dt className="text-ink-soft">Điện thoại nhận hàng</dt><dd>{order.shippingPhone || 'Chưa có dữ liệu'}</dd></div>
               <div><dt className="text-ink-soft">Địa chỉ nhận hàng</dt><dd>{order.shippingAddress || 'Chưa có dữ liệu'}</dd></div>
-              {order.sellerNote && <div><dt className="text-ink-soft">Ghi chú của shop</dt><dd className="whitespace-pre-wrap">{order.sellerNote}</dd></div>}
             </dl>
           </section>
         </div>
@@ -111,7 +106,7 @@ export function AdminOrderDetails({ id, onBack, onAction, busy }: {
           <div className="relative mt-3 overflow-x-auto">
             <table className="tbl w-full min-w-[540px]"><caption className="sr-only">Giá và sản phẩm được lưu tại thời điểm đặt hàng</caption>
               <thead><tr><th>Sản phẩm / phân loại</th><th>Đơn giá sau ưu đãi</th><th>Số lượng</th><th>Thành tiền</th></tr></thead>
-              <tbody>{order.snapshots.map((item) => <tr key={item.id}>
+              <tbody>{order.items.map((item) => <tr key={item.id}>
                 <td><p className="font-medium">{item.productName}</p><p className="text-xs text-ink-soft">{item.skuValue || 'Không phân loại'} · SKU #{item.skuId}</p></td>
                 <td className="tnum">{formatVND(item.price)}</td><td>{item.quantity}</td><td className="tnum font-semibold">{formatVND(item.price * item.quantity)}</td>
               </tr>)}</tbody>
@@ -129,7 +124,7 @@ export function AdminOrderDetails({ id, onBack, onAction, busy }: {
               <dt className="text-ink-soft">{label}</dt><dd className="tnum text-right">{storedMoney(order[key], discount)}</dd>
             </div>)}
             <div className="flex justify-between gap-4 border-t border-line pt-3 text-base font-semibold">
-              <dt>Tổng tiền đơn hàng</dt><dd className="tnum text-right">{storedMoney(order.totalAmount)}</dd>
+              <dt>Tổng tiền đơn hàng</dt><dd className="tnum text-right">{storedMoney(order.total)}</dd>
             </div>
           </dl>
           <p className="mt-4 text-xs text-ink-soft">Số tiền được lưu khi đặt hàng; không phải xác nhận sàn đã thu tiền hoặc đã đối soát.</p>
@@ -148,10 +143,9 @@ export function AdminOrderDetails({ id, onBack, onAction, busy }: {
         <section className="rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
           <h2 className="font-semibold">Lịch sử đơn hàng</h2>
           {order.history?.length ? <ol className="mt-4 space-y-4">{order.history.map((event) => <li key={event.id} className="border-l-2 border-line pl-4 text-sm">
-            <p className="font-medium">{event.oldStatus ? `${orderStatusLabel(event.oldStatus)} → ` : ''}{orderStatusLabel(event.newStatus)}</p>
-            <p className="mt-1 text-xs text-ink-soft">{formatDateTime(event.createdAt)} · {ACTOR_LABELS[event.actorType] ?? event.actorType}{event.actorId != null ? ` #${event.actorId}` : ''}</p>
-            {event.reason && <p className="mt-2 whitespace-pre-wrap break-words">Lý do: {event.reason}</p>}
-            {event.note && event.note !== event.reason && <p className="mt-1 whitespace-pre-wrap break-words">Ghi chú: {event.note}</p>}
+            <p className="font-medium">{orderStatusLabel(event.status)}</p>
+            <p className="mt-1 text-xs text-ink-soft">{formatDateTime(event.createdAt)} · {ACTOR_LABELS[event.actor] ?? event.actor}</p>
+            {event.note && <p className="mt-2 whitespace-pre-wrap break-words">{event.note}</p>}
           </li>)}</ol> : <p className="mt-3 text-sm text-ink-soft">Chưa có lịch sử được ghi nhận.</p>}
         </section>
       </> : null}

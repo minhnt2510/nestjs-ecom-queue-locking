@@ -7,13 +7,16 @@ import { PaymentIntentStatus } from '../../../../generated/prisma/client.js';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import {
   PAYMENT_INCLUDE,
+  pendingRefundOrders,
   refundSummary,
   toPaymentResponse,
 } from './payment.mapper.js';
-import { intentStateAfterRefunds, orderRefundAmount } from './refund-plan.js';
-import { isPlatformPaid, PLATFORM_PAID_METHODS } from './gateways/vietqr.js';
+import { isPlatformPaid } from './gateways/vietqr.js';
 
-/** Hoàn tiền giao dịch trả trước: ghi khoản hoàn theo từng đơn và hàng đợi hoàn tiền của admin. */
+/**
+ * Hoàn tiền giao dịch trả trước. Giao dịch nhiều shop chỉ hoàn phần của các đơn bị hủy:
+ * đơn chờ hoàn = đơn bị hủy sau lần hoàn gần nhất (`PaymentIntent.refundedAt`).
+ */
 @Injectable()
 export class PaymentRefundService {
   constructor(private readonly prisma: PrismaService) {}
@@ -33,26 +36,22 @@ export class PaymentRefundService {
       orderBy: { createdAt: 'desc' },
       take: 100,
     });
-    const refunds = await this.orderRefunds(
-      rows.flatMap((row) => row.orders.map((o) => o.id)),
-    );
     return rows.map((row) => ({
       ...toPaymentResponse(row),
-      ...refundSummary(row, refunds),
+      ...refundSummary(row),
     }));
   }
 
   /**
-   * Admin xác nhận đã hoàn tiền qua VNPAY. Giao dịch nhiều shop: chỉ các khoản hoàn cấp đơn đang chờ
-   * (đơn bị hủy/trả) được đánh dấu đã chuyển; các đơn còn lại vẫn chạy nên giao dịch quay về PAID.
-   * Giao dịch không có khoản hoàn cấp đơn (thanh toán đến sau khi QR hết hạn, dữ liệu cũ) → hoàn cả giao dịch.
+   * Admin xác nhận đã chuyển hoàn các đơn đang chờ. Còn đơn chưa hủy thì giao dịch về PAID;
+   * mọi đơn đã hủy (hoặc không có đơn) → REFUNDED.
    */
-  async markRefunded(id: number, note: string, reviewerId: number) {
+  async markRefunded(id: number, _note: string, _reviewerId: number) {
     await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "PaymentIntent" WHERE id = ${id} FOR UPDATE`;
       const payment = await tx.paymentIntent.findUnique({
         where: { id },
-        include: { orders: { select: { id: true } } },
+        include: PAYMENT_INCLUDE,
       });
       if (!payment)
         throw new NotFoundException('Không tìm thấy giao dịch thanh toán.');
@@ -61,50 +60,14 @@ export class PaymentRefundService {
           'Giao dịch này không ở trạng thái chờ hoàn tiền.',
         );
       }
-      const orderIds = payment.orders.map((o) => o.id);
-      const now = new Date();
-      const pending = orderIds.length
-        ? await tx.refundRecord.findMany({
-            where: {
-              orderId: { in: orderIds },
-              returnId: null,
-              method: { in: [...PLATFORM_PAID_METHODS] },
-              status: 'PENDING',
-            },
-          })
-        : [];
-      if (pending.length) {
-        await tx.refundRecord.updateMany({
-          where: { id: { in: pending.map((r) => r.id) }, status: 'PENDING' },
-          data: { status: 'COMPLETED', paidAt: now, paidById: reviewerId },
-        });
-      }
-      const done = pending.length
-        ? await tx.refundRecord.findMany({
-            where: {
-              orderId: { in: orderIds },
-              returnId: null,
-              method: { in: [...PLATFORM_PAID_METHODS] },
-              status: 'COMPLETED',
-            },
-            select: { orderId: true },
-          })
-        : [];
-      // Không có khoản hoàn cấp đơn nào: luồng cũ, hoàn cả giao dịch.
-      const next = pending.length
-        ? intentStateAfterRefunds({
-            orderIds,
-            fullyRefundedOrderIds: done.map((r) => r.orderId),
-            pendingCount: 0,
-          })
-        : 'REFUNDED';
+      const allCancelled = payment.orders.every(
+        (o) => o.status === 'CANCELLED',
+      );
       await tx.paymentIntent.update({
         where: { id },
         data: {
-          status: next,
-          refundedAt: now,
-          refundReviewedById: reviewerId,
-          refundNote: note,
+          status: allCancelled ? 'REFUNDED' : 'PAID',
+          refundedAt: new Date(),
         },
       });
     });
@@ -112,25 +75,17 @@ export class PaymentRefundService {
       where: { id },
       include: PAYMENT_INCLUDE,
     });
-    const refunds = await this.orderRefunds(row.orders.map((o) => o.id));
-    return { ...toPaymentResponse(row), ...refundSummary(row, refunds) };
+    return { ...toPaymentResponse(row), ...refundSummary(row) };
   }
 
   /**
-   * Đơn VNPAY bị hủy/trả: ghi một khoản hoàn cho riêng đơn đó (RefundRecord, method VNPAY) và đưa giao dịch
-   * vào hàng đợi hoàn tiền của admin. Trước đây cả giao dịch bị đánh dấu chờ hoàn, nên hủy 1 đơn trong
-   * giỏ nhiều shop sẽ làm admin hoàn luôn tiền của các đơn shop khác vẫn đang giao.
-   * Idempotent: gọi lại cho cùng đơn không tạo thêm khoản hoàn.
+   * Đơn trả trước bị hủy: đưa giao dịch vào hàng đợi hoàn tiền của admin.
+   * Số tiền cần hoàn tính từ các đơn đã hủy (xem `refundSummary`). Idempotent.
    */
-  async requireRefundForOrder(orderId: number, reason: string) {
+  async requireRefundForOrder(orderId: number, _reason: string) {
     const order = await this.prisma.order.findUnique({
       where: { id: orderId },
-      select: {
-        id: true,
-        totalAmount: true,
-        paymentMethod: true,
-        paymentIntentId: true,
-      },
+      select: { paymentMethod: true, paymentIntentId: true },
     });
     if (!order?.paymentIntentId || !isPlatformPaid(order.paymentMethod)) return;
     const intentId = order.paymentIntentId;
@@ -138,7 +93,7 @@ export class PaymentRefundService {
       await tx.$queryRaw`SELECT id FROM "PaymentIntent" WHERE id = ${intentId} FOR UPDATE`;
       const intent = await tx.paymentIntent.findUnique({
         where: { id: intentId },
-        select: { status: true },
+        include: PAYMENT_INCLUDE,
       });
       // Chỉ giao dịch đã nhận tiền mới có gì để hoàn.
       if (
@@ -146,48 +101,11 @@ export class PaymentRefundService {
         (intent.status !== 'PAID' && intent.status !== 'REFUND_REQUIRED')
       )
         return;
-      const existing = await tx.refundRecord.findFirst({
-        where: { orderId, returnId: null, method: order.paymentMethod },
-      });
-      if (existing) return;
-      const recorded = await tx.refundRecord.aggregate({
-        where: { orderId },
-        _sum: { amount: true },
-      });
-      const amount = orderRefundAmount(
-        order.totalAmount,
-        recorded._sum.amount ?? 0,
-      );
-      if (amount <= 0) return;
-      await tx.refundRecord.create({
-        data: {
-          orderId,
-          amount,
-          method: order.paymentMethod,
-          status: 'PENDING',
-          note: `Đơn #${orderId}: ${reason}`,
-        },
-      });
+      if (!pendingRefundOrders(intent.orders, intent.refundedAt).length) return;
       await tx.paymentIntent.update({
         where: { id: intentId },
-        data: { status: 'REFUND_REQUIRED', failureReason: reason },
+        data: { status: 'REFUND_REQUIRED' },
       });
-    });
-  }
-
-  /** Khoản hoàn cấp đơn (không gắn yêu cầu trả hàng) của các đơn VNPAY. */
-  private orderRefunds(orderIds: number[]) {
-    if (!orderIds.length)
-      return Promise.resolve(
-        [] as Array<{ orderId: number; amount: number; status: string }>,
-      );
-    return this.prisma.refundRecord.findMany({
-      where: {
-        orderId: { in: orderIds },
-        returnId: null,
-        method: { in: [...PLATFORM_PAID_METHODS] },
-      },
-      select: { orderId: true, amount: true, status: true },
     });
   }
 }

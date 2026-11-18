@@ -50,7 +50,7 @@ export class WithdrawalService {
       });
       if (error) throw new BadRequestException(error);
       return this.walletRepository.createWithdrawal(
-        { walletId: wallet.id, sellerId: userId, amount: dto.amount, ...bank },
+        { sellerId: userId, amount: dto.amount, ...bank },
         tx,
       );
     });
@@ -109,7 +109,7 @@ export class WithdrawalService {
   async reviewWithdrawal(
     id: number,
     dto: ReviewWithdrawalDto,
-    reviewerId: number,
+    _reviewerId: number,
   ) {
     const withdrawal = await this.walletRepository.findWithdrawalById(id);
     if (!withdrawal) {
@@ -131,8 +131,6 @@ export class WithdrawalService {
           where: { id: withdrawal.id, status: 'PENDING' },
           data: {
             status: 'APPROVED',
-            reviewedById: reviewerId,
-            reviewedAt: new Date(),
             note: dto.note ?? null,
           },
         });
@@ -169,9 +167,8 @@ export class WithdrawalService {
             type: 'WITHDRAW',
             amount: -withdrawal.amount,
             balanceAfter,
-            referenceType: 'WITHDRAWAL',
-            referenceId: withdrawal.id,
-            note: `Rút tiền về ${withdrawal.bankName} ${withdrawal.bankAccount} (lệnh #${withdrawal.id})`,
+            refType: 'WITHDRAWAL',
+            refId: withdrawal.id,
           },
         });
       });
@@ -180,8 +177,6 @@ export class WithdrawalService {
         where: { id: withdrawal.id, status: 'PENDING' },
         data: {
           status: 'REJECTED',
-          reviewedById: reviewerId,
-          reviewedAt: new Date(),
           note: dto.note ?? null,
         },
       });
@@ -240,10 +235,9 @@ export class WithdrawalService {
           dto.result === 'PAID'
             ? {
                 status: 'PAID',
-                paidAt: new Date(),
                 bankReference: dto.bankReference || null,
               }
-            : { status: 'FAILED', failureReason: dto.reason ?? null },
+            : { status: 'FAILED', note: dto.reason ?? null },
       });
       if (claimed.count !== 1)
         throw new BadRequestException(
@@ -266,9 +260,8 @@ export class WithdrawalService {
             type: 'WITHDRAW_REVERSAL',
             amount,
             balanceAfter,
-            referenceType: 'WITHDRAWAL',
-            referenceId: id,
-            note: `Hoàn lại lệnh rút #${id}: chuyển tiền không thành công`,
+            refType: 'WITHDRAWAL',
+            refId: id,
           },
         });
       }

@@ -34,22 +34,15 @@ const userSummarySchema = z.object({
 const messageResponseSchema = z.object({
   id: z.number(),
   conversationId: z.number(),
-  fromUserId: z.number(),
-  toUserId: z.number(),
+  senderId: z.number(),
   content: z.string(),
+  /** Lấy từ Message.attachment */
   imageUrl: z.string().nullable(),
   voucherCode: z.string().nullable(),
   productId: z.number().nullable(),
   readAt: z.coerce.string().nullable(),
   createdAt: z.coerce.string(),
-  fromUser: userSummarySchema,
-});
-
-const productContextSchema = z.object({
-  id: z.number(),
-  sku: z.string(),
-  name: z.string(),
-  image: z.string().nullable(),
+  sender: userSummarySchema,
 });
 
 const sellerChatSchema = userSummarySchema.extend({
@@ -61,15 +54,12 @@ const conversationResponseSchema = z.object({
   id: z.number(),
   buyerId: z.number(),
   sellerId: z.number(),
-  productId: z.number().nullable(),
   lastMessageAt: z.coerce.string().nullable(),
   createdAt: z.coerce.string(),
-  updatedAt: z.coerce.string(),
   buyer: userSummarySchema,
   seller: sellerChatSchema,
   unreadCount: z.number(),
   lastMessage: messageResponseSchema.nullable().optional(),
-  product: productContextSchema.nullable().optional(),
 });
 
 const conversationListResponseSchema = z.array(conversationResponseSchema);

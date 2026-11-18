@@ -64,7 +64,7 @@ export function HomePage() {
 
   const parentCategories = useMemo(
     () =>
-      (categoryQuery.data ?? []).filter((c) => !c.parentCategoryId),
+      (categoryQuery.data ?? []).filter((c) => !c.parentId),
     [categoryQuery.data],
   );
 

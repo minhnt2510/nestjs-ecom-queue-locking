@@ -130,14 +130,10 @@ export class PaymentWebhookService {
         'vnpay_sandbox',
       );
     } else {
-      const reason =
-        callback.responseCode === '24'
-          ? 'Giao dịch đã bị hủy bởi người dùng.'
-          : `Thanh toán không thành công (mã phản hồi VNPAY: ${callback.responseCode}).`;
-      await this.prisma.paymentIntent.updateMany({
-        where: { id: callback.orderCode, status: 'PENDING' },
-        data: { failureReason: reason },
-      });
+      // v2 không lưu lý do thất bại: giao dịch giữ PENDING để người mua thanh toán lại hoặc hết hạn giữ hàng.
+      this.logger.warn(
+        `VNPAY #${callback.orderCode} không thành công (mã ${callback.responseCode}).`,
+      );
     }
 
     const payment = await this.prisma.paymentIntent.findUnique({

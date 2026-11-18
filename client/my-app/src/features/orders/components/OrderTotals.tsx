@@ -1,39 +1,28 @@
 import { formatVND } from '../../../shared/lib/format';
 
+/** Tiền của đơn (v2): total = subtotal - discount + shippingFee; shippingFee đã trừ giảm phí ship. */
 export interface OrderTotalsSource {
-  itemsSubtotal?: number | null;
-  productDiscount?: number | null;
-  comboDiscount?: number | null;
-  voucherDiscount?: number | null;
-  shippingFee?: number | null;
-  shippingDiscount?: number | null;
-  totalAmount?: number | null;
-  voucherCode?: string | null;
-  snapshots: Array<{ price: number; quantity: number; discountAmount?: number | null }>;
+  subtotal: number;
+  discount: number;
+  shippingFee: number;
+  total: number;
 }
 
-/** Tổng tiền đơn theo các cột đã lưu (GĐ2–GĐ3); đơn cũ chưa có thì tính lại từ dòng hàng. */
 export function orderTotal(o: OrderTotalsSource): number {
-  return o.totalAmount ?? o.snapshots.reduce((s, i) => s + i.price * i.quantity, 0);
+  return o.total;
 }
 
-/** Bảng tạm tính → các khoản giảm → phí ship → tổng, dùng chung cho người mua và shop. */
+/** Bảng tạm tính → giảm giá → phí ship → tổng, dùng chung cho người mua và shop. */
 export function OrderTotals({ order }: { order: OrderTotalsSource }) {
-  const lineNet = order.snapshots.reduce((s, i) => s + i.price * i.quantity, 0);
-  const lineDiscount = order.snapshots.reduce((s, i) => s + (i.discountAmount ?? 0), 0);
-  const subtotal = order.itemsSubtotal ?? lineNet + lineDiscount;
   const rows: Array<[string, number, 'minus' | 'plus']> = [
-    ['Giảm giá sản phẩm', order.productDiscount ?? (order.itemsSubtotal == null ? lineDiscount : 0), 'minus'],
-    ['Ưu đãi combo', order.comboDiscount ?? 0, 'minus'],
-    ['Voucher shop', order.voucherDiscount ?? 0, 'minus'],
-    ['Phí vận chuyển', order.shippingFee ?? 0, 'plus'],
-    ['Giảm phí vận chuyển', order.shippingDiscount ?? 0, 'minus'],
+    ['Giảm giá (khuyến mãi, combo, voucher)', order.discount, 'minus'],
+    ['Phí vận chuyển', order.shippingFee, 'plus'],
   ];
   return (
     <dl className="space-y-1.5 text-sm">
       <div className="flex items-baseline justify-between gap-4">
         <dt className="text-ink-soft">Tiền hàng</dt>
-        <dd className="tnum text-ink">{formatVND(subtotal)}</dd>
+        <dd className="tnum text-ink">{formatVND(order.subtotal)}</dd>
       </div>
       {rows
         .filter(([, v]) => v > 0)
@@ -46,15 +35,9 @@ export function OrderTotals({ order }: { order: OrderTotalsSource }) {
             </dd>
           </div>
         ))}
-      {order.voucherCode && (
-        <div className="flex items-baseline justify-between gap-4">
-          <dt className="text-ink-soft">Mã đã dùng</dt>
-          <dd className="font-bold tracking-wide text-accent">{order.voucherCode}</dd>
-        </div>
-      )}
       <div className="flex items-baseline justify-between gap-4 border-t border-line pt-2">
         <dt className="font-semibold text-ink">Tổng thanh toán</dt>
-        <dd className="tnum text-xl font-extrabold text-accent">{formatVND(orderTotal(order))}</dd>
+        <dd className="tnum text-xl font-extrabold text-accent">{formatVND(order.total)}</dd>
       </div>
     </dl>
   );

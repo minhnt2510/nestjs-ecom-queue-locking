@@ -15,8 +15,11 @@ import type {
 import { ConfigService } from '../../../core/config/config.service.js';
 import { JobRunnerService } from '../../../core/jobs/job-runner.service.js';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
-import { appendShipmentEvent } from '../../../domain/shipping/shipment-events.js';
-import { totalWeight } from '../../../domain/shipping/shipping.tariff.js';
+import {
+  appendShipmentEvent,
+  ORDER_SHIPMENT_SELECT,
+  shipmentOf,
+} from '../../../domain/shipping/shipment-events.js';
 import { OrderService } from '../../ordering/order/order.service.js';
 import type {
   CarrierEventDto,
@@ -30,8 +33,8 @@ const SHIP_FLOW: Record<ShipmentStatus, ShipmentStatus[]> = {
   CREATED: ['PICKING', 'CANCELLED'],
   PICKING: ['IN_TRANSIT', 'FAILED'],
   IN_TRANSIT: ['DELIVERED', 'FAILED'],
-  FAILED: ['IN_TRANSIT', 'RETURNING'],
-  RETURNING: ['RETURNED'],
+  // FAILED gồm cả đang hoàn hàng về shop (không còn mốc RETURNING riêng)
+  FAILED: ['IN_TRANSIT', 'RETURNED'],
   DELIVERED: [],
   RETURNED: [],
   CANCELLED: [],
@@ -80,14 +83,13 @@ const EVENT_NOTES: Record<ShipmentStatus, string> = {
   IN_TRANSIT: 'Đang vận chuyển.',
   DELIVERED: 'Giao hàng thành công.',
   FAILED: 'Giao hàng không thành công.',
-  RETURNING: 'Đang hoàn hàng về shop.',
   RETURNED: 'Đã hoàn hàng về shop.',
   CANCELLED: 'Vận đơn đã hủy.',
 };
 
 /**
  * Vận đơn (GĐ3.6–3.8). Shop tạo vận đơn cho đơn đã xác nhận; hãng mô phỏng báo hành trình qua webhook có ký,
- * mỗi mốc ghi vào Shipment.events (chống trùng theo eventKey) và đổi trạng thái đơn qua job nền (thử lại khi lỗi).
+ * mỗi mốc ghi vào Order.shipmentEvents (chống trùng theo eventKey) và đổi trạng thái đơn qua job nền (thử lại khi lỗi).
  */
 @Injectable()
 export class ShipmentService implements OnModuleInit {
@@ -104,7 +106,7 @@ export class ShipmentService implements OnModuleInit {
 
   onModuleInit() {
     this.jobs.register('shipment:create', (payload) =>
-      this.registerWithCarrier((payload as { shipmentId: number }).shipmentId),
+      this.registerWithCarrier((payload as { orderId: number }).orderId),
     );
     this.jobs.register('shipment:apply-order', (payload) =>
       this.applyOrderEffect(
@@ -124,11 +126,23 @@ export class ShipmentService implements OnModuleInit {
 
   // ---------- Shop ----------
 
+  /** Vận đơn của đơn, dựng từ các cột vận đơn trên Order. */
+  private async view(orderId: number) {
+    const o = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      select: ORDER_SHIPMENT_SELECT,
+    });
+    if (!o) return null;
+    const shop = await this.prisma.shop.findUnique({
+      where: { sellerId: o.sellerId },
+      select: { pickupProvinceCode: true },
+    });
+    return shipmentOf(o, shop?.pickupProvinceCode);
+  }
+
   async findForOrder(orderId: number, userId: number, roleName: string) {
     await this.orderService.findOneManage(orderId, userId, roleName);
-    return this.prisma.shipment.findUnique({
-      where: { orderId },
-    });
+    return this.view(orderId);
   }
 
   /** Tạo vận đơn qua hãng cho đơn đang chờ lấy hàng. Đăng ký mã vận đơn chạy nền (job `shipment:create`). */
@@ -143,91 +157,54 @@ export class ShipmentService implements OnModuleInit {
         'Chỉ tạo vận đơn cho đơn đã xác nhận, đang chờ lấy hàng.',
       );
     }
-    const shopId = order.createdById ?? userId;
-    const setting = await this.prisma.shopSetting.findUnique({
-      where: { sellerId: shopId },
-      select: { pickupProvinceCode: true, shippingProvider: true },
+    const setting = await this.prisma.shop.findUnique({
+      where: { sellerId: order.sellerId },
+      select: { pickupProvinceCode: true },
     });
-    const provider = this.providers.carrier(setting?.shippingProvider);
+    // Mọi shop giao qua hãng mô phỏng (không còn chọn hãng theo shop).
+    const provider = this.providers.carrier('SIM');
     if (!setting?.pickupProvinceCode) {
       throw new BadRequestException(
         'Chưa chọn tỉnh/thành lấy hàng trong Cài đặt shop.',
       );
     }
-    const lines = await this.prisma.productSKUSnapshot.findMany({
-      where: { orderId },
-      select: { quantity: true, sku: { select: { weightGram: true } } },
-    });
-    const data = {
-      shopId,
-      provider: provider.code,
-      status: 'CREATED' as const,
-      trackingCode: null,
-      fee: order.shippingFee ?? 0,
-      codAmount: order.paymentMethod === 'COD' ? (order.totalAmount ?? 0) : 0,
-      weightGram: totalWeight(
-        lines.map((l) => ({
-          weightGram: l.sku.weightGram,
-          quantity: l.quantity,
-        })),
-      ),
-      fromProvinceCode: setting.pickupProvinceCode,
-      toProvinceCode: order.shippingProvinceCode ?? null,
-      lastError: null,
-    };
-
-    const shipment = await this.prisma.$transaction(async (tx) => {
-      const existing = await tx.shipment.findUnique({
-        where: { orderId },
-        select: { id: true, status: true },
+    await this.prisma.$transaction(async (tx) => {
+      // Chưa có vận đơn, hoặc vận đơn cũ đã hủy thì tạo lại.
+      const claimed = await tx.order.updateMany({
+        where: {
+          id: orderId,
+          OR: [{ shipmentStatus: null }, { shipmentStatus: 'CANCELLED' }],
+        },
+        data: {
+          carrier: provider.code,
+          shipmentStatus: 'CREATED',
+          trackingCode: null,
+        },
       });
-      let id: number;
-      if (existing) {
-        // Vận đơn cũ đã hủy thì tạo lại trên cùng dòng (orderId duy nhất).
-        const reused = await tx.shipment.updateMany({
-          where: { id: existing.id, status: 'CANCELLED' },
-          data,
-        });
-        if (reused.count !== 1)
-          throw new ConflictException('Đơn này đã có vận đơn.');
-        id = existing.id;
-      } else {
-        id = (
-          await tx.shipment.create({
-            data: { ...data, orderId },
-            select: { id: true },
-          })
-        ).id;
-      }
+      if (claimed.count !== 1)
+        throw new ConflictException('Đơn này đã có vận đơn.');
       await this.jobs.enqueue(
         'shipment:create',
-        { shipmentId: id },
-        { dedupeKey: `shipment:create:${id}:${randomUUID()}` },
+        { orderId },
+        { dedupeKey: `shipment:create:${orderId}:${randomUUID()}` },
         tx,
       );
-      return id;
     });
-    return this.prisma.shipment.findUniqueOrThrow({
-      where: { id: shipment },
-    });
+    return this.view(orderId);
   }
 
   /** Shop hủy vận đơn khi hãng chưa lấy hàng. */
   async cancel(orderId: number, userId: number, roleName: string) {
     await this.orderService.findOneManage(orderId, userId, roleName);
-    const shipment = await this.prisma.shipment.findUnique({
-      where: { orderId },
-    });
+    const shipment = await this.view(orderId);
     if (!shipment) throw new NotFoundException('Đơn chưa có vận đơn.');
     await this.handleEvent({
-      shipmentId: shipment.id,
+      orderId,
       status: 'CANCELLED',
       eventKey: `shop-cancel:${randomUUID()}`,
       note: 'Shop hủy vận đơn.',
     });
-    return this.prisma.shipment.findUniqueOrThrow({
-      where: { id: shipment.id },
-    });
+    return this.view(orderId);
   }
 
   /**
@@ -243,9 +220,7 @@ export class ShipmentService implements OnModuleInit {
     if (this.config.get('NODE_ENV') === 'production')
       throw new NotFoundException();
     await this.orderService.findOneManage(orderId, userId, roleName);
-    const shipment = await this.prisma.shipment.findUnique({
-      where: { orderId },
-    });
+    const shipment = await this.view(orderId);
     if (!shipment?.trackingCode)
       throw new BadRequestException(
         'Vận đơn chưa có mã từ hãng, thử lại sau vài giây.',
@@ -275,9 +250,7 @@ export class ShipmentService implements OnModuleInit {
         err?.message ?? `Webhook hãng mô phỏng lỗi ${res.status}.`,
       );
     }
-    return this.prisma.shipment.findUniqueOrThrow({
-      where: { id: shipment.id },
-    });
+    return this.view(orderId);
   }
 
   // ---------- Hãng vận chuyển ----------
@@ -291,14 +264,14 @@ export class ShipmentService implements OnModuleInit {
     if (!this.providers.carrier(code).verifyWebhook(dto, signature)) {
       throw new UnauthorizedException('Chữ ký webhook không hợp lệ.');
     }
-    const shipment = await this.prisma.shipment.findUnique({
+    const order = await this.prisma.order.findUnique({
       where: { trackingCode: dto.trackingCode },
-      select: { id: true, provider: true },
+      select: { id: true, carrier: true },
     });
-    if (!shipment || shipment.provider !== code)
+    if (!order || order.carrier !== code)
       throw new NotFoundException('Không tìm thấy vận đơn.');
     return this.handleEvent({
-      shipmentId: shipment.id,
+      orderId: order.id,
       status: dto.status,
       eventKey: dto.eventKey,
       note: dto.note,
@@ -307,37 +280,40 @@ export class ShipmentService implements OnModuleInit {
   }
 
   private async handleEvent(e: {
-    shipmentId: number;
+    orderId: number;
     status: ShipmentStatus;
     eventKey: string;
     note?: string;
     occurredAt?: Date;
   }) {
     const result = await this.prisma.$transaction(async (tx) => {
-      const inserted = await appendShipmentEvent(tx, e.shipmentId, {
+      const inserted = await appendShipmentEvent(tx, e.orderId, {
         eventKey: e.eventKey,
         status: e.status,
         note: e.note || EVENT_NOTES[e.status],
         occurredAt: e.occurredAt ?? new Date(),
       });
-      const shipment = await tx.shipment.findUniqueOrThrow({
-        where: { id: e.shipmentId },
+      const order = await tx.order.findUniqueOrThrow({
+        where: { id: e.orderId },
+        select: { id: true, shipmentStatus: true },
       });
+      const current = order.shipmentStatus;
+      if (!current) throw new NotFoundException('Đơn chưa có vận đơn.');
       if (!inserted)
         return {
           duplicate: true,
-          status: shipment.status,
+          status: current,
           orderId: null as number | null,
         };
 
-      if (!SHIP_FLOW[shipment.status].includes(e.status)) {
+      if (!SHIP_FLOW[current].includes(e.status)) {
         throw new BadRequestException(
-          `Vận đơn đang "${EVENT_NOTES[shipment.status]}" — không chuyển được sang mốc này.`,
+          `Vận đơn đang "${EVENT_NOTES[current]}" — không chuyển được sang mốc này.`,
         );
       }
-      const claimed = await tx.shipment.updateMany({
-        where: { id: shipment.id, status: shipment.status },
-        data: { status: e.status },
+      const claimed = await tx.order.updateMany({
+        where: { id: order.id, shipmentStatus: current },
+        data: { shipmentStatus: e.status },
       });
       if (claimed.count !== 1)
         throw new ConflictException(
@@ -348,26 +324,26 @@ export class ShipmentService implements OnModuleInit {
       if (effect) {
         await this.jobs.enqueue(
           'shipment:apply-order',
-          { orderId: shipment.orderId, ...effect },
+          { orderId: order.id, ...effect },
           {
-            dedupeKey: `shipment:order:${shipment.id}:${e.eventKey}`,
+            dedupeKey: `shipment:order:${order.id}:${e.eventKey}`,
             maxAttempts: 6,
           },
           tx,
         );
       }
-      return { duplicate: false, status: e.status, orderId: shipment.orderId };
+      return { duplicate: false, status: e.status, orderId: order.id };
     });
     // UC14: mốc vận chuyển mới (lấy hàng, đang giao...) → báo màn hình đơn của người mua/shop tải lại ngay.
     if (!result.duplicate && result.orderId != null) {
       const orderId = result.orderId;
       const order = await this.prisma.order.findUnique({
         where: { id: orderId },
-        select: { userId: true, createdById: true },
+        select: { userId: true, sellerId: true },
       });
       if (order) {
         this.notifications.pushOrderUpdated(
-          { userId: order.userId, shopId: order.createdById },
+          { userId: order.userId, shopId: order.sellerId },
           { orderId, shipmentStatus: e.status },
         );
       }
@@ -376,22 +352,23 @@ export class ShipmentService implements OnModuleInit {
   }
 
   /** Job: gọi hãng của vận đơn để cấp mã vận đơn. */
-  private async registerWithCarrier(shipmentId: number) {
-    const shipment = await this.prisma.shipment.findUnique({
-      where: { id: shipmentId },
+  private async registerWithCarrier(orderId: number) {
+    const order = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      select: { carrier: true, shipmentStatus: true, trackingCode: true },
     });
-    if (!shipment || shipment.status !== 'CREATED' || shipment.trackingCode)
+    if (!order || order.shipmentStatus !== 'CREATED' || order.trackingCode)
       return;
     const trackingCode = await this.providers
-      .carrier(shipment.provider)
-      .createTrackingCode(shipmentId);
+      .carrier(order.carrier)
+      .createTrackingCode(orderId);
     await this.prisma.$transaction(async (tx) => {
-      const set = await tx.shipment.updateMany({
-        where: { id: shipmentId, status: 'CREATED', trackingCode: null },
+      const set = await tx.order.updateMany({
+        where: { id: orderId, shipmentStatus: 'CREATED', trackingCode: null },
         data: { trackingCode },
       });
       if (set.count !== 1) return;
-      await appendShipmentEvent(tx, shipmentId, {
+      await appendShipmentEvent(tx, orderId, {
         eventKey: `created:${trackingCode}`,
         status: 'CREATED',
         note: EVENT_NOTES.CREATED,
@@ -408,32 +385,28 @@ export class ShipmentService implements OnModuleInit {
     IN_TRANSIT: ['PICKING', 'IN_TRANSIT'],
     DELIVERED: ['PICKING', 'IN_TRANSIT', 'DELIVERED'],
     FAILED: ['PICKING', 'FAILED'],
-    RETURNING: ['PICKING', 'FAILED'],
     RETURNED: ['PICKING', 'FAILED', 'RETURNED'],
   };
 
   /** Job định kỳ (GĐ3.7): vận đơn đứng yên > 2 phút mà đơn chưa theo kịp thì áp lại từng bước còn thiếu. */
   private async reconcile() {
-    const shipments = await this.prisma.shipment.findMany({
+    const rows = await this.prisma.order.findMany({
       where: {
-        provider: { not: 'SELF' },
-        status: {
-          in: [
-            'PICKING',
-            'IN_TRANSIT',
-            'DELIVERED',
-            'FAILED',
-            'RETURNING',
-            'RETURNED',
-          ],
+        carrier: { not: 'SELF' },
+        shipmentStatus: {
+          in: ['PICKING', 'IN_TRANSIT', 'DELIVERED', 'FAILED', 'RETURNED'],
         },
         updatedAt: { lt: new Date(Date.now() - 120_000) },
-        order: { status: { notIn: ['DELIVERED', 'CANCELLED', 'RETURNED'] } },
+        status: { notIn: ['DELIVERED', 'CANCELLED', 'RETURNED'] },
       },
-      select: { orderId: true, status: true },
+      select: { id: true, shipmentStatus: true },
       orderBy: { updatedAt: 'desc' },
       take: 200,
     });
+    const shipments = rows.map((r) => ({
+      orderId: r.id,
+      status: r.shipmentStatus!,
+    }));
     let fixed = 0;
     for (const s of shipments) {
       for (const step of ShipmentService.CATCH_UP[s.status] ?? []) {

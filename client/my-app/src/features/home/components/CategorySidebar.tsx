@@ -14,7 +14,6 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { CategoryControllerFindAll200Item } from '../../../api/hooks';
-import { pickName } from '../../../shared/lib/format';
 
 interface CategoryItem {
   name: string;
@@ -44,7 +43,7 @@ export function CategorySidebar({
   const items: CategoryItem[] = DEFAULT_CATEGORIES.map((def, idx) => {
     const apiCat = categories[idx];
     if (apiCat) {
-      const clean = pickName(apiCat.translations);
+      const clean = apiCat.name;
       if (clean) {
         return {
           name: clean,

@@ -6,40 +6,22 @@ const conversationScalarSelect = {
   id: true,
   buyerId: true,
   sellerId: true,
-  productId: true,
   lastMessageAt: true,
   createdAt: true,
-  updatedAt: true,
 } satisfies Prisma.ConversationSelect;
 
 const participantSelect = {
   id: true,
   name: true,
   avatar: true,
-  shopName: true,
+  shop: { select: { name: true } },
 } satisfies Prisma.UserSelect;
 
-/** Seller cần thêm auto-reply config khi xử lý tin nhắn. */
+/** Seller cần thêm câu tự trả lời (Shop.autoReplyMessage) khi xử lý tin nhắn. */
 const sellerChatSelect = {
   ...participantSelect,
-  autoReplyEnabled: true,
-  autoReplyMessage: true,
+  shop: { select: { name: true, autoReplyMessage: true } },
 } satisfies Prisma.UserSelect;
-
-const productContextSelect = {
-  id: true,
-  sku: true,
-  translations: {
-    where: { deletedAt: null },
-    select: { name: true, language: { select: { code: true } } },
-  },
-  skus: {
-    orderBy: { id: 'asc' },
-    where: { deletedAt: null },
-    take: 1,
-    select: { images: true },
-  },
-} satisfies Prisma.ProductSelect;
 
 @Injectable()
 export class ConversationRepository {
@@ -55,8 +37,13 @@ export class ConversationRepository {
           orderBy: { createdAt: 'desc' },
           take: 1,
           include: {
-            fromUser: {
-              select: { id: true, name: true, avatar: true, shopName: true },
+            sender: {
+              select: {
+                id: true,
+                name: true,
+                avatar: true,
+                shop: { select: { name: true } },
+              },
             },
           },
         },
@@ -72,7 +59,8 @@ export class ConversationRepository {
       by: ['conversationId'],
       where: {
         conversationId: { in: conversationIds },
-        toUserId: userId,
+        // Tin chưa đọc = tin người kia gửi cho mình
+        senderId: { not: userId },
         readAt: null,
       },
       _count: { _all: true },
@@ -80,20 +68,15 @@ export class ConversationRepository {
     return new Map(rows.map((r) => [r.conversationId, r._count._all]));
   }
 
-  async getOrCreate(
-    buyerId: number,
-    sellerId: number,
-    productId: number | null,
-  ) {
+  async getOrCreate(buyerId: number, sellerId: number) {
     return this.prisma.conversation.upsert({
       where: { buyerId_sellerId: { buyerId, sellerId } },
-      create: { buyerId, sellerId, productId },
+      create: { buyerId, sellerId },
       update: {},
       select: {
         ...conversationScalarSelect,
         buyer: { select: participantSelect },
         seller: { select: participantSelect },
-        product: { select: productContextSelect },
       },
     });
   }
@@ -105,7 +88,6 @@ export class ConversationRepository {
         ...conversationScalarSelect,
         buyer: { select: participantSelect },
         seller: { select: sellerChatSelect },
-        product: { select: productContextSelect },
       },
     });
   }
@@ -116,8 +98,13 @@ export class ConversationRepository {
       this.prisma.message.findMany({
         where,
         include: {
-          fromUser: {
-            select: { id: true, name: true, avatar: true, shopName: true },
+          sender: {
+            select: {
+              id: true,
+              name: true,
+              avatar: true,
+              shop: { select: { name: true } },
+            },
           },
         },
         orderBy: { createdAt: 'desc' },
@@ -133,8 +120,13 @@ export class ConversationRepository {
     return this.prisma.message.create({
       data,
       include: {
-        fromUser: {
-          select: { id: true, name: true, avatar: true, shopName: true },
+        sender: {
+          select: {
+            id: true,
+            name: true,
+            avatar: true,
+            shop: { select: { name: true } },
+          },
         },
       },
     });
@@ -149,36 +141,47 @@ export class ConversationRepository {
 
   async markRead(conversationId: number, userId: number) {
     return this.prisma.message.updateMany({
-      where: { conversationId, toUserId: userId, readAt: null },
+      where: { conversationId, senderId: { not: userId }, readAt: null },
       data: { readAt: new Date() },
     });
   }
 
+  /** Tự trả lời: lưu câu trả lời vào Shop; tắt = null. */
   async updateAutoReply(
     userId: number,
     data: { autoReplyEnabled?: boolean; autoReplyMessage?: string | null },
   ) {
-    return this.prisma.user.update({
-      where: { id: userId },
-      data,
-      select: {
-        autoReplyEnabled: true,
-        autoReplyMessage: true,
-      },
+    const shop = await this.prisma.shop.findUnique({
+      where: { sellerId: userId },
+      select: { autoReplyMessage: true },
     });
+    const enabled = data.autoReplyEnabled ?? shop?.autoReplyMessage != null;
+    const message =
+      data.autoReplyMessage !== undefined
+        ? data.autoReplyMessage
+        : (shop?.autoReplyMessage ?? null);
+    const updated = await this.prisma.shop.update({
+      where: { sellerId: userId },
+      data: { autoReplyMessage: enabled ? message || '' : null },
+      select: { autoReplyMessage: true },
+    });
+    return {
+      autoReplyEnabled: updated.autoReplyMessage != null,
+      autoReplyMessage: updated.autoReplyMessage,
+    };
   }
 
   /** Seller hợp lệ (role SELLER, chưa xóa). */
   async findSellerById(sellerId: number) {
     return this.prisma.user.findFirst({
-      where: { id: sellerId, roleId: 2, deletedAt: null },
+      where: { id: sellerId, role: 'SELLER', status: 'ACTIVE' },
       select: { id: true, name: true },
     });
   }
 
   async findProductOfSeller(productId: number, sellerId: number) {
     return this.prisma.product.findFirst({
-      where: { id: productId, createdById: sellerId, deletedAt: null },
+      where: { id: productId, sellerId: sellerId, deletedAt: null },
       select: { id: true },
     });
   }
@@ -186,7 +189,7 @@ export class ConversationRepository {
   /** Mã VOUCHER (không lọc active — service quyết định lỗi cụ thể). */
   async findVoucherByCode(code: string) {
     return this.prisma.promotion.findFirst({
-      where: { code, type: 'VOUCHER', deletedAt: null },
+      where: { code, type: 'VOUCHER' },
     });
   }
 }

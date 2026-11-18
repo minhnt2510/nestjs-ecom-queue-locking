@@ -6,7 +6,6 @@ import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import {
   lineAmount,
   orderMerchandiseTotal,
-  platformFee,
   PLATFORM_FEE_PERCENT,
   sellerNet,
   toDong,
@@ -47,9 +46,9 @@ export class WalletRevenueService implements OnModuleInit {
   async creditMissingRevenue() {
     const missing = await this.prisma.$queryRaw<Array<{ id: number }>>`
       SELECT o.id FROM "Order" o
-       WHERE o.status = 'DELIVERED' AND o."deletedAt" IS NULL AND o."createdById" IS NOT NULL
+       WHERE o.status = 'DELIVERED'
          AND NOT EXISTS (
-           SELECT 1 FROM "WalletTransaction" t WHERE t.type = 'REVENUE' AND t."referenceType" = 'ORDER' AND t."referenceId" = o.id)
+           SELECT 1 FROM "WalletTransaction" t WHERE t.type = 'REVENUE' AND t."refType" = 'ORDER' AND t."refId" = o.id)
        ORDER BY o.id
        LIMIT ${CREDIT_SWEEP_BATCH}`;
     for (const o of missing) {
@@ -81,17 +80,16 @@ export class WalletRevenueService implements OnModuleInit {
       // Thời điểm giao = lần chuyển sang DELIVERED gần nhất trong lịch sử đơn (giống cách tính hạn trả hàng)
       db.order.findMany({
         where: {
-          createdById: shopId,
+          sellerId: shopId,
           status: 'DELIVERED',
-          deletedAt: null,
           history: {
-            some: { newStatus: 'DELIVERED', createdAt: { gt: cutoff } },
+            some: { status: 'DELIVERED', createdAt: { gt: cutoff } },
           },
         },
         select: {
           id: true,
           history: {
-            where: { newStatus: 'DELIVERED' },
+            where: { status: 'DELIVERED' },
             orderBy: { createdAt: 'desc' },
             take: 1,
             select: { createdAt: true },
@@ -99,7 +97,7 @@ export class WalletRevenueService implements OnModuleInit {
         },
       }),
       db.returnRequest.findMany({
-        where: { shopId, status: { in: [...OPEN_STATUSES] } },
+        where: { sellerId: shopId, status: { in: [...OPEN_STATUSES] } },
         select: { orderId: true },
       }),
     ]);
@@ -109,7 +107,6 @@ export class WalletRevenueService implements OnModuleInit {
           where: {
             id: { in: [...openIds] },
             status: 'DELIVERED',
-            deletedAt: null,
           },
           select: { id: true },
         })
@@ -127,14 +124,14 @@ export class WalletRevenueService implements OnModuleInit {
       where: {
         walletId,
         type: 'REVENUE',
-        referenceType: 'ORDER',
-        referenceId: { in: ids },
+        refType: 'ORDER',
+        refId: { in: ids },
       },
-      select: { referenceId: true, amount: true },
+      select: { refId: true, amount: true },
     });
     if (!revenues.length)
       return { held: 0, heldOrders: 0, nextReleaseAt: null as string | null };
-    const credited = new Set(revenues.map((r) => r.referenceId));
+    const credited = new Set(revenues.map((r) => r.refId));
     // Trả hàng một phần đã trừ ví → không giữ phần đó lần nữa
     const returns = await db.returnRequest.findMany({
       where: { orderId: { in: [...credited] as number[] } },
@@ -144,8 +141,8 @@ export class WalletRevenueService implements OnModuleInit {
       ? await db.walletTransaction.aggregate({
           where: {
             walletId,
-            referenceType: 'RETURN',
-            referenceId: { in: returns.map((r) => r.id) },
+            refType: 'RETURN',
+            refId: { in: returns.map((r) => r.id) },
           },
           _sum: { amount: true },
         })
@@ -185,8 +182,8 @@ export class WalletRevenueService implements OnModuleInit {
         const existing = await tx.walletTransaction.findFirst({
           where: {
             walletId: wallet.id,
-            referenceType: 'ORDER',
-            referenceId: orderId,
+            refType: 'ORDER',
+            refId: orderId,
             type: 'REVENUE',
           },
         });
@@ -206,9 +203,8 @@ export class WalletRevenueService implements OnModuleInit {
             type: 'REVENUE',
             amount: net,
             balanceAfter,
-            referenceType: 'ORDER',
-            referenceId: orderId,
-            note: `Doanh thu đơn #${orderId}: ${gross.toLocaleString('vi-VN')}đ − phí sàn ${PLATFORM_FEE_PERCENT}% ${platformFee(gross).toLocaleString('vi-VN')}đ`,
+            refType: 'ORDER',
+            refId: orderId,
           },
         });
 
@@ -265,9 +261,8 @@ export class WalletRevenueService implements OnModuleInit {
             type: 'REFUND',
             amount: -refund,
             balanceAfter,
-            referenceType: 'ORDER',
-            referenceId: orderId,
-            note: `Hoàn doanh thu đơn #${orderId}`,
+            refType: 'ORDER',
+            refId: orderId,
           },
         });
 
@@ -289,17 +284,17 @@ export class WalletRevenueService implements OnModuleInit {
   }
 
   private async orderSellerIds(tx: Prisma.TransactionClient, orderId: number) {
-    const rows = await tx.productSKUSnapshot.findMany({
+    const rows = await tx.orderItem.findMany({
       where: { orderId },
       select: {
-        sku: { select: { product: { select: { createdById: true } } } },
+        sku: { select: { product: { select: { sellerId: true } } } },
       },
       distinct: ['skuId'],
     });
     return [
       ...new Set(
         rows
-          .map((r) => r.sku.product.createdById)
+          .map((r) => r.sku.product.sellerId)
           .filter((id): id is number => id != null),
       ),
     ];
@@ -317,16 +312,15 @@ export class WalletRevenueService implements OnModuleInit {
     const order = await tx.order.findUniqueOrThrow({
       where: { id: orderId },
       select: {
-        createdById: true,
-        totalAmount: true,
+        sellerId: true,
+        total: true,
         shippingFee: true,
-        shippingDiscount: true,
       },
     });
-    if (order.createdById === sellerId && order.totalAmount > 0)
+    if (order.sellerId === sellerId && order.total > 0)
       return orderMerchandiseTotal(order);
-    const rows = await tx.productSKUSnapshot.findMany({
-      where: { orderId, sku: { product: { createdById: sellerId } } },
+    const rows = await tx.orderItem.findMany({
+      where: { orderId, sku: { product: { sellerId: sellerId } } },
       select: { price: true, quantity: true, lineTotal: true },
     });
     return rows.reduce((sum, r) => sum + lineAmount(r), 0);

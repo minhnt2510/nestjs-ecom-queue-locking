@@ -37,32 +37,17 @@ export const CAMPAIGN_SLUGS = [
   'loyalty',
 ] as const;
 
-const slotInput = z
-  .object({
-    label: z.string().trim().max(60).nullable().optional(),
-    startAt: date,
-    endAt: date,
-  })
-  .strict();
-
 /** Admin tạo chiến dịch (A5 — Codex dùng cho API Admin). */
 export const createCampaignSchema = z
   .object({
     slug: z.enum(CAMPAIGN_SLUGS),
     name: z.string().trim().min(3).max(120),
-    description: z.string().trim().max(2000).nullable().optional(),
     bannerUrl: z.string().trim().max(500).nullable().optional(),
-    registerStartAt: date,
     registerEndAt: date,
     startAt: date,
     endAt: date,
     minDiscountPercent: z.number().int().min(0).max(90).optional(),
-    maxPrice: z.number().int().positive().nullable().optional(),
-    categoryIds: z.array(z.number().int().positive()).max(50).optional(),
-    maxSkusPerShop: z.number().int().min(1).max(500).optional(),
-    maxQuotaPerSku: z.number().int().min(1).max(100_000).optional(),
     perUserLimit: z.number().int().min(1).max(100).optional(),
-    slots: z.array(slotInput).max(24).optional(),
   })
   .strict();
 export class CreateCampaignDto extends createZodDto(createCampaignSchema) {}
@@ -99,8 +84,10 @@ export class CampaignListQueryDto extends createZodDto(
   campaignListQuerySchema,
 ) {}
 
+/** v2: mỗi chiến dịch đúng một khung giờ = thời gian chiến dịch (id khung = id chiến dịch). */
 const slotSchema = z.object({
   id: z.number(),
+  campaignId: z.number().optional(),
   label: z.string().nullable(),
   startAt: z.coerce.string(),
   endAt: z.coerce.string(),
@@ -110,22 +97,14 @@ const campaignBase = z.object({
   id: z.number(),
   slug: z.string(),
   name: z.string(),
-  description: z.string().nullable(),
   bannerUrl: z.string().nullable(),
   status: statusEnum,
-  registerStartAt: z.coerce.string(),
   registerEndAt: z.coerce.string(),
   startAt: z.coerce.string(),
   endAt: z.coerce.string(),
   minDiscountPercent: z.number(),
-  maxPrice: z.number().nullable(),
-  categoryIds: z.array(z.number()),
-  maxSkusPerShop: z.number(),
-  maxQuotaPerSku: z.number(),
   perUserLimit: z.number(),
-  cancelReason: z.string().nullable(),
   createdAt: z.coerce.string(),
-  updatedAt: z.coerce.string(),
   slots: z.array(slotSchema),
 });
 
@@ -159,10 +138,11 @@ export const registrationResponseSchema = z.object({
   skuId: z.number(),
   campaignPrice: z.number(),
   quota: z.number(),
+  /** Giá gốc của SKU (tính từ SKU hiện tại) */
   originalPrice: z.number(),
   status: regStatusEnum,
-  reviewNote: z.string().nullable(),
-  reviewedAt: z.coerce.string().nullable(),
+  /** Flash sale tạo ra khi được duyệt */
+  promotionId: z.number().nullable(),
   createdAt: z.coerce.string(),
   slot: slotSchema,
   sku: z.object({
@@ -170,11 +150,8 @@ export const registrationResponseSchema = z.object({
     value: z.string(),
     price: z.number(),
     stock: z.number(),
-    images: z.any(),
-    product: z.object({
-      id: z.number(),
-      translations: z.array(z.object({ name: z.string() })),
-    }),
+    image: z.string().nullable(),
+    product: z.object({ id: z.number(), name: z.string() }),
   }),
   campaign: z
     .object({
@@ -182,6 +159,8 @@ export const registrationResponseSchema = z.object({
       name: z.string(),
       slug: z.string(),
       status: statusEnum,
+      startAt: z.coerce.string(),
+      endAt: z.coerce.string(),
     })
     .optional(),
 });

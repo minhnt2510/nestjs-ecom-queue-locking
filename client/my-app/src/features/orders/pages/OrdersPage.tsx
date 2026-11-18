@@ -104,7 +104,7 @@ export function OrdersPage() {
             // Cùng con số với trang chi tiết đơn và trợ lý AI (đã gồm phí vận chuyển, trừ giảm giá)
             const total = orderTotal(order);
             const shopName = (order as any).createdBy?.shopName;
-            const shopId = (order as any).createdById || (order as any).createdBy?.id;
+            const shopId = order.sellerId;
 
             return (
               <div
@@ -153,16 +153,16 @@ export function OrdersPage() {
                   className="divide-y divide-line/60 cursor-pointer"
                   onClick={() => navigate(`/orders/${order.id}`)}
                 >
-                  {order.snapshots.map((item) => (
+                  {order.items.map((item) => (
                     <div
                       key={item.id}
                       className="flex items-center justify-between gap-4 p-4 sm:px-6 hover:bg-paper-emit/20 transition-colors"
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
                         <div className="h-14 w-14 shrink-0 overflow-hidden rounded-md border border-line bg-paper-emit">
-                          {Array.isArray(item.images) && item.images[0] ? (
+                          {item.image ? (
                             <img
-                              src={item.images[0]}
+                              src={item.image}
                               alt={item.productName}
                               className="h-full w-full object-cover"
                             />
@@ -185,11 +185,6 @@ export function OrdersPage() {
                         <p className="tnum text-sm font-bold text-accent">
                           {formatVND(item.price * item.quantity)}
                         </p>
-                        {item.discountAmount > 0 && (
-                          <p className="tnum text-xs text-ink-soft line-through">
-                            {formatVND((item.price + item.discountAmount / item.quantity) * item.quantity)}
-                          </p>
-                        )}
                       </div>
                     </div>
                   ))}
@@ -204,7 +199,7 @@ export function OrdersPage() {
                   <div className="flex flex-wrap items-center gap-4">
                     <div className="text-right">
                       <span className="text-xs text-ink-soft mr-2">
-                        Tổng số tiền ({order.snapshots.length} sản phẩm):
+                        Tổng số tiền ({order.items.length} sản phẩm):
                       </span>
                       <span className="tnum text-base font-bold text-accent">
                         {formatVND(total)}

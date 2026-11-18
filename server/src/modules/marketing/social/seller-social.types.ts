@@ -2,24 +2,15 @@ export const POST_INCLUDE = {
   seller: {
     select: {
       id: true,
-      shopName: true,
       name: true,
       avatar: true,
-      shopSetting: { select: { logo: true, banner: true } },
-      _count: { select: { sellerFollowers: true } },
-    },
-  },
-  product: {
-    select: {
-      id: true,
-      basePrice: true,
-      translations: { select: { name: true }, take: 1 },
-      skus: {
-        orderBy: { id: 'asc' },
-        select: { images: true, price: true },
-        where: { deletedAt: null },
-        take: 1,
-      },
+      shop: { select: { name: true, logo: true, banner: true } },
+      _count: { select: { followers: true } },
     },
   },
 } as const;
+
+/** Số lượt thích = số người trong likedUserIds. */
+export function withLikes<P extends { likedUserIds: number[] }>(p: P) {
+  return { ...p, likesCount: p.likedUserIds.length };
+}

@@ -29,12 +29,11 @@ export interface CartItemView {
     value: string;
     price: number;
     stock: number;
-    images: unknown;
+    image: string | null;
     product: {
       id: number;
-      sku: string;
-      translations: Array<{ name: string; language?: { code?: string } }>;
-      brand: { translations: Array<{ name: string }> };
+      name: string;
+      brand: { name: string } | null;
     };
   };
 }
@@ -48,20 +47,14 @@ export interface CartGroupView {
 interface AddInput {
   skuId: number;
   quantity: number;
-  /** GĐ7.6: thêm từ bài đăng của shop */
-  refPostId?: number;
-  /** Nguồn thêm giỏ từ feed/video (nhánh social). Chưa gửi lên server — API giỏ chỉ nhận refPostId. */
-  sourceType?: 'DIRECT' | 'VIDEO' | 'STOREFRONT' | 'COMBO' | 'SHARED_LINK';
-  sourceRefId?: number;
   /** snapshot cho giỏ khách (bỏ qua khi đã đăng nhập) */
   product?: {
     id: number;
-    sku: string;
-    createdById?: number | null;
-    translations: Array<{ name: string; language?: { code?: string } }>;
-    brand: { translations: Array<{ name: string }> };
+    name: string;
+    sellerId?: number | null;
+    brand: { name: string } | null;
   };
-  sku?: { id: number; value: string; price: number; stock: number; images?: unknown };
+  sku?: { id: number; value: string; price: number; stock: number; image?: string | null };
 }
 
 function guestToView(item: GuestCartItem): CartItemView {
@@ -74,12 +67,11 @@ function guestToView(item: GuestCartItem): CartItemView {
       value: item.skuValue,
       price: item.price,
       stock: item.stock,
-      images: [img],
+      image: img,
       product: {
         id: item.productId,
-        sku: String(item.productId),
-        translations: [{ name: item.name, language: { code: 'vi' } }],
-        brand: { translations: item.brandName ? [{ name: item.brandName }] : [] },
+        name: item.name,
+        brand: item.brandName ? { name: item.brandName } : null,
       },
     },
   };
@@ -106,7 +98,7 @@ export function useCart() {
   const { status, user } = useAuth();
   const authenticated = status === 'authenticated';
   // Chỉ gọi giỏ hàng server nếu không phải seller (seller không có quyền cart:read)
-  const isCustomer = authenticated && user?.roleId !== 2;
+  const isCustomer = authenticated && user?.role !== 'SELLER';
   
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -123,7 +115,7 @@ export function useCart() {
   }, [queryClient]);
 
   const addMutation = useMutation({
-    mutationFn: (input: { skuId: number; quantity: number; refPostId?: number }) =>
+    mutationFn: (input: { skuId: number; quantity: number }) =>
       cartControllerAddItem(input),
     onSuccess: () => {
       invalidateServer();
@@ -165,7 +157,6 @@ export function useCart() {
     addMutation.mutate({
       skuId: input.skuId,
       quantity: input.quantity,
-      ...(input.refPostId ? { refPostId: input.refPostId } : {}),
     });
   };
 

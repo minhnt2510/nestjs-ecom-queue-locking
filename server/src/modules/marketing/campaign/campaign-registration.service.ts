@@ -4,12 +4,13 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
-import { registrationIssues } from './campaign.core.js';
+import { registrationIssues, slotOf } from './campaign.core.js';
 import { CampaignService } from './campaign.service.js';
 import {
   ACTIVE_REG,
   RegisterInput,
   registrationInclude,
+  shapeRegistration,
 } from './campaign.types.js';
 
 /** Shop xem chiến dịch đang mở, đăng ký SKU và rút đăng ký. */
@@ -24,7 +25,6 @@ export class CampaignRegistrationService {
   async openForSeller(sellerId: number) {
     const items = await this.prisma.campaign.findMany({
       where: { status: { in: ['UPCOMING', 'RUNNING'] } },
-      include: { slots: { orderBy: { startAt: 'asc' } } },
       orderBy: { startAt: 'asc' },
     });
     const mine = await this.prisma.campaignRegistration.groupBy({
@@ -35,7 +35,8 @@ export class CampaignRegistrationService {
     const now = new Date();
     return items.map((c) => ({
       ...c,
-      registrationOpen: now >= c.registerStartAt && now <= c.registerEndAt,
+      slots: [slotOf(c)],
+      registrationOpen: now <= c.registerEndAt,
       myRegistrations: Object.fromEntries(
         mine
           .filter((m) => m.campaignId === c.id)
@@ -44,24 +45,32 @@ export class CampaignRegistrationService {
     }));
   }
 
-  myRegistrations(sellerId: number, campaignId?: number) {
-    return this.prisma.campaignRegistration.findMany({
+  async myRegistrations(sellerId: number, campaignId?: number) {
+    const rows = await this.prisma.campaignRegistration.findMany({
       where: { sellerId, ...(campaignId ? { campaignId } : {}) },
       include: {
         ...registrationInclude,
         campaign: {
-          select: { id: true, name: true, slug: true, status: true },
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            status: true,
+            startAt: true,
+            endAt: true,
+          },
         },
       },
       orderBy: { createdAt: 'desc' },
     });
+    return rows.map(shapeRegistration);
   }
 
   /** Shop đăng ký một SKU vào một khung giờ. Đăng ký cũ đã bị từ chối/rút được gửi lại trên cùng dòng. */
   async register(campaignId: number, dto: RegisterInput, sellerId: number) {
     const campaign = await this.core.findOne(campaignId);
-    const slot = campaign.slots.find((s) => s.id === dto.slotId);
-    if (!slot)
+    const slot = slotOf(campaign);
+    if (dto.slotId != null && dto.slotId !== slot.id)
       throw new BadRequestException('Khung giờ không thuộc chiến dịch.');
     const sku = await this.core.skuFacts(dto.skuId);
     if (sku.sellerId !== sellerId)
@@ -93,25 +102,21 @@ export class CampaignRegistrationService {
 
       const data = {
         campaignId,
-        slotId: slot.id,
         sellerId,
-        productId: sku.productId,
         skuId: dto.skuId,
         campaignPrice: dto.campaignPrice,
         quota: dto.quota,
-        originalPrice: sku.facts.price,
         status: 'PENDING' as const,
-        reviewNote: null,
-        reviewedById: null,
-        reviewedAt: null,
         promotionId: null,
       };
       const existing = await tx.campaignRegistration.findUnique({
-        where: { slotId_skuId: { slotId: slot.id, skuId: dto.skuId } },
+        where: { campaignId_skuId: { campaignId, skuId: dto.skuId } },
       });
       if (existing) {
         if (existing.status === 'PENDING' || existing.status === 'APPROVED') {
-          throw new ConflictException('SKU này đã được đăng ký vào khung giờ.');
+          throw new ConflictException(
+            'SKU này đã được đăng ký vào chiến dịch.',
+          );
         }
         const reused = await tx.campaignRegistration.updateMany({
           where: { id: existing.id, status: existing.status },
@@ -121,15 +126,19 @@ export class CampaignRegistrationService {
           throw new ConflictException(
             'Đăng ký vừa thay đổi, vui lòng thử lại.',
           );
-        return tx.campaignRegistration.findUniqueOrThrow({
-          where: { id: existing.id },
-          include: registrationInclude,
-        });
+        return shapeRegistration(
+          await tx.campaignRegistration.findUniqueOrThrow({
+            where: { id: existing.id },
+            include: registrationInclude,
+          }),
+        );
       }
-      return tx.campaignRegistration.create({
-        data,
-        include: registrationInclude,
-      });
+      return shapeRegistration(
+        await tx.campaignRegistration.create({
+          data,
+          include: registrationInclude,
+        }),
+      );
     });
   }
 

@@ -3,14 +3,13 @@ import { useMutation } from "@tanstack/react-query";
 import {
   adminCampaignControllerCreate,
   adminCampaignControllerUpdate,
-  useCategoryControllerFindAll,
 } from "../../../api/hooks";
 import { errorMessage } from "../../auth/lib/AuthContext";
 import { Button } from "../../../shared/ui/Button";
 import { Field } from "../../../shared/ui/Field";
 import { SelectField } from "../../../shared/ui/SelectField";
-import { pickName } from "../../../shared/lib/format";
 import {
+  CAMPAIGN_LIMITS,
   campaignSlugs,
   isoDate,
   localDate,
@@ -18,6 +17,10 @@ import {
   type CampaignInput,
 } from "./campaign-utils";
 
+/**
+ * Tạo / sửa chiến dịch sàn. v2: mỗi chiến dịch một khung giờ = thời gian chạy; giới hạn SKU/suất là
+ * hằng số chung của sàn (CAMPAIGN_LIMITS); không còn mô tả, giá trần và danh mục áp dụng.
+ */
 export function AdminCampaignForm({
   campaign,
   hasRegistrations,
@@ -33,40 +36,16 @@ export function AdminCampaignForm({
   const [slug, setSlug] = useState<CampaignInput["slug"]>(
     (campaign?.slug as CampaignInput["slug"]) ?? "flash-sale",
   );
-  const [description, setDescription] = useState(campaign?.description ?? "");
   const [bannerUrl, setBannerUrl] = useState(campaign?.bannerUrl ?? "");
   const [times, setTimes] = useState({
-    registerStartAt: campaign ? localDate(campaign.registerStartAt) : "",
     registerEndAt: campaign ? localDate(campaign.registerEndAt) : "",
     startAt: campaign ? localDate(campaign.startAt) : "",
     endAt: campaign ? localDate(campaign.endAt) : "",
   });
-  const [slots, setSlots] = useState(
-    campaign?.slots.map((s) => ({
-      label: s.label ?? "",
-      startAt: localDate(s.startAt),
-      endAt: localDate(s.endAt),
-    })) ?? [{ label: "", startAt: "", endAt: "" }],
-  );
   const [minDiscount, setMinDiscount] = useState(
     String(campaign?.minDiscountPercent ?? 10),
   );
-  const [maxPrice, setMaxPrice] = useState(
-    campaign?.maxPrice?.toString() ?? "",
-  );
-  const [maxSkus, setMaxSkus] = useState(
-    String(campaign?.maxSkusPerShop ?? 20),
-  );
-  const [maxQuota, setMaxQuota] = useState(
-    String(campaign?.maxQuotaPerSku ?? 100),
-  );
   const [perUser, setPerUser] = useState(String(campaign?.perUserLimit ?? 3));
-  const [categoryIds, setCategoryIds] = useState<number[]>(
-    campaign?.categoryIds ?? [],
-  );
-  const categories = useCategoryControllerFindAll({
-    query: { select: (r) => r.data },
-  });
   const textOnly =
     !!campaign && !["DRAFT", "UPCOMING"].includes(campaign.status);
   const scheduleLocked = textOnly || hasRegistrations;
@@ -74,7 +53,6 @@ export function AdminCampaignForm({
     mutationFn: async () => {
       const text = {
         name: name.trim(),
-        description: description.trim() || null,
         bannerUrl: bannerUrl.trim() || null,
       };
       if (campaign && textOnly)
@@ -82,27 +60,17 @@ export function AdminCampaignForm({
       const rules = {
         ...text,
         slug,
-        registerStartAt: isoDate(times.registerStartAt),
         registerEndAt: isoDate(times.registerEndAt),
         minDiscountPercent: Number(minDiscount),
-        maxPrice: maxPrice ? Number(maxPrice) : null,
-        categoryIds,
-        maxSkusPerShop: Number(maxSkus),
-        maxQuotaPerSku: Number(maxQuota),
         perUserLimit: Number(perUser),
       };
-      // Do not send unchanged slots: the shared service forbids rewriting slots once any registration exists.
+      // Đã có đăng ký thì không gửi lại thời gian chạy (server không cho đổi).
       if (campaign && scheduleLocked)
         return (await adminCampaignControllerUpdate(campaign.id, rules)).data;
       const input: CampaignInput = {
         ...rules,
         startAt: isoDate(times.startAt),
         endAt: isoDate(times.endAt),
-        slots: slots.map((s) => ({
-          label: s.label.trim() || null,
-          startAt: isoDate(s.startAt),
-          endAt: isoDate(s.endAt),
-        })),
       };
       return (
         await (campaign
@@ -147,15 +115,6 @@ export function AdminCampaignForm({
             ))}
           </SelectField>
         </div>
-        <label className="field-label block">
-          Mô tả
-          <textarea
-            className="input mt-2 min-h-24 w-full"
-            maxLength={2000}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-        </label>
         <Field
           label="URL banner (không bắt buộc)"
           type="url"
@@ -165,17 +124,16 @@ export function AdminCampaignForm({
         />
         {textOnly && (
           <p className="text-sm text-ink-soft">
-            Chiến dịch đã chạy, kết thúc hoặc hủy: chỉ sửa tên, mô tả và banner.
+            Chiến dịch đã chạy, kết thúc hoặc hủy: chỉ sửa tên và banner.
           </p>
         )}
         <fieldset disabled={textOnly} className="min-w-0 space-y-4">
           <h3 className="font-semibold">
             Lịch đăng ký và diễn ra · giờ Việt Nam (UTC+7)
           </h3>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3">
             {(
               [
-                ["registerStartAt", "Mở đăng ký"],
                 ["registerEndAt", "Đóng đăng ký"],
                 ["startAt", "Bắt đầu chiến dịch"],
                 ["endAt", "Kết thúc chiến dịch"],
@@ -196,81 +154,11 @@ export function AdminCampaignForm({
           </div>
           {hasRegistrations && (
             <p className="text-sm text-ink-soft">
-              Đã có đăng ký: không thay đổi thời gian chạy hoặc khung giờ.
+              Đã có đăng ký: không thay đổi thời gian chạy.
             </p>
           )}
-          <fieldset disabled={scheduleLocked} className="min-w-0 space-y-3">
-            <legend className="mb-3 font-semibold">
-              Khung giờ ({slots.length}/24)
-            </legend>
-            {slots.map((slot, i) => (
-              <div
-                key={i}
-                className="grid gap-3 rounded-lg border border-line p-3 sm:grid-cols-2"
-              >
-                <Field
-                  label={`Tên khung ${i + 1}`}
-                  maxLength={60}
-                  value={slot.label}
-                  onChange={(e) =>
-                    setSlots(
-                      slots.map((s, j) =>
-                        i === j ? { ...s, label: e.target.value } : s,
-                      ),
-                    )
-                  }
-                />
-                <div className="flex items-center justify-end">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    disabled={slots.length === 1}
-                    onClick={() => setSlots(slots.filter((_, j) => i !== j))}
-                  >
-                    Bỏ khung {i + 1}
-                  </Button>
-                </div>
-                <Field
-                  label={`Bắt đầu khung ${i + 1}`}
-                  type="datetime-local"
-                  required
-                  value={slot.startAt}
-                  onChange={(e) =>
-                    setSlots(
-                      slots.map((s, j) =>
-                        i === j ? { ...s, startAt: e.target.value } : s,
-                      ),
-                    )
-                  }
-                />
-                <Field
-                  label={`Kết thúc khung ${i + 1}`}
-                  type="datetime-local"
-                  required
-                  value={slot.endAt}
-                  onChange={(e) =>
-                    setSlots(
-                      slots.map((s, j) =>
-                        i === j ? { ...s, endAt: e.target.value } : s,
-                      ),
-                    )
-                  }
-                />
-              </div>
-            ))}
-            <Button
-              type="button"
-              variant="soft"
-              disabled={slots.length >= 24}
-              onClick={() =>
-                setSlots([...slots, { label: "", startAt: "", endAt: "" }])
-              }
-            >
-              Thêm khung giờ
-            </Button>
-          </fieldset>
           <h3 className="font-semibold">Điều kiện tham gia</h3>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Field
               label="Giảm tối thiểu (%)"
               type="number"
@@ -280,35 +168,6 @@ export function AdminCampaignForm({
               required
               value={minDiscount}
               onChange={(e) => setMinDiscount(e.target.value)}
-            />
-            <Field
-              label="Giá chiến dịch tối đa (đ)"
-              type="number"
-              min={1}
-              step={1}
-              helper="Để trống: không giới hạn"
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(e.target.value)}
-            />
-            <Field
-              label="SKU tối đa mỗi shop"
-              type="number"
-              min={1}
-              max={500}
-              step={1}
-              required
-              value={maxSkus}
-              onChange={(e) => setMaxSkus(e.target.value)}
-            />
-            <Field
-              label="Suất tối đa mỗi SKU"
-              type="number"
-              min={1}
-              max={100000}
-              step={1}
-              required
-              value={maxQuota}
-              onChange={(e) => setMaxQuota(e.target.value)}
             />
             <Field
               label="Suất tối đa mỗi người"
@@ -321,37 +180,10 @@ export function AdminCampaignForm({
               onChange={(e) => setPerUser(e.target.value)}
             />
           </div>
-          <fieldset className="min-w-0">
-            <legend className="mb-2 text-sm font-medium">
-              Danh mục áp dụng (không chọn = tất cả)
-            </legend>
-            {categories.isPending ? (
-              <p role="status">Đang tải danh mục…</p>
-            ) : categories.isError ? (
-              <p role="alert">
-                Không tải được danh mục; lựa chọn hiện có vẫn được giữ.
-              </p>
-            ) : (
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {categories.data?.map((c) => (
-                  <label key={c.id} className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={categoryIds.includes(c.id)}
-                      onChange={(e) =>
-                        setCategoryIds(
-                          e.target.checked
-                            ? [...categoryIds, c.id]
-                            : categoryIds.filter((id) => id !== c.id),
-                        )
-                      }
-                    />
-                    {pickName(c.translations) || `Danh mục #${c.id}`}
-                  </label>
-                ))}
-              </div>
-            )}
-          </fieldset>
+          <p className="text-xs text-ink-soft">
+            Giới hạn chung của sàn: mỗi shop tối đa {CAMPAIGN_LIMITS.maxSkusPerShop} SKU, mỗi SKU tối đa{" "}
+            {CAMPAIGN_LIMITS.maxQuotaPerSku} suất.
+          </p>
         </fieldset>
       </fieldset>
       {save.isError && (

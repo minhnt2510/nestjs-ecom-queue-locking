@@ -6,11 +6,9 @@ import { ZodSerializerInterceptor } from 'nestjs-zod';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { HashingService } from './services/hashing.service.js';
-import { RolesService } from './services/roles.service.js';
 import { TokenService } from './services/token.service.js';
 import { OtpService } from './services/otp.service.js';
 import { GoogleAuthService } from './services/google-auth.service.js';
-import { TwoFactorService } from './services/two-factor.service.js';
 import { CustomZodValidatePipe } from '../../../core/pipes/custom-zod-validate.pipe.js';
 import { NotificationModule } from '../../communication/notification/notification.module.js';
 
@@ -32,10 +30,8 @@ import { NotificationModule } from '../../communication/notification/notificatio
     AuthService,
     HashingService,
     TokenService,
-    RolesService,
     OtpService,
     GoogleAuthService,
-    TwoFactorService,
 
     // Custom Zod Validation Pipe - trả về lỗi có field + message
     {

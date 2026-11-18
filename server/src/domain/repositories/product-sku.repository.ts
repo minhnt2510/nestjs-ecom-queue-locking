@@ -13,23 +13,6 @@ import {
   toStoredVariants,
 } from './product.types.js';
 
-/** Các cột vận hành của SKU lấy từ input (undefined = không đổi). */
-function skuOpsFields(input: ProductSkuInput) {
-  return {
-    sellerSku:
-      input.sellerSku === undefined
-        ? undefined
-        : input.sellerSku?.trim() || null,
-    barcode:
-      input.barcode === undefined ? undefined : input.barcode?.trim() || null,
-    weightGram: input.weightGram,
-    lengthCm: input.lengthCm,
-    widthCm: input.widthCm,
-    heightCm: input.heightCm,
-    lowStockThreshold: input.lowStockThreshold,
-  };
-}
-
 function nextVariantId(variants: StoredVariant[]) {
   return (
     Math.max(
@@ -43,38 +26,6 @@ function nextVariantId(variants: StoredVariant[]) {
 @Injectable()
 export class ProductSkuRepository {
   constructor(private readonly inventory: InventoryService) {}
-
-  /** Mã SKU của seller không trùng trong cùng shop (GĐ1.11). */
-  private async assertSellerSkusUnique(
-    tx: Prisma.TransactionClient,
-    productId: number,
-    inputs: ProductSkuInput[],
-  ) {
-    const codes = inputs
-      .map((i) => i.sellerSku?.trim())
-      .filter((c): c is string => !!c);
-    if (codes.length === 0) return;
-    if (new Set(codes).size !== codes.length) {
-      throw new BadRequestException('Mã SKU bị trùng trong cùng sản phẩm.');
-    }
-    const product = await tx.product.findUnique({
-      where: { id: productId },
-      select: { createdById: true },
-    });
-    const clash = await tx.sKU.findFirst({
-      where: {
-        sellerSku: { in: codes },
-        deletedAt: null,
-        productId: { not: productId },
-        product: { createdById: product?.createdById ?? -1, deletedAt: null },
-      },
-      select: { sellerSku: true },
-    });
-    if (clash)
-      throw new ConflictException(
-        `Mã SKU "${clash.sellerSku}" đã dùng cho sản phẩm khác của shop.`,
-      );
-  }
 
   async updateSkus(
     tx: Prisma.TransactionClient,
@@ -131,7 +82,6 @@ export class ProductSkuRepository {
       return { input, current };
     });
 
-    await this.assertSellerSkusUnique(tx, productId, inputs);
     const now = new Date();
     const product = await tx.product.findUniqueOrThrow({
       where: { id: productId },
@@ -157,7 +107,7 @@ export class ProductSkuRepository {
     const optionIds = optionIdMatrix(stored);
     await tx.sKU.updateMany({
       where: { productId, deletedAt: null, id: { notIn: [...retained] } },
-      data: { deletedAt: now, updatedById: ownerId },
+      data: { deletedAt: now },
     });
 
     for (const { input, current } of resolved) {
@@ -165,12 +115,10 @@ export class ProductSkuRepository {
       const fields = {
         value: input.value,
         price: input.price,
-        images: input.images as Prisma.InputJsonValue,
+        image: input.image ?? null,
         optionIds: [...input.optionRefs]
           .sort((a, b) => a.variantIndex - b.variantIndex)
           .map((ref) => optionIds[ref.variantIndex][ref.optionIndex]),
-        updatedById: ownerId,
-        ...skuOpsFields(input),
       };
       if (current) {
         // Unchanged stock must not overwrite a purchase made after opening the form.
@@ -212,7 +160,6 @@ export class ProductSkuRepository {
             ...fields,
             productId,
             stock: input.stock,
-            createdById: ownerId,
           },
         });
         skuId = created.id;
@@ -229,14 +176,13 @@ export class ProductSkuRepository {
     ownerId: number,
   ) {
     if (skus.length === 0) return;
-    await this.assertSellerSkusUnique(tx, productId, skus);
 
     await tx.sKU.createMany({
       data: skus.map((s) => ({
         value: s.value,
         price: s.price,
         stock: s.stock,
-        images: s.images,
+        image: s.image ?? null,
         optionIds: [...s.optionRefs]
           .sort((a, b) => a.variantIndex - b.variantIndex)
           .flatMap((ref) => {
@@ -244,8 +190,6 @@ export class ProductSkuRepository {
             return id === undefined ? [] : [id];
           }),
         productId,
-        createdById: ownerId,
-        ...skuOpsFields(s),
       })),
     });
 

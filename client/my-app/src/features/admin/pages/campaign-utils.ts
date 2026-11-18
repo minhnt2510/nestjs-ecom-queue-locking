@@ -5,6 +5,8 @@ import type {
 
 export type Campaign = AdminCampaignControllerDetail200;
 export type CampaignInput = AdminCampaignControllerCreateBody;
+/** Giới hạn chung của chiến dịch (khớp CAMPAIGN_LIMITS phía server). */
+export const CAMPAIGN_LIMITS = { maxSkusPerShop: 20, maxQuotaPerSku: 100 } as const;
 export const campaignStatuses = {
   DRAFT: "Bản nháp",
   UPCOMING: "Sắp diễn ra",

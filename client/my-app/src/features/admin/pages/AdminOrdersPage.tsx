@@ -49,7 +49,7 @@ function OrderFilters({ initial, onApply, onReset }: {
 }) {
   const [draft, setDraft] = useState(initial);
   const shopsQuery = useUserControllerFindAll({ query: {
-    select: (response) => (response.data ?? []).filter((user) => user.role?.name === 'SELLER'),
+    select: (response) => (response.data ?? []).filter((user) => user.role === 'SELLER'),
     staleTime: 60_000, retry: false,
   } });
   const shops = shopsQuery.data ?? [];
@@ -187,9 +187,9 @@ export function AdminOrdersPage() {
               <table className="tbl w-full min-w-[840px]"><caption className="sr-only">Đơn hàng theo bộ lọc đang áp dụng</caption>
                 <thead><tr><th>Đơn / shop</th><th>Khách hàng</th><th>Tổng tiền đơn</th><th>Phương thức</th><th>Trạng thái</th><th>Đặt lúc</th><th><span className="sr-only">Chi tiết</span></th></tr></thead>
                 <tbody>{data.items.map((order) => <tr key={order.id}>
-                  <td><button type="button" className="font-semibold text-accent underline" onClick={() => updateParams({ order: String(order.id) })}>#{order.id}</button><p className="mt-1 text-xs text-ink-soft">{order.createdBy?.shopName || (order.createdBy ? 'Shop #' + order.createdBy.id : 'Chưa xác định shop')}</p></td>
+                  <td><button type="button" className="font-semibold text-accent underline" onClick={() => updateParams({ order: String(order.id) })}>#{order.id}</button><p className="mt-1 text-xs text-ink-soft">{order.seller?.shop?.name || (order.seller ? 'Shop #' + order.seller.id : 'Chưa xác định shop')}</p></td>
                   <td><p>{order.user?.name ?? order.shippingName ?? '—'}</p><p className="text-xs text-ink-soft">{order.user?.email ?? ''}</p></td>
-                  <td className="tnum font-semibold">{typeof order.totalAmount === 'number' && Number.isFinite(order.totalAmount) ? formatVND(order.totalAmount) : 'Chưa có dữ liệu'}</td>
+                  <td className="tnum font-semibold">{typeof order.total === 'number' && Number.isFinite(order.total) ? formatVND(order.total) : 'Chưa có dữ liệu'}</td>
                   <td>{order.paymentMethod === 'VIETQR' ? 'VietQR' : order.paymentMethod || 'Chưa có dữ liệu'}</td>
                   <td><span className={clsx('badge', orderStatusClass(order.status))}>{orderStatusLabel(order.status)}</span></td>
                   <td className="text-xs">{formatDateTime(order.createdAt)}</td>

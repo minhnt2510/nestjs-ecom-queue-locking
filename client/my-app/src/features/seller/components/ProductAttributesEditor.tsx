@@ -18,16 +18,16 @@ export function ProductAttributesEditor({ productId }: { productId: number }) {
     queryFn: () => catalogControllerAttributes(productId).then((r) => r.data),
   });
   const attrs = query.data ?? [];
-  const [values, setValues] = useState<Record<number, Value>>({});
+  const [values, setValues] = useState<Record<string, Value>>({});
   useEffect(() => {
-    setValues(Object.fromEntries(attrs.map((a) => [a.id, a.value])));
+    setValues(Object.fromEntries(attrs.map((a) => [a.code, a.value])));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- attrs suy ra từ query.data, chỉ nạp lại khi dữ liệu server đổi
   }, [query.data]);
 
   const save = useMutation({
     mutationFn: () =>
       catalogControllerSaveAttributes(productId, {
-        values: attrs.map((a) => ({ attributeId: a.id, value: values[a.id] === '' ? null : (values[a.id] ?? null) })),
+        values: attrs.map((a) => ({ code: a.code, value: values[a.code] === '' ? null : (values[a.code] ?? null) })),
       }),
     onSuccess: () => {
       toast.success('Đã lưu thuộc tính');
@@ -41,19 +41,19 @@ export function ProductAttributesEditor({ productId }: { productId: number }) {
   if (!attrs.length) {
     return <p className="text-sm text-ink-soft">Danh mục của sản phẩm chưa có thuộc tính nào (sàn khai báo theo từng danh mục).</p>;
   }
-  const set = (id: number, v: Value) => setValues((prev) => ({ ...prev, [id]: v }));
+  const set = (code: string, v: Value) => setValues((prev) => ({ ...prev, [code]: v }));
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         {attrs.map((a) => (
-          <label key={a.id} className="block text-sm">
+          <label key={a.code} className="block text-sm">
             <span className="mb-1 block font-medium text-ink">
               {a.name}
               {a.unit ? ` (${a.unit})` : ''}
               {a.required && <span className="text-error"> *</span>}
             </span>
             {a.type === 'SELECT' ? (
-              <select className="input w-full" value={String(values[a.id] ?? '')} onChange={(e) => set(a.id, e.target.value || null)}>
+              <select className="input w-full" value={String(values[a.code] ?? '')} onChange={(e) => set(a.code, e.target.value || null)}>
                 <option value="">-- Chọn --</option>
                 {a.options.map((o) => (
                   <option key={o} value={o}>{o}</option>
@@ -62,8 +62,8 @@ export function ProductAttributesEditor({ productId }: { productId: number }) {
             ) : a.type === 'BOOLEAN' ? (
               <select
                 className="input w-full"
-                value={values[a.id] === true ? 'true' : values[a.id] === false ? 'false' : ''}
-                onChange={(e) => set(a.id, e.target.value === '' ? null : e.target.value === 'true')}
+                value={values[a.code] === true ? 'true' : values[a.code] === false ? 'false' : ''}
+                onChange={(e) => set(a.code, e.target.value === '' ? null : e.target.value === 'true')}
               >
                 <option value="">-- Chọn --</option>
                 <option value="true">Có</option>
@@ -73,9 +73,9 @@ export function ProductAttributesEditor({ productId }: { productId: number }) {
               <input
                 className="input w-full"
                 inputMode={a.type === 'NUMBER' ? 'decimal' : undefined}
-                value={String(values[a.id] ?? '')}
+                value={String(values[a.code] ?? '')}
                 maxLength={200}
-                onChange={(e) => set(a.id, e.target.value)}
+                onChange={(e) => set(a.code, e.target.value)}
               />
             )}
           </label>

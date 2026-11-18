@@ -35,14 +35,16 @@ const reviewRefundSchema = z
   })
   .strict();
 
+/** Dòng hàng chụp lại lúc tạo giao dịch (PaymentIntent.checkout.items). */
 const paymentItemSchema = z.object({
-  id: z.number(),
+  skuId: z.number(),
   productName: z.string(),
-  price: z.number(),
-  discountAmount: z.number(),
-  images: z.any(),
   skuValue: z.string(),
+  image: z.string().nullable(),
+  price: z.number(),
   quantity: z.number(),
+  lineTotal: z.number(),
+  discountAmount: z.number(),
 });
 
 const paymentResponseSchema = z.object({
@@ -58,7 +60,6 @@ const paymentResponseSchema = z.object({
   receivingBankBin: z.string().nullable(),
   orderId: z.number().nullable(),
   orderIds: z.array(z.number()).optional(),
-  failureReason: z.string().nullable(),
   items: z.array(paymentItemSchema),
 });
 

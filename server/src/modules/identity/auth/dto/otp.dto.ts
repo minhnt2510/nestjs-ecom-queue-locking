@@ -19,7 +19,6 @@ const forgotPasswordSchema = z.object({
 const emailOtpLoginSchema = z.object({
   email: z.string().email(),
   code: z.string().length(6),
-  deviceToken: z.string().optional(),
 });
 
 const resetPasswordSchema = z

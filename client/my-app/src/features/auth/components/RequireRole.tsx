@@ -5,7 +5,7 @@ import { getRoleName, type RoleName } from '../lib/roles';
 /** Gate navigation by the backend role name; API authorization stays on the server. */
 export function RequireRole({ roles }: { roles: RoleName[] }) {
   const { user, status } = useAuth();
-  const role = getRoleName(user?.role?.name);
+  const role = getRoleName(user?.role);
 
   if (status === 'loading') {
     return (

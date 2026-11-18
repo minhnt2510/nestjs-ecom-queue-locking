@@ -81,11 +81,8 @@ const movementSchema = z.object({
     'RETURN_RESTOCK',
   ]),
   quantity: z.number(),
-  stockAfter: z.number(),
-  reason: z.string().nullable(),
-  referenceType: z.string().nullable(),
-  referenceId: z.number().nullable(),
-  actorId: z.number().nullable(),
+  refType: z.string().nullable(),
+  refId: z.number().nullable(),
   createdAt: z.coerce.string(),
 });
 

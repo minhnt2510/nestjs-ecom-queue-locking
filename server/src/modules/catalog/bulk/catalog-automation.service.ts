@@ -1,15 +1,15 @@
 import {
   BadRequestException,
   Injectable,
-  Logger,
   NotFoundException,
-  OnModuleInit,
 } from '@nestjs/common';
-import type { Prisma } from '../../../../generated/prisma/client.js';
-import { DomainEventsService } from '../../../core/events/domain-events.service.js';
-import { JobRunnerService } from '../../../core/jobs/job-runner.service.js';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
-import { NotificationService } from '../../communication/notification/notification.service.js';
+import {
+  attributeDefs,
+  attributeValues,
+  type AttributeValue,
+  type CategoryAttributeDef,
+} from '../../../domain/catalog/category-attributes.js';
 import {
   normalizeAttributeValue,
   reorderSuggestion,
@@ -17,100 +17,14 @@ import {
 } from './catalog.core.js';
 
 /**
- * Phần tự động của catalog (GĐ5.5, 5.6, 5.8):
- * - job `product:publish` đăng sản phẩm nháp đến giờ hẹn;
- * - SKU về 0 / có hàng lại → tự ẩn/hiện sản phẩm (nếu shop bật);
+ * Phần tự động của catalog (GĐ5.5, 5.8):
  * - gợi ý số lượng cần nhập;
- * - giá trị thuộc tính theo danh mục.
+ * - giá trị thuộc tính theo danh mục (định nghĩa trong Category.attributes, giá trị trong Product.attributes theo code).
+ * ⚠ v2: bỏ hẹn giờ đăng sản phẩm nháp và tự ẩn/hiện sản phẩm khi hết/có hàng.
  */
 @Injectable()
-export class CatalogAutomationService implements OnModuleInit {
-  private readonly logger = new Logger(CatalogAutomationService.name);
-
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly jobs: JobRunnerService,
-    private readonly events: DomainEventsService,
-    private readonly notifications: NotificationService,
-  ) {}
-
-  onModuleInit() {
-    this.jobs.registerRecurring('product:publish', 60_000, async () => {
-      await this.publishDue();
-    });
-    this.events.on('STOCK_OUT', (e) => this.onStockOut(e.aggregateId));
-    this.events.on('STOCK_RESTOCKED', (e) => this.onRestocked(e.aggregateId));
-  }
-
-  // ---------- GĐ5.6 ----------
-
-  /** Đăng các bản nháp đã đến giờ hẹn (vẫn qua kiểm duyệt như thường: hiện khi được duyệt). */
-  async publishDue(now = new Date()) {
-    const res = await this.prisma.product.updateMany({
-      where: { isDraft: true, publishAt: { lte: now }, deletedAt: null },
-      data: { isDraft: false, isPublic: true, publishAt: null },
-    });
-    if (res.count) this.logger.log(`Đăng theo giờ hẹn: ${res.count} sản phẩm`);
-    return res.count;
-  }
-
-  // ---------- GĐ5.8 ----------
-
-  private async onStockOut(skuId: number) {
-    const sku = await this.prisma.sKU.findUnique({
-      where: { id: skuId },
-      select: {
-        product: {
-          select: {
-            id: true,
-            isPublic: true,
-            isDraft: true,
-            createdById: true,
-          },
-        },
-      },
-    });
-    const p = sku?.product;
-    if (!p?.createdById || !p.isPublic || p.isDraft) return;
-    const setting = await this.prisma.shopSetting.findUnique({
-      where: { sellerId: p.createdById },
-      select: { autoHideOutOfStock: true },
-    });
-    if (!setting?.autoHideOutOfStock) return;
-    const inStock = await this.prisma.sKU.count({
-      where: { productId: p.id, deletedAt: null, stock: { gt: 0 } },
-    });
-    if (inStock > 0) return;
-    const hidden = await this.prisma.product.updateMany({
-      where: { id: p.id, isPublic: true },
-      data: { isPublic: false, autoHidden: true },
-    });
-    if (hidden.count) {
-      await this.notifications.notifyShop(p.createdById, {
-        type: 'PRODUCT',
-        title: 'Đã tự ẩn sản phẩm hết hàng',
-        message: `Sản phẩm #${p.id} hết hàng ở mọi phân loại nên được tạm ẩn. Nhập hàng lại thì sản phẩm tự hiện.`,
-        referenceId: p.id,
-        referenceType: 'PRODUCT',
-      });
-    }
-  }
-
-  private async onRestocked(skuId: number) {
-    const sku = await this.prisma.sKU.findUnique({
-      where: { id: skuId },
-      select: { product: { select: { id: true, autoHidden: true } } },
-    });
-    if (!sku) return;
-    const p = sku.product;
-    // Chỉ hiện lại sản phẩm do hệ thống tự ẩn; seller tự ẩn thì giữ nguyên.
-    if (p.autoHidden) {
-      await this.prisma.product.updateMany({
-        where: { id: p.id, autoHidden: true },
-        data: { isPublic: true, autoHidden: false },
-      });
-    }
-  }
+export class CatalogAutomationService {
+  constructor(private readonly prisma: PrismaService) {}
 
   /** Gợi ý nhập hàng cho các SKU của shop (bán 14/30 ngày, đơn chưa hủy). */
   async reorderFor(shopId: number, skuIds: number[]) {
@@ -124,15 +38,14 @@ export class CatalogAutomationService implements OnModuleInit {
       >();
     const now = Date.now();
     const sold = async (days: number) => {
-      const rows = await this.prisma.productSKUSnapshot.groupBy({
+      const rows = await this.prisma.orderItem.groupBy({
         by: ['skuId'],
         where: {
           skuId: { in: skuIds },
-          sku: { product: { createdById: shopId } },
+          sku: { product: { sellerId: shopId } },
           order: {
             createdAt: { gte: new Date(now - days * 86_400_000) },
             status: { notIn: ['CANCELLED'] },
-            deletedAt: null,
           },
         },
         _sum: { quantity: true },
@@ -156,63 +69,72 @@ export class CatalogAutomationService implements OnModuleInit {
     );
   }
 
-  // ---------- GĐ5.9 ----------
-
   // ---------- GĐ5.5 ----------
+
+  /** Định nghĩa thuộc tính của các danh mục; `id` chỉ để làm khóa hiển thị (code mới là khóa thật). */
+  private async defsOf(categoryIds: number[]) {
+    const cats = categoryIds.length
+      ? await this.prisma.category.findMany({
+          where: { id: { in: categoryIds } },
+          select: { id: true, attributes: true },
+          orderBy: { id: 'asc' },
+        })
+      : [];
+    const seen = new Set<string>();
+    const out: Array<
+      CategoryAttributeDef & { id: number; categoryId: number }
+    > = [];
+    for (const c of cats)
+      attributeDefs(c.attributes).forEach((d, i) => {
+        if (seen.has(d.code)) return;
+        seen.add(d.code);
+        out.push({ ...d, id: c.id * 1000 + i + 1, categoryId: c.id });
+      });
+    return out;
+  }
 
   /** Thuộc tính áp cho sản phẩm (theo các danh mục đang gắn) kèm giá trị hiện có. */
   async productAttributes(shopId: number, productId: number) {
     const product = await this.prisma.product.findFirst({
-      where: { id: productId, createdById: shopId, deletedAt: null },
-      select: {
-        categoryIds: true,
-        attributeValues: true,
-      },
+      where: { id: productId, sellerId: shopId, deletedAt: null },
+      select: { categoryIds: true, attributes: true },
     });
     if (!product)
       throw new NotFoundException('Không tìm thấy sản phẩm của shop.');
-    const defs = await this.prisma.categoryAttribute.findMany({
-      where: {
-        categoryId: { in: product.categoryIds },
-        deletedAt: null,
-      },
-      orderBy: [{ categoryId: 'asc' }, { sortOrder: 'asc' }, { id: 'asc' }],
-    });
-    return defs.map((d) => {
-      const v = product.attributeValues.find((x) => x.attributeId === d.id);
-      return {
-        id: d.id,
-        categoryId: d.categoryId,
-        code: d.code,
-        name: d.name,
-        type: d.type,
-        options: Array.isArray(d.options)
-          ? (d.options as unknown[]).map(String)
-          : [],
-        unit: d.unit,
-        required: d.required,
-        value: v
-          ? (v.valueOption ?? v.valueText ?? v.valueNumber ?? v.valueBool)
-          : null,
-      };
-    });
+    const values = attributeValues(product.attributes);
+    return (await this.defsOf(product.categoryIds)).map((d) => ({
+      id: d.id,
+      categoryId: d.categoryId,
+      code: d.code,
+      name: d.name,
+      type: d.type,
+      options: d.options,
+      unit: d.unit,
+      required: d.required,
+      value: values[d.code] ?? null,
+    }));
   }
 
   async saveProductAttributes(
     shopId: number,
     productId: number,
-    values: Array<{ attributeId: number; value: AttributeValueInput }>,
+    values: Array<{ code: string; value: AttributeValueInput }>,
   ) {
-    const defs = await this.productAttributes(shopId, productId);
+    const product = await this.prisma.product.findFirst({
+      where: { id: productId, sellerId: shopId, deletedAt: null },
+      select: { categoryIds: true, attributes: true },
+    });
+    if (!product)
+      throw new NotFoundException('Không tìm thấy sản phẩm của shop.');
+    const defs = await this.defsOf(product.categoryIds);
+    const next: Record<string, AttributeValue> = {
+      ...attributeValues(product.attributes),
+    };
     const errors: string[] = [];
-    const writes: Array<(tx: Prisma.TransactionClient) => Promise<unknown>> =
-      [];
-    for (const { attributeId, value } of values) {
-      const def = defs.find((d) => d.id === attributeId);
+    for (const { code, value } of values) {
+      const def = defs.find((d) => d.code === code);
       if (!def) {
-        errors.push(
-          `Thuộc tính #${attributeId} không áp cho danh mục của sản phẩm`,
-        );
+        errors.push(`Thuộc tính "${code}" không áp cho danh mục của sản phẩm`);
         continue;
       }
       const r = normalizeAttributeValue(def, value);
@@ -220,53 +142,35 @@ export class CatalogAutomationService implements OnModuleInit {
         errors.push(r.error);
         continue;
       }
-      writes.push((tx) =>
-        r.clear
-          ? tx.productAttributeValue.deleteMany({
-              where: { productId, attributeId },
-            })
-          : tx.productAttributeValue.upsert({
-              where: { productId_attributeId: { productId, attributeId } },
-              create: { productId, attributeId, ...r.data },
-              update: r.data,
-            }),
-      );
+      if (r.clear) delete next[code];
+      else
+        next[code] = (r.data.valueOption ??
+          r.data.valueText ??
+          r.data.valueNumber ??
+          r.data.valueBool) as AttributeValue;
     }
-    // Thuộc tính bắt buộc chưa có giá trị và không được gửi lần này.
-    for (const d of defs) {
-      if (
-        d.required &&
-        d.value === null &&
-        !values.some((v) => v.attributeId === d.id)
-      )
+    for (const d of defs)
+      if (d.required && next[d.code] === undefined)
         errors.push(`"${d.name}" là bắt buộc`);
-    }
     if (errors.length) throw new BadRequestException(errors.join('; '));
-    await this.prisma.$transaction(async (tx) => {
-      for (const w of writes) await w(tx);
+    await this.prisma.product.update({
+      where: { id: productId },
+      data: { attributes: next },
     });
     return this.productAttributes(shopId, productId);
   }
 
   /** Thuộc tính lọc được của một danh mục (cho bộ lọc phía người mua). */
   async filterableAttributes(categoryId: number) {
-    const defs = await this.prisma.categoryAttribute.findMany({
-      where: { categoryId, deletedAt: null, filterable: true },
-      orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
-      select: {
-        id: true,
-        code: true,
-        name: true,
-        type: true,
-        options: true,
-        unit: true,
-      },
-    });
-    return defs.map((d) => ({
-      ...d,
-      options: Array.isArray(d.options)
-        ? (d.options as unknown[]).map(String)
-        : [],
-    }));
+    return (await this.defsOf([categoryId]))
+      .filter((d) => d.filterable)
+      .map((d) => ({
+        id: d.id,
+        code: d.code,
+        name: d.name,
+        type: d.type,
+        options: d.options,
+        unit: d.unit,
+      }));
   }
 }

@@ -33,7 +33,7 @@ export function SellerOnboardingChecklist() {
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
   const welcome = params.get('welcome') === '1';
-  const isOwner = user?.role?.name === 'SELLER' && !(user as { parentSellerId?: number | null } | null)?.parentSellerId;
+  const isOwner = user?.role === 'SELLER' ;
   const storageKey = `seller-onboarding-hidden:${user?.id ?? 0}`;
   const [hidden, setHidden] = useState(() => {
     try {

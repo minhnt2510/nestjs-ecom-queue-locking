@@ -7,15 +7,27 @@ export type CampaignStatus =
 
 export interface CampaignRules {
   status: CampaignStatus;
-  registerStartAt: Date;
   registerEndAt: Date;
   startAt: Date;
   endAt: Date;
   minDiscountPercent: number;
-  maxPrice: number | null;
-  categoryIds: number[];
-  maxSkusPerShop: number;
-  maxQuotaPerSku: number;
+}
+
+/** Giới hạn chung cho mọi chiến dịch (không còn cấu hình riêng). */
+export const CAMPAIGN_LIMITS = {
+  maxSkusPerShop: 20,
+  maxQuotaPerSku: 100,
+} as const;
+
+/** Mỗi chiến dịch một khung giờ = thời gian chạy của chiến dịch (id khung giờ = id chiến dịch). */
+export function slotOf(c: { id: number; startAt: Date; endAt: Date }) {
+  return {
+    id: c.id,
+    campaignId: c.id,
+    label: null as string | null,
+    startAt: c.startAt,
+    endAt: c.endAt,
+  };
 }
 
 export interface SlotRef {
@@ -55,16 +67,11 @@ export function discountPercent(price: number, campaignPrice: number) {
 
 /** Kiểm thời gian chiến dịch và khung giờ khi Admin tạo/sửa. Trả danh sách lỗi (rỗng = hợp lệ). */
 export function validateSchedule(
-  c: Pick<
-    CampaignRules,
-    'registerStartAt' | 'registerEndAt' | 'startAt' | 'endAt'
-  >,
+  c: Pick<CampaignRules, 'registerEndAt' | 'startAt' | 'endAt'>,
   slots: SlotRef[],
 ): string[] {
   const issues: string[] = [];
   const t = (d: Date) => d.getTime();
-  if (t(c.registerStartAt) >= t(c.registerEndAt))
-    issues.push('Hạn đăng ký phải sau ngày mở đăng ký.');
   if (t(c.registerEndAt) > t(c.startAt))
     issues.push('Đăng ký phải đóng trước khi chiến dịch bắt đầu.');
   if (t(c.startAt) >= t(c.endAt))
@@ -100,17 +107,9 @@ export function registrationIssues(p: {
   const issues: string[] = [];
   if (c.status !== 'UPCOMING' && c.status !== 'RUNNING')
     issues.push('Chiến dịch không nhận đăng ký.');
-  else if (now < c.registerStartAt)
-    issues.push('Chưa đến thời gian mở đăng ký.');
   else if (now > c.registerEndAt) issues.push('Đã hết hạn đăng ký.');
   if (now >= slot.startAt) issues.push('Khung giờ này đã bắt đầu.');
   if (!sku.sellable) issues.push('Sản phẩm chưa được duyệt hoặc đang ẩn.');
-  if (
-    c.categoryIds.length &&
-    !sku.categoryIds.some((id) => c.categoryIds.includes(id))
-  ) {
-    issues.push('Sản phẩm không thuộc danh mục của chiến dịch.');
-  }
   if (!Number.isInteger(input.campaignPrice) || input.campaignPrice <= 0)
     issues.push('Giá chiến dịch phải là số nguyên dương.');
   else {
@@ -126,21 +125,19 @@ export function registrationIssues(p: {
         `Chiến dịch yêu cầu giảm ít nhất ${c.minDiscountPercent}% so với giá bán.`,
       );
     }
-    if (c.maxPrice != null && input.campaignPrice > c.maxPrice)
-      issues.push(
-        `Giá chiến dịch tối đa ${c.maxPrice.toLocaleString('vi-VN')}đ.`,
-      );
   }
   if (!Number.isInteger(input.quota) || input.quota < 1)
     issues.push('Số suất phải từ 1 trở lên.');
   else {
-    if (input.quota > c.maxQuotaPerSku)
-      issues.push(`Mỗi SKU tối đa ${c.maxQuotaPerSku} suất.`);
+    if (input.quota > CAMPAIGN_LIMITS.maxQuotaPerSku)
+      issues.push(`Mỗi SKU tối đa ${CAMPAIGN_LIMITS.maxQuotaPerSku} suất.`);
     if (input.quota > sku.stock)
       issues.push(`Số suất (${input.quota}) vượt tồn kho (${sku.stock}).`);
   }
-  if (p.activeSkuCount >= c.maxSkusPerShop)
-    issues.push(`Mỗi shop đăng ký tối đa ${c.maxSkusPerShop} SKU.`);
+  if (p.activeSkuCount >= CAMPAIGN_LIMITS.maxSkusPerShop)
+    issues.push(
+      `Mỗi shop đăng ký tối đa ${CAMPAIGN_LIMITS.maxSkusPerShop} SKU.`,
+    );
   return issues;
 }
 

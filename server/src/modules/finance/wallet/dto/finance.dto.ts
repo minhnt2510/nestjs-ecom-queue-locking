@@ -57,13 +57,12 @@ const withdrawalResponseSchema = z.object({
   bankAccount: z.string(),
   bankHolder: z.string(),
   status: z.string(),
-  reviewedById: z.number().nullable().optional(),
-  reviewedAt: z.coerce.string().nullable().optional(),
+  /** Ghi chú của sàn (lý do từ chối / chuyển tiền thất bại) */
   note: z.string().nullable().optional(),
   bankReference: z.string().nullable().optional(),
-  paidAt: z.coerce.string().nullable().optional(),
-  failureReason: z.string().nullable().optional(),
   createdAt: z.coerce.string(),
+  /** Lần cập nhật trạng thái gần nhất (duyệt / chi trả) */
+  updatedAt: z.coerce.string().optional(),
 });
 
 const withdrawalListResponseSchema = z.object({

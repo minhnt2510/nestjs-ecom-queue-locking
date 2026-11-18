@@ -1,3 +1,4 @@
+import { CAMPAIGN_LIMITS } from '../../admin/pages/campaign-utils';
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -87,7 +88,6 @@ export function SellerCampaignsPage() {
                     {c.status === 'RUNNING' ? 'Đang chạy' : 'Sắp diễn ra'}
                   </span>
                 </div>
-                {c.description && <p className="mt-2 text-sm text-ink-soft">{c.description}</p>}
                 <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
                   <dt className="text-ink-soft">Chạy</dt>
                   <dd className="text-ink">{fmt(c.startAt)} → {fmt(c.endAt)}</dd>
@@ -97,9 +97,8 @@ export function SellerCampaignsPage() {
                   <dd className="text-ink">
                     {[
                       c.minDiscountPercent ? `giảm ≥ ${c.minDiscountPercent}%` : null,
-                      c.maxPrice ? `giá ≤ ${formatVND(c.maxPrice)}` : null,
-                      `≤ ${c.maxSkusPerShop} SKU/shop`,
-                      `≤ ${c.maxQuotaPerSku} suất/SKU`,
+                      `≤ ${CAMPAIGN_LIMITS.maxSkusPerShop} SKU/shop`,
+                      `≤ ${CAMPAIGN_LIMITS.maxQuotaPerSku} suất/SKU`,
                     ]
                       .filter(Boolean)
                       .join(' · ')}
@@ -144,7 +143,7 @@ export function SellerCampaignsPage() {
                 <tr key={r.id}>
                   <td className="px-4 py-3 text-ink">{r.campaign?.name ?? `#${r.campaignId}`}</td>
                   <td className="px-4 py-3">
-                    <div className="font-medium text-ink">{r.sku.product.translations[0]?.name ?? `Sản phẩm #${r.productId}`}</div>
+                    <div className="font-medium text-ink">{r.sku.product.name ?? `Sản phẩm #${r.productId}`}</div>
                     <div className="text-xs text-ink-soft">{r.sku.value}</div>
                   </td>
                   <td className="px-4 py-3 text-xs text-ink-soft">{r.slot.label ?? `${fmt(r.slot.startAt)}–${fmt(r.slot.endAt)}`}</td>
@@ -155,7 +154,6 @@ export function SellerCampaignsPage() {
                   <td className="px-4 py-3 text-right text-ink">{r.quota}</td>
                   <td className="px-4 py-3">
                     <span className={clsx('rounded-full px-2.5 py-0.5 text-xs font-medium', REG_LABEL[r.status].cls)}>{REG_LABEL[r.status].text}</span>
-                    {r.reviewNote && <div className="mt-1 max-w-[220px] text-xs text-ink-soft">{r.reviewNote}</div>}
                   </td>
                   <td className="px-4 py-3 text-right">
                     {r.status === 'PENDING' && (
@@ -203,7 +201,6 @@ function RegisterDialog({ campaign, onClose }: { campaign: Campaign; onClose: ()
   if (sku && priceNum > 0) {
     if (priceNum >= sku.price) hint.push('Giá chiến dịch phải thấp hơn giá bán.');
     else if (campaign.minDiscountPercent && discount !== null && discount < campaign.minDiscountPercent) hint.push(`Cần giảm ít nhất ${campaign.minDiscountPercent}%.`);
-    if (campaign.maxPrice && priceNum > campaign.maxPrice) hint.push(`Giá tối đa ${formatVND(campaign.maxPrice)}.`);
   }
   if (sku && Number(quota) > sku.stock) hint.push(`Tồn kho chỉ còn ${sku.stock}.`);
 
@@ -278,7 +275,7 @@ function RegisterDialog({ campaign, onClose }: { campaign: Campaign; onClose: ()
           </label>
           <label className="block">
             <span className="mb-1 block font-medium text-ink">Số suất</span>
-            <input type="number" min={1} max={campaign.maxQuotaPerSku} className="input w-full" value={quota} onChange={(e) => setQuota(e.target.value)} />
+            <input type="number" min={1} max={CAMPAIGN_LIMITS.maxQuotaPerSku} className="input w-full" value={quota} onChange={(e) => setQuota(e.target.value)} />
             <span className="mt-1 block text-xs text-ink-soft">Mỗi người mua tối đa {campaign.perUserLimit} suất</span>
           </label>
         </div>

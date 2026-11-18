@@ -12,6 +12,7 @@ import {
   useShopSettingsControllerGetPublicSettings,
 } from '../../../api/hooks';
 import { Button } from '../../../shared/ui/Button';
+import { shipmentOf } from '../lib/shipment';
 import { ProductImage } from '../../../shared/components/ProductImage';
 import { OrderStatusTimeline } from '../components/OrderStatusTimeline';
 import { ShipmentTracking } from '../components/ShipmentTracking';
@@ -51,9 +52,10 @@ export function OrderDetailPage() {
   });
 
   const order = orderQuery.data;
+  const shipment = order ? shipmentOf(order) : null;
 
   // Địa chỉ lấy hàng của shop → ghim xuất phát trên bản đồ theo dõi đơn.
-  const shopId = order?.createdBy?.id ?? order?.createdById ?? 0;
+  const shopId = order?.seller?.id ?? order?.sellerId ?? 0;
   const shopSettingsQuery = useShopSettingsControllerGetPublicSettings(shopId, {
     query: { enabled: shopId > 0, select: (res) => res.data, staleTime: 5 * 60_000, retry: false },
   });
@@ -109,25 +111,25 @@ export function OrderDetailPage() {
                   orderStatus={order.status}
                   orderCreatedAt={order.createdAt}
                   history={order.history}
-                  shipment={order.shipment}
+                  shipment={shipment}
                   shopProvider={shopSettings?.shippingProvider}
                   origin={{
-                    name: order.createdBy?.shopName || 'Xưởng của shop',
+                    name: order.seller?.shop?.name || 'Xưởng của shop',
                     address: shopSettings?.pickupAddress,
-                    provinceCode: order.shipment?.fromProvinceCode ?? shopSettings?.pickupProvinceCode,
+                    provinceCode: shopSettings?.pickupProvinceCode,
                   }}
                   destination={{
                     name: order.shippingName || 'Người nhận',
                     address: order.shippingAddress,
-                    provinceCode: order.shipment?.toProvinceCode ?? order.shippingProvinceCode,
+                    provinceCode: order.shippingProvinceCode,
                   }}
                 />
               ) : (
                 <div className="h-[420px] animate-pulse rounded-xl bg-paper-emit" aria-label="Đang tải bản đồ" />
               )}
-              {order.shipment && order.shipment.status !== 'CANCELLED' && (
+              {shipment && shipment.status !== 'CANCELLED' && (
                 <div className="mt-4">
-                  <ShipmentTracking shipment={order.shipment} />
+                  <ShipmentTracking shipment={shipment} />
                 </div>
               )}
             </div>
@@ -141,7 +143,7 @@ export function OrderDetailPage() {
           )}
 
           {/* Shop Header */}
-          {((order as any).createdBy?.shopName || (order as any).createdById) && (
+          {order.sellerId && (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)]">
               <div className="flex items-center gap-3">
                 <div className="grid h-10 w-10 place-items-center rounded-full bg-accent/10 text-accent">
@@ -160,17 +162,17 @@ export function OrderDetailPage() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                {((order as any).createdBy?.id || (order as any).createdById) && (
+                {order.sellerId && (
                   <>
                     <Link
-                      to={`/chat?sellerId=${(order as any).createdBy?.id || (order as any).createdById}`}
+                      to={`/chat?sellerId=${order.sellerId}`}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink-soft hover:border-accent hover:text-accent transition-colors shadow-xs"
                     >
                       <MessageCircle size={14} />
                       Chat Shop
                     </Link>
                     <Link
-                      to={`/shop/${(order as any).createdBy?.id || (order as any).createdById}`}
+                      to={`/shop/${order.sellerId}`}
                       className="inline-flex items-center gap-1.5 rounded-lg bg-accent/10 px-3 py-1.5 text-xs font-bold text-accent hover:bg-accent hover:text-white transition-colors"
                     >
                       <Store size={14} />
@@ -184,7 +186,7 @@ export function OrderDetailPage() {
 
           {/* ledger */}
           <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-[var(--shadow-card)]">
-            {order.snapshots.map((item, idx) => {
+            {order.items.map((item, idx) => {
               return (
                 <div
                   key={item.id}
@@ -193,7 +195,7 @@ export function OrderDetailPage() {
                   }`}
                 >
                   <ProductImage
-                    src={(item.images as string[])?.[0]}
+                    src={item.image ?? undefined}
                     alt={item.productName}
                     className="h-16 w-16 flex-shrink-0 rounded-md border border-line"
                   />

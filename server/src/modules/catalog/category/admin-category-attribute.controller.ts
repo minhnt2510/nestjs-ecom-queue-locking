@@ -21,7 +21,6 @@ import { AdminCategoryAttributeService } from './admin-category-attribute.servic
 import {
   AdminCategoryAttributeResponseDto,
   CreateAdminCategoryAttributeDto,
-  DeleteAdminCategoryAttributeDto,
   UpdateAdminCategoryAttributeDto,
 } from './dto/admin-category-attribute.dto.js';
 
@@ -49,27 +48,25 @@ export class AdminCategoryAttributeController {
     return this.service.create(categoryId, dto);
   }
 
-  @Patch(':id')
+  @Patch(':code')
   @RequirePermissions(PERMISSIONS.category.update)
   @ApiZodBody(UpdateAdminCategoryAttributeDto)
   @ApiZodOkResponse(AdminCategoryAttributeResponseDto.schema.array())
   update(
     @Param('categoryId', ParseIntPipe) categoryId: number,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('code') code: string,
     @Body() dto: UpdateAdminCategoryAttributeDto,
   ) {
-    return this.service.update(categoryId, id, dto);
+    return this.service.update(categoryId, code, dto);
   }
 
-  @Delete(':id')
+  @Delete(':code')
   @RequirePermissions(PERMISSIONS.category.delete)
-  @ApiZodBody(DeleteAdminCategoryAttributeDto)
-  @ApiOkResponse({ description: 'Xóa mềm thuộc tính chưa có giá trị sản phẩm' })
+  @ApiOkResponse({ description: 'Xóa thuộc tính chưa có giá trị sản phẩm' })
   remove(
     @Param('categoryId', ParseIntPipe) categoryId: number,
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: DeleteAdminCategoryAttributeDto,
+    @Param('code') code: string,
   ) {
-    return this.service.remove(categoryId, id, dto.expectedUpdatedAt);
+    return this.service.remove(categoryId, code);
   }
 }

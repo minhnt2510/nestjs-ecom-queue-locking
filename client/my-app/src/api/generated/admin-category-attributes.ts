@@ -31,7 +31,6 @@ import type {
   AdminCategoryAttributeControllerCreate200Item,
   AdminCategoryAttributeControllerCreateBody,
   AdminCategoryAttributeControllerList200Item,
-  AdminCategoryAttributeControllerRemoveBody,
   AdminCategoryAttributeControllerUpdate200Item,
   AdminCategoryAttributeControllerUpdateBody
 } from './api.schemas';
@@ -234,13 +233,13 @@ export function useAdminCategoryAttributeControllerCreate<TData = Awaited<Return
 
 export const adminCategoryAttributeControllerUpdate = (
     categoryId: number,
-    id: number,
+    code: string,
     adminCategoryAttributeControllerUpdateBody: AdminCategoryAttributeControllerUpdateBody, options?: AxiosRequestConfig
  ): Promise<AxiosResponse<AdminCategoryAttributeControllerUpdate200Item[]>> => {
 
 
     return axios.default.patch(
-      `/manage/categories/${categoryId}/attributes/${id}`,
+      `/manage/categories/${categoryId}/attributes/${code}`,
       adminCategoryAttributeControllerUpdateBody,options
     );
   }
@@ -249,32 +248,32 @@ export const adminCategoryAttributeControllerUpdate = (
 
 
 export const getAdminCategoryAttributeControllerUpdateQueryKey = (categoryId: number,
-    id: number,
+    code: string,
     adminCategoryAttributeControllerUpdateBody?: AdminCategoryAttributeControllerUpdateBody,) => {
     return [
-    'PATCH', `/manage/categories/${categoryId}/attributes/${id}`, adminCategoryAttributeControllerUpdateBody
+    'PATCH', `/manage/categories/${categoryId}/attributes/${code}`, adminCategoryAttributeControllerUpdateBody
     ] as const;
     }
 
 
 export const getAdminCategoryAttributeControllerUpdateQueryOptions = <TData = Awaited<ReturnType<typeof adminCategoryAttributeControllerUpdate>>, TError = AxiosError<unknown>>(categoryId: number,
-    id: number,
+    code: string,
     adminCategoryAttributeControllerUpdateBody: AdminCategoryAttributeControllerUpdateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerUpdate>>, TError, TData>>, axios?: AxiosRequestConfig}
 ) => {
 
 const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getAdminCategoryAttributeControllerUpdateQueryKey(categoryId,id,adminCategoryAttributeControllerUpdateBody);
+  const queryKey =  queryOptions?.queryKey ?? getAdminCategoryAttributeControllerUpdateQueryKey(categoryId,code,adminCategoryAttributeControllerUpdateBody);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminCategoryAttributeControllerUpdate>>> = ({ signal }) => adminCategoryAttributeControllerUpdate(categoryId,id,adminCategoryAttributeControllerUpdateBody, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminCategoryAttributeControllerUpdate>>> = ({ signal }) => adminCategoryAttributeControllerUpdate(categoryId,code,adminCategoryAttributeControllerUpdateBody, { signal, ...axiosOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: categoryId !== null && categoryId !== undefined && id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: categoryId !== null && categoryId !== undefined && code !== null && code !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type AdminCategoryAttributeControllerUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof adminCategoryAttributeControllerUpdate>>>
@@ -283,7 +282,7 @@ export type AdminCategoryAttributeControllerUpdateQueryError = AxiosError<unknow
 
 export function useAdminCategoryAttributeControllerUpdate<TData = Awaited<ReturnType<typeof adminCategoryAttributeControllerUpdate>>, TError = AxiosError<unknown>>(
  categoryId: number,
-    id: number,
+    code: string,
     adminCategoryAttributeControllerUpdateBody: AdminCategoryAttributeControllerUpdateBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerUpdate>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminCategoryAttributeControllerUpdate>>,
@@ -295,7 +294,7 @@ export function useAdminCategoryAttributeControllerUpdate<TData = Awaited<Return
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useAdminCategoryAttributeControllerUpdate<TData = Awaited<ReturnType<typeof adminCategoryAttributeControllerUpdate>>, TError = AxiosError<unknown>>(
  categoryId: number,
-    id: number,
+    code: string,
     adminCategoryAttributeControllerUpdateBody: AdminCategoryAttributeControllerUpdateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerUpdate>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminCategoryAttributeControllerUpdate>>,
@@ -307,19 +306,19 @@ export function useAdminCategoryAttributeControllerUpdate<TData = Awaited<Return
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useAdminCategoryAttributeControllerUpdate<TData = Awaited<ReturnType<typeof adminCategoryAttributeControllerUpdate>>, TError = AxiosError<unknown>>(
  categoryId: number,
-    id: number,
+    code: string,
     adminCategoryAttributeControllerUpdateBody: AdminCategoryAttributeControllerUpdateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerUpdate>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
 export function useAdminCategoryAttributeControllerUpdate<TData = Awaited<ReturnType<typeof adminCategoryAttributeControllerUpdate>>, TError = AxiosError<unknown>>(
  categoryId: number,
-    id: number,
+    code: string,
     adminCategoryAttributeControllerUpdateBody: AdminCategoryAttributeControllerUpdateBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerUpdate>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getAdminCategoryAttributeControllerUpdateQueryOptions(categoryId,id,adminCategoryAttributeControllerUpdateBody,options)
+  const queryOptions = getAdminCategoryAttributeControllerUpdateQueryOptions(categoryId,code,adminCategoryAttributeControllerUpdateBody,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -333,13 +332,12 @@ export function useAdminCategoryAttributeControllerUpdate<TData = Awaited<Return
 
 export const adminCategoryAttributeControllerRemove = (
     categoryId: number,
-    id: number,
-    adminCategoryAttributeControllerRemoveBody: AdminCategoryAttributeControllerRemoveBody, options?: AxiosRequestConfig
+    code: string, options?: AxiosRequestConfig
  ): Promise<AxiosResponse<void>> => {
 
 
     return axios.default.delete(
-      `/manage/categories/${categoryId}/attributes/${id}`,{data: adminCategoryAttributeControllerRemoveBody,...options}
+      `/manage/categories/${categoryId}/attributes/${code}`,options
     );
   }
 
@@ -347,32 +345,30 @@ export const adminCategoryAttributeControllerRemove = (
 
 
 export const getAdminCategoryAttributeControllerRemoveQueryKey = (categoryId: number,
-    id: number,
-    adminCategoryAttributeControllerRemoveBody?: AdminCategoryAttributeControllerRemoveBody,) => {
+    code: string,) => {
     return [
-    'DELETE', `/manage/categories/${categoryId}/attributes/${id}`, adminCategoryAttributeControllerRemoveBody
+    'DELETE', `/manage/categories/${categoryId}/attributes/${code}`
     ] as const;
     }
 
 
 export const getAdminCategoryAttributeControllerRemoveQueryOptions = <TData = Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>, TError = AxiosError<unknown>>(categoryId: number,
-    id: number,
-    adminCategoryAttributeControllerRemoveBody: AdminCategoryAttributeControllerRemoveBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>, TError, TData>>, axios?: AxiosRequestConfig}
+    code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>, TError, TData>>, axios?: AxiosRequestConfig}
 ) => {
 
 const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getAdminCategoryAttributeControllerRemoveQueryKey(categoryId,id,adminCategoryAttributeControllerRemoveBody);
+  const queryKey =  queryOptions?.queryKey ?? getAdminCategoryAttributeControllerRemoveQueryKey(categoryId,code);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>> = ({ signal }) => adminCategoryAttributeControllerRemove(categoryId,id,adminCategoryAttributeControllerRemoveBody, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>> = ({ signal }) => adminCategoryAttributeControllerRemove(categoryId,code, { signal, ...axiosOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: categoryId !== null && categoryId !== undefined && id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: categoryId !== null && categoryId !== undefined && code !== null && code !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type AdminCategoryAttributeControllerRemoveQueryResult = NonNullable<Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>>
@@ -381,8 +377,7 @@ export type AdminCategoryAttributeControllerRemoveQueryError = AxiosError<unknow
 
 export function useAdminCategoryAttributeControllerRemove<TData = Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>, TError = AxiosError<unknown>>(
  categoryId: number,
-    id: number,
-    adminCategoryAttributeControllerRemoveBody: AdminCategoryAttributeControllerRemoveBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>, TError, TData>> & Pick<
+    code: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>,
           TError,
@@ -393,8 +388,7 @@ export function useAdminCategoryAttributeControllerRemove<TData = Awaited<Return
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useAdminCategoryAttributeControllerRemove<TData = Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>, TError = AxiosError<unknown>>(
  categoryId: number,
-    id: number,
-    adminCategoryAttributeControllerRemoveBody: AdminCategoryAttributeControllerRemoveBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>, TError, TData>> & Pick<
+    code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>,
           TError,
@@ -405,19 +399,17 @@ export function useAdminCategoryAttributeControllerRemove<TData = Awaited<Return
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useAdminCategoryAttributeControllerRemove<TData = Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>, TError = AxiosError<unknown>>(
  categoryId: number,
-    id: number,
-    adminCategoryAttributeControllerRemoveBody: AdminCategoryAttributeControllerRemoveBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>, TError, TData>>, axios?: AxiosRequestConfig}
+    code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
 export function useAdminCategoryAttributeControllerRemove<TData = Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>, TError = AxiosError<unknown>>(
  categoryId: number,
-    id: number,
-    adminCategoryAttributeControllerRemoveBody: AdminCategoryAttributeControllerRemoveBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>, TError, TData>>, axios?: AxiosRequestConfig}
+    code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCategoryAttributeControllerRemove>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getAdminCategoryAttributeControllerRemoveQueryOptions(categoryId,id,adminCategoryAttributeControllerRemoveBody,options)
+  const queryOptions = getAdminCategoryAttributeControllerRemoveQueryOptions(categoryId,code,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

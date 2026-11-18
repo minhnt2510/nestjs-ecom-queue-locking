@@ -1,30 +1,13 @@
 export const ROLES = {
   ADMIN: 'ADMIN',
   SELLER: 'SELLER',
-  USER: 'USER',
+  /** Người mua (trước là role USER) */
+  USER: 'BUYER',
 } as const;
 
 export type RoleName = (typeof ROLES)[keyof typeof ROLES];
 
 export const PERMISSIONS = {
-  role: {
-    read: 'role:read',
-    create: 'role:create',
-    update: 'role:update',
-    delete: 'role:delete',
-    assign: 'role:assign',
-  },
-  permission: {
-    read: 'permission:read',
-    create: 'permission:create',
-    update: 'permission:update',
-    delete: 'permission:delete',
-  },
-  language: {
-    create: 'language:create',
-    update: 'language:update',
-    delete: 'language:delete',
-  },
   user: {
     read: 'user:read',
     create: 'user:create',
@@ -88,12 +71,6 @@ export const PERMISSIONS = {
   analytics: {
     read: 'analytics:read',
   },
-  subAccount: {
-    read: 'subAccount:read',
-    create: 'subAccount:create',
-    update: 'subAccount:update',
-    delete: 'subAccount:delete',
-  },
   notification: {
     read: 'notification:read',
     manage: 'notification:manage',
@@ -126,10 +103,6 @@ export const SELLER_PERMISSIONS = [
   'finance:read',
   'finance:withdraw',
   'analytics:read',
-  'subAccount:read',
-  'subAccount:create',
-  'subAccount:update',
-  'subAccount:delete',
   'notification:read',
 ] as const;
 
@@ -153,3 +126,14 @@ export const USER_PERMISSIONS = [
   'address:update',
   'address:delete',
 ] as const;
+
+const ALL_PERMISSIONS: string[] = Object.values(PERMISSIONS).flatMap((g) =>
+  Object.values(g as Record<string, string>),
+);
+
+/** Quyền cố định theo vai trò (không còn phân quyền động trong DB). */
+export const ROLE_PERMISSIONS: Record<RoleName, ReadonlySet<string>> = {
+  ADMIN: new Set(ALL_PERMISSIONS),
+  SELLER: new Set(SELLER_PERMISSIONS),
+  BUYER: new Set(USER_PERMISSIONS),
+};

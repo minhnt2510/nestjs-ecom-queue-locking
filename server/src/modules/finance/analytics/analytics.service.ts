@@ -18,19 +18,18 @@ export class AnalyticsService {
     const start = new Date(today);
     start.setUTCDate(start.getUTCDate() - (safeDays - 1));
 
-    const sellerWhere: Prisma.ProductWhereInput = { createdById: userId };
+    const sellerWhere: Prisma.ProductWhereInput = { sellerId: userId };
 
     const [orders, rating] = await Promise.all([
       this.prisma.order.findMany({
         where: {
           createdAt: { gte: start },
-          deletedAt: null,
-          snapshots: { some: { sku: { product: { createdById: userId } } } },
+          items: { some: { sku: { product: { sellerId: userId } } } },
         },
         select: {
           status: true,
-          snapshots: {
-            where: { sku: { product: { createdById: userId } } },
+          items: {
+            where: { sku: { product: { sellerId: userId } } },
             select: {
               price: true,
               quantity: true,
@@ -52,7 +51,7 @@ export class AnalyticsService {
         .reduce(
           (sum, o) =>
             sum +
-            o.snapshots.reduce((s, snap) => s + snap.price * snap.quantity, 0),
+            o.items.reduce((s, snap) => s + snap.price * snap.quantity, 0),
           0,
         );
     const delivered = countByStatus('DELIVERED');
@@ -66,7 +65,7 @@ export class AnalyticsService {
       { name: string; sales: number; revenue: number }
     >();
     for (const o of orders) {
-      for (const s of o.snapshots) {
+      for (const s of o.items) {
         const entry = byProduct.get(s.skuId) ?? {
           name: s.productName,
           sales: 0,
@@ -81,7 +80,7 @@ export class AnalyticsService {
     const skuToProduct = await this.prisma.sKU.findMany({
       where: {
         id: { in: [...byProduct.keys()] },
-        product: { createdById: userId },
+        product: { sellerId: userId },
       },
       select: { id: true, productId: true },
     });
@@ -140,28 +139,19 @@ export class AnalyticsService {
     const lowStockSkus = await this.prisma.sKU.findMany({
       where: {
         stock: { lte: 10 },
-        product: { createdById: userId, deletedAt: null },
+        product: { sellerId: userId, deletedAt: null },
         deletedAt: null,
       },
       select: {
         value: true,
         stock: true,
-        product: {
-          select: {
-            translations: {
-              where: { deletedAt: null },
-              select: { name: true },
-              take: 1,
-            },
-          },
-        },
+        product: { select: { name: true } },
       },
       take: 10, // Giới hạn lấy 10 SKU để tránh quá tải tin nhắn
     });
 
     for (const sku of lowStockSkus) {
-      const productName =
-        sku.product?.translations[0]?.name ?? 'Sản phẩm không xác định';
+      const productName = sku.product?.name ?? 'Sản phẩm không xác định';
       alerts.push({
         type: 'LOW_STOCK',
         message: `Sản phẩm "${productName}" (SKU: ${sku.value}) sắp hết hàng. Còn lại: ${sku.stock}`,

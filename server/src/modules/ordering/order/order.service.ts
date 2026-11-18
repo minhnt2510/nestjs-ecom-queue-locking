@@ -19,7 +19,6 @@ import { UserRepository } from '../../../domain/repositories/user.repository.js'
 import { MailService } from '../../../core/mail/mail.service.js';
 import { NotificationService } from '../../communication/notification/notification.service.js';
 import { PaymentRefundService } from '../payment/payment-refund.service.js';
-import { RiskService } from '../../finance/risk/risk.service.js';
 import {
   CreateOrderDto,
   ManageOrderQueryDto,
@@ -33,7 +32,7 @@ import { WalletRevenueService } from '../../finance/wallet/wallet-revenue.servic
 interface OrderWithSnapshots {
   id: number;
   userId: number;
-  snapshots: Array<{
+  items: Array<{
     productName: string;
     skuValue: string;
     quantity: number;
@@ -78,7 +77,6 @@ export class OrderService {
     private readonly revenue: WalletRevenueService,
     private readonly notificationService: NotificationService,
     private readonly paymentRefunds: PaymentRefundService,
-    private readonly riskService: RiskService,
     private readonly cartRepository: CartRepository,
   ) {}
 
@@ -228,8 +226,6 @@ export class OrderService {
   ) {
     const dto = { status };
     if (updated) {
-      if (dto.status === 'CANCELLED' || dto.status === 'RETURNED')
-        this.riskService.evaluateOrderSafely(updated.id);
       // Ghi nhận doanh thu khi giao hàng; hoàn lại nếu trả hàng từ DELIVERED
       if (dto.status === 'DELIVERED') {
         await this.revenue.creditOrderRevenue(updated.id);
@@ -295,7 +291,6 @@ export class OrderService {
       if (order) {
         void this.sendConfirmationEmail(order, userId);
         void this.notifyNewOrder(order);
-        this.riskService.evaluateOrderSafely(order.id);
       }
     }
     // Checkout nhiều shop tạo nhiều đơn; trả đủ để người mua thấy từng đơn (Đ1.4).
@@ -310,7 +305,6 @@ export class OrderService {
     const reasonText = buyerCancelText(dto.reasonCode, dto.note);
     const cancelled = await this.statuses.cancelOrder(id, userId, reasonText);
     if (cancelled) {
-      this.riskService.evaluateOrderSafely(id);
       await this.paymentRefunds.requireRefundForOrder(
         id,
         `Người mua đã hủy đơn hàng: ${reasonText}.`,
@@ -370,16 +364,6 @@ export class OrderService {
     return updated;
   }
 
-  updateOrder(
-    id: number,
-    dto: { sellerNote?: string | null },
-    shopId: number,
-    role: string,
-  ) {
-    // Only verify access, then update
-    return this.statuses.updateOrderNote(id, dto.sellerNote, shopId, role);
-  }
-
   /** Thông báo cho seller khi có đơn mới */
   private async notifyNewOrder(order: OrderWithSnapshots) {
     try {
@@ -389,7 +373,7 @@ export class OrderService {
         void this.notificationService.notifyShop(sellerId, {
           type: 'ORDER',
           title: 'Đơn hàng mới',
-          message: `Bạn có đơn hàng mới #${order.id} (${order.snapshots.length} sản phẩm)`,
+          message: `Bạn có đơn hàng mới #${order.id} (${order.items.length} sản phẩm)`,
           referenceId: order.id,
           referenceType: 'ORDER',
         });
@@ -409,13 +393,13 @@ export class OrderService {
       await this.mailService.sendOrderConfirmationEmail(user.email, {
         name: user.name,
         orderId: order.id,
-        items: order.snapshots.map((s) => ({
+        items: order.items.map((s) => ({
           productName: s.productName,
           skuValue: s.skuValue,
           quantity: s.quantity,
           price: s.price,
         })),
-        total: order.snapshots.reduce((sum, s) => sum + lineAmount(s), 0),
+        total: order.items.reduce((sum, s) => sum + lineAmount(s), 0),
       });
     } catch {
       // Lỗi email không được làm hỏng luồng tạo đơn

@@ -46,16 +46,22 @@ export class ProductReadRepository {
           isActive: true,
           startAt: { lte: now },
           endAt: { gte: now },
-          deletedAt: null,
         },
         select: { productIds: true },
       });
       flashIds = [...new Set(promos.flatMap((p) => p.productIds))];
     }
-    const idFilter =
-      ratedIds && flashIds
-        ? ratedIds.filter((id) => flashIds.includes(id))
-        : (ratedIds ?? flashIds);
+    // Giá sản phẩm = giá SKU thấp nhất đang bán (không còn cột giá riêng trên Product).
+    const byPrice =
+      minPrice != null || maxPrice != null || sortBy === 'price'
+        ? await minSkuPrices(this.prisma, minPrice, maxPrice)
+        : undefined;
+    const sets = [ratedIds, flashIds, byPrice && [...byPrice.keys()]].filter(
+      (x): x is number[] => !!x,
+    );
+    const idFilter = sets.length
+      ? sets.reduce((a, b) => a.filter((id) => b.includes(id)))
+      : undefined;
 
     // Từ khóa khớp tên danh mục: tìm trước id danh mục cho từng từ.
     const terms = keywordTerms(keyword);
@@ -63,15 +69,7 @@ export class ProductReadRepository {
       terms.map(async (term) =>
         (
           await this.prisma.category.findMany({
-            where: {
-              deletedAt: null,
-              translations: {
-                some: {
-                  name: { contains: term, mode: 'insensitive' },
-                  deletedAt: null,
-                },
-              },
-            },
+            where: { name: { contains: term, mode: 'insensitive' } },
             select: { id: true },
           })
         ).map((c) => c.id),
@@ -84,11 +82,7 @@ export class ProductReadRepository {
       isPublic: true,
       moderationStatus: 'APPROVED',
       brandId: brandId ?? undefined,
-      createdById: sellerId ?? undefined,
-      virtualPrice: {
-        gte: minPrice ?? undefined,
-        lte: maxPrice ?? undefined,
-      },
+      sellerId: sellerId ?? undefined,
       categoryIds: categoryIds?.length ? { hasSome: categoryIds } : undefined,
       // Từ khóa: mỗi từ phải có trong tên sản phẩm, tên danh mục hoặc tên thương hiệu
       // ("tai nghe sony" khớp Sony WH-1000XM6 thuộc danh mục Tai nghe). Thuộc tính lọc thêm như cũ.
@@ -97,46 +91,45 @@ export class ProductReadRepository {
             AND: [
               ...terms.map((term, i): Prisma.ProductWhereInput => ({
                 OR: [
-                  {
-                    translations: {
-                      some: {
-                        name: { contains: term, mode: 'insensitive' },
-                        deletedAt: null,
-                      },
-                    },
-                  },
+                  { name: { contains: term, mode: 'insensitive' } },
                   { categoryIds: { hasSome: categoryHits[i] } },
-                  {
-                    brand: {
-                      translations: {
-                        some: {
-                          name: { contains: term, mode: 'insensitive' },
-                          deletedAt: null,
-                        },
-                      },
-                    },
-                  },
+                  { brand: { name: { contains: term, mode: 'insensitive' } } },
                 ],
               })),
-              ...(filters.attributes ?? []).map((cond) => ({
-                attributeValues: { some: cond },
-              })),
+              ...(filters.attributes ?? []),
             ],
           }
         : {}),
     };
 
-    const [data, total] = await Promise.all([
-      this.prisma.product.findMany({
-        where,
+    let data;
+    let total: number;
+    if (sortBy === 'price' && byPrice) {
+      // Sắp theo giá: lấy id khớp điều kiện, sắp theo giá SKU thấp nhất rồi cắt trang.
+      const ids = (
+        await this.prisma.product.findMany({ where, select: { id: true } })
+      ).map((p) => p.id);
+      const dir = order === 'desc' ? -1 : 1;
+      ids.sort((a, b) => dir * ((byPrice.get(a) ?? 0) - (byPrice.get(b) ?? 0)));
+      total = ids.length;
+      const pageIds = ids.slice((page - 1) * limit, page * limit);
+      const rows = await this.prisma.product.findMany({
+        where: { id: { in: pageIds } },
         include: getProductIncludes(),
-        orderBy:
-          sortBy === 'price' ? { virtualPrice: order } : { createdAt: order },
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      this.prisma.product.count({ where }),
-    ]);
+      });
+      data = pageIds.flatMap((id) => rows.filter((r) => r.id === id));
+    } else {
+      [data, total] = await Promise.all([
+        this.prisma.product.findMany({
+          where,
+          include: getProductIncludes(),
+          orderBy: { createdAt: order },
+          skip: (page - 1) * limit,
+          take: limit,
+        }),
+        this.prisma.product.count({ where }),
+      ]);
+    }
 
     return {
       data: await this.attachReviewSummary(
@@ -211,7 +204,7 @@ export class ProductReadRepository {
     return hydrateProducts(
       this.prisma,
       await this.prisma.product.findMany({
-        where: { createdById: ownerId, deletedAt: null },
+        where: { sellerId: ownerId, deletedAt: null },
         include: getProductIncludes(),
         orderBy: { id: 'desc' },
       }),
@@ -220,9 +213,31 @@ export class ProductReadRepository {
 
   async findOneByOwner(id: number, ownerId: number) {
     const product = await this.prisma.product.findFirst({
-      where: { id, createdById: ownerId, deletedAt: null },
+      where: { id, sellerId: ownerId, deletedAt: null },
       include: getProductIncludes(),
     });
     return product ? (await hydrateProducts(this.prisma, [product]))[0] : null;
   }
+}
+
+/** Giá SKU thấp nhất (đang bán) của từng sản phẩm, lọc trong khoảng giá nếu có. */
+async function minSkuPrices(
+  prisma: PrismaService,
+  minPrice?: number,
+  maxPrice?: number,
+): Promise<Map<number, number>> {
+  const rows = await prisma.sKU.groupBy({
+    by: ['productId'],
+    where: { deletedAt: null },
+    _min: { price: true },
+    having: {
+      price: {
+        _min: {
+          ...(minPrice != null ? { gte: minPrice } : {}),
+          ...(maxPrice != null ? { lte: maxPrice } : {}),
+        },
+      },
+    },
+  });
+  return new Map(rows.map((r) => [r.productId, r._min.price ?? 0]));
 }

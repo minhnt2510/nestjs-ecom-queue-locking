@@ -1,3 +1,4 @@
+import { amountOf, comboOf, percentOf } from './promotion-fields.js';
 import {
   BadRequestException,
   ConflictException,
@@ -20,7 +21,6 @@ type Db = PrismaService | Prisma.TransactionClient;
 /** Khuyến mãi đang hiệu lực: bật, chưa xóa, trong khung giờ (nếu có). */
 const activeWhere = (now: Date): Prisma.PromotionWhereInput => ({
   isActive: true,
-  deletedAt: null,
   AND: [
     { OR: [{ startAt: null }, { startAt: { lte: now } }] },
     { OR: [{ endAt: null }, { endAt: { gte: now } }] },
@@ -75,14 +75,15 @@ export class PricingService {
         where: {
           ...activeWhere(now),
           type: { in: ['DISCOUNT', 'FLASH_SALE'] },
-          createdById: { in: shopIds },
-          discountPercent: { gt: 0 },
+          sellerId: { in: shopIds },
+          discountValue: { gt: 0 },
           productIds: { hasSome: productIds },
         },
         select: {
           id: true,
           type: true,
-          discountPercent: true,
+          discountType: true,
+          discountValue: true,
           productIds: true,
           _count: { select: { flashItems: true } },
         },
@@ -93,7 +94,7 @@ export class PricingService {
           promotion: {
             ...activeWhere(now),
             type: 'FLASH_SALE',
-            createdById: { in: shopIds },
+            sellerId: { in: shopIds },
           },
         },
         select: {
@@ -110,24 +111,20 @@ export class PricingService {
         where: {
           ...activeWhere(now),
           type: 'COMBO',
-          createdById: { in: shopIds },
-          comboType: { not: null },
+          sellerId: { in: shopIds },
+          combo: { not: Prisma.AnyNull },
         },
         select: {
           id: true,
           name: true,
-          createdById: true,
-          comboType: true,
-          comboBuyQty: true,
-          comboGetQty: true,
-          comboPercent: true,
-          comboPrice: true,
+          sellerId: true,
+          combo: true,
           productIds: true,
         },
       }),
       wanted.length
         ? db.promotion.findMany({
-            where: { code: { in: wanted }, type: 'VOUCHER', deletedAt: null },
+            where: { code: { in: wanted }, type: 'VOUCHER' },
           })
         : Promise.resolve<Prisma.PromotionGetPayload<object>[]>([]),
     ]);
@@ -137,7 +134,7 @@ export class PricingService {
       .filter((p) => p.type === 'DISCOUNT' || p._count.flashItems === 0)
       .map((p) => ({
         promotionId: p.id,
-        percent: p.discountPercent,
+        percent: percentOf(p),
         productIds: p.productIds,
       }));
 
@@ -164,17 +161,24 @@ export class PricingService {
       userRemaining: Math.max(0, f.perUserLimit - (usedByItem.get(f.id) ?? 0)),
     }));
 
-    const comboInputs: ComboInput[] = combos.map((c) => ({
-      promotionId: c.id,
-      name: c.name,
-      shopId: c.createdById,
-      kind: c.comboType!,
-      productIds: c.productIds,
-      buyQty: c.comboBuyQty ?? 0,
-      getQty: c.comboGetQty,
-      percent: c.comboPercent,
-      bundlePrice: c.comboPrice,
-    }));
+    const comboInputs: ComboInput[] = combos.flatMap((c) => {
+      const rule = comboOf(c.combo);
+      return rule
+        ? [
+            {
+              promotionId: c.id,
+              name: c.name,
+              shopId: c.sellerId,
+              kind: rule.type,
+              productIds: c.productIds,
+              buyQty: rule.buyQty,
+              getQty: rule.getQty,
+              percent: rule.percent,
+              bundlePrice: rule.price,
+            },
+          ]
+        : [];
+    });
 
     const voucherInputs: VoucherInput[] = [];
     // Giữ thứ tự người mua nhập mã (lõi tính giá xét theo thứ tự này).
@@ -186,10 +190,10 @@ export class PricingService {
       voucherInputs.push({
         promotionId: v.id,
         code: v.code!,
-        shopId: v.createdById,
+        shopId: v.sellerId,
         kind: v.discountType,
-        percent: v.discountPercent,
-        amount: v.discountAmount,
+        percent: percentOf(v),
+        amount: amountOf(v),
         maxDiscount: v.maxDiscount,
         minOrderValue: v.minOrderValue,
         productIds: v.productIds,
@@ -223,10 +227,10 @@ export class PricingService {
       where: {
         ...activeWhere(now),
         type: 'VOUCHER',
-        createdById: { in: shopIds },
+        sellerId: { in: shopIds },
         code: { not: null },
       },
-      orderBy: [{ createdById: 'asc' }, { createdAt: 'desc' }],
+      orderBy: [{ sellerId: 'asc' }, { createdAt: 'desc' }],
       take: 100,
     });
     const out: VoucherOffer[] = [];
@@ -236,10 +240,10 @@ export class PricingService {
         promotionId: v.id,
         code: v.code!,
         name: v.name,
-        shopId: v.createdById,
+        shopId: v.sellerId,
         kind: v.discountType,
-        percent: v.discountType === 'PERCENT' ? v.discountPercent : null,
-        amount: v.discountAmount,
+        percent: v.discountType === 'PERCENT' ? v.discountValue : null,
+        amount: amountOf(v),
         maxDiscount: v.maxDiscount,
         minOrderValue: v.minOrderValue,
         endAt: v.endAt ? v.endAt.toISOString() : null,
@@ -250,7 +254,7 @@ export class PricingService {
     return out;
   }
 
-  /** Kiểm thời gian, tổng lượt, lượt mỗi người, đối tượng. Không kiểm đơn tối thiểu (lõi tính giá kiểm). */
+  /** Kiểm thời gian, tổng lượt, lượt mỗi người. Không kiểm đơn tối thiểu (lõi tính giá kiểm). */
   private async checkVoucher(
     db: Db,
     v: {
@@ -261,8 +265,7 @@ export class PricingService {
       maxUses: number | null;
       usedCount: number;
       perUserLimit: number | null;
-      audience: string;
-      createdById: number;
+      sellerId: number;
     },
     userId: number,
     now: Date,
@@ -284,55 +287,7 @@ export class PricingService {
           reason: `Bạn đã dùng hết ${v.perUserLimit} lượt của mã này.`,
         };
     }
-    if (v.audience === 'FOLLOWERS') {
-      const follows = await db.sellerFollow.count({
-        where: { followerId: userId, sellerId: v.createdById },
-      });
-      if (!follows)
-        return { ok: false, reason: 'Mã chỉ dành cho người theo dõi shop.' };
-    } else if (v.audience === 'NEW_BUYERS') {
-      const bought = await db.order.count({
-        where: {
-          userId,
-          deletedAt: null,
-          status: { not: 'CANCELLED' },
-          ...this.ofShop(v.createdById),
-        },
-      });
-      if (bought)
-        return {
-          ok: false,
-          reason: 'Mã chỉ dành cho khách mua lần đầu ở shop.',
-        };
-    } else if (v.audience === 'RETURNING') {
-      const delivered = await db.order.count({
-        where: {
-          userId,
-          deletedAt: null,
-          status: 'DELIVERED',
-          ...this.ofShop(v.createdById),
-        },
-      });
-      if (!delivered)
-        return {
-          ok: false,
-          reason: 'Mã chỉ dành cho khách đã từng mua ở shop.',
-        };
-    }
     return { ok: true, reason: null };
-  }
-
-  /** Đơn của shop; đơn cũ chưa gắn shop (createdById rỗng) thì xét theo sản phẩm trong đơn. */
-  private ofShop(shopId: number): Prisma.OrderWhereInput {
-    return {
-      OR: [
-        { createdById: shopId },
-        {
-          createdById: null,
-          snapshots: { some: { sku: { product: { createdById: shopId } } } },
-        },
-      ],
-    };
   }
 
   /** Checkout chỉ chấp nhận khi mọi mã nhập vào đều dùng được (giỏ hàng thì chỉ hiện lỗi). */
@@ -395,10 +350,8 @@ export class PricingService {
       rows.push({
         promotionId: line.flashPromotionId,
         userId,
-        shopId: line.shopId,
         flashSaleItemId: line.flashSaleItemId,
         quantity: line.quantity,
-        discountAmount: line.productDiscount,
         status,
         ...refs(line.shopId),
       });
@@ -417,9 +370,7 @@ export class PricingService {
         rows.push({
           promotionId: applied.promotionId,
           userId,
-          shopId: shop.shopId,
           quantity: 1,
-          discountAmount: applied.discount,
           status,
           ...refs(shop.shopId),
         });
@@ -429,9 +380,7 @@ export class PricingService {
         rows.push({
           promotionId: c.promotionId,
           userId,
-          shopId: shop.shopId,
           quantity: 1,
-          discountAmount: c.discount,
           status,
           ...refs(shop.shopId),
         });
@@ -448,7 +397,12 @@ export class PricingService {
   ) {
     for (const [shopId, orderId] of orderIdByShop) {
       await tx.promotionRedemption.updateMany({
-        where: { paymentIntentId, shopId, status: 'RESERVED' },
+        // Lượt dùng thuộc shop nào xác định qua khuyến mãi của shop đó.
+        where: {
+          paymentIntentId,
+          status: 'RESERVED',
+          promotion: { sellerId: shopId },
+        },
         data: { status: 'USED', orderId },
       });
     }

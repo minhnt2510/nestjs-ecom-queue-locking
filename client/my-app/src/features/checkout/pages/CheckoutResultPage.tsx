@@ -76,13 +76,13 @@ export function CheckoutResultPage() {
         <ul className="mt-6 space-y-3">
           {orders.map((order) => {
             const total = orderTotal(order);
-            const itemCount = order.snapshots.reduce((s, x) => s + x.quantity, 0);
+            const itemCount = order.items.reduce((s, x) => s + x.quantity, 0);
             return (
               <li key={order.id} className="rounded-lg border border-line bg-paper-emit p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="flex items-center gap-2 text-sm font-semibold text-ink">
                     <Store size={15} className="text-ink-soft" />
-                    {order.createdBy?.shopName ?? 'Cửa hàng'}
+                    {order.seller?.shop?.name ?? 'Cửa hàng'}
                   </p>
                   <span className={`badge ${orderStatusClass(order.status)}`}>
                     {orderStatusLabel(order.status)}

@@ -97,10 +97,9 @@ export function BuyerReturnPanel({ orderId }: { orderId: number }) {
                 {r.returnTrackingCode && ` · mã gửi trả ${r.returnTrackingCode}`}
               </div>
               <EvidenceGallery items={r.images ?? []} size={48} />
-              {r.sellerNote && <div className="mt-1 text-xs text-ink">Shop: {r.sellerNote}</div>}
-              {r.shopDisputeNote && <div className="mt-1 text-xs text-ink">Shop khiếu nại lên sàn: {r.shopDisputeNote}</div>}
+              {r.disputedBy === 'SHOP' && r.disputeNote && <div className="mt-1 text-xs text-ink">Shop khiếu nại lên sàn: {r.disputeNote}</div>}
               {r.resolution && <div className="mt-1 text-xs text-ink">Sàn kết luận: {r.resolution}</div>}
-              <RefundStatus refunds={r.refunds} />
+              <RefundStatus refunds={r.refunds ?? []} />
               <NextStep r={r} />
               <div className="mt-2 flex flex-wrap gap-2">
                 {r.status === 'APPROVED' && (
@@ -115,7 +114,7 @@ export function BuyerReturnPanel({ orderId }: { orderId: number }) {
                 )}
                 {r.status !== 'CANCELLED' && (
                   <Link
-                    to={`/chat?sellerId=${r.shopId}`}
+                    to={`/chat?sellerId=${r.sellerId}`}
                     className="btn btn--ghost btn--sm inline-flex items-center gap-1"
                   >
                     <MessageCircle className="h-4 w-4" /> Nhắn shop

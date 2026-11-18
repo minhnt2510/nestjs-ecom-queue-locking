@@ -5,23 +5,19 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { User } from '../../../../generated/prisma/client.js';
-
-type UserWithRole = User & { role?: { id: number; name: string } | null };
 import { MessageService } from '../../../core/i18n/messages.js';
-import { RoleRepository } from '../../../domain/repositories/role.repository.js';
 import { UserRepository } from '../../../domain/repositories/user.repository.js';
-import { PermissionCacheService } from '../../../core/guards/permission-cache.service.js';
 import { HashingService } from '../auth/services/hashing.service.js';
 import { CreateUserDto, UpdateUserDto } from './dto/user.dto.js';
+
+type UserWithShop = User & { shop?: { name: string } | null };
 
 @Injectable()
 export class UserService {
   constructor(
     private readonly userRepository: UserRepository,
-    private readonly roleRepository: RoleRepository,
     private readonly hashingService: HashingService,
     private readonly messageService: MessageService,
-    private readonly permissionCache: PermissionCacheService,
   ) {}
 
   async findAll() {
@@ -34,36 +30,29 @@ export class UserService {
     if (!user) {
       throw new NotFoundException(this.messageService.t('userNotFound'));
     }
-
     return this.toResponse(user);
   }
 
   async create(dto: CreateUserDto, userId: number) {
-    const existing = await this.userRepository.findByEmail(dto.email);
-    if (existing) {
+    if (await this.userRepository.findByEmail(dto.email)) {
       throw new ConflictException(this.messageService.t('emailExists'));
     }
-
-    const role = await this.roleRepository.findById(dto.roleId);
-    if (!role) {
-      throw new NotFoundException(this.messageService.t('roleNotFound'));
-    }
-
-    const hashedPassword = await this.hashingService.hash(dto.password);
     const user = await this.userRepository.adminCreate(
       {
         email: dto.email,
-        password: hashedPassword,
+        password: await this.hashingService.hash(dto.password),
         name: dto.name,
-        phoneNumber: dto.phoneNumber,
+        phone: dto.phone,
         status: dto.status,
-        role: { connect: { id: dto.roleId } },
-        createdBy: { connect: { id: userId } },
+        role: dto.role,
+        // Admin tạo seller: hồ sơ shop coi như đã duyệt
+        shop:
+          dto.role === 'SELLER'
+            ? { create: { name: dto.name, applicationStatus: 'APPROVED' } }
+            : undefined,
       },
       userId,
     );
-    this.permissionCache.invalidateRole(user.roleId);
-
     return this.toResponse(user);
   }
 
@@ -72,36 +61,23 @@ export class UserService {
     if (!existing) {
       throw new NotFoundException(this.messageService.t('userNotFound'));
     }
-
     if (dto.email && dto.email !== existing.email) {
-      const emailTaken = await this.userRepository.findByEmail(dto.email);
-      if (emailTaken) {
+      if (await this.userRepository.findByEmail(dto.email)) {
         throw new ConflictException(this.messageService.t('emailExists'));
       }
     }
-
-    if (dto.roleId) {
-      const role = await this.roleRepository.findById(dto.roleId);
-      if (!role) {
-        throw new NotFoundException(this.messageService.t('roleNotFound'));
-      }
-    }
-
     const user = await this.userRepository.adminUpdate(
       id,
       {
         email: dto.email,
         name: dto.name,
-        phoneNumber: dto.phoneNumber,
+        phone: dto.phone,
         avatar: dto.avatar,
         status: dto.status,
-        role: dto.roleId ? { connect: { id: dto.roleId } } : undefined,
-        updatedBy: { connect: { id: userId } },
+        role: dto.role,
       },
       userId,
     );
-    this.permissionCache.invalidateRole(user.roleId);
-
     return this.toResponse(user);
   }
 
@@ -109,12 +85,9 @@ export class UserService {
     if (id === userId) {
       throw new BadRequestException(this.messageService.t('cannotDeleteSelf'));
     }
-
-    const existing = await this.userRepository.findById(id);
-    if (!existing) {
+    if (!(await this.userRepository.findById(id))) {
       throw new NotFoundException(this.messageService.t('userNotFound'));
     }
-
     await this.userRepository.adminSoftDelete(id, userId);
     return { message: this.messageService.t('deleteSuccess') };
   }
@@ -123,35 +96,27 @@ export class UserService {
     if (id === requesterId) {
       throw new BadRequestException(this.messageService.t('cannotBlockSelf'));
     }
-    const existing = await this.userRepository.findById(id);
-    if (!existing) {
+    if (!(await this.userRepository.findById(id))) {
       throw new NotFoundException(this.messageService.t('userNotFound'));
     }
     const updated = await this.userRepository.adminUpdate(
       id,
-      {
-        status: block ? 'BLOCKED' : 'ACTIVE',
-        updatedBy: { connect: { id: requesterId } },
-      },
+      { status: block ? 'BLOCKED' : 'ACTIVE' },
       requesterId,
     );
     return this.toResponse(updated);
   }
 
-  private toResponse(user: UserWithRole) {
+  private toResponse(user: UserWithShop) {
     return {
       id: user.id,
       email: user.email,
       name: user.name,
-      phoneNumber: user.phoneNumber,
-      shopName: user.shopName,
+      phone: user.phone,
+      shopName: user.shop?.name ?? null,
       avatar: user.avatar,
       status: user.status,
-      roleId: user.roleId,
-      role: user.role ?? null,
-      createdById: user.createdById,
-      updatedById: user.updatedById,
-      deletedAt: user.deletedAt,
+      role: user.role,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };

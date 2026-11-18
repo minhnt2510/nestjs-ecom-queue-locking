@@ -80,10 +80,10 @@ export function ArtisanStoryReel({
         {/* Featured Sellers */}
         {featuredSellers.map((seller: ExploreSellerItem) => {
           const isSelected = selectedSellerId === seller.id;
-          const avatarUrl = seller.shopSetting?.logo || seller.avatar;
-          const shopName = seller.shopName || seller.name;
+          const avatarUrl = seller.shop?.logo || seller.avatar;
+          const shopName = seller.shop?.name || seller.name;
           const craftDesc =
-            seller.shopSetting?.description?.split('•')[0]?.trim() || 'Thủ công';
+            seller.shop?.description?.split('•')[0]?.trim() || 'Thủ công';
 
           return (
             <button

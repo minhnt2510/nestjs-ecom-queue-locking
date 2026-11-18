@@ -1,32 +1,27 @@
 import { Injectable } from '@nestjs/common';
-import { NotificationType } from '../../../generated/prisma/client.js';
+import {
+  NotificationType,
+  UserRole,
+} from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
+
+export interface NotificationRow {
+  userId: number;
+  type: NotificationType;
+  title: string;
+  message: string;
+  link?: string | null;
+}
 
 @Injectable()
 export class NotificationRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(data: {
-    userId: number;
-    type: NotificationType;
-    title: string;
-    message: string;
-    referenceId?: number;
-    referenceType?: string;
-  }) {
+  create(data: NotificationRow) {
     return this.prisma.notification.create({ data });
   }
 
-  createMany(
-    notifications: Array<{
-      userId: number;
-      type: NotificationType;
-      title: string;
-      message: string;
-      referenceId?: number;
-      referenceType?: string;
-    }>,
-  ) {
+  createMany(notifications: NotificationRow[]) {
     return this.prisma.notification.createMany({ data: notifications });
   }
 
@@ -69,17 +64,24 @@ export class NotificationRepository {
     });
   }
 
+  async roleOf(userId: number): Promise<UserRole> {
+    const u = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { role: true },
+    });
+    return u?.role ?? 'BUYER';
+  }
+
   async findUserIdsByRole(role: string): Promise<number[]> {
-    if (role === 'ALL') {
-      const users = await this.prisma.user.findMany({
-        select: { id: true },
-        where: { deletedAt: null },
-      });
-      return users.map((u) => u.id);
-    }
     const users = await this.prisma.user.findMany({
       select: { id: true },
-      where: { role: { name: role }, status: 'ACTIVE', deletedAt: null },
+      where:
+        role === 'ALL'
+          ? { status: 'ACTIVE' }
+          : {
+              role: role === 'USER' ? 'BUYER' : (role as UserRole),
+              status: 'ACTIVE',
+            },
     });
     return users.map((u) => u.id);
   }

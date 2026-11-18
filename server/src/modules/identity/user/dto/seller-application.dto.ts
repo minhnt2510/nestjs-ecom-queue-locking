@@ -34,7 +34,7 @@ export const sellerApplicationSchema = z.object({
   id: z.number(),
   email: z.string(),
   name: z.string(),
-  phoneNumber: z.string(),
+  phone: z.string(),
   shopName: z.string().nullable(),
   address: z.string().nullable(),
   /** CCCD chỉ hiện 4 số cuối */

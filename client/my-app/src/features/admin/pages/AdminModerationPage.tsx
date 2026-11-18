@@ -12,11 +12,9 @@ type Product = {
   id: number;
   isPublic: boolean;
   moderationStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
-  /** A2.5: phiên bản nội dung Admin đang xem; duyệt gửi kèm để chặn duyệt bản cũ */
-  contentVersion?: number;
-  createdById?: number | null;
-  translations?: { name: string }[];
-  brand?: { translations?: { name: string }[] };
+  sellerId: number;
+  name: string;
+  brand?: { name: string };
 };
 
 type Tab = 'all' | 'PENDING' | 'APPROVED' | 'REJECTED';
@@ -26,13 +24,13 @@ const PRODUCTS_QUERY_KEY = ['admin', 'moderation', 'products'] as const;
 const getProducts = (): Promise<Product[]> =>
   axios.get('/manage/products').then((r) => r.data?.data ?? r.data ?? []);
 
-const moderateProduct = (id: number, status: 'APPROVED' | 'REJECTED', contentVersion: number, note?: string) =>
-  axios.patch(`/manage/products/${id}/moderate`, { status, contentVersion, ...(note ? { note } : {}) }).then((r) => r.data);
+const moderateProduct = (id: number, status: 'APPROVED' | 'REJECTED', note?: string) =>
+  axios.patch(`/manage/products/${id}/moderate`, { status, ...(note ? { note } : {}) }).then((r) => r.data);
 
 export function AdminModerationPage() {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<Tab>('PENDING');
-  const [confirm, setConfirm] = useState<{ id: number; name: string; action: 'APPROVED' | 'REJECTED'; contentVersion: number } | null>(null);
+  const [confirm, setConfirm] = useState<{ id: number; name: string; action: 'APPROVED' | 'REJECTED' } | null>(null);
   const [note, setNote] = useState('');
 
   const { data: products = [], isLoading, isError, error, refetch } = useQuery({
@@ -41,8 +39,8 @@ export function AdminModerationPage() {
   });
 
   const mutation = useMutation({
-    mutationFn: ({ id, status, contentVersion }: { id: number; status: 'APPROVED' | 'REJECTED'; contentVersion: number }) =>
-      moderateProduct(id, status, contentVersion, status === 'REJECTED' ? note.trim() : undefined),
+    mutationFn: ({ id, status }: { id: number; status: 'APPROVED' | 'REJECTED' }) =>
+      moderateProduct(id, status, status === 'REJECTED' ? note.trim() : undefined),
     onSuccess: (_, { status }) => {
       toast.success(status === 'APPROVED' ? 'Đã duyệt sản phẩm' : 'Đã từ chối sản phẩm');
       void queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
@@ -66,7 +64,7 @@ export function AdminModerationPage() {
   });
 
   const getName = (p: Product) =>
-    p.translations?.[0]?.name ?? `Sản phẩm #${p.id}`;
+    p.name || `Sản phẩm #${p.id}`;
 
   const TABS: { key: Tab; label: string }[] = [
     { key: 'PENDING', label: 'Chờ duyệt' },
@@ -119,7 +117,6 @@ export function AdminModerationPage() {
                 <th className="px-4 py-3 text-left font-medium text-ink-soft">ID</th>
                 <th className="px-4 py-3 text-left font-medium text-ink-soft">Tên sản phẩm</th>
                 <th className="px-4 py-3 text-left font-medium text-ink-soft">Seller ID</th>
-                <th className="px-4 py-3 text-left font-medium text-ink-soft">Phiên bản</th>
                 <th className="px-4 py-3 text-left font-medium text-ink-soft">Trạng thái</th>
                 <th className="px-4 py-3 text-right font-medium text-ink-soft">Hành động</th>
               </tr>
@@ -129,8 +126,7 @@ export function AdminModerationPage() {
                 <tr key={p.id} className="hover:bg-paper-emit/50 transition-colors">
                   <td className="px-4 py-3 text-ink-soft">#{p.id}</td>
                   <td className="px-4 py-3 font-medium text-ink">{getName(p)}</td>
-                  <td className="px-4 py-3 text-ink-soft">{p.createdById ?? '—'}</td>
-                  <td className="px-4 py-3 text-ink-soft">v{p.contentVersion ?? 1}</td>
+                  <td className="px-4 py-3 text-ink-soft">{p.sellerId}</td>
                   <td className="px-4 py-3">
                     <span
                       className={clsx(
@@ -155,7 +151,7 @@ export function AdminModerationPage() {
                         <Button
                           className="btn--sm flex items-center gap-1 bg-green-600 text-white hover:bg-green-700"
                           disabled={mutation.isPending}
-                          onClick={() => setConfirm({ id: p.id, name: getName(p), action: 'APPROVED', contentVersion: p.contentVersion ?? 1 })}
+                          onClick={() => setConfirm({ id: p.id, name: getName(p), action: 'APPROVED' })}
                         >
                           <CheckCircle size={13} />
                           Duyệt
@@ -166,7 +162,7 @@ export function AdminModerationPage() {
                           variant="ghost"
                           className="btn--sm flex items-center gap-1 text-error"
                           disabled={mutation.isPending}
-                          onClick={() => setConfirm({ id: p.id, name: getName(p), action: 'REJECTED', contentVersion: p.contentVersion ?? 1 })}
+                          onClick={() => setConfirm({ id: p.id, name: getName(p), action: 'REJECTED' })}
                         >
                           <XCircle size={13} />
                           Từ chối
@@ -191,8 +187,8 @@ export function AdminModerationPage() {
           <div className="space-y-4">
             <p className="text-sm text-ink">
               {confirm.action === 'APPROVED'
-                ? `Duyệt phiên bản v${confirm.contentVersion} của "${confirm.name}"? Sản phẩm chỉ hiển thị công khai khi shop bật đăng bán.`
-                : `Từ chối phiên bản v${confirm.contentVersion} của "${confirm.name}"?`}
+                ? `Duyệt "${confirm.name}"? Sản phẩm chỉ hiển thị công khai khi shop bật đăng bán.`
+                : `Từ chối "${confirm.name}"?`}
             </p>
             {confirm.action === 'REJECTED' && (
               <label className="block text-sm">
@@ -212,7 +208,7 @@ export function AdminModerationPage() {
                     : 'text-error',
                 )}
                 variant={confirm.action === 'REJECTED' ? 'ghost' : 'primary'}
-                onClick={() => mutation.mutate({ id: confirm.id, status: confirm.action, contentVersion: confirm.contentVersion })}
+                onClick={() => mutation.mutate({ id: confirm.id, status: confirm.action })}
                 loading={mutation.isPending}
               >
                 Xác nhận

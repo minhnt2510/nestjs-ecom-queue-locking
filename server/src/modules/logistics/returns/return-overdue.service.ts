@@ -68,7 +68,7 @@ export class ReturnOverdueService implements OnModuleInit {
         id: true,
         status: true,
         orderId: true,
-        shopId: true,
+        sellerId: true,
         buyerId: true,
       },
     });
@@ -80,7 +80,7 @@ export class ReturnOverdueService implements OnModuleInit {
       r.id,
     );
     await this.support.notifyShop(
-      r.shopId,
+      r.sellerId,
       'Yêu cầu trả hàng quá hạn phản hồi',
       `Yêu cầu #${r.id} (đơn #${r.orderId}) đã quá ${SHOP_RESPONSE_HOURS} giờ chưa phản hồi — người mua có thể khiếu nại lên sàn. Hãy xử lý sớm.`,
       r.id,

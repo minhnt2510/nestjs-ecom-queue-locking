@@ -16,7 +16,6 @@ import type { AuthUser } from '../../../core/guards/auth.guard.js';
 import { SellerSocialService } from './seller-social.service.js';
 import {
   CreateSellerPostDto,
-  PostClickDto,
   UpdateSellerPostDto,
 } from './dto/seller-social.dto.js';
 import { SellerFollowService } from './seller-follow.service.js';
@@ -98,15 +97,6 @@ export class SellerSocialController {
     return this.service.updatePost(postId, dto, user);
   }
 
-  /** Seller ghim / bỏ ghim bài đăng */
-  @Post('seller/posts/:id/pin')
-  togglePin(
-    @Param('id', ParseIntPipe) postId: number,
-    @CurrentUser() user: AuthUser,
-  ) {
-    return this.service.togglePin(postId, user);
-  }
-
   /** GĐ7.5: thích / bỏ thích bài đăng (cần đăng nhập, mỗi người một lượt) */
   @Post('posts/:id/like')
   likePost(
@@ -114,16 +104,6 @@ export class SellerSocialController {
     @CurrentUser() user: AuthUser,
   ) {
     return this.service.likePost(postId, user.sub);
-  }
-
-  /** GĐ7.6: đếm lượt bấm sản phẩm từ bài đăng (công khai) */
-  @IsPublic()
-  @Post('posts/:id/click')
-  clickPost(
-    @Param('id', ParseIntPipe) postId: number,
-    @Body() dto: PostClickDto,
-  ) {
-    return this.service.clickPost(postId, dto.productId);
   }
 
   /** Xóa bài đăng (soft-delete) */
@@ -140,7 +120,7 @@ export class SellerSocialController {
   /** Xem bài đăng của 1 shop cụ thể (public) */
   @IsPublic()
   @Get('sellers/:id/posts')
-  sellerPosts(
+  posts(
     @Param('id', ParseIntPipe) sellerId: number,
     @Query('page') page?: string,
     @Query('limit') limit?: string,

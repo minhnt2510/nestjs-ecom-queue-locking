@@ -59,7 +59,7 @@ async function applyAssets() {
         where: { id: user.id },
         data: { avatar: shop.avatar },
       });
-      await prisma.shopSetting.updateMany({
+      await prisma.shop.updateMany({
         where: { sellerId: user.id },
         data: {
           banner: shop.banner,
@@ -170,7 +170,7 @@ async function applyAssets() {
     const id = Number(prodId);
     await prisma.sKU.updateMany({
       where: { productId: id },
-      data: { images },
+      data: { image: images[0] ?? null },
     });
   }
 

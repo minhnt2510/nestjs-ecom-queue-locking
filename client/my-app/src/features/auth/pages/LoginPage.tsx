@@ -28,8 +28,6 @@ type OtpLoginForm = z.infer<typeof otpLoginSchema>;
 export function LoginPage() {
   const { login, loginWithOtp } = useAuth();
   const [authMode, setAuthMode] = useState<'password' | 'otp'>('password');
-  const [totpRequired, setTotpRequired] = useState(false);
-  const [tempCredentials, setTempCredentials] = useState<LoginForm | null>(null);
 
   // OTP cooldown
   const [otpCooldown, setOtpCooldown] = useState(0);
@@ -54,26 +52,11 @@ export function LoginPage() {
     formState: { errors: otpErrors, isSubmitting: otpSubmitting },
   } = useForm<OtpLoginForm>({ resolver: zodResolver(otpLoginSchema) });
 
-  const {
-    register: registerTotp,
-    handleSubmit: handleTotpSubmit,
-    formState: { errors: totpErrors, isSubmitting: totpSubmitting },
-  } = useForm<{ code: string }>({
-    resolver: zodResolver(
-      z.object({ code: z.string().length(6, 'Mã 2FA phải gồm 6 chữ số') })
-    ),
-  });
-
   const onSubmit = async (values: LoginForm) => {
     try {
       await login(values);
-    } catch (err: any) {
-      const msg = err?.response?.data?.message;
-      const strMsg = Array.isArray(msg) ? msg.join('') : String(msg || '');
-      if (strMsg.includes('2FA')) {
-        setTotpRequired(true);
-        setTempCredentials(values);
-      }
+    } catch {
+      // Lỗi đã báo bằng toast trong AuthContext
     }
   };
 
@@ -109,51 +92,6 @@ export function LoginPage() {
       setSendingOtp(false);
     }
   };
-
-  const onTotpSubmit = async (values: { code: string }) => {
-    if (!tempCredentials) return;
-    try {
-      await login({ ...tempCredentials, totpCode: values.code });
-    } catch {
-      // Error already handled by toast in AuthContext
-    }
-  };
-
-  if (totpRequired) {
-    return (
-      <AuthHero
-        title="Xác thực 2 bước"
-        lede="Vui lòng nhập mã gồm 6 chữ số từ ứng dụng xác thực của bạn."
-      >
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={handleTotpSubmit(onTotpSubmit)}
-          noValidate
-        >
-          <Field
-            label="Mã 2FA"
-            type="text"
-            autoComplete="one-time-code"
-            placeholder="123456"
-            error={totpErrors.code?.message}
-            {...registerTotp('code')}
-          />
-          <Button type="submit" wide loading={totpSubmitting} className="mt-1">
-            Xác nhận
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            wide
-            onClick={() => setTotpRequired(false)}
-            disabled={totpSubmitting}
-          >
-            Quay lại
-          </Button>
-        </form>
-      </AuthHero>
-    );
-  }
 
   return (
     <AuthHero

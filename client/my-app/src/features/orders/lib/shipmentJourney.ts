@@ -23,7 +23,7 @@ export interface JourneyShipment {
 export interface JourneyInput {
   orderStatus: string;
   orderCreatedAt: string;
-  history?: ReadonlyArray<{ newStatus: string; createdAt: string }>;
+  history?: ReadonlyArray<{ status: string; createdAt: string }>;
   shipment?: JourneyShipment | null;
   zone: Zone;
   now: number;
@@ -106,7 +106,7 @@ export function computeJourney({ orderStatus, orderCreatedAt, history = [], ship
   const eventAt = (status: string) =>
     latest((shipment?.events ?? []).filter((e) => e.status === status).map((e) => toMs(e.occurredAt)));
   const historyAt = (status: string) =>
-    latest(history.filter((h) => h.newStatus === status).map((h) => toMs(h.createdAt)));
+    latest(history.filter((h) => h.status === status).map((h) => toMs(h.createdAt)));
   /** Giao trong ngày: từ lúc hàng chạy xong tuyến (hoặc từ bây giờ nếu đã trễ) tới hết ngày hôm sau. */
   const etaAfter = (start: number) => {
     const from = Math.max(start + transit, now);

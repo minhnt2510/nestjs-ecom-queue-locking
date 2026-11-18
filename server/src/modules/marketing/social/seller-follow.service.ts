@@ -18,8 +18,8 @@ export class SellerFollowService {
 
   async follow(sellerId: number, user: AuthUser) {
     const seller = await this.prisma.user.findFirst({
-      where: { id: sellerId, role: { name: 'SELLER' }, status: 'ACTIVE' },
-      select: { id: true, shopName: true, name: true },
+      where: { id: sellerId, role: 'SELLER', status: 'ACTIVE' },
+      select: { id: true, shop: { select: { name: true } }, name: true },
     });
     if (!seller) throw new NotFoundException('Seller không tồn tại');
     if (seller.id === user.sub)
@@ -39,7 +39,7 @@ export class SellerFollowService {
       userId: sellerId,
       type: 'FOLLOW',
       title: 'Có người theo dõi shop của bạn',
-      message: `Một khách hàng vừa theo dõi ${seller.shopName ?? seller.name}`,
+      message: `Một khách hàng vừa theo dõi ${seller.shop?.name ?? seller.name}`,
       referenceId: user.sub,
       referenceType: 'USER',
     });
@@ -79,16 +79,20 @@ export class SellerFollowService {
         seller: {
           select: {
             id: true,
-            shopName: true,
             name: true,
             avatar: true,
-            shopSetting: {
-              select: { logo: true, banner: true, description: true },
+            shop: {
+              select: {
+                name: true,
+                logo: true,
+                banner: true,
+                description: true,
+              },
             },
             _count: {
               select: {
-                sellerFollowers: true,
-                createdProducts: { where: { deletedAt: null, isPublic: true } },
+                followers: true,
+                products: { where: { deletedAt: null, isPublic: true } },
               },
             },
           },
@@ -110,33 +114,32 @@ export class SellerFollowService {
     const excludeIds = userId ? [...followingIds, userId] : followingIds;
 
     const where: any = {
-      role: { name: 'SELLER' },
+      role: 'SELLER',
       status: 'ACTIVE',
       ...(excludeIds.length > 0 ? { id: { notIn: excludeIds } } : {}),
     };
 
     if (keyword?.trim()) {
-      where.shopName = { contains: keyword.trim(), mode: 'insensitive' };
+      where.shop = { name: { contains: keyword.trim(), mode: 'insensitive' } };
     }
 
     const sellers = await this.prisma.user.findMany({
       where,
       select: {
         id: true,
-        shopName: true,
         name: true,
         avatar: true,
-        shopSetting: {
-          select: { logo: true, banner: true, description: true },
+        shop: {
+          select: { name: true, logo: true, banner: true, description: true },
         },
         _count: {
           select: {
-            sellerFollowers: true,
-            createdProducts: { where: { deletedAt: null, isPublic: true } },
+            followers: true,
+            products: { where: { deletedAt: null, isPublic: true } },
           },
         },
       },
-      orderBy: { sellerFollowers: { _count: 'desc' } },
+      orderBy: { followers: { _count: 'desc' } },
       take: 20,
     });
 
@@ -153,25 +156,24 @@ export class SellerFollowService {
     const followingIds = new Set(following.map((f) => f.sellerId));
 
     const sellers = await this.prisma.user.findMany({
-      where: { role: { name: 'SELLER' }, status: 'ACTIVE' },
+      where: { role: 'SELLER', status: 'ACTIVE' },
       select: {
         id: true,
-        shopName: true,
         name: true,
         avatar: true,
-        shopSetting: {
-          select: { logo: true, banner: true, description: true },
+        shop: {
+          select: { name: true, logo: true, banner: true, description: true },
         },
         _count: {
           select: {
-            sellerFollowers: true,
-            createdProducts: { where: { deletedAt: null, isPublic: true } },
+            followers: true,
+            products: { where: { deletedAt: null, isPublic: true } },
           },
         },
       },
       orderBy: [
-        { sellerFollowers: { _count: 'desc' } },
-        { createdProducts: { _count: 'desc' } },
+        { followers: { _count: 'desc' } },
+        { products: { _count: 'desc' } },
       ],
       take: 8,
     });

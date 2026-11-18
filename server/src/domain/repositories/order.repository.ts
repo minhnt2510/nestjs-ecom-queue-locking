@@ -6,7 +6,6 @@ import { PrismaService } from '../../core/prisma/prisma.service.js';
 import {
   DEFAULT_SLA,
   ORDER_SLA,
-  SLA_LIMITS,
   orderSla,
   type ShopSla,
 } from '../orders/order-sla.js';
@@ -33,7 +32,6 @@ export class OrderRepository {
     return this.prisma.order.findMany({
       where: {
         userId,
-        deletedAt: null,
         ...(status ? { status: status as OrderStatus } : {}),
       },
       include: orderInclude,
@@ -44,7 +42,7 @@ export class OrderRepository {
 
   async findByIdForUser(id: number, userId: number) {
     return this.prisma.order.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, userId },
       include: orderInclude,
       omit: { checkoutKey: true },
     });
@@ -58,18 +56,10 @@ export class OrderRepository {
    */
   async findAllManage(userId: number, roleName: string) {
     const where: Prisma.OrderWhereInput = {
-      deletedAt: null,
       ...(roleName === ROLES.ADMIN
         ? {}
         : {
-            OR: [
-              { createdById: userId },
-              {
-                snapshots: {
-                  every: { sku: { product: { createdById: userId } } },
-                },
-              },
-            ],
+            sellerId: userId,
           }),
     };
     return this.prisma.order.findMany({
@@ -89,12 +79,7 @@ export class OrderRepository {
     roleName: string,
   ): Prisma.OrderWhereInput {
     if (roleName === ROLES.ADMIN) return {};
-    return {
-      OR: [
-        { createdById: userId },
-        { snapshots: { every: { sku: { product: { createdById: userId } } } } },
-      ],
-    };
+    return { sellerId: userId };
   }
 
   /** Danh sách đơn quản lý có lọc, tìm kiếm, phân trang và đếm theo trạng thái (Đ1.5). */
@@ -107,10 +92,10 @@ export class OrderRepository {
     const qId = q && /^#?\d+$/.test(q) ? Number(q.replace('#', '')) : undefined;
     const base: Prisma.OrderWhereInput = {
       AND: [
-        { deletedAt: null },
+        {},
         this.manageScope(userId, roleName),
         filters.shopId && roleName === ROLES.ADMIN
-          ? { createdById: filters.shopId }
+          ? { sellerId: filters.shopId }
           : {},
         filters.paymentMethod ? { paymentMethod: filters.paymentMethod } : {},
         filters.from || filters.to
@@ -168,7 +153,7 @@ export class OrderRepository {
     const now = new Date();
     const isAdmin = roleName === ROLES.ADMIN;
     const shopOf = (o: (typeof items)[number]) =>
-      isAdmin ? (o.createdById ?? 0) : userId;
+      isAdmin ? o.sellerId : userId;
     const slas = await this.slaByShop(items.map(shopOf));
     return {
       items: items.map((o) => ({
@@ -202,22 +187,9 @@ export class OrderRepository {
     return n > 0;
   }
 
-  /** GĐ4.4: hạn xử lý của các shop (shop chưa có cài đặt dùng mặc định của sàn). */
-  async slaByShop(shopIds: number[]): Promise<Map<number, ShopSla>> {
-    const ids = [...new Set(shopIds)];
-    const rows = ids.length
-      ? await this.prisma.shopSetting.findMany({
-          where: { sellerId: { in: ids } },
-          select: { sellerId: true, confirmHours: true, handoverHours: true },
-        })
-      : [];
-    const map = new Map<number, ShopSla>(ids.map((id) => [id, DEFAULT_SLA]));
-    for (const r of rows)
-      map.set(r.sellerId, {
-        confirmHours: r.confirmHours,
-        handoverHours: r.handoverHours,
-      });
-    return map;
+  /** GĐ4.4: hạn xử lý — hằng số chung của sàn cho mọi shop. */
+  slaByShop(shopIds: number[]): Promise<Map<number, ShopSla>> {
+    return Promise.resolve(new Map(shopIds.map((id) => [id, DEFAULT_SLA])));
   }
 
   /** GĐ4.6: đơn của shop đặt từ `since`, kèm lịch sử trạng thái, để tính chỉ số vận hành. */
@@ -225,7 +197,7 @@ export class OrderRepository {
     return this.prisma.order.findMany({
       where: {
         AND: [
-          { deletedAt: null, createdAt: { gte: since } },
+          { createdAt: { gte: since } },
           this.manageScope(userId, roleName),
         ],
       },
@@ -234,80 +206,44 @@ export class OrderRepository {
         createdAt: true,
         history: {
           select: {
-            newStatus: true,
+            status: true,
             createdAt: true,
-            actorType: true,
-            reason: true,
+            actor: true,
+            note: true,
           },
         },
       },
     });
   }
 
-  /**
-   * GĐ4.5: đơn quá hạn xác nhận cần tự hủy (chỉ đơn đặt từ mốc áp dụng), theo hạn xác nhận của từng shop.
-   * Lọc thô bằng hạn ngắn nhất cho phép, rồi so từng đơn với hạn của shop.
-   */
+  /** GĐ4.5: đơn quá hạn xác nhận cần tự hủy (chỉ đơn đặt từ mốc áp dụng). */
   async findOverdueUnconfirmed(
     now: Date,
     limit = 100,
   ): Promise<Array<{ id: number; confirmHours: number }>> {
+    const { confirmHours } = DEFAULT_SLA;
     const rows = await this.prisma.order.findMany({
       where: {
-        deletedAt: null,
         status: 'PENDING_CONFIRMATION',
         createdAt: {
           gte: ORDER_SLA.autoCancelFrom,
-          lt: new Date(now.getTime() - SLA_LIMITS.confirmHours.min * 3_600_000),
+          lte: new Date(now.getTime() - confirmHours * 3_600_000),
         },
       },
-      select: {
-        id: true,
-        createdAt: true,
-        createdById: true,
-        snapshots: {
-          take: 1,
-          select: {
-            sku: { select: { product: { select: { createdById: true } } } },
-          },
-        },
-      },
+      select: { id: true },
       orderBy: { createdAt: 'asc' },
-      take: limit * 5,
+      take: limit,
     });
-    // Shop bán = chủ sản phẩm trong đơn (đơn đã tách theo shop); thiếu thì dùng createdById.
-    const shopOf = (r: (typeof rows)[number]) =>
-      r.snapshots[0]?.sku.product.createdById ?? r.createdById ?? 0;
-    const slas = await this.slaByShop(rows.map(shopOf));
-    return rows
-      .map((r) => ({
-        id: r.id,
-        createdAt: r.createdAt,
-        confirmHours: (slas.get(shopOf(r)) ?? DEFAULT_SLA).confirmHours,
-      }))
-      .filter(
-        (r) =>
-          r.createdAt.getTime() + r.confirmHours * 3_600_000 <= now.getTime(),
-      )
-      .slice(0, limit)
-      .map(({ id, confirmHours }) => ({ id, confirmHours }));
+    return rows.map(({ id }) => ({ id, confirmHours }));
   }
 
   async findOneManage(id: number, userId: number, roleName: string) {
     const where: Prisma.OrderWhereInput = {
       id,
-      deletedAt: null,
       ...(roleName === ROLES.ADMIN
         ? {}
         : {
-            OR: [
-              { createdById: userId },
-              {
-                snapshots: {
-                  every: { sku: { product: { createdById: userId } } },
-                },
-              },
-            ],
+            sellerId: userId,
           }),
     };
     return this.prisma.order.findFirst({
@@ -327,21 +263,12 @@ export class OrderRepository {
     });
   }
 
-  /** Lấy danh sách sellerId sở hữu sản phẩm trong đơn hàng */
+  /** Shop bán của đơn (mỗi đơn thuộc đúng một shop). */
   async getSellerIds(orderId: number): Promise<number[]> {
-    const rows = await this.prisma.productSKUSnapshot.findMany({
-      where: { orderId },
-      select: {
-        sku: { select: { product: { select: { createdById: true } } } },
-      },
-      distinct: ['skuId'],
+    const o = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      select: { sellerId: true },
     });
-    return [
-      ...new Set(
-        rows
-          .map((r) => r.sku.product.createdById)
-          .filter((id): id is number => id != null),
-      ),
-    ];
+    return o ? [o.sellerId] : [];
   }
 }

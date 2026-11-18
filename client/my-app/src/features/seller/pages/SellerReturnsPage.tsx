@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { EvidenceGallery } from '../../returns/components/EvidenceGallery';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Flag, ImagePlus, MessageCircle, X } from 'lucide-react';
+import { ArrowRight, Flag, MessageCircle } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import clsx from 'clsx';
@@ -22,7 +22,6 @@ import { Dialog } from '../../../shared/ui/Dialog';
 import { isNoGoodsReason, RETURN_REASON, RETURN_STATUS, SHOP_RESPONSE_HOURS } from '../../returns/lib/returnLabels';
 import { RefundStatus } from '../../returns/components/RefundStatus';
 import { formatVND } from '../../../shared/lib/format';
-import { isVideo, mediaSrc, uploadEvidence } from '../../../shared/lib/media';
 
 type Status = NonNullable<SellerReturnsControllerListParams['status']>;
 type Ret = SellerReturnsControllerList200Item;
@@ -131,7 +130,7 @@ export function SellerReturnsPage() {
               </p>
             )}
             <RefundStatus
-              refunds={r.refunds}
+              refunds={r.refunds ?? []}
               canMark={(refund) => refund.method === 'COD_TRANSFER'}
               onMark={(refundId, body) => sellerReturnsControllerMarkRefundPaid(r.id, refundId, body)}
               onDone={refresh}
@@ -148,7 +147,6 @@ export function SellerReturnsPage() {
               <span>
                 Hoàn: <b className="text-ink">{formatVND(r.refundAmount)}</b>
                 {r.returnTrackingCode && <span className="text-ink-soft"> · mã chiều về {r.returnTrackingCode}</span>}
-                {r.sellerNote && <span className="text-ink-soft"> · ghi chú: {r.sellerNote}</span>}
               </span>
               <span className="flex gap-2">
                 <Button
@@ -255,25 +253,22 @@ function ReceiveDialog({ ret, onClose, onDone }: { ret: Ret; onClose: () => void
   );
 }
 
-/** UC25: ai khiếu nại, ở bước nào, lý do và bằng chứng của shop. */
+/** UC25: ai khiếu nại và lý do. */
 function DisputeInfo({ r }: { r: Ret }) {
   const byShop = r.disputedBy === 'SHOP';
   return (
     <div className="mt-2 rounded-md border border-line bg-paper-emit/60 px-2.5 py-2 text-xs text-ink">
       <p className="font-semibold">{byShop ? 'Shop đã khiếu nại lên sàn' : 'Người mua đã khiếu nại lên sàn'}</p>
-      <p className="mt-0.5 text-ink-soft">{byShop ? r.shopDisputeNote : r.disputeNote}</p>
-      {byShop && <EvidenceGallery items={r.shopDisputeImages ?? []} size={52} />}
+      <p className="mt-0.5 text-ink-soft">{r.disputeNote}</p>
     </div>
   );
 }
 
-/** UC25: shop khiếu nại yêu cầu trả hàng lên sàn, kèm lý do và ảnh/video bằng chứng. */
+/** UC25: shop khiếu nại yêu cầu trả hàng lên sàn, kèm lý do. */
 function ShopDisputeDialog({ ret, onClose, onDone }: { ret: Ret; onClose: () => void; onDone: () => void }) {
   const [note, setNote] = useState('');
-  const [files, setFiles] = useState<string[]>([]);
-  const [uploading, setUploading] = useState(false);
   const m = useMutation({
-    mutationFn: () => sellerReturnsControllerShopDispute(ret.id, { note: note.trim(), images: files }),
+    mutationFn: () => sellerReturnsControllerShopDispute(ret.id, { note: note.trim() }),
     onSuccess: () => {
       toast.success('Đã gửi khiếu nại lên sàn');
       onDone();
@@ -281,19 +276,6 @@ function ShopDisputeDialog({ ret, onClose, onDone }: { ret: Ret; onClose: () => 
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
-  const pick = async (list: FileList | null) => {
-    const picked = Array.from(list ?? []).slice(0, 6 - files.length);
-    if (!picked.length) return;
-    setUploading(true);
-    try {
-      const up = await uploadEvidence(picked);
-      setFiles((f) => [...f, ...up.map((u) => u.url)]);
-    } catch (err) {
-      toast.error(errorMessage(err));
-    } finally {
-      setUploading(false);
-    }
-  };
   return (
     <Dialog open onClose={() => !m.isPending && onClose()} title={`Khiếu nại yêu cầu #${ret.id} lên sàn`}>
       <div className="space-y-3 text-sm">
@@ -310,25 +292,8 @@ function ShopDisputeDialog({ ret, onClose, onDone }: { ret: Ret; onClose: () => 
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
-        <div className="flex flex-wrap gap-2">
-          {files.map((u) => (
-            <div key={u} className="relative h-14 w-14 overflow-hidden rounded border border-line">
-              {isVideo(u) ? <video src={mediaSrc(u)} muted className="h-full w-full object-cover" /> : <img src={mediaSrc(u)} alt="Bằng chứng" className="h-full w-full object-cover" />}
-              <button type="button" aria-label="Bỏ tệp" className="absolute right-0.5 top-0.5 rounded-full bg-black/60 p-0.5 text-white" onClick={() => setFiles((f) => f.filter((x) => x !== u))}>
-                <X size={11} />
-              </button>
-            </div>
-          ))}
-          {files.length < 6 && (
-            <label className={clsx('grid h-14 w-14 cursor-pointer place-items-center rounded border border-dashed border-line-strong text-ink-soft hover:border-accent hover:text-accent', uploading && 'opacity-60')}>
-              {uploading ? <span className="text-[10px]">Đang tải…</span> : <ImagePlus size={16} />}
-              <input type="file" hidden multiple accept="image/*,video/mp4,video/webm,video/quicktime" disabled={uploading} onChange={(e) => void pick(e.target.files)} />
-            </label>
-          )}
-        </div>
-        <p className="text-xs text-ink-soft">Ảnh/video bằng chứng (không bắt buộc, tối đa 6 tệp).</p>
         <div className="flex justify-end">
-          <Button className="btn--sm" disabled={note.trim().length < 10 || uploading} loading={m.isPending} onClick={() => m.mutate()}>
+          <Button className="btn--sm" disabled={note.trim().length < 10} loading={m.isPending} onClick={() => m.mutate()}>
             Gửi khiếu nại
           </Button>
         </div>

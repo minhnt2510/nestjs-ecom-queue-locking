@@ -288,22 +288,18 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
       navigate(productHref);
       return;
     }
-    // Không biết SKU (bài thật chỉ gắn sản phẩm) → mở trang sản phẩm để chọn phân loại, giữ ref bài đăng (GĐ7.6).
+    // Không biết SKU (bài thật chỉ gắn sản phẩm) → mở trang sản phẩm để chọn phân loại.
     if (!item.pinnedProduct.skuId) {
-      if (item.backendPostId) socialFeedApi.clickPost(item.backendPostId, item.pinnedProduct.id);
       navigate(productHref);
       return;
     }
-    addItem({ skuId: item.pinnedProduct.skuId, quantity: 1, refPostId: item.backendPostId });
+    addItem({ skuId: item.pinnedProduct.skuId, quantity: 1 });
   };
 
   // Luôn trỏ đến trang chi tiết sản phẩm nếu có pinnedProduct, bất kể bài seed hay bài thật.
   const productHref = item.pinnedProduct
-    ? `/products/${item.pinnedProduct.id}${item.backendPostId ? `?ref=post:${item.backendPostId}` : ''}`
+    ? `/products/${item.pinnedProduct.id}`
     : '#';
-  const trackClick = () => {
-    if (item.backendPostId && item.pinnedProduct) socialFeedApi.clickPost(item.backendPostId, item.pinnedProduct.id);
-  };
 
   // Claim voucher action (đồng bộ nút Lưu mã)
   const handleClaimVoucher = () => {
@@ -559,7 +555,6 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
                 >
                   <Link
                     to={productHref}
-                    onClick={trackClick}
                     className="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90 transition-opacity"
                   >
                     <img
@@ -803,7 +798,6 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
           <div className="rounded-sm border border-line bg-paper-emit/30 p-3 flex items-center justify-between gap-3 hover:border-line-strong transition-colors">
             <Link
               to={productHref}
-                    onClick={trackClick}
               className="flex items-center gap-3 min-w-0 flex-1"
             >
               <img

@@ -7,14 +7,10 @@ const cartItemInclude = {
     include: {
       product: {
         include: {
-          createdBy: { select: { id: true, name: true, shopName: true } },
-          translations: {
-            where: { deletedAt: null },
-            include: { language: true },
+          seller: {
+            select: { id: true, name: true, shop: { select: { name: true } } },
           },
-          brand: {
-            include: { translations: { where: { deletedAt: null } } },
-          },
+          brand: true,
         },
       },
     },
@@ -33,7 +29,7 @@ export class CartRepository {
     return this.prisma.cartItem.findMany({
       where: { userId },
       include: cartItemInclude,
-      orderBy: { createdAt: 'desc' },
+      orderBy: { id: 'asc' },
     });
   }
 
@@ -50,33 +46,29 @@ export class CartRepository {
     });
   }
 
-  /** Shop của người dùng: chính họ (chủ shop) + shop cha nếu là tài khoản con. */
-  private async ownShopIds(userId: number) {
-    const u = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { parentSellerId: true },
-    });
-    return [userId, ...(u?.parentSellerId ? [u.parentSellerId] : [])];
+  /** Shop của người dùng = chính tài khoản đó (không còn tài khoản phụ). */
+  private ownShopIds(userId: number) {
+    return [userId];
   }
 
   /** Chống tự mua: SKU thuộc shop của chính người dùng? */
   async isOwnShopSku(userId: number, skuId: number) {
-    const shopIds = await this.ownShopIds(userId);
+    const shopIds = this.ownShopIds(userId);
     return (
       (await this.prisma.sKU.count({
-        where: { id: skuId, product: { createdById: { in: shopIds } } },
+        where: { id: skuId, product: { sellerId: { in: shopIds } } },
       })) > 0
     );
   }
 
   /** Chống tự mua: giỏ (hoặc các dòng được chọn) có sản phẩm của shop mình? */
   async hasOwnShopItems(userId: number, cartItemIds?: number[]) {
-    const shopIds = await this.ownShopIds(userId);
+    const shopIds = this.ownShopIds(userId);
     const count = await this.prisma.cartItem.count({
       where: {
         userId,
         ...(cartItemIds?.length ? { id: { in: cartItemIds } } : {}),
-        sku: { product: { createdById: { in: shopIds } } },
+        sku: { product: { sellerId: { in: shopIds } } },
       },
     });
     return count > 0;
@@ -88,33 +80,17 @@ export class CartRepository {
     });
   }
 
+  /** `_refPostId` (bài đăng dẫn tới) không còn được lưu. */
   async upsertItem(
     userId: number,
     skuId: number,
     quantity: number,
-    refPostId?: number,
+    _refPostId?: number,
   ) {
-    // GĐ7.6: chỉ nhận ref là bài đăng của chính shop bán SKU (tránh gán nhầm bài của shop khác).
-    let ref: number | undefined;
-    if (refPostId) {
-      const ok = await this.prisma.sellerPost.count({
-        where: {
-          id: refPostId,
-          deletedAt: null,
-          seller: {
-            createdProducts: { some: { skus: { some: { id: skuId } } } },
-          },
-        },
-      });
-      if (ok) ref = refPostId;
-    }
     return this.prisma.cartItem.upsert({
       where: { userId_skuId: { userId, skuId } },
-      create: { userId, skuId, quantity, refPostId: ref ?? null },
-      update: {
-        quantity: { increment: quantity },
-        ...(ref ? { refPostId: ref } : {}),
-      },
+      create: { userId, skuId, quantity },
+      update: { quantity: { increment: quantity } },
     });
   }
 

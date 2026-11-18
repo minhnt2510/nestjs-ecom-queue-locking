@@ -15,23 +15,16 @@ export interface ManageOrderFilters {
 
 export const orderInclude = {
   // productId của SKU để trang chi tiết đơn dẫn tới đúng trang sản phẩm (viết đánh giá)
-  snapshots: { include: { sku: { select: { productId: true } } } },
-  // GĐ3: vận đơn và hành trình (seller/buyer/admin cùng đọc)
-  shipment: true,
+  items: { include: { sku: { select: { productId: true } } } },
   history: {
     orderBy: { createdAt: 'desc' },
   },
-  createdBy: {
+  seller: {
     select: {
       id: true,
-      shopName: true,
+      name: true,
       avatar: true,
-      shopSetting: {
-        select: {
-          logo: true,
-          vacationMode: true,
-        },
-      },
+      shop: { select: { name: true, logo: true, vacationMode: true } },
     },
   },
 } satisfies Prisma.OrderInclude;

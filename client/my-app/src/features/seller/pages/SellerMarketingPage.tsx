@@ -16,12 +16,11 @@ import {
 } from '../../../api/hooks';
 import { Button } from '../../../shared/ui/Button';
 import { Dialog } from '../../../shared/ui/Dialog';
-import { formatVND, pickName } from '../../../shared/lib/format';
+import { formatVND } from '../../../shared/lib/format';
 
 type Promotion = PromotionControllerFindAll200Item;
 type PromoType = PromotionControllerCreateBody['type'];
 type DiscountKind = NonNullable<PromotionControllerCreateBody['discountType']>;
-type Audience = NonNullable<PromotionControllerCreateBody['audience']>;
 type ComboKind = NonNullable<PromotionControllerCreateBody['comboType']>;
 
 type FlashRow = { skuId: number; salePrice: string; quota: string; perUserLimit: string; sold: number };
@@ -41,7 +40,6 @@ type FormState = {
   maxDiscount: string;
   minOrderValue: string;
   perUserLimit: string;
-  audience: Audience;
   voucherScope: 'SHOP' | 'PRODUCTS';
   comboType: ComboKind;
   comboBuyQty: string;
@@ -65,7 +63,6 @@ const emptyForm: FormState = {
   maxDiscount: '',
   minOrderValue: '',
   perUserLimit: '',
-  audience: 'ALL',
   voucherScope: 'SHOP',
   comboType: 'MULTI_BUY',
   comboBuyQty: '2',
@@ -87,13 +84,6 @@ const TYPE_BADGE: Record<Promotion['type'], string> = {
   DISCOUNT: 'bg-gold/10 text-gold',
   FLASH_SALE: 'bg-error/10 text-error',
   COMBO: 'bg-success/10 text-success',
-};
-
-const AUDIENCE_LABELS: Record<Audience, string> = {
-  ALL: 'Mọi người',
-  FOLLOWERS: 'Người theo dõi shop',
-  NEW_BUYERS: 'Khách mua lần đầu',
-  RETURNING: 'Khách đã từng mua',
 };
 
 const COMBO_LABELS: Record<ComboKind, string> = {
@@ -145,7 +135,6 @@ function conditionText(p: Promotion): string {
   if (p.type === 'VOUCHER') {
     if (p.minOrderValue > 0) parts.push(`Đơn từ ${formatVND(p.minOrderValue)}`);
     if (p.perUserLimit) parts.push(`${p.perUserLimit} lượt/người`);
-    if (p.audience !== 'ALL') parts.push(AUDIENCE_LABELS[p.audience]);
     if (p.products?.length) parts.push(`${p.products.length} sản phẩm`);
   } else if (p.type === 'FLASH_SALE' && p.flashItems?.length) {
     const sold = p.flashItems.reduce((a, f) => a + f.sold, 0);
@@ -225,7 +214,7 @@ export function SellerMarketingPage() {
   const skuIndex = useMemo(() => {
     const map = new Map<number, { productName: string; value: string; price: number; stock: number; productId: number }>();
     for (const p of products) {
-      const name = pickName(p.translations) ?? p.sku;
+      const name = p.name;
       for (const s of p.skus ?? []) map.set(s.id, { productName: name, value: s.value, price: s.price, stock: s.stock, productId: p.id });
     }
     return map;
@@ -252,7 +241,6 @@ export function SellerMarketingPage() {
       maxDiscount: p.maxDiscount != null ? String(p.maxDiscount) : '',
       minOrderValue: p.minOrderValue ? String(p.minOrderValue) : '',
       perUserLimit: p.perUserLimit != null ? String(p.perUserLimit) : '',
-      audience: p.audience,
       voucherScope: p.type === 'VOUCHER' && p.products?.length ? 'PRODUCTS' : 'SHOP',
       comboType: p.comboType ?? 'MULTI_BUY',
       comboBuyQty: p.comboBuyQty != null ? String(p.comboBuyQty) : '2',
@@ -288,7 +276,6 @@ export function SellerMarketingPage() {
           minOrderValue: num(f.minOrderValue) ?? 0,
           maxUses: num(f.maxUses) ?? null,
           perUserLimit: num(f.perUserLimit) ?? null,
-          audience: f.audience,
           productIds: f.voucherScope === 'PRODUCTS' ? f.productIds : [],
         };
       case 'DISCOUNT':
@@ -393,7 +380,7 @@ export function SellerMarketingPage() {
                         })
                       }
                     />
-                    <span className="truncate">{pickName(p.translations) ?? p.sku}</span>
+                    <span className="truncate">{p.name}</span>
                   </label>
                 </li>
               );
@@ -453,7 +440,7 @@ export function SellerMarketingPage() {
                               }
                             />
                             <span className="min-w-0">
-                              <span className="block max-w-[180px] truncate font-semibold text-ink">{pickName(p.translations) ?? p.sku}</span>
+                              <span className="block max-w-[180px] truncate font-semibold text-ink">{p.name}</span>
                               <span className="text-ink-soft">{s.value}</span>
                               {row && row.sold > 0 && <span className="ml-1 text-error">· đã bán {row.sold}</span>}
                             </span>
@@ -713,14 +700,6 @@ export function SellerMarketingPage() {
                   <div>
                     <label className="field-label" htmlFor="promo-peruser">Lượt mỗi người</label>
                     <input id="promo-peruser" className="input tnum" type="number" min={1} placeholder="Không giới hạn" value={form.perUserLimit} onChange={(e) => setForm({ ...form, perUserLimit: e.target.value })} />
-                  </div>
-                  <div>
-                    <label className="field-label" htmlFor="promo-audience">Đối tượng</label>
-                    <select id="promo-audience" className="input" value={form.audience} onChange={(e) => setForm({ ...form, audience: e.target.value as Audience })}>
-                      {(Object.keys(AUDIENCE_LABELS) as Audience[]).map((a) => (
-                        <option key={a} value={a}>{AUDIENCE_LABELS[a]}</option>
-                      ))}
-                    </select>
                   </div>
                 </div>
                 <fieldset className="flex flex-wrap gap-4 text-sm">

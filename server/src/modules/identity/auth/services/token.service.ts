@@ -15,22 +15,13 @@ export class TokenService {
   async generateAccessToken(payload: {
     sub: number;
     email: string;
-    roleId: number;
     roleName: string;
     shopId: number;
   }): Promise<string> {
     return this.jwtService.signAsync(payload, { expiresIn: '15m' });
   }
 
-  /** Refresh token lưu kèm thông tin thiết bị đăng nhập (deviceToken, IP, user-agent). */
-  async generateRefreshToken(
-    userId: number,
-    device: {
-      deviceToken?: string | null;
-      ip?: string | null;
-      userAgent?: string | null;
-    } = {},
-  ): Promise<string> {
+  async generateRefreshToken(userId: number): Promise<string> {
     const token = await this.jwtService.signAsync(
       { sub: userId, jti: randomUUID() },
       { expiresIn: '7d' },
@@ -42,9 +33,6 @@ export class TokenService {
     await this.refreshTokenRepository.create({
       token,
       expiresAt,
-      deviceToken: device.deviceToken ?? null,
-      ip: device.ip ?? null,
-      userAgent: device.userAgent ?? null,
       user: { connect: { id: userId } },
     });
 
@@ -63,10 +51,9 @@ export class TokenService {
     return this.jwtService.verifyAsync<{ sub: number }>(token);
   }
 
-  /** Đổi refresh token mới, giữ thông tin thiết bị của phiên cũ. */
   async rotateRefreshToken(oldToken: string, userId: number): Promise<string> {
-    const old = await this.refreshTokenRepository.deleteByToken(oldToken);
-    return this.generateRefreshToken(userId, old);
+    await this.refreshTokenRepository.deleteByToken(oldToken);
+    return this.generateRefreshToken(userId);
   }
 
   async deleteRefreshToken(token: string): Promise<void> {

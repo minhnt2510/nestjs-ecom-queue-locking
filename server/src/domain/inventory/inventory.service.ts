@@ -11,9 +11,10 @@ import {
 } from '../../../generated/prisma/client.js';
 import { DomainEventsService } from '../../core/events/domain-events.service.js';
 import { MessageService } from '../../core/i18n/messages.js';
+import { checkoutItems } from '../payments/checkout-snapshot.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 
-/** Ngưỡng "sắp hết" mặc định khi SKU chưa đặt `lowStockThreshold`. */
+/** Ngưỡng "sắp hết" chung cho mọi SKU. */
 export const DEFAULT_LOW_STOCK_THRESHOLD = 5;
 
 export type InventoryReference =
@@ -35,7 +36,6 @@ export interface StockChange {
 type SkuRow = {
   stock: number;
   shopId: number | null;
-  lowStockThreshold: number | null;
 };
 
 /**
@@ -67,7 +67,7 @@ export class InventoryService {
            AND s."deletedAt" IS NULL
            AND s."stock" >= ${qty}
            ${change.expectedStock !== undefined ? Prisma.sql`AND s."stock" = ${change.expectedStock}` : Prisma.empty}
-        RETURNING s."stock", p."createdById" AS "shopId", s."lowStockThreshold"`;
+        RETURNING s."stock", p."sellerId" AS "shopId"`;
     } else {
       rows = await tx.$queryRaw<SkuRow[]>`
         UPDATE "SKU" s
@@ -75,7 +75,7 @@ export class InventoryService {
           FROM "Product" p
          WHERE s."id" = ${change.skuId} AND p."id" = s."productId"
            ${change.expectedStock !== undefined ? Prisma.sql`AND s."stock" = ${change.expectedStock}` : Prisma.empty}
-        RETURNING s."stock", p."createdById" AS "shopId", s."lowStockThreshold"`;
+        RETURNING s."stock", p."sellerId" AS "shopId"`;
     }
     const row = rows[0];
     if (!row) {
@@ -86,9 +86,9 @@ export class InventoryService {
       }
       throw new BadRequestException(this.messages.t('insufficientStock'));
     }
-    await this.record(tx, change, row.stock, row.shopId);
+    await this.record(tx, change);
 
-    const threshold = row.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD;
+    const threshold = DEFAULT_LOW_STOCK_THRESHOLD;
     const before = row.stock - change.delta;
     if (change.delta < 0 && before > threshold && row.stock <= threshold) {
       await this.events.emit(tx, {
@@ -127,44 +127,26 @@ export class InventoryService {
     stock: number,
     actorId?: number | null,
   ) {
-    const sku = await tx.sKU.findUnique({
-      where: { id: skuId },
-      select: { product: { select: { createdById: true } } },
+    void stock;
+    void actorId;
+    await this.record(tx, {
+      skuId,
+      delta: stock,
+      type: 'INITIAL',
+      referenceType: 'SKU',
+      referenceId: skuId,
     });
-    await this.record(
-      tx,
-      {
-        skuId,
-        delta: stock,
-        type: 'INITIAL',
-        referenceType: 'SKU',
-        referenceId: skuId,
-        reason: 'Tồn ban đầu khi tạo SKU',
-        actorId,
-      },
-      stock,
-      sku?.product.createdById ?? null,
-    );
   }
 
-  private async record(
-    tx: Prisma.TransactionClient,
-    change: StockChange,
-    stockAfter: number,
-    shopId: number | null,
-  ) {
+  private async record(tx: Prisma.TransactionClient, change: StockChange) {
     try {
       await tx.inventoryMovement.create({
         data: {
           skuId: change.skuId,
-          shopId,
           type: change.type,
           quantity: change.delta,
-          stockAfter,
-          reason: change.reason ?? null,
-          referenceType: change.referenceType ?? null,
-          referenceId: change.referenceId ?? null,
-          actorId: change.actorId ?? null,
+          refType: change.referenceType ?? null,
+          refId: change.referenceId ?? null,
         },
       });
     } catch (error) {
@@ -191,20 +173,12 @@ export class InventoryService {
     const q = filter.q?.trim();
     const where: Prisma.SKUWhereInput = {
       deletedAt: null,
-      product: { createdById: shopId, deletedAt: null },
+      product: { sellerId: shopId, deletedAt: null },
       ...(q
         ? {
             OR: [
               { value: { contains: q, mode: 'insensitive' } },
-              { sellerSku: { contains: q, mode: 'insensitive' } },
-              { barcode: { contains: q } },
-              {
-                product: {
-                  translations: {
-                    some: { name: { contains: q, mode: 'insensitive' } },
-                  },
-                },
-              },
+              { product: { name: { contains: q, mode: 'insensitive' } } },
             ],
           }
         : {}),
@@ -215,38 +189,25 @@ export class InventoryService {
       select: {
         id: true,
         value: true,
-        sellerSku: true,
-        barcode: true,
         price: true,
         stock: true,
-        lowStockThreshold: true,
-        images: true,
+        image: true,
         productId: true,
-        product: {
-          select: {
-            translations: {
-              where: { deletedAt: null },
-              select: { name: true },
-              take: 1,
-            },
-          },
-        },
+        product: { select: { name: true } },
       },
     });
     const reserved = await this.reservedBySku(skus.map((s) => s.id));
     const rows = skus
       .map((s) => {
-        const threshold = s.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD;
+        const threshold = DEFAULT_LOW_STOCK_THRESHOLD;
         const held = reserved.get(s.id) ?? 0;
         return {
           skuId: s.id,
           productId: s.productId,
-          productName: s.product.translations[0]?.name ?? '',
+          productName: s.product.name,
           value: s.value,
-          sellerSku: s.sellerSku,
-          barcode: s.barcode,
           price: s.price,
-          images: s.images,
+          image: s.image,
           available: s.stock,
           reserved: held,
           onHand: s.stock + held,
@@ -271,15 +232,17 @@ export class InventoryService {
   /** Số lượng đang giữ cho các giao dịch VNPAY chưa hết hạn (đã trừ khỏi `stock`). */
   private async reservedBySku(skuIds: number[]) {
     if (skuIds.length === 0) return new Map<number, number>();
-    const rows = await this.prisma.paymentIntentItem.groupBy({
-      by: ['skuId'],
-      where: {
-        skuId: { in: skuIds },
-        paymentIntent: { status: 'PENDING', expiresAt: { gt: new Date() } },
-      },
-      _sum: { quantity: true },
+    const intents = await this.prisma.paymentIntent.findMany({
+      where: { status: 'PENDING', expiresAt: { gt: new Date() } },
+      select: { checkout: true },
     });
-    return new Map(rows.map((r) => [r.skuId, r._sum.quantity ?? 0]));
+    const wanted = new Set(skuIds);
+    const held = new Map<number, number>();
+    for (const it of intents.flatMap((i) => checkoutItems(i.checkout))) {
+      if (wanted.has(it.skuId))
+        held.set(it.skuId, (held.get(it.skuId) ?? 0) + it.quantity);
+    }
+    return held;
   }
 
   async history(shopId: number, skuId: number, page: number, limit: number) {
@@ -349,11 +312,11 @@ export class InventoryService {
       select: {
         id: true,
         deletedAt: true,
-        product: { select: { createdById: true } },
+        product: { select: { sellerId: true } },
       },
     });
     if (!sku) throw new NotFoundException('Không tìm thấy SKU.');
-    if (sku.product.createdById !== shopId)
+    if (sku.product.sellerId !== shopId)
       throw new ForbiddenException(this.messages.t('permissionDenied'));
     return sku;
   }
@@ -367,7 +330,7 @@ export class InventoryService {
         FROM "SKU" s
         JOIN "Product" p ON p."id" = s."productId"
         LEFT JOIN "InventoryMovement" m ON m."skuId" = s."id"
-       ${shopId !== undefined ? Prisma.sql`WHERE p."createdById" = ${shopId}` : Prisma.empty}
+       ${shopId !== undefined ? Prisma.sql`WHERE p."sellerId" = ${shopId}` : Prisma.empty}
        GROUP BY s."id", s."stock"
       HAVING s."stock" <> COALESCE(SUM(m."quantity"), 0)
        ORDER BY s."id"`;

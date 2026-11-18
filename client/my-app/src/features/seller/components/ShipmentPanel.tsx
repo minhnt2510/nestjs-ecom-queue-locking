@@ -13,7 +13,8 @@ import { fulfillmentControllerPrint } from '../../../api/hooks';
 import { printLabels } from './printOrders';
 import { formatVND, shipmentStatusLabel } from '../../../shared/lib/format';
 import { Button } from '../../../shared/ui/Button';
-import { ShipmentTracking, type ShipmentView } from '../../orders/components/ShipmentTracking';
+import { ShipmentTracking } from '../../orders/components/ShipmentTracking';
+import { shipmentOf, type OrderShipmentCols } from '../../orders/lib/shipment';
 
 type SimStatus = SellerShipmentControllerSimulateBody['status'];
 
@@ -22,33 +23,22 @@ const NEXT_SIM: Record<string, SimStatus[]> = {
   CREATED: ['PICKING'],
   PICKING: ['IN_TRANSIT', 'FAILED'],
   IN_TRANSIT: ['DELIVERED', 'FAILED'],
-  FAILED: ['IN_TRANSIT', 'RETURNING'],
-  RETURNING: ['RETURNED'],
+  FAILED: ['IN_TRANSIT', 'RETURNED'],
 };
 const SIM_LABEL: Record<SimStatus, string> = {
   PICKING: 'Shipper lấy hàng',
   IN_TRANSIT: 'Đang vận chuyển / giao lại',
   DELIVERED: 'Giao thành công',
   FAILED: 'Giao thất bại',
-  RETURNING: 'Bắt đầu hoàn hàng',
   RETURNED: 'Đã hoàn về shop',
 };
 
-export interface ShipmentPanelOrder {
+export interface ShipmentPanelOrder extends OrderShipmentCols {
   id: number;
   status: string;
   shippingName?: string | null;
   shippingPhone?: string | null;
   shippingAddress?: string | null;
-  totalAmount?: number | null;
-  paymentMethod?: string | null;
-  shipment?: (ShipmentView & {
-    fee: number;
-    codAmount: number;
-    weightGram: number;
-    fromProvinceCode: string | null;
-    toProvinceCode: string | null;
-  }) | null;
 }
 
 /**
@@ -63,7 +53,8 @@ export function ShipmentPanel({ order }: { order: ShipmentPanelOrder }) {
     staleTime: 600_000,
   });
   const areaName = (code: string | null | undefined) => areas.find((a) => a.code === code)?.name ?? code ?? '—';
-  const shipment = order.shipment && order.shipment.status !== 'CANCELLED' ? order.shipment : null;
+  const current = shipmentOf(order);
+  const shipment = current && current.status !== 'CANCELLED' ? current : null;
 
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: [`/seller/orders/${order.id}`] });
@@ -127,7 +118,7 @@ export function ShipmentPanel({ order }: { order: ShipmentPanelOrder }) {
   if (!shipment) {
     return (
       <div className="space-y-3 text-sm">
-        {order.shipment?.status === 'CANCELLED' && <p className="text-ink-soft">Vận đơn trước đã hủy.</p>}
+        {current?.status === 'CANCELLED' && <p className="text-ink-soft">Vận đơn trước đã hủy.</p>}
         {order.status === 'PENDING_PICKUP' ? (
           <>
             <p className="text-ink-soft">Tạo vận đơn để hãng đến lấy hàng. Trạng thái đơn sẽ tự cập nhật theo hành trình.</p>
@@ -148,10 +139,8 @@ export function ShipmentPanel({ order }: { order: ShipmentPanelOrder }) {
   return (
     <div className="space-y-4 text-sm">
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1">
-        <dt className="text-ink-soft">Tuyến</dt>
-        <dd>{areaName(shipment.fromProvinceCode)} → {areaName(shipment.toProvinceCode)}</dd>
-        <dt className="text-ink-soft">Khối lượng</dt>
-        <dd>{shipment.weightGram.toLocaleString('vi-VN')} g</dd>
+        <dt className="text-ink-soft">Giao đến</dt>
+        <dd>{areaName(shipment.toProvinceCode)}</dd>
         <dt className="text-ink-soft">Phí ship</dt>
         <dd>{formatVND(shipment.fee)}</dd>
         <dt className="text-ink-soft">Thu hộ (COD)</dt>

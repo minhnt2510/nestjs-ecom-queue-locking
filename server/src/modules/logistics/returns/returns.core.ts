@@ -62,11 +62,12 @@ export function isNoGoodsReason(reason: string) {
  * trả khác (đã trả một phần nghĩa là đã nhận hàng). Hoàn cả phí ship người mua đã trả.
  */
 export function notReceivedRequest(
-  snapshots: Array<{ id: number; quantity: number }>,
+  items: Array<{ id: number; quantity: number }>,
   held: Map<number, number>,
-  order: { totalAmount: number; shippingFee: number; shippingDiscount: number },
+  /** shippingFee đã trừ giảm phí ship */
+  order: { total: number; shippingFee: number },
 ): { items: RequestedLine[]; shippingRefund: number; error: string | null } {
-  const anyHeld = snapshots.some((s) => (held.get(s.id) ?? 0) > 0);
+  const anyHeld = items.some((s) => (held.get(s.id) ?? 0) > 0);
   if (anyHeld)
     return {
       items: [],
@@ -75,11 +76,8 @@ export function notReceivedRequest(
         'Đơn đã có sản phẩm được trả hàng nên không thể báo chưa nhận được hàng.',
     };
   return {
-    items: snapshots.map((s) => ({ snapshotId: s.id, quantity: s.quantity })),
-    shippingRefund: Math.max(
-      0,
-      Math.min(order.totalAmount, order.shippingFee - order.shippingDiscount),
-    ),
+    items: items.map((s) => ({ snapshotId: s.id, quantity: s.quantity })),
+    shippingRefund: Math.max(0, Math.min(order.total, order.shippingFee)),
     error: null,
   };
 }
@@ -124,13 +122,13 @@ export interface ReturnLine {
  * Tổng hoàn không vượt `maxRefund` (tiền hàng của đơn sau giảm, không gồm phí ship).
  */
 export function buildReturnLines(
-  snapshots: SnapshotLine[],
+  items: SnapshotLine[],
   requested: RequestedLine[],
   held: Map<number, number>,
   maxRefund: number,
 ): { lines: ReturnLine[]; total: number; errors: string[] } {
   const errors: string[] = [];
-  const byId = new Map(snapshots.map((s) => [s.id, s]));
+  const byId = new Map(items.map((s) => [s.id, s]));
   const seen = new Set<number>();
   const lines: ReturnLine[] = [];
   if (!requested.length) errors.push('Chọn ít nhất một sản phẩm cần trả.');
@@ -189,4 +187,20 @@ export function canShopDispute(
   resolution: string | null | undefined,
 ) {
   return !resolution && (SHOP_DISPUTABLE as readonly string[]).includes(status);
+}
+
+/** Shop khiếu nại lên sàn: nội dung ghi vào disputeNote với tiền tố này (không còn cột riêng cho bên khiếu nại). */
+export const SHOP_DISPUTE_PREFIX = 'Shop khiếu nại: ';
+
+export function disputedByOf(r: {
+  disputeNote: string | null;
+}): 'SHOP' | 'BUYER' {
+  return r.disputeNote?.startsWith(SHOP_DISPUTE_PREFIX) ? 'SHOP' : 'BUYER';
+}
+
+/** Shop khiếu nại khi hàng trả đang về (đã có mã vận đơn chiều về) hay ngay từ lúc chờ shop xử lý. */
+export function disputedFromOf(r: {
+  returnTrackingCode: string | null;
+}): 'SHIPPING_BACK' | 'REQUESTED' {
+  return r.returnTrackingCode ? 'SHIPPING_BACK' : 'REQUESTED';
 }

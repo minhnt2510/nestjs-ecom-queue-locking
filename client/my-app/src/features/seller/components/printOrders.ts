@@ -26,7 +26,7 @@ export function printLabels(data: FulfillmentControllerPrint200, areas: Area[]) 
       const s = o.shipment;
       const code = s?.trackingCode ?? `DH${String(o.id).padStart(8, '0')}`;
       const carrier = s?.trackingCode ? 'Hãng vận chuyển mô phỏng (SIM)' : 'Shop tự giao';
-      const cod = s ? s.codAmount : o.paymentMethod === 'COD' ? o.totalAmount : 0;
+      const cod = s ? s.codAmount : o.paymentMethod === 'COD' ? o.total : 0;
       const fromProvince = s?.fromProvinceCode ?? o.sender.provinceCode;
       const toProvince = s?.toProvinceCode ?? o.shippingProvinceCode;
       const qty = o.items.reduce((n, i) => n + i.quantity, 0);
@@ -34,7 +34,7 @@ export function printLabels(data: FulfillmentControllerPrint200, areas: Area[]) 
       const verifyUrl = `${origin}/verify/order/${o.id}?c=${encodeURIComponent(o.verifyCode)}`;
       const rows = shown
         .map(
-          (i, idx) => `<tr><td class="c">${idx + 1}</td><td>${esc(i.productName)}<div class="muted">${esc(i.skuValue)}${i.sellerSku ? ` · SKU ${esc(i.sellerSku)}` : ''}</div></td><td class="c b">${i.quantity}</td></tr>`,
+          (i, idx) => `<tr><td class="c">${idx + 1}</td><td>${esc(i.productName)}<div class="muted">${esc(i.skuValue)}</div></td><td class="c b">${i.quantity}</td></tr>`,
         )
         .join('');
       const more = o.items.length > shown.length ? `<tr><td colspan="3" class="muted">… và ${o.items.length - shown.length} dòng hàng khác</td></tr>` : '';
@@ -69,7 +69,6 @@ export function printLabels(data: FulfillmentControllerPrint200, areas: Area[]) 
     <div><span class="muted">Mã đơn</span> <b>#${o.id}</b></div>
     <div><span class="muted">Ngày đặt</span> ${esc(formatDateTime(o.createdAt))}</div>
     <div><span class="muted">Thanh toán</span> ${o.paymentMethod === 'COD' ? 'Tiền mặt khi nhận (COD)' : esc(o.paymentMethod)}</div>
-    ${s ? `<div><span class="muted">Khối lượng</span> ${s.weightGram} g</div>` : ''}
     <div><span class="muted">Tiền hàng</span> ${esc(formatVND(o.subtotal))} · <span class="muted">Phí ship</span> ${esc(formatVND(o.shippingFee))}</div>
   </div>
   <footer class="bottom">

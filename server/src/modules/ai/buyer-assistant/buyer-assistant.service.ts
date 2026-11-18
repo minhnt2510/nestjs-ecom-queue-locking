@@ -113,25 +113,25 @@ export class BuyerAssistantService {
 
   private async myOrders(userId: number): Promise<BuyerToolResult> {
     const rows = await this.prisma.order.findMany({
-      where: { userId, deletedAt: null },
+      where: { userId },
       orderBy: { createdAt: 'desc' },
       take: 5,
       select: {
         id: true,
         status: true,
-        totalAmount: true,
+        total: true,
         createdAt: true,
-        createdBy: { select: { shopName: true, name: true } },
-        snapshots: { select: { productName: true }, take: 2 },
+        seller: { select: { shop: { select: { name: true } }, name: true } },
+        items: { select: { productName: true }, take: 2 },
       },
     });
     const orders = rows.map((o) => ({
       id: o.id,
       status: o.status,
       statusLabel: ORDER_STATUS_LABEL[o.status] ?? o.status,
-      total: o.totalAmount,
-      shop: o.createdBy?.shopName ?? o.createdBy?.name ?? 'Shop',
-      products: o.snapshots.map((s) => s.productName),
+      total: o.total,
+      shop: o.seller?.shop?.name ?? o.seller?.name ?? 'Shop',
+      products: o.items.map((s) => s.productName),
       createdAt: o.createdAt.toISOString().slice(0, 10),
     }));
     return {
@@ -158,21 +158,22 @@ export class BuyerAssistantService {
       };
     // Lọc theo userId: không tra được đơn của người khác dù đoán đúng mã
     const o = await this.prisma.order.findFirst({
-      where: { id: orderId, userId, deletedAt: null },
+      where: { id: orderId, userId },
       select: {
         id: true,
         status: true,
-        totalAmount: true,
+        total: true,
         paymentMethod: true,
         createdAt: true,
-        createdBy: { select: { shopName: true, name: true } },
-        snapshots: { select: { productName: true, quantity: true } },
+        seller: { select: { shop: { select: { name: true } }, name: true } },
+        items: { select: { productName: true, quantity: true } },
         history: {
           orderBy: { createdAt: 'desc' },
           take: 1,
-          select: { newStatus: true, createdAt: true },
+          select: { status: true, createdAt: true },
         },
-        shipment: { select: { trackingCode: true, status: true } },
+        trackingCode: true,
+        shipmentStatus: true,
       },
     });
     if (!o)
@@ -189,14 +190,14 @@ export class BuyerAssistantService {
         id: o.id,
         status: o.status,
         statusLabel: ORDER_STATUS_LABEL[o.status] ?? o.status,
-        total: o.totalAmount,
+        total: o.total,
         paymentMethod: o.paymentMethod,
-        shop: o.createdBy?.shopName ?? o.createdBy?.name ?? 'Shop',
-        products: o.snapshots.map((s) => `${s.productName} x${s.quantity}`),
-        trackingCode: o.shipment?.trackingCode ?? null,
-        shipmentStatus: o.shipment?.status ?? null,
+        shop: o.seller?.shop?.name ?? o.seller?.name ?? 'Shop',
+        products: o.items.map((s) => `${s.productName} x${s.quantity}`),
+        trackingCode: o.trackingCode,
+        shipmentStatus: o.shipmentStatus,
         lastUpdate: last
-          ? `${ORDER_STATUS_LABEL[last.newStatus] ?? last.newStatus} lúc ${last.createdAt.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}`
+          ? `${ORDER_STATUS_LABEL[last.status] ?? last.status} lúc ${last.createdAt.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}`
           : null,
       },
       links: [{ label: `Xem đơn #${o.id}`, to: `/orders/${o.id}` }],
@@ -213,7 +214,6 @@ export class BuyerAssistantService {
         orderId: true,
         status: true,
         refundAmount: true,
-        deadlineAt: true,
         createdAt: true,
       },
     });

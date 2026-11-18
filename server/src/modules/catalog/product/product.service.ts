@@ -1,24 +1,15 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   contentChanges,
   parseAttributeFilter,
-} from '../../../domain/catalog/content-version.js';
+} from '../../../domain/catalog/content-changes.js';
 import { ROLES } from '../../../common/constants/role.constants.js';
 import { MessageService } from '../../../core/i18n/messages.js';
 import { BrandRepository } from '../../../domain/repositories/brand.repository.js';
 import { CategoryRepository } from '../../../domain/repositories/category.repository.js';
-import { LanguageRepository } from '../../../domain/repositories/language.repository.js';
 import { ProductRepository } from '../../../domain/repositories/product.repository.js';
 import { NotificationService } from '../../communication/notification/notification.service.js';
-import {
-  CreateProductDto,
-  UpdateProductDto,
-  UpsertProductTranslationDto,
-} from './dto/product.dto.js';
+import { CreateProductDto, UpdateProductDto } from './dto/product.dto.js';
 import { ProductListQueryDto } from './dto/product-query.dto.js';
 import { ProductReadRepository } from '../../../domain/repositories/product-read.repository.js';
 
@@ -29,7 +20,6 @@ export class ProductService {
     private readonly reads: ProductReadRepository,
     private readonly brandRepository: BrandRepository,
     private readonly categoryRepository: CategoryRepository,
-    private readonly languageRepository: LanguageRepository,
     private readonly messageService: MessageService,
     private readonly notificationService: NotificationService,
   ) {}
@@ -61,11 +51,7 @@ export class ProductService {
     while (changed) {
       changed = false;
       for (const c of categories) {
-        if (
-          c.parentCategoryId &&
-          ids.has(c.parentCategoryId) &&
-          !ids.has(c.id)
-        ) {
+        if (c.parentId && ids.has(c.parentId) && !ids.has(c.id)) {
           ids.add(c.id);
           changed = true;
         }
@@ -117,30 +103,12 @@ export class ProductService {
       }
     }
 
-    for (const translation of dto.translations) {
-      const language = await this.languageRepository.findById(
-        translation.languageId,
-      );
-      if (!language) {
-        throw new NotFoundException(this.messageService.t('languageNotFound'));
-      }
-    }
-
     return this.productRepository.create({
-      basePrice: dto.basePrice,
-      virtualPrice: dto.virtualPrice,
       brandId: dto.brandId,
-      // GĐ5.6: nháp luôn ẩn cho tới khi đăng (tay hoặc theo giờ hẹn).
-      isPublic: dto.isDraft ? false : dto.isPublic,
-      isDraft: dto.isDraft,
-      publishAt: dto.isDraft ? (dto.publishAt ?? null) : null,
+      isPublic: dto.isPublic,
       ownerId: userId,
-      brandName: brand.translations[0]?.name ?? '',
-      categoryName: dto.categoryIds[0]
-        ? ((await this.categoryRepository.findById(dto.categoryIds[0]))
-            ?.translations[0]?.name ?? '')
-        : '',
-      translations: dto.translations,
+      name: dto.name,
+      description: dto.description,
       categoryIds: dto.categoryIds,
       variants: dto.variants,
       skus: dto.skus,
@@ -173,55 +141,24 @@ export class ProductService {
       }
     }
 
-    if (dto.translations !== undefined) {
-      for (const translation of dto.translations) {
-        const language = await this.languageRepository.findById(
-          translation.languageId,
-        );
-        if (!language) {
-          throw new NotFoundException(
-            this.messageService.t('languageNotFound'),
-          );
-        }
-      }
-    }
-
-    // GĐ5.6: seller đổi tên/mô tả/ảnh/danh mục → về chờ duyệt, tăng phiên bản nội dung (admin duyệt theo phiên bản — Codex A2.5).
+    // GĐ5.6: seller đổi tên/mô tả/ảnh/danh mục → sản phẩm về chờ duyệt.
     const before = await this.productRepository.contentSnapshot(id);
     const changed =
       roleName === ROLES.ADMIN
         ? []
         : contentChanges(before, {
-            translations: dto.translations,
+            name: dto.name,
+            description: dto.description,
             categoryIds: dto.categoryIds,
-            skuImages: dto.skus?.map((s) => s.images ?? []),
+            skuImages: dto.skus?.map((s) => s.image),
           });
-    const draft = dto.isDraft ?? before.isDraft;
     return this.productRepository.update(id, {
-      basePrice: dto.basePrice,
-      virtualPrice: dto.virtualPrice,
       brandId: dto.brandId,
-      isPublic: draft
-        ? false
-        : dto.isDraft === false && before.isDraft
-          ? (dto.isPublic ?? true)
-          : dto.isPublic,
-      isDraft: dto.isDraft,
-      publishAt: dto.isDraft === false ? null : dto.publishAt,
-      ...(changed.length
-        ? { moderationStatus: 'PENDING' as const, bumpContentVersion: true }
-        : {}),
+      isPublic: dto.isPublic,
+      ...(changed.length ? { moderationStatus: 'PENDING' as const } : {}),
       updatedById: userId,
-      brandName: dto.brandId
-        ? ((await this.brandRepository.findById(dto.brandId))?.translations[0]
-            ?.name ?? '')
-        : undefined,
-      categoryName:
-        dto.categoryIds && dto.categoryIds.length > 0
-          ? ((await this.categoryRepository.findById(dto.categoryIds[0]))
-              ?.translations[0]?.name ?? '')
-          : undefined,
-      translations: dto.translations,
+      name: dto.name,
+      description: dto.description,
       categoryIds: dto.categoryIds,
       variants: dto.variants,
       skus: dto.skus,
@@ -230,86 +167,35 @@ export class ProductService {
 
   async remove(id: number, userId: number, roleName: string) {
     await this.findOneManage(id, userId, roleName);
-    await this.productRepository.softDelete(id, userId);
+    await this.productRepository.softDelete(id);
     return { message: this.messageService.t('deleteSuccess') };
   }
 
-  async getTranslations(id: number, userId: number, roleName: string) {
-    await this.findOneManage(id, userId, roleName);
-    return this.productRepository.findTranslations(id);
-  }
-
-  async upsertTranslation(
-    id: number,
-    languageId: number,
-    dto: UpsertProductTranslationDto,
-    userId: number,
-    roleName: string,
-  ) {
-    await this.findOneManage(id, userId, roleName);
-
-    const language = await this.languageRepository.findById(languageId);
-    if (!language) {
-      throw new NotFoundException(this.messageService.t('languageNotFound'));
-    }
-
-    return this.productRepository.upsertTranslation(
-      id,
-      languageId,
-      { name: dto.name, description: dto.description },
-      userId,
-    );
-  }
-
-  /** Admin duyệt/từ chối listing sản phẩm. */
-  /**
-   * A2.4–A2.5: duyệt/từ chối đúng phiên bản nội dung Admin đang xem. Chỉ đổi `moderationStatus`
-   * (giá, tồn, nội dung giữ nguyên). Phiên bản đã cũ → 409; quyết định trùng trạng thái hiện tại thì không
-   * ghi và không gửi lại thông báo.
-   */
+  /** A2.4: Admin duyệt/từ chối sản phẩm. Chỉ đổi `moderationStatus`; quyết định trùng trạng thái hiện tại thì không ghi và không báo lại. */
   async moderate(
     id: number,
     status: 'PENDING' | 'APPROVED' | 'REJECTED',
-    contentVersion: number,
     note?: string,
   ) {
     const product = await this.reads.findById(id);
     if (!product) {
       throw new NotFoundException(this.messageService.t('productNotFound'));
     }
-    const staleMessage = (v: number) =>
-      `Seller đã sửa nội dung sản phẩm (phiên bản hiện tại v${v}, bạn đang xem v${contentVersion}). Tải lại để xem bản mới trước khi duyệt.`;
-    if (product.contentVersion !== contentVersion)
-      throw new ConflictException(staleMessage(product.contentVersion));
     if (product.moderationStatus === status) return product;
-
-    const changed = await this.productRepository.moderate(
-      id,
-      contentVersion,
-      status,
-    );
-    if (!changed) {
-      const now = await this.reads.findById(id);
-      if (now && now.contentVersion !== contentVersion)
-        throw new ConflictException(staleMessage(now.contentVersion));
-      return now; // Admin khác vừa ra cùng quyết định
-    }
+    const changed = await this.productRepository.moderate(id, status);
     const updated = await this.reads.findById(id);
-
-    if (updated?.createdById && status !== 'PENDING') {
-      const name = product.translations[0]?.name ?? product.sku;
-      void this.notificationService.notifyShop(updated.createdById, {
+    if (changed && status !== 'PENDING') {
+      void this.notificationService.notifyShop(product.sellerId, {
         type: 'PRODUCT',
         title: 'Kiểm duyệt sản phẩm',
         message:
           status === 'APPROVED'
-            ? `Sản phẩm "${name}" (phiên bản v${contentVersion}) đã được duyệt.`
-            : `Sản phẩm "${name}" (phiên bản v${contentVersion}) bị từ chối${note ? `: ${note}` : '.'}`,
+            ? `Sản phẩm "${product.name}" đã được duyệt.`
+            : `Sản phẩm "${product.name}" bị từ chối${note ? `: ${note}` : '.'}`,
         referenceId: product.id,
         referenceType: 'PRODUCT',
       });
     }
-
     return updated;
   }
 }

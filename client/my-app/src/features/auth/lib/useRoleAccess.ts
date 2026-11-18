@@ -3,7 +3,7 @@ import { getRoleHome, getRoleName } from './roles';
 
 export function useRoleAccess() {
   const { viewMode, user } = useAuth();
-  const role = getRoleName(user?.role?.name);
+  const role = getRoleName(user?.role);
 
   return {
     isBuyerMode: viewMode === 'BUYER',
@@ -11,7 +11,7 @@ export function useRoleAccess() {
     isAdminMode: viewMode === 'ADMIN',
     isAdmin: role === 'ADMIN',
     isSeller: role === 'SELLER',
-    isBuyer: role === 'USER',
+    isBuyer: role === 'BUYER',
     homePath: getRoleHome(role),
     canAccessSeller: role === 'ADMIN' || role === 'SELLER',
     canAccessAdmin: role === 'ADMIN',

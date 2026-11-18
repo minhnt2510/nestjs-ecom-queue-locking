@@ -1,56 +1,60 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { MessageService } from '../../../core/i18n/messages.js';
 import { UserRepository } from '../../../domain/repositories/user.repository.js';
+import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import { ShopSettingsDto, UpdateProfileDto } from './dto/profile.dto.js';
 
 @Injectable()
 export class ProfileService {
   constructor(
     private readonly userRepository: UserRepository,
+    private readonly prisma: PrismaService,
     private readonly messageService: MessageService,
   ) {}
 
-  async getProfile(userId: number) {
+  private async mustGet(userId: number) {
     const user = await this.userRepository.findById(userId);
     if (!user) {
       throw new NotFoundException(this.messageService.t('userNotFound'));
     }
+    return user;
+  }
 
-    return { ...user, twoFactorEnabled: Boolean(user.totpSecret) };
+  private toProfile(user: Awaited<ReturnType<ProfileService['mustGet']>>) {
+    const { password: _password, ...rest } = user;
+    return { ...rest, shopName: user.shop?.name ?? null };
+  }
+
+  async getProfile(userId: number) {
+    return this.toProfile(await this.mustGet(userId));
   }
 
   async updateProfile(userId: number, dto: UpdateProfileDto) {
-    const user = await this.userRepository.findById(userId);
-    if (!user) {
-      throw new NotFoundException(this.messageService.t('userNotFound'));
-    }
+    await this.mustGet(userId);
+    return this.toProfile(await this.userRepository.updateProfile(userId, dto));
+  }
 
-    const updated = await this.userRepository.updateProfile(userId, dto);
-    return { ...updated, twoFactorEnabled: Boolean(updated.totpSecret) };
+  private async shopInfo(userId: number) {
+    const shop = await this.prisma.shop.findUnique({
+      where: { sellerId: userId },
+      select: { name: true, pickupAddress: true, citizenId: true },
+    });
+    return {
+      id: userId,
+      shopName: shop?.name ?? null,
+      address: shop?.pickupAddress ?? null,
+      citizenId: shop?.citizenId ?? null,
+    };
   }
 
   async getShopSettings(userId: number) {
-    const user = await this.userRepository.findById(userId);
-    if (!user)
-      throw new NotFoundException(this.messageService.t('userNotFound'));
-    return {
-      id: user.id,
-      shopName: user.shopName ?? null,
-      address: user.address ?? null,
-      citizenId: user.citizenId ?? null,
-    };
+    await this.mustGet(userId);
+    return this.shopInfo(userId);
   }
 
   async updateShopSettings(userId: number, dto: ShopSettingsDto) {
-    const user = await this.userRepository.findById(userId);
-    if (!user)
-      throw new NotFoundException(this.messageService.t('userNotFound'));
-    const updated = await this.userRepository.updateProfile(userId, dto);
-    return {
-      id: updated.id,
-      shopName: updated.shopName ?? null,
-      address: updated.address ?? null,
-      citizenId: updated.citizenId ?? null,
-    };
+    await this.mustGet(userId);
+    await this.userRepository.updateProfile(userId, dto);
+    return this.shopInfo(userId);
   }
 }

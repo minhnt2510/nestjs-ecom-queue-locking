@@ -31,39 +31,21 @@ export class ReturnRefundService {
     r: {
       id: number;
       orderId: number;
-      shopId: number;
+      sellerId: number;
       status: string;
       refundAmount: number;
     },
-    actorId: number,
+    _actorId: number,
   ): Promise<WalletDeduction | null> {
     let deduction: WalletDeduction | null = null;
-    const order = await tx.order.findUniqueOrThrow({
-      where: { id: r.orderId },
-      select: { paymentMethod: true },
-    });
-    await tx.refundRecord.create({
-      data: {
-        orderId: r.orderId,
-        returnId: r.id,
-        amount: r.refundAmount,
-        // COD: shop chuyển trả người mua; VNPAY: chờ hoàn qua cổng (đối soát ở màn tài chính)
-        method: isPlatformPaid(order.paymentMethod)
-          ? order.paymentMethod
-          : 'COD_TRANSFER',
-        status: 'PENDING',
-        note: `Hoàn trả hàng một phần #${r.id}`,
-        createdById: actorId,
-      },
-    });
     // Trừ phần shop đã thực nhận của khoản hoàn (khoản hoàn − phí sàn tương ứng), idempotent theo yêu cầu trả,
     // và không bao giờ trừ quá phần doanh thu của đơn còn trong ví.
-    const wallet = await this.wallets.lockForUpdate(r.shopId, tx);
+    const wallet = await this.wallets.lockForUpdate(r.sellerId, tx);
     const exists = await tx.walletTransaction.findFirst({
       where: {
         walletId: wallet.id,
-        referenceType: 'RETURN',
-        referenceId: r.id,
+        refType: 'RETURN',
+        refId: r.id,
       },
     });
     if (!exists) {
@@ -85,13 +67,12 @@ export class ReturnRefundService {
             type: 'REFUND',
             amount: -net,
             balanceAfter,
-            referenceType: 'RETURN',
-            referenceId: r.id,
-            note: `Hoàn trả hàng #${r.id} của đơn #${r.orderId}`,
+            refType: 'RETURN',
+            refId: r.id,
           },
         });
         deduction = {
-          shopId: r.shopId,
+          sellerId: r.sellerId,
           orderId: r.orderId,
           returnId: r.id,
           amount: net,
@@ -101,7 +82,8 @@ export class ReturnRefundService {
     }
     const set = await tx.returnRequest.updateMany({
       where: { id: r.id, status: 'RECEIVED' },
-      data: { status: 'REFUNDED', refundedAt: new Date() },
+      // Đã ghi hoàn (trừ ví shop); refundRef/refundedAt điền khi tiền thực sự chuyển cho người mua.
+      data: { status: 'REFUNDED' },
     });
     if (set.count !== 1)
       throw new ConflictException(
@@ -118,22 +100,21 @@ export class ReturnRefundService {
     r: {
       id: number;
       orderId: number;
-      shopId: number;
+      sellerId: number;
       status: ReturnStatus;
       refundAmount: number;
     },
     actorId: number,
-    data: Prisma.ReturnRequestUpdateManyMutationInput,
+    data: Prisma.ReturnRequestUpdateManyMutationInput = {},
   ) {
     if (!canMove(r.status, 'APPROVED'))
       throw new BadRequestException(
         `Không chuyển được yêu cầu từ ${r.status} sang hoàn tiền.`,
       );
-    const now = new Date();
     const deduction = await this.prisma.$transaction(async (tx) => {
       const set = await tx.returnRequest.updateMany({
         where: { id: r.id, status: r.status },
-        data: { ...data, status: 'RECEIVED', approvedAt: now, receivedAt: now },
+        data: { ...data, status: 'RECEIVED' },
       });
       if (set.count !== 1)
         throw new ConflictException(
@@ -145,27 +126,30 @@ export class ReturnRefundService {
   }
 
   /**
-   * Đánh dấu một khoản hoàn đã chuyển cho người mua, kèm mã giao dịch để đối soát.
-   * COD: shop tự chuyển khoản nên shop đánh dấu. VNPAY: sàn hoàn qua cổng nên sàn (admin) đánh dấu.
-   * Chỉ chuyển PENDING → COMPLETED một lần (cập nhật có điều kiện), không đụng tới ví vì ví đã trừ khi nhận hàng.
+   * Đánh dấu khoản hoàn của yêu cầu đã chuyển cho người mua, kèm mã giao dịch để đối soát.
+   * COD: shop tự chuyển khoản nên shop đánh dấu. VNPAY/VietQR: sàn hoàn qua cổng nên sàn (admin) đánh dấu.
+   * Chỉ đánh dấu một lần (cập nhật có điều kiện refundRef IS NULL), không đụng tới ví vì ví đã trừ khi nhận hàng.
+   * `_refundId` giữ cho tương thích API cũ (mỗi yêu cầu chỉ còn một khoản hoàn).
    */
   async markRefundPaid(
     id: number,
-    refundId: number,
+    _refundId: number,
     by: { kind: 'SHOP'; shopId: number } | { kind: 'ADMIN' },
-    actorId: number,
+    _actorId: number,
     reference: string,
-    note?: string,
+    _note?: string,
   ) {
     const r = await this.support.mustGet(
       id,
-      by.kind === 'SHOP' ? { shopId: by.shopId } : {},
+      by.kind === 'SHOP' ? { sellerId: by.shopId } : {},
     );
-    const refund = r.refunds.find((x) => x.id === refundId);
-    if (!refund)
-      throw new NotFoundException('Không tìm thấy khoản hoàn của yêu cầu này.');
-    // COD: shop chuyển khoản hoàn. VNPAY/VietQR: tiền nằm ở tài khoản sàn nên sàn hoàn.
-    const platform = isPlatformPaid(refund.method);
+    if (r.status !== 'REFUNDED')
+      throw new NotFoundException('Yêu cầu này chưa có khoản hoàn.');
+    const order = await this.prisma.order.findUniqueOrThrow({
+      where: { id: r.orderId },
+      select: { paymentMethod: true },
+    });
+    const platform = isPlatformPaid(order.paymentMethod);
     if ((by.kind === 'SHOP') === platform) {
       throw new BadRequestException(
         platform
@@ -173,41 +157,27 @@ export class ReturnRefundService {
           : 'Đơn COD do shop chuyển khoản hoàn, sàn không đánh dấu thay.',
       );
     }
-    if (refund.status !== 'PENDING')
-      throw new ConflictException(
-        'Khoản hoàn này đã được đánh dấu chuyển tiền.',
-      );
     const ref = reference.trim();
-    const set = await this.prisma.refundRecord.updateMany({
-      where: { id: refundId, returnId: id, status: 'PENDING' },
-      data: {
-        status: 'COMPLETED',
-        reference: ref,
-        paidAt: new Date(),
-        paidById: actorId,
-        ...(note?.trim()
-          ? {
-              note: `${refund.note ?? ''}${refund.note ? ' · ' : ''}${note.trim()}`,
-            }
-          : {}),
-      },
+    const set = await this.prisma.returnRequest.updateMany({
+      where: { id, status: 'REFUNDED', refundRef: null },
+      data: { refundRef: ref, refundedAt: new Date() },
     });
     if (set.count !== 1)
       throw new ConflictException(
-        'Khoản hoàn vừa được cập nhật, vui lòng tải lại.',
+        'Khoản hoàn này đã được đánh dấu chuyển tiền.',
       );
     const who = by.kind === 'SHOP' ? 'Shop' : 'Sàn';
     await this.support.notifyBuyer(
       r.buyerId,
       'Đã chuyển tiền hoàn',
-      `Yêu cầu #${r.id}: ${who} đã chuyển ${refund.amount.toLocaleString('vi-VN')}đ cho bạn, mã giao dịch ${ref}.`,
+      `Yêu cầu #${r.id}: ${who} đã chuyển ${r.refundAmount.toLocaleString('vi-VN')}đ cho bạn, mã giao dịch ${ref}.`,
       r.id,
     );
     if (by.kind === 'ADMIN')
       await this.support.notifyShop(
-        r.shopId,
+        r.sellerId,
         'Sàn đã hoàn tiền cho người mua',
-        `Yêu cầu #${r.id} (đơn #${r.orderId}): ${refund.amount.toLocaleString('vi-VN')}đ, mã ${ref}.`,
+        `Yêu cầu #${r.id} (đơn #${r.orderId}): ${r.refundAmount.toLocaleString('vi-VN')}đ, mã ${ref}.`,
         r.id,
       );
     return this.support.withDetail(id);

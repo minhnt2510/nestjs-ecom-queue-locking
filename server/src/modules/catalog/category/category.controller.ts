@@ -7,7 +7,6 @@ import {
   ParseIntPipe,
   Patch,
   Post,
-  Put,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { ZodSerializerDto } from 'nestjs-zod';
@@ -22,10 +21,8 @@ import {
 } from '../../../core/swagger/api-zod.decorators.js';
 import {
   CategoryResponseDto,
-  CategoryTranslationResponseDto,
   CreateCategoryDto,
   UpdateCategoryDto,
-  UpsertCategoryTranslationDto,
 } from './dto/category.dto.js';
 import { CategoryService } from './category.service.js';
 
@@ -76,25 +73,5 @@ export class CategoryController {
   @ApiOkResponse({ description: 'Xóa (soft delete) danh mục' })
   remove(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
     return this.categoryService.remove(id, user.sub);
-  }
-
-  @Get(':id/translations')
-  @RequirePermissions(PERMISSIONS.category.read)
-  @ApiZodOkResponse(CategoryTranslationResponseDto)
-  getTranslations(@Param('id', ParseIntPipe) id: number) {
-    return this.categoryService.getTranslations(id);
-  }
-
-  @Put(':id/translations/:languageId')
-  @RequirePermissions(PERMISSIONS.category.update)
-  @ApiZodBody(UpsertCategoryTranslationDto)
-  @ApiZodOkResponse(CategoryTranslationResponseDto)
-  @ZodSerializerDto(CategoryTranslationResponseDto)
-  upsertTranslation(
-    @Param('id', ParseIntPipe) id: number,
-    @Param('languageId', ParseIntPipe) languageId: number,
-    @Body() dto: UpsertCategoryTranslationDto,
-  ) {
-    return this.categoryService.upsertTranslation(id, languageId, dto);
   }
 }

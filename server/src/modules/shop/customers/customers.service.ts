@@ -46,12 +46,11 @@ export class CustomersService {
       this.prisma.order.groupBy({
         by: ['userId'],
         where: {
-          createdById: shopId,
-          deletedAt: null,
+          sellerId: shopId,
           status: { not: 'CANCELLED' },
         },
         _count: { _all: true },
-        _sum: { totalAmount: true },
+        _sum: { total: true },
         _min: { createdAt: true },
         _max: { createdAt: true },
       }),
@@ -66,7 +65,7 @@ export class CustomersService {
     ].filter((id) => id !== shopId);
     const users = ids.length
       ? await this.prisma.user.findMany({
-          where: { id: { in: ids }, deletedAt: null },
+          where: { id: { in: ids } },
           select: { id: true, name: true, email: true, avatar: true },
         })
       : [];
@@ -75,7 +74,7 @@ export class CustomersService {
       const g = statOf.get(u.id);
       const stats = {
         orders: g?._count._all ?? 0,
-        spent: g?._sum.totalAmount ?? 0,
+        spent: g?._sum.total ?? 0,
         lastOrderAt: g?._max.createdAt ?? null,
         following: followSet.has(u.id),
       };
@@ -137,7 +136,7 @@ export class CustomersService {
   async profile(shopId: number, userId: number) {
     const [user, follow, conversation, orders] = await Promise.all([
       this.prisma.user.findFirst({
-        where: { id: userId, deletedAt: null },
+        where: { id: userId },
         select: {
           id: true,
           name: true,
@@ -156,13 +155,13 @@ export class CustomersService {
         select: { id: true },
       }),
       this.prisma.order.findMany({
-        where: { createdById: shopId, userId, deletedAt: null },
+        where: { sellerId: shopId, userId },
         select: {
           id: true,
           status: true,
-          totalAmount: true,
+          total: true,
           createdAt: true,
-          _count: { select: { snapshots: true } },
+          _count: { select: { items: true } },
         },
         orderBy: { createdAt: 'desc' },
       }),
@@ -172,7 +171,7 @@ export class CustomersService {
     const counted = orders.filter((o) => o.status !== 'CANCELLED');
     const stats = {
       orders: counted.length,
-      spent: counted.reduce((s, o) => s + o.totalAmount, 0),
+      spent: counted.reduce((s, o) => s + o.total, 0),
       lastOrderAt: counted[0]?.createdAt ?? null,
       following: !!follow,
     };
@@ -191,9 +190,9 @@ export class CustomersService {
       recentOrders: orders.slice(0, 5).map((o) => ({
         id: o.id,
         status: o.status,
-        totalAmount: o.totalAmount,
+        total: o.total,
         createdAt: o.createdAt,
-        items: o._count.snapshots,
+        items: o._count.items,
       })),
     };
   }

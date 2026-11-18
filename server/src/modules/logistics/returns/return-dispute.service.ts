@@ -11,7 +11,13 @@ import {
   viLabel,
   vnTime,
 } from './dispute-signals.js';
-import { isNoGoodsReason, isShopOverdue } from './returns.core.js';
+import {
+  disputedByOf,
+  disputedFromOf,
+  isNoGoodsReason,
+  isShopOverdue,
+  SHOP_DISPUTE_PREFIX,
+} from './returns.core.js';
 import { ReturnRefundService } from './return-refund.service.js';
 import { ReturnsSupportService } from './returns-support.service.js';
 import { returnInclude } from './returns.types.js';
@@ -28,12 +34,13 @@ export class ReturnDisputeService {
     private readonly support: ReturnsSupportService,
   ) {}
 
-  listDisputes() {
-    return this.prisma.returnRequest.findMany({
+  async listDisputes() {
+    const rows = await this.prisma.returnRequest.findMany({
       where: { status: 'DISPUTED' },
       include: returnInclude,
       orderBy: { updatedAt: 'asc' },
     });
+    return this.support.shapeList(rows);
   }
 
   /** Admin: danh sách yêu cầu trả hàng (mặc định đang khiếu nại), kèm chi tiết dòng hàng */
@@ -68,28 +75,21 @@ export class ReturnDisputeService {
             status: true,
             createdAt: true,
             paymentMethod: true,
-            itemsSubtotal: true,
-            productDiscount: true,
-            comboDiscount: true,
-            voucherDiscount: true,
+            subtotal: true,
+            discount: true,
             shippingFee: true,
-            shippingDiscount: true,
-            totalAmount: true,
+            total: true,
             shippingName: true,
             shippingPhone: true,
             shippingAddress: true,
             history: {
-              select: { newStatus: true, createdAt: true },
+              select: { status: true, createdAt: true },
               orderBy: { createdAt: 'asc' },
             },
-            shipment: {
-              select: {
-                trackingCode: true,
-                status: true,
-                provider: true,
-                events: true,
-              },
-            },
+            trackingCode: true,
+            shipmentStatus: true,
+            carrier: true,
+            shipmentEvents: true,
           },
         }),
         this.prisma.user.findUniqueOrThrow({
@@ -98,18 +98,18 @@ export class ReturnDisputeService {
             id: true,
             name: true,
             email: true,
-            phoneNumber: true,
+            phone: true,
             createdAt: true,
           },
         }),
         this.prisma.user.findUniqueOrThrow({
-          where: { id: r.shopId },
+          where: { id: r.sellerId },
           select: {
             id: true,
             name: true,
-            shopName: true,
+            shop: { select: { name: true } },
             email: true,
-            phoneNumber: true,
+            phone: true,
           },
         }),
         this.prisma.returnRequest.groupBy({
@@ -119,26 +119,30 @@ export class ReturnDisputeService {
         }),
         this.prisma.returnRequest.groupBy({
           by: ['status'],
-          where: { shopId: r.shopId },
+          where: { sellerId: r.sellerId },
           _count: { _all: true },
         }),
         this.prisma.conversation.findUnique({
           where: {
-            buyerId_sellerId: { buyerId: r.buyerId, sellerId: r.shopId },
+            buyerId_sellerId: { buyerId: r.buyerId, sellerId: r.sellerId },
           },
           select: { id: true },
         }),
       ]);
     const buyerOrders = await this.prisma.order.count({
-      where: { userId: r.buyerId, deletedAt: null },
+      where: { userId: r.buyerId },
     });
-    // Số lần shop TỪNG từ chối (kể cả yêu cầu sau đó bị khiếu nại / sàn đảo ngược): có lý do từ chối mà
-    // không phải do chính shop duyệt (shop duyệt → approvedAt có, resolvedById trống).
+    // Số lần shop TỪNG từ chối: đang bị từ chối, hoặc người mua đã khiếu nại (khiếu nại của người mua chỉ có sau khi shop từ chối/quá hạn).
     const shopRejected = await this.prisma.returnRequest.count({
       where: {
-        shopId: r.shopId,
-        sellerNote: { not: null },
-        OR: [{ approvedAt: null }, { resolvedById: { not: null } }],
+        sellerId: r.sellerId,
+        OR: [
+          { status: 'REJECTED' },
+          {
+            disputeNote: { not: null },
+            NOT: { disputeNote: { startsWith: SHOP_DISPUTE_PREFIX } },
+          },
+        ],
       },
     });
     // Người mua – shop dùng chung MỘT hội thoại cho mọi đơn → chỉ lấy tin trong khoảng xử lý yêu cầu này
@@ -151,9 +155,9 @@ export class ReturnDisputeService {
           : null;
     const msgSelect = {
       id: true,
-      fromUserId: true,
+      senderId: true,
       content: true,
-      imageUrl: true,
+      attachment: true,
       createdAt: true,
     } as const;
     const [messages, earlierMessages] = conversation
@@ -197,7 +201,7 @@ export class ReturnDisputeService {
       };
     };
     const deliveredAt =
-      [...order.history].reverse().find((h) => h.newStatus === 'DELIVERED')
+      [...order.history].reverse().find((h) => h.status === 'DELIVERED')
         ?.createdAt ?? null;
     return {
       ret: r,
@@ -207,20 +211,19 @@ export class ReturnDisputeService {
         createdAt: order.createdAt,
         deliveredAt,
         paymentMethod: order.paymentMethod,
-        itemsSubtotal: order.itemsSubtotal,
-        discount:
-          order.productDiscount + order.comboDiscount + order.voucherDiscount,
-        shippingFee: order.shippingFee - order.shippingDiscount,
-        totalAmount: order.totalAmount,
+        subtotal: order.subtotal,
+        discount: order.discount,
+        shippingFee: order.shippingFee,
+        total: order.total,
         shippingName: order.shippingName,
         shippingPhone: order.shippingPhone,
         shippingAddress: order.shippingAddress,
-        shipment: order.shipment
+        shipment: order.shipmentStatus
           ? {
-              trackingCode: order.shipment.trackingCode,
-              status: order.shipment.status,
-              provider: order.shipment.provider,
-              events: shipmentEvents(order.shipment.events).map((e) => ({
+              trackingCode: order.trackingCode,
+              status: order.shipmentStatus,
+              provider: order.carrier,
+              events: shipmentEvents(order.shipmentEvents).map((e) => ({
                 status: e.status,
                 note: e.note,
                 occurredAt: new Date(e.occurredAt),
@@ -231,9 +234,9 @@ export class ReturnDisputeService {
       buyer: { ...buyer, orders: buyerOrders, returns: tally(buyerReturns) },
       shop: {
         id: shop.id,
-        name: shop.shopName || shop.name,
+        name: shop.shop?.name || shop.name,
         email: shop.email,
-        phoneNumber: shop.phoneNumber,
+        phone: shop.phone,
         returns: { ...tally(shopReturns), rejected: shopRejected },
       },
       messages,
@@ -253,13 +256,17 @@ export class ReturnDisputeService {
     const deliveredAt = c.order.deliveredAt
       ? new Date(c.order.deliveredAt)
       : null;
-    const fromBuyer = c.messages.filter((m) => m.fromUserId === c.buyer.id);
+    const fromBuyer = c.messages.filter((m) => m.senderId === c.buyer.id);
     const facts = {
       reason: r.reason,
       hasBuyerNote: !!r.note?.trim(),
       evidenceCount: Array.isArray(r.images) ? r.images.length : 0,
-      shopReplied: !!r.sellerNote?.trim() || !!r.approvedAt,
-      shopLate: !r.approvedAt && !r.sellerNote && isShopOverdue(r.createdAt),
+      // Shop đã phản hồi = yêu cầu đã rời trạng thái chờ shop, hoặc shop tự khiếu nại
+      shopReplied: r.status !== 'REQUESTED' || r.disputedBy === 'SHOP',
+      shopLate:
+        r.status === 'REQUESTED' &&
+        r.disputedBy !== 'SHOP' &&
+        isShopOverdue(r.createdAt),
       daysAfterDelivery: deliveredAt
         ? Math.floor(
             (r.createdAt.getTime() - deliveredAt.getTime()) / 86_400_000,
@@ -288,13 +295,8 @@ export class ReturnDisputeService {
         status: viLabel(r.status),
         reason: viLabel(r.reason),
         buyerNote: r.note ? maskContact(r.note) : null,
-        shopReply: r.sellerNote ? maskContact(r.sellerNote) : null,
         disputeNote: r.disputeNote ? maskContact(r.disputeNote) : null,
         disputedBy: viLabel(r.disputedBy ?? 'BUYER'),
-        shopDisputeNote: r.shopDisputeNote
-          ? maskContact(r.shopDisputeNote)
-          : null,
-        shopEvidenceCount: r.shopDisputeImages?.length ?? 0,
         evidenceCount: facts.evidenceCount,
         refundAmount: r.refundAmount,
         items: r.items.map((i) => ({
@@ -308,7 +310,7 @@ export class ReturnDisputeService {
       order: {
         status: viLabel(c.order.status),
         paymentMethod: viLabel(c.order.paymentMethod),
-        totalAmount: c.order.totalAmount,
+        totalAmount: c.order.total,
         createdAt: vnTime(c.order.createdAt),
         deliveredAt: vnTime(c.order.deliveredAt),
         shipmentEvents: (c.order.shipment?.events ?? []).map((e) => ({
@@ -320,9 +322,9 @@ export class ReturnDisputeService {
       buyerHistory: facts.buyer,
       shopHistory: facts.shop,
       messages: c.messages.slice(-40).map((m) => ({
-        from: m.fromUserId === c.buyer.id ? 'người mua' : 'shop',
+        from: m.senderId === c.buyer.id ? 'người mua' : 'shop',
         text: maskContact((m.content ?? '').slice(0, 300)),
-        hasImage: !!m.imageUrl,
+        hasImage: !!(m.attachment as { imageUrl?: string } | null)?.imageUrl,
         at: vnTime(m.createdAt),
       })),
       signals: signals.map((x) => ({
@@ -372,20 +374,19 @@ export class ReturnDisputeService {
     const r = await this.support.mustGet(id, {});
     if (r.status !== 'DISPUTED')
       throw new BadRequestException('Yêu cầu không ở trạng thái khiếu nại.');
-    const byShop = r.disputedBy === 'SHOP';
+    const byShop = disputedByOf(r) === 'SHOP';
     const verdict = note.trim();
     if (
       decision === 'APPROVE_RETURN' &&
       byShop &&
-      r.disputedFrom === 'SHIPPING_BACK'
+      disputedFromOf(r) === 'SHIPPING_BACK'
     ) {
       // UC25: shop khiếu nại hàng trả về nhưng sàn xác định người mua đúng → quay lại bước shop nhận hàng và hoàn tiền.
       await this.support.move(r, 'SHIPPING_BACK', {
         resolution: verdict,
-        resolvedById: adminId,
       });
       await this.support.notifyShop(
-        r.shopId,
+        r.sellerId,
         'Sàn không chấp nhận khiếu nại của shop',
         `Yêu cầu #${r.id} (đơn #${r.orderId}): ${verdict}. Shop xác nhận đã nhận hàng để hoàn tiền cho người mua.`,
         r.id,
@@ -399,7 +400,6 @@ export class ReturnDisputeService {
     } else if (decision === 'APPROVE_RETURN' && isNoGoodsReason(r.reason)) {
       await this.refunds.refundWithoutReturn(r, adminId, {
         resolution: verdict,
-        resolvedById: adminId,
       });
       await this.support.notifyBuyer(
         r.buyerId,
@@ -408,7 +408,7 @@ export class ReturnDisputeService {
         r.id,
       );
       await this.support.notifyShop(
-        r.shopId,
+        r.sellerId,
         byShop
           ? 'Sàn không chấp nhận khiếu nại của shop'
           : 'Sàn chấp nhận khiếu nại chưa nhận được hàng',
@@ -419,9 +419,7 @@ export class ReturnDisputeService {
       const code = `RT${String(r.id).padStart(6, '0')}${randomUUID().slice(0, 4).toUpperCase()}`;
       await this.support.move(r, 'APPROVED', {
         resolution: verdict,
-        resolvedById: adminId,
         returnTrackingCode: code,
-        approvedAt: new Date(),
       });
       await this.support.notifyBuyer(
         r.buyerId,
@@ -430,7 +428,7 @@ export class ReturnDisputeService {
         r.id,
       );
       await this.support.notifyShop(
-        r.shopId,
+        r.sellerId,
         byShop
           ? 'Sàn không chấp nhận khiếu nại của shop'
           : 'Sàn chấp nhận khiếu nại trả hàng',
@@ -441,7 +439,6 @@ export class ReturnDisputeService {
       // Từ chối trả hàng: người mua khiếu nại thì giữ quyết định của shop; shop khiếu nại thì shop thắng.
       await this.support.move(r, 'REJECTED', {
         resolution: verdict,
-        resolvedById: adminId,
       });
       await this.support.notifyBuyer(
         r.buyerId,
@@ -453,7 +450,7 @@ export class ReturnDisputeService {
       );
       if (byShop) {
         await this.support.notifyShop(
-          r.shopId,
+          r.sellerId,
           'Sàn chấp nhận khiếu nại của shop',
           `Yêu cầu #${r.id} (đơn #${r.orderId}): ${verdict}`,
           r.id,

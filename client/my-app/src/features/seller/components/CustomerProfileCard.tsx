@@ -72,7 +72,7 @@ export function CustomerProfileCard({ userId, compact = false }: { userId: numbe
                   #{o.id}
                 </Link>
                 <span className="text-ink-soft">{STATUS[o.status] ?? o.status}</span>
-                <span className="text-ink">{formatVND(o.totalAmount)}</span>
+                <span className="text-ink">{formatVND(o.total)}</span>
               </li>
             ))}
           </ul>

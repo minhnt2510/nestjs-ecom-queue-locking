@@ -15,9 +15,9 @@ import { formatDateTime, formatVND } from '../../../shared/lib/format';
 
 interface ReturnItemRow { id: number; productName: string; skuValue: string; quantity: number; refund: number; image: string | null }
 interface ReturnRow {
-  id: number; orderId: number; buyerId: number; shopId: number; status: string; reason: string; note: string | null; images: string[];
-  refundAmount: number; sellerNote: string | null; disputeNote: string | null; resolution: string | null; createdAt: string; updatedAt: string;
-  disputedBy?: 'BUYER' | 'SHOP' | null; disputedFrom?: string | null; shopDisputeNote?: string | null; shopDisputeImages?: string[];
+  id: number; orderId: number; buyerId: number; sellerId: number; status: string; reason: string; note: string | null; images: string[];
+  refundAmount: number; disputeNote: string | null; resolution: string | null; createdAt: string; updatedAt: string;
+  disputedBy?: 'BUYER' | 'SHOP' | null; disputedFrom?: string | null;
   items: ReturnItemRow[];
   refunds: RefundRow[];
 }
@@ -159,12 +159,10 @@ export function AdminReturnsPage() {
                         {bySystem && <span className="inline-flex items-center gap-1 rounded-full bg-paper-emit px-2 py-0.5 text-[11px] font-semibold text-ink-soft"><Bot size={12} />Hệ thống chuyển lên</span>}
                       </div>
                       <p className="mt-0.5 text-sm text-ink-soft">
-                        Đơn #{r.orderId} · người mua #{r.buyerId} · shop #{r.shopId} · gửi {formatDateTime(r.createdAt)}
+                        Đơn #{r.orderId} · người mua #{r.buyerId} · shop #{r.sellerId} · gửi {formatDateTime(r.createdAt)}
                       </p>
                       <p className="mt-2 text-sm text-ink"><strong>Lý do:</strong> {RETURN_REASON[r.reason] ?? r.reason}{r.note ? ` — ${r.note}` : ''}</p>
-                      {r.sellerNote && <p className="mt-1 text-sm text-ink"><strong>Shop:</strong> {r.sellerNote}</p>}
-                      {r.disputeNote && <p className="mt-1 text-sm text-ink"><strong>Khiếu nại:</strong> {r.disputeNote}</p>}
-                      {r.shopDisputeNote && <p className="mt-1 text-sm text-ink"><strong>Shop khiếu nại:</strong> {r.shopDisputeNote}</p>}
+                      {r.disputeNote && <p className="mt-1 text-sm text-ink"><strong>{r.disputedBy === 'SHOP' ? 'Shop khiếu nại' : 'Người mua khiếu nại'}:</strong> {r.disputeNote}</p>}
                       {r.resolution && <p className="mt-1 text-sm text-emerald-700"><strong>Kết luận sàn:</strong> {r.resolution}</p>}
                       <ul className="mt-2 flex flex-col gap-1">
                         {r.items.map((i) => (

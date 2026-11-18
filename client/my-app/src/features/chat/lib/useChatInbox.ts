@@ -26,9 +26,9 @@ export function useChatInbox(opts: { enabled: boolean; myId: number; chatPath: s
     return onChatMessage((payload) => {
       const p = payload as {
         conversationId?: number;
-        message?: { fromUserId?: number; content?: string; imageUrl?: string | null };
+        message?: { senderId?: number; content?: string; imageUrl?: string | null };
       };
-      if (!p.conversationId || !p.message || p.message.fromUserId === myId) return;
+      if (!p.conversationId || !p.message || p.message.senderId === myId) return;
       const preview = p.message.content?.trim() || (p.message.imageUrl ? '[Hình ảnh]' : 'Bạn có tin nhắn mới');
       toast('Tin nhắn mới', {
         id: `chat-${p.conversationId}`, // nhiều tin liên tiếp cùng hội thoại chỉ hiện 1 toast

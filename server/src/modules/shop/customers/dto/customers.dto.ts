@@ -55,7 +55,7 @@ export const customerProfileSchema = z.object({
     z.object({
       id: z.number(),
       status: z.string(),
-      totalAmount: z.number(),
+      total: z.number(),
       createdAt: z.coerce.string(),
       items: z.number(),
     }),

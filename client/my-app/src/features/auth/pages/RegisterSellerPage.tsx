@@ -73,7 +73,7 @@ export function RegisterSellerPage() {
 
   // Nếu người dùng đã đăng nhập, cung cấp luồng nâng cấp 1 chạm
   if (user) {
-    const isSeller = user.role?.name === 'SELLER';
+    const isSeller = user.role === 'SELLER';
     return (
       <AuthHero
         title={isSeller ? 'Bạn đã là Người Bán' : 'Trở thành Người Bán'}

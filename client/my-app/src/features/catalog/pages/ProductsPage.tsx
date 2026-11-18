@@ -24,7 +24,7 @@ import { Pagination } from '../../../shared/components/Pagination';
 import { ProductCard } from '../components/ProductCard';
 import { ProductFilter } from '../components/ProductFilter';
 import { AttributeFilter } from '../components/AttributeFilter';
-import { formatVND, pickName } from '../../../shared/lib/format';
+import { formatVND } from '../../../shared/lib/format';
 
 const PAGE_SIZE = 12;
 
@@ -101,16 +101,16 @@ export function ProductsPage() {
     (c) => String(c.id) === categoryId,
   );
   const categoryName = activeCategory
-    ? pickName(activeCategory.translations) ?? `Danh mục ${activeCategory.id}`
+    ? activeCategory.name ?? `Danh mục ${activeCategory.id}`
     : undefined;
 
   // cây danh mục phân cấp: nhóm cha, mỗi nhóm có danh mục con
   const parentCategories = useMemo(() => {
     return (categoryQuery.data ?? [])
-      .filter((c) => !c.parentCategoryId)
+      .filter((c) => !c.parentId)
       .sort((a, b) =>
-        (pickName(a.translations) ?? '').localeCompare(
-          pickName(b.translations) ?? '',
+        (a.name ?? '').localeCompare(
+          b.name ?? '',
           'vi',
         ),
       );
@@ -119,15 +119,15 @@ export function ProductsPage() {
   const childrenByParent = useMemo(() => {
     const map = new Map<number, CategoryControllerFindAll200Item[]>();
     for (const c of categoryQuery.data ?? []) {
-      if (!c.parentCategoryId) continue;
-      const list = map.get(c.parentCategoryId) ?? [];
+      if (!c.parentId) continue;
+      const list = map.get(c.parentId) ?? [];
       list.push(c);
-      map.set(c.parentCategoryId, list);
+      map.set(c.parentId, list);
     }
     for (const list of map.values()) {
       list.sort((a, b) =>
-        (pickName(a.translations) ?? '').localeCompare(
-          pickName(b.translations) ?? '',
+        (a.name ?? '').localeCompare(
+          b.name ?? '',
           'vi',
         ),
       );

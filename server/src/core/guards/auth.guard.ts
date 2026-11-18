@@ -14,8 +14,8 @@ import { UserRepository } from '../../domain/repositories/user.repository.js';
 export interface AuthUser {
   sub: number;
   email: string;
-  roleId: number;
   roleName: string;
+  /** Shop đang thao tác = chính tài khoản seller (không còn tài khoản phụ) */
   shopId: number;
 }
 
@@ -61,8 +61,6 @@ export class AuthGuard implements CanActivate {
       typeof payload.exp !== 'number' ||
       !Number.isSafeInteger(payload.sub) ||
       (payload.sub ?? 0) <= 0 ||
-      !Number.isSafeInteger(payload.roleId) ||
-      (payload.roleId ?? 0) <= 0 ||
       !Number.isSafeInteger(payload.shopId) ||
       (payload.shopId ?? 0) <= 0 ||
       typeof payload.email !== 'string' ||
@@ -73,10 +71,9 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException(this.messageService.t('invalidToken'));
     }
 
-    // Read current state through the repository: account updates also exist in
-    // the sub-account module, outside the Admin mutation/invalidation paths.
+    // Đọc trạng thái hiện tại để khóa tài khoản / đổi vai trò có hiệu lực ngay.
     const user = await this.userRepository.findAuthStateById(payload.sub!);
-    if (!user || user.deletedAt || !user.role.isActive || user.role.deletedAt) {
+    if (!user) {
       throw new UnauthorizedException(this.messageService.t('invalidToken'));
     }
     if (user.status !== 'ACTIVE') {
@@ -85,9 +82,8 @@ export class AuthGuard implements CanActivate {
     request['user'] = {
       sub: user.id,
       email: user.email,
-      roleId: user.roleId,
-      roleName: user.role.name,
-      shopId: user.parentSellerId ?? user.id,
+      roleName: user.role,
+      shopId: user.id,
     } satisfies AuthUser;
 
     return true;

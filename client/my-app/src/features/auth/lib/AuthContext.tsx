@@ -139,7 +139,7 @@ export function AuthProvider() {
         return;
       }
       // Không có đích đến cụ thể → về trang chính của vai
-      navigate(getRoleHome(getRoleName(profile.role?.name)), { replace: true });
+      navigate(getRoleHome(getRoleName(profile.role)), { replace: true });
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -170,7 +170,7 @@ export function AuthProvider() {
         navigate(from, { replace: true });
         return;
       }
-      navigate(getRoleHome(getRoleName(profile.role?.name)), { replace: true });
+      navigate(getRoleHome(getRoleName(profile.role)), { replace: true });
     },
     onError: (err) => toast.error(errorMessage(err)),
   });

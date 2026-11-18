@@ -54,8 +54,8 @@ export function FeaturedShopsSection() {
               '/uploads/feed/artisan_stories/artisan_03.jpg',
               '/uploads/feed/artisan_stories/artisan_04.jpg',
             ];
-            const banner = shop.shopSetting?.banner || fallbackBanners[idx % fallbackBanners.length];
-            const logo = shop.shopSetting?.logo || shop.avatar;
+            const banner = shop.shop?.banner || fallbackBanners[idx % fallbackBanners.length];
+            const logo = shop.shop?.logo || shop.avatar;
 
             return (
               <Link

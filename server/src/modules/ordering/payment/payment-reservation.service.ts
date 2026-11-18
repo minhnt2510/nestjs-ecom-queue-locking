@@ -12,7 +12,12 @@ import { lockCheckout } from '../../../common/utils/checkout-lock.js';
 import { InventoryService } from '../../../domain/inventory/inventory.service.js';
 import { JobRunnerService } from '../../../core/jobs/job-runner.service.js';
 import { PricingService } from '../../../domain/pricing/pricing.service.js';
-import { attributionByShop } from '../../../domain/pricing/attribution.js';
+import {
+  checkoutItems,
+  toCheckoutJson,
+  type CheckoutItem,
+} from '../../../domain/payments/checkout-snapshot.js';
+import type { PaymentMethod } from '../../../../generated/prisma/client.js';
 import { ShippingService } from '../../../domain/shipping/shipping.service.js';
 import { CreateVnpayPaymentDto } from './dto/payment.dto.js';
 import { PAYMENT_INCLUDE } from './payment.mapper.js';
@@ -47,6 +52,7 @@ export class PaymentReservationService implements OnModuleInit {
     tx: Prisma.TransactionClient,
     dto: CreateVnpayPaymentDto,
     userId: number,
+    method: PaymentMethod = 'VNPAY',
   ) {
     // Cùng khóa với checkout COD: hai luồng không giữ/trừ chồng cùng một giỏ.
     await lockCheckout(tx, userId);
@@ -75,9 +81,7 @@ export class PaymentReservationService implements OnModuleInit {
       include: {
         sku: {
           include: {
-            product: {
-              include: { translations: { where: { deletedAt: null } } },
-            },
+            product: true,
           },
         },
       },
@@ -103,7 +107,7 @@ export class PaymentReservationService implements OnModuleInit {
       key: item.id,
       skuId: item.skuId,
       productId: item.sku.productId,
-      shopId: item.sku.product.createdById ?? 0,
+      shopId: item.sku.product.sellerId ?? 0,
       basePrice: item.sku.price,
       quantity: item.quantity,
     }));
@@ -123,48 +127,44 @@ export class PaymentReservationService implements OnModuleInit {
     this.pricing.assertNoVoucherErrors(quote);
     this.pricing.assertExpectedTotal(quote, dto.expectedTotal);
     const pricedByKey = new Map(quote.lines.map((l) => [l.key, l]));
-    const snapshots = items.map((item) => {
+    const checkout: CheckoutItem[] = items.map((item) => {
       const priced = pricedByKey.get(item.id)!;
       return {
-        productName: item.sku.product.translations[0]?.name ?? '',
+        productName: item.sku.product.name,
         price: Math.round(priced.finalUnitPrice),
         lineTotal: priced.lineTotal,
         discountAmount: priced.basePrice * priced.quantity - priced.lineTotal,
-        images: item.sku.images as Prisma.InputJsonValue,
+        image: item.sku.image,
         skuValue: item.sku.value,
         quantity: item.quantity,
         skuId: item.skuId,
       };
     });
-    const appliedCodes = quote.shops
+    const voucherCodes = quote.shops
       .flatMap((sq) => [sq.voucher?.code, sq.freeship?.code])
-      .filter(Boolean)
-      .join(',');
+      .filter((c): c is string => !!c);
     const intent = await tx.paymentIntent.create({
       data: {
         userId,
+        method,
         amount: quote.totals.total,
-        // voucherPromotionId để trống: lượt voucher GĐ2 giữ/trả qua PromotionRedemption.
-        voucherCode: appliedCodes || null,
-        voucherPromotionId: null,
-        pricing: {
-          shops: quote.shops,
-          shippingProvinceCode: provinceCode,
-          // GĐ7.6/7.8: quy kết bài đăng + khuyến mãi theo shop, dùng khi IPN tạo đơn
-          attribution: attributionByShop(
-            quote,
-            items.map((item) => ({
-              shopId: item.sku.product.createdById ?? 0,
-              refPostId: item.refPostId,
-              updatedAt: item.updatedAt,
-            })),
-          ),
-        } as unknown as Prisma.InputJsonValue,
-        shippingName: dto.shippingName,
-        shippingPhone: dto.shippingPhone,
-        shippingAddress: dto.shippingAddress,
+        checkout: toCheckoutJson({
+          items: checkout,
+          // báo giá theo shop, dùng khi thanh toán xong để tạo đơn
+          quote: {
+            shops: quote.shops,
+            shippingProvinceCode: provinceCode,
+          } as unknown as Prisma.JsonValue,
+          shipping: {
+            name: dto.shippingName ?? null,
+            phone: dto.shippingPhone ?? null,
+            address: dto.shippingAddress ?? null,
+            provinceCode,
+          },
+          voucherCodes,
+          voucherPromotionId: null,
+        }),
         expiresAt: new Date(Date.now() + 15 * 60 * 1000),
-        items: { create: snapshots },
       },
       include: PAYMENT_INCLUDE,
     });
@@ -201,19 +201,16 @@ export class PaymentReservationService implements OnModuleInit {
 
   async releaseIntent(id: number, reason: string) {
     await this.prisma.$transaction(async (tx) => {
-      const intent = await tx.paymentIntent.findUnique({
-        where: { id },
-        include: { items: true },
-      });
+      const intent = await tx.paymentIntent.findUnique({ where: { id } });
       if (!intent || intent.status !== 'PENDING') return;
       // Claim expiry first. The conditional update makes concurrent workers
       // harmless: exactly one transaction can return stock and voucher usage.
       const claimed = await tx.paymentIntent.updateMany({
         where: { id, status: 'PENDING' },
-        data: { status: 'EXPIRED', failureReason: reason },
+        data: { status: 'EXPIRED' },
       });
       if (claimed.count !== 1) return;
-      for (const item of intent.items) {
+      for (const item of checkoutItems(intent.checkout)) {
         await this.inventory.apply(tx, {
           skuId: item.skuId,
           delta: item.quantity,
@@ -223,11 +220,6 @@ export class PaymentReservationService implements OnModuleInit {
           reason,
         });
       }
-      if (intent.voucherPromotionId)
-        await tx.promotion.update({
-          where: { id: intent.voucherPromotionId },
-          data: { usedCount: { decrement: 1 } },
-        });
       await this.pricing.release(tx, { paymentIntentId: id });
       await tx.cartItem.updateMany({
         where: { lockedPaymentIntentId: id },

@@ -12,7 +12,7 @@
  *   Seller5: nordic@living.com      / Seller123! (Nordic Art & Living)
  */
 
-import { PrismaClient, SellerPostType } from '../generated/prisma/client.js';
+import { PrismaClient } from '../generated/prisma/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
 import bcrypt from 'bcrypt';
 import 'dotenv/config';
@@ -22,479 +22,16 @@ const prisma = new PrismaClient({ adapter });
 
 const hash = (pwd: string) => bcrypt.hash(pwd, 10);
 
-const ALL_PERMISSIONS = [
-  { name: 'role:read', description: 'Xem role', path: '/roles', method: 'GET' },
-  {
-    name: 'role:create',
-    description: 'Tạo role',
-    path: '/roles',
-    method: 'POST',
-  },
-  {
-    name: 'role:update',
-    description: 'Sửa role',
-    path: '/roles/:id',
-    method: 'PUT',
-  },
-  {
-    name: 'role:delete',
-    description: 'Xóa role',
-    path: '/roles/:id',
-    method: 'DELETE',
-  },
-  {
-    name: 'role:assign',
-    description: 'Gán role',
-    path: '/roles/assign',
-    method: 'POST',
-  },
-  {
-    name: 'permission:read',
-    description: 'Xem permission',
-    path: '/permissions',
-    method: 'GET',
-  },
-  {
-    name: 'permission:create',
-    description: 'Tạo permission',
-    path: '/permissions',
-    method: 'POST',
-  },
-  {
-    name: 'permission:update',
-    description: 'Sửa permission',
-    path: '/permissions/:id',
-    method: 'PUT',
-  },
-  {
-    name: 'permission:delete',
-    description: 'Xóa permission',
-    path: '/permissions/:id',
-    method: 'DELETE',
-  },
-  {
-    name: 'language:create',
-    description: 'Tạo ngôn ngữ',
-    path: '/languages',
-    method: 'POST',
-  },
-  {
-    name: 'language:update',
-    description: 'Sửa ngôn ngữ',
-    path: '/languages/:id',
-    method: 'PUT',
-  },
-  {
-    name: 'language:delete',
-    description: 'Xóa ngôn ngữ',
-    path: '/languages/:id',
-    method: 'DELETE',
-  },
-  { name: 'user:read', description: 'Xem user', path: '/users', method: 'GET' },
-  {
-    name: 'user:create',
-    description: 'Tạo user',
-    path: '/users',
-    method: 'POST',
-  },
-  {
-    name: 'user:update',
-    description: 'Sửa user',
-    path: '/users/:id',
-    method: 'PUT',
-  },
-  {
-    name: 'user:delete',
-    description: 'Xóa user',
-    path: '/users/:id',
-    method: 'DELETE',
-  },
-  {
-    name: 'brand:read',
-    description: 'Xem brand',
-    path: '/brands',
-    method: 'GET',
-  },
-  {
-    name: 'brand:create',
-    description: 'Tạo brand',
-    path: '/brands',
-    method: 'POST',
-  },
-  {
-    name: 'brand:update',
-    description: 'Sửa brand',
-    path: '/brands/:id',
-    method: 'PUT',
-  },
-  {
-    name: 'brand:delete',
-    description: 'Xóa brand',
-    path: '/brands/:id',
-    method: 'DELETE',
-  },
-  {
-    name: 'category:read',
-    description: 'Xem danh mục',
-    path: '/categories',
-    method: 'GET',
-  },
-  {
-    name: 'category:create',
-    description: 'Tạo danh mục',
-    path: '/categories',
-    method: 'POST',
-  },
-  {
-    name: 'category:update',
-    description: 'Sửa danh mục',
-    path: '/categories/:id',
-    method: 'PUT',
-  },
-  {
-    name: 'category:delete',
-    description: 'Xóa danh mục',
-    path: '/categories/:id',
-    method: 'DELETE',
-  },
-  {
-    name: 'product:read',
-    description: 'Xem sản phẩm',
-    path: '/products',
-    method: 'GET',
-  },
-  {
-    name: 'product:create',
-    description: 'Tạo sản phẩm',
-    path: '/products',
-    method: 'POST',
-  },
-  {
-    name: 'product:update',
-    description: 'Sửa sản phẩm',
-    path: '/products/:id',
-    method: 'PUT',
-  },
-  {
-    name: 'product:delete',
-    description: 'Xóa sản phẩm',
-    path: '/products/:id',
-    method: 'DELETE',
-  },
-  {
-    name: 'product:moderate',
-    description: 'Duyệt sản phẩm',
-    path: '/products/:id/moderate',
-    method: 'POST',
-  },
-  {
-    name: 'cart:read',
-    description: 'Xem giỏ hàng',
-    path: '/cart',
-    method: 'GET',
-  },
-  {
-    name: 'cart:create',
-    description: 'Thêm giỏ hàng',
-    path: '/cart',
-    method: 'POST',
-  },
-  {
-    name: 'cart:update',
-    description: 'Sửa giỏ hàng',
-    path: '/cart/:id',
-    method: 'PUT',
-  },
-  {
-    name: 'cart:delete',
-    description: 'Xóa giỏ hàng',
-    path: '/cart/:id',
-    method: 'DELETE',
-  },
-  {
-    name: 'order:read',
-    description: 'Xem đơn hàng',
-    path: '/orders',
-    method: 'GET',
-  },
-  {
-    name: 'order:create',
-    description: 'Tạo đơn hàng',
-    path: '/orders',
-    method: 'POST',
-  },
-  {
-    name: 'order:cancel',
-    description: 'Hủy đơn hàng',
-    path: '/orders/:id/cancel',
-    method: 'POST',
-  },
-  {
-    name: 'order:updateStatus',
-    description: 'Cập nhật trạng thái đơn',
-    path: '/orders/:id/status',
-    method: 'PUT',
-  },
-  {
-    name: 'order:manage',
-    description: 'Quản lý đơn (seller)',
-    path: '/orders/manage',
-    method: 'GET',
-  },
-  {
-    name: 'review:read',
-    description: 'Xem đánh giá',
-    path: '/reviews',
-    method: 'GET',
-  },
-  {
-    name: 'review:create',
-    description: 'Tạo đánh giá',
-    path: '/reviews',
-    method: 'POST',
-  },
-  {
-    name: 'review:delete',
-    description: 'Xóa đánh giá',
-    path: '/reviews/:id',
-    method: 'DELETE',
-  },
-  {
-    name: 'review:reply',
-    description: 'Trả lời đánh giá',
-    path: '/reviews/:id/reply',
-    method: 'POST',
-  },
-  {
-    name: 'wishlist:read',
-    description: 'Xem wishlist',
-    path: '/wishlists',
-    method: 'GET',
-  },
-  {
-    name: 'wishlist:create',
-    description: 'Thêm wishlist',
-    path: '/wishlists',
-    method: 'POST',
-  },
-  {
-    name: 'wishlist:delete',
-    description: 'Xóa wishlist',
-    path: '/wishlists/:id',
-    method: 'DELETE',
-  },
-  {
-    name: 'promotion:read',
-    description: 'Xem khuyến mãi',
-    path: '/promotions',
-    method: 'GET',
-  },
-  {
-    name: 'promotion:create',
-    description: 'Tạo khuyến mãi',
-    path: '/promotions',
-    method: 'POST',
-  },
-  {
-    name: 'promotion:update',
-    description: 'Sửa khuyến mãi',
-    path: '/promotions/:id',
-    method: 'PUT',
-  },
-  {
-    name: 'promotion:delete',
-    description: 'Xóa khuyến mãi',
-    path: '/promotions/:id',
-    method: 'DELETE',
-  },
-  {
-    name: 'finance:read',
-    description: 'Xem tài chính',
-    path: '/finance',
-    method: 'GET',
-  },
-  {
-    name: 'finance:withdraw',
-    description: 'Rút tiền',
-    path: '/finance/withdraw',
-    method: 'POST',
-  },
-  {
-    name: 'finance:manage',
-    description: 'Quản lý tài chính (admin)',
-    path: '/finance/manage',
-    method: 'GET',
-  },
-  {
-    name: 'analytics:read',
-    description: 'Xem thống kê',
-    path: '/analytics',
-    method: 'GET',
-  },
-  {
-    name: 'subAccount:read',
-    description: 'Xem tài khoản phụ',
-    path: '/sub-accounts',
-    method: 'GET',
-  },
-  {
-    name: 'subAccount:create',
-    description: 'Tạo tài khoản phụ',
-    path: '/sub-accounts',
-    method: 'POST',
-  },
-  {
-    name: 'subAccount:update',
-    description: 'Sửa tài khoản phụ',
-    path: '/sub-accounts/:id',
-    method: 'PUT',
-  },
-  {
-    name: 'subAccount:delete',
-    description: 'Xóa tài khoản phụ',
-    path: '/sub-accounts/:id',
-    method: 'DELETE',
-  },
-  {
-    name: 'notification:read',
-    description: 'Xem thông báo',
-    path: '/notifications',
-    method: 'GET',
-  },
-  {
-    name: 'notification:manage',
-    description: 'Quản lý thông báo',
-    path: '/notifications/manage',
-    method: 'POST',
-  },
-  {
-    name: 'address:read',
-    description: 'Xem địa chỉ',
-    path: '/addresses',
-    method: 'GET',
-  },
-  {
-    name: 'address:create',
-    description: 'Tạo địa chỉ',
-    path: '/addresses',
-    method: 'POST',
-  },
-  {
-    name: 'address:update',
-    description: 'Sửa địa chỉ',
-    path: '/addresses/:id',
-    method: 'PUT',
-  },
-  {
-    name: 'address:delete',
-    description: 'Xóa địa chỉ',
-    path: '/addresses/:id',
-    method: 'DELETE',
-  },
-];
-
-const SELLER_PERMS = [
-  'product:read',
-  'product:create',
-  'product:update',
-  'product:delete',
-  'order:read',
-  'order:manage',
-  'order:updateStatus',
-  'review:read',
-  'review:reply',
-  'wishlist:read',
-  'wishlist:create',
-  'wishlist:delete',
-  'promotion:read',
-  'promotion:create',
-  'promotion:update',
-  'promotion:delete',
-  'finance:read',
-  'finance:withdraw',
-  'analytics:read',
-  'subAccount:read',
-  'subAccount:create',
-  'subAccount:update',
-  'subAccount:delete',
-  'notification:read',
-];
-
-const USER_PERMS = [
-  'cart:read',
-  'cart:create',
-  'cart:update',
-  'cart:delete',
-  'order:read',
-  'order:create',
-  'order:cancel',
-  'review:read',
-  'review:create',
-  'review:delete',
-  'wishlist:read',
-  'wishlist:create',
-  'wishlist:delete',
-  'notification:read',
-  'address:read',
-  'address:create',
-  'address:update',
-  'address:delete',
-];
-
 async function main() {
   console.log('🏛️ Bắt đầu khởi tạo dữ liệu Luxury Marketplace...');
 
   // Xóa sạch dữ liệu cũ theo đúng thứ tự ràng buộc
   await prisma.$executeRawUnsafe(`
     TRUNCATE TABLE 
-      "User", "Role", "Permission", "Language", "Product", "Category", "Brand", 
+      "User", "Product", "Category", "Brand",
       "Order", "Promotion", "Wallet", "PaymentIntent" 
     CASCADE;
   `);
-
-  // ── Permissions & Roles ──────────────────────────────────────────────────
-  console.log('  → Thiết lập quyền & vai trò...');
-  await prisma.permission.createMany({
-    data: ALL_PERMISSIONS,
-    skipDuplicates: true,
-  });
-  const allPerms = await prisma.permission.findMany();
-  const permMap = new Map(allPerms.map((p) => [p.name, p.id]));
-
-  const adminRole = await prisma.role.create({
-    data: {
-      id: 1,
-      name: 'ADMIN',
-      description: 'Quản trị viên nền tảng',
-      permissionIds: allPerms.map((p) => p.id),
-    },
-  });
-
-  const sellerRole = await prisma.role.create({
-    data: {
-      id: 2,
-      name: 'SELLER',
-      description: 'Thương hiệu / Nghệ nhân bán hàng',
-      permissionIds: SELLER_PERMS.filter((n) => permMap.has(n)).map((n) =>
-        permMap.get(n)!,
-      ),
-    },
-  });
-
-  const userRole = await prisma.role.create({
-    data: {
-      id: 3,
-      name: 'USER',
-      description: 'Khách hàng thành viên',
-      permissionIds: USER_PERMS.filter((n) => permMap.has(n)).map((n) =>
-        permMap.get(n)!,
-      ),
-    },
-  });
-
-  const lang = await prisma.language.create({
-    data: { name: 'Tiếng Việt', code: 'vi' },
-  });
 
   // ── Admin & User của bạn ────────────────────────────────────────────────
   console.log('  → Tạo tài khoản Admin và tài khoản thành viên của bạn...');
@@ -503,8 +40,8 @@ async function main() {
       email: 'admin@gmail.com',
       name: 'Curator Admin',
       password: await hash('Admin123!'),
-      phoneNumber: '0900000000',
-      roleId: adminRole.id,
+      phone: '0900000000',
+      role: 'ADMIN',
       status: 'ACTIVE',
     },
   });
@@ -514,8 +51,8 @@ async function main() {
       email: 'minhnt2510@gmail.com',
       name: 'Nguyễn Tấn Minh',
       password: await hash('Minh123!'),
-      phoneNumber: '0901234567',
-      roleId: userRole.id,
+      phone: '0901234567',
+      role: 'BUYER',
       status: 'ACTIVE',
       avatar: '/uploads/feed/koc_reviews/rev_img_01.jpg',
     },
@@ -600,23 +137,26 @@ async function main() {
       logo,
       pickupProvinceCode,
       pickupAddress,
+      shopName,
+      phoneNumber,
       ...userData
     } = s;
     const seller = await prisma.user.create({
       data: {
         ...userData,
+        phone: phoneNumber,
         password: await hash('Seller123!'),
-        roleId: sellerRole.id,
+        role: 'SELLER',
         status: 'ACTIVE',
-        avatar: userData.avatar,
-        shopSetting: {
+        shop: {
           create: {
+            name: shopName,
             banner,
             description,
             logo,
-            vacationMode: false,
             pickupProvinceCode,
             pickupAddress,
+            applicationStatus: 'APPROVED',
           },
         },
       },
@@ -627,7 +167,10 @@ async function main() {
   // ── Categories & Brands ──────────────────────────────────────────────────
   console.log('  → Tạo danh mục thương mại điện tử cao cấp...');
   const brand = await prisma.brand.create({
-    data: { logo: '/uploads/products/jewelry_watches/jewel_01.jpg' },
+    data: {
+      name: 'Vendaria Atelier',
+      logo: '/uploads/products/jewelry_watches/jewel_01.jpg',
+    },
   });
 
   const luxuryCategories = [
@@ -640,17 +183,7 @@ async function main() {
 
   const createdCategories: any[] = [];
   for (const name of luxuryCategories) {
-    const cat = await prisma.category.create({
-      data: {
-        translations: {
-          create: {
-            languageId: lang.id,
-            name,
-            description: `Bộ sưu tập ${name} cao cấp`,
-          },
-        },
-      },
-    });
+    const cat = await prisma.category.create({ data: { name } });
     createdCategories.push(cat);
   }
 
@@ -806,29 +339,24 @@ async function main() {
   ];
 
   const createdProducts: any[] = [];
-  for (const [i, p] of luxuryProducts.entries()) {
+  for (const p of luxuryProducts) {
     const seller = createdSellers[p.sellerIdx];
     const cat = createdCategories[p.catIdx];
     const prod = await prisma.product.create({
       data: {
-        basePrice: p.price,
-        virtualPrice: Math.round(p.price * 1.15),
-        sku: `LUX-${Date.now()}-${i + 1}`,
+        name: p.name,
+        description: p.desc,
         isPublic: true,
         moderationStatus: 'APPROVED',
         brandId: brand.id,
-        createdById: seller.id,
-        translations: {
-          create: { languageId: lang.id, name: p.name, description: p.desc },
-        },
+        sellerId: seller.id,
         categoryIds: [cat.id],
         skus: {
           create: {
             value: 'Phiên bản tiêu chuẩn',
             price: p.price,
             stock: 25,
-            images: p.images, // JSON array
-            createdById: seller.id,
+            image: p.images[0] ?? null,
           },
         },
       },
@@ -844,7 +372,6 @@ async function main() {
     // Atelier Maison de Soie
     {
       sellerIdx: 0,
-      type: SellerPostType.NEW_PRODUCT,
       content:
         '✨ Kiệt tác mới nhất từ xưởng may: Đầm lụa dạ hội Satin Silk màu Champagne quý phái.\n\nTừng mét vải tơ tằm Mulberry được tuyển chọn kỹ lưỡng, đường may giấu chỉ tinh xảo giúp ôm trọn vóc dáng kiêu kỳ của quý cô. Số lượng giới hạn 15 thiết kế trong mùa lễ hội năm nay.',
       images: [
@@ -855,7 +382,6 @@ async function main() {
     },
     {
       sellerIdx: 0,
-      type: SellerPostType.STORY,
       content:
         '🧵 Hậu trường xưởng may: Hơn 50 giờ làm việc tỉ mỉ của các nghệ nhân đính kết.\n\nĐối với Atelier Maison de Soie, mỗi chiếc đầm không đơn thuần là trang phục, mà là tác phẩm nghệ thuật tôn vinh tay nghề thủ công Việt Nam đương đại.',
       images: [
@@ -868,7 +394,6 @@ async function main() {
     // Oxford & Heritage Craft
     {
       sellerIdx: 1,
-      type: SellerPostType.NEW_PRODUCT,
       content:
         '👞 Đẳng cấp quý ông cổ điển: Dòng giày Oxford Bespoke da bê Box Calf Pháp vừa hoàn thiện.\n\nCấu trúc Goodyear Welted trứ danh cho phép thay đế linh hoạt, cùng công nghệ thuộc da thảo mộc tạo nên ánh màu Patina biến chuyển độc nhất theo từng bước chân của chủ nhân.',
       images: [
@@ -879,7 +404,6 @@ async function main() {
     },
     {
       sellerIdx: 1,
-      type: SellerPostType.STORY,
       content:
         '🪵 Nghệ thuật thuộc da tự nhiên: Chúng tôi chỉ chọn những tấm da bò đực tốt nhất từ các xưởng thuộc da gia đình lâu đời ở Florence, Ý.\n\nChính hương thơm tự nhiên và độ dẻo dai nguyên bản là minh chứng cho sự sang trọng không cần phô trương.',
       images: ['/uploads/products/leather_bespoke/leather_05.jpg'],
@@ -889,7 +413,6 @@ async function main() {
     // Chrono & Co.
     {
       sellerIdx: 2,
-      type: SellerPostType.NEW_PRODUCT,
       content:
         '⌚ Trái tim cơ khí chính xác: Giới thiệu cỗ máy Automatic Heritage Sapphire 41mm.\n\nVỏ thép 316L hoàn thiện phay xước tinh xảo kết hợp mặt kính Sapphire chống lóa hai mặt. Một biểu tượng vượt thời gian trên cổ tay quý ông lịch lãm.',
       images: [
@@ -900,7 +423,6 @@ async function main() {
     },
     {
       sellerIdx: 2,
-      type: SellerPostType.ANNOUNCEMENT,
       content:
         '👑 ĐẶC QUYỀN THÀNH VIÊN: Dành tặng dịch vụ bảo dưỡng và đánh bóng miễn phí trọn đời cho 20 khách hàng đầu tiên sở hữu đồng hồ trong tháng này.\n\nĐồng thời tặng kèm hộp xoay đồng hồ bọc da cao cấp khi thanh toán trực tiếp.',
       images: ['/uploads/products/jewelry_watches/jewel_08.jpg'],
@@ -910,7 +432,6 @@ async function main() {
     // Maison de L'Arôme
     {
       sellerIdx: 3,
-      type: SellerPostType.NEW_PRODUCT,
       content:
         '🌿 Tuyệt tác hương thơm mùa thu: Santal & Amberwood Extrait de Parfum 100ml.\n\nSự hòa quyện hoàn hảo giữa hương gỗ tuyết tùng hun khói, nhựa hổ phách ấm áp và hoa nhài đêm Grasse. Mùi hương của sự sang trọng bí ẩn và cuốn hút đầy tinh tế.',
       images: [
@@ -923,7 +444,6 @@ async function main() {
     // Nordic Minimal Living
     {
       sellerIdx: 4,
-      type: SellerPostType.NEW_PRODUCT,
       content:
         '🏛️ Tinh thần tối giản trong kiến trúc nội thất: Đèn sàn điêu khắc đá Travertine tự nhiên.\n\nĐá vôi Travertine nguyên khối với những lỗ khí tự nhiên độc bản kết hợp ánh sáng 3000K dịu nhẹ, biến không gian sống thành phòng trưng bày nghệ thuật đương đại.',
       images: ['/uploads/products/decor_ceramics/decor_01.jpg'],
@@ -935,13 +455,10 @@ async function main() {
     await prisma.sellerPost.create({
       data: {
         sellerId: createdSellers[post.sellerIdx].id,
-        type: post.type,
         content: post.content,
         images: post.images,
-        productId:
-          post.productIdx !== null ? createdProducts[post.productIdx].id : null,
-        // Bảng tin chỉ lấy bài đã đăng (publishedAt khác null); bài seed coi như đăng ngay.
-        publishedAt: new Date(),
+        productIds:
+          post.productIdx === null ? [] : [createdProducts[post.productIdx].id],
       },
     });
   }
@@ -967,7 +484,6 @@ async function main() {
             type: 'OPENING',
             amount: 15000000,
             balanceAfter: 15000000,
-            note: 'Số dư mở đầu (dữ liệu mẫu)',
           },
         },
       },

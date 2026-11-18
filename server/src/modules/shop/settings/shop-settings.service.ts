@@ -1,8 +1,20 @@
+import { DEFAULT_SLA } from '../../../domain/orders/order-sla.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import { MessageService } from '../../../core/i18n/messages.js';
 import { ShippingService } from '../../../domain/shipping/shipping.service.js';
 import { UpdateShopSettingsDto } from './dto/shop-settings.dto.js';
+
+/** Cài đặt chung của sàn trả kèm để giao diện hiển thị (không lưu theo shop). */
+function withConstants<S extends object>(shop: S) {
+  const { citizenId: _c, ...rest } = shop as S & { citizenId?: unknown };
+  return {
+    ...rest,
+    shippingProvider: 'SIM' as const,
+    confirmHours: DEFAULT_SLA.confirmHours,
+    handoverHours: DEFAULT_SLA.handoverHours,
+  };
+}
 
 @Injectable()
 export class ShopSettingsService {
@@ -13,45 +25,47 @@ export class ShopSettingsService {
   ) {}
 
   async getMySettings(sellerId: number) {
-    let settings = await this.prisma.shopSetting.findUnique({
+    let settings = await this.prisma.shop.findUnique({
       where: { sellerId },
     });
     if (!settings) {
-      settings = await this.prisma.shopSetting.create({
-        data: { sellerId },
+      const seller = await this.prisma.user.findUniqueOrThrow({
+        where: { id: sellerId },
+        select: { name: true },
+      });
+      settings = await this.prisma.shop.create({
+        data: { sellerId, name: seller.name, applicationStatus: 'APPROVED' },
       });
     }
-    return settings;
+    return withConstants(settings);
   }
 
   async updateMySettings(sellerId: number, dto: UpdateShopSettingsDto) {
     // Đảm bảo đã có settings
     await this.getMySettings(sellerId);
 
-    // Convert to arbitrary any to pass Prisma JSON type check safely or use Prisma.InputJsonValue
-    const updateData: any = { ...dto };
-    if (dto.pickupProvinceCode)
-      updateData.pickupProvinceCode = this.shipping.assertProvince(
-        dto.pickupProvinceCode,
-      );
-    if (updateData.shippingChannels === null)
-      updateData.shippingChannels = undefined;
-    if (updateData.operatingHours === null)
-      updateData.operatingHours = undefined;
-
-    return this.prisma.shopSetting.update({
-      where: { sellerId },
-      data: updateData,
-    });
+    const data = {
+      logo: dto.logo,
+      banner: dto.banner,
+      description: dto.description,
+      pickupAddress: dto.pickupAddress,
+      vacationMode: dto.vacationMode,
+      pickupProvinceCode: dto.pickupProvinceCode
+        ? this.shipping.assertProvince(dto.pickupProvinceCode)
+        : dto.pickupProvinceCode,
+    };
+    return withConstants(
+      await this.prisma.shop.update({ where: { sellerId }, data }),
+    );
   }
 
   async getPublicSettings(sellerId: number) {
-    const settings = await this.prisma.shopSetting.findUnique({
+    const settings = await this.prisma.shop.findUnique({
       where: { sellerId },
     });
     if (!settings) {
       throw new NotFoundException(this.messageService.t('shopNotFound'));
     }
-    return settings;
+    return withConstants(settings);
   }
 }

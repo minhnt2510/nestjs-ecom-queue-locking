@@ -45,7 +45,7 @@ export function AppShell() {
   const wishlistCount = wishlistQuery.data?.length ?? 0;
 
   // socket chat: giữ kết nối + badge chưa đọc realtime + toast tin nhắn mới
-  const myId = user ? ((user as { parentSellerId?: number | null }).parentSellerId ?? user.id) : 0;
+  const myId = user ? user.id : 0;
   const { unread: chatUnread } = useChatInbox({
     enabled: authenticated,
     myId,

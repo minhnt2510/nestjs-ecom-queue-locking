@@ -10,7 +10,7 @@ import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import { CreateVnpayPaymentDto } from './dto/payment.dto.js';
 import { VnpayGateway } from './gateways/vnpay.gateway.js';
 import { PAYMENT_INCLUDE, toPaymentResponse } from './payment.mapper.js';
-import { transferContentFor, vietQrImageUrl } from './gateways/vietqr.js';
+import { transferContentFor } from './gateways/vietqr.js';
 import { PaymentReservationService } from './payment-reservation.service.js';
 
 @Injectable()
@@ -41,7 +41,7 @@ export class PaymentService {
     if (pending) return this.attachProviderPayment(pending, ipAddress);
 
     const intent = await this.prisma.$transaction((tx) =>
-      this.reservation.reserve(tx, dto, userId),
+      this.reservation.reserve(tx, dto, userId, 'VNPAY'),
     );
     try {
       return await this.attachProviderPayment(intent, ipAddress);
@@ -69,11 +69,27 @@ export class PaymentService {
       where: { userId, status: 'PENDING', expiresAt: { gt: new Date() } },
       include: PAYMENT_INCLUDE,
     });
-    if (pending) return toPaymentResponse(await this.attachVietqr(pending));
+    if (pending)
+      return toPaymentResponse(
+        await this.attachVietqr(pending),
+        this.vietqrConfig(),
+      );
     const intent = await this.prisma.$transaction((tx) =>
-      this.reservation.reserve(tx, dto, userId),
+      this.reservation.reserve(tx, dto, userId, 'VIETQR'),
     );
-    return toPaymentResponse(await this.attachVietqr(intent));
+    return toPaymentResponse(
+      await this.attachVietqr(intent),
+      this.vietqrConfig(),
+    );
+  }
+
+  /** Tài khoản nhận VietQR của sàn; null nếu chưa cấu hình (chỉ dùng để hiển thị). */
+  receiver() {
+    try {
+      return this.vietqrConfig();
+    } catch {
+      return null;
+    }
   }
 
   private vietqrConfig() {
@@ -96,18 +112,13 @@ export class PaymentService {
   private attachVietqr(
     intent: Prisma.PaymentIntentGetPayload<{ include: typeof PAYMENT_INCLUDE }>,
   ) {
-    const cfg = this.vietqrConfig();
-    const content = transferContentFor(intent.id);
+    this.vietqrConfig();
     return this.prisma.paymentIntent.update({
       where: { id: intent.id },
       data: {
-        provider: 'vietqr_sepay',
+        method: 'VIETQR',
         checkoutUrl: null,
-        transferContent: content,
-        receivingAccountNo: cfg.accountNo,
-        receivingAccountName: cfg.accountName,
-        receivingBankBin: cfg.bankBin,
-        qrDataUrl: vietQrImageUrl({ ...cfg, amount: intent.amount, content }),
+        transferContent: transferContentFor(intent.id),
       },
       include: PAYMENT_INCLUDE,
     });
@@ -120,7 +131,7 @@ export class PaymentService {
     });
     if (!payment)
       throw new NotFoundException('Không tìm thấy giao dịch thanh toán.');
-    return toPaymentResponse(payment);
+    return toPaymentResponse(payment, this.receiver());
   }
 
   async refreshCheckout(id: number, userId: number, ipAddress: string) {
@@ -155,10 +166,9 @@ export class PaymentService {
     return this.prisma.paymentIntent.update({
       where: { id: intent.id },
       data: {
-        providerPaymentId: provider.providerPaymentId,
+        providerRef: provider.providerPaymentId,
         checkoutUrl: provider.checkoutUrl,
-        provider: 'vnpay_sandbox',
-        qrDataUrl: null,
+        method: 'VNPAY',
         transferContent: null,
       },
       include: PAYMENT_INCLUDE,

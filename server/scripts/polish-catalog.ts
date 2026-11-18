@@ -235,9 +235,6 @@ const VARIANT_FIXES: VariantFix[] = [
 ];
 
 async function main() {
-  const vi = await prisma.language.findFirstOrThrow({
-    where: { code: 'vi', deletedAt: null },
-  });
   console.log(DRY ? '— DRY RUN: không ghi dữ liệu —' : '— Áp dụng thay đổi —');
 
   // 1. Thương hiệu theo xưởng
@@ -250,35 +247,18 @@ async function main() {
         writeFileSync(join(dir, `${def.slug}.svg`), brandLogoSvg(def), 'utf8');
       }
     }
-    const existing = await prisma.brandTranslation.findFirst({
-      where: {
-        name: def.name,
-        languageId: vi.id,
-        deletedAt: null,
-        brand: { deletedAt: null },
-      },
-      select: { brandId: true },
+    // v2: thương hiệu chỉ còn tên + logo (bỏ mô tả).
+    const existing = await prisma.brand.findFirst({
+      where: { name: def.name },
+      select: { id: true },
     });
-    let brandId = existing?.brandId;
+    let brandId = existing?.id;
     if (!DRY) {
       if (brandId) {
         await prisma.brand.update({ where: { id: brandId }, data: { logo } });
-        await prisma.brandTranslation.updateMany({
-          where: { brandId, languageId: vi.id },
-          data: { description: def.description },
-        });
       } else {
         const created = await prisma.brand.create({
-          data: {
-            logo,
-            translations: {
-              create: {
-                languageId: vi.id,
-                name: def.name,
-                description: def.description,
-              },
-            },
-          },
+          data: { name: def.name, logo },
         });
         brandId = created.id;
       }
@@ -287,19 +267,19 @@ async function main() {
       ? DRY
         ? await prisma.product.count({
             where: {
-              createdById: def.shopId,
+              sellerId: def.shopId,
               deletedAt: null,
               brandId: { not: brandId },
             },
           })
         : (
             await prisma.product.updateMany({
-              where: { createdById: def.shopId, brandId: { not: brandId } },
+              where: { sellerId: def.shopId, brandId: { not: brandId } },
               data: { brandId },
             })
           ).count
       : await prisma.product.count({
-          where: { createdById: def.shopId, deletedAt: null },
+          where: { sellerId: def.shopId, deletedAt: null },
         });
     if (brandId) houseBrandIds.push(brandId);
     console.log(
@@ -311,11 +291,9 @@ async function main() {
     const retired = await prisma.brand.updateMany({
       where: {
         id: { notIn: houseBrandIds },
-        deletedAt: null,
         products: { none: {} },
-        translations: { none: { deletedAt: null } },
       },
-      data: { deletedAt: new Date() },
+      data: {},
     });
     console.log(`  ✓ Ẩn ${retired.count} thương hiệu giữ chỗ không tên`);
   }
@@ -326,9 +304,6 @@ async function main() {
     const products = await prisma.product.findMany({
       where: {
         deletedAt: null,
-        translations: {
-          some: { name: { startsWith: fix.product }, deletedAt: null },
-        },
       },
       select: { id: true, variants: true },
     });
@@ -396,10 +371,8 @@ async function main() {
     where: { deletedAt: null },
     select: {
       id: true,
-      translations: {
-        where: { languageId: vi.id, deletedAt: null },
-        select: { id: true, name: true, description: true },
-      },
+      name: true,
+      description: true,
       categoryIds: true,
       variants: true,
     },
@@ -407,8 +380,8 @@ async function main() {
   });
   let rewritten = 0;
   for (const p of products) {
-    const t = p.translations[0];
-    if (!t || !p.categoryIds[0]) continue;
+    const t = p;
+    if (!p.categoryIds[0]) continue;
     const description = buildDescription({
       id: p.id,
       name: t.name,
@@ -422,22 +395,16 @@ async function main() {
     if (description === t.description) continue;
     rewritten++;
     if (!DRY) {
-      await prisma.$transaction([
-        prisma.productTranslation.update({
-          where: { id: t.id },
-          data: { description },
-        }),
-        prisma.product.update({
-          where: { id: p.id },
-          data: { contentVersion: { increment: 1 } },
-        }),
-      ]);
+      await prisma.product.update({
+        where: { id: p.id },
+        data: { description },
+      });
     }
   }
   console.log(`  ✓ Viết lại mô tả ${rewritten}/${products.length} sản phẩm`);
   if (DRY) {
     const sample = products.find((p) => p.id === 137);
-    const t = sample?.translations[0];
+    const t = sample;
     if (sample && t && sample.categoryIds[0]) {
       console.log('\n— Mẫu mô tả #137 —\n');
       console.log(

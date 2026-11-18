@@ -4,14 +4,30 @@ import { NotificationRepository } from '../../../domain/repositories/notificatio
 import { MailService } from '../../../core/mail/mail.service.js';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import { NotificationGateway } from './notification.gateway.js';
+import {
+  notificationLink,
+  type NotificationRole,
+} from '../../../common/utils/notification-link.js';
 
 export interface CreateNotificationInput {
   userId: number;
   type: NotificationType;
   title: string;
   message: string;
+  /** Đối tượng liên quan — chỉ dùng để tính `link` theo vai trò người nhận */
   referenceId?: number;
   referenceType?: string;
+  /** Đường dẫn cố định (bỏ qua referenceType/referenceId) */
+  link?: string;
+}
+
+/** Bỏ tham chiếu, thay bằng link đã tính theo vai trò người nhận. */
+function toRow(input: CreateNotificationInput, role: NotificationRole) {
+  const { referenceId, referenceType, link, ...rest } = input;
+  return {
+    ...rest,
+    link: link ?? notificationLink(rest.type, referenceId, referenceType, role),
+  };
 }
 
 @Injectable()
@@ -57,7 +73,10 @@ export class NotificationService {
    * Dùng cho các service khác inject NotificationService.
    */
   async notify(input: CreateNotificationInput) {
-    const notification = await this.notificationRepository.create(input);
+    const role = await this.notificationRepository.roleOf(input.userId);
+    const notification = await this.notificationRepository.create(
+      toRow(input, role),
+    );
     this.notificationGateway.emitToUser(input.userId, notification);
     const count = await this.notificationRepository.countUnread(input.userId);
     this.notificationGateway.emitUnreadCount(input.userId, count);
@@ -82,11 +101,11 @@ export class NotificationService {
     try {
       const seller = await this.prisma.user.findUnique({
         where: { id: sellerId },
-        select: { email: true, name: true, shopName: true },
+        select: { email: true, name: true, shop: { select: { name: true } } },
       });
       if (seller?.email) {
         await this.mailService.sendWalletChangeEmail(seller.email, {
-          name: seller.shopName || seller.name,
+          name: seller.shop?.name || seller.name,
           title: input.title,
           message: input.message,
           amount: money.amount,
@@ -116,10 +135,9 @@ export class NotificationService {
     shopId: number,
     input: Omit<CreateNotificationInput, 'userId'>,
   ) {
-    const notification = await this.notificationRepository.create({
-      ...input,
-      userId: shopId,
-    });
+    const notification = await this.notificationRepository.create(
+      toRow({ ...input, userId: shopId }, 'SELLER'),
+    );
     this.notificationGateway.emitToShop(shopId, notification);
     const count = await this.notificationRepository.countUnread(shopId);
     this.notificationGateway.emitUnreadCount(shopId, count);
@@ -129,20 +147,26 @@ export class NotificationService {
     role: string,
     title: string,
     message: string,
-    reference?: { referenceId: number; referenceType: string },
+    reference?: { referenceId?: number; referenceType?: string; link?: string },
   ) {
     const userIds = await this.notificationRepository.findUserIdsByRole(role);
     if (userIds.length === 0) return { success: true };
 
-    // Batch create in DB
-    const notifications = userIds.map((userId) => ({
-      userId,
-      type: 'SYSTEM' as const,
-      title,
-      message,
-      ...reference,
-    }));
-    await this.notificationRepository.createMany(notifications);
+    const targetRole: NotificationRole =
+      role === 'ADMIN' || role === 'SELLER' ? role : 'BUYER';
+    const link = toRow(
+      { userId: 0, type: 'SYSTEM', title, message, ...reference },
+      targetRole,
+    ).link;
+    await this.notificationRepository.createMany(
+      userIds.map((userId) => ({
+        userId,
+        type: 'SYSTEM' as const,
+        title,
+        message,
+        link,
+      })),
+    );
 
     // Emit to all affected users
     for (const userId of userIds) {
@@ -150,8 +174,7 @@ export class NotificationService {
         type: 'SYSTEM',
         title,
         message,
-        referenceId: reference?.referenceId ?? null,
-        referenceType: reference?.referenceType ?? null,
+        link,
       });
       // To get unread count accurately after batch insert without 1000s of queries,
       // we can just emit an invalidation or rely on the frontend invalidating on 'SYSTEM'.

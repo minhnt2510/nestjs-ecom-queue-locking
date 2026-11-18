@@ -7,7 +7,6 @@ import {
   ParseIntPipe,
   Patch,
   Post,
-  Put,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { ZodSerializerDto } from 'nestjs-zod';
@@ -24,7 +23,6 @@ import {
   ModerateProductDto,
   ProductResponseDto,
   UpdateProductDto,
-  UpsertProductTranslationDto,
 } from './dto/product.dto.js';
 import { ProductService } from './product.service.js';
 
@@ -80,36 +78,6 @@ export class ManageProductController {
     return this.productService.remove(id, user.shopId, user.roleName);
   }
 
-  @Get(':id/translations')
-  @RequirePermissions(PERMISSIONS.product.read)
-  @ApiZodOkResponse(ProductResponseDto)
-  getTranslations(
-    @Param('id', ParseIntPipe) id: number,
-    @CurrentUser() user: AuthUser,
-  ) {
-    return this.productService.getTranslations(id, user.shopId, user.roleName);
-  }
-
-  @Put(':id/translations/:languageId')
-  @RequirePermissions(PERMISSIONS.product.update)
-  @ApiZodBody(UpsertProductTranslationDto)
-  @ApiZodOkResponse(ProductResponseDto)
-  @ZodSerializerDto(ProductResponseDto)
-  upsertTranslation(
-    @Param('id', ParseIntPipe) id: number,
-    @Param('languageId', ParseIntPipe) languageId: number,
-    @Body() dto: UpsertProductTranslationDto,
-    @CurrentUser() user: AuthUser,
-  ) {
-    return this.productService.upsertTranslation(
-      id,
-      languageId,
-      dto,
-      user.shopId,
-      user.roleName,
-    );
-  }
-
   @Patch(':id/moderate')
   @RequirePermissions(PERMISSIONS.product.moderate)
   @ApiZodBody(ModerateProductDto)
@@ -118,11 +86,6 @@ export class ManageProductController {
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: ModerateProductDto,
   ) {
-    return this.productService.moderate(
-      id,
-      dto.status,
-      dto.contentVersion,
-      dto.note,
-    );
+    return this.productService.moderate(id, dto.status, dto.note);
   }
 }

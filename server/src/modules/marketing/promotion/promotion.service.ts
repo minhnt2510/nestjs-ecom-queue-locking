@@ -1,4 +1,8 @@
 import {
+  promotionColumns,
+  toComboJson,
+} from '../../../domain/pricing/promotion-fields.js';
+import {
   BadRequestException,
   ConflictException,
   Injectable,
@@ -40,15 +44,15 @@ export class PromotionService {
     if (!promotion) {
       throw new NotFoundException(this.messageService.t('promotionNotFound'));
     }
-    if (roleName !== ROLES.ADMIN && promotion.createdById !== userId) {
+    if (roleName !== ROLES.ADMIN && promotion.sellerId !== userId) {
       throw new BadRequestException(this.messageService.t('permissionDenied'));
     }
     return promotion;
   }
 
   /** GĐ6: flash sale sinh từ chiến dịch sàn do sàn quản lý (rút/hủy qua chiến dịch), shop không sửa/xóa. */
-  private assertNotCampaign(promotion: { campaignSlotId?: number | null }) {
-    if (promotion.campaignSlotId) {
+  private assertNotCampaign(promotion: { campaignId?: number | null }) {
+    if (promotion.campaignId) {
       throw new BadRequestException(
         'Khuyến mãi này thuộc chiến dịch của sàn, không sửa hoặc xóa ở đây được.',
       );
@@ -75,7 +79,7 @@ export class PromotionService {
       where: {
         id: { in: items.map((i) => i.skuId) },
         deletedAt: null,
-        product: { createdById: userId, deletedAt: null },
+        product: { sellerId: userId, deletedAt: null },
       },
       select: {
         id: true,
@@ -138,24 +142,23 @@ export class PromotionService {
       data: {
         name: dto.name,
         type: dto.type,
-        discountPercent: dto.discountPercent ?? 0,
+        ...(() => {
+          const c = promotionColumns(dto);
+          return {
+            discountValue: c.discountValue,
+            combo: toComboJson(c.combo),
+          };
+        })(),
         code: dto.type === 'VOUCHER' ? (dto.code ?? null) : null,
         startAt: dto.startAt ?? null,
         endAt: dto.endAt ?? null,
         maxUses: dto.maxUses ?? null,
         discountType:
           dto.type === 'VOUCHER' ? (dto.discountType ?? 'PERCENT') : 'PERCENT',
-        discountAmount: dto.discountAmount ?? null,
         maxDiscount: dto.maxDiscount ?? null,
         minOrderValue: dto.minOrderValue ?? 0,
         perUserLimit: dto.perUserLimit ?? null,
-        audience: dto.audience ?? 'ALL',
-        comboType: dto.type === 'COMBO' ? (dto.comboType ?? null) : null,
-        comboBuyQty: dto.comboBuyQty ?? null,
-        comboGetQty: dto.comboGetQty ?? null,
-        comboPercent: dto.comboPercent ?? null,
-        comboPrice: dto.comboPrice ?? null,
-        createdById: userId,
+        sellerId: userId,
         productIds,
         flashItems: {
           create: flashItems.map((f) => ({
@@ -178,7 +181,7 @@ export class PromotionService {
   ) {
     const current = await this.assertOwnership(id, userId, roleName);
     this.assertNotCampaign(current);
-    const ownerId = current.createdById;
+    const ownerId = current.sellerId;
     const merged: PromotionShape = {
       type: current.type,
       discountPercent: dto.discountPercent ?? current.discountPercent,
@@ -224,11 +227,26 @@ export class PromotionService {
       if (current.type === 'FLASH_SALE' && dto.flashItems) {
         await this.syncFlashItems(tx, id, dto.flashItems);
       }
+      const touched =
+        dto.discountPercent !== undefined ||
+        dto.discountAmount !== undefined ||
+        dto.discountType !== undefined ||
+        dto.comboType !== undefined ||
+        dto.comboBuyQty !== undefined ||
+        dto.comboGetQty !== undefined ||
+        dto.comboPercent !== undefined ||
+        dto.comboPrice !== undefined;
+      const cols = touched ? promotionColumns(merged) : null;
       await tx.promotion.update({
         where: { id },
         data: {
           name: dto.name,
-          discountPercent: dto.discountPercent,
+          ...(cols
+            ? {
+                discountValue: cols.discountValue,
+                combo: cols.combo ? toComboJson(cols.combo) : Prisma.DbNull,
+              }
+            : {}),
           code: current.type === 'VOUCHER' ? dto.code : undefined,
           startAt: dto.startAt,
           endAt: dto.endAt,
@@ -236,16 +254,9 @@ export class PromotionService {
           isActive: dto.isActive,
           discountType:
             current.type === 'VOUCHER' ? dto.discountType : undefined,
-          discountAmount: dto.discountAmount,
           maxDiscount: dto.maxDiscount,
           minOrderValue: dto.minOrderValue,
           perUserLimit: dto.perUserLimit,
-          audience: dto.audience,
-          comboType: current.type === 'COMBO' ? dto.comboType : undefined,
-          comboBuyQty: dto.comboBuyQty,
-          comboGetQty: dto.comboGetQty,
-          comboPercent: dto.comboPercent,
-          comboPrice: dto.comboPrice,
           productIds: productIds ?? undefined,
         },
       });
@@ -319,7 +330,6 @@ export class PromotionService {
       where: {
         type: 'FLASH_SALE',
         isActive: true,
-        deletedAt: null,
         startAt: { lte: now },
         endAt: { gte: now },
         flashItems: { some: { sku: { productId, deletedAt: null } } },

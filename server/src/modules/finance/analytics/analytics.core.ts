@@ -6,10 +6,8 @@ export function todayKey() {
   return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 }
 
-export function orderTotal(
-  snapshots: Array<{ price: number; quantity: number }>,
-) {
+export function orderTotal(items: Array<{ price: number; quantity: number }>) {
   return round2(
-    snapshots.reduce((sum, item) => sum + item.price * item.quantity, 0),
+    items.reduce((sum, item) => sum + item.price * item.quantity, 0),
   );
 }

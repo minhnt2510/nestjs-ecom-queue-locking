@@ -29,12 +29,11 @@ import type {
 
 import type {
   CreateSellerPostDto,
-  PostClickDto,
   SellerSocialControllerExploreSellersParams,
   SellerSocialControllerFeaturedSellersParams,
   SellerSocialControllerGetFeedParams,
   SellerSocialControllerMyPostsParams,
-  SellerSocialControllerSellerPostsParams,
+  SellerSocialControllerPostsParams,
   UpdateSellerPostDto
 } from './api.schemas';
 
@@ -742,91 +741,6 @@ export function useSellerSocialControllerDeletePost<TData = Awaited<ReturnType<t
 
 
 
-export const sellerSocialControllerTogglePin = (
-    id: number, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
-
-
-    return axios.default.post(
-      `/seller/posts/${id}/pin`,
-      undefined,options
-    );
-  }
-
-
-
-
-export const getSellerSocialControllerTogglePinQueryKey = (id: number,) => {
-    return [
-    'POST', `/seller/posts/${id}/pin`
-    ] as const;
-    }
-
-
-export const getSellerSocialControllerTogglePinQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError = AxiosError<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError, TData>>, axios?: AxiosRequestConfig}
-) => {
-
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerTogglePinQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>> = ({ signal }) => sellerSocialControllerTogglePin(id, { signal, ...axiosOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type SellerSocialControllerTogglePinQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>>
-export type SellerSocialControllerTogglePinQueryError = AxiosError<unknown>
-
-
-export function useSellerSocialControllerTogglePin<TData = Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError = AxiosError<unknown>>(
- id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>,
-          TError,
-          Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSellerSocialControllerTogglePin<TData = Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError = AxiosError<unknown>>(
- id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>,
-          TError,
-          Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSellerSocialControllerTogglePin<TData = Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError = AxiosError<unknown>>(
- id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
-export function useSellerSocialControllerTogglePin<TData = Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError = AxiosError<unknown>>(
- id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerTogglePin>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getSellerSocialControllerTogglePinQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
 export const sellerSocialControllerLikePost = (
     id: number, options?: AxiosRequestConfig
  ): Promise<AxiosResponse<void>> => {
@@ -912,101 +826,9 @@ export function useSellerSocialControllerLikePost<TData = Awaited<ReturnType<typ
 
 
 
-export const sellerSocialControllerClickPost = (
+export const sellerSocialControllerPosts = (
     id: number,
-    postClickDto: PostClickDto, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
-
-
-    return axios.default.post(
-      `/posts/${id}/click`,
-      postClickDto,options
-    );
-  }
-
-
-
-
-export const getSellerSocialControllerClickPostQueryKey = (id: number,
-    postClickDto?: PostClickDto,) => {
-    return [
-    'POST', `/posts/${id}/click`, postClickDto
-    ] as const;
-    }
-
-
-export const getSellerSocialControllerClickPostQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerClickPost>>, TError = AxiosError<unknown>>(id: number,
-    postClickDto: PostClickDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerClickPost>>, TError, TData>>, axios?: AxiosRequestConfig}
-) => {
-
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerClickPostQueryKey(id,postClickDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerClickPost>>> = ({ signal }) => sellerSocialControllerClickPost(id,postClickDto, { signal, ...axiosOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerClickPost>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type SellerSocialControllerClickPostQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerClickPost>>>
-export type SellerSocialControllerClickPostQueryError = AxiosError<unknown>
-
-
-export function useSellerSocialControllerClickPost<TData = Awaited<ReturnType<typeof sellerSocialControllerClickPost>>, TError = AxiosError<unknown>>(
- id: number,
-    postClickDto: PostClickDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerClickPost>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof sellerSocialControllerClickPost>>,
-          TError,
-          Awaited<ReturnType<typeof sellerSocialControllerClickPost>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSellerSocialControllerClickPost<TData = Awaited<ReturnType<typeof sellerSocialControllerClickPost>>, TError = AxiosError<unknown>>(
- id: number,
-    postClickDto: PostClickDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerClickPost>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof sellerSocialControllerClickPost>>,
-          TError,
-          Awaited<ReturnType<typeof sellerSocialControllerClickPost>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSellerSocialControllerClickPost<TData = Awaited<ReturnType<typeof sellerSocialControllerClickPost>>, TError = AxiosError<unknown>>(
- id: number,
-    postClickDto: PostClickDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerClickPost>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
-export function useSellerSocialControllerClickPost<TData = Awaited<ReturnType<typeof sellerSocialControllerClickPost>>, TError = AxiosError<unknown>>(
- id: number,
-    postClickDto: PostClickDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerClickPost>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getSellerSocialControllerClickPostQueryOptions(id,postClickDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const sellerSocialControllerSellerPosts = (
-    id: number,
-    params: SellerSocialControllerSellerPostsParams, options?: AxiosRequestConfig
+    params: SellerSocialControllerPostsParams, options?: AxiosRequestConfig
  ): Promise<AxiosResponse<void>> => {
 
 
@@ -1020,72 +842,72 @@ export const sellerSocialControllerSellerPosts = (
 
 
 
-export const getSellerSocialControllerSellerPostsQueryKey = (id: number,
-    params?: SellerSocialControllerSellerPostsParams,) => {
+export const getSellerSocialControllerPostsQueryKey = (id: number,
+    params?: SellerSocialControllerPostsParams,) => {
     return [
     `/sellers/${id}/posts`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getSellerSocialControllerSellerPostsQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError = AxiosError<unknown>>(id: number,
-    params: SellerSocialControllerSellerPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getSellerSocialControllerPostsQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerPosts>>, TError = AxiosError<unknown>>(id: number,
+    params: SellerSocialControllerPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerPosts>>, TError, TData>>, axios?: AxiosRequestConfig}
 ) => {
 
 const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerSellerPostsQueryKey(id,params);
+  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerPostsQueryKey(id,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>> = ({ signal }) => sellerSocialControllerSellerPosts(id,params, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerPosts>>> = ({ signal }) => sellerSocialControllerPosts(id,params, { signal, ...axiosOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerPosts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type SellerSocialControllerSellerPostsQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>>
-export type SellerSocialControllerSellerPostsQueryError = AxiosError<unknown>
+export type SellerSocialControllerPostsQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerPosts>>>
+export type SellerSocialControllerPostsQueryError = AxiosError<unknown>
 
 
-export function useSellerSocialControllerSellerPosts<TData = Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError = AxiosError<unknown>>(
+export function useSellerSocialControllerPosts<TData = Awaited<ReturnType<typeof sellerSocialControllerPosts>>, TError = AxiosError<unknown>>(
  id: number,
-    params: SellerSocialControllerSellerPostsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError, TData>> & Pick<
+    params: SellerSocialControllerPostsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerPosts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>,
+          Awaited<ReturnType<typeof sellerSocialControllerPosts>>,
           TError,
-          Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>
+          Awaited<ReturnType<typeof sellerSocialControllerPosts>>
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSellerSocialControllerSellerPosts<TData = Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError = AxiosError<unknown>>(
+export function useSellerSocialControllerPosts<TData = Awaited<ReturnType<typeof sellerSocialControllerPosts>>, TError = AxiosError<unknown>>(
  id: number,
-    params: SellerSocialControllerSellerPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError, TData>> & Pick<
+    params: SellerSocialControllerPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerPosts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>,
+          Awaited<ReturnType<typeof sellerSocialControllerPosts>>,
           TError,
-          Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>
+          Awaited<ReturnType<typeof sellerSocialControllerPosts>>
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSellerSocialControllerSellerPosts<TData = Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError = AxiosError<unknown>>(
+export function useSellerSocialControllerPosts<TData = Awaited<ReturnType<typeof sellerSocialControllerPosts>>, TError = AxiosError<unknown>>(
  id: number,
-    params: SellerSocialControllerSellerPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError, TData>>, axios?: AxiosRequestConfig}
+    params: SellerSocialControllerPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerPosts>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useSellerSocialControllerSellerPosts<TData = Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError = AxiosError<unknown>>(
+export function useSellerSocialControllerPosts<TData = Awaited<ReturnType<typeof sellerSocialControllerPosts>>, TError = AxiosError<unknown>>(
  id: number,
-    params: SellerSocialControllerSellerPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerSellerPosts>>, TError, TData>>, axios?: AxiosRequestConfig}
+    params: SellerSocialControllerPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerPosts>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getSellerSocialControllerSellerPostsQueryOptions(id,params,options)
+  const queryOptions = getSellerSocialControllerPostsQueryOptions(id,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

@@ -174,13 +174,7 @@ Không nhắc tên trường hay mã viết hoa trong dữ liệu (như shopEvid
       where: {
         product: {
           OR: [
-            {
-              translations: {
-                some: {
-                  name: { contains: dto.productName, mode: 'insensitive' },
-                },
-              },
-            },
+            {},
             ...(dto.categoryId
               ? [{ categoryIds: { has: dto.categoryId } }]
               : []),
@@ -273,13 +267,12 @@ Không nhắc tên trường hay mã viết hoa trong dữ liệu (như shopEvid
         where: { id: dto.productId },
         include: {
           skus: { orderBy: { id: 'asc' } },
-          translations: { take: 1 },
         },
       });
       if (product) {
         const totalStock = product.skus.reduce((acc, s) => acc + s.stock, 0);
         hasStock = totalStock > 0;
-        const pName = product.translations[0]?.name || product.id.toString();
+        const pName = product.name || product.id.toString();
         stockSummary = `Sản phẩm "${pName}" hiện còn ${totalStock} sản phẩm trong kho.`;
       }
     }

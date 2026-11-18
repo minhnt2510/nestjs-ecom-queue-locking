@@ -39,9 +39,8 @@ export class ReviewReminderService implements OnModuleInit {
     const orders = await this.prisma.order.findMany({
       where: {
         status: 'DELIVERED',
-        deletedAt: null,
         history: {
-          some: { newStatus: 'DELIVERED', createdAt: { gte: from, lte: to } },
+          some: { status: 'DELIVERED', createdAt: { gte: from, lte: to } },
         },
       },
       select: { id: true },
@@ -65,25 +64,23 @@ export class ReviewReminderService implements OnModuleInit {
   /** Gửi nhắc nếu người mua chưa đánh giá sản phẩm nào của đơn kể từ khi nhận hàng */
   async remind(orderId: number) {
     const order = await this.prisma.order.findFirst({
-      where: { id: orderId, status: 'DELIVERED', deletedAt: null },
+      where: { id: orderId, status: 'DELIVERED' },
       select: {
         id: true,
         userId: true,
-        snapshots: {
+        items: {
           select: { productName: true, sku: { select: { productId: true } } },
         },
         history: {
-          where: { newStatus: 'DELIVERED' },
+          where: { status: 'DELIVERED' },
           orderBy: { createdAt: 'desc' },
           take: 1,
           select: { createdAt: true },
         },
       },
     });
-    if (!order || !order.snapshots.length) return;
-    const productIds = [
-      ...new Set(order.snapshots.map((s) => s.sku.productId)),
-    ];
+    if (!order || !order.items.length) return;
+    const productIds = [...new Set(order.items.map((s) => s.sku.productId))];
     const reviewed = await this.prisma.review.count({
       where: {
         userId: order.userId,
@@ -92,12 +89,12 @@ export class ReviewReminderService implements OnModuleInit {
       },
     });
     if (reviewed > 0) return;
-    const first = order.snapshots[0].productName;
+    const first = order.items[0].productName;
     await this.notifications.notify({
       userId: order.userId,
       type: 'REVIEW',
       title: '⭐ Bạn thấy sản phẩm thế nào?',
-      message: `Đơn #${order.id}: đánh giá "${first}"${order.snapshots.length > 1 ? ` và ${order.snapshots.length - 1} sản phẩm khác` : ''} để giúp người mua khác lựa chọn.`,
+      message: `Đơn #${order.id}: đánh giá "${first}"${order.items.length > 1 ? ` và ${order.items.length - 1} sản phẩm khác` : ''} để giúp người mua khác lựa chọn.`,
       referenceId: order.id,
       referenceType: 'ORDER',
     });

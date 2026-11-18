@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { JobRunnerService } from '../../../core/jobs/job-runner.service.js';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
-import { statusAt } from './campaign.core.js';
+import { slotOf, statusAt } from './campaign.core.js';
 
 /** Trang chiến dịch công khai và job chuyển trạng thái chiến dịch theo thời gian. */
 @Injectable()
@@ -19,35 +19,28 @@ export class CampaignPublicService implements OnModuleInit {
     const campaign =
       (await this.prisma.campaign.findFirst({
         where: { slug, status: 'RUNNING', endAt: { gte: now } },
-        include: { slots: { orderBy: { startAt: 'asc' } } },
         orderBy: { startAt: 'asc' },
       })) ??
       (await this.prisma.campaign.findFirst({
         where: { slug, status: 'UPCOMING' },
-        include: { slots: { orderBy: { startAt: 'asc' } } },
         orderBy: { startAt: 'asc' },
       }));
     if (!campaign) return null;
     const regs = await this.prisma.campaignRegistration.findMany({
       where: { campaignId: campaign.id, status: 'APPROVED' },
       include: {
-        slot: { select: { id: true, label: true, startAt: true, endAt: true } },
         sku: {
           select: {
             id: true,
             value: true,
             price: true,
-            images: true,
+            image: true,
             product: {
               select: {
                 id: true,
+                name: true,
                 isPublic: true,
                 deletedAt: true,
-                translations: {
-                  select: { name: true },
-                  take: 1,
-                  orderBy: { languageId: 'asc' },
-                },
               },
             },
           },
@@ -70,12 +63,12 @@ export class CampaignPublicService implements OnModuleInit {
       id: campaign.id,
       slug: campaign.slug,
       name: campaign.name,
-      description: campaign.description,
+      description: null,
       bannerUrl: campaign.bannerUrl,
       status: statusAt(campaign, now),
       startAt: campaign.startAt,
       endAt: campaign.endAt,
-      slots: campaign.slots.map((s) => ({
+      slots: [slotOf(campaign)].map((s) => ({
         id: s.id,
         label: s.label,
         startAt: s.startAt,
@@ -86,17 +79,13 @@ export class CampaignPublicService implements OnModuleInit {
         .filter((r) => r.sku.product.isPublic && !r.sku.product.deletedAt)
         .map((r) => {
           const f = soldOf.get(`${r.promotionId}:${r.skuId}`);
-          const images = Array.isArray(r.sku.images)
-            ? (r.sku.images as string[])
-            : [];
           return {
-            slotId: r.slotId,
-            productId: r.productId,
+            slotId: campaign.id,
+            productId: r.sku.product.id,
             skuId: r.skuId,
-            productName:
-              r.sku.product.translations[0]?.name ?? `Sản phẩm #${r.productId}`,
+            productName: r.sku.product.name,
             skuValue: r.sku.value,
-            image: images[0] ?? null,
+            image: r.sku.image,
             price: Math.round(r.sku.price),
             campaignPrice: r.campaignPrice,
             quota: f?.quota ?? r.quota,
@@ -124,10 +113,9 @@ export class CampaignPublicService implements OnModuleInit {
       data: { status: 'ENDED' },
     });
     const expired = await this.prisma.campaignRegistration.updateMany({
-      where: { status: 'PENDING', slot: { endAt: { lt: now } } },
+      where: { status: 'PENDING', campaign: { endAt: { lt: now } } },
       data: {
         status: 'REJECTED',
-        reviewNote: 'Khung giờ đã kết thúc trước khi được duyệt.',
       },
     });
     if (started.count || ended.count || expired.count) {

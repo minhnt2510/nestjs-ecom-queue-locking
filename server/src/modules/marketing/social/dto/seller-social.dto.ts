@@ -46,35 +46,35 @@ export class UpdateSellerPostDto extends createZodDto(updateSellerPostSchema) {}
 export const sellerPostResponseSchema = z.object({
   id: z.number(),
   sellerId: z.number(),
-  type: z.enum(['NEW_PRODUCT', 'ANNOUNCEMENT', 'STORY']),
   content: z.string(),
   images: z.array(z.string()),
-  productId: z.number().nullable(),
-  isPinned: z.boolean().optional(),
-  likesCount: z.number().optional(),
-  createdAt: z.date(),
-  updatedAt: z.date(),
+  /** Sản phẩm gắn với bài (thứ tự như productIds) */
+  productIds: z.array(z.number()),
+  products: z.array(
+    z.object({
+      id: z.number(),
+      name: z.string(),
+      price: z.number(),
+      image: z.string().nullable(),
+    }),
+  ),
+  likesCount: z.number(),
+  liked: z.boolean().optional(),
+  deletedAt: z.coerce.string().nullable(),
+  createdAt: z.coerce.string(),
   seller: z.object({
     id: z.number(),
-    shopName: z.string().nullable(),
     name: z.string(),
     avatar: z.string().nullable(),
-    shopSetting: z
+    shop: z
       .object({
+        name: z.string(),
         logo: z.string().nullable(),
         banner: z.string().nullable(),
       })
       .nullable(),
-    _count: z.object({ sellerFollowers: z.number() }).optional(),
+    _count: z.object({ followers: z.number() }).optional(),
   }),
-  product: z
-    .object({
-      id: z.number(),
-      basePrice: z.number(),
-      translations: z.array(z.object({ name: z.string() })),
-      skus: z.array(z.object({ images: z.any(), price: z.number() })),
-    })
-    .nullable(),
   isFollowing: z.boolean().optional(),
 });
 export class SellerPostResponseDto extends createZodDto(
@@ -86,6 +86,7 @@ export const feedResponseSchema = z.object({
   data: z.array(sellerPostResponseSchema),
   nextCursor: z.number().nullable(),
   hasMore: z.boolean(),
+  isFollowingEmpty: z.boolean().optional(),
 });
 export class FeedResponseDto extends createZodDto(feedResponseSchema) {}
 
@@ -102,7 +103,7 @@ export const exploreSellerSchema = z.object({
   shopName: z.string().nullable(),
   name: z.string(),
   avatar: z.string().nullable(),
-  shopSetting: z
+  shop: z
     .object({
       logo: z.string().nullable(),
       banner: z.string().nullable(),
@@ -110,8 +111,8 @@ export const exploreSellerSchema = z.object({
     })
     .nullable(),
   _count: z.object({
-    sellerFollowers: z.number(),
-    createdProducts: z.number(),
+    followers: z.number(),
+    products: z.number(),
   }),
   isFollowing: z.boolean(),
 });

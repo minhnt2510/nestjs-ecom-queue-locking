@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { useForm, Controller } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -10,25 +10,16 @@ import { useAuth, errorMessage } from "../../auth/lib/AuthContext";
 import { tokenStore } from "../../../api/token";
 import { imageUrl } from "../../../shared/lib/format";
 import { PasswordSection } from "../components/PasswordSection";
-import { TwoFactorSection } from "../components/TwoFactorSection";
 
 import axios from "axios";
 
 /* extended profile update body (beyond orval-generated type) */
 type UpdateProfileBody = {
   name?: string;
-  phoneNumber?: string;
+  phone?: string;
   avatar?: string;
-  gender?: string;
-  dateOfBirth?: Date | string;
   shopName?: string;
 };
-
-/** Dữ liệu cũ có thể lưu giới tính chữ thường ("female"); đưa về giá trị form chấp nhận. */
-function normalizeGender(value: string | null | undefined): "MALE" | "FEMALE" | "OTHER" | "" {
-  const v = (value ?? "").toUpperCase();
-  return v === "MALE" || v === "FEMALE" || v === "OTHER" ? v : "";
-}
 
 const updateProfileApi = (body: UpdateProfileBody) =>
   axios.put("/profile", body);
@@ -43,8 +34,6 @@ const profileSchema = z.object({
         v.trim() === "" || (v.trim().length >= 10 && v.trim().length <= 15),
       { message: "Số điện thoại từ 10 đến 15 số" },
     ),
-  gender: z.enum(["MALE", "FEMALE", "OTHER", ""]).optional(),
-  dateOfBirth: z.string().optional(),
   shopName: z.string().optional(),
 });
 
@@ -104,18 +93,13 @@ export function ProfilePage() {
   const {
     register,
     handleSubmit,
-    control,
     formState: { errors, isSubmitting },
   } = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
     values: {
       name: user?.name ?? "",
-      phoneNumber: user?.phoneNumber ?? "",
-      gender: normalizeGender(user?.gender),
-      dateOfBirth: user?.dateOfBirth
-        ? new Date(user.dateOfBirth).toISOString().split("T")[0]
-        : "",
-      shopName: ((user as any)?.shopName as string) ?? "",
+      phoneNumber: user?.phone ?? "",
+      shopName: user?.shopName ?? "",
     },
   });
 
@@ -162,9 +146,7 @@ export function ProfilePage() {
       name: values.name,
     };
     if (values.phoneNumber.trim())
-      payload.phoneNumber = values.phoneNumber.trim();
-    if (values.gender) payload.gender = values.gender;
-    if (values.dateOfBirth) payload.dateOfBirth = new Date(values.dateOfBirth);
+      payload.phone = values.phoneNumber.trim();
     if (values.shopName?.trim()) payload.shopName = values.shopName.trim();
 
     await updateMutation.mutateAsync(payload);
@@ -364,64 +346,6 @@ export function ProfilePage() {
 
 
 
-                {/* gender */}
-                <div className="mb-5 grid grid-cols-[140px_1fr] items-center gap-4">
-                  <span className="text-right text-sm text-ink-soft">
-                    Giới tính
-                  </span>
-                  <Controller
-                    control={control}
-                    name="gender"
-                    render={({ field }) => (
-                      <div className="flex items-center gap-5">
-                        {[
-                          { value: "MALE", label: "Nam" },
-                          { value: "FEMALE", label: "Nữ" },
-                          { value: "OTHER", label: "Khác" },
-                        ].map((opt) => (
-                          <label
-                            key={opt.value}
-                            className="flex cursor-pointer items-center gap-1.5 text-sm text-ink"
-                          >
-                            <input
-                              type="radio"
-                              value={opt.value}
-                              checked={field.value === opt.value}
-                              onChange={() => field.onChange(opt.value)}
-                              className="h-4 w-4 accent-accent"
-                            />
-                            {opt.label}
-                          </label>
-                        ))}
-                      </div>
-                    )}
-                  />
-                </div>
-
-                {/* date of birth */}
-                <div className="mb-8 grid grid-cols-[140px_1fr] items-start gap-4">
-                  <label
-                    htmlFor="profile-dob"
-                    className="pt-2.5 text-right text-sm text-ink-soft"
-                  >
-                    Ngày sinh
-                  </label>
-                  <div className="flex items-center gap-3">
-                    <input
-                      id="profile-dob"
-                      type="date"
-                      className="input max-w-[200px]"
-                      {...register("dateOfBirth")}
-                    />
-                    <button
-                      type="button"
-                      className="shrink-0 text-xs text-accent transition-colors hover:text-accent-strong"
-                    >
-                      Thay đổi
-                    </button>
-                  </div>
-                </div>
-
                 {/* save button */}
                 <div className="grid grid-cols-[140px_1fr] gap-4">
                   <div />
@@ -490,13 +414,8 @@ export function ProfilePage() {
           {/* đổi mật khẩu */}
           <PasswordSection />
 
-          {/* 2FA */}
-          <TwoFactorSection
-            twoFactorEnabled={Boolean(user?.twoFactorEnabled)}
-          />
-
           {/* kênh người bán */}
-          {user?.roleId === 2 ? (
+          {user?.role === 'SELLER' ? (
             <div className="mt-4 rounded-xl border border-accent/20 bg-white p-5 shadow-[var(--shadow-card)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="grid h-11 w-11 place-items-center rounded-xl bg-accent text-white shadow-xs shrink-0">
@@ -516,7 +435,7 @@ export function ProfilePage() {
                 Vào Kênh Bán
               </Link>
             </div>
-          ) : user?.roleId !== 1 ? (
+          ) : user?.role !== 'ADMIN' ? (
             <div className="mt-4 rounded-xl border border-accent/30 bg-gradient-to-r from-accent/10 via-accent/5 to-transparent p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="grid h-11 w-11 place-items-center rounded-xl bg-accent text-white shadow-xs shrink-0">

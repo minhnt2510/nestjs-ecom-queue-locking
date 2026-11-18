@@ -3,7 +3,6 @@ import { z } from 'zod';
 
 const PROMOTION_TYPES = ['VOUCHER', 'DISCOUNT', 'FLASH_SALE', 'COMBO'] as const;
 const DISCOUNT_TYPES = ['PERCENT', 'AMOUNT', 'FREESHIP'] as const;
-const AUDIENCES = ['ALL', 'FOLLOWERS', 'NEW_BUYERS', 'RETURNING'] as const;
 const COMBO_TYPES = ['BUY_X_GET_Y', 'MULTI_BUY', 'BUNDLE_PRICE'] as const;
 
 const money = z.number().int().min(0).max(1_000_000_000);
@@ -38,7 +37,6 @@ const promotionFields = {
   maxDiscount: money.nullish(),
   minOrderValue: money.optional(),
   perUserLimit: z.number().int().min(1).max(1000).nullish(),
-  audience: z.enum(AUDIENCES).optional(),
   // GĐ2 — combo
   comboType: z.enum(COMBO_TYPES).nullish(),
   comboBuyQty: z.number().int().min(1).max(100).nullish(),
@@ -164,24 +162,16 @@ const promotionProductResponseSchema = z.object({
   productId: z.number(),
   product: z.object({
     id: z.number(),
-    basePrice: z.number(),
-    virtualPrice: z.number(),
-    sku: z.string(),
+    name: z.string(),
+    /** Giá SKU thấp nhất */
+    price: z.number(),
     isPublic: z.boolean(),
-    translations: z.array(
-      z.object({
-        id: z.number(),
-        productId: z.number(),
-        languageId: z.number(),
-        name: z.string(),
-        description: z.string(),
-      }),
-    ),
   }),
 });
 
 const flashItemResponseSchema = z.object({
   id: z.number(),
+  promotionId: z.number(),
   skuId: z.number(),
   salePrice: z.number(),
   quota: z.number(),
@@ -214,14 +204,14 @@ const promotionResponseSchema = z.object({
   maxDiscount: z.number().nullable(),
   minOrderValue: z.number(),
   perUserLimit: z.number().nullable(),
-  audience: z.enum(AUDIENCES),
   comboType: z.enum(COMBO_TYPES).nullable(),
   comboBuyQty: z.number().nullable(),
   comboGetQty: z.number().nullable(),
   comboPercent: z.number().nullable(),
   comboPrice: z.number().nullable(),
-  createdById: z.number(),
-  deletedAt: z.coerce.string().nullable(),
+  sellerId: z.number(),
+  /** Flash sale do chiến dịch sàn tạo ra */
+  campaignId: z.number().nullable(),
   createdAt: z.coerce.string(),
   updatedAt: z.coerce.string(),
   products: z.array(promotionProductResponseSchema).optional(),

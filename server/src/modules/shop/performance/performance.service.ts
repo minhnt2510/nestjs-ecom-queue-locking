@@ -21,27 +21,33 @@ export class PerformanceService {
   async programs(shopId: number, days: number) {
     const { at } = this.since(days);
     const orders = await this.prisma.order.findMany({
-      where: {
-        createdById: shopId,
-        deletedAt: null,
-        createdAt: { gte: at },
-        NOT: { promotionIds: { isEmpty: true } },
-      },
+      where: { sellerId: shopId, createdAt: { gte: at } },
       select: {
         id: true,
         userId: true,
         status: true,
-        totalAmount: true,
-        productDiscount: true,
-        comboDiscount: true,
-        voucherDiscount: true,
-        shippingDiscount: true,
-        promotionIds: true,
+        total: true,
+        discount: true,
       },
     });
-    const promoIds = [...new Set(orders.flatMap((o) => o.promotionIds))];
+    // Đơn ↔ khuyến mãi theo lượt dùng đã ghi (voucher, flash sale, combo).
+    const used = orders.length
+      ? await this.prisma.promotionRedemption.findMany({
+          where: { orderId: { in: orders.map((o) => o.id) }, status: 'USED' },
+          select: { orderId: true, promotionId: true },
+        })
+      : [];
+    const promosOf = new Map<number, number[]>();
+    for (const u of used) {
+      if (u.orderId == null) continue;
+      promosOf.set(u.orderId, [
+        ...(promosOf.get(u.orderId) ?? []),
+        u.promotionId,
+      ]);
+    }
+    const promoIds = [...new Set(used.map((u) => u.promotionId))];
     const buyerIds = [...new Set(orders.map((o) => o.userId))];
-    const [promos, firsts, redeemed] = await Promise.all([
+    const [promos, firsts] = await Promise.all([
       promoIds.length
         ? this.prisma.promotion.findMany({
             where: { id: { in: promoIds } },
@@ -49,77 +55,37 @@ export class PerformanceService {
               id: true,
               name: true,
               type: true,
-              campaignSlot: {
-                select: { campaign: { select: { name: true } } },
-              },
+              campaign: { select: { name: true } },
             },
           })
         : [],
       this.prisma.order.groupBy({
         by: ['userId'],
         where: {
-          createdById: shopId,
-          deletedAt: null,
+          sellerId: shopId,
           status: { not: 'CANCELLED' },
           userId: { in: buyerIds },
         },
         _min: { id: true },
       }),
-      this.prisma.promotionRedemption.groupBy({
-        by: ['promotionId'],
-        where: {
-          promotionId: { in: promoIds },
-          status: 'USED',
-          orderId: {
-            in: orders.filter((o) => o.status !== 'CANCELLED').map((o) => o.id),
-          },
-        },
-        _sum: { discountAmount: true },
-      }),
     ]);
     const rows = programReport(
-      orders,
+      orders.map((o) => ({ ...o, promotionIds: promosOf.get(o.id) ?? [] })),
       promos.map((p) => ({
         id: p.id,
         name: p.name,
         type: p.type as ProgramType,
-        campaignName: p.campaignSlot?.campaign.name ?? null,
+        campaignName: p.campaign?.name ?? null,
       })),
       new Map<number, number>(
         firsts.map((f) => [f.userId, f._min.id ?? 0] as [number, number]),
       ),
-      new Map<number, number>(
-        redeemed
-          .filter((r) => (r._sum.discountAmount ?? 0) > 0)
-          .map(
-            (r) =>
-              [r.promotionId, r._sum.discountAmount ?? 0] as [number, number],
-          ),
-      ),
     );
-    // Đơn từ bài đăng (GĐ7.6) cùng kỳ
-    const fromPosts = await this.prisma.order.groupBy({
-      by: ['refPostId'],
-      where: {
-        createdById: shopId,
-        deletedAt: null,
-        createdAt: { gte: at },
-        refPostId: { not: null },
-        status: { not: 'CANCELLED' },
-      },
-      _count: { _all: true },
-      _sum: { totalAmount: true },
-    });
+    // Không còn quy kết đơn theo bài đăng.
     return {
       days,
       programs: rows,
-      posts: fromPosts
-        .map((p) => ({
-          postId: p.refPostId!,
-          orders: p._count._all,
-          revenue: p._sum.totalAmount ?? 0,
-        }))
-        .sort((a, b) => b.revenue - a.revenue),
+      posts: [] as Array<{ postId: number; orders: number; revenue: number }>,
     };
   }
 }

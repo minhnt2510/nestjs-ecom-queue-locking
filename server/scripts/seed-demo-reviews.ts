@@ -661,9 +661,6 @@ async function main() {
   await removeDemo();
   mkdirSync(PHOTO_DIR, { recursive: true });
 
-  const role = await prisma.role.findFirstOrThrow({
-    where: { name: 'USER', deletedAt: null },
-  });
   const unusablePassword = await bcrypt.hash(randomUUID(), 10);
   const userIds: Record<string, number> = {};
   let n = 0;
@@ -674,8 +671,8 @@ async function main() {
         email: `${key}@${DOMAIN}`,
         name,
         password: unusablePassword,
-        phoneNumber: `09${String(10000000 + n * 7919).slice(-8)}`,
-        roleId: role.id,
+        phone: `09${String(10000000 + n * 7919).slice(-8)}`,
+        role: 'BUYER',
         status: 'ACTIVE',
         createdAt: new Date(CATALOG_LAUNCH.getTime() - 30 * 86_400_000),
       },
@@ -694,7 +691,7 @@ async function main() {
         createdAt: true,
         skus: {
           where: { deletedAt: null },
-          select: { images: true },
+          select: { image: true },
           orderBy: { id: 'asc' },
           take: 1,
         },
@@ -711,7 +708,7 @@ async function main() {
         data: { createdAt: CATALOG_LAUNCH },
       });
     }
-    const image = (product.skus[0]?.images as string[] | undefined)?.[0];
+    const image = product.skus[0]?.image ?? undefined;
     const source = image ? join(process.cwd(), image.replace(/^\//, '')) : null;
     for (const [i, r] of list.entries()) {
       const createdAt = new Date(

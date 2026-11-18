@@ -44,7 +44,7 @@ export class OrderStatusRepository {
     actorId: number | null,
     reason: string,
   ) {
-    const snapshots = await tx.productSKUSnapshot.findMany({
+    const snapshots = await tx.orderItem.findMany({
       where: { orderId },
     });
     const bySku = new Map<number, number>();
@@ -71,11 +71,11 @@ export class OrderStatusRepository {
     roleName: string,
   ) {
     const order = await tx.order.findFirst({
-      where: { id: orderId, deletedAt: null },
+      where: { id: orderId },
       include: {
-        snapshots: {
+        items: {
           select: {
-            sku: { select: { product: { select: { createdById: true } } } },
+            sku: { select: { product: { select: { sellerId: true } } } },
           },
         },
       },
@@ -85,29 +85,13 @@ export class OrderStatusRepository {
     }
     if (roleName !== ROLES.ADMIN) {
       const ownsAll =
-        order.createdById === userId ||
-        order.snapshots.every((s) => s.sku.product.createdById === userId);
+        order.sellerId === userId ||
+        order.items.every((s) => s.sku.product.sellerId === userId);
       if (!ownsAll) {
         throw new ForbiddenException(this.messageService.t('permissionDenied'));
       }
     }
     return order;
-  }
-
-  async updateOrderNote(
-    orderId: number,
-    sellerNote: string | null | undefined,
-    shopId: number,
-    roleName: string,
-  ) {
-    await this.assertManageAccess(this.prisma, orderId, shopId, roleName);
-
-    return this.prisma.order.update({
-      where: { id: orderId },
-      data: { sellerNote, updatedById: shopId },
-      include: orderInclude,
-      omit: { checkoutKey: true },
-    });
   }
 
   async updateStatus(
@@ -133,7 +117,7 @@ export class OrderStatusRepository {
     }
     return this.prisma.$transaction(async (tx) => {
       const order = auto
-        ? await tx.order.findFirst({ where: { id: orderId, deletedAt: null } })
+        ? await tx.order.findFirst({ where: { id: orderId } })
         : await this.assertManageAccess(tx, orderId, userId, roleName);
       if (!order)
         throw new NotFoundException(this.messageService.t('orderNotFound'));
@@ -143,10 +127,9 @@ export class OrderStatusRepository {
         );
       }
       // GĐ3: đơn đã có vận đơn qua hãng thì trạng thái giao hàng chạy theo hành trình, không đổi tay.
-      const shipment = await tx.shipment.findUnique({
-        where: { orderId },
-        select: { id: true, provider: true, status: true },
-      });
+      const shipment = order.shipmentStatus
+        ? { provider: order.carrier, status: order.shipmentStatus }
+        : null;
       if (shipment && !auto && shipment.status !== 'CANCELLED') {
         if (
           shipment.provider === 'SIM' &&
@@ -158,7 +141,7 @@ export class OrderStatusRepository {
         }
         if (
           nextStatus === 'CANCELLED' &&
-          ['PICKING', 'IN_TRANSIT', 'RETURNING'].includes(shipment.status)
+          ['PICKING', 'IN_TRANSIT', 'FAILED'].includes(shipment.status)
         ) {
           throw new BadRequestException(
             'Hàng đang ở đơn vị vận chuyển, chưa hủy được đơn.',
@@ -175,8 +158,8 @@ export class OrderStatusRepository {
       // Chỉ chuyển nếu đơn vẫn ở trạng thái vừa đọc: yêu cầu đồng thời thứ hai
       // nhận 0 dòng và bị từ chối, nên kho/tiền chỉ bị tác động một lần.
       const claimed = await tx.order.updateMany({
-        where: { id: orderId, status: order.status, deletedAt: null },
-        data: { status: nextStatus, updatedById: auto ? null : userId },
+        where: { id: orderId, status: order.status },
+        data: { status: nextStatus },
       });
       if (claimed.count !== 1) {
         throw new ConflictException(
@@ -189,9 +172,9 @@ export class OrderStatusRepository {
         shipment &&
         shipment.status === 'CREATED'
       ) {
-        await tx.shipment.updateMany({
-          where: { id: shipment.id, status: 'CREATED' },
-          data: { status: 'CANCELLED' },
+        await tx.order.updateMany({
+          where: { id: orderId, shipmentStatus: 'CREATED' },
+          data: { shipmentStatus: 'CANCELLED' },
         });
       }
 
@@ -206,12 +189,9 @@ export class OrderStatusRepository {
       await tx.orderHistory.create({
         data: {
           orderId,
-          oldStatus: order.status,
-          newStatus: nextStatus,
-          actorType,
-          actorId: auto ? null : userId,
-          reason,
-          note,
+          status: nextStatus,
+          actor: actorType,
+          note: historyNote(reason, note),
         },
       });
 
@@ -235,7 +215,7 @@ export class OrderStatusRepository {
         type: 'ORDER_STATUS_CHANGED',
         aggregateType: 'ORDER',
         aggregateId: orderId,
-        shopId: order.createdById,
+        shopId: order.sellerId,
         payload: {
           from: order.status,
           to: nextStatus,
@@ -258,7 +238,7 @@ export class OrderStatusRepository {
   async cancelOrder(id: number, userId: number, reason?: string) {
     return this.prisma.$transaction(async (tx) => {
       const order = await tx.order.findFirst({
-        where: { id, userId, deletedAt: null },
+        where: { id, userId },
         include: orderInclude,
         omit: { checkoutKey: true },
       });
@@ -277,8 +257,8 @@ export class OrderStatusRepository {
       // Shop đã tạo vận đơn (hàng đang chờ hãng lấy) → người mua không tự hủy được, tránh vận đơn mồ côi.
       if (
         order.status === 'PENDING_PICKUP' &&
-        order.shipment &&
-        order.shipment.status !== 'CANCELLED'
+        order.shipmentStatus &&
+        order.shipmentStatus !== 'CANCELLED'
       ) {
         throw new BadRequestException(
           'Shop đã tạo vận đơn cho đơn này. Vui lòng liên hệ shop qua Chat để hủy.',
@@ -287,7 +267,7 @@ export class OrderStatusRepository {
 
       // Claim theo trạng thái vừa đọc để seller/buyer hủy đồng thời không hoàn kho hai lần.
       const claimed = await tx.order.updateMany({
-        where: { id, userId, status: order.status, deletedAt: null },
+        where: { id, userId, status: order.status },
         data: { status: 'CANCELLED' },
       });
       if (claimed.count !== 1) {
@@ -298,12 +278,9 @@ export class OrderStatusRepository {
       await tx.orderHistory.create({
         data: {
           orderId: id,
-          oldStatus: order.status,
-          newStatus: 'CANCELLED',
-          actorType: ActorType.BUYER,
-          actorId: userId,
-          reason: reason ?? null,
-          note: 'Người mua hủy đơn',
+          status: 'CANCELLED',
+          actor: ActorType.BUYER,
+          note: historyNote(reason, 'Người mua hủy đơn'),
         },
       });
 
@@ -320,7 +297,7 @@ export class OrderStatusRepository {
         type: 'ORDER_STATUS_CHANGED',
         aggregateType: 'ORDER',
         aggregateId: id,
-        shopId: order.createdById,
+        shopId: order.sellerId,
         payload: {
           from: order.status,
           to: 'CANCELLED',
@@ -340,7 +317,7 @@ export class OrderStatusRepository {
   async buyerConfirmReceived(id: number, userId: number) {
     return this.prisma.$transaction(async (tx) => {
       const order = await tx.order.findFirst({
-        where: { id, userId, deletedAt: null },
+        where: { id, userId },
       });
       if (!order) {
         throw new BadRequestException(this.messageService.t('orderNotFound'));
@@ -352,7 +329,7 @@ export class OrderStatusRepository {
       }
 
       const claimed = await tx.order.updateMany({
-        where: { id, userId, status: 'PENDING_DELIVERY', deletedAt: null },
+        where: { id, userId, status: 'PENDING_DELIVERY' },
         data: { status: 'DELIVERED' },
       });
       if (claimed.count !== 1) {
@@ -363,10 +340,8 @@ export class OrderStatusRepository {
       await tx.orderHistory.create({
         data: {
           orderId: id,
-          oldStatus: order.status,
-          newStatus: 'DELIVERED',
-          actorType: ActorType.BUYER,
-          actorId: userId,
+          status: 'DELIVERED',
+          actor: ActorType.BUYER,
           note: 'Người mua xác nhận đã nhận hàng',
         },
       });
@@ -374,7 +349,7 @@ export class OrderStatusRepository {
         type: 'ORDER_STATUS_CHANGED',
         aggregateType: 'ORDER',
         aggregateId: id,
-        shopId: order.createdById,
+        shopId: order.sellerId,
         payload: {
           from: order.status,
           to: 'DELIVERED',
@@ -389,4 +364,10 @@ export class OrderStatusRepository {
       });
     });
   }
+}
+
+/** Lý do (nếu có) đứng trước ghi chú: tiền tố lý do tự hủy vẫn nhận diện được. */
+function historyNote(reason?: string | null, note?: string | null) {
+  const parts = [reason?.trim(), note?.trim()].filter(Boolean);
+  return parts.length ? parts.join(' — ') : null;
 }

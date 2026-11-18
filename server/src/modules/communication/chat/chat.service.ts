@@ -15,11 +15,32 @@ import {
   UpdateChatSettingsDto,
 } from './dto/chat.dto.js';
 
-export interface ProductContext {
-  id: number;
-  sku: string;
-  name: string;
-  image: string | null;
+type Attachment = {
+  imageUrl?: string | null;
+  voucherCode?: string | null;
+  productId?: number | null;
+};
+
+/** Hồ sơ người tham gia: thêm shopName phẳng cho giao diện. */
+function shapeUser<U extends { shop?: { name: string } | null }>(u: U) {
+  return { ...u, shopName: u.shop?.name ?? null };
+}
+
+/** Tin nhắn trả ra API: tách `attachment` (Json) thành imageUrl / voucherCode / productId. */
+function shapeMessage<
+  M extends {
+    attachment: unknown;
+    sender?: { shop?: { name: string } | null } | null;
+  },
+>(m: M) {
+  const a = (m.attachment ?? {}) as Attachment;
+  return {
+    ...m,
+    imageUrl: a.imageUrl ?? null,
+    voucherCode: a.voucherCode ?? null,
+    productId: a.productId ?? null,
+    ...(m.sender ? { sender: shapeUser(m.sender) } : {}),
+  };
 }
 
 @Injectable()
@@ -40,7 +61,9 @@ export class ChatService {
       const { messages, ...rest } = row;
       return {
         ...rest,
-        lastMessage: messages[0] ?? null,
+        buyer: shapeUser(rest.buyer),
+        seller: shapeUser(rest.seller),
+        lastMessage: messages[0] ? shapeMessage(messages[0]) : null,
         unreadCount: unreadMap.get(row.id) ?? 0,
       };
     });
@@ -82,7 +105,6 @@ export class ChatService {
     const conversation = await this.conversationRepository.getOrCreate(
       user.shopId,
       dto.sellerId,
-      dto.productId ?? null,
     );
     this.chatGateway.emitConversation(
       conversation.id,
@@ -108,7 +130,12 @@ export class ChatService {
       safeLimit,
     );
     rows.reverse(); // desc → asc để UI hiển thị từ trên xuống
-    return { data: rows, total, page: safePage, limit: safeLimit };
+    return {
+      data: rows.map(shapeMessage),
+      total,
+      page: safePage,
+      limit: safeLimit,
+    };
   }
 
   async sendMessage(id: number, dto: CreateMessageDto, user: AuthUser) {
@@ -134,7 +161,7 @@ export class ChatService {
       if (!promo) {
         throw new NotFoundException(this.messageService.t('voucherNotFound'));
       }
-      if (promo.createdById !== conversation.sellerId) {
+      if (promo.sellerId !== conversation.sellerId) {
         throw new ForbiddenException(this.messageService.t('voucherNotYours'));
       }
       const now = new Date();
@@ -163,16 +190,19 @@ export class ChatService {
       throw new BadRequestException(this.messageService.t('messageEmpty'));
     }
 
-    const toUserId = isSeller ? conversation.buyerId : conversation.sellerId;
-    const message = await this.conversationRepository.createMessage({
-      conversationId: id,
-      fromUserId: user.shopId,
-      toUserId,
-      content,
-      imageUrl: dto.imageUrl ?? null,
-      voucherCode,
-      productId: dto.productId ?? null,
-    });
+    const attachment: Attachment = {
+      ...(dto.imageUrl ? { imageUrl: dto.imageUrl } : {}),
+      ...(voucherCode ? { voucherCode } : {}),
+      ...(dto.productId ? { productId: dto.productId } : {}),
+    };
+    const message = shapeMessage(
+      await this.conversationRepository.createMessage({
+        conversationId: id,
+        senderId: user.shopId,
+        content,
+        attachment: Object.keys(attachment).length ? attachment : undefined,
+      }),
+    );
     await this.conversationRepository.touchLastMessageAt(id);
     this.chatGateway.emitMessage(
       id,
@@ -187,17 +217,15 @@ export class ChatService {
     );
 
     // Auto-reply: người mua nhắn → seller bật tự động trả lời
-    if (
-      !isSeller &&
-      conversation.seller.autoReplyEnabled &&
-      conversation.seller.autoReplyMessage
-    ) {
-      const reply = await this.conversationRepository.createMessage({
-        conversationId: id,
-        fromUserId: conversation.sellerId,
-        toUserId: conversation.buyerId,
-        content: conversation.seller.autoReplyMessage,
-      });
+    const autoReply = conversation.seller.shop?.autoReplyMessage;
+    if (!isSeller && autoReply) {
+      const reply = shapeMessage(
+        await this.conversationRepository.createMessage({
+          conversationId: id,
+          senderId: conversation.sellerId,
+          content: autoReply,
+        }),
+      );
       await this.conversationRepository.touchLastMessageAt(id);
       this.chatGateway.emitMessage(
         id,
@@ -251,30 +279,23 @@ export class ChatService {
   private shapeConversation(
     conversation: NonNullable<
       Awaited<ReturnType<ConversationRepository['getOrCreate']>>
-    >,
+    > & {
+      seller: {
+        shop?: { name: string; autoReplyMessage?: string | null } | null;
+      };
+    },
     unreadCount: number,
   ) {
+    const auto = conversation.seller.shop?.autoReplyMessage;
     return {
       ...conversation,
+      buyer: shapeUser(conversation.buyer),
+      seller: {
+        ...shapeUser(conversation.seller),
+        autoReplyEnabled: auto != null,
+        autoReplyMessage: auto ?? null,
+      },
       unreadCount,
-      product: conversation.product
-        ? this.shapeProduct(conversation.product)
-        : null,
-    };
-  }
-
-  private shapeProduct(product: {
-    id: number;
-    sku: string;
-    translations: Array<{ name: string; language: { code: string } }>;
-    skus: Array<{ images: unknown }>;
-  }): ProductContext {
-    const vi = product.translations.find((t) => t.language.code === 'vi');
-    return {
-      id: product.id,
-      sku: product.sku,
-      name: vi?.name ?? product.sku,
-      image: (product.skus[0]?.images as string[] | undefined)?.[0] ?? null,
     };
   }
 }

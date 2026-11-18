@@ -66,14 +66,10 @@ export class ReviewRepository {
         user: { select: { id: true, name: true, avatar: true } },
         product: {
           include: {
-            translations: {
-              where: { deletedAt: null },
-              include: { language: true },
-            },
             skus: {
               orderBy: { id: 'asc' },
               where: { deletedAt: null },
-              select: { id: true, images: true },
+              select: { id: true, image: true },
             },
           },
         },
@@ -118,7 +114,7 @@ export class ReviewRepository {
     limit: number,
   ) {
     const where: Prisma.ReviewWhereInput =
-      roleName === ROLES.ADMIN ? {} : { product: { createdById: userId } };
+      roleName === ROLES.ADMIN ? {} : { product: { sellerId: userId } };
     const [rows, total] = await Promise.all([
       this.prisma.review.findMany({
         where,
@@ -127,16 +123,12 @@ export class ReviewRepository {
           product: {
             select: {
               id: true,
-              sku: true,
-              translations: {
-                where: { deletedAt: null },
-                select: { name: true, language: { select: { code: true } } },
-              },
+              name: true,
               skus: {
                 orderBy: { id: 'asc' },
                 where: { deletedAt: null },
                 take: 1,
-                select: { images: true },
+                select: { image: true },
               },
             },
           },
@@ -154,15 +146,15 @@ export class ReviewRepository {
   async findProductOwner(productId: number) {
     const product = await this.prisma.product.findFirst({
       where: { id: productId, deletedAt: null },
-      select: { createdById: true },
+      select: { sellerId: true },
     });
-    return product?.createdById ?? null;
+    return product?.sellerId ?? null;
   }
 
   async reply(id: number, content: string) {
     return this.prisma.review.update({
       where: { id },
-      data: { replyContent: content, repliedAt: new Date() },
+      data: { reply: content },
       include: reviewInclude,
     });
   }
@@ -177,9 +169,8 @@ export class ReviewRepository {
     return this.prisma.order.count({
       where: {
         userId,
-        deletedAt: null,
         status: 'DELIVERED',
-        snapshots: { some: { skuId: { in: skuIds.map((s) => s.id) } } },
+        items: { some: { skuId: { in: skuIds.map((s) => s.id) } } },
       },
     });
   }

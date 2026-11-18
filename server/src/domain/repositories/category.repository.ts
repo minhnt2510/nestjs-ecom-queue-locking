@@ -1,65 +1,37 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client.js';
-import { getCurrentLang } from '../../core/i18n/language-context.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 
 @Injectable()
 export class CategoryRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll() {
-    return this.prisma.category.findMany({
-      where: { deletedAt: null },
-      include: {
-        translations: {
-          where: { deletedAt: null, language: { code: getCurrentLang() } },
-        },
-      },
-      orderBy: { id: 'asc' },
-    });
+  findAll() {
+    return this.prisma.category.findMany({ orderBy: { id: 'asc' } });
   }
 
-  async findById(id: number) {
-    return this.prisma.category.findFirst({
-      where: { id, deletedAt: null },
-      include: {
-        translations: {
-          where: { deletedAt: null, language: { code: getCurrentLang() } },
-        },
-      },
-    });
+  findById(id: number) {
+    return this.prisma.category.findUnique({ where: { id } });
   }
 
-  async create(data: Prisma.CategoryCreateInput) {
-    return this.prisma.category.create({
-      data,
-      include: {
-        translations: {
-          where: { deletedAt: null, language: { code: getCurrentLang() } },
-        },
-      },
-    });
+  create(data: Prisma.CategoryCreateInput) {
+    return this.prisma.category.create({ data });
   }
 
-  async update(id: number, data: Prisma.CategoryUpdateInput) {
-    return this.prisma.category.update({
-      where: { id },
-      data,
-      include: {
-        translations: {
-          where: { deletedAt: null, language: { code: getCurrentLang() } },
-        },
-      },
-    });
+  update(id: number, data: Prisma.CategoryUpdateInput) {
+    return this.prisma.category.update({ where: { id }, data });
   }
 
-  async softDelete(id: number, updatedById: number) {
-    return this.prisma.category.update({
-      where: { id },
-      data: {
-        deletedAt: new Date(),
-        updatedBy: { connect: { id: updatedById } },
-      },
-    });
+  /** Còn danh mục con hoặc sản phẩm (kể cả đã xóa mềm, vì đơn cũ vẫn tham chiếu) gắn danh mục. */
+  async inUse(id: number) {
+    const [children, products] = await Promise.all([
+      this.prisma.category.count({ where: { parentId: id } }),
+      this.prisma.product.count({ where: { categoryIds: { has: id } } }),
+    ]);
+    return children + products > 0;
+  }
+
+  delete(id: number) {
+    return this.prisma.category.delete({ where: { id } });
   }
 }

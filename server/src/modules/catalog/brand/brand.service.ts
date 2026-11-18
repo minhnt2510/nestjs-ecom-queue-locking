@@ -1,28 +1,21 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { MessageService } from '../../../core/i18n/messages.js';
 import { BrandRepository } from '../../../domain/repositories/brand.repository.js';
-import { BrandTranslationRepository } from '../../../domain/repositories/brand-translation.repository.js';
-import { LanguageRepository } from '../../../domain/repositories/language.repository.js';
-import {
-  CreateBrandDto,
-  UpdateBrandDto,
-  UpsertBrandTranslationDto,
-} from './dto/brand.dto.js';
+import { CreateBrandDto, UpdateBrandDto } from './dto/brand.dto.js';
 
 @Injectable()
 export class BrandService {
   constructor(
     private readonly brandRepository: BrandRepository,
-    private readonly brandTranslationRepository: BrandTranslationRepository,
-    private readonly languageRepository: LanguageRepository,
     private readonly messageService: MessageService,
   ) {}
 
-  async create(dto: CreateBrandDto, userId: number) {
-    return this.brandRepository.create({
-      logo: dto.logo,
-      createdBy: { connect: { id: userId } },
-    });
+  async create(dto: CreateBrandDto, _userId: number) {
+    return this.brandRepository.create(dto);
   }
 
   async findAll() {
@@ -37,48 +30,20 @@ export class BrandService {
     return brand;
   }
 
-  async update(id: number, dto: UpdateBrandDto, userId: number) {
-    const existing = await this.brandRepository.findById(id);
-    if (!existing) {
-      throw new NotFoundException(this.messageService.t('brandNotFound'));
-    }
-
-    return this.brandRepository.update(id, {
-      logo: dto.logo,
-      updatedBy: { connect: { id: userId } },
-    });
+  async update(id: number, dto: UpdateBrandDto, _userId: number) {
+    await this.findById(id);
+    return this.brandRepository.update(id, dto);
   }
 
-  async remove(id: number, userId: number) {
-    const existing = await this.brandRepository.findById(id);
-    if (!existing) {
-      throw new NotFoundException(this.messageService.t('brandNotFound'));
+  /** Chỉ xóa được thương hiệu chưa có sản phẩm. */
+  async remove(id: number, _userId: number) {
+    await this.findById(id);
+    if (await this.brandRepository.inUse(id)) {
+      throw new ConflictException(
+        'Thương hiệu đang có sản phẩm, không thể xóa.',
+      );
     }
-
-    await this.brandRepository.softDelete(id, userId);
+    await this.brandRepository.delete(id);
     return { message: this.messageService.t('deleteSuccess') };
-  }
-
-  async getTranslations(brandId: number) {
-    await this.findById(brandId);
-    return this.brandTranslationRepository.findByBrand(brandId);
-  }
-
-  async upsertTranslation(
-    brandId: number,
-    languageId: number,
-    dto: UpsertBrandTranslationDto,
-  ) {
-    await this.findById(brandId);
-
-    const language = await this.languageRepository.findById(languageId);
-    if (!language) {
-      throw new NotFoundException(this.messageService.t('languageNotFound'));
-    }
-
-    return this.brandTranslationRepository.upsert(brandId, languageId, {
-      name: dto.name,
-      description: dto.description,
-    });
   }
 }

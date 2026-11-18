@@ -23,19 +23,16 @@ import type {
 import { Button } from '../../../shared/ui/Button';
 import { Dialog } from '../../../shared/ui/Dialog';
 import { Pagination } from '../../../shared/components/Pagination';
-import { formatVND, pickName } from '../../../shared/lib/format';
+import { formatVND } from '../../../shared/lib/format';
 
 type Tab = 'skus' | 'products' | 'excel';
 type SkuRow = CatalogControllerSkus200ItemsItem;
-type Edit = { price?: number; stock?: number; lowStockThreshold?: number | null; weightGram?: number | null; sellerSku?: string | null };
+type Edit = { price?: number; stock?: number };
 type EditField = keyof Edit;
 
 const FIELD_LABEL: Record<string, string> = {
   price: 'Giá',
   stock: 'Tồn',
-  lowStockThreshold: 'Ngưỡng sắp hết',
-  weightGram: 'Cân nặng (g)',
-  sellerSku: 'Mã SKU',
 };
 
 const PAGE = 50;
@@ -119,7 +116,7 @@ function QuickEditGrid() {
   const [seenStock, setSeenStock] = useState<Record<number, number>>({});
   const setField = (row: SkuRow, field: EditField, raw: string) => {
     const value =
-      field === 'sellerSku' ? raw.trim() || null : raw.trim() === '' ? (field === 'price' || field === 'stock' ? undefined : null) : Number(raw);
+      raw.trim() === '' ? undefined : Number(raw);
     setEdits((prev) => {
       const next = { ...prev, [row.skuId]: { ...prev[row.skuId], [field]: value } };
       const e = next[row.skuId];
@@ -165,7 +162,7 @@ function QuickEditGrid() {
   const inputCls = (row: SkuRow, field: EditField) =>
     clsx(
       'h-7 w-full rounded-lg border px-2 text-xs tabular-nums outline-none focus:border-accent',
-      field === 'sellerSku' ? 'text-left' : 'text-right',
+      'text-right',
       edits[row.skuId] && field in edits[row.skuId] ? 'border-amber-400 bg-amber-50' : 'border-line bg-white',
     );
 
@@ -195,17 +192,14 @@ function QuickEditGrid() {
           <thead className="border-b border-line bg-stone-50/90 text-[11px] font-semibold uppercase tracking-wider text-ink-soft/80">
             <tr>
               <th className="px-3 py-2.5">Sản phẩm / phân loại</th>
-              <th className="w-36 px-3 py-2.5">Mã SKU</th>
               <th className="w-32 px-3 py-2.5 text-right">Giá</th>
               <th className="w-24 px-3 py-2.5 text-right">Tồn</th>
-              <th className="w-24 px-3 py-2.5 text-right">Ngưỡng</th>
-              <th className="w-24 px-3 py-2.5 text-right">Cân nặng (g)</th>
               <th className="w-36 px-3 py-2.5 text-right">Gợi ý nhập</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line/70">
             {rows.map((row) => {
-              const low = row.stock <= (row.lowStockThreshold ?? 5);
+              const low = row.stock <= 5;
               return (
                 <tr key={row.skuId} className={clsx(edits[row.skuId] && 'bg-amber-50/30')}>
                   <td className="px-3 py-2">
@@ -218,16 +212,12 @@ function QuickEditGrid() {
                       {low && <span className="ml-1 font-semibold text-rose-700">· sắp hết</span>}
                     </p>
                   </td>
-                  <td className="px-3 py-2">
-                    <input className={inputCls(row, 'sellerSku')} value={valueOf(row, 'sellerSku')} onChange={(e) => setField(row, 'sellerSku', e.target.value)} maxLength={64} />
-                  </td>
-                  {(['price', 'stock', 'lowStockThreshold', 'weightGram'] as const).map((f) => (
+                  {(['price', 'stock'] as const).map((f) => (
                     <td key={f} className="px-3 py-2">
                       <input
                         className={inputCls(row, f)}
                         inputMode="numeric"
                         value={valueOf(row, f)}
-                        placeholder={f === 'lowStockThreshold' ? '5' : ''}
                         onChange={(e) => setField(row, f, e.target.value.replace(/[^\d]/g, ''))}
                       />
                     </td>
@@ -330,10 +320,10 @@ function ProductBulkTable() {
   const { data: promotions = [] } = useQuery({
     queryKey: ['/promotions', 'bulk-targets'],
     queryFn: () => promotionControllerFindAll().then((r) => r.data),
-    select: (list) => list.filter((p) => (p.type === 'DISCOUNT' || p.type === 'COMBO') && p.isActive && !p.deletedAt),
+    select: (list) => list.filter((p) => (p.type === 'DISCOUNT' || p.type === 'COMBO') && p.isActive),
   });
   const rows = productsQuery.data?.items ?? [];
-  const catName = (id: number) => pickName((categories.find((c) => c.id === id)?.translations ?? []) as never) ?? `#${id}`;
+  const catName = (id: number) => categories.find((c) => c.id === id)?.name ?? `#${id}`;
 
   const bulk = useMutation({
     mutationFn: (body: CatalogControllerBulkBody) => catalogControllerBulk(body).then((r) => r.data),

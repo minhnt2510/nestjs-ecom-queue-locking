@@ -21,23 +21,23 @@ export class ShopsController {
   @ApiOkResponse({ schema: { type: 'array', items: { type: 'object' } } })
   async searchShops(@Query('keyword') keyword?: string) {
     const where: any = {
-      role: { name: 'SELLER' },
+      role: 'SELLER',
       status: 'ACTIVE',
     };
     if (keyword && keyword.trim()) {
-      where.shopName = { contains: keyword.trim(), mode: 'insensitive' };
+      where.shop = { name: { contains: keyword.trim(), mode: 'insensitive' } };
     }
 
     const shops = await this.prisma.user.findMany({
       where,
       select: {
         id: true,
-        shopName: true,
         email: true,
         avatar: true,
         createdAt: true,
-        shopSetting: {
+        shop: {
           select: {
+            name: true,
             logo: true,
             banner: true,
             description: true,
@@ -48,7 +48,7 @@ export class ShopsController {
         },
         _count: {
           select: {
-            createdProducts: {
+            products: {
               where: { deletedAt: null, isPublic: true },
             },
           },
@@ -60,12 +60,12 @@ export class ShopsController {
 
     return shops.map((s) => ({
       id: s.id,
-      shopName: s.shopName || 'Gian Hàng',
+      shopName: s.shop?.name || 'Gian Hàng',
       email: s.email,
       avatar: s.avatar,
       createdAt: s.createdAt,
-      shopSetting: s.shopSetting,
-      productCount: s._count?.createdProducts ?? 0,
+      shop: s.shop,
+      productCount: s._count?.products ?? 0,
     }));
   }
 
@@ -75,17 +75,17 @@ export class ShopsController {
   async getFeaturedShops() {
     const shops = await this.prisma.user.findMany({
       where: {
-        role: { name: 'SELLER' },
+        role: 'SELLER',
         status: 'ACTIVE',
       },
       select: {
         id: true,
-        shopName: true,
         email: true,
         avatar: true,
         createdAt: true,
-        shopSetting: {
+        shop: {
           select: {
+            name: true,
             logo: true,
             banner: true,
             description: true,
@@ -96,14 +96,14 @@ export class ShopsController {
         },
         _count: {
           select: {
-            createdProducts: {
+            products: {
               where: { deletedAt: null, isPublic: true },
             },
           },
         },
       },
       orderBy: {
-        createdProducts: {
+        products: {
           _count: 'desc',
         },
       },
@@ -112,12 +112,12 @@ export class ShopsController {
 
     return shops.map((s) => ({
       id: s.id,
-      shopName: s.shopName || 'Gian Hàng',
+      shopName: s.shop?.name || 'Gian Hàng',
       email: s.email,
       avatar: s.avatar,
       createdAt: s.createdAt,
-      shopSetting: s.shopSetting,
-      productCount: s._count?.createdProducts ?? 0,
+      shop: s.shop,
+      productCount: s._count?.products ?? 0,
     }));
   }
 
@@ -143,22 +143,32 @@ export class ShopsController {
     const shop = await this.prisma.user.findFirst({
       where: {
         id,
-        role: { name: 'SELLER' },
+        role: 'SELLER',
         status: 'ACTIVE',
       },
       select: {
         id: true,
-        shopName: true,
         email: true,
         avatar: true,
         createdAt: true,
-        shopSetting: true,
+        // Chỉ trường công khai — không trả CCCD, tài khoản nhận tiền, hồ sơ duyệt shop
+        shop: {
+          select: {
+            name: true,
+            logo: true,
+            banner: true,
+            description: true,
+            vacationMode: true,
+            pickupAddress: true,
+            pickupProvinceCode: true,
+          },
+        },
         _count: {
           select: {
-            createdProducts: {
+            products: {
               where: { deletedAt: null, isPublic: true },
             },
-            sellerFollowers: true,
+            followers: true,
           },
         },
       },
@@ -168,8 +178,9 @@ export class ShopsController {
     }
     return {
       ...shop,
-      productCount: shop._count?.createdProducts ?? 0,
-      followersCount: shop._count?.sellerFollowers ?? 0,
+      shopName: shop.shop?.name || 'Gian Hàng',
+      productCount: shop._count?.products ?? 0,
+      followersCount: shop._count?.followers ?? 0,
       soldCount: await soldByShop(this.prisma, shop.id),
     };
   }

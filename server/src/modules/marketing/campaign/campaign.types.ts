@@ -12,20 +12,12 @@ export interface CampaignSlotInput {
 export interface CampaignInput {
   slug: string;
   name: string;
-  description?: string | null;
   bannerUrl?: string | null;
-  registerStartAt: Date;
   registerEndAt: Date;
   startAt: Date;
   endAt: Date;
   minDiscountPercent?: number;
-  maxPrice?: number | null;
-  categoryIds?: number[];
-  maxSkusPerShop?: number;
-  maxQuotaPerSku?: number;
   perUserLimit?: number;
-  /** Rỗng/không gửi = một khung giờ bằng cả chiến dịch */
-  slots?: CampaignSlotInput[];
 }
 
 export interface CampaignFilter {
@@ -36,7 +28,8 @@ export interface CampaignFilter {
 }
 
 export interface RegisterInput {
-  slotId: number;
+  /** Giữ cho tương thích: khung giờ duy nhất có id = id chiến dịch */
+  slotId?: number;
   skuId: number;
   campaignPrice: number;
   quota: number;
@@ -45,24 +38,45 @@ export interface RegisterInput {
 export const ACTIVE_REG: CampaignRegistrationStatus[] = ['PENDING', 'APPROVED'];
 
 export const registrationInclude = {
-  slot: { select: { id: true, label: true, startAt: true, endAt: true } },
+  campaign: {
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      status: true,
+      startAt: true,
+      endAt: true,
+    },
+  },
   sku: {
     select: {
       id: true,
       value: true,
       price: true,
       stock: true,
-      images: true,
-      product: {
-        select: {
-          id: true,
-          translations: {
-            select: { name: true },
-            take: 1,
-            orderBy: { languageId: 'asc' as const },
-          },
-        },
-      },
+      image: true,
+      product: { select: { id: true, name: true } },
     },
   },
 } satisfies Prisma.CampaignRegistrationInclude;
+
+/** Đăng ký trả ra API: thêm khung giờ (= chiến dịch), productId và giá gốc hiện tại của SKU như API cũ. */
+export function shapeRegistration<
+  R extends {
+    campaign: { id: number; startAt: Date; endAt: Date };
+    sku: { price: number; product: { id: number } };
+  },
+>(r: R) {
+  return {
+    ...r,
+    slotId: r.campaign.id,
+    slot: {
+      id: r.campaign.id,
+      label: null as string | null,
+      startAt: r.campaign.startAt,
+      endAt: r.campaign.endAt,
+    },
+    productId: r.sku.product.id,
+    originalPrice: r.sku.price,
+  };
+}

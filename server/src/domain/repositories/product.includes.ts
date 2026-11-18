@@ -1,5 +1,4 @@
 import { Prisma } from '../../../generated/prisma/client.js';
-import { getCurrentLang } from '../../core/i18n/language-context.js';
 
 /**
  * Phân loại của sản phẩm, lưu trong cột JSON `Product.variants`.
@@ -14,25 +13,16 @@ export interface StoredVariant {
 
 export const getProductIncludes = () =>
   ({
-    translations: {
-      where: { deletedAt: null, language: { code: getCurrentLang() } },
-      include: { language: true },
-    },
     skus: { where: { deletedAt: null }, orderBy: { id: 'asc' } },
-    brand: {
-      include: {
-        translations: {
-          where: { deletedAt: null, language: { code: getCurrentLang() } },
-        },
-      },
-    },
-    createdBy: {
+    brand: true,
+    seller: {
       select: {
         id: true,
-        shopName: true,
+        name: true,
         avatar: true,
-        shopSetting: {
+        shop: {
           select: {
+            name: true,
             logo: true,
             vacationMode: true,
             pickupAddress: true,
@@ -63,11 +53,7 @@ export async function hydrateProducts<T extends ProductRow>(
   const categories = categoryIds.length
     ? await db.category.findMany({
         where: { id: { in: categoryIds } },
-        include: {
-          translations: {
-            where: { deletedAt: null, language: { code: getCurrentLang() } },
-          },
-        },
+        select: { id: true, name: true, parentId: true },
       })
     : [];
   const categoryById = new Map(categories.map((c) => [c.id, c]));
@@ -92,8 +78,11 @@ export async function hydrateProducts<T extends ProductRow>(
       ),
     );
     const { categoryIds: ownCategoryIds, ...product } = p;
+    const live = p.skus.map((s) => s.price);
     return {
       ...product,
+      /** Giá hiển thị = giá SKU thấp nhất đang bán */
+      price: live.length ? Math.min(...live) : 0,
       variants,
       skus: p.skus.map(({ optionIds, ...sku }) => ({
         ...sku,

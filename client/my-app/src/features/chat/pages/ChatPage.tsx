@@ -309,14 +309,14 @@ export function ChatPage() {
   const activeId = params.get('conversationId') ? Number(params.get('conversationId')) : null;
   const sellerId = params.get('sellerId') ? Number(params.get('sellerId')) : null;
   const productId = params.get('productId') ? Number(params.get('productId')) : null;
-  const isSellerView = user?.roleId === 2;
+  const isSellerView = user?.role === 'SELLER';
 
   // Đảm bảo Seller không bị lạc vào /chat (giao diện Buyer) mà luôn ở /seller/chat
   useEffect(() => {
-    if (user?.roleId === 2 && !location.pathname.startsWith('/seller')) {
+    if (user?.role === 'SELLER' && !location.pathname.startsWith('/seller')) {
       navigate('/seller/chat' + location.search, { replace: true });
     }
-  }, [user?.roleId, location.pathname, location.search, navigate]);
+  }, [user?.role, location.pathname, location.search, navigate]);
 
   useChatConnection(true);
   useChatRealtime();
@@ -523,14 +523,6 @@ export function ChatPage() {
                       <p className="truncate text-sm font-semibold text-ink">
                         {displayName(active)}
                       </p>
-                      {active.product && (
-                        <Link
-                          to={isSellerView ? `/seller/products/${active.product.id}/edit` : `/products/${active.product.id}`}
-                          className="block truncate text-xs text-accent hover:underline"
-                        >
-                          {isSellerView ? `📦 Quản lý: ${active.product.name}` : active.product.name}
-                        </Link>
-                      )}
                     </div>
                   </>
                 )}
@@ -547,9 +539,9 @@ export function ChatPage() {
                     <MessageBubble
                       key={m.id}
                       message={m}
-                      mine={m.fromUserId === user?.id}
+                      mine={m.senderId === user?.id}
                       isSeller={isSellerView}
-                      activeProductId={active?.productId ?? productId}
+                      activeProductId={productId}
                     />
                   ))
                 )}

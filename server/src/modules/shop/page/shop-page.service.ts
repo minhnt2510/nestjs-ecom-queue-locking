@@ -1,3 +1,4 @@
+import { comboOf } from '../../../domain/pricing/promotion-fields.js';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
 
@@ -12,8 +13,7 @@ export class ShopPageService {
   async page(shopId: number) {
     const now = new Date();
     const active = {
-      createdById: shopId,
-      deletedAt: null,
+      sellerId: shopId,
       isActive: true,
       AND: [
         { OR: [{ startAt: null }, { startAt: { lte: now } }] },
@@ -28,19 +28,13 @@ export class ShopPageService {
           name: true,
           type: true,
           code: true,
-          audience: true,
           discountType: true,
-          discountPercent: true,
-          discountAmount: true,
+          discountValue: true,
           maxDiscount: true,
           minOrderValue: true,
-          comboType: true,
-          comboBuyQty: true,
-          comboGetQty: true,
-          comboPercent: true,
-          comboPrice: true,
+          combo: true,
           endAt: true,
-          campaignSlotId: true,
+          campaignId: true,
           _count: { select: { flashItems: true } },
         },
         orderBy: { endAt: 'asc' },
@@ -73,14 +67,14 @@ export class ShopPageService {
       promotions: {
         // Voucher công khai cho mọi người mua (voucher theo nhóm khách không hiện công khai)
         vouchers: promotions
-          .filter((p) => p.type === 'VOUCHER' && p.code && p.audience === 'ALL')
+          .filter((p) => p.type === 'VOUCHER' && p.code)
           .map((p) => ({
             id: p.id,
             name: p.name,
             code: p.code!,
             kind: p.discountType,
-            percent: p.discountType === 'PERCENT' ? p.discountPercent : null,
-            amount: p.discountType === 'AMOUNT' ? p.discountAmount : null,
+            percent: p.discountType === 'PERCENT' ? p.discountValue : null,
+            amount: p.discountType === 'AMOUNT' ? p.discountValue : null,
             maxDiscount: p.maxDiscount,
             minOrderValue: p.minOrderValue,
             endAt: p.endAt,
@@ -90,7 +84,7 @@ export class ShopPageService {
           .map((p) => ({
             id: p.id,
             name: p.name,
-            percent: p.discountPercent,
+            percent: p.discountValue,
             endAt: p.endAt,
           })),
         flashSales: promotions
@@ -100,20 +94,23 @@ export class ShopPageService {
             name: p.name,
             items: p._count.flashItems,
             endAt: p.endAt,
-            fromCampaign: !!p.campaignSlotId,
+            fromCampaign: !!p.campaignId,
           })),
         combos: promotions
           .filter((p) => p.type === 'COMBO')
-          .map((p) => ({
-            id: p.id,
-            name: p.name,
-            comboType: p.comboType,
-            buyQty: p.comboBuyQty,
-            getQty: p.comboGetQty,
-            percent: p.comboPercent,
-            price: p.comboPrice,
-            endAt: p.endAt,
-          })),
+          .map((p) => {
+            const rule = comboOf(p.combo);
+            return {
+              id: p.id,
+              name: p.name,
+              comboType: rule?.type ?? null,
+              buyQty: rule?.buyQty ?? null,
+              getQty: rule?.getQty ?? null,
+              percent: rule?.percent ?? null,
+              price: rule?.price ?? null,
+              endAt: p.endAt,
+            };
+          }),
         campaigns: campaigns.map((c) => c.campaign),
       },
     };

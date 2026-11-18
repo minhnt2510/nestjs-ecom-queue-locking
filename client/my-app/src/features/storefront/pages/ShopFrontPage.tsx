@@ -13,7 +13,6 @@ import { ProductCard } from '../../catalog/components/ProductCard';
 import { Pagination } from '../../../shared/components/Pagination';
 import { FollowButton } from '../../feed/components/FollowButton';
 import { SellerPostCard } from '../../feed/components/SellerPostCard';
-import { pickName } from '../../../shared/lib/format';
 import clsx from 'clsx';
 import { useAuth } from '../../auth/lib/AuthContext';
 
@@ -69,15 +68,15 @@ export function ShopFrontPage() {
             {/* Banner Background */}
             <div 
               className="absolute inset-0 z-0 opacity-40 bg-cover bg-center blur-sm scale-105"
-              style={{ backgroundImage: `url(${(shop.shopSetting as any)?.banner || '/uploads/products/fashion_silk/silk_11.jpg'})` }}
+              style={{ backgroundImage: `url(${(shop as any).shop?.banner || '/uploads/products/fashion_silk/silk_11.jpg'})` }}
             />
             <div className="absolute inset-0 bg-black/30 z-0" />
 
             {/* Avatar & Basic Info */}
             <div className="relative z-10 flex flex-col sm:flex-row items-center gap-6 w-full md:w-auto">
               <div className="h-24 w-24 shrink-0 rounded-full bg-white border-4 border-white/20 shadow-lg overflow-hidden grid place-items-center">
-                {(shop.shopSetting as any)?.logo ? (
-                  <img src={(shop.shopSetting as any).logo as string} alt={(shop as any).shopName} className="h-full w-full object-cover" />
+                {(shop as any).shop?.logo ? (
+                  <img src={(shop as any).shop?.logo as string} alt={(shop as any).shopName} className="h-full w-full object-cover" />
                 ) : (
                   <Store className="text-ink-soft" size={32} />
                 )}
@@ -85,11 +84,11 @@ export function ShopFrontPage() {
               <div className="text-center sm:text-left">
                 <h1 className="text-2xl font-bold text-white drop-shadow-md">{(shop as any).shopName}</h1>
                 <div className="mt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-xs text-white/90">
-                  <span>{(shop.shopSetting as any)?.vacationMode ? '🔴 Đang tạm nghỉ' : '🟢 Đang hoạt động'}</span>
+                  <span>{(shop as any).shop?.vacationMode ? '🔴 Đang tạm nghỉ' : '🟢 Đang hoạt động'}</span>
                   <span>•</span>
                   <span className="flex items-center gap-1 font-semibold text-accent-light">
                     <MapPin size={13} className="text-gold" />
-                    {(shop.shopSetting as any)?.pickupAddress || (shop.shopSetting as any)?.pickupProvinceCode || 'TP. Hồ Chí Minh'}
+                    {(shop as any).shop?.pickupAddress || (shop as any).shop?.pickupProvinceCode || 'TP. Hồ Chí Minh'}
                   </span>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2 justify-center sm:justify-start items-center">
@@ -189,7 +188,7 @@ export function ShopFrontPage() {
                   activeTab === 'PRODUCTS' && categoryId === String(cat.id) ? "border-accent text-accent" : "border-transparent text-ink-soft hover:text-ink"
                 )}
               >
-                {pickName(cat.translations)}
+                {cat.name}
               </button>
             ))}
           </div>

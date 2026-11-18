@@ -1,12 +1,12 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { Prisma, ActorType } from '../../../generated/prisma/client.js';
+import { ActorType } from '../../../generated/prisma/client.js';
 import { MessageService } from '../../core/i18n/messages.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { lockCheckout } from '../../common/utils/checkout-lock.js';
 import { InventoryService } from '../inventory/inventory.service.js';
 import { DomainEventsService } from '../../core/events/domain-events.service.js';
 import { PricingService } from '../pricing/pricing.service.js';
-import { appliedPromotionIds, refPostOf } from '../pricing/attribution.js';
+import { orderMoney } from '../pricing/order-money.js';
 import { ShippingService } from '../shipping/shipping.service.js';
 import { orderInclude } from './order.types.js';
 
@@ -57,18 +57,11 @@ export class OrderCheckoutRepository {
         include: {
           sku: {
             include: {
-              product: {
-                include: {
-                  translations: {
-                    where: { deletedAt: null },
-                    include: { language: true },
-                  },
-                },
-              },
+              product: true,
             },
           },
         },
-        orderBy: { createdAt: 'asc' },
+        orderBy: { id: 'asc' },
       });
 
       if (items.length === 0) {
@@ -114,18 +107,20 @@ export class OrderCheckoutRepository {
       // Khuyến mãi DISCOUNT/FLASH_SALE theo sản phẩm đang hiệu lực
       const shopIds = new Set(
         items
-          .map((i) => i.sku.product.createdById)
+          .map((i) => i.sku.product.sellerId)
           .filter((id): id is number => id != null),
       );
 
       // Check vacation mode
-      const shopsOnVacation = await tx.shopSetting.findMany({
+      const shopsOnVacation = await tx.shop.findMany({
         where: { sellerId: { in: [...shopIds] }, vacationMode: true },
-        select: { seller: { select: { shopName: true, name: true } } },
+        select: {
+          seller: { select: { shop: { select: { name: true } }, name: true } },
+        },
       });
       if (shopsOnVacation.length > 0) {
         throw new BadRequestException(
-          `Cửa hàng ${shopsOnVacation[0].seller.shopName || shopsOnVacation[0].seller.name} đang trong chế độ tạm nghỉ, không thể đặt hàng.`,
+          `Cửa hàng ${shopsOnVacation[0].seller.shop?.name || shopsOnVacation[0].seller.name} đang trong chế độ tạm nghỉ, không thể đặt hàng.`,
         );
       }
       // GĐ3: phí ship theo shop (tỉnh lấy hàng → tỉnh nhận, cân nặng SKU).
@@ -135,7 +130,7 @@ export class OrderCheckoutRepository {
       const shippingQuote = await this.shipping.quoteForLines(
         tx,
         items.map((item) => ({
-          shopId: item.sku.product.createdById ?? 0,
+          shopId: item.sku.product.sellerId ?? 0,
           skuId: item.skuId,
           quantity: item.quantity,
         })),
@@ -149,7 +144,7 @@ export class OrderCheckoutRepository {
           key: item.id,
           skuId: item.skuId,
           productId: item.sku.productId,
-          shopId: item.sku.product.createdById ?? 0,
+          shopId: item.sku.product.sellerId ?? 0,
           basePrice: item.sku.price,
           quantity: item.quantity,
         })),
@@ -164,7 +159,7 @@ export class OrderCheckoutRepository {
       // Nhóm sản phẩm theo từng shop để tạo sub-order độc lập
       const itemsByShop = new Map<number | null, typeof items>();
       for (const item of items) {
-        const shopId = item.sku.product.createdById ?? null;
+        const shopId = item.sku.product.sellerId ?? null;
         if (!itemsByShop.has(shopId)) {
           itemsByShop.set(shopId, []);
         }
@@ -179,54 +174,34 @@ export class OrderCheckoutRepository {
         const shopSnapshotRows = shopItems.map((item) => {
           const priced = pricedByKey.get(item.id)!;
           return {
-            productName: item.sku.product.translations[0]?.name ?? '',
+            productName: item.sku.product.name ?? '',
             price: Math.round(priced.finalUnitPrice),
             lineTotal: priced.lineTotal,
-            discountAmount:
-              priced.basePrice * priced.quantity - priced.lineTotal,
-            images: item.sku.images as Prisma.InputJsonValue,
+            image: item.sku.image,
             skuValue: item.sku.value,
             quantity: item.quantity,
             skuId: item.skuId,
           };
         });
-        const appliedCodes = [
-          shopQuote?.voucher?.code,
-          shopQuote?.freeship?.code,
-        ]
-          .filter(Boolean)
-          .join(',');
-
         const order = await tx.order.create({
           data: {
             userId,
-            createdById: shopId ?? undefined,
+            sellerId: shopId!,
             status: 'PENDING_CONFIRMATION',
             paymentMethod: 'COD',
-            voucherCode: appliedCodes || null,
-            itemsSubtotal: shopQuote?.itemsSubtotal ?? 0,
-            productDiscount: shopQuote?.productDiscount ?? 0,
-            comboDiscount: shopQuote?.comboDiscount ?? 0,
-            voucherDiscount: shopQuote?.voucherDiscount ?? 0,
-            shippingFee: shopQuote?.shippingFee ?? 0,
-            shippingDiscount: shopQuote?.shippingDiscount ?? 0,
-            totalAmount: shopQuote?.total ?? 0,
-            shippingName: shipping?.shippingName ?? null,
-            shippingPhone: shipping?.shippingPhone ?? null,
-            shippingAddress: shipping?.shippingAddress ?? null,
+            ...orderMoney(shopQuote),
+            shippingName: shipping?.shippingName ?? '',
+            shippingPhone: shipping?.shippingPhone ?? '',
+            shippingAddress: shipping?.shippingAddress ?? '',
             shippingProvinceCode: provinceCode,
-            // GĐ7.6/7.8: quy kết bài đăng (ref) và khuyến mãi đã áp
-            refPostId: refPostOf(shopItems),
             checkoutKey: requestKey ?? null,
-            promotionIds: appliedPromotionIds(quote, shopId ?? 0),
-            snapshots: {
+            items: {
               create: shopSnapshotRows,
             },
             history: {
               create: {
-                newStatus: 'PENDING_CONFIRMATION',
-                actorType: ActorType.BUYER,
-                actorId: userId,
+                status: 'PENDING_CONFIRMATION',
+                actor: ActorType.BUYER,
                 note: 'Khách hàng đặt đơn',
               },
             },
@@ -238,16 +213,16 @@ export class OrderCheckoutRepository {
       // Giữ suất flash sale, lượt voucher có điều kiện; ghi lượt dùng theo đơn (GĐ2.4, GĐ2.7).
       await this.pricing.reserve(tx, quote, userId, {
         orderIdByShop: new Map(
-          createdOrders.map((o) => [o.createdById ?? 0, o.id]),
+          createdOrders.map((o) => [o.sellerId ?? 0, o.id]),
         ),
       });
 
       // Xuất kho qua sổ kho: trừ có điều kiện stock >= số lượng, ghi movement SALE theo đơn.
       const orderByShop = new Map(
-        createdOrders.map((o) => [o.createdById ?? null, o.id]),
+        createdOrders.map((o) => [o.sellerId ?? null, o.id]),
       );
       for (const item of items) {
-        const orderId = orderByShop.get(item.sku.product.createdById ?? null);
+        const orderId = orderByShop.get(item.sku.product.sellerId ?? null);
         await this.inventory.apply(tx, {
           skuId: item.skuId,
           delta: -item.quantity,
@@ -268,7 +243,7 @@ export class OrderCheckoutRepository {
           type: 'ORDER_CREATED',
           aggregateType: 'ORDER',
           aggregateId: order.id,
-          shopId: order.createdById,
+          shopId: order.sellerId,
           payload: { paymentMethod: 'COD', buyerId: userId },
         });
       }

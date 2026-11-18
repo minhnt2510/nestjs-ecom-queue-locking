@@ -1,49 +1,26 @@
 import axios from 'axios';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-export type SellerPostType = 'NEW_PRODUCT' | 'ANNOUNCEMENT' | 'STORY';
-
+/** Bài đăng của shop (v2: không còn loại bài, ghim, hẹn giờ; nhiều sản phẩm qua productIds). */
 export interface SellerPostItem {
   id: number;
   sellerId: number;
-  type: SellerPostType;
   content: string;
   images: string[];
-  productId: number | null;
-  isPinned?: boolean;
-  likesCount?: number;
+  productIds: number[];
+  products: Array<{ id: number; name: string; price: number; image: string | null }>;
+  likesCount: number;
+  liked?: boolean;
+  deletedAt: string | null;
   createdAt: string;
-  updatedAt: string;
   seller: {
     id: number;
-    shopName: string | null;
     name: string;
     avatar: string | null;
-    shopSetting: {
-      logo: string | null;
-      banner: string | null;
-    } | null;
-    _count?: {
-      sellerFollowers: number;
-    };
+    shop: { name: string; logo: string | null; banner: string | null } | null;
+    _count?: { followers: number };
   };
-  product: {
-    id: number;
-    basePrice: number;
-    translations: Array<{ name: string }>;
-    skus: Array<{ images: any; price: number }>;
-  } | null;
   isFollowing?: boolean;
-  /** GĐ7.5: nhiều sản phẩm trong bài, hẹn giờ đăng, người xem đã thích chưa */
-  productIds?: number[];
-  products?: Array<{ id: number; name: string; price: number; image: string | null }>;
-  liked?: boolean;
-  publishAt?: string | null;
-  publishedAt?: string | null;
-  clickCount?: number;
-  /** GĐ7.6: chỉ có ở danh sách bài của shop */
-  stats?: { clicks: number; likes: number; orders: number; revenue: number };
-  scheduled?: boolean;
 }
 
 export interface FeedResponse {
@@ -60,47 +37,33 @@ export interface FollowResponse {
 
 export interface ExploreSellerItem {
   id: number;
-  shopName: string | null;
   name: string;
   avatar: string | null;
-  shopSetting: {
+  shop: {
+    name: string;
     logo: string | null;
     banner: string | null;
     description: string | null;
   } | null;
-  _count: {
-    sellerFollowers: number;
-    createdProducts: number;
-  };
+  _count: { followers: number; products: number };
   isFollowing: boolean;
 }
 
 export interface CreateSellerPostBody {
-  type: SellerPostType;
   content: string;
   images?: string[];
-  productId?: number;
   productIds?: number[];
-  publishAt?: string;
 }
 
 export interface UpdateSellerPostBody {
-  type?: SellerPostType;
   content?: string;
   images?: string[];
-  productId?: number | null;
   productIds?: number[];
-  publishAt?: string | null;
-  isPinned?: boolean;
 }
 
 // ── API Functions ────────────────────────────────────────────────────────────
 
 export const socialFeedApi = {
-  /** GĐ7.6: đếm lượt bấm sản phẩm từ bài đăng (không chặn điều hướng) */
-  clickPost: (postId: number, productId?: number) => {
-    void axios.post(`/posts/${postId}/click`, productId ? { productId } : {}).catch(() => undefined);
-  },
   getFeed: async (
     tab: 'FOR_YOU' | 'FOLLOWING' = 'FOR_YOU',
     cursor?: number,
@@ -173,11 +136,6 @@ export const socialFeedApi = {
 
   updatePost: async (postId: number, body: UpdateSellerPostBody) => {
     const { data } = await axios.put<SellerPostItem>(`/seller/posts/${postId}`, body);
-    return data;
-  },
-
-  togglePinPost: async (postId: number) => {
-    const { data } = await axios.post<SellerPostItem>(`/seller/posts/${postId}/pin`);
     return data;
   },
 
@@ -309,17 +267,6 @@ export function useUpdatePostMutation() {
   return useMutation({
     mutationFn: ({ postId, body }: { postId: number; body: UpdateSellerPostBody }) =>
       socialFeedApi.updatePost(postId, body),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['my-seller-posts'] });
-      queryClient.invalidateQueries({ queryKey: ['social-feed'] });
-    },
-  });
-}
-
-export function useTogglePinPostMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (postId: number) => socialFeedApi.togglePinPost(postId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-seller-posts'] });
       queryClient.invalidateQueries({ queryKey: ['social-feed'] });

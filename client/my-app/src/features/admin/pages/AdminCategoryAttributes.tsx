@@ -13,17 +13,17 @@ export function AdminCategoryAttributes({ categoryId, name, onClose }: { categor
   const [editing, setEditing] = useState<Attribute | 'new' | null>(null);
   const [deleting, setDeleting] = useState<Attribute | null>(null);
   const remove = useMutation({
-    mutationFn: (item: Attribute) => removeAttribute(categoryId, item.id, { expectedUpdatedAt: item.updatedAt }),
+    mutationFn: (item: Attribute) => removeAttribute(categoryId, item.code),
     onSuccess: () => { toast.success('Đã xóa thuộc tính'); setDeleting(null); void query.refetch(); },
     onError: (e) => { toast.error(errorMessage(e)); void query.refetch(); },
   });
   return <section className="mt-5 space-y-4 rounded-xl border border-line bg-white p-4 sm:p-6" aria-label={`Thuộc tính: ${name}`}>
     <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Thuộc tính: {name}</h2><p className="mt-1 text-sm text-ink-soft">Khai báo thông tin Seller cần nhập cho sản phẩm thuộc danh mục này.</p></div><div className="flex gap-2"><Button variant="ghost" onClick={onClose}>Đóng thuộc tính</Button><Button onClick={() => { setEditing('new'); setDeleting(null); }}>Thêm thuộc tính</Button></div></div>
-    {query.isPending ? <p role="status">Đang tải thuộc tính…</p> : query.isError ? <div role="alert"><p>{errorMessage(query.error)}</p><Button variant="ghost" onClick={() => void query.refetch()}>Thử lại</Button></div> : query.data?.length === 0 ? <p className="py-6 text-center text-ink-soft">Chưa có thuộc tính. Thêm thuộc tính đầu tiên cho danh mục.</p> : <div className="overflow-x-auto"><table className="tbl min-w-[680px]"><thead><tr><th>Thuộc tính / mã</th><th>Kiểu</th><th>Giá trị / đơn vị</th><th>Thiết lập</th><th>Sản phẩm dùng</th><th>Thao tác</th></tr></thead><tbody>{query.data?.map((item) => <tr key={item.id}>
+    {query.isPending ? <p role="status">Đang tải thuộc tính…</p> : query.isError ? <div role="alert"><p>{errorMessage(query.error)}</p><Button variant="ghost" onClick={() => void query.refetch()}>Thử lại</Button></div> : query.data?.length === 0 ? <p className="py-6 text-center text-ink-soft">Chưa có thuộc tính. Thêm thuộc tính đầu tiên cho danh mục.</p> : <div className="overflow-x-auto"><table className="tbl min-w-[680px]"><thead><tr><th>Thuộc tính / mã</th><th>Kiểu</th><th>Giá trị / đơn vị</th><th>Thiết lập</th><th>Sản phẩm dùng</th><th>Thao tác</th></tr></thead><tbody>{query.data?.map((item) => <tr key={item.code}>
       <td><strong>{item.name}</strong><div className="text-xs text-ink-soft">{item.code}</div></td><td>{labels[item.type]}</td><td className="max-w-60 whitespace-normal break-words">{item.options?.join(', ') || item.unit || '—'}</td><td><div>{item.required ? 'Bắt buộc' : 'Không bắt buộc'}</div><div className="text-xs text-ink-soft">{item.filterable ? 'Có bộ lọc' : 'Ẩn bộ lọc'} · Thứ tự {item.sortOrder}</div></td><td>{item.usageCount}</td><td><div className="flex gap-1"><Button variant="ghost" onClick={() => { setEditing(item); setDeleting(null); }}>Sửa</Button><Button variant="ghost" disabled={item.usageCount > 0} title={item.usageCount > 0 ? 'Đang có giá trị sản phẩm, không thể xóa' : 'Xóa thuộc tính'} onClick={() => { setDeleting(item); setEditing(null); }}>Xóa</Button></div></td>
     </tr>)}</tbody></table></div>}
     {deleting && <div role="alert" className="rounded-lg border border-red-200 p-4"><p>Xóa thuộc tính “{deleting.name}”? Mã cũ vẫn được giữ, không dùng lại.</p><div className="mt-3 flex gap-2"><Button variant="ghost" disabled={remove.isPending} onClick={() => setDeleting(null)}>Hủy xóa</Button><Button loading={remove.isPending} onClick={() => remove.mutate(deleting)}>Xác nhận xóa</Button></div></div>}
-    {editing && <AttributeForm key={editing === 'new' ? 'new' : editing.id + editing.updatedAt} categoryId={categoryId} item={editing === 'new' ? undefined : editing} onCancel={() => setEditing(null)} onSaved={() => { setEditing(null); void query.refetch(); }} />}
+    {editing && <AttributeForm key={editing === 'new' ? 'new' : editing.code} categoryId={categoryId} item={editing === 'new' ? undefined : editing} onCancel={() => setEditing(null)} onSaved={() => { setEditing(null); void query.refetch(); }} />}
   </section>;
 }
 
@@ -39,7 +39,7 @@ function AttributeForm({ categoryId, item, onCancel, onSaved }: { categoryId: nu
   const save = useMutation({
     mutationFn: async () => {
       const values = { name: name.trim(), options: type === 'SELECT' ? options.split('\n').map((s) => s.trim()).filter(Boolean) : [], unit: type === 'NUMBER' ? unit.trim() || null : null, required, filterable, sortOrder: Number(sortOrder) };
-      if (item) return updateAttribute(categoryId, item.id, { ...values, expectedUpdatedAt: item.updatedAt });
+      if (item) return updateAttribute(categoryId, item.code, values);
       return createAttribute(categoryId, { ...values, code: code.trim(), type });
     },
     onSuccess: () => { toast.success(item ? 'Đã cập nhật thuộc tính' : 'Đã thêm thuộc tính'); onSaved(); },

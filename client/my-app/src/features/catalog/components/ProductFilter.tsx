@@ -7,7 +7,6 @@ import type {
   CategoryControllerFindAll200Item,
 } from '../../../api/hooks';
 import { useShopsControllerSearchShops } from '../../../api/hooks';
-import { pickName } from '../../../shared/lib/format';
 
 const BRAND_SHOW = 6;
 const PARENT_SHOW = 6;
@@ -79,7 +78,7 @@ export function ProductFilter({
       const selected = parentCategories
         .flatMap((p) => [p, ...(childrenByParent.get(p.id) ?? [])])
         .find((c) => c.id === Number(categoryId));
-      if (selected) ids.add(selected.parentCategoryId ?? selected.id);
+      if (selected) ids.add(selected.parentId ?? selected.id);
     }
     return ids;
   }, [categoryId, parentCategories, childrenByParent]);
@@ -154,7 +153,7 @@ export function ProductFilter({
             <span className="truncate">Tất cả danh mục</span>
           </button>
           {visibleParents.map((parent) => {
-            const name = pickName(parent.translations) ?? `Danh mục ${parent.id}`;
+            const name = parent.name ?? `Danh mục ${parent.id}`;
             const children = childrenByParent.get(parent.id) ?? [];
             const open = isCategoryExpanded(parent.id);
             const active = String(parent.id) === categoryId;
@@ -223,7 +222,7 @@ export function ProductFilter({
                             )}
                           </span>
                           <span className="truncate">
-                            {pickName(child.translations) ?? `Danh mục ${child.id}`}
+                            {child.name ?? `Danh mục ${child.id}`}
                           </span>
                         </button>
                       );
@@ -278,7 +277,7 @@ export function ProductFilter({
               return (
                 <FilterOption
                   key={brand.id}
-                  label={pickName(brand.translations) ?? `Brand ${brand.id}`}
+                  label={brand.name ?? `Brand ${brand.id}`}
                   active={active}
                   onClick={() =>
                     onFilter('brandId', active ? null : String(brand.id))

@@ -82,18 +82,6 @@ export const shopDisputeSchema = z
       .trim()
       .min(10, 'Mô tả lý do khiếu nại (ít nhất 10 ký tự)')
       .max(1000),
-    images: z
-      .array(
-        z
-          .string()
-          .max(500)
-          .refine(
-            (v) => /^https?:\/\//.test(v) || v.startsWith('/uploads/'),
-            'Tệp bằng chứng không hợp lệ',
-          ),
-      )
-      .max(6)
-      .optional(),
   })
   .strict();
 export class ShopDisputeReturnDto extends createZodDto(shopDisputeSchema) {}
@@ -153,8 +141,13 @@ export class ReturnListQueryDto extends createZodDto(returnListQuerySchema) {}
 
 const itemSchema = z.object({
   id: z.number(),
-  snapshotId: z.number(),
-  skuId: z.number(),
+  returnId: z.number(),
+  /** Dòng hàng của đơn được trả */
+  orderItemId: z.number(),
+  /** = orderItemId (tên cũ, giữ cho form trả hàng) */
+  snapshotId: z.number().optional(),
+  skuId: z.number().optional(),
+  orderItem: z.object({ skuId: z.number() }).optional(),
   quantity: z.number(),
   refund: z.number(),
   disposition: z.enum(['PENDING', 'RESTOCK', 'DISCARD']),
@@ -168,39 +161,39 @@ export const returnSchema = z.object({
   id: z.number(),
   orderId: z.number(),
   buyerId: z.number(),
-  shopId: z.number(),
+  sellerId: z.number(),
   status: statusEnum,
   reason: reasonEnum,
   note: z.string().nullable(),
   images: z.array(z.string()),
   refundAmount: z.number(),
-  sellerNote: z.string().nullable(),
   returnTrackingCode: z.string().nullable(),
+  /** Khiếu nại của shop có tiền tố "Shop khiếu nại: " (xem disputedBy) */
   disputeNote: z.string().nullable(),
   disputedBy: z.enum(['BUYER', 'SHOP']).nullable().optional(),
   disputedFrom: statusEnum.nullable().optional(),
-  shopDisputeNote: z.string().nullable().optional(),
-  shopDisputeImages: z.array(z.string()).optional(),
   resolution: z.string().nullable(),
-  deadlineAt: z.coerce.string(),
-  approvedAt: z.coerce.string().nullable(),
-  receivedAt: z.coerce.string().nullable(),
+  /** Mã chuyển khoản hoàn tiền; có = đã chuyển xong */
+  refundRef: z.string().nullable(),
   refundedAt: z.coerce.string().nullable(),
+  /** Hạn xử lý của bước hiện tại (tính từ trạng thái) */
+  deadlineAt: z.coerce.string().optional(),
   createdAt: z.coerce.string(),
   updatedAt: z.coerce.string(),
   items: z.array(itemSchema),
-  refunds: z.array(
-    z.object({
-      id: z.number(),
-      amount: z.number(),
-      method: z.string(),
-      status: z.string(),
-      note: z.string().nullable(),
-      reference: z.string().nullable(),
-      paidAt: z.coerce.string().nullable(),
-      createdAt: z.coerce.string(),
-    }),
-  ),
+  /** Khoản hoàn (dựng từ refundAmount/refundRef) */
+  refunds: z
+    .array(
+      z.object({
+        id: z.number(),
+        amount: z.number(),
+        method: z.string(),
+        status: z.string(),
+        reference: z.string().nullable(),
+        paidAt: z.coerce.string().nullable(),
+      }),
+    )
+    .optional(),
 });
 export class ReturnDto extends createZodDto(returnSchema) {}
 
@@ -232,9 +225,15 @@ export class ReturnEligibilityDto extends createZodDto(eligibilitySchema) {}
 
 const messageSchema = z.object({
   id: z.number(),
-  fromUserId: z.number(),
+  senderId: z.number(),
   content: z.string(),
-  imageUrl: z.string().nullable(),
+  attachment: z
+    .object({
+      imageUrl: z.string().optional(),
+      voucherCode: z.string().optional(),
+      productId: z.number().optional(),
+    })
+    .nullable(),
   createdAt: z.coerce.string(),
 });
 const tallySchema = z.object({
@@ -251,13 +250,13 @@ const returnCaseSchema = z.object({
     createdAt: z.coerce.string(),
     deliveredAt: z.coerce.string().nullable(),
     paymentMethod: z.string(),
-    itemsSubtotal: z.number(),
+    subtotal: z.number(),
     discount: z.number(),
     shippingFee: z.number(),
-    totalAmount: z.number(),
-    shippingName: z.string().nullable(),
-    shippingPhone: z.string().nullable(),
-    shippingAddress: z.string().nullable(),
+    total: z.number(),
+    shippingName: z.string(),
+    shippingPhone: z.string(),
+    shippingAddress: z.string(),
     shipment: z
       .object({
         trackingCode: z.string().nullable(),
@@ -277,7 +276,7 @@ const returnCaseSchema = z.object({
     id: z.number(),
     name: z.string(),
     email: z.string(),
-    phoneNumber: z.string(),
+    phone: z.string().nullable(),
     createdAt: z.coerce.string(),
     orders: z.number(),
     returns: tallySchema,
@@ -286,7 +285,7 @@ const returnCaseSchema = z.object({
     id: z.number(),
     name: z.string(),
     email: z.string(),
-    phoneNumber: z.string(),
+    phone: z.string().nullable(),
     returns: tallySchema,
   }),
   messages: z.array(messageSchema),

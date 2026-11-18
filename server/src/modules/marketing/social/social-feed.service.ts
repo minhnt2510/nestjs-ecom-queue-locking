@@ -3,8 +3,8 @@ import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import { SellerSocialService } from './seller-social.service.js';
 import { POST_INCLUDE } from './seller-social.types.js';
 
-/** GĐ7.5: bài đã đăng (bài hẹn giờ chưa tới giờ không hiện với người mua). */
-const PUBLISHED = { publishedAt: { not: null } } as const;
+/** Mọi bài chưa xóa đều đã đăng (không còn hẹn giờ). */
+const PUBLISHED = {} as const;
 
 /** Bảng tin: bài của các shop đang theo dõi và bài của một shop. */
 @Injectable()
@@ -56,7 +56,7 @@ export class SocialFeedService {
     const rawPosts = await this.prisma.sellerPost.findMany({
       where: whereCondition,
       include: POST_INCLUDE,
-      orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
+      orderBy: { createdAt: 'desc' },
       take: (limit + 1) * 2, // Lấy dư để chạy thuật toán Diversity interleaving
     });
 
@@ -100,7 +100,7 @@ export class SocialFeedService {
       this.prisma.sellerPost.findMany({
         where: { sellerId, deletedAt: null, ...PUBLISHED },
         include: POST_INCLUDE,
-        orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
+        orderBy: { createdAt: 'desc' },
         skip: (page - 1) * limit,
         take: limit,
       }),

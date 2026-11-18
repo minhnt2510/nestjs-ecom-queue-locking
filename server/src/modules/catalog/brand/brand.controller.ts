@@ -7,7 +7,6 @@ import {
   ParseIntPipe,
   Patch,
   Post,
-  Put,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { ZodSerializerDto } from 'nestjs-zod';
@@ -22,10 +21,8 @@ import {
 } from '../../../core/swagger/api-zod.decorators.js';
 import {
   BrandResponseDto,
-  BrandTranslationResponseDto,
   CreateBrandDto,
   UpdateBrandDto,
-  UpsertBrandTranslationDto,
 } from './dto/brand.dto.js';
 import { BrandService } from './brand.service.js';
 
@@ -76,25 +73,5 @@ export class BrandController {
   @ApiOkResponse({ description: 'Xóa (soft delete) thương hiệu' })
   remove(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
     return this.brandService.remove(id, user.sub);
-  }
-
-  @Get(':id/translations')
-  @RequirePermissions(PERMISSIONS.brand.read)
-  @ApiZodOkResponse(BrandTranslationResponseDto)
-  getTranslations(@Param('id', ParseIntPipe) id: number) {
-    return this.brandService.getTranslations(id);
-  }
-
-  @Put(':id/translations/:languageId')
-  @RequirePermissions(PERMISSIONS.brand.update)
-  @ApiZodBody(UpsertBrandTranslationDto)
-  @ApiZodOkResponse(BrandTranslationResponseDto)
-  @ZodSerializerDto(BrandTranslationResponseDto)
-  upsertTranslation(
-    @Param('id', ParseIntPipe) id: number,
-    @Param('languageId', ParseIntPipe) languageId: number,
-    @Body() dto: UpsertBrandTranslationDto,
-  ) {
-    return this.brandService.upsertTranslation(id, languageId, dto);
   }
 }

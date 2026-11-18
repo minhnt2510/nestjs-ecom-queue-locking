@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { postRefFor, rememberPostRef } from '../../feed/lib/postRef';
 import {
   ArrowRight,
   MapPin,
@@ -32,26 +31,18 @@ import { SizeGuideButton } from '../components/SizeGuide';
 import { sizeGuideKind } from '../lib/sizeGuides';
 import { TrustBadges } from '../components/TrustBadges';
 import {
-  discountPercent,
+  
   formatDateTime,
   formatVND,
-  pickName,
+  
 } from '../../../shared/lib/format';
 import clsx from 'clsx';
 
 export function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
-  // GĐ7.6: mở từ bài đăng (?ref=post:<id>) → nhớ để quy kết khi thêm giỏ
-  const [searchParams] = useSearchParams();
-  const refParam = searchParams.get('ref');
-  useEffect(() => {
-    if (id) {
-      rememberPostRef(Number(id), refParam);
-    }
-  }, [id, refParam]);
   const navigate = useNavigate();
   const { status, user } = useAuth();
-  const isSeller = user?.roleId === 2;
+  const isSeller = user?.role === 'SELLER';
   const { addItem, isPending: cartPending } = useCart();
   const productQuery = useProductControllerFindById(Number(id), {
     query: { select: (res) => res.data },
@@ -62,7 +53,7 @@ export function ProductDetailPage() {
     query: { enabled: Number(id) > 0, select: (res) => res.data, refetchInterval: 30_000 },
   });
 
-  const sellerId = product?.createdById;
+  const sellerId = product?.sellerId;
   const shopQuery = useShopsControllerGetShop(Number(sellerId), {
     query: { enabled: !!sellerId, select: (res) => res.data },
   });
@@ -140,20 +131,11 @@ export function ProductDetailPage() {
     setActiveImage(0);
   }, [currentSku?.id]);
 
+  // Mỗi SKU một ảnh: ảnh của phân loại đang chọn đứng đầu, sau đó ảnh các phân loại khác.
   const images = useMemo<string[]>(() => {
-    const raw = currentSku?.images ?? product?.skus?.[0]?.images;
-    if (!raw) return [];
-    if (Array.isArray(raw)) return raw.filter((x): x is string => typeof x === 'string');
-    if (typeof raw === 'string') {
-      try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed.filter((x): x is string => typeof x === 'string');
-        return [raw];
-      } catch {
-        return [raw];
-      }
-    }
-    return [];
+    const all = (product?.skus ?? []).map((k) => k.image).filter((x): x is string => !!x);
+    const first = currentSku?.image;
+    return [...new Set(first ? [first, ...all] : all)];
   }, [currentSku, product?.skus]);
 
   const addToCart = (skuId: number) => {
@@ -165,12 +147,10 @@ export function ProductDetailPage() {
     addItem({
       skuId,
       quantity,
-      refPostId: postRefFor(product!.id),
       product: {
         id: product!.id,
-        sku: product!.sku,
-        createdById: product!.createdById,
-        translations: product!.translations,
+        name: product!.name,
+        sellerId: product!.sellerId,
         brand: product!.brand,
       },
       sku: {
@@ -178,7 +158,7 @@ export function ProductDetailPage() {
         value: currentSku!.value,
         price: currentSku!.price,
         stock: currentSku!.stock,
-        images: images.length > 0 ? images : currentSku!.images,
+        image: currentSku!.image,
       },
     });
   };
@@ -214,15 +194,14 @@ export function ProductDetailPage() {
     );
   }
 
-  const name = pickName(product.translations) ?? product.sku;
-  const brandName = pickName(product.brand.translations);
-  const description =
-    product.translations.find((t) => t.language.code === 'vi')?.description ??
-    product.translations[0]?.description;
+  const name = product.name;
+  const brandName = product.brand.name;
+  const description = product.description;
 
-  const price = currentSku?.price ?? product.basePrice;
-  const originalPrice = product.virtualPrice > price ? product.virtualPrice : (product.virtualPrice > product.basePrice ? product.virtualPrice : 0);
-  const discount = originalPrice > 0 ? discountPercent(originalPrice, price) : 0;
+  const price = currentSku?.price ?? product.price;
+  // v2 bỏ "giá gốc" (virtualPrice): giá gạch ngang chỉ còn ở flash sale.
+  const originalPrice = 0;
+  const discount = 0;
   const outOfStock = currentSku ? currentSku.stock <= 0 : false;
   // Chưa xác định được SKU (sản phẩm 1 phân loại "Mặc định" hoặc chưa chọn đủ): hiện flash sale tốt nhất kèm tên phân loại.
   const flash = (flashQuery.data ?? [])
@@ -374,7 +353,7 @@ export function ProductDetailPage() {
                         </span>
                       </p>
                       {guide ? (
-                        <SizeGuideButton kind={guide} shopId={product.createdById} productId={product.id} />
+                        <SizeGuideButton kind={guide} shopId={product.sellerId} productId={product.id} />
                       ) : (
                         <span className="text-[11px] font-medium text-ink-soft">
                           {variant.options.length} lựa chọn
@@ -452,7 +431,7 @@ export function ProductDetailPage() {
           {/* actions */}
           {isSeller ? (
             <div className="mt-5 space-y-3">
-              {product?.createdById === user?.id ? (
+              {product?.sellerId === user?.id ? (
                 <Link
                   to={`/seller/products/${product.id}/edit`}
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-bold text-white shadow-sm hover:bg-accent-strong transition-all"
@@ -502,8 +481,8 @@ export function ProductDetailPage() {
           <div className="mt-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] sm:p-6 flex flex-col sm:flex-row items-center gap-6">
             <Link to={`/shop/${shop.id}`} className="shrink-0 relative">
               <div className="h-20 w-20 rounded-full overflow-hidden border-2 border-paper-emit grid place-items-center bg-paper-emit">
-                {(shop.shopSetting as any)?.logo ? (
-                  <img src={(shop.shopSetting as any).logo as string} alt={(shop as any).shopName} className="h-full w-full object-cover" />
+                {(shop as any).shop?.logo ? (
+                  <img src={(shop as any).shop?.logo as string} alt={(shop as any).shopName} className="h-full w-full object-cover" />
                 ) : (
                   <Store className="text-ink-soft" size={32} />
                 )}
@@ -514,11 +493,11 @@ export function ProductDetailPage() {
                 {(shop as any).shopName}
               </Link>
               <div className="mt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-xs text-ink-soft">
-                <span>{(shop.shopSetting as any)?.vacationMode ? '🔴 Đang tạm nghỉ' : '🟢 Đang hoạt động'}</span>
+                <span>{(shop as any).shop?.vacationMode ? '🔴 Đang tạm nghỉ' : '🟢 Đang hoạt động'}</span>
                 <span>•</span>
                 <span className="flex items-center gap-1 font-semibold text-ink">
                   <MapPin size={13} className="text-accent" />
-                  {(shop.shopSetting as any)?.pickupAddress || (shop.shopSetting as any)?.pickupProvinceCode || 'TP. Hồ Chí Minh'}
+                  {(shop as any).shop?.pickupAddress || (shop as any).shop?.pickupProvinceCode || 'TP. Hồ Chí Minh'}
                 </span>
               </div>
             </div>
@@ -559,18 +538,18 @@ export function ProductDetailPage() {
           Thông tin chi tiết
         </h2>
         <dl className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
-          <SpecRow label="Mã sản phẩm" value={product.sku} />
+          <SpecRow label="Mã sản phẩm" value={`SP${product.id}`} />
           <SpecRow label="Thương hiệu" value={brandName ?? '—'} />
           <SpecRow
             label="Danh mục"
             value={
               product.categories
-                .map((c) => pickName(c.category.translations))
+                .map((c) => c.category.name)
                 .filter(Boolean)
                 .join(', ') || '—'
             }
           />
-          <SpecRow label="Giá gốc" value={formatVND(product.basePrice)} />
+          <SpecRow label="Giá gốc" value={formatVND(product.price)} />
           <SpecRow label="Giá bán" value={formatVND(price)} />
           <SpecRow label="Ngày đăng" value={formatDateTime(product.createdAt)} />
         </dl>

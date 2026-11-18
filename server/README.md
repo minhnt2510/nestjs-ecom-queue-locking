@@ -63,5 +63,5 @@ npm run start:dev           # watch mode, mặc định :3000
 - `npm run lint` — ESLint (kèm `--fix`)
 - `npm run build` — biên dịch ra `dist/`
 - `npm run swagger:export` — xuất `openapi.json` (chạy sau `npm run build`)
-- `npx tsx scripts/<tên>.ts` — các script dữ liệu demo (`seed-demo`, `seed-rich-skus`, `polish-catalog`...)
+- `npx tsx scripts/<tên>.ts` — các script dữ liệu demo (`polish-catalog`, `seed-demo-reviews`, `apply-local-assets`)
 - `node scripts/reconcile-inventory.mjs`, `node scripts/reconcile-wallets.mjs` — đối soát tồn kho / ví

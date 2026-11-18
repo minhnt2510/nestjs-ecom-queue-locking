@@ -1,33 +1,24 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { MessageService } from '../../../core/i18n/messages.js';
 import { CategoryRepository } from '../../../domain/repositories/category.repository.js';
-import { CategoryTranslationRepository } from '../../../domain/repositories/category-translation.repository.js';
-import { LanguageRepository } from '../../../domain/repositories/language.repository.js';
-import {
-  CreateCategoryDto,
-  UpdateCategoryDto,
-  UpsertCategoryTranslationDto,
-} from './dto/category.dto.js';
+import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto.js';
 
 @Injectable()
 export class CategoryService {
   constructor(
     private readonly categoryRepository: CategoryRepository,
-    private readonly categoryTranslationRepository: CategoryTranslationRepository,
-    private readonly languageRepository: LanguageRepository,
     private readonly messageService: MessageService,
   ) {}
 
-  async create(dto: CreateCategoryDto, userId: number) {
-    if (dto.parentCategoryId !== undefined) {
-      await this.findParent(dto.parentCategoryId);
-    }
-
+  async create(dto: CreateCategoryDto, _userId: number) {
+    if (dto.parentId !== undefined) await this.findParent(dto.parentId);
     return this.categoryRepository.create({
-      parentCategory: dto.parentCategoryId
-        ? { connect: { id: dto.parentCategoryId } }
-        : undefined,
-      createdBy: { connect: { id: userId } },
+      name: dto.name,
+      parent: dto.parentId ? { connect: { id: dto.parentId } } : undefined,
     });
   }
 
@@ -43,69 +34,39 @@ export class CategoryService {
     return category;
   }
 
-  async update(id: number, dto: UpdateCategoryDto, userId: number) {
-    const existing = await this.categoryRepository.findById(id);
-    if (!existing) {
-      throw new NotFoundException(this.messageService.t('categoryNotFound'));
-    }
-
-    if (dto.parentCategoryId === id) {
+  async update(id: number, dto: UpdateCategoryDto, _userId: number) {
+    await this.findById(id);
+    if (dto.parentId === id) {
       throw new NotFoundException(
         this.messageService.t('categoryParentNotFound'),
       );
     }
-
-    if (dto.parentCategoryId !== undefined && dto.parentCategoryId !== null) {
-      await this.findParent(dto.parentCategoryId);
-    }
-
+    if (dto.parentId != null) await this.findParent(dto.parentId);
     return this.categoryRepository.update(id, {
-      parentCategory:
-        dto.parentCategoryId === null
+      name: dto.name,
+      parent:
+        dto.parentId === null
           ? { disconnect: true }
-          : dto.parentCategoryId !== undefined
-            ? { connect: { id: dto.parentCategoryId } }
+          : dto.parentId !== undefined
+            ? { connect: { id: dto.parentId } }
             : undefined,
-      updatedBy: { connect: { id: userId } },
     });
   }
 
-  async remove(id: number, userId: number) {
-    const existing = await this.categoryRepository.findById(id);
-    if (!existing) {
-      throw new NotFoundException(this.messageService.t('categoryNotFound'));
+  /** Chỉ xóa được danh mục không có danh mục con và chưa gắn sản phẩm nào. */
+  async remove(id: number, _userId: number) {
+    await this.findById(id);
+    if (await this.categoryRepository.inUse(id)) {
+      throw new ConflictException(
+        'Danh mục đang có danh mục con hoặc sản phẩm, không thể xóa.',
+      );
     }
-
-    await this.categoryRepository.softDelete(id, userId);
+    await this.categoryRepository.delete(id);
     return { message: this.messageService.t('deleteSuccess') };
   }
 
-  async getTranslations(categoryId: number) {
-    await this.findById(categoryId);
-    return this.categoryTranslationRepository.findByCategory(categoryId);
-  }
-
-  async upsertTranslation(
-    categoryId: number,
-    languageId: number,
-    dto: UpsertCategoryTranslationDto,
-  ) {
-    await this.findById(categoryId);
-
-    const language = await this.languageRepository.findById(languageId);
-    if (!language) {
-      throw new NotFoundException(this.messageService.t('languageNotFound'));
-    }
-
-    return this.categoryTranslationRepository.upsert(categoryId, languageId, {
-      name: dto.name,
-      description: dto.description,
-    });
-  }
-
-  private async findParent(parentCategoryId: number) {
-    const parent = await this.categoryRepository.findById(parentCategoryId);
-    if (!parent) {
+  private async findParent(parentId: number) {
+    if (!(await this.categoryRepository.findById(parentId))) {
       throw new NotFoundException(
         this.messageService.t('categoryParentNotFound'),
       );

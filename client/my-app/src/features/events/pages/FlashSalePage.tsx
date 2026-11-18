@@ -67,7 +67,7 @@ export function FlashSalePage() {
                 <div className="relative aspect-square">
                   <img
                     src={imageUrl(firstSkuImage(product.skus))}
-                    alt={product.translations?.[0]?.name || product.id.toString()}
+                    alt={product.name || product.id.toString()}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                   <div className="absolute top-0 left-0 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-br-lg z-10 flex items-center gap-1 shadow-sm">
@@ -77,12 +77,12 @@ export function FlashSalePage() {
                 </div>
                 <div className="p-3 flex flex-col flex-1">
                   <h3 className="text-sm font-medium text-ink line-clamp-2 mb-2 group-hover:text-accent transition-colors">
-                    {product.translations?.[0]?.name}
+                    {product.name}
                   </h3>
                   <div className="mt-auto">
                     <div className="flex items-end gap-1.5 mb-1">
                       <span className="text-lg font-bold text-red-500">
-                        {formatVND(product.basePrice)}
+                        {formatVND(product.price)}
                       </span>
                     </div>
                     <div className="text-xs text-ink-soft">Giá flash sale hiện ở trang sản phẩm</div>

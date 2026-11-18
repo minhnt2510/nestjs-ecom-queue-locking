@@ -4,7 +4,6 @@ import {
   Store,
   Clock,
   Heart,
-  Pin,
   ExternalLink,
   MessageCircle,
   Share2,
@@ -12,9 +11,7 @@ import {
 import { toast } from 'sonner';
 import {
   useLikePostMutation,
-  socialFeedApi,
   type SellerPostItem,
-  type SellerPostType,
 } from '../lib/api';
 import { FollowButton } from './FollowButton';
 import { formatVND, formatDateTime, imageUrl } from '../../../shared/lib/format';
@@ -25,8 +22,8 @@ export function SellerPostCard({ post }: { post: SellerPostItem }) {
 
   const likeMutation = useLikePostMutation();
 
-  const shopName = post.seller.shopName || post.seller.name;
-  const avatarUrl = post.seller.shopSetting?.logo || post.seller.avatar;
+  const shopName = post.seller.shop?.name || post.seller.name;
+  const avatarUrl = post.seller.shop?.logo || post.seller.avatar;
 
   // GĐ7.5: thích / bỏ thích, mỗi người một lượt (server đếm); cần đăng nhập.
   const handleLike = async () => {
@@ -58,37 +55,6 @@ export function SellerPostCard({ post }: { post: SellerPostItem }) {
     }
   };
 
-  // Format type badge — clean, architectural typography, no emoji stickers
-  const getTypeLabel = (type: SellerPostType) => {
-    switch (type) {
-      case 'NEW_PRODUCT':
-        return 'HÀNG MỚI VỀ';
-      case 'ANNOUNCEMENT':
-        return 'THÔNG BÁO';
-      case 'STORY':
-        return 'HẬU TRƯỜNG';
-    }
-  };
-
-  // Attached product info
-  const product = post.product;
-  const productName = product?.translations?.[0]?.name;
-  const productPrice = product?.basePrice ?? 0;
-  let productImage = '';
-  if (product?.skus?.[0]?.images) {
-    try {
-      const parsed =
-        typeof product.skus[0].images === 'string'
-          ? JSON.parse(product.skus[0].images)
-          : product.skus[0].images;
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        productImage = parsed[0];
-      }
-    } catch {
-      // fallback
-    }
-  }
-
   return (
     <article className="rounded-xs border border-line/70 bg-white transition-colors hover:border-line-strong overflow-hidden">
       {/* ── Header ── */}
@@ -119,28 +85,17 @@ export function SellerPostCard({ post }: { post: SellerPostItem }) {
               >
                 {shopName}
               </Link>
-
-              {post.isPinned && (
-                <span className="inline-flex items-center gap-1 bg-accent text-white px-1.5 py-0.2 text-[9px] font-bold uppercase tracking-wider rounded-xs">
-                  <Pin size={9} className="fill-white" />
-                  <span>Ghim</span>
-                </span>
-              )}
-
-              <span className="text-[10px] font-bold uppercase tracking-wider text-ink-soft border border-line px-1.5 py-0.2 rounded-xs">
-                {getTypeLabel(post.type)}
-              </span>
             </div>
 
             <div className="flex items-center gap-2 text-[11px] text-ink-soft mt-0.5">
               <span className="flex items-center gap-1">
                 <Clock size={11} />
-                {formatDateTime(post.publishedAt ?? post.createdAt)}
+                {formatDateTime(post.createdAt)}
               </span>
-              {post.seller._count?.sellerFollowers !== undefined && (
+              {post.seller._count?.followers !== undefined && (
                 <>
                   <span>•</span>
-                  <span>{post.seller._count.sellerFollowers} theo dõi</span>
+                  <span>{post.seller._count.followers} theo dõi</span>
                 </>
               )}
             </div>
@@ -198,15 +153,14 @@ export function SellerPostCard({ post }: { post: SellerPostItem }) {
         </div>
       )}
 
-      {/* ── GĐ7.5: nhiều sản phẩm trong bài; link mang ref=post để đo đơn từ bài đăng (GĐ7.6) ── */}
+      {/* ── Sản phẩm gắn trong bài ── */}
       {(post.products?.length ?? 0) > 0 && (
         <div className="mx-4 mb-3 space-y-2">
           <span className="block text-[10px] font-bold uppercase tracking-wider text-accent">Sản phẩm trong bài</span>
           {post.products!.map((p) => (
             <Link
               key={p.id}
-              to={`/products/${p.id}?ref=post:${post.id}`}
-              onClick={() => socialFeedApi.clickPost(post.id, p.id)}
+              to={`/products/${p.id}`}
               className="flex items-center justify-between gap-3 rounded-xs border border-line-strong bg-paper-emit/30 p-2 hover:border-accent"
             >
               <span className="flex min-w-0 items-center gap-3">
@@ -229,46 +183,6 @@ export function SellerPostCard({ post }: { post: SellerPostItem }) {
       )}
 
       {/* ── Attached Product Box (bài cũ chưa có danh sách sản phẩm) ── */}
-      {!(post.products?.length) && product && productName && (
-        <div className="mx-4 mb-3 rounded-xs border border-line-strong bg-paper-emit/30 p-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            {productImage ? (
-              <img
-                src={productImage}
-                alt={productName}
-                className="h-13 w-13 shrink-0 rounded-xs aspect-square object-cover border border-line bg-white"
-              />
-            ) : (
-              <div className="h-13 w-13 shrink-0 rounded-xs bg-white border border-line grid place-items-center text-ink-soft">
-                <Store size={18} />
-              </div>
-            )}
-            <div className="min-w-0">
-              <span className="text-[10px] font-bold text-accent uppercase tracking-wider block">
-                Sản phẩm trong bài
-              </span>
-              <p className="font-semibold text-xs text-ink truncate mt-0.5">
-                {productName}
-              </p>
-              <p className="font-bold text-sm text-ink mt-0.5">
-                {formatVND(productPrice)}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <Link
-              to={`/products/${product.id}?ref=post:${post.id}`}
-              onClick={() => socialFeedApi.clickPost(post.id, product.id)}
-              className="inline-flex items-center gap-1.5 rounded-xs bg-accent px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-accent-strong transition-colors"
-            >
-              <span>Xem ngay</span>
-              <ExternalLink size={12} />
-            </Link>
-          </div>
-        </div>
-      )}
-
       {/* ── Footer Actions with Functional Like & Share ── */}
       <div className="flex items-center justify-between px-4 py-2 bg-paper-emit/20 border-t border-line/40 text-xs text-ink-soft">
         <div className="flex items-center gap-4">

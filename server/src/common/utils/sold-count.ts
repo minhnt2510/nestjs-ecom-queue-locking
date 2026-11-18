@@ -15,16 +15,17 @@ export async function soldByProduct(
   >`
     WITH sold AS (
       SELECT k."productId", SUM(s.quantity) AS qty
-        FROM "ProductSKUSnapshot" s
+        FROM "OrderItem" s
         JOIN "SKU" k ON k.id = s."skuId"
         JOIN "Order" o ON o.id = s."orderId"
-       WHERE o.status = 'DELIVERED' AND o."deletedAt" IS NULL AND k."productId" = ANY(${ids}::int[])
+       WHERE o.status = 'DELIVERED' AND k."productId" = ANY(${ids}::int[])
        GROUP BY 1),
     returned AS (
       SELECT k."productId", SUM(ri.quantity) AS qty
         FROM "ReturnItem" ri
         JOIN "ReturnRequest" r ON r.id = ri."returnId"
-        JOIN "SKU" k ON k.id = ri."skuId"
+        JOIN "OrderItem" oi ON oi.id = ri."orderItemId"
+        JOIN "SKU" k ON k.id = oi."skuId"
        WHERE r.status = 'REFUNDED' AND k."productId" = ANY(${ids}::int[])
        GROUP BY 1)
     SELECT sold."productId" AS "productId", GREATEST(sold.qty - COALESCE(returned.qty, 0), 0)::int AS sold
@@ -40,16 +41,16 @@ export async function soldByShop(
   const [row] = await prisma.$queryRaw<Array<{ sold: number }>>`
     WITH sold AS (
       SELECT COALESCE(SUM(s.quantity), 0) AS qty
-        FROM "ProductSKUSnapshot" s
+        FROM "OrderItem" s
         JOIN "SKU" k ON k.id = s."skuId"
         JOIN "Product" p ON p.id = k."productId"
         JOIN "Order" o ON o.id = s."orderId"
-       WHERE o.status = 'DELIVERED' AND o."deletedAt" IS NULL AND p."createdById" = ${sellerId}),
+       WHERE o.status = 'DELIVERED' AND p."sellerId" = ${sellerId}),
     returned AS (
       SELECT COALESCE(SUM(ri.quantity), 0) AS qty
         FROM "ReturnItem" ri
         JOIN "ReturnRequest" r ON r.id = ri."returnId"
-       WHERE r.status = 'REFUNDED' AND r."shopId" = ${sellerId})
+       WHERE r.status = 'REFUNDED' AND r."sellerId" = ${sellerId})
     SELECT GREATEST(sold.qty - returned.qty, 0)::int AS sold FROM sold, returned`;
   return row?.sold ?? 0;
 }

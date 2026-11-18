@@ -82,106 +82,80 @@ const manageOrderQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(100).optional().default(20),
 });
 
-const sellerUpdateOrderSchema = z
-  .object({
-    sellerNote: z.string().trim().max(1000).nullable(),
-  })
-  .strict();
-
-const orderSnapshotSchema = z.object({
+/** Dòng hàng của đơn (OrderItem: giá, tên, ảnh chụp lại lúc đặt). */
+const orderItemSchema = z.object({
   id: z.number(),
-  productName: z.string(),
-  price: z.number(),
-  discountAmount: z.number(),
-  images: z.any(),
-  skuValue: z.string(),
-  quantity: z.number(),
-  skuId: z.number(),
   orderId: z.number(),
-  createdAt: z.coerce.string(),
+  skuId: z.number(),
+  productName: z.string(),
+  skuValue: z.string(),
+  image: z.string().nullable(),
+  price: z.number(),
+  quantity: z.number(),
+  lineTotal: z.number(),
   sku: z.object({ productId: z.number() }).optional(),
 });
 
 const orderHistorySchema = z.object({
   id: z.number(),
   orderId: z.number(),
-  oldStatus: z.string(),
-  newStatus: z.string(),
-  actorType: z.string(),
-  actorId: z.number().nullable(),
-  reason: z.string().nullable(),
+  status: z.string(),
+  actor: z.enum(['BUYER', 'SELLER', 'ADMIN', 'SYSTEM', 'COURIER']),
   note: z.string().nullable(),
   createdAt: z.coerce.string(),
+});
+
+const shipmentEventSchema = z.object({
+  id: z.number(),
+  status: z.string(),
+  note: z.string().nullable(),
+  occurredAt: z.coerce.string(),
+  eventKey: z.string(),
 });
 
 const orderResponseSchema = z.object({
   id: z.number(),
   userId: z.number(),
+  sellerId: z.number(),
   status: z.string(),
-  paymentMethod: z.enum(['COD', 'VIETQR', 'VNPAY']).optional(),
-  voucherCode: z.string().nullable().optional(),
-  // GĐ2: tổng tiền của đơn
-  itemsSubtotal: z.number().optional(),
-  productDiscount: z.number().optional(),
-  comboDiscount: z.number().optional(),
-  voucherDiscount: z.number().optional(),
-  shippingFee: z.number().optional(),
-  shippingDiscount: z.number().optional(),
-  totalAmount: z.number().optional(),
-  shippingName: z.string().nullable().optional(),
-  shippingPhone: z.string().nullable().optional(),
-  shippingAddress: z.string().nullable().optional(),
-  sellerNote: z.string().nullable().optional(),
-  createdById: z.number().nullable(),
-  updatedById: z.number().nullable(),
-  deletedAt: z.coerce.string().nullable(),
+  paymentMethod: z.enum(['COD', 'VIETQR', 'VNPAY']),
+  paymentIntentId: z.number().nullable(),
+  shippingName: z.string(),
+  shippingPhone: z.string(),
+  shippingAddress: z.string(),
+  shippingProvinceCode: z.string().nullable(),
+  // Tiền: total = subtotal - discount + shippingFee (shippingFee đã trừ giảm phí ship)
+  subtotal: z.number(),
+  discount: z.number(),
+  shippingFee: z.number(),
+  total: z.number(),
+  // Vận chuyển (gộp vào đơn)
+  carrier: z.enum(['SELF', 'SIM']).nullable(),
+  trackingCode: z.string().nullable(),
+  shipmentStatus: z
+    .enum([
+      'CREATED',
+      'PICKING',
+      'IN_TRANSIT',
+      'DELIVERED',
+      'FAILED',
+      'RETURNED',
+      'CANCELLED',
+    ])
+    .nullable(),
+  shipmentEvents: z.array(shipmentEventSchema),
   createdAt: z.coerce.string(),
   updatedAt: z.coerce.string(),
-  snapshots: z.array(orderSnapshotSchema),
+  items: z.array(orderItemSchema),
   history: z.array(orderHistorySchema).optional(),
-  // GĐ3
-  shippingProvinceCode: z.string().nullable().optional(),
-  shipment: z
+  seller: z
     .object({
       id: z.number(),
-      provider: z.enum(['SELF', 'SIM']),
-      trackingCode: z.string().nullable(),
-      status: z.enum([
-        'CREATED',
-        'PICKING',
-        'IN_TRANSIT',
-        'DELIVERED',
-        'FAILED',
-        'RETURNING',
-        'RETURNED',
-        'CANCELLED',
-      ]),
-      fee: z.number(),
-      codAmount: z.number(),
-      weightGram: z.number(),
-      fromProvinceCode: z.string().nullable(),
-      toProvinceCode: z.string().nullable(),
-      lastError: z.string().nullable(),
-      createdAt: z.coerce.string(),
-      events: z.array(
-        z.object({
-          id: z.number(),
-          status: z.string(),
-          note: z.string().nullable(),
-          occurredAt: z.coerce.string(),
-          eventKey: z.string(),
-        }),
-      ),
-    })
-    .nullable()
-    .optional(),
-  createdBy: z
-    .object({
-      id: z.number(),
-      shopName: z.string().nullable(),
+      name: z.string(),
       avatar: z.string().nullable(),
-      shopSetting: z
+      shop: z
         .object({
+          name: z.string(),
           logo: z.string().nullable().optional(),
           vacationMode: z.boolean().optional(),
         })
@@ -202,9 +176,6 @@ const orderResponseSchema = z.object({
 export class CreateOrderDto extends createZodDto(createOrderSchema) {}
 export class UpdateOrderStatusDto extends createZodDto(
   updateOrderStatusSchema,
-) {}
-export class SellerUpdateOrderDto extends createZodDto(
-  sellerUpdateOrderSchema,
 ) {}
 export class OrderResponseDto extends createZodDto(orderResponseSchema) {}
 

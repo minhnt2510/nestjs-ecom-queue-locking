@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
-import { ExternalLink, RefreshCw, ShieldCheck, AlertTriangle, Clock3, Copy, Landmark } from 'lucide-react';
+import { ExternalLink, RefreshCw, ShieldCheck, Clock3, Copy, Landmark } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../../../shared/ui/Button';
 import { formatVND } from '../../../shared/lib/format';
@@ -20,7 +20,6 @@ type Payment = {
   receivingBankBin: string | null;
   orderId: number | null;
   orderIds?: number[];
-  failureReason: string | null;
   items: Array<{ id: number; productName: string; price: number; quantity: number }>;
 };
 
@@ -133,12 +132,6 @@ export function VnpayPaymentPage() {
       )}
       {!isQr && payment.status === 'PENDING' && <div className="mt-5 rounded-xl border border-line bg-paper-emit p-4"><p className="text-sm font-semibold text-ink">Thanh toán tại cổng VNPAY</p><p className="mt-1.5 text-sm leading-relaxed text-ink-soft">VNPAY hiển thị các phương thức đã hỗ trợ cho merchant, trong đó có quét QR khi kênh này được bật. Đơn hàng chỉ được tạo sau khi máy chủ xác minh phản hồi có chữ ký hợp lệ từ VNPAY.</p>{returnedFromVnpay && <p className="mt-3 rounded-md bg-gold-soft px-3 py-2 text-xs font-medium text-ink">{returnCheckFailed ? 'Không thể xác minh phản hồi trả về. Hệ thống tiếp tục chờ IPN; vui lòng không thanh toán lại.' : 'VNPAY đã chuyển bạn về sàn. Hệ thống đang cập nhật trạng thái thanh toán.'}</p>}</div>}
       <ul className="mt-5 divide-y divide-line border-y border-line">{payment.items.map((item) => <li key={item.id} className="flex justify-between gap-4 py-3 text-sm"><span>{item.productName} × {item.quantity}</span><strong className="tnum">{formatVND(item.price * item.quantity)}</strong></li>)}</ul>
-      {(payment.status === 'FAILED' || payment.status === 'EXPIRED') && payment.failureReason && (
-        <div className="mt-4 flex items-start gap-2 rounded-xl border border-error/30 bg-error/5 p-4 text-sm text-error">
-          <AlertTriangle className="mt-0.5 flex-shrink-0" size={16} />
-          <span className="leading-relaxed">{payment.failureReason}</span>
-        </div>
-      )}
       {!isQr && payment.status === 'PENDING' && payment.checkoutUrl && <Button wide className="mt-6" loading={refreshCheckout.isPending} onClick={() => refreshCheckout.mutate()}><ExternalLink size={16} /> Mở cổng thanh toán VNPAY</Button>}
       {payment.status === 'PENDING' && <Button variant="ghost" wide className="mt-3" onClick={() => paymentQuery.refetch()}><RefreshCw size={16} /> Kiểm tra lại trạng thái</Button>}
       {!isQr && canRecreate && (

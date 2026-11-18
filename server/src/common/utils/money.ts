@@ -4,7 +4,7 @@
  * - Phí sàn = 5% doanh thu, làm tròn LÊN đến đồng.
  * - Shop nhận phần còn lại = doanh thu − phí, nên phí + phần shop nhận luôn đúng bằng doanh thu.
  * - Doanh thu của một đơn = tiền hàng sau mọi giảm giá, không gồm phí vận chuyển
- *   (= totalAmount − shippingFee + shippingDiscount), cùng cơ sở với số tiền tối đa được hoàn khi trả hàng.
+ *   (= total − shippingFee; shippingFee đã trừ giảm phí ship), cùng cơ sở với số tiền tối đa được hoàn khi trả hàng.
  */
 export const PLATFORM_FEE_PERCENT = 5;
 
@@ -34,14 +34,10 @@ export function sellerNet(gross: number): number {
 
 /** Doanh thu (tiền hàng sau giảm, không gồm phí ship) của một đơn thuộc một shop. */
 export function orderMerchandiseTotal(order: {
-  totalAmount: number;
+  total: number;
   shippingFee: number;
-  shippingDiscount: number;
 }): number {
-  return Math.max(
-    0,
-    order.totalAmount - order.shippingFee + order.shippingDiscount,
-  );
+  return Math.max(0, order.total - order.shippingFee);
 }
 
 /**

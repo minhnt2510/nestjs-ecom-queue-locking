@@ -2,13 +2,14 @@ import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
 const userStatusSchema = z.enum(['ACTIVE', 'BLOCKED']);
+const userRoleSchema = z.enum(['ADMIN', 'SELLER', 'BUYER']);
 
 const createUserSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
   name: z.string().min(1),
-  phoneNumber: z.string().min(1),
-  roleId: z.number().int().positive(),
+  phone: z.string().min(1),
+  role: userRoleSchema,
   status: userStatusSchema.optional(),
 });
 
@@ -16,9 +17,9 @@ const updateUserSchema = z
   .object({
     email: z.string().email().optional(),
     name: z.string().min(1).optional(),
-    phoneNumber: z.string().min(1).optional(),
+    phone: z.string().min(1).optional(),
     avatar: z.string().optional(),
-    roleId: z.number().int().positive().optional(),
+    role: userRoleSchema.optional(),
     status: userStatusSchema.optional(),
   })
   .strict()
@@ -26,25 +27,16 @@ const updateUserSchema = z
     message: 'Ít nhất một trường cần được cập nhật',
   });
 
-const roleInUserSchema = z.object({
-  id: z.number(),
-  name: z.string(),
-});
-
 const userResponseSchema = z.object({
   id: z.number(),
   email: z.string(),
   name: z.string(),
-  phoneNumber: z.string(),
+  phone: z.string(),
   /** @nullable */
   shopName: z.string().nullish(),
   avatar: z.string().nullable(),
   status: userStatusSchema,
-  roleId: z.number(),
-  role: roleInUserSchema.nullable(),
-  createdById: z.number().nullable(),
-  updatedById: z.number().nullable(),
-  deletedAt: z.coerce.string().nullable(),
+  role: userRoleSchema,
   createdAt: z.coerce.string(),
   updatedAt: z.coerce.string(),
 });

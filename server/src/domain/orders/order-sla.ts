@@ -1,6 +1,5 @@
 /**
- * Hạn xử lý đơn của shop (GĐ4.4). Mặc định của sàn; mỗi shop đặt riêng trong Cài đặt shop
- * (`ShopSetting.confirmHours/handoverHours`, trong khoảng `SLA_LIMITS`).
+ * Hạn xử lý đơn của shop (GĐ4.4) — hằng số chung của sàn (không còn hạn riêng theo shop).
  * - Xác nhận: trong `confirmHours` kể từ lúc đặt.
  * - Bàn giao cho vận chuyển (sang Đang giao): trong `handoverHours` kể từ lúc xác nhận.
  */
@@ -54,14 +53,14 @@ export interface OrderSla {
 interface SlaOrder {
   status: string;
   createdAt: Date;
-  history?: Array<{ newStatus: string; createdAt: Date }>;
+  history?: Array<{ status: string; createdAt: Date }>;
 }
 
 /** Lần cuối đơn vào trạng thái `status` (theo lịch sử). */
 export function enteredAt(order: SlaOrder, status: string): Date | null {
   let at: Date | null = null;
   for (const h of order.history ?? []) {
-    if (h.newStatus === status && (!at || h.createdAt > at)) at = h.createdAt;
+    if (h.status === status && (!at || h.createdAt > at)) at = h.createdAt;
   }
   return at;
 }
@@ -95,10 +94,11 @@ export function orderSla(
 
 export interface MetricsOrder extends SlaOrder {
   history: Array<{
-    newStatus: string;
+    status: string;
     createdAt: Date;
-    actorType: string;
-    reason: string | null;
+    actor: string;
+    /** Lý do / ghi chú (tự hủy có tiền tố AUTO_CANCEL_PREFIX) */
+    note: string | null;
   }>;
 }
 
@@ -117,12 +117,12 @@ export function operationMetrics(
   let late = 0;
   let totalHours = 0;
   for (const o of orders) {
-    const cancel = o.history.find((h) => h.newStatus === 'CANCELLED');
+    const cancel = o.history.find((h) => h.status === 'CANCELLED');
     if (
       cancel &&
-      (cancel.actorType === 'SELLER' ||
-        (cancel.actorType === 'SYSTEM' &&
-          !!cancel.reason?.startsWith(AUTO_CANCEL_PREFIX)))
+      (cancel.actor === 'SELLER' ||
+        (cancel.actor === 'SYSTEM' &&
+          !!cancel.note?.startsWith(AUTO_CANCEL_PREFIX)))
     ) {
       shopCancelled++;
     }
@@ -160,7 +160,7 @@ export function operationMetrics(
 function firstEntered(order: SlaOrder, status: string): Date | null {
   let at: Date | null = null;
   for (const h of order.history ?? []) {
-    if (h.newStatus === status && (!at || h.createdAt < at)) at = h.createdAt;
+    if (h.status === status && (!at || h.createdAt < at)) at = h.createdAt;
   }
   return at;
 }

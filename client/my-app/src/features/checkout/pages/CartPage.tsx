@@ -36,29 +36,13 @@ import {
 import { useCart, type CartItemView } from '../lib/useCart';
 import { Button } from '../../../shared/ui/Button';
 import { ProductImage, getProductFallbackImage } from '../../../shared/components/ProductImage';
-import { formatVND, pickName } from '../../../shared/lib/format';
+import { formatVND } from '../../../shared/lib/format';
 
 /** Trích xuất ảnh đầu tiên của SKU trong giỏ hàng, fallback thông minh theo tên sản phẩm. */
 function getCartItemImage(item: CartItemView): string | undefined {
-  const raw = item.sku.images ?? (item as unknown as { image?: string }).image;
-  if (Array.isArray(raw) && raw.length > 0) {
-    const first = raw[0];
-    if (typeof first === 'string' && first.trim()) return first.trim();
-  }
-  if (typeof raw === 'string') {
-    if (raw.startsWith('[') || raw.startsWith('{')) {
-      try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === 'string') {
-          return parsed[0];
-        }
-      } catch {
-        // ignore
-      }
-    }
-    if (raw.trim()) return raw.trim();
-  }
-  const productName = pickName(item.sku.product.translations);
+  const raw = item.sku.image?.trim();
+  if (raw) return raw;
+  const productName = item.sku.product.name;
   return getProductFallbackImage(productName ?? item.sku.value);
 }
 
@@ -242,7 +226,7 @@ export function CartPage() {
   });
   const addresses = useMemo(() => addressesRes?.data ?? [], [addressesRes]);
 
-  const isSeller = user?.roleId === 2;
+  const isSeller = user?.role === 'SELLER';
 
   // Tự động nhận diện mã tỉnh/thành nếu dữ liệu địa chỉ cũ chưa có provinceCode
   const resolveProvinceCode = useCallback((addr: { provinceCode?: string | null; province?: string | null; detail?: string | null; address?: string | null }) => {
@@ -278,7 +262,7 @@ export function CartPage() {
     const defaultAddr = addresses.find((a) => a.isDefault) || addresses[0];
     if (saved?.address) {
       setShippingName(saved.name || user.name || '');
-      setShippingPhone(saved.phone || user.phoneNumber || '');
+      setShippingPhone(saved.phone || user.phone || '');
       setShippingAddress(saved.address);
       const code = saved.provinceCode || resolveProvinceCode({ address: saved.address });
       setShippingProvinceCode(code);
@@ -290,7 +274,7 @@ export function CartPage() {
       setShippingProvinceCode(code);
     } else {
       setShippingName(user.name || '');
-      setShippingPhone(user.phoneNumber || '');
+      setShippingPhone(user.phone || '');
     }
   }, [isSeller, user, addresses, addressesRes, resolveProvinceCode]);
 
@@ -647,8 +631,8 @@ export function CartPage() {
                   </div>
 
                   {group.items.map((item, idx) => {
-                    const productName = pickName(item.sku.product.translations);
-                    const brandName = pickName(item.sku.product.brand.translations);
+                    const productName = item.sku.product.name;
+                    const brandName = item.sku.product.brand?.name;
                     const ql = quoteLine(item.id);
                     const finalPrice = ql ? ql.unitPrice : unitPrice(item);
                     const lineTotal = item.quantity * finalPrice;
@@ -687,7 +671,7 @@ export function CartPage() {
                               to={`/products/${item.sku.product.id}`}
                               className="line-clamp-2 text-sm font-semibold leading-snug text-ink transition-colors hover:text-accent"
                             >
-                              {productName ?? item.sku.product.sku}
+                              {productName ?? item.sku.product.name}
                             </Link>
                             <p className="mt-1 text-xs text-ink-soft">
                               {brandName ? `${brandName} · ` : ''}

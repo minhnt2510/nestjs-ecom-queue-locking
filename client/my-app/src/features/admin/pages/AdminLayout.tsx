@@ -7,10 +7,10 @@ import {
   Tags,
   Users,
   Wallet,
-  Shield,
+  
   ShoppingBag,
   Megaphone,
-  ShieldAlert,
+  
   Cog,
   Undo2,
   CreditCard,
@@ -21,7 +21,6 @@ const LINKS = [
   { to: '/admin', label: 'Tổng quan', icon: LayoutDashboard, end: true },
   { to: '/admin/orders', label: 'Đơn hàng', icon: ShoppingBag, end: false },
   { to: '/admin/returns', label: 'Khiếu nại trả hàng', icon: Undo2, end: false },
-  { to: '/admin/risk', label: 'Rủi ro COD', icon: ShieldAlert, end: false },
   { to: '/admin/users', label: 'Người dùng', icon: Users, end: false },
   { to: '/admin/catalog', label: 'Danh mục & Thương hiệu', icon: Tags, end: false },
   { to: '/admin/withdrawals', label: 'Rút tiền', icon: Wallet, end: false },
@@ -31,7 +30,6 @@ const LINKS = [
   { to: '/admin/campaigns', label: 'Chiến dịch sàn', icon: Megaphone, end: false },
   { to: '/admin/notifications', label: 'Thông báo', icon: Megaphone, end: false },
   { to: '/admin/shops', label: 'Quản lý Shops', icon: Store, end: false },
-  { to: '/admin/roles', label: 'Vai trò & Quyền', icon: Shield, end: false },
   { to: '/admin/jobs', label: 'Công việc nền', icon: Cog, end: false },
 ];
 

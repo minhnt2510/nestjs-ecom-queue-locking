@@ -18,7 +18,6 @@ import { OrderRepository } from '../../../domain/repositories/order.repository.j
 import { OrderService } from '../../ordering/order/order.service.js';
 import { ShipmentService } from '../shipping/shipment.service.js';
 import type { BulkOrderActionDto } from './dto/fulfillment.dto.js';
-import { lineAmount } from '../../../common/utils/money.js';
 
 const errorText = (err: unknown) => {
   if (err instanceof HttpException) {
@@ -90,8 +89,9 @@ export class FulfillmentService implements OnModuleInit {
             )
           ).status;
         } else {
-          status = (await this.shipments.create(orderId, userId, roleName))
-            .status;
+          status =
+            (await this.shipments.create(orderId, userId, roleName))?.status ??
+            'CREATED';
         }
         results.push({ orderId, ok: true, status, error: null });
       } catch (err) {
@@ -135,7 +135,7 @@ export class FulfillmentService implements OnModuleInit {
       }
     >();
     for (const o of orders) {
-      for (const s of o.snapshots) {
+      for (const s of o.items) {
         const row = pick.get(s.skuId) ?? {
           skuId: s.skuId,
           productName: s.productName,
@@ -151,7 +151,7 @@ export class FulfillmentService implements OnModuleInit {
     // Người gửi (shop) và mã SKU của shop để in nhãn đầy đủ
     const shopIds = [
       ...new Set(
-        orders.map((o) => o.createdById).filter((x): x is number => x != null),
+        orders.map((o) => o.sellerId).filter((x): x is number => x != null),
       ),
     ];
     const shops = await this.prisma.user.findMany({
@@ -159,65 +159,55 @@ export class FulfillmentService implements OnModuleInit {
       select: {
         id: true,
         name: true,
-        shopName: true,
-        phoneNumber: true,
-        address: true,
-        shopSetting: {
-          select: { pickupAddress: true, pickupProvinceCode: true },
+        phone: true,
+        shop: {
+          select: { name: true, pickupAddress: true, pickupProvinceCode: true },
         },
       },
     });
     const shopById = new Map(shops.map((s) => [s.id, s]));
-    const skuIds = [
-      ...new Set(orders.flatMap((o) => o.snapshots.map((s) => s.skuId))),
-    ];
-    const skus = await this.prisma.sKU.findMany({
-      where: { id: { in: skuIds } },
-      select: { id: true, sellerSku: true },
-    });
-    const sellerSkuById = new Map(skus.map((k) => [k.id, k.sellerSku]));
     return {
       orders: orders.map((o) => ({
         id: o.id,
         sender: (() => {
-          const s =
-            o.createdById != null ? shopById.get(o.createdById) : undefined;
+          const s = o.sellerId != null ? shopById.get(o.sellerId) : undefined;
           return {
-            shopName: s?.shopName ?? s?.name ?? 'Gian hàng',
-            phone: s?.phoneNumber ?? null,
-            address: s?.shopSetting?.pickupAddress ?? s?.address ?? null,
-            provinceCode: s?.shopSetting?.pickupProvinceCode ?? null,
+            shopName: s?.shop?.name ?? s?.name ?? 'Gian hàng',
+            phone: s?.phone ?? null,
+            address: s?.shop?.pickupAddress ?? null,
+            provinceCode: s?.shop?.pickupProvinceCode ?? null,
           };
         })(),
-        subtotal: o.snapshots.reduce((sum, s) => sum + lineAmount(s), 0),
-        shippingFee: o.shippingFee ?? 0,
+        subtotal: o.subtotal,
+        shippingFee: o.shippingFee,
         verifyCode: orderVerifyCode(o.id, this.verifySecret),
         status: o.status,
         createdAt: o.createdAt,
         paymentMethod: o.paymentMethod,
-        totalAmount: o.totalAmount,
+        total: o.total,
         shippingName: o.shippingName,
         shippingPhone: o.shippingPhone,
         shippingAddress: o.shippingAddress,
         shippingProvinceCode: o.shippingProvinceCode,
         shipment:
-          o.shipment && o.shipment.status !== 'CANCELLED'
+          o.shipmentStatus && o.shipmentStatus !== 'CANCELLED'
             ? {
-                trackingCode: o.shipment.trackingCode,
-                status: o.shipment.status,
-                codAmount: o.shipment.codAmount,
-                weightGram: o.shipment.weightGram,
-                fromProvinceCode: o.shipment.fromProvinceCode,
-                toProvinceCode: o.shipment.toProvinceCode,
+                trackingCode: o.trackingCode,
+                status: o.shipmentStatus,
+                codAmount: o.paymentMethod === 'COD' ? o.total : 0,
+                fromProvinceCode:
+                  (o.sellerId != null
+                    ? shopById.get(o.sellerId)?.shop?.pickupProvinceCode
+                    : null) ?? null,
+                toProvinceCode: o.shippingProvinceCode,
               }
             : null,
-        items: o.snapshots.map((s) => ({
+        items: o.items.map((s) => ({
           skuId: s.skuId,
           productName: s.productName,
           skuValue: s.skuValue,
           quantity: s.quantity,
           price: Math.round(s.price),
-          sellerSku: sellerSkuById.get(s.skuId) ?? null,
         })),
       })),
       pickList: [...pick.values()].sort(
@@ -238,7 +228,7 @@ export class FulfillmentService implements OnModuleInit {
       return { valid: false as const };
     }
     const o = await this.prisma.order.findFirst({
-      where: { id: orderId, deletedAt: null },
+      where: { id: orderId },
       select: {
         id: true,
         status: true,
@@ -247,15 +237,14 @@ export class FulfillmentService implements OnModuleInit {
         shippingName: true,
         shippingPhone: true,
         shippingProvinceCode: true,
-        createdBy: { select: { shopName: true, name: true } },
-        snapshots: {
+        seller: { select: { shop: { select: { name: true } }, name: true } },
+        items: {
           select: { productName: true, skuValue: true, quantity: true },
         },
-        shipment: {
-          select: { trackingCode: true, status: true, codAmount: true },
-        },
+        trackingCode: true,
+        shipmentStatus: true,
         history: {
-          where: { newStatus: 'DELIVERED' },
+          where: { status: 'DELIVERED' },
           orderBy: { createdAt: 'desc' },
           take: 1,
           select: { createdAt: true },
@@ -278,20 +267,20 @@ export class FulfillmentService implements OnModuleInit {
       createdAt: o.createdAt.toISOString(),
       deliveredAt: o.history[0]?.createdAt.toISOString() ?? null,
       paymentMethod: o.paymentMethod,
-      shopName: o.createdBy?.shopName ?? o.createdBy?.name ?? null,
+      shopName: o.seller?.shop?.name ?? o.seller?.name ?? null,
       receiverName: mask(o.shippingName),
       receiverPhone: o.shippingPhone
         ? `******${o.shippingPhone.slice(-3)}`
         : null,
       provinceCode: o.shippingProvinceCode,
-      trackingCode: o.shipment?.trackingCode ?? null,
-      shipmentStatus: o.shipment?.status ?? null,
-      items: o.snapshots.map((s) => ({
+      trackingCode: o.trackingCode,
+      shipmentStatus: o.shipmentStatus,
+      items: o.items.map((s) => ({
         productName: s.productName,
         skuValue: s.skuValue,
         quantity: s.quantity,
       })),
-      itemCount: o.snapshots.reduce((n, s) => n + s.quantity, 0),
+      itemCount: o.items.reduce((n, s) => n + s.quantity, 0),
     };
   }
 

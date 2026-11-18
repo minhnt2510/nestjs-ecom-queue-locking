@@ -79,7 +79,7 @@ export function SellerApplicationsPanel() {
                   {a.shopName ?? '(chưa đặt tên shop)'} <span className="font-normal text-ink-soft">· #{a.id}</span>
                 </p>
                 <p className="mt-0.5 text-ink-soft">
-                  {a.name} · {a.email} · {a.phoneNumber}
+                  {a.name} · {a.email} · {a.phone}
                 </p>
                 <p className="mt-0.5 text-ink-soft">
                   CCCD: {a.citizenIdMasked ?? '—'} · Địa chỉ: {a.address ?? '—'}

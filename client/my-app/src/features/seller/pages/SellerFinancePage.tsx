@@ -184,7 +184,7 @@ export function SellerFinancePage() {
       .reduce(
         (sum, o) =>
           sum +
-          o.snapshots.reduce((s, snap) => s + snap.price * snap.quantity, 0),
+          o.items.reduce((s, snap) => s + snap.price * snap.quantity, 0),
         0,
       ) ?? 0;
 
@@ -359,11 +359,11 @@ export function SellerFinancePage() {
                       </p>
                       {w.status === 'PAID' && (
                         <p className="mt-0.5 text-xs text-emerald-700">
-                          Đã chuyển{w.paidAt ? ` lúc ${formatDateTime(w.paidAt)}` : ''}{w.bankReference ? ` · mã GD ${w.bankReference}` : ''}
+                          Đã chuyển{w.updatedAt ? ` lúc ${formatDateTime(w.updatedAt)}` : ''}{w.bankReference ? ` · mã GD ${w.bankReference}` : ''}
                         </p>
                       )}
-                      {w.status === 'FAILED' && w.failureReason && (
-                        <p className="mt-0.5 text-xs text-error">Chuyển lỗi: {w.failureReason}. Tiền đã trả lại ví.</p>
+                      {w.status === 'FAILED' && (
+                        <p className="mt-0.5 text-xs text-error">Chuyển lỗi. Tiền đã trả lại ví.</p>
                       )}
                       {w.note && (
                         <p className="mt-0.5 text-xs text-ink-soft">{w.note}</p>

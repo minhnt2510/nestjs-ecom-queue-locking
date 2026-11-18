@@ -22,11 +22,16 @@ const txOut = <T extends { amount: bigint; balanceAfter: bigint }>(
   amount: number;
   balanceAfter: number;
 } => ({ ...t, amount: toDong(t.amount), balanceAfter: toDong(t.balanceAfter) });
-const withdrawalOut = <T extends { amount: bigint }>(
+type SellerRef = { shop?: { name: string } | null } & Record<string, unknown>;
+const withdrawalOut = <T extends { amount: bigint; seller?: SellerRef }>(
   w: T,
 ): Omit<T, 'amount'> & { amount: number } => ({
   ...w,
   amount: toDong(w.amount),
+  // Tên shop nằm ở bảng Shop: trả phẳng `seller.shopName` như API cũ
+  ...(w.seller
+    ? { seller: { ...w.seller, shopName: w.seller.shop?.name ?? null } }
+    : {}),
 });
 
 @Injectable()
@@ -57,8 +62,9 @@ export class WalletRepository {
 
   /** Tổng tiền đang chờ duyệt rút — phần này không còn khả dụng để rút tiếp. */
   async pendingWithdrawalSum(walletId: number, db: Db = this.prisma) {
+    // Lệnh rút gắn với seller (chủ ví), không gắn trực tiếp với ví.
     const agg = await db.withdrawalRequest.aggregate({
-      where: { walletId, status: 'PENDING' },
+      where: { status: 'PENDING', seller: { wallet: { id: walletId } } },
       _sum: { amount: true },
     });
     return toDong(agg._sum.amount);
@@ -104,15 +110,15 @@ export class WalletRepository {
         walletId,
         OR: [
           {
-            referenceType: 'ORDER',
-            referenceId: orderId,
+            refType: 'ORDER',
+            refId: orderId,
             type: { in: ['REVENUE', 'REFUND'] },
           },
           ...(returns.length
             ? [
                 {
-                  referenceType: 'RETURN',
-                  referenceId: { in: returns.map((r) => r.id) },
+                  refType: 'RETURN',
+                  refId: { in: returns.map((r) => r.id) },
                   type: 'REFUND' as const,
                 },
               ]
@@ -126,7 +132,6 @@ export class WalletRepository {
 
   async createWithdrawal(
     data: {
-      walletId: number;
       sellerId: number;
       amount: number;
       bankName: string;
@@ -141,7 +146,11 @@ export class WalletRepository {
   async findWithdrawalById(id: number) {
     const w = await this.prisma.withdrawalRequest.findUnique({
       where: { id },
-      include: { seller: { select: { id: true, name: true, shopName: true } } },
+      include: {
+        seller: {
+          select: { id: true, name: true, shop: { select: { name: true } } },
+        },
+      },
     });
     return w ? withdrawalOut(w) : null;
   }
@@ -160,7 +169,9 @@ export class WalletRepository {
       this.prisma.withdrawalRequest.findMany({
         where,
         include: {
-          seller: { select: { id: true, name: true, shopName: true } },
+          seller: {
+            select: { id: true, name: true, shop: { select: { name: true } } },
+          },
         },
         orderBy: { createdAt: 'desc' },
         skip: (params.page - 1) * params.limit,

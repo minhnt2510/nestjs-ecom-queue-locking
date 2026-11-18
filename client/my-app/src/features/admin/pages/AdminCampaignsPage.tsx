@@ -26,6 +26,7 @@ import {
   money,
   type Campaign,
 } from "./campaign-utils";
+import { CAMPAIGN_LIMITS } from "./campaign-utils";
 
 const rootKey = ["admin-campaigns"];
 type Registration = AdminCampaignControllerRegistrations200Item;
@@ -359,14 +360,11 @@ function CampaignDetails({ id, onClose }: { id: number; onClose: () => void }) {
             )}
           </div>
         </div>
-        {c.description && (
-          <p className="whitespace-pre-wrap text-sm">{c.description}</p>
-        )}
         <div className="grid gap-3 rounded-lg bg-paper-emit p-4 text-sm sm:grid-cols-2">
           <div>
             <strong>Nhận đăng ký</strong>
             <p>
-              {dateLabel(c.registerStartAt)} → {dateLabel(c.registerEndAt)}
+              đến {dateLabel(c.registerEndAt)}
             </p>
           </div>
           <div>
@@ -377,19 +375,6 @@ function CampaignDetails({ id, onClose }: { id: number; onClose: () => void }) {
           </div>
         </div>
         <CampaignRules campaign={c} />
-        <ul className="space-y-1 text-sm">
-          {c.slots.map((s, i) => (
-            <li key={s.id}>
-              <strong>{s.label || `Khung ${i + 1}`}</strong>:{" "}
-              {dateLabel(s.startAt)} → {dateLabel(s.endAt)}
-            </li>
-          ))}
-        </ul>
-        {c.cancelReason && (
-          <p className="rounded-lg bg-red-50 p-3 text-sm">
-            Lý do hủy: {c.cancelReason}
-          </p>
-        )}
         {confirm && (
           <form
             className="space-y-3 rounded-lg border border-amber-300 p-4"
@@ -509,7 +494,7 @@ function CampaignDetails({ id, onClose }: { id: number; onClose: () => void }) {
                         Shop #{r.sellerId}
                       </Link>
                       <div>
-                        {r.sku.product.translations[0]?.name ||
+                        {r.sku.product.name ||
                           `Sản phẩm #${r.productId}`}
                       </div>
                       <div className="text-xs text-ink-soft">
@@ -549,16 +534,6 @@ function CampaignDetails({ id, onClose }: { id: number; onClose: () => void }) {
                     </td>
                     <td>
                       {registrationStatuses[r.status]}
-                      {r.reviewNote && (
-                        <p className="max-w-52 whitespace-normal text-xs text-ink-soft">
-                          {r.reviewNote}
-                        </p>
-                      )}
-                      {r.reviewedAt && (
-                        <p className="text-xs text-ink-soft">
-                          {dateLabel(r.reviewedAt)}
-                        </p>
-                      )}
                     </td>
                     <td>
                       {r.status === "PENDING" && (
@@ -655,18 +630,9 @@ function CampaignDetails({ id, onClose }: { id: number; onClose: () => void }) {
 function CampaignRules({ campaign: c }: { campaign: Campaign }) {
   return (
     <p className="text-sm leading-relaxed">
-      Giảm tối thiểu <strong>{c.minDiscountPercent}%</strong> · Giá tối đa{" "}
-      <strong>
-        {c.maxPrice == null ? "không giới hạn" : money(c.maxPrice)}
-      </strong>{" "}
-      · {c.maxSkusPerShop} SKU/shop · {c.maxQuotaPerSku} suất/SKU ·{" "}
+      Giảm tối thiểu <strong>{c.minDiscountPercent}%</strong> ·{" "}
+      {CAMPAIGN_LIMITS.maxSkusPerShop} SKU/shop · {CAMPAIGN_LIMITS.maxQuotaPerSku} suất/SKU ·{" "}
       {c.perUserLimit} suất/người.
-      <br />
-      Danh mục:{" "}
-      {c.categoryIds.length
-        ? c.categoryIds.map((id) => `#${id}`).join(", ")
-        : "Tất cả"}
-      .
     </p>
   );
 }

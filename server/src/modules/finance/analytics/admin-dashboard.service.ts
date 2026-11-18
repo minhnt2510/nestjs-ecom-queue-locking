@@ -14,7 +14,7 @@ export class AdminDashboardService {
     const today = todayKey();
     const start = new Date(today);
     start.setUTCDate(start.getUTCDate() - (safeDays - 1));
-    const activeOrderWhere: Prisma.OrderWhereInput = { deletedAt: null };
+    const activeOrderWhere: Prisma.OrderWhereInput = {};
     const pendingStatuses: OrderStatus[] = [
       OrderStatus.PENDING_CONFIRMATION,
       OrderStatus.PENDING_PICKUP,
@@ -40,30 +40,28 @@ export class AdminDashboardService {
       deliveredOrders,
       pendingRevenueOrders,
     ] = await Promise.all([
-      this.prisma.user.count({ where: { deletedAt: null } }),
-      this.prisma.user.count({ where: { deletedAt: null, status: 'ACTIVE' } }),
-      this.prisma.user.count({ where: { deletedAt: null, status: 'BLOCKED' } }),
+      this.prisma.user.count({ where: {} }),
+      this.prisma.user.count({ where: { status: 'ACTIVE' } }),
+      this.prisma.user.count({ where: { status: 'BLOCKED' } }),
       this.prisma.user.count({
-        where: { deletedAt: null, role: { name: 'SELLER' } },
+        where: { role: 'SELLER' },
       }),
       this.prisma.user.count({
         where: {
-          deletedAt: null,
-          role: { name: 'SELLER' },
+          role: 'SELLER',
           createdAt: { gte: start },
         },
       }),
       this.prisma.user.findMany({
         where: {
-          deletedAt: null,
-          role: { name: 'SELLER' },
+          role: 'SELLER',
           createdAt: { gte: start },
         },
         select: {
           id: true,
           name: true,
           email: true,
-          shopName: true,
+          shop: { select: { name: true } },
           createdAt: true,
         },
         orderBy: { createdAt: 'desc' },
@@ -105,11 +103,7 @@ export class AdminDashboardService {
           product: {
             select: {
               id: true,
-              translations: {
-                where: { deletedAt: null },
-                select: { name: true },
-                take: 1,
-              },
+              name: true,
             },
           },
         },
@@ -124,7 +118,7 @@ export class AdminDashboardService {
           paymentMethod: true,
           createdAt: true,
           user: { select: { name: true } },
-          snapshots: { select: { price: true, quantity: true } },
+          items: { select: { price: true, quantity: true } },
         },
         orderBy: { createdAt: 'desc' },
         take: 8,
@@ -135,7 +129,7 @@ export class AdminDashboardService {
           id: true,
           status: true,
           createdAt: true,
-          snapshots: {
+          items: {
             select: {
               skuId: true,
               productName: true,
@@ -149,12 +143,12 @@ export class AdminDashboardService {
         where: { ...activeOrderWhere, status: OrderStatus.DELIVERED },
         select: {
           updatedAt: true,
-          snapshots: { select: { price: true, quantity: true } },
+          items: { select: { price: true, quantity: true } },
         },
       }),
       this.prisma.order.findMany({
         where: { ...activeOrderWhere, status: { in: pendingStatuses } },
-        select: { snapshots: { select: { price: true, quantity: true } } },
+        select: { items: { select: { price: true, quantity: true } } },
       }),
     ]);
 
@@ -163,11 +157,11 @@ export class AdminDashboardService {
     );
     const countStatus = (status: OrderStatus) => countByStatus.get(status) ?? 0;
     const deliveredRevenue = deliveredOrders.reduce(
-      (sum, order) => sum + orderTotal(order.snapshots),
+      (sum, order) => sum + orderTotal(order.items),
       0,
     );
     const pendingRevenue = pendingRevenueOrders.reduce(
-      (sum, order) => sum + orderTotal(order.snapshots),
+      (sum, order) => sum + orderTotal(order.items),
       0,
     );
 
@@ -194,7 +188,7 @@ export class AdminDashboardService {
       );
       if (point) {
         point.deliveredOrders += 1;
-        point.revenue = round2(point.revenue + orderTotal(order.snapshots));
+        point.revenue = round2(point.revenue + orderTotal(order.items));
       }
     }
 
@@ -208,7 +202,7 @@ export class AdminDashboardService {
         order.status === OrderStatus.RETURNED
       )
         continue;
-      for (const snapshot of order.snapshots) {
+      for (const snapshot of order.items) {
         const current = salesBySku.get(snapshot.skuId) ?? {
           name: snapshot.productName,
           sales: 0,
@@ -291,20 +285,19 @@ export class AdminDashboardService {
         paymentMethod: order.paymentMethod,
         createdAt: order.createdAt,
         customerName: order.user.name,
-        itemCount: order.snapshots.reduce(
-          (sum, item) => sum + item.quantity,
-          0,
-        ),
-        total: orderTotal(order.snapshots),
+        itemCount: order.items.reduce((sum, item) => sum + item.quantity, 0),
+        total: orderTotal(order.items),
       })),
       topProducts: [...productsById.values()]
         .sort((a, b) => b.sales - a.sales)
         .slice(0, 6),
-      newSellers: newSellerRows,
+      newSellers: newSellerRows.map(({ shop, ...u }) => ({
+        ...u,
+        shopName: shop?.name ?? null,
+      })),
       lowStockItems: lowStockItems.map((sku) => ({
         productId: sku.product.id,
-        productName:
-          sku.product.translations[0]?.name ?? `Sản phẩm #${sku.product.id}`,
+        productName: sku.product.name ?? `Sản phẩm #${sku.product.id}`,
         skuValue: sku.value,
         stock: sku.stock,
       })),

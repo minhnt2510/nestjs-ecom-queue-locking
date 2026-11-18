@@ -185,10 +185,8 @@ export class SellerAssistantService implements OnModuleInit {
   async notifyDailyDigest() {
     const shops = await this.prisma.user.findMany({
       where: {
-        role: { name: 'SELLER' },
+        role: 'SELLER',
         status: 'ACTIVE',
-        deletedAt: null,
-        parentSellerId: null,
       },
       select: { id: true },
       take: 2000,

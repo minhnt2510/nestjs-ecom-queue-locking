@@ -12,13 +12,13 @@ export interface CreateReturnInput {
 }
 
 export const returnInclude = {
-  items: true,
-  refunds: true,
+  // skuId của dòng hàng để nhập lại kho
+  items: { include: { orderItem: { select: { skuId: true } } } },
 } satisfies Prisma.ReturnRequestInclude;
 
 /** Khoản trừ ví shop khi hoàn tiền trả hàng — dùng để báo biến động số dư (UC36). */
 export type WalletDeduction = {
-  shopId: number;
+  sellerId: number;
   orderId: number;
   returnId: number;
   amount: number;

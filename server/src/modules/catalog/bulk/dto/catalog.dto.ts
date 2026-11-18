@@ -17,11 +17,8 @@ const skuRowSchema = z.object({
   productId: z.number(),
   productName: z.string(),
   value: z.string(),
-  sellerSku: z.string().nullable(),
   price: z.number(),
   stock: z.number(),
-  lowStockThreshold: z.number().nullable(),
-  weightGram: z.number().nullable(),
   isPublic: z.boolean(),
   moderationStatus: z.string(),
   // GĐ5.8: gợi ý nhập hàng
@@ -43,15 +40,6 @@ const skuChangeSchema = z
     price: z.number().int().positive().max(1_000_000_000).optional(),
     stock: z.number().int().min(0).max(10_000_000).optional(),
     expectedStock: z.number().int().min(0).optional(),
-    lowStockThreshold: z
-      .number()
-      .int()
-      .min(0)
-      .max(100_000)
-      .nullable()
-      .optional(),
-    weightGram: z.number().int().min(1).max(100_000).nullable().optional(),
-    sellerSku: z.string().trim().max(64).nullable().optional(),
   })
   .strict();
 
@@ -73,13 +61,7 @@ const previewRowSchema = z.object({
   errors: z.array(z.string()),
   diff: z.array(
     z.object({
-      field: z.enum([
-        'price',
-        'stock',
-        'lowStockThreshold',
-        'weightGram',
-        'sellerSku',
-      ]),
+      field: z.enum(['price', 'stock']),
       before: z.union([z.number(), z.string()]).nullable(),
       after: z.union([z.number(), z.string()]).nullable(),
     }),
@@ -174,7 +156,7 @@ const saveAttributesSchema = z
       .array(
         z
           .object({
-            attributeId: z.number().int().positive(),
+            code: z.string().min(1),
             value: z
               .union([z.string().max(200), z.number(), z.boolean()])
               .nullable(),

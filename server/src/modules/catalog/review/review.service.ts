@@ -88,11 +88,7 @@ export class ReviewService {
   async findMine(userId: number) {
     const reviews = await this.reviewRepository.findByUser(userId);
     return reviews.map((review) => {
-      const name = review.product.translations.find(
-        (t) => t.language.code === 'vi',
-      )?.name;
-      const image =
-        (review.product.skus[0]?.images as string[] | undefined)?.[0] ?? null;
+      const image = review.product.skus[0]?.image ?? null;
       return {
         id: review.id,
         rating: review.rating,
@@ -102,8 +98,9 @@ export class ReviewService {
         images: review.images,
         product: {
           id: review.product.id,
-          sku: review.product.sku,
-          name: name ?? review.product.sku,
+          // v2 bỏ mã sản phẩm riêng: dùng id làm mã hiển thị.
+          sku: String(review.product.id),
+          name: review.product.name,
           image,
         },
       };
@@ -133,9 +130,6 @@ export class ReviewService {
     );
     return {
       data: rows.map((review) => {
-        const vi = review.product.translations.find(
-          (t) => t.language.code === 'vi',
-        );
         return {
           id: review.id,
           rating: review.rating,
@@ -143,18 +137,16 @@ export class ReviewService {
           productId: review.productId,
           userId: review.userId,
           createdAt: review.createdAt,
-          updatedAt: review.updatedAt,
-          replyContent: review.replyContent,
-          repliedAt: review.repliedAt,
+          updatedAt: review.createdAt,
+          replyContent: review.reply,
+          repliedAt: null,
           images: review.images,
           user: review.user,
           product: {
             id: review.product.id,
-            sku: review.product.sku,
-            name: vi?.name ?? review.product.sku,
-            image:
-              (review.product.skus[0]?.images as string[] | undefined)?.[0] ??
-              null,
+            sku: String(review.product.id),
+            name: review.product.name,
+            image: review.product.skus[0]?.image ?? null,
           },
         };
       }),

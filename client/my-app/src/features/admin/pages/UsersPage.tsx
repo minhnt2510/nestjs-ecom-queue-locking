@@ -14,9 +14,7 @@ import {
   userControllerUpdate,
   useUserControllerFindAll,
 } from '../../../api/hooks';
-import { useRoleControllerFindAll } from '../../../api/hooks';
 import type {
-  RoleControllerFindAll200Item,
   UserControllerCreateBody,
   UserControllerFindAll200Item,
   UserControllerUpdateBody,
@@ -27,14 +25,21 @@ import { SelectField } from '../../../shared/ui/SelectField';
 import { Dialog } from '../../../shared/ui/Dialog';
 
 type User = UserControllerFindAll200Item;
-type Role = RoleControllerFindAll200Item;
+/** v2: vai trò cố định (quyền theo vai trò nằm trong code server). */
+const ROLES = [
+  { value: 'BUYER', label: 'Người mua' },
+  { value: 'SELLER', label: 'Người bán' },
+  { value: 'ADMIN', label: 'Quản trị' },
+] as const;
+const roleEnum = z.enum(['BUYER', 'SELLER', 'ADMIN']);
+const roleLabel = (r: string) => ROLES.find((x) => x.value === r)?.label ?? r;
 
 const createSchema = z.object({
   email: z.string().min(1, 'Vui lòng nhập email').email('Email không hợp lệ'),
   name: z.string().min(1, 'Vui lòng nhập tên'),
-  phoneNumber: z.string().min(1, 'Vui lòng nhập số điện thoại'),
+  phone: z.string().min(1, 'Vui lòng nhập số điện thoại'),
   password: z.string().min(6, 'Mật khẩu tối thiểu 6 ký tự'),
-  roleId: z.coerce.number().int().positive('Vui lòng chọn vai trò'),
+  role: roleEnum,
   status: z.enum(['ACTIVE', 'BLOCKED']),
 });
 
@@ -42,8 +47,8 @@ type CreateForm = z.infer<typeof createSchema>;
 
 const editSchema = z.object({
   name: z.string().min(1, 'Vui lòng nhập tên'),
-  phoneNumber: z.string().min(1, 'Vui lòng nhập số điện thoại'),
-  roleId: z.coerce.number().int().positive('Vui lòng chọn vai trò'),
+  phone: z.string().min(1, 'Vui lòng nhập số điện thoại'),
+  role: roleEnum,
   status: z.enum(['ACTIVE', 'BLOCKED']),
 });
 
@@ -53,9 +58,6 @@ export function UsersPage() {
   const [params] = useSearchParams();
   const queryClient = useQueryClient();
   const usersQuery = useUserControllerFindAll({
-    query: { select: (res) => res.data },
-  });
-  const rolesQuery = useRoleControllerFindAll({
     query: { select: (res) => res.data },
   });
 
@@ -68,13 +70,13 @@ export function UsersPage() {
   const filteredUsers = useMemo(() => {
     const kw = keyword.trim().toLowerCase();
     return (usersQuery.data ?? []).filter((user) => {
-      if (roleFilter && user.roleId !== Number(roleFilter)) return false;
+      if (roleFilter && user.role !== roleFilter) return false;
       if (!kw) return true;
       return (
         String(user.id).includes(kw) ||
         user.name.toLowerCase().includes(kw) ||
         user.email.toLowerCase().includes(kw) ||
-        user.phoneNumber.includes(kw)
+        user.phone.includes(kw)
       );
     });
   }, [usersQuery.data, keyword, roleFilter]);
@@ -149,9 +151,9 @@ export function UsersPage() {
             aria-label="Lọc theo vai trò"
           >
             <option value="">Tất cả vai trò</option>
-            {rolesQuery.data?.map((role) => (
-              <option key={role.id} value={role.id}>
-                {role.name}
+            {ROLES.map((role) => (
+              <option key={role.value} value={role.value}>
+                {role.label}
               </option>
             ))}
           </SelectField>
@@ -181,8 +183,8 @@ export function UsersPage() {
                 <tr key={user.id}>
                   <td className="font-display text-lg">{user.name}</td>
                   <td className="text-sm text-ink-soft">{user.email}</td>
-                  <td className="text-sm">{user.phoneNumber}</td>
-                  <td className="text-sm">{user.role?.name ?? '—'}</td>
+                  <td className="text-sm">{user.phone}</td>
+                  <td className="text-sm">{roleLabel(user.role)}</td>
                   <td>
                     <span
                       className={clsx(
@@ -250,7 +252,6 @@ export function UsersPage() {
 
       {createOpen && (
         <CreateUserDialog
-          roles={rolesQuery.data}
           onClose={() => setCreateOpen(false)}
           onDone={() => setCreateOpen(false)}
         />
@@ -259,7 +260,6 @@ export function UsersPage() {
       {editing && (
         <EditUserDialog
           user={editing}
-          roles={rolesQuery.data}
           onClose={() => setEditing(null)}
           onDone={() => setEditing(null)}
         />
@@ -295,12 +295,11 @@ export function UsersPage() {
 }
 
 interface UserDialogProps {
-  roles?: Role[];
   onClose: () => void;
   onDone: () => void;
 }
 
-function CreateUserDialog({ roles, onClose, onDone }: UserDialogProps) {
+function CreateUserDialog({ onClose, onDone }: UserDialogProps) {
   const queryClient = useQueryClient();
   const createMutation = useMutation({
     mutationFn: (body: UserControllerCreateBody) => userControllerCreate(body),
@@ -318,7 +317,7 @@ function CreateUserDialog({ roles, onClose, onDone }: UserDialogProps) {
     formState: { errors, isSubmitting },
   } = useForm<CreateForm>({
     resolver: zodResolver(createSchema),
-    defaultValues: { status: 'ACTIVE' },
+    defaultValues: { status: 'ACTIVE', role: 'BUYER' },
   });
 
   return (
@@ -350,8 +349,8 @@ function CreateUserDialog({ roles, onClose, onDone }: UserDialogProps) {
           type="tel"
           autoComplete="off"
           placeholder="0912 345 678"
-          error={errors.phoneNumber?.message}
-          {...register('phoneNumber')}
+          error={errors.phone?.message}
+          {...register('phone')}
         />
         <Field
           label="Mật khẩu"
@@ -363,13 +362,13 @@ function CreateUserDialog({ roles, onClose, onDone }: UserDialogProps) {
         />
         <SelectField
           label="Vai trò"
-          error={errors.roleId?.message}
-          {...register('roleId')}
+          error={errors.role?.message}
+          {...register('role')}
         >
           <option value="">Chọn vai trò</option>
-          {roles?.map((role) => (
-            <option key={role.id} value={role.id}>
-              {role.name}
+          {ROLES.map((role) => (
+            <option key={role.value} value={role.value}>
+              {role.label}
             </option>
           ))}
         </SelectField>
@@ -389,7 +388,7 @@ interface EditUserDialogProps extends UserDialogProps {
   user: User;
 }
 
-function EditUserDialog({ user, roles, onClose, onDone }: EditUserDialogProps) {
+function EditUserDialog({ user, onClose, onDone }: EditUserDialogProps) {
   const queryClient = useQueryClient();
   const updateMutation = useMutation({
     mutationFn: (body: UserControllerUpdateBody) =>
@@ -410,8 +409,8 @@ function EditUserDialog({ user, roles, onClose, onDone }: EditUserDialogProps) {
     resolver: zodResolver(editSchema),
     values: {
       name: user.name,
-      phoneNumber: user.phoneNumber,
-      roleId: user.roleId,
+      phone: user.phone,
+      role: user.role,
       status: user.status,
     },
   });
@@ -434,17 +433,17 @@ function EditUserDialog({ user, roles, onClose, onDone }: EditUserDialogProps) {
           label="Số điện thoại"
           type="tel"
           autoComplete="off"
-          error={errors.phoneNumber?.message}
-          {...register('phoneNumber')}
+          error={errors.phone?.message}
+          {...register('phone')}
         />
         <SelectField
           label="Vai trò"
-          error={errors.roleId?.message}
-          {...register('roleId')}
+          error={errors.role?.message}
+          {...register('role')}
         >
-          {roles?.map((role) => (
-            <option key={role.id} value={role.id}>
-              {role.name}
+          {ROLES.map((role) => (
+            <option key={role.value} value={role.value}>
+              {role.label}
             </option>
           ))}
         </SelectField>

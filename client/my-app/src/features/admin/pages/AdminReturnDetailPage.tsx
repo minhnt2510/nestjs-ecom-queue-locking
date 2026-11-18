@@ -51,20 +51,20 @@ function Statement({ who, tone, children }: { who: string; tone: 'buyer' | 'shop
   );
 }
 
-type Msg = { id: number; fromUserId: number; content: string; imageUrl: string | null; createdAt: string };
+type Msg = { id: number; senderId: number; content: string; attachment: { imageUrl?: string } | null; createdAt: string };
 
 function MessageList({ messages, buyerId, buyerName, shopName }: { messages: Msg[]; buyerId: number; buyerName: string; shopName: string }) {
   return (
     <div className="max-h-[420px] space-y-2 overflow-y-auto rounded-md bg-paper p-3">
       {messages.map((m) => {
-        const fromBuyer = m.fromUserId === buyerId;
+        const fromBuyer = m.senderId === buyerId;
         return (
           <div key={m.id} className={clsx('flex', fromBuyer ? 'justify-start' : 'justify-end')}>
             <div className={clsx('max-w-[80%] rounded-lg px-3 py-2 text-sm', fromBuyer ? 'bg-white text-ink shadow-xs' : 'bg-accent text-white')}>
               <div className={clsx('mb-0.5 text-[11px] font-semibold', fromBuyer ? 'text-ink-soft' : 'text-white/80')}>
                 {fromBuyer ? buyerName : shopName} · {formatDateTime(m.createdAt)}
               </div>
-              {m.imageUrl && <img src={mediaSrc(m.imageUrl)} alt="" className="mb-1 max-h-40 rounded" />}
+              {m.attachment?.imageUrl && <img src={mediaSrc(m.attachment.imageUrl)} alt="" className="mb-1 max-h-40 rounded" />}
               {m.content && <div className="whitespace-pre-line">{m.content}</div>}
             </div>
           </div>
@@ -98,7 +98,7 @@ export function AdminReturnDetailPage() {
   const { ret: r, order, buyer, shop, messages, earlierMessages } = q.data;
   const st = RETURN_STATUS[r.status] ?? { text: r.status, cls: '' };
   const responseDue = new Date(new Date(r.createdAt).getTime() + SHOP_RESPONSE_HOURS * 3_600_000);
-  const shopLate = !r.approvedAt && !r.sellerNote && Date.now() > responseDue.getTime();
+  const shopLate = r.status === 'REQUESTED' && Date.now() > responseDue.getTime();
   const buyerReturnRate = buyer.orders ? buyer.returns.total / buyer.orders : 0;
 
   const timeline: Array<{ at: string | null; label: string; warn?: boolean }> = [
@@ -106,8 +106,6 @@ export function AdminReturnDetailPage() {
     { at: order.deliveredAt, label: 'Giao hàng thành công' },
     { at: r.createdAt, label: 'Người mua gửi yêu cầu trả hàng' },
     { at: responseDue.toISOString(), label: `Hạn shop phản hồi (${SHOP_RESPONSE_HOURS} giờ)${shopLate ? ' — shop đã quá hạn' : ''}`, warn: shopLate },
-    { at: r.approvedAt, label: 'Đồng ý cho trả, cấp mã gửi trả' },
-    { at: r.receivedAt, label: 'Shop đã nhận hàng trả' },
     { at: r.refundedAt, label: 'Ghi nhận hoàn tiền' },
   ];
 
@@ -152,20 +150,23 @@ export function AdminReturnDetailPage() {
                 {r.note || <span className="text-ink-soft">(không ghi mô tả)</span>}
               </Statement>
               <Statement who="Shop phản hồi" tone="shop">
-                {r.sellerNote || (shopLate ? <span className="text-ink-soft">Shop không phản hồi trong {SHOP_RESPONSE_HOURS} giờ.</span> : <span className="text-ink-soft">(chưa phản hồi)</span>)}
+                {r.status === 'REQUESTED'
+                  ? (shopLate ? <span className="text-ink-soft">Shop không phản hồi trong {SHOP_RESPONSE_HOURS} giờ.</span> : <span className="text-ink-soft">(chưa phản hồi)</span>)
+                  : r.returnTrackingCode
+                    ? 'Shop đồng ý cho trả hàng.'
+                    : 'Shop từ chối (lý do đã gửi người mua qua thông báo).'}
               </Statement>
-              {r.disputeNote && (
+              {r.disputeNote && r.disputedBy !== 'SHOP' && (
                 <Statement who="Người mua khiếu nại lên sàn" tone="dispute">
                   {r.disputeNote}
                 </Statement>
               )}
-              {r.shopDisputeNote && (
+              {r.disputeNote && r.disputedBy === 'SHOP' && (
                 <Statement
                   who={`Shop khiếu nại lên sàn${r.disputedFrom === 'SHIPPING_BACK' ? ' · sau khi hàng trả gửi về' : r.disputedFrom === 'REQUESTED' ? ' · khi nhận yêu cầu' : ''}`}
                   tone="dispute"
                 >
-                  {r.shopDisputeNote}
-                  <EvidenceGallery items={r.shopDisputeImages ?? []} size={96} />
+                  {r.disputeNote}
                 </Statement>
               )}
               {r.resolution && (
@@ -257,11 +258,11 @@ export function AdminReturnDetailPage() {
           <Card title={`Đơn hàng #${order.id}`}>
             <Row label="Trạng thái">{orderStatusLabel(order.status)}</Row>
             <Row label="Thanh toán">{PAYMENT_LABEL[order.paymentMethod] ?? order.paymentMethod}</Row>
-            <Row label="Tiền hàng">{formatVND(order.itemsSubtotal)}</Row>
+            <Row label="Tiền hàng">{formatVND(order.subtotal)}</Row>
             {order.discount > 0 && <Row label="Giảm giá">−{formatVND(order.discount)}</Row>}
             <Row label="Phí vận chuyển">{formatVND(order.shippingFee)}</Row>
             <Row label="Tổng đã trả">
-              <b>{formatVND(order.totalAmount)}</b>
+              <b>{formatVND(order.total)}</b>
             </Row>
             <div className="mt-2 border-t border-paper-emit pt-2">
               <Row label="Người nhận">{order.shippingName ?? '—'}</Row>
@@ -293,7 +294,7 @@ export function AdminReturnDetailPage() {
           <Card title="Người mua" icon={<User size={17} />}>
             <Row label="Tên">{buyer.name}</Row>
             <Row label="Email">{buyer.email}</Row>
-            <Row label="Điện thoại">{buyer.phoneNumber || '—'}</Row>
+            <Row label="Điện thoại">{buyer.phone || '—'}</Row>
             <Row label="Thành viên từ">{formatDateTime(buyer.createdAt)}</Row>
             <div className="mt-2 border-t border-paper-emit pt-2">
               <Row label="Tổng đơn đã đặt">{buyer.orders}</Row>
@@ -312,7 +313,7 @@ export function AdminReturnDetailPage() {
           <Card title="Shop" icon={<Store size={17} />}>
             <Row label="Tên shop">{shop.name}</Row>
             <Row label="Email">{shop.email}</Row>
-            <Row label="Điện thoại">{shop.phoneNumber || '—'}</Row>
+            <Row label="Điện thoại">{shop.phone || '—'}</Row>
             <div className="mt-2 border-t border-paper-emit pt-2">
               <Row label="Yêu cầu trả hàng đã nhận">{shop.returns.total}</Row>
               <Row label="Số lần từ chối">{shop.returns.rejected}</Row>

@@ -6,7 +6,6 @@ import { errorMessage } from '../../auth/lib/AuthContext';
 import {
   useSellerOrderControllerFindOneManage,
   sellerOrderControllerUpdateStatus,
-  sellerOrderControllerUpdateOrder,
   fulfillmentControllerPrint,
   areaControllerList,
 } from '../../../api/hooks';
@@ -22,7 +21,8 @@ import {
   orderStatusLabel,
 } from '../../../shared/lib/format';
 import { OrderStatusTimeline } from '../../orders/components/OrderStatusTimeline';
-import { ShipmentPanel, type ShipmentPanelOrder } from '../components/ShipmentPanel';
+import { ShipmentPanel } from '../components/ShipmentPanel';
+import { shipmentOf } from '../../orders/lib/shipment';
 import { OrderTotals } from '../../orders/components/OrderTotals';
 import { ArrowLeft, Printer, Box, XCircle, FileText } from 'lucide-react';
 
@@ -91,24 +91,12 @@ export function SellerOrderDetailPage() {
     },
   });
 
-  const [note, setNote] = useState('');
-  const [isEditingNote, setIsEditingNote] = useState(false);
-
-  const updateNoteMutation = useMutation({
-    mutationFn: (sellerNote: string) => sellerOrderControllerUpdateOrder(Number(id), { sellerNote }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/seller/orders'] });
-      toast.success('Đã lưu ghi chú');
-      setIsEditingNote(false);
-    },
-    onError: () => toast.error('Lỗi khi lưu ghi chú'),
-  });
 
   if (isLoading) return <div className="p-8 text-center text-gray-500">Đang tải...</div>;
   if (!order) return <div className="p-8 text-center text-red-500">Không tìm thấy đơn hàng.</div>;
 
   // GĐ3: đơn có vận đơn qua hãng thì trạng thái giao hàng chạy theo hành trình — chỉ còn hủy khi hãng chưa lấy hàng.
-  const shipment = (order as ShipmentPanelOrder).shipment;
+  const shipment = shipmentOf(order);
   const carrierActive = !!shipment && shipment.provider === 'SIM' && shipment.status !== 'CANCELLED';
   const actions = (NEXT_ACTIONS[order.status] ?? []).filter(
     (a) => !carrierActive || (a.status === 'CANCELLED' && shipment?.status === 'CREATED'),
@@ -160,7 +148,7 @@ export function SellerOrderDetailPage() {
           <div className="bg-paper-emit p-6 rounded-xl border border-gray-100 shadow-sm">
             <h2 className="text-lg font-semibold mb-4">Danh sách sản phẩm</h2>
             <div className="space-y-4">
-              {order.snapshots.map((snap: any) => (
+              {order.items.map((snap: any) => (
                 <div key={snap.id} className="flex space-x-4 border-b border-gray-100 pb-4 last:border-0 last:pb-0">
                   <ProductImage
                     src={(snap as any).images?.[0]}
@@ -197,17 +185,16 @@ export function SellerOrderDetailPage() {
                   <div className="flex items-center justify-center w-4 h-4 rounded-full border border-white bg-primary text-slate-500 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow" />
                   <div className="w-[calc(100%-2rem)] md:w-[calc(50%-1.5rem)] p-4 rounded-xl border border-gray-100 bg-white shadow-sm">
                     <div className="flex items-center justify-between space-x-2 mb-1">
-                      <div className="font-bold text-gray-900">{orderStatusLabel(hist.newStatus)}</div>
+                      <div className="font-bold text-gray-900">{orderStatusLabel(hist.status)}</div>
                       <time className="text-xs font-medium text-gray-500">{formatDateTime(hist.createdAt)}</time>
                     </div>
                     <div className="text-sm text-gray-600">
-                      {hist.actorType === 'BUYER' && 'Người mua'}
-                      {hist.actorType === 'SELLER' && 'Người bán'}
-                      {hist.actorType === 'SYSTEM' && 'Hệ thống'}
-                      {hist.actorType === 'ADMIN' && 'Quản trị sàn'}
-                      {hist.actorType === 'COURIER' && 'Đơn vị vận chuyển'}
+                      {hist.actor === 'BUYER' && 'Người mua'}
+                      {hist.actor === 'SELLER' && 'Người bán'}
+                      {hist.actor === 'SYSTEM' && 'Hệ thống'}
+                      {hist.actor === 'ADMIN' && 'Quản trị sàn'}
+                      {hist.actor === 'COURIER' && 'Đơn vị vận chuyển'}
                       {hist.note && ` - Ghi chú: ${hist.note}`}
-                      {hist.reason && ` - Lý do: ${hist.reason}`}
                     </div>
                   </div>
                 </div>
@@ -222,7 +209,7 @@ export function SellerOrderDetailPage() {
         <div className="col-span-1 space-y-6">
           <div className="bg-paper-emit p-6 rounded-xl border border-gray-100 shadow-sm">
             <h2 className="text-lg font-semibold mb-4">Vận chuyển</h2>
-            <ShipmentPanel order={order as ShipmentPanelOrder} />
+            <ShipmentPanel order={order} />
           </div>
 
           <div className="bg-paper-emit p-6 rounded-xl border border-gray-100 shadow-sm">
@@ -232,47 +219,6 @@ export function SellerOrderDetailPage() {
               <p><span className="text-gray-500 block mb-1">Số điện thoại:</span> <span className="font-medium text-gray-900">{order.shippingPhone}</span></p>
               <p><span className="text-gray-500 block mb-1">Địa chỉ giao hàng:</span> <span className="font-medium text-gray-900">{order.shippingAddress}</span></p>
             </div>
-          </div>
-
-          <div className="bg-paper-emit p-6 rounded-xl border border-gray-100 shadow-sm">
-            <h2 className="text-lg font-semibold mb-4">Ghi chú nội bộ</h2>
-            {isEditingNote ? (
-              <div className="space-y-3">
-                <textarea
-                  className="w-full text-sm border-gray-300 rounded-md shadow-sm focus:border-primary focus:ring focus:ring-primary/50"
-                  rows={4}
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder="Ghi chú về đơn hàng..."
-                />
-                <div className="flex space-x-2">
-                  <Button 
-                    className="flex-1" 
-                    loading={updateNoteMutation.isPending}
-                    onClick={() => updateNoteMutation.mutate(note)}
-                  >
-                    Lưu
-                  </Button>
-                  <Button variant="ghost" onClick={() => setIsEditingNote(false)}>Hủy</Button>
-                </div>
-              </div>
-            ) : (
-              <div>
-                <p className="text-sm text-gray-700 whitespace-pre-wrap min-h-10">
-                  {order.sellerNote || <span className="text-gray-400 italic">Chưa có ghi chú</span>}
-                </p>
-                <Button 
-                  variant="soft" 
-                  className="w-full mt-4 text-sm"
-                  onClick={() => {
-                    setNote(order.sellerNote || '');
-                    setIsEditingNote(true);
-                  }}
-                >
-                  {order.sellerNote ? 'Sửa ghi chú' : 'Thêm ghi chú'}
-                </Button>
-              </div>
-            )}
           </div>
 
           <div className="bg-paper-emit p-6 rounded-xl border border-gray-100 shadow-sm">

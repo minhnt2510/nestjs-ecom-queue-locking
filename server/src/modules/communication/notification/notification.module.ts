@@ -23,11 +23,11 @@ export class NotificationModule implements OnModuleInit {
     this.events.on('ORDER_STATUS_CHANGED', async (event) => {
       const order = await this.prisma.order.findUnique({
         where: { id: event.aggregateId },
-        select: { userId: true, createdById: true, status: true },
+        select: { userId: true, sellerId: true, status: true },
       });
       if (!order) return;
       this.gateway.emitOrderUpdated(
-        { userId: order.userId, shopId: event.shopId ?? order.createdById },
+        { userId: order.userId, shopId: event.shopId ?? order.sellerId },
         {
           orderId: event.aggregateId,
           status: order.status,

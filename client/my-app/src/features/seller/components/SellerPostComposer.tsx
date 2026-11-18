@@ -1,15 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { X, Rss, Sparkles, Layers, Loader2, Trash2 } from 'lucide-react';
+import { X, Sparkles, Loader2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../auth/lib/AuthContext';
 import { useProductControllerFindAll } from '../../../api/hooks';
 import {
   useCreatePostMutation,
   useUpdatePostMutation,
-  type SellerPostType,
   type SellerPostItem,
 } from '../../feed/lib/api';
-import { pickName, formatVND } from '../../../shared/lib/format';
+import { formatVND } from '../../../shared/lib/format';
 
 interface SellerPostComposerProps {
   isOpen: boolean;
@@ -27,30 +26,24 @@ export function SellerPostComposer({
   const { user } = useAuth();
   const isEditing = !!initialPost;
 
-  const [type, setType] = useState<SellerPostType>('ANNOUNCEMENT');
   const [content, setContent] = useState('');
   const [images, setImages] = useState<string[]>([]);
   const [imageUrlInput, setImageUrlInput] = useState('');
   // GĐ7.5: tối đa 6 sản phẩm, hẹn giờ đăng
   const [productIds, setProductIds] = useState<number[]>([]);
-  const [publishAt, setPublishAt] = useState('');
 
   const createPostMutation = useCreatePostMutation();
   const updatePostMutation = useUpdatePostMutation();
 
   useEffect(() => {
     if (initialPost) {
-      setType(initialPost.type);
       setContent(initialPost.content);
       setImages(initialPost.images || []);
-      setProductIds(initialPost.productIds?.length ? initialPost.productIds : initialPost.productId ? [initialPost.productId] : []);
-      setPublishAt(initialPost.scheduled && initialPost.publishAt ? toLocalInput(initialPost.publishAt) : '');
+      setProductIds(initialPost.productIds ?? []);
     } else {
-      setType('ANNOUNCEMENT');
       setContent('');
       setImages([]);
       setProductIds([]);
-      setPublishAt('');
     }
     setImageUrlInput('');
   }, [initialPost, isOpen]);
@@ -92,27 +85,19 @@ export function SellerPostComposer({
         await updatePostMutation.mutateAsync({
           postId: initialPost.id,
           body: {
-            type,
             content: content.trim(),
             images,
             productIds,
-            ...(initialPost.scheduled ? { publishAt: publishAt ? new Date(publishAt).toISOString() : null } : {}),
           },
         });
         toast.success('Đã cập nhật bài đăng thành công');
       } else {
         await createPostMutation.mutateAsync({
-          type,
           content: content.trim(),
           images,
           productIds,
-          ...(publishAt ? { publishAt: new Date(publishAt).toISOString() } : {}),
         });
-        toast.success(
-          publishAt
-            ? `Đã hẹn đăng lúc ${new Date(publishAt).toLocaleString('vi-VN')}. Người theo dõi nhận thông báo khi bài lên.`
-            : 'Đã đăng bài thành công! Người theo dõi sẽ nhận được thông báo.',
-        );
+        toast.success('Đã đăng bài thành công! Người theo dõi sẽ nhận được thông báo.');
       }
 
       onSuccess?.();
@@ -150,62 +135,6 @@ export function SellerPostComposer({
         </div>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          {/* Post Type Selector */}
-          <div>
-            <label className="block text-xs font-bold text-ink mb-2">
-              Phân loại bài đăng
-            </label>
-            <div className="grid grid-cols-3 gap-2.5">
-              {[
-                {
-                  id: 'NEW_PRODUCT' as const,
-                  label: 'HÀNG MỚI VỀ',
-                  desc: 'Gắn kèm sản phẩm bán ngay',
-                  icon: Sparkles,
-                  iconColor: 'text-emerald-600 bg-emerald-50 border-emerald-200',
-                },
-                {
-                  id: 'ANNOUNCEMENT' as const,
-                  label: 'THÔNG BÁO & ƯU ĐÃI',
-                  desc: 'Mở bán, lịch hẹn, cập nhật',
-                  icon: Rss,
-                  iconColor: 'text-amber-700 bg-amber-50 border-amber-200',
-                },
-                {
-                  id: 'STORY' as const,
-                  label: 'HẬU TRƯỜNG & CHẾ TÁC',
-                  desc: 'Nhật ký xưởng, nghệ nhân',
-                  icon: Layers,
-                  iconColor: 'text-purple-600 bg-purple-50 border-purple-200',
-                },
-              ].map((item) => {
-                const Icon = item.icon;
-                const isActive = type === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setType(item.id)}
-                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer shadow-2xs ${
-                      isActive
-                        ? 'border-accent bg-white ring-1 ring-accent/30 shadow-xs'
-                        : 'border-line bg-stone-50/70 hover:bg-white hover:border-line-strong'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className={`p-1.5 rounded-lg border text-xs ${item.iconColor}`}>
-                        <Icon size={13} />
-                      </span>
-                      {isActive && <span className="h-2 w-2 rounded-full bg-accent" />}
-                    </div>
-                    <p className="font-bold text-xs tracking-tight text-ink">{item.label}</p>
-                    <p className="text-[11px] text-ink-soft mt-0.5 leading-snug">{item.desc}</p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           {/* Content Area */}
           <div>
             <label className="block text-xs font-bold text-ink mb-1.5">
@@ -228,7 +157,7 @@ export function SellerPostComposer({
             </label>
             <div className="max-h-40 overflow-y-auto rounded-xl border border-line bg-white p-2 text-xs shadow-2xs">
               {myProducts.map((prod) => {
-                const name = pickName(prod.translations) || prod.sku;
+                const name = prod.name;
                 const checked = productIds.includes(prod.id);
                 return (
                   <label key={prod.id} className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 hover:bg-paper-emit">
@@ -239,27 +168,13 @@ export function SellerPostComposer({
                       onChange={() => setProductIds((ids) => (checked ? ids.filter((x) => x !== prod.id) : [...ids, prod.id]))}
                     />
                     <span className="min-w-0 flex-1 truncate text-ink">{name}</span>
-                    <span className="text-ink-soft">{formatVND(prod.basePrice)}</span>
+                    <span className="text-ink-soft">{formatVND(prod.price)}</span>
                   </label>
                 );
               })}
               {!myProducts.length && <p className="px-1.5 py-1 text-ink-soft">Shop chưa có sản phẩm.</p>}
             </div>
           </div>
-
-          {/* GĐ7.5: hẹn giờ đăng */}
-          {(!isEditing || initialPost?.scheduled) && (
-            <div>
-              <label className="block text-xs font-bold text-ink mb-1.5">Hẹn giờ đăng (tùy chọn)</label>
-              <input
-                type="datetime-local"
-                value={publishAt}
-                onChange={(e) => setPublishAt(e.target.value)}
-                className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-xs text-ink outline-none focus:border-accent"
-              />
-              <p className="mt-1 text-[11px] text-ink-soft">Bỏ trống để đăng ngay. Hẹn trong vòng 30 ngày; người theo dõi nhận thông báo lúc bài lên.</p>
-            </div>
-          )}
 
           {/* Image URLs */}
           <div>
@@ -346,11 +261,4 @@ export function SellerPostComposer({
       </div>
     </div>
   );
-}
-
-/** ISO → giá trị cho ô datetime-local (giờ máy người dùng). */
-function toLocalInput(iso: string) {
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }

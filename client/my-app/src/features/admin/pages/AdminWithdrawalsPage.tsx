@@ -293,7 +293,6 @@ export function AdminWithdrawalsPage() {
                       {w.note ? ` · ${w.note}` : ''}
                     </p>
                     {w.bankReference && <p className="mt-0.5 text-xs text-emerald-700">Mã GD {w.bankReference}</p>}
-                    {w.failureReason && <p className="mt-0.5 text-xs text-error">Lỗi: {w.failureReason}</p>}
                   </div>
                   {w.status === 'PENDING' && (
                     <div className="flex shrink-0 gap-2">

@@ -78,7 +78,7 @@ export function BogoPage() {
                   <Link to={`/products/${product.id}`} className="block aspect-square overflow-hidden bg-gray-100">
                     <img
                       src={imageUrl(firstSkuImage(product.skus))}
-                      alt={product.translations?.[0]?.name}
+                      alt={product.name}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     />
                   </Link>
@@ -87,14 +87,14 @@ export function BogoPage() {
                 <div className="p-5 flex flex-col flex-1">
                   <Link to={`/products/${product.id}`}>
                     <h3 className="font-medium text-ink line-clamp-2 mb-3 group-hover:text-rose-500 transition-colors h-11 leading-snug">
-                      {product.translations?.[0]?.name}
+                      {product.name}
                     </h3>
                   </Link>
                   
                   <div className="mt-auto">
                     <div className="flex items-center gap-2 mb-4">
                       <span className="text-xl font-bold text-rose-500">
-                        {formatVND(product.basePrice)}
+                        {formatVND(product.price)}
                       </span>
                     </div>
                     

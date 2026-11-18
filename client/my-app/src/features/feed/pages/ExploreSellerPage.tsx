@@ -95,9 +95,9 @@ export function ExploreSellerPage() {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {featuredSellers.map((seller) => {
-                  const shopName = seller.shopName || seller.name;
-                  const avatar = seller.shopSetting?.logo || seller.avatar;
-                  const banner = seller.shopSetting?.banner;
+                  const shopName = seller.shop?.name || seller.name;
+                  const avatar = seller.shop?.logo || seller.avatar;
+                  const banner = seller.shop?.banner;
 
                   return (
                     <div
@@ -141,18 +141,18 @@ export function ExploreSellerPage() {
                             {shopName}
                           </Link>
                           <p className="mt-1 line-clamp-2 text-xs text-ink-soft leading-relaxed min-h-[32px]">
-                            {seller.shopSetting?.description || 'Gian hàng chính hãng trên sàn'}
+                            {seller.shop?.description || 'Gian hàng chính hãng trên sàn'}
                           </p>
 
                           <div className="mt-3 flex items-center gap-3 text-xs text-ink-soft">
                             <span className="flex items-center gap-1 font-medium">
                               <Users size={12} className="text-accent" />
-                              {seller._count.sellerFollowers} follower
+                              {seller._count.followers} follower
                             </span>
                             <span>•</span>
                             <span className="flex items-center gap-1">
                               <Package size={12} />
-                              {seller._count.createdProducts} SP
+                              {seller._count.products} SP
                             </span>
                           </div>
                         </div>
@@ -213,8 +213,8 @@ export function ExploreSellerPage() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {exploreSellers.map((seller) => {
-                const shopName = seller.shopName || seller.name;
-                const avatar = seller.shopSetting?.logo || seller.avatar;
+                const shopName = seller.shop?.name || seller.name;
+                const avatar = seller.shop?.logo || seller.avatar;
 
                 return (
                   <div
@@ -247,13 +247,13 @@ export function ExploreSellerPage() {
                           {shopName}
                         </Link>
                         <p className="line-clamp-2 text-xs text-ink-soft mt-0.5">
-                          {seller.shopSetting?.description || 'Gian hàng uy tín'}
+                          {seller.shop?.description || 'Gian hàng uy tín'}
                         </p>
 
                         <div className="mt-2 flex items-center gap-3 text-xs text-ink-soft">
-                          <span>{seller._count.sellerFollowers} follower</span>
+                          <span>{seller._count.followers} follower</span>
                           <span>•</span>
-                          <span>{seller._count.createdProducts} sản phẩm</span>
+                          <span>{seller._count.products} sản phẩm</span>
                         </div>
                       </div>
                     </div>

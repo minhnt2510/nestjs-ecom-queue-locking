@@ -7,11 +7,7 @@ export interface CompletenessInput {
   name: string;
   description: string;
   categoryCount: number;
-  skus: Array<{
-    images: unknown;
-    weightGram: number | null;
-    sellerSku: string | null;
-  }>;
+  skus: Array<{ image: string | null }>;
 }
 
 export interface CompletenessResult {
@@ -19,15 +15,11 @@ export interface CompletenessResult {
   missing: Array<{ key: string; label: string; points: number }>;
 }
 
-const imagesOf = (v: unknown): string[] =>
-  Array.isArray(v)
-    ? v.filter((x): x is string => typeof x === 'string' && x.length > 0)
-    : [];
-
-/** GĐ5.7: 100 điểm chia theo 6 tiêu chí; trả cả gợi ý cần bổ sung (điểm cao trước). */
+/** GĐ5.7: 100 điểm chia theo 4 tiêu chí; trả cả gợi ý cần bổ sung (điểm cao trước). */
 export function completeness(p: CompletenessInput): CompletenessResult {
-  const distinctImages = new Set(p.skus.flatMap((s) => imagesOf(s.images)))
-    .size;
+  const distinctImages = new Set(
+    p.skus.map((s) => s.image).filter((x): x is string => !!x),
+  ).size;
   const checks: Array<{
     key: string;
     label: string;
@@ -37,38 +29,26 @@ export function completeness(p: CompletenessInput): CompletenessResult {
     {
       key: 'images',
       label: 'Thêm đủ 3 ảnh sản phẩm trở lên',
-      points: 20,
+      points: 30,
       ok: distinctImages >= 3,
     },
     {
       key: 'description',
       label: 'Viết mô tả từ 100 ký tự',
-      points: 20,
+      points: 25,
       ok: p.description.trim().length >= 100,
-    },
-    {
-      key: 'weight',
-      label: 'Nhập cân nặng cho mọi phân loại (để tính phí ship)',
-      points: 20,
-      ok: p.skus.length > 0 && p.skus.every((s) => (s.weightGram ?? 0) > 0),
     },
     {
       key: 'category',
       label: 'Gắn ít nhất một danh mục',
-      points: 15,
+      points: 20,
       ok: p.categoryCount > 0,
     },
     {
       key: 'name',
       label: 'Đặt tên dài 10–120 ký tự',
-      points: 15,
+      points: 25,
       ok: p.name.trim().length >= 10 && p.name.trim().length <= 120,
-    },
-    {
-      key: 'sellerSku',
-      label: 'Đặt mã SKU riêng cho mọi phân loại',
-      points: 10,
-      ok: p.skus.length > 0 && p.skus.every((s) => !!s.sellerSku?.trim()),
     },
   ];
   const score = checks.filter((c) => c.ok).reduce((n, c) => n + c.points, 0);
@@ -83,9 +63,6 @@ export interface SkuCurrent {
   id: number;
   price: number;
   stock: number;
-  lowStockThreshold: number | null;
-  weightGram: number | null;
-  sellerSku: string | null;
   deleted: boolean;
 }
 
@@ -95,13 +72,9 @@ export interface SkuChange {
   stock?: number;
   /** Tồn seller đang thấy khi sửa; bắt buộc nếu đổi tồn. */
   expectedStock?: number;
-  lowStockThreshold?: number | null;
-  weightGram?: number | null;
-  sellerSku?: string | null;
 }
 
-export type ChangeField =
-  'price' | 'stock' | 'lowStockThreshold' | 'weightGram' | 'sellerSku';
+export type ChangeField = 'price' | 'stock';
 
 export interface ChangePreview {
   skuId: number;
@@ -116,14 +89,12 @@ export interface ChangePreview {
 
 /**
  * GĐ5.3: so dòng sửa với hiện trạng. Lỗi khi: SKU không thuộc shop/đã xóa, giá ≤ 0, tồn âm,
- * tồn đã đổi so với lúc seller xem, mã SKU trùng trong shop (`takenSellerSkus`: mã → skuId đang dùng).
+ * tồn đã đổi so với lúc seller xem.
  */
 export function previewChanges(
   changes: SkuChange[],
   current: Map<number, SkuCurrent>,
-  takenSellerSkus: Map<string, number>,
 ): ChangePreview[] {
-  const seenSku = new Map<string, number>();
   return changes.map((c) => {
     const errors: string[] = [];
     const diff: ChangePreview['diff'] = [];
@@ -156,51 +127,6 @@ export function previewChanges(
         before: c.expectedStock ?? cur.stock,
         after: c.stock,
       });
-    }
-    if (
-      c.lowStockThreshold !== undefined &&
-      c.lowStockThreshold !== cur.lowStockThreshold
-    ) {
-      if (
-        c.lowStockThreshold !== null &&
-        (!Number.isInteger(c.lowStockThreshold) || c.lowStockThreshold < 0)
-      )
-        errors.push('Ngưỡng sắp hết phải ≥ 0');
-      diff.push({
-        field: 'lowStockThreshold',
-        before: cur.lowStockThreshold,
-        after: c.lowStockThreshold,
-      });
-    }
-    if (c.weightGram !== undefined && c.weightGram !== cur.weightGram) {
-      if (
-        c.weightGram !== null &&
-        (!Number.isInteger(c.weightGram) ||
-          c.weightGram <= 0 ||
-          c.weightGram > 100_000)
-      )
-        errors.push('Cân nặng 1–100.000 g');
-      diff.push({
-        field: 'weightGram',
-        before: cur.weightGram,
-        after: c.weightGram,
-      });
-    }
-    if (c.sellerSku !== undefined) {
-      const next = c.sellerSku?.trim() || null;
-      if (next !== cur.sellerSku) {
-        if (next) {
-          const owner = takenSellerSkus.get(next);
-          if (owner !== undefined && owner !== c.skuId)
-            errors.push(`Mã SKU "${next}" đã dùng cho SKU #${owner}`);
-          const dup = seenSku.get(next);
-          if (dup !== undefined && dup !== c.skuId)
-            errors.push(`Mã SKU "${next}" bị lặp trong lần sửa này`);
-          seenSku.set(next, c.skuId);
-          if (next.length > 64) errors.push('Mã SKU tối đa 64 ký tự');
-        }
-        diff.push({ field: 'sellerSku', before: cur.sellerSku, after: next });
-      }
     }
     return { skuId: c.skuId, ok: errors.length === 0, errors, diff };
   });

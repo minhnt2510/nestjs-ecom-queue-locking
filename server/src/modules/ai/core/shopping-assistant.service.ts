@@ -6,10 +6,18 @@ import {
 } from './dto/ai.dto.js';
 import { mergeIntent } from './shopping-intent.js';
 import { LlmClient } from './llm.client.js';
-import { toText } from '../../../common/utils/to-text.js';
 import { SearchIntentService } from './search-intent.service.js';
 
 /** Trợ lý mua sắm: hiểu câu hỏi, tìm sản phẩm phù hợp và trả lời người mua. */
+/** Mức giảm của voucher để hiển thị: "10%" hoặc "30.000đ". */
+const discountText = (p: {
+  discountType: string | null;
+  discountValue: number | null;
+}) =>
+  p.discountType === 'AMOUNT'
+    ? `${(p.discountValue ?? 0).toLocaleString('vi-VN')}đ`
+    : `${p.discountValue ?? 0}%`;
+
 @Injectable()
 export class ShoppingAssistantService {
   private readonly logger = new Logger(ShoppingAssistantService.name);
@@ -295,11 +303,10 @@ Trả về JSON DUY NHẤT:
           : {}),
       },
       include: {
-        translations: { take: 1 },
         skus: {
           orderBy: { id: 'asc' },
           where: { deletedAt: null },
-          select: { price: true, images: true, stock: true },
+          select: { price: true, image: true, stock: true },
           take: 1,
         },
       },
@@ -330,11 +337,10 @@ Trả về JSON DUY NHẤT:
               : {}),
           },
           include: {
-            translations: { take: 1 },
             skus: {
               orderBy: { id: 'asc' },
               where: { deletedAt: null },
-              select: { price: true, images: true, stock: true },
+              select: { price: true, image: true, stock: true },
               take: 1,
             },
           },
@@ -355,11 +361,10 @@ Trả về JSON DUY NHẤT:
           OR: primaryConditions,
         },
         include: {
-          translations: { take: 1 },
           skus: {
             orderBy: { id: 'asc' },
             where: { deletedAt: null },
-            select: { price: true, images: true, stock: true },
+            select: { price: true, image: true, stock: true },
             take: 1,
           },
         },
@@ -371,12 +376,15 @@ Trả về JSON DUY NHẤT:
     const promotions = await this.prisma.promotion.findMany({
       where: {
         isActive: true,
-        deletedAt: null,
+        type: 'VOUCHER',
+        code: { not: null },
+        OR: [{ endAt: null }, { endAt: { gt: new Date() } }],
       },
       select: {
         code: true,
         name: true,
-        discountPercent: true,
+        discountType: true,
+        discountValue: true,
       },
       take: 5,
     });
@@ -388,7 +396,7 @@ Trả về JSON DUY NHẤT:
       const itemsList = matchedProducts
         .map((p) => {
           const sku = p.skus[0];
-          const pName = p.translations[0]?.name || `Sản phẩm #${p.id}`;
+          const pName = p.name || `Sản phẩm #${p.id}`;
           return `- ID ${p.id}: "${pName}" (Giá: ${(sku?.price || 0).toLocaleString('vi-VN')}đ, Kho: ${sku?.stock || 0})`;
         })
         .join('\n');
@@ -399,7 +407,7 @@ ${itemsList}`;
       const itemsList = relatedProducts
         .map((p) => {
           const sku = p.skus[0];
-          const pName = p.translations[0]?.name || `Sản phẩm #${p.id}`;
+          const pName = p.name || `Sản phẩm #${p.id}`;
           return `- ID ${p.id}: "${pName}" (Giá: ${(sku?.price || 0).toLocaleString('vi-VN')}đ, Kho: ${sku?.stock || 0})`;
         })
         .join('\n');
@@ -422,7 +430,7 @@ YÊU CẦU ĐẶC BIỆT CHO BẠN: Bạn PHẢI nói thật và lịch sự r�
     const voucherBrief = promotions
       .map(
         (pr) =>
-          `- Mã [${pr.code || 'VOUCHER'}]: Giảm ${pr.discountPercent}% (${pr.name})`,
+          `- Mã [${pr.code || 'VOUCHER'}]: Giảm ${discountText(pr)} (${pr.name})`,
       )
       .join('\n');
 
@@ -511,13 +519,10 @@ Hãy trả về JSON đúng định dạng:
       .filter((p) => (parsed.suggestedProductIds || []).includes(p.id))
       .map((p) => {
         const sku = p.skus[0];
-        let imgUrl: string | null = null;
-        if (sku?.images && Array.isArray(sku.images) && sku.images.length > 0) {
-          imgUrl = toText(sku.images[0]);
-        }
+        const imgUrl = sku?.image ?? null;
         return {
           id: p.id,
-          name: p.translations[0]?.name || `Sản phẩm #${p.id}`,
+          name: p.name || `Sản phẩm #${p.id}`,
           price: sku?.price || 0,
           image: imgUrl,
         };
@@ -527,13 +532,10 @@ Hãy trả về JSON đúng định dạng:
     if (suggestedProducts.length === 0 && matchedProducts.length > 0) {
       suggestedProducts = matchedProducts.slice(0, 4).map((p) => {
         const sku = p.skus[0];
-        let imgUrl: string | null = null;
-        if (sku?.images && Array.isArray(sku.images) && sku.images.length > 0) {
-          imgUrl = toText(sku.images[0]);
-        }
+        const imgUrl = sku?.image ?? null;
         return {
           id: p.id,
-          name: p.translations[0]?.name || `Sản phẩm #${p.id}`,
+          name: p.name || `Sản phẩm #${p.id}`,
           price: sku?.price || 0,
           image: imgUrl,
         };
@@ -541,13 +543,10 @@ Hãy trả về JSON đúng định dạng:
     } else if (suggestedProducts.length === 0 && relatedProducts.length > 0) {
       suggestedProducts = relatedProducts.slice(0, 3).map((p) => {
         const sku = p.skus[0];
-        let imgUrl: string | null = null;
-        if (sku?.images && Array.isArray(sku.images) && sku.images.length > 0) {
-          imgUrl = toText(sku.images[0]);
-        }
+        const imgUrl = sku?.image ?? null;
         return {
           id: p.id,
-          name: p.translations[0]?.name || `Sản phẩm #${p.id}`,
+          name: p.name || `Sản phẩm #${p.id}`,
           price: sku?.price || 0,
           image: imgUrl,
         };
@@ -561,7 +560,7 @@ Hãy trả về JSON đúng định dạng:
       )
       .map((pr) => ({
         code: pr.code || '',
-        discount: `${pr.discountPercent}%`,
+        discount: discountText(pr),
         description: pr.name,
       }));
 
@@ -578,12 +577,7 @@ Hãy trả về JSON đúng định dạng:
   /** Id các danh mục có tên khớp (chứa hoặc bằng) chuỗi, không phân biệt hoa thường. */
   private async categoryIdsByName(name: string, mode: 'contains' | 'equals') {
     const rows = await this.prisma.category.findMany({
-      where: {
-        deletedAt: null,
-        translations: {
-          some: { name: { [mode]: name, mode: 'insensitive' } },
-        },
-      },
+      where: { name: { [mode]: name.trim(), mode: 'insensitive' } },
       select: { id: true },
     });
     return rows.map((r) => r.id);

@@ -164,12 +164,7 @@ export class SellerReturnsController {
     @Body() dto: ShopDisputeReturnDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.shopReturns.shopDispute(
-      id,
-      user.shopId,
-      dto.note,
-      dto.images ?? [],
-    );
+    return this.shopReturns.shopDispute(id, user.shopId, dto.note);
   }
 
   @Post(':id/receive')

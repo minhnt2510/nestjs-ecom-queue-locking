@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import type { Prisma } from '../../../../generated/prisma/client.js';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
-import { approvalIssues, statusAt } from './campaign.core.js';
+import { approvalIssues, slotOf, statusAt } from './campaign.core.js';
 import { CampaignService } from './campaign.service.js';
 
 type Tx = Prisma.TransactionClient;
@@ -28,7 +28,7 @@ export class CampaignReviewService {
   ) {
     const reg = await this.prisma.campaignRegistration.findUnique({
       where: { id: registrationId },
-      include: { campaign: true, slot: true },
+      include: { campaign: true, sku: { select: { productId: true } } },
     });
     if (!reg) throw new NotFoundException('Không tìm thấy đăng ký.');
     if (reg.status !== 'PENDING')
@@ -42,9 +42,6 @@ export class CampaignReviewService {
         where: { id: reg.id, status: 'PENDING' },
         data: {
           status: 'REJECTED',
-          reviewNote: note.trim(),
-          reviewedById: adminId,
-          reviewedAt: now,
         },
       });
       if (set.count !== 1)
@@ -61,7 +58,7 @@ export class CampaignReviewService {
     const sku = await this.core.skuFacts(reg.skuId);
     const issues = approvalIssues({
       campaignStatus: statusAt(reg.campaign, now),
-      slot: reg.slot,
+      slot: slotOf(reg.campaign),
       sku: sku.facts,
       input: { campaignPrice: reg.campaignPrice, quota: reg.quota },
       now,
@@ -73,16 +70,12 @@ export class CampaignReviewService {
         where: { id: reg.id, status: 'PENDING' },
         data: {
           status: 'APPROVED',
-          reviewNote: note?.trim() || null,
-          reviewedById: adminId,
-          reviewedAt: now,
         },
       });
       if (set.count !== 1)
         throw new ConflictException('Đăng ký vừa được xử lý bởi người khác.');
       const promotionId = await this.slotPromotion(
         tx,
-        reg.slot,
         reg.campaign,
         reg.sellerId,
       );
@@ -96,8 +89,8 @@ export class CampaignReviewService {
         },
       });
       await tx.$executeRaw`
-        UPDATE "Promotion" SET "productIds" = array_append("productIds", ${reg.productId}::int)
-         WHERE "id" = ${promotionId} AND NOT (${reg.productId}::int = ANY("productIds"))`;
+        UPDATE "Promotion" SET "productIds" = array_append("productIds", ${reg.sku.productId}::int)
+         WHERE "id" = ${promotionId} AND NOT (${reg.sku.productId}::int = ANY("productIds"))`;
       await tx.campaignRegistration.update({
         where: { id: reg.id },
         data: { promotionId },
@@ -112,32 +105,27 @@ export class CampaignReviewService {
     return this.core.registration(reg.id);
   }
 
-  /** Promotion FLASH_SALE của shop cho khung giờ (tạo nếu chưa có). Khóa dòng khung giờ để không tạo trùng. */
+  /** Promotion FLASH_SALE của shop cho chiến dịch (tạo nếu chưa có). Khóa dòng chiến dịch để không tạo trùng. */
   private async slotPromotion(
     tx: Tx,
-    slot: { id: number; label: string | null; startAt: Date; endAt: Date },
-    campaign: { name: string },
+    campaign: { id: number; name: string; startAt: Date; endAt: Date },
     sellerId: number,
   ) {
-    await tx.$queryRaw`SELECT "id" FROM "CampaignSlot" WHERE "id" = ${slot.id} FOR UPDATE`;
+    await tx.$queryRaw`SELECT "id" FROM "Campaign" WHERE "id" = ${campaign.id} FOR UPDATE`;
     const existing = await tx.promotion.findFirst({
-      where: {
-        campaignSlotId: slot.id,
-        createdById: sellerId,
-        deletedAt: null,
-      },
+      where: { campaignId: campaign.id, sellerId },
       select: { id: true },
     });
     if (existing) return existing.id;
     const created = await tx.promotion.create({
       data: {
-        name: `[Sàn] ${campaign.name}${slot.label ? ` · ${slot.label}` : ''}`,
+        name: `[Sàn] ${campaign.name}`,
         type: 'FLASH_SALE',
-        startAt: slot.startAt,
-        endAt: slot.endAt,
+        startAt: campaign.startAt,
+        endAt: campaign.endAt,
         isActive: true,
-        createdById: sellerId,
-        campaignSlotId: slot.id,
+        sellerId,
+        campaignId: campaign.id,
       },
       select: { id: true },
     });

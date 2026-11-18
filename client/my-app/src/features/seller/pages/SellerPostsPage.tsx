@@ -6,15 +6,12 @@ import {
   Plus,
   Trash2,
   Edit3,
-  Pin,
   Heart,
-  Eye,
   Search,
   ExternalLink,
   ShoppingBag,
   AlertTriangle,
   Sparkles,
-  Layers,
   X,
   Lightbulb,
 } from 'lucide-react';
@@ -22,9 +19,7 @@ import { toast } from 'sonner';
 import {
   useMySellerPosts,
   useDeletePostMutation,
-  useTogglePinPostMutation,
   type SellerPostItem,
-  type SellerPostType,
 } from '../../feed/lib/api';
 import { SellerPostComposer } from '../components/SellerPostComposer';
 import { formatDateTime, formatVND } from '../../../shared/lib/format';
@@ -33,12 +28,10 @@ export function SellerPostsPage() {
   const [composerOpen, setComposerOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<SellerPostItem | null>(null);
   const [deletingPostId, setDeletingPostId] = useState<number | null>(null);
-  const [activeFilter, setActiveFilter] = useState<'ALL' | 'PINNED' | SellerPostType>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
   const { data: postsData, isLoading, refetch } = useMySellerPosts(1, 50);
   const deleteMutation = useDeletePostMutation();
-  const togglePinMutation = useTogglePinPostMutation();
 
   const posts = useMemo(() => postsData?.data ?? [], [postsData]);
   const total = postsData?.total ?? 0;
@@ -46,28 +39,23 @@ export function SellerPostsPage() {
   // Filter & Search logic
   const filteredPosts = useMemo(() => {
     return posts.filter((post) => {
-      // Type / Pin filter
-      if (activeFilter === 'PINNED' && !post.isPinned) return false;
-      if (activeFilter !== 'ALL' && activeFilter !== 'PINNED' && post.type !== activeFilter) return false;
-
       // Keyword search
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchContent = post.content.toLowerCase().includes(q);
-        const matchProduct = post.product?.translations[0]?.name.toLowerCase().includes(q);
+        const matchProduct = post.products.some((p) => p.name.toLowerCase().includes(q));
         return matchContent || matchProduct;
       }
       return true;
     });
-  }, [posts, activeFilter, searchQuery]);
+  }, [posts, searchQuery]);
 
   // Aggregate stats
-  const pinnedCount = useMemo(() => posts.filter((p) => p.isPinned).length, [posts]);
   const totalLikes = useMemo(
     () => posts.reduce((sum, p) => sum + (p.likesCount || 0), 0),
     [posts]
   );
-  const attachedProductsCount = useMemo(() => posts.filter((p) => !!p.productId).length, [posts]);
+  const attachedProductsCount = useMemo(() => posts.filter((p) => p.productIds.length > 0).length, [posts]);
 
   const handleOpenCreate = () => {
     setEditingPost(null);
@@ -77,15 +65,6 @@ export function SellerPostsPage() {
   const handleOpenEdit = (post: SellerPostItem) => {
     setEditingPost(post);
     setComposerOpen(true);
-  };
-
-  const handleTogglePin = async (postId: number) => {
-    try {
-      await togglePinMutation.mutateAsync(postId);
-      toast.success('Đã cập nhật trạng thái ghim bài viết');
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Không thể thay đổi trạng thái ghim');
-    }
   };
 
   const handleConfirmDelete = async () => {
@@ -99,31 +78,6 @@ export function SellerPostsPage() {
     }
   };
 
-  const renderTypeBadge = (type: SellerPostType) => {
-    switch (type) {
-      case 'NEW_PRODUCT':
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200/80">
-            <Sparkles size={11} className="text-emerald-600 shrink-0" />
-            Hàng mới về
-          </span>
-        );
-      case 'ANNOUNCEMENT':
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 border border-amber-300/80 shadow-2xs">
-            <Rss size={11} className="text-amber-700 shrink-0" />
-            Thông báo &amp; Ưu đãi
-          </span>
-        );
-      case 'STORY':
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2.5 py-0.5 text-[11px] font-semibold text-purple-700 border border-purple-200/80">
-            <Layers size={11} className="text-purple-600 shrink-0" />
-            Hậu trường &amp; Chế tác
-          </span>
-        );
-    }
-  };
 
   return (
     <div className="mx-auto max-w-7xl space-y-5 pb-12">
@@ -155,34 +109,6 @@ export function SellerPostsPage() {
         <div className="space-y-4">
           {/* Filter Bar & Search Card */}
           <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-xs p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            {/* Filter Tabs (Single Row Scrollable, Never Wrap) */}
-            <div className="flex items-center gap-1 overflow-x-auto whitespace-nowrap flex-nowrap no-scrollbar py-0.5">
-              {[
-                { key: 'ALL', label: `Tất cả (${posts.length})` },
-                { key: 'PINNED', label: `Đã ghim (${pinnedCount})` },
-                { key: 'NEW_PRODUCT', label: 'Hàng mới' },
-                { key: 'ANNOUNCEMENT', label: 'Thông báo' },
-                { key: 'STORY', label: 'Hậu trường' },
-              ].map((tab) => {
-                const isActive = activeFilter === tab.key;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => setActiveFilter(tab.key as any)}
-                    className={clsx(
-                      'rounded-xl px-3 py-1.5 text-xs font-semibold transition-all shrink-0',
-                      isActive
-                        ? 'bg-accent text-white shadow-2xs'
-                        : 'text-ink-soft hover:bg-stone-100 hover:text-ink'
-                    )}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-
             {/* Search Input */}
             <div className="relative min-w-0 sm:w-56 shrink-0">
               <Search
@@ -242,59 +168,29 @@ export function SellerPostsPage() {
           ) : (
             <div className="space-y-4">
               {filteredPosts.map((post) => {
-                const product = post.product;
-                const productName = product?.translations[0]?.name;
-                const productPrice = product?.basePrice ?? 0;
-                const productImg = product?.skus[0]?.images?.[0] || '';
+                const product = post.products[0];
+                const productName = product?.name;
+                const productPrice = product?.price ?? 0;
+                const productImg = product?.image || '';
 
                 return (
                   <article
                     key={post.id}
                     className={clsx(
                       'rounded-2xl border bg-white transition-all overflow-hidden shadow-xs',
-                      post.isPinned
-                        ? 'border-accent/40 ring-1 ring-accent/20'
-                        : 'border-line hover:border-line-strong'
+                      'border-line hover:border-line-strong'
                     )}
                   >
                     {/* Post Card Header */}
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-stone-50/50 px-4 py-3 sm:px-5">
                       <div className="flex items-center gap-2.5 flex-wrap">
-                        {post.isPinned && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-accent text-white px-2.5 py-0.5 text-[11px] font-bold shadow-2xs">
-                            <Pin size={11} className="fill-white shrink-0" />
-                            Đã ghim
-                          </span>
-                        )}
-                        {post.scheduled && (
-                          <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">
-                            Hẹn đăng {post.publishAt ? formatDateTime(post.publishAt) : ''}
-                          </span>
-                        )}
-                        {renderTypeBadge(post.type)}
-                        <span className="text-stone-300 text-xs">•</span>
                         <span className="text-[11px] font-mono text-ink-soft">
-                          {formatDateTime(post.publishedAt ?? post.createdAt)}
+                          {formatDateTime(post.createdAt)}
                         </span>
                       </div>
 
                       {/* Actions */}
                       <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleTogglePin(post.id)}
-                          disabled={togglePinMutation.isPending}
-                          className={clsx(
-                            'inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-all shadow-2xs',
-                            post.isPinned
-                              ? 'border-accent text-accent bg-accent/5 hover:bg-accent/10'
-                              : 'border-line bg-white text-ink-soft hover:text-ink hover:border-line-strong'
-                          )}
-                          title={post.isPinned ? 'Bỏ ghim bài viết' : 'Ghim bài viết lên đầu'}
-                        >
-                          <Pin size={12} className={post.isPinned ? 'fill-accent' : ''} />
-                          <span>{post.isPinned ? 'Bỏ ghim' : 'Ghim'}</span>
-                        </button>
 
                         <button
                           type="button"
@@ -399,14 +295,6 @@ export function SellerPostsPage() {
                           <Heart size={14} className="text-rose-500 fill-rose-500/20 shrink-0" />
                           <span>{post.likesCount || 0} yêu thích</span>
                         </span>
-                        {/* GĐ7.6: lượt bấm sản phẩm và đơn đến từ bài */}
-                        <span className="flex items-center gap-1.5 font-medium" title="Lượt bấm vào sản phẩm trong bài">
-                          <Eye size={14} className="shrink-0" />
-                          <span>{post.stats?.clicks ?? post.clickCount ?? 0} lượt bấm</span>
-                        </span>
-                        <span className="font-medium" title="Đơn có nguồn từ bài này (không tính đơn hủy)">
-                          {post.stats?.orders ?? 0} đơn · {formatVND(post.stats?.revenue ?? 0)}
-                        </span>
                       </div>
 
                       <Link
@@ -445,17 +333,6 @@ export function SellerPostsPage() {
                   </span>
                 </div>
                 <div className="tnum text-xl font-extrabold text-ink tracking-tight">{total}</div>
-              </div>
-
-              {/* Stat 2 */}
-              <div className="p-3 rounded-xl bg-stone-50 border border-line/70">
-                <div className="flex items-center justify-between text-[11px] font-bold text-ink-soft mb-1">
-                  <span>Đã ghim</span>
-                  <span className="p-1.5 rounded-lg bg-amber-50 text-amber-700">
-                    <Pin size={14} />
-                  </span>
-                </div>
-                <div className="tnum text-xl font-extrabold text-amber-700 tracking-tight">{pinnedCount}</div>
               </div>
 
               {/* Stat 3 */}

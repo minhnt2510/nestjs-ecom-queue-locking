@@ -15,15 +15,13 @@ import {
   notificationControllerMarkRead,
   notificationControllerMarkAllRead
 } from '../../api/hooks';
-import { notificationLink, useNotificationConnection, useNotificationRealtime } from '../../features/notifications/lib/notification';
+import { useNotificationConnection, useNotificationRealtime } from '../../features/notifications/lib/notification';
 import { useAuth } from '../../features/auth/lib/AuthContext';
-import { getRoleName } from '../../features/auth/lib/roles';
 import { Dropdown } from '../../shared/ui/Dropdown';
 import clsx from 'clsx';
 
 export function NotificationDropdown() {
-  const { status, user } = useAuth();
-  const role = getRoleName(user?.role?.name);
+  const { status } = useAuth();
   const authenticated = status === 'authenticated';
   const queryClient = useQueryClient();
 
@@ -160,7 +158,8 @@ export function NotificationDropdown() {
               notifications.map((n) => {
                 const iconMeta = getNotificationIcon(n.type, n.title);
                 const IconComponent = iconMeta.icon;
-                const link = notificationLink(n.type, n.referenceId, n.referenceType, role);
+                // Trang đích do server tính theo vai trò người nhận
+                const link = n.link ?? '/notifications';
 
                 return (
                   <Link

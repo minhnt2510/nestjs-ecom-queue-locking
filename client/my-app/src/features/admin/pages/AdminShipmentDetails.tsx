@@ -26,12 +26,10 @@ export function AdminShipmentDetails({ shipment, loading, fetching, error, onRef
           <div><dt className="text-ink-soft">Hình thức giao</dt><dd>{shipment.provider === 'SIM' ? 'Đơn vị vận chuyển mô phỏng' : 'Shop tự giao'}</dd></div>
           <div><dt className="text-ink-soft">Mã vận đơn</dt><dd className="font-medium">{shipment.trackingCode || 'Chưa có mã'}</dd></div>
           <div><dt className="text-ink-soft">Trạng thái vận đơn</dt><dd className="font-medium">{shipmentStatusLabel(shipment.status)}</dd></div>
-          <div><dt className="text-ink-soft">Khối lượng</dt><dd>{shipment.weightGram} g</dd></div>
           <div><dt className="text-ink-soft">Phí vận chuyển</dt><dd>{formatVND(shipment.fee)}</dd></div>
           <div><dt className="text-ink-soft">Số tiền cần thu hộ</dt><dd>{formatVND(shipment.codAmount)}</dd></div>
         </dl>
         <p className="mt-4 text-xs text-ink-soft">Chỉ theo dõi hành trình đã ghi nhận; trạng thái vận đơn không xác nhận tiền đã được thu hoặc đối soát.</p>
-        {shipment.lastError && <p role="alert" className="mt-3 whitespace-pre-wrap break-words text-sm text-error">Thông tin cần kiểm tra: {shipment.lastError}</p>}
         {events.length ? <ol aria-label="Hành trình vận chuyển" className="mt-5 space-y-4">{events.map((event) => <li key={event.id} className="border-l-2 border-line pl-4 text-sm">
           <p className="font-medium">{shipmentStatusLabel(event.status)}</p>
           <time dateTime={event.occurredAt} className="mt-1 block text-xs text-ink-soft">{formatDateTime(event.occurredAt)}</time>

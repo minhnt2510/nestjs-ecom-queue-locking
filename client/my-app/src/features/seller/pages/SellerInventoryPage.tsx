@@ -162,7 +162,6 @@ export function SellerInventoryPage() {
               <thead className="border-b border-line bg-stone-50/90 text-[11px] font-semibold uppercase tracking-wider text-ink-soft/80">
                 <tr>
                   <th className="px-3.5 py-3">Sản phẩm / phân loại</th>
-                  <th className="px-3.5 py-3">Mã SKU</th>
                   <th className="px-3.5 py-3 text-right">Có thể bán</th>
                   <th className="px-3.5 py-3 text-right">Đang giữ</th>
                   <th className="px-3.5 py-3 text-right">Tồn thực</th>
@@ -182,7 +181,6 @@ export function SellerInventoryPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-3.5 py-2.5 font-mono text-[11px] text-ink-soft">{r.sellerSku ?? '—'}</td>
                     <td className="px-3.5 py-2.5 text-right">
                       <span className={clsx('tnum font-bold', r.available === 0 ? 'text-rose-600' : r.low ? 'text-amber-700' : 'text-ink')}>
                         {r.available}
@@ -342,15 +340,13 @@ function HistoryDialog({ row, onClose }: { row: Row; onClose: () => void }) {
                 <p className="font-semibold text-ink">{MOVEMENT_LABEL[m.type] ?? m.type}</p>
                 <p className="text-ink-soft">
                   {formatDateTime(m.createdAt)}
-                  {m.referenceType && ` · ${REFERENCE_LABEL[m.referenceType] ?? m.referenceType}${m.referenceId ? ` #${m.referenceId}` : ''}`}
+                  {m.refType && ` · ${REFERENCE_LABEL[m.refType] ?? m.refType}${m.refId ? ` #${m.refId}` : ''}`}
                 </p>
-                {m.reason && <p className="mt-0.5 truncate text-ink-soft" title={m.reason}>{m.reason}</p>}
               </div>
               <div className="shrink-0 text-right">
                 <p className={clsx('tnum font-bold', m.quantity > 0 ? 'text-emerald-700' : m.quantity < 0 ? 'text-rose-600' : 'text-ink-soft')}>
                   {m.quantity > 0 ? '+' : ''}{m.quantity}
                 </p>
-                <p className="tnum text-ink-soft">còn {m.stockAfter}</p>
               </div>
             </li>
           ))}

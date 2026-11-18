@@ -53,7 +53,7 @@ const printOrderSchema = z.object({
   status: z.string(),
   createdAt: z.coerce.string(),
   paymentMethod: z.string(),
-  totalAmount: z.number(),
+  total: z.number(),
   shippingName: z.string().nullable(),
   shippingPhone: z.string().nullable(),
   shippingAddress: z.string().nullable(),
@@ -63,7 +63,6 @@ const printOrderSchema = z.object({
       trackingCode: z.string().nullable(),
       status: z.string(),
       codAmount: z.number(),
-      weightGram: z.number(),
       fromProvinceCode: z.string().nullable(),
       toProvinceCode: z.string().nullable(),
     })
@@ -75,7 +74,6 @@ const printOrderSchema = z.object({
       skuValue: z.string(),
       quantity: z.number(),
       price: z.number(),
-      sellerSku: z.string().nullable(),
     }),
   ),
 });

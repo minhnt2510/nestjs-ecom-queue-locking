@@ -61,7 +61,7 @@ export function ReviewSection({
   const hasPurchasedAndDelivered = Boolean(
     ordersList.some((order) => {
       if (order.status !== 'DELIVERED') return false;
-      return order.snapshots?.some((snap) =>
+      return order.items?.some((snap) =>
         (productSkuIds?.length ? productSkuIds.includes(snap.skuId) : false) ||
         (productName ? snap.productName?.toLowerCase().includes(productName.toLowerCase()) : false),
       );

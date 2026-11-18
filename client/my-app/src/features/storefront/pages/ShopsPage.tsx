@@ -108,8 +108,8 @@ export function ShopsPage() {
                 '/uploads/feed/artisan_stories/artisan_05.jpg',
                 '/uploads/feed/artisan_stories/artisan_06.jpg',
               ];
-              const banner = shop.shopSetting?.banner || fallbackBanners[idx % fallbackBanners.length];
-              const logo = shop.shopSetting?.logo || shop.avatar;
+              const banner = shop.shop?.banner || fallbackBanners[idx % fallbackBanners.length];
+              const logo = shop.shop?.logo || shop.avatar;
 
               return (
                 <div
@@ -145,7 +145,7 @@ export function ShopsPage() {
                       {shop.shopName}
                     </h3>
                     <p className="mt-1 text-xs text-ink-soft line-clamp-2 min-h-8">
-                      {shop.shopSetting?.description || 'Chuyên cung cấp các sản phẩm chất lượng cao với dịch vụ tận tâm.'}
+                      {shop.shop?.description || 'Chuyên cung cấp các sản phẩm chất lượng cao với dịch vụ tận tâm.'}
                     </p>
 
                     {/* Stats */}

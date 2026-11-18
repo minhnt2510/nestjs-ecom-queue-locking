@@ -7,20 +7,6 @@ import { SellerApplicationStatus } from '../../../../generated/prisma/client.js'
 import { MailService } from '../../../core/mail/mail.service.js';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
 
-const SELECT = {
-  id: true,
-  email: true,
-  name: true,
-  phoneNumber: true,
-  shopName: true,
-  address: true,
-  citizenId: true,
-  sellerApplicationStatus: true,
-  sellerApplicationNote: true,
-  sellerAppliedAt: true,
-  sellerReviewedAt: true,
-} as const;
-
 const maskCitizenId = (v: string | null) =>
   v ? `${'•'.repeat(Math.max(0, v.length - 4))}${v.slice(-4)}` : null;
 
@@ -38,71 +24,82 @@ export class SellerApplicationService {
 
   async list(status: SellerApplicationStatus) {
     const [rows, grouped] = await Promise.all([
-      this.prisma.user.findMany({
-        where: { sellerApplicationStatus: status, deletedAt: null },
-        select: SELECT,
-        orderBy: { sellerAppliedAt: status === 'PENDING' ? 'asc' : 'desc' },
+      this.prisma.shop.findMany({
+        where: { applicationStatus: status },
+        include: {
+          seller: {
+            select: { id: true, email: true, name: true, phone: true },
+          },
+        },
+        orderBy: { createdAt: status === 'PENDING' ? 'asc' : 'desc' },
         take: 200,
       }),
-      this.prisma.user.groupBy({
-        by: ['sellerApplicationStatus'],
-        where: { sellerApplicationStatus: { not: null }, deletedAt: null },
+      this.prisma.shop.groupBy({
+        by: ['applicationStatus'],
         _count: { _all: true },
       }),
     ]);
-    const phones = [...new Set(rows.map((r) => r.phoneNumber))];
+    const phones = [...new Set(rows.map((r) => r.seller.phone))];
     const phoneUse = phones.length
       ? await this.prisma.user.groupBy({
-          by: ['phoneNumber'],
-          where: { phoneNumber: { in: phones }, deletedAt: null },
+          by: ['phone'],
+          where: { phone: { in: phones } },
           _count: { _all: true },
         })
       : [];
     const dupPhones = new Set(
-      phoneUse.filter((p) => p._count._all > 1).map((p) => p.phoneNumber),
+      phoneUse.filter((p) => p._count._all > 1).map((p) => p.phone),
     );
     const counts = { PENDING: 0, APPROVED: 0, REJECTED: 0 };
-    for (const g of grouped)
-      if (g.sellerApplicationStatus)
-        counts[g.sellerApplicationStatus] = g._count._all;
+    for (const g of grouped) counts[g.applicationStatus] = g._count._all;
     return {
       data: rows.map((r) => ({
-        id: r.id,
-        email: r.email,
-        name: r.name,
-        phoneNumber: r.phoneNumber,
-        shopName: r.shopName,
-        address: r.address,
+        id: r.seller.id,
+        email: r.seller.email,
+        name: r.seller.name,
+        phone: r.seller.phone,
+        shopName: r.name,
+        address: r.pickupAddress,
         citizenIdMasked: maskCitizenId(r.citizenId),
-        status: r.sellerApplicationStatus!,
-        note: r.sellerApplicationNote,
-        appliedAt: r.sellerAppliedAt,
-        reviewedAt: r.sellerReviewedAt,
-        duplicatePhone: dupPhones.has(r.phoneNumber),
+        status: r.applicationStatus,
+        note: r.applicationNote,
+        appliedAt: r.createdAt,
+        reviewedAt: r.applicationStatus === 'PENDING' ? null : r.updatedAt,
+        duplicatePhone: dupPhones.has(r.seller.phone),
       })),
       counts,
     };
   }
 
-  async approve(id: number, adminId: number, note?: string) {
-    const user = await this.mustGetPending(id);
-    const updated = await this.prisma.user.updateMany({
-      where: { id, sellerApplicationStatus: 'PENDING' },
-      data: {
-        status: 'ACTIVE',
-        sellerApplicationStatus: 'APPROVED',
-        sellerApplicationNote: note?.trim() || null,
-        sellerReviewedAt: new Date(),
-        sellerReviewedById: adminId,
-        updatedById: adminId,
-      },
+  /** Đổi trạng thái hồ sơ chỉ khi còn PENDING, cùng lúc mở/khóa tài khoản. */
+  private async decide(
+    id: number,
+    applicationStatus: 'APPROVED' | 'REJECTED',
+    note: string | null,
+  ) {
+    await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.shop.updateMany({
+        where: { sellerId: id, applicationStatus: 'PENDING' },
+        data: { applicationStatus, applicationNote: note },
+      });
+      if (updated.count !== 1)
+        throw new BadRequestException('Hồ sơ vừa được xử lý bởi người khác.');
+      await tx.user.update({
+        where: { id },
+        data: {
+          status: applicationStatus === 'APPROVED' ? 'ACTIVE' : 'BLOCKED',
+        },
+      });
     });
-    if (updated.count !== 1)
-      throw new BadRequestException('Hồ sơ vừa được xử lý bởi người khác.');
+  }
+
+  async approve(id: number, _adminId: number, note?: string) {
+    const user = await this.mustGetPending(id);
+    await this.decide(id, 'APPROVED', note?.trim() || null);
     void this.mail
       .sendNoticeEmail(user.email, {
         subject: 'Hồ sơ mở shop đã được duyệt',
-        heading: `Chúc mừng ${user.shopName ?? user.name}!`,
+        heading: `Chúc mừng ${user.shopName}!`,
         lines: [
           'Sàn đã duyệt hồ sơ mở shop của bạn. Bạn có thể đăng nhập và bắt đầu đăng sản phẩm.',
           ...(note?.trim() ? [`Ghi chú từ sàn: ${note.trim()}`] : []),
@@ -113,25 +110,13 @@ export class SellerApplicationService {
     return { success: true };
   }
 
-  async reject(id: number, adminId: number, reason: string) {
+  async reject(id: number, _adminId: number, reason: string) {
     const user = await this.mustGetPending(id);
-    const updated = await this.prisma.user.updateMany({
-      where: { id, sellerApplicationStatus: 'PENDING' },
-      data: {
-        status: 'BLOCKED',
-        sellerApplicationStatus: 'REJECTED',
-        sellerApplicationNote: reason.trim(),
-        sellerReviewedAt: new Date(),
-        sellerReviewedById: adminId,
-        updatedById: adminId,
-      },
-    });
-    if (updated.count !== 1)
-      throw new BadRequestException('Hồ sơ vừa được xử lý bởi người khác.');
+    await this.decide(id, 'REJECTED', reason.trim());
     void this.mail
       .sendNoticeEmail(user.email, {
         subject: 'Hồ sơ mở shop chưa được duyệt',
-        heading: `Hồ sơ "${user.shopName ?? user.name}" chưa được duyệt`,
+        heading: `Hồ sơ "${user.shopName}" chưa được duyệt`,
         lines: [
           `Lý do: ${reason.trim()}`,
           'Vui lòng liên hệ sàn để bổ sung thông tin.',
@@ -142,19 +127,17 @@ export class SellerApplicationService {
   }
 
   private async mustGetPending(id: number) {
-    const user = await this.prisma.user.findFirst({
-      where: { id, deletedAt: null },
+    const shop = await this.prisma.shop.findUnique({
+      where: { sellerId: id },
       select: {
-        email: true,
         name: true,
-        shopName: true,
-        sellerApplicationStatus: true,
+        applicationStatus: true,
+        seller: { select: { email: true } },
       },
     });
-    if (!user || !user.sellerApplicationStatus)
-      throw new NotFoundException('Không tìm thấy hồ sơ mở shop.');
-    if (user.sellerApplicationStatus !== 'PENDING')
+    if (!shop) throw new NotFoundException('Không tìm thấy hồ sơ mở shop.');
+    if (shop.applicationStatus !== 'PENDING')
       throw new BadRequestException('Hồ sơ này đã được xử lý.');
-    return user;
+    return { email: shop.seller.email, shopName: shop.name };
   }
 }

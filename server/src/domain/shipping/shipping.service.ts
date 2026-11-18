@@ -53,26 +53,12 @@ export class ShippingService {
     if (!to) return { feeByShop: {}, shops: [], missingProvince: true };
 
     const shopIds = [...new Set(lines.map((l) => l.shopId))];
-    const [skus, settings] = await Promise.all([
-      db.sKU.findMany({
-        where: { id: { in: [...new Set(lines.map((l) => l.skuId))] } },
-        select: { id: true, weightGram: true },
-      }),
-      db.shopSetting.findMany({
-        where: { sellerId: { in: shopIds } },
-        select: {
-          sellerId: true,
-          pickupProvinceCode: true,
-          shippingProvider: true,
-        },
-      }),
-    ]);
-    const weightBySku = new Map(skus.map((s) => [s.id, s.weightGram]));
+    const settings = await db.shop.findMany({
+      where: { sellerId: { in: shopIds } },
+      select: { sellerId: true, pickupProvinceCode: true },
+    });
     const pickupByShop = new Map(
       settings.map((s) => [s.sellerId, s.pickupProvinceCode]),
-    );
-    const providerByShop = new Map(
-      settings.map((s) => [s.sellerId, s.shippingProvider]),
     );
 
     const shops: ShopShippingQuote[] = shopIds.map((shopId) => {
@@ -83,10 +69,8 @@ export class ShippingService {
       const weightGram = totalWeight(
         lines
           .filter((l) => l.shopId === shopId)
-          .map((l) => ({
-            weightGram: weightBySku.get(l.skuId),
-            quantity: l.quantity,
-          })),
+          // Không lưu cân nặng SKU: mỗi món tính theo cân nặng mặc định của biểu phí.
+          .map((l) => ({ weightGram: null, quantity: l.quantity })),
       );
       const zone = zoneOf(from ?? null, to);
       return {
@@ -95,10 +79,7 @@ export class ShippingService {
         toProvinceCode: to.code,
         zone,
         weightGram,
-        fee: QUOTE_BY_PROVIDER[providerByShop.get(shopId) ?? 'SIM'](
-          zone,
-          weightGram,
-        ),
+        fee: QUOTE_BY_PROVIDER.SIM(zone, weightGram),
       };
     });
     return {

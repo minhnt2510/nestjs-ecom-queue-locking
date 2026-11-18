@@ -21,26 +21,13 @@ export class CreateAdminCategoryAttributeDto extends createZodDto(
     .strict(),
 ) {}
 export class UpdateAdminCategoryAttributeDto extends createZodDto(
-  fields
-    .extend({
-      expectedUpdatedAt: z.string().datetime(),
-    })
-    .strict(),
-) {}
-export class DeleteAdminCategoryAttributeDto extends createZodDto(
-  z
-    .object({
-      expectedUpdatedAt: z.string().datetime(),
-    })
-    .strict(),
+  fields.strict(),
 ) {}
 export class AdminCategoryAttributeResponseDto extends createZodDto(
   fields.extend({
-    id: z.number().int(),
     categoryId: z.number().int(),
     code: z.string(),
     type: z.enum(['TEXT', 'NUMBER', 'SELECT', 'BOOLEAN']),
-    updatedAt: z.string(),
     usageCount: z.number().int(),
   }),
 ) {}

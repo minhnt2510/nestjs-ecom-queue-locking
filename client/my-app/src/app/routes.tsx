@@ -44,7 +44,6 @@ import { SellerFinancePage } from '../features/seller/pages/SellerFinancePage';
 import { SellerAnalyticsPage } from '../features/seller/pages/SellerAnalyticsPage';
 import { ProductFormPage } from '../features/seller/pages/ProductFormPage';
 import { AdminDashboardPage } from '../features/admin/pages/AdminDashboardPage';
-import { AdminRiskPage } from '../features/admin/pages/AdminRiskPage';
 import { AdminOrdersPage } from '../features/admin/pages/AdminOrdersPage';
 import { AdminCatalogPage } from '../features/admin/pages/AdminCatalogPage';
 import { AdminWithdrawalsPage } from '../features/admin/pages/AdminWithdrawalsPage';
@@ -53,7 +52,6 @@ import { AdminReconciliationPage } from '../features/admin/pages/AdminReconcilia
 import { AdminModerationPage } from '../features/admin/pages/AdminModerationPage';
 import { AdminCampaignsPage } from '../features/admin/pages/AdminCampaignsPage';
 import { AdminShopsPage } from '../features/admin/pages/AdminShopsPage';
-import { AdminRolesPage } from '../features/admin/pages/AdminRolesPage';
 import { AdminNotificationsPage } from '../features/admin/pages/AdminNotificationsPage';
 import { AdminLayout } from '../features/admin/pages/AdminLayout';
 import { SellerShopSettingsPage } from '../features/seller/pages/SellerShopSettingsPage';
@@ -134,7 +132,6 @@ export const router = createBrowserRouter([
                     children: [
                       { index: true, element: <AdminDashboardPage /> },
                       { path: 'orders', element: <AdminOrdersPage /> },
-                      { path: 'risk', element: <AdminRiskPage /> },
                       { path: 'catalog', element: <AdminCatalogPage /> },
                       { path: 'withdrawals', element: <AdminWithdrawalsPage /> },
                       { path: 'payments', element: <AdminPaymentsPage /> },
@@ -145,7 +142,6 @@ export const router = createBrowserRouter([
                       { path: 'returns', element: <AdminReturnsPage /> },
                       { path: 'returns/:id', element: <AdminReturnDetailPage /> },
                       { path: 'users', element: <UsersPage /> },
-                      { path: 'roles', element: <AdminRolesPage /> },
                       { path: 'notifications', element: <AdminNotificationsPage /> },
                       { path: 'jobs', element: <AdminJobsPage /> },
                     ],

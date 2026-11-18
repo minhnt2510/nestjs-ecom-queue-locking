@@ -69,7 +69,7 @@ export function FeedTrendingSidebar() {
             <p className="text-[11px] text-ink-soft">Chưa có gian hàng nổi bật.</p>
           )}
           {featuredShops.map((shop) => {
-            const avatar = shop.avatar || shop.shopSetting?.avatar;
+            const avatar = shop.avatar || shop.shop?.logo;
             return (
               <div
                 key={shop.id}
@@ -131,12 +131,12 @@ export function FeedTrendingSidebar() {
                 className="flex items-center gap-2 p-1 rounded-xs hover:bg-paper-emit transition-colors"
               >
                 <img
-                  src={seller.shopSetting?.logo || seller.avatar || '/uploads/feed/artisan_stories/artisan_01.jpg'}
-                  alt={seller.shopName || seller.name}
+                  src={seller.shop?.logo || seller.avatar || '/uploads/feed/artisan_stories/artisan_01.jpg'}
+                  alt={seller.shop?.name || seller.name}
                   className="w-6 h-6 rounded-full object-cover border border-line"
                 />
                 <span className="text-xs text-ink truncate">
-                  {seller.shopName || seller.name}
+                  {seller.shop?.name || seller.name}
                 </span>
               </Link>
             ))}

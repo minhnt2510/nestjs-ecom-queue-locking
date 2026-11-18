@@ -1,3 +1,4 @@
+import type { SellerOrderControllerSearch200ItemsItem } from '../../../api/hooks';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -60,27 +61,8 @@ const TABS: { id: OrderTab; label: string }[] = [
   { id: 'RETURNED', label: 'Trả hàng' },
 ];
 
-interface ManageOrder {
-  id: number;
-  status: string;
-  createdAt: string;
-  updatedAt: string;
-  shippingName?: string | null;
-  shippingPhone?: string | null;
-  shippingAddress?: string | null;
-  user?: { id: number; name: string; email: string };
-  totalAmount?: number | null;
-  /** GĐ4.4: hạn xử lý đang áp. */
-  sla?: { kind: 'CONFIRM' | 'HANDOVER'; deadline: string; state: 'OK' | 'SOON' | 'OVERDUE' } | null;
-  snapshots: Array<{
-    id: number;
-    productName: string;
-    skuValue: string;
-    quantity: number;
-    price: number;
-    images: unknown;
-  }>;
-}
+/** Đơn trong danh sách quản lý (kèm hạn xử lý `sla`). */
+type ManageOrder = SellerOrderControllerSearch200ItemsItem;
 
 const NEXT_ACTIONS: Record<
   string,
@@ -536,7 +518,7 @@ export function SellerOrdersPage() {
                 {filteredOrders.map((order) => {
                   // Tổng đã lưu trên đơn (gồm giảm giá, phí ship); đơn cũ thì cộng lại dòng hàng.
                   const total = orderTotal(order);
-                  const itemCount = order.snapshots.reduce(
+                  const itemCount = order.items.reduce(
                     (sum, snap) => sum + snap.quantity,
                     0,
                   );

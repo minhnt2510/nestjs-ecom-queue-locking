@@ -2,6 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import { PLATFORM_PAID_METHODS } from '../../ordering/payment/gateways/vietqr.js';
 import {
+  PAYMENT_INCLUDE,
+  refundSummary,
+} from '../../ordering/payment/payment.mapper.js';
+import {
   buildReport,
   MAX_ITEMS,
   paymentIssues,
@@ -53,13 +57,13 @@ export class ReconciliationService {
         last: string | null;
       }>
     >`
-      SELECT w.id, w."userId", u."shopName", w.balance::text AS balance,
+      SELECT w.id, w."userId", s.name AS "shopName", w.balance::text AS balance,
              COALESCE(SUM(t.amount), 0)::text AS sum,
              (SELECT t2."balanceAfter"::text FROM "WalletTransaction" t2 WHERE t2."walletId" = w.id ORDER BY t2."createdAt" DESC, t2.id DESC LIMIT 1) AS last
         FROM "Wallet" w
-        JOIN "User" u ON u.id = w."userId"
+        LEFT JOIN "Shop" s ON s."sellerId" = w."userId"
         LEFT JOIN "WalletTransaction" t ON t."walletId" = w.id
-       GROUP BY w.id, u."shopName"
+       GROUP BY w.id, s.name
        ORDER BY w.id`;
     const bad = rows
       .map((w) => ({ w, issues: walletIssues(w) }))
@@ -85,8 +89,8 @@ export class ReconciliationService {
     const rows = await this.prisma.$queryRaw<
       Array<{ walletId: number; orderId: number; n: number }>
     >`
-      SELECT "walletId", "referenceId" AS "orderId", COUNT(*)::int AS n FROM "WalletTransaction"
-       WHERE type = 'REVENUE' AND "referenceType" = 'ORDER'
+      SELECT "walletId", "refId" AS "orderId", COUNT(*)::int AS n FROM "WalletTransaction"
+       WHERE type = 'REVENUE' AND "refType" = 'ORDER'
        GROUP BY 1, 2 HAVING COUNT(*) > 1
        ORDER BY 2 DESC`;
     return {
@@ -114,11 +118,11 @@ export class ReconciliationService {
       }>
     >`
       WITH rev AS (
-        SELECT "walletId", "referenceId" AS order_id, SUM(amount) AS revenue FROM "WalletTransaction"
-         WHERE type = 'REVENUE' AND "referenceType" = 'ORDER' GROUP BY 1, 2),
+        SELECT "walletId", "refId" AS order_id, SUM(amount) AS revenue FROM "WalletTransaction"
+         WHERE type = 'REVENUE' AND "refType" = 'ORDER' GROUP BY 1, 2),
       ded AS (
-        SELECT t."walletId", COALESCE(r."orderId", t."referenceId") AS order_id, -SUM(t.amount) AS deducted
-          FROM "WalletTransaction" t LEFT JOIN "ReturnRequest" r ON t."referenceType" = 'RETURN' AND r.id = t."referenceId"
+        SELECT t."walletId", COALESCE(r."orderId", t."refId") AS order_id, -SUM(t.amount) AS deducted
+          FROM "WalletTransaction" t LEFT JOIN "ReturnRequest" r ON t."refType" = 'RETURN' AND r.id = t."refId"
          WHERE t.type = 'REFUND' GROUP BY 1, 2)
       SELECT rev."walletId", rev.order_id AS "orderId", rev.revenue::text AS revenue, ded.deducted::text AS deducted
         FROM rev JOIN ded USING ("walletId", order_id) WHERE ded.deducted > rev.revenue`;
@@ -141,14 +145,14 @@ export class ReconciliationService {
   private async missingRevenue(): Promise<ReconcileCheck> {
     const before = new Date(Date.now() - REVENUE_GRACE_MINUTES * 60_000);
     const rows = await this.prisma.$queryRaw<
-      Array<{ id: number; totalAmount: number; deliveredAt: Date }>
+      Array<{ id: number; total: number; deliveredAt: Date }>
     >`
-      SELECT o.id, o."totalAmount", MAX(h."createdAt") AS "deliveredAt"
+      SELECT o.id, o.total, MAX(h."createdAt") AS "deliveredAt"
         FROM "Order" o
-        JOIN "OrderHistory" h ON h."orderId" = o.id AND h."newStatus" = 'DELIVERED'
-       WHERE o.status = 'DELIVERED' AND o."deletedAt" IS NULL AND o."createdById" IS NOT NULL
+        JOIN "OrderHistory" h ON h."orderId" = o.id AND h.status = 'DELIVERED'
+       WHERE o.status = 'DELIVERED'
          AND NOT EXISTS (
-           SELECT 1 FROM "WalletTransaction" t WHERE t.type = 'REVENUE' AND t."referenceType" = 'ORDER' AND t."referenceId" = o.id)
+           SELECT 1 FROM "WalletTransaction" t WHERE t.type = 'REVENUE' AND t."refType" = 'ORDER' AND t."refId" = o.id)
        GROUP BY o.id
       HAVING MAX(h."createdAt") < ${before}
        ORDER BY o.id DESC`;
@@ -158,10 +162,10 @@ export class ReconciliationService {
       description: `Đơn đã giao quá ${REVENUE_GRACE_MINUTES} phút mà ví shop chưa có doanh thu. Job ghi bù chạy 5 phút/lần, còn sót nghĩa là ghi bù đang lỗi.`,
       severity: 'ERROR',
       count: rows.length,
-      amount: rows.reduce((s, r) => s + r.totalAmount, 0),
+      amount: rows.reduce((s, r) => s + r.total, 0),
       items: rows.slice(0, MAX_ITEMS).map((r) => ({
         label: `Đơn #${r.id}`,
-        detail: `${r.totalAmount.toLocaleString('vi-VN')}đ, giao lúc ${new Date(r.deliveredAt).toLocaleString('vi-VN')}`,
+        detail: `${r.total.toLocaleString('vi-VN')}đ, giao lúc ${new Date(r.deliveredAt).toLocaleString('vi-VN')}`,
         link: `/admin/orders?order=${r.id}`,
       })),
     };
@@ -178,8 +182,8 @@ export class ReconciliationService {
         orderCount: number;
       }>
     >`
-      SELECT p.id, p.status::text AS status, p.amount, p."receivedAmount",
-             COALESCE(SUM(o."totalAmount"), 0)::int AS "ordersTotal", COUNT(o.id)::int AS "orderCount"
+      SELECT p.id, p.status::text AS status, p.amount, NULL::int AS "receivedAmount",
+             COALESCE(SUM(o.total), 0)::int AS "ordersTotal", COUNT(o.id)::int AS "orderCount"
         FROM "PaymentIntent" p
         LEFT JOIN "Order" o ON o."paymentIntentId" = p.id
        WHERE p.status IN ('PAID', 'REFUND_REQUIRED', 'REFUNDED')
@@ -203,18 +207,55 @@ export class ReconciliationService {
     };
   }
 
-  private async pendingVnpayRefunds(): Promise<ReconcileCheck> {
-    const rows = await this.prisma.refundRecord.findMany({
-      where: { method: { in: [...PLATFORM_PAID_METHODS] }, status: 'PENDING' },
-      select: {
-        id: true,
-        orderId: true,
-        returnId: true,
-        amount: true,
-        createdAt: true,
+  /** Khoản hoàn còn chờ chuyển: trả hàng đã duyệt hoàn chưa có mã CK, và giao dịch cần hoàn do hủy đơn. */
+  private async pendingRefunds(platform: boolean, before?: Date) {
+    const methods = [...PLATFORM_PAID_METHODS];
+    const returns = await this.prisma.returnRequest.findMany({
+      where: {
+        status: 'REFUNDED',
+        refundRef: null,
+        refundAmount: { gt: 0 },
+        ...(before ? { updatedAt: { lt: before } } : {}),
+        order: {
+          paymentMethod: platform ? { in: methods } : { notIn: methods },
+        },
       },
-      orderBy: { createdAt: 'asc' },
+      select: { id: true, orderId: true, refundAmount: true, updatedAt: true },
+      orderBy: { updatedAt: 'asc' },
     });
+    const rows: Array<{
+      orderId: number | null;
+      returnId: number | null;
+      amount: number;
+      createdAt: Date;
+    }> = returns.map((r) => ({
+      orderId: r.orderId,
+      returnId: r.id,
+      amount: r.refundAmount,
+      createdAt: r.updatedAt,
+    }));
+    if (platform) {
+      const intents = await this.prisma.paymentIntent.findMany({
+        where: { status: 'REFUND_REQUIRED' },
+        include: PAYMENT_INCLUDE,
+        orderBy: { updatedAt: 'asc' },
+      });
+      for (const p of intents) {
+        const sum = refundSummary(p);
+        rows.push({
+          orderId: sum.refundOrderIds[0] ?? null,
+          returnId: null,
+          amount: sum.refundAmount,
+          createdAt: p.updatedAt,
+        });
+      }
+      rows.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+    }
+    return rows;
+  }
+
+  private async pendingVnpayRefunds(): Promise<ReconcileCheck> {
+    const rows = await this.pendingRefunds(true);
     return {
       key: 'vnpay-refund-pending',
       title: 'Hoàn tiền VNPAY / VietQR chờ sàn chuyển',
@@ -226,7 +267,9 @@ export class ReconciliationService {
       items: rows.slice(0, MAX_ITEMS).map((r) => ({
         label: r.returnId
           ? `Trả hàng #${r.returnId} · đơn #${r.orderId}`
-          : `Đơn #${r.orderId}`,
+          : r.orderId
+            ? `Đơn #${r.orderId}`
+            : 'Giao dịch không có đơn',
         detail: `${r.amount.toLocaleString('vi-VN')}đ, chờ từ ${r.createdAt.toLocaleString('vi-VN')}`,
         link: r.returnId ? `/admin/returns/${r.returnId}` : '/admin/payments',
       })),
@@ -235,21 +278,7 @@ export class ReconciliationService {
 
   private async overdueCodRefunds(): Promise<ReconcileCheck> {
     const before = new Date(Date.now() - COD_REFUND_OVERDUE_DAYS * 86_400_000);
-    const rows = await this.prisma.refundRecord.findMany({
-      where: {
-        method: 'COD_TRANSFER',
-        status: 'PENDING',
-        createdAt: { lt: before },
-      },
-      select: {
-        id: true,
-        orderId: true,
-        returnId: true,
-        amount: true,
-        createdAt: true,
-      },
-      orderBy: { createdAt: 'asc' },
-    });
+    const rows = await this.pendingRefunds(false, before);
     return {
       key: 'cod-refund-overdue',
       title: `Hoàn tiền COD shop chưa chuyển quá ${COD_REFUND_OVERDUE_DAYS} ngày`,
@@ -259,9 +288,7 @@ export class ReconciliationService {
       count: rows.length,
       amount: rows.reduce((s, r) => s + r.amount, 0),
       items: rows.slice(0, MAX_ITEMS).map((r) => ({
-        label: r.returnId
-          ? `Trả hàng #${r.returnId} · đơn #${r.orderId}`
-          : `Đơn #${r.orderId}`,
+        label: `Trả hàng #${r.returnId} · đơn #${r.orderId}`,
         detail: `${r.amount.toLocaleString('vi-VN')}đ, chờ từ ${r.createdAt.toLocaleString('vi-VN')}`,
         link: r.returnId ? `/admin/returns/${r.returnId}` : null,
       })),
@@ -281,15 +308,15 @@ export class ReconciliationService {
         reversalCount: number;
       }>
     >`
-      SELECT w.id, w.status::text AS status, w.amount::text AS amount, u."shopName",
+      SELECT w.id, w.status::text AS status, w.amount::text AS amount, s.name AS "shopName",
              COALESCE(SUM(t.amount) FILTER (WHERE t.type = 'WITHDRAW'), 0)::text AS debited,
              COUNT(t.id) FILTER (WHERE t.type = 'WITHDRAW')::int AS "debitCount",
              COALESCE(SUM(t.amount) FILTER (WHERE t.type = 'WITHDRAW_REVERSAL'), 0)::text AS reversed,
              COUNT(t.id) FILTER (WHERE t.type = 'WITHDRAW_REVERSAL')::int AS "reversalCount"
         FROM "WithdrawalRequest" w
-        JOIN "User" u ON u.id = w."sellerId"
-        LEFT JOIN "WalletTransaction" t ON t."referenceType" = 'WITHDRAWAL' AND t."referenceId" = w.id AND t."walletId" = w."walletId"
-       GROUP BY w.id, u."shopName"
+        LEFT JOIN "Shop" s ON s."sellerId" = w."sellerId"
+        LEFT JOIN "WalletTransaction" t ON t."refType" = 'WITHDRAWAL' AND t."refId" = w.id
+       GROUP BY w.id, s.name
        ORDER BY w.id DESC`;
     const bad = rows
       .map((r) => ({
@@ -323,14 +350,14 @@ export class ReconciliationService {
   private async overduePayouts(): Promise<ReconcileCheck> {
     const before = new Date(Date.now() - PAYOUT_OVERDUE_DAYS * 86_400_000);
     const rows = await this.prisma.withdrawalRequest.findMany({
-      where: { status: 'APPROVED', reviewedAt: { lt: before } },
+      where: { status: 'APPROVED', updatedAt: { lt: before } },
       select: {
         id: true,
         amount: true,
-        reviewedAt: true,
-        seller: { select: { shopName: true, name: true } },
+        updatedAt: true,
+        seller: { select: { shop: { select: { name: true } }, name: true } },
       },
-      orderBy: { reviewedAt: 'asc' },
+      orderBy: { updatedAt: 'asc' },
     });
     return {
       key: 'payout-overdue',
@@ -341,8 +368,8 @@ export class ReconciliationService {
       count: rows.length,
       amount: rows.reduce((s, r) => s + Number(r.amount), 0),
       items: rows.slice(0, MAX_ITEMS).map((r) => ({
-        label: `Lệnh rút #${r.id} · ${r.seller.shopName ?? r.seller.name}`,
-        detail: `${Number(r.amount).toLocaleString('vi-VN')}đ, duyệt lúc ${r.reviewedAt?.toLocaleString('vi-VN') ?? '-'}`,
+        label: `Lệnh rút #${r.id} · ${r.seller.shop?.name ?? r.seller.name}`,
+        detail: `${Number(r.amount).toLocaleString('vi-VN')}đ, duyệt lúc ${r.updatedAt.toLocaleString('vi-VN')}`,
         link: '/admin/withdrawals',
       })),
     };

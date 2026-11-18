@@ -39,10 +39,10 @@ export class SellerShopDataService {
     );
     const since = new Date(today.getTime() - (days - 1) * DAY);
     const prevSince = new Date(since.getTime() - days * DAY);
-    const base = { createdById: shopId, deletedAt: null };
+    const base = { sellerId: shopId, deletedAt: null };
     const select = {
       status: true,
-      snapshots: { select: { price: true, quantity: true } },
+      items: { select: { price: true, quantity: true } },
     } as const;
     const [current, previous] = await Promise.all([
       this.prisma.order.findMany({
@@ -57,7 +57,7 @@ export class SellerShopDataService {
       }),
     ]);
     const merch = (o: (typeof current)[number]) =>
-      o.snapshots.reduce((s, x) => s + x.price * x.quantity, 0);
+      o.items.reduce((s, x) => s + x.price * x.quantity, 0);
     const byStatus: Record<string, number> = {};
     for (const o of current) byStatus[o.status] = (byStatus[o.status] ?? 0) + 1;
     const delivered = (rows: typeof current) =>
@@ -89,27 +89,23 @@ export class SellerShopDataService {
     };
   }
 
-  private async shopSla(shopId: number): Promise<ShopSla> {
-    const s = await this.prisma.shopSetting.findUnique({
-      where: { sellerId: shopId },
-      select: { confirmHours: true, handoverHours: true },
-    });
-    return s ?? DEFAULT_SLA;
+  /** v2: hạn xác nhận/bàn giao là hằng số chung của sàn. */
+  private shopSla(_shopId: number): Promise<ShopSla> {
+    return Promise.resolve(DEFAULT_SLA);
   }
 
   private async slaCounts(shopId: number) {
     const [orders, sla] = await Promise.all([
       this.prisma.order.findMany({
         where: {
-          createdById: shopId,
-          deletedAt: null,
+          sellerId: shopId,
           status: { in: ['PENDING_CONFIRMATION', 'PENDING_PICKUP'] },
         },
         select: {
           id: true,
           status: true,
           createdAt: true,
-          history: { select: { newStatus: true, createdAt: true } },
+          history: { select: { status: true, createdAt: true } },
         },
         orderBy: { createdAt: 'asc' },
         take: 500,
@@ -172,11 +168,10 @@ export class SellerShopDataService {
 
   /** Số lượng bán theo SKU trong `days` ngày (đơn chưa hủy/hoàn) */
   private async soldBySku(shopId: number, days: number) {
-    const rows = await this.prisma.productSKUSnapshot.findMany({
+    const rows = await this.prisma.orderItem.findMany({
       where: {
         order: {
-          createdById: shopId,
-          deletedAt: null,
+          sellerId: shopId,
           status: { notIn: NOT_SOLD },
           createdAt: { gte: new Date(Date.now() - days * DAY) },
         },
@@ -250,23 +245,14 @@ export class SellerShopDataService {
       this.prisma.sKU.findMany({
         where: {
           deletedAt: null,
-          product: { createdById: shopId, deletedAt: null },
+          product: { sellerId: shopId, deletedAt: null },
         },
         select: {
           id: true,
           value: true,
           stock: true,
-          lowStockThreshold: true,
           productId: true,
-          product: {
-            select: {
-              translations: {
-                where: { deletedAt: null },
-                select: { name: true },
-                take: 1,
-              },
-            },
-          },
+          product: { select: { name: true } },
         },
         take: 5000,
       }),
@@ -275,9 +261,9 @@ export class SellerShopDataService {
     return skus.map((k) => ({
       skuId: k.id,
       productId: k.productId,
-      name: `${k.product.translations[0]?.name ?? `Sản phẩm #${k.productId}`} (${k.value})`,
+      name: `${k.product.name} (${k.value})`,
       stock: k.stock,
-      lowStockThreshold: k.lowStockThreshold ?? DEFAULT_LOW_STOCK_THRESHOLD,
+      lowStockThreshold: DEFAULT_LOW_STOCK_THRESHOLD,
       sold: sold.get(k.id)?.quantity ?? 0,
       windowDays: SIGNAL_WINDOW_DAYS,
     }));
@@ -325,7 +311,7 @@ export class SellerShopDataService {
   private async returnCounts(shopId: number) {
     const open = await this.prisma.returnRequest.findMany({
       where: {
-        shopId,
+        sellerId: shopId,
         status: {
           in: [
             'REQUESTED',
@@ -411,10 +397,10 @@ export class SellerShopDataService {
       createdAt: true,
       history: {
         select: {
-          newStatus: true,
+          status: true,
           createdAt: true,
-          actorType: true,
-          reason: true,
+          actor: true,
+          note: true,
         },
       },
     } as const;
@@ -424,8 +410,7 @@ export class SellerShopDataService {
       this.returnCounts(shopId),
       this.prisma.order.findMany({
         where: {
-          createdById: shopId,
-          deletedAt: null,
+          sellerId: shopId,
           createdAt: { gte: since },
         },
         select: metricsSelect,
@@ -433,8 +418,7 @@ export class SellerShopDataService {
       }),
       this.prisma.order.findMany({
         where: {
-          createdById: shopId,
-          deletedAt: null,
+          sellerId: shopId,
           createdAt: { gte: prevSince, lt: since },
         },
         select: metricsSelect,

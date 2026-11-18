@@ -41,17 +41,17 @@ export class CartService {
           select: {
             price: true,
             productId: true,
-            product: { select: { createdById: true } },
+            product: { select: { sellerId: true } },
           },
         },
       },
-      orderBy: { createdAt: 'asc' },
+      orderBy: { id: 'asc' },
     });
     const lines = items.map((item) => ({
       key: item.id,
       skuId: item.skuId,
       productId: item.sku.productId,
-      shopId: item.sku.product.createdById ?? 0,
+      shopId: item.sku.product.sellerId ?? 0,
       basePrice: item.sku.price,
       quantity: item.quantity,
     }));
@@ -85,7 +85,7 @@ export class CartService {
     const shopIds = [
       ...new Set(
         items
-          .map((i) => i.sku.product.createdById)
+          .map((i) => i.sku.product.sellerId)
           .filter((id): id is number => id != null),
       ),
     ];
@@ -97,8 +97,8 @@ export class CartService {
     for (const promo of promotions) {
       for (const productId of promo.productIds) {
         const current = productDiscount.get(productId) ?? 0;
-        if (promo.discountPercent > current) {
-          productDiscount.set(productId, promo.discountPercent);
+        if (promo.discountValue > current) {
+          productDiscount.set(productId, promo.discountValue);
         }
       }
     }
@@ -109,9 +109,8 @@ export class CartService {
     >();
     for (const item of items) {
       const product = item.sku.product;
-      const shopId = product.createdById ?? 0;
-      const shopName =
-        product.createdBy?.shopName ?? product.createdBy?.name ?? '';
+      const shopId = product.sellerId ?? 0;
+      const shopName = product.seller?.shop?.name ?? product.seller?.name ?? '';
       const promotionPercent = productDiscount.get(product.id) ?? null;
 
       if (!groups.has(shopId)) {

@@ -20,8 +20,8 @@ export const notificationResponseSchema = z.object({
   type: z.enum(['ORDER', 'WALLET', 'REVIEW', 'PROMOTION', 'PRODUCT', 'SYSTEM']),
   title: z.string(),
   message: z.string(),
-  referenceId: z.number().nullable(),
-  referenceType: z.string().nullable(),
+  /** Trang đích khi bấm thông báo */
+  link: z.string().nullable(),
   isRead: z.boolean(),
   createdAt: z.coerce.date(),
 });

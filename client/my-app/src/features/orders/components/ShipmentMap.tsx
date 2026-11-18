@@ -53,7 +53,7 @@ export interface ShipmentMapPlace {
 export interface ShipmentMapProps {
   orderStatus: string;
   orderCreatedAt: string;
-  history?: ReadonlyArray<{ newStatus: string; createdAt: string }>;
+  history?: ReadonlyArray<{ status: string; createdAt: string }>;
   shipment?: (JourneyShipment & { provider: 'SELF' | 'SIM'; trackingCode: string | null }) | null;
   /** Cách giao mặc định của shop, dùng khi đơn chưa có vận đơn */
   shopProvider?: 'SELF' | 'SIM' | null;

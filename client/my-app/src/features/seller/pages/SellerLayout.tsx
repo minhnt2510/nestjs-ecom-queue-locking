@@ -80,7 +80,7 @@ export function SellerLayout() {
   const { user } = useAuth();
   const { unread: chatUnread } = useChatInbox({
     enabled: Boolean(user),
-    myId: user ? ((user as { parentSellerId?: number | null }).parentSellerId ?? user.id) : 0,
+    myId: user ? user.id : 0,
     chatPath: "/seller/chat",
   });
   return (

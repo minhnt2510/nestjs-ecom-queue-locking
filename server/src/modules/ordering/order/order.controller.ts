@@ -25,7 +25,6 @@ import {
   ManageOrderQueryDto,
   OrderResponseDto,
   UpdateOrderStatusDto,
-  SellerUpdateOrderDto,
 } from './dto/order.dto.js';
 import { OrderService } from './order.service.js';
 
@@ -122,17 +121,5 @@ export class SellerOrderController {
     @CurrentUser() user: AuthUser,
   ) {
     return this.orderService.updateStatus(id, dto, user.shopId, user.roleName);
-  }
-
-  @Patch(':id')
-  @RequirePermissions(PERMISSIONS.order.manage)
-  @ApiZodBody(SellerUpdateOrderDto)
-  @ApiZodOkResponse(OrderResponseDto)
-  updateOrder(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: SellerUpdateOrderDto,
-    @CurrentUser() user: AuthUser,
-  ) {
-    return this.orderService.updateOrder(id, dto, user.shopId, user.roleName);
   }
 }

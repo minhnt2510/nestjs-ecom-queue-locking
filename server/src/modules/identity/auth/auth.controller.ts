@@ -4,7 +4,6 @@ import {
   Get,
   Post,
   Query,
-  Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
@@ -13,16 +12,13 @@ import {
   RateLimitGuard,
 } from '../../../core/guards/rate-limit.guard.js';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import type { Request, Response } from 'express';
+import type { Response } from 'express';
 import { ZodSerializerDto } from 'nestjs-zod';
 import { ConfigService } from '../../../core/config/config.service.js';
 import { AuthService } from './auth.service.js';
 import {
-  Activate2faDto,
   AuthResponseDto,
   ChangePasswordDto,
-  Disable2faDto,
-  Enable2faResponseDto,
   LoginDto,
   LogoutDto,
   RefreshTokenDto,
@@ -65,12 +61,8 @@ export class AuthController {
   @ApiZodBody(LoginDto)
   @ApiZodOkResponse(AuthResponseDto)
   @ZodSerializerDto(AuthResponseDto)
-  login(@Body() loginDto: LoginDto, @Req() req: Request) {
-    return this.authService.login(
-      loginDto,
-      req.ip ?? '',
-      req.headers['user-agent'] ?? '',
-    );
+  login(@Body() loginDto: LoginDto) {
+    return this.authService.login(loginDto);
   }
 
   @IsPublic()
@@ -79,12 +71,8 @@ export class AuthController {
   @ApiZodBody(EmailOtpLoginDto)
   @ApiZodOkResponse(AuthResponseDto)
   @ZodSerializerDto(AuthResponseDto)
-  loginWithOtp(@Body() dto: EmailOtpLoginDto, @Req() req: Request) {
-    return this.authService.loginWithOtp(
-      dto,
-      req.ip ?? '',
-      req.headers['user-agent'] ?? '',
-    );
+  loginWithOtp(@Body() dto: EmailOtpLoginDto) {
+    return this.authService.loginWithOtp(dto);
   }
 
   @IsPublic()
@@ -174,27 +162,6 @@ export class AuthController {
     return this.authService.upgradeToSeller(user.sub);
   }
 
-  @Post('2fa/enable')
-  @ApiZodOkResponse(Enable2faResponseDto)
-  @ZodSerializerDto(Enable2faResponseDto)
-  enable2fa(@CurrentUser() user: AuthUser) {
-    return this.authService.enable2fa(user.email);
-  }
-
-  @Post('2fa/activate')
-  @ApiZodBody(Activate2faDto)
-  @ApiOkResponse({ description: 'Kích hoạt 2FA' })
-  activate2fa(@CurrentUser() user: AuthUser, @Body() dto: Activate2faDto) {
-    return this.authService.activate2fa(user.sub, dto);
-  }
-
-  @Post('2fa/disable')
-  @ApiZodBody(Disable2faDto)
-  @ApiOkResponse({ description: 'Tắt 2FA' })
-  disable2fa(@CurrentUser() user: AuthUser, @Body() dto: Disable2faDto) {
-    return this.authService.disable2fa(user.sub, dto);
-  }
-
   @IsPublic()
   @Get('google/authorize-url')
   @ApiOkResponse({ description: 'URL đăng nhập Google OAuth' })
@@ -204,22 +171,13 @@ export class AuthController {
 
   @IsPublic()
   @Get('google/callback')
-  async googleCallback(
-    @Query('code') code: string,
-    @Req() req: Request,
-    @Res() res: Response,
-  ) {
+  async googleCallback(@Query('code') code: string, @Res() res: Response) {
     const profile = await this.googleAuthService.getProfile(code);
-    const result = await this.authService.googleLogin(
-      profile,
-      req.ip ?? '',
-      req.headers['user-agent'] ?? '',
-    );
+    const result = await this.authService.googleLogin(profile);
 
     const params = new URLSearchParams({
       accessToken: result.accessToken,
       refreshToken: result.refreshToken,
-      deviceToken: result.deviceToken ?? '',
     });
     return res.redirect(
       `${this.configService.get('FRONTEND_URL')}/auth/callback?${params}`,

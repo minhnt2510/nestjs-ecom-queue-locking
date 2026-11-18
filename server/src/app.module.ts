@@ -6,11 +6,9 @@ import { CoreModule } from './core/core.module.js';
 import { DomainModule } from './domain/domain.module.js';
 import { AuthGuard } from './core/guards/auth.guard.js';
 import { PermissionGuard } from './core/guards/permission.guard.js';
-// Tài khoản, phân quyền, nhật ký
+// Tài khoản
 import { AuthModule } from './modules/identity/auth/auth.module.js';
 import { ProfileModule } from './modules/identity/profile/profile.module.js';
-import { AccessControlModule } from './modules/identity/access-control/access-control.module.js';
-import { SubAccountModule } from './modules/identity/sub-account/sub-account.module.js';
 import { UserModule } from './modules/identity/user/user.module.js';
 // Sản phẩm, danh mục, kho
 import { BrandModule } from './modules/catalog/brand/brand.module.js';
@@ -38,10 +36,9 @@ import { CustomersModule } from './modules/shop/customers/customers.module.js';
 import { PerformanceModule } from './modules/shop/performance/performance.module.js';
 import { ShopPageModule } from './modules/shop/page/shop-page.module.js';
 import { ShopSettingsModule } from './modules/shop/settings/shop-settings.module.js';
-// Tài chính, thống kê, rủi ro
+// Tài chính, thống kê
 import { AnalyticsModule } from './modules/finance/analytics/analytics.module.js';
 import { FinanceModule } from './modules/finance/wallet/finance.module.js';
-import { RiskModule } from './modules/finance/risk/risk.module.js';
 // Dịch vụ AI
 import { AiModule } from './modules/ai/core/ai.module.js';
 import { BuyerAssistantModule } from './modules/ai/buyer-assistant/buyer-assistant.module.js';
@@ -49,9 +46,8 @@ import { SellerAssistantModule } from './modules/ai/seller-assistant/seller-assi
 // Trò chuyện, thông báo
 import { ChatModule } from './modules/communication/chat/chat.module.js';
 import { NotificationModule } from './modules/communication/notification/notification.module.js';
-// Hạ tầng dùng chung: media, ngôn ngữ, hàng đợi
+// Hạ tầng dùng chung: media, hàng đợi
 import { JobsModule } from './modules/platform/jobs/jobs.module.js';
-import { LanguageModule } from './modules/platform/language/language.module.js';
 import { MediaModule } from './modules/platform/media/media.module.js';
 
 @Module({
@@ -59,8 +55,6 @@ import { MediaModule } from './modules/platform/media/media.module.js';
     CoreModule,
     DomainModule,
     AuthModule,
-    LanguageModule,
-    AccessControlModule,
     ProfileModule,
     UserModule,
     MediaModule,
@@ -76,13 +70,11 @@ import { MediaModule } from './modules/platform/media/media.module.js';
     FinanceModule,
     AnalyticsModule,
     ShopSettingsModule,
-    SubAccountModule,
     NotificationModule,
     AddressModule,
     PaymentModule,
     AiModule,
     SellerSocialModule,
-    RiskModule,
     InventoryModule,
     JobsModule,
     ShippingModule,

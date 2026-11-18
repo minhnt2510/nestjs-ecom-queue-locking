@@ -175,8 +175,7 @@ export class SearchIntentService {
     message: string,
     history?: Array<{ role: string; content: string }>,
   ) {
-    const rows = await this.prisma.categoryTranslation.findMany({
-      where: { deletedAt: null, category: { deletedAt: null } },
+    const rows = await this.prisma.category.findMany({
       select: { name: true },
       distinct: ['name'],
       take: 150,
@@ -216,28 +215,20 @@ Không thêm giải thích.`;
     let categoryId: number | null = null;
     let categoryName: string | null = null;
     if (merged.categories.length) {
-      const cat = await this.prisma.categoryTranslation.findFirst({
-        where: {
-          name: merged.categories[0],
-          deletedAt: null,
-          category: { deletedAt: null },
-        },
-        select: { categoryId: true, name: true },
+      const cat = await this.prisma.category.findFirst({
+        where: { name: merged.categories[0] },
+        select: { id: true, name: true },
       });
       if (cat) {
-        categoryId = cat.categoryId;
+        categoryId = cat.id;
         categoryName = cat.name;
       }
     }
     // Thương hiệu có thật nêu trong câu → lọc theo thương hiệu (vd. "điện thoại Samsung")
-    const brandRows = await this.prisma.brandTranslation.findMany({
-      where: { deletedAt: null, brand: { deletedAt: null } },
-      select: { brandId: true, name: true },
+    const brandRows = await this.prisma.brand.findMany({
+      select: { id: true, name: true },
     });
-    const brand = findBrandInQuery(
-      q,
-      brandRows.map((b) => ({ id: b.brandId, name: b.name })),
-    );
+    const brand = findBrandInQuery(q, brandRows);
     // Bỏ khỏi từ khóa phần đã thành bộ lọc (danh mục, thương hiệu), tránh lọc hai lần làm mất kết quả
     const keywords = stripFilterTerms(merged.keywords, [
       categoryName,

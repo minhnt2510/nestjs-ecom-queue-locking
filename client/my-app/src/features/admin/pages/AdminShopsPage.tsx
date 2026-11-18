@@ -29,7 +29,7 @@ export function AdminShopsPage() {
   });
 
   // Chỉ seller
-  const sellers = (users as User[]).filter((u) => u.role?.name === 'SELLER');
+  const sellers = (users as User[]).filter((u) => u.role === 'SELLER');
 
   const mutation = useMutation({
     mutationFn: ({ id, block }: { id: number; block: boolean }) =>
