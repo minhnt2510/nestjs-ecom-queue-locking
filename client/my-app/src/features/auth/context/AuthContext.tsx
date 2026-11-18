@@ -25,6 +25,7 @@ import type {
 } from '@/api/hooks';
 import { Outlet } from 'react-router-dom';
 import { getRoleHome, getRoleName } from '@/features/auth/constants/roles';
+import { PORTALS, portalOfPath, type Portal } from '@/features/auth/constants/portals';
 
 type AuthStatus = 'loading' | 'authenticated' | 'guest';
 
@@ -34,13 +35,16 @@ interface AuthContextValue {
   user: ProfileControllerGetProfile200 | null;
   status: AuthStatus;
   viewMode: ViewMode;
-  login: (body: AuthControllerLoginBody) => Promise<void>;
-  loginWithOtp: (body: AuthControllerLoginWithOtpBody) => Promise<void>;
+  login: (body: AuthControllerLoginBody, portal?: Portal) => Promise<void>;
+  loginWithOtp: (body: AuthControllerLoginWithOtpBody, portal?: Portal) => Promise<void>;
   register: (body: AuthControllerRegisterBody) => Promise<void>;
   logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+/** Đăng nhập đúng mật khẩu nhưng vai không được vào cổng đã chọn. */
+class PortalDeniedError extends Error {}
 
 export function errorMessage(err: unknown): string {
   const data = (err as { response?: { data?: unknown } }).response?.data as
@@ -52,6 +56,7 @@ export function errorMessage(err: unknown): string {
   const message = data?.message;
   if (Array.isArray(message)) return message.join(', ');
   if (typeof message === 'string') return message;
+  if (err instanceof PortalDeniedError) return err.message;
   return 'Đã xảy ra lỗi, vui lòng thử lại';
 }
 
@@ -110,7 +115,7 @@ export function AuthProvider() {
   }, [status, queryClient]);
 
   const loginMutation = useMutation({
-    mutationFn: async (body: AuthControllerLoginBody) => {
+    mutationFn: async ({ body, portal }: { body: AuthControllerLoginBody; portal?: Portal }) => {
       const { data } = await authControllerLogin(body);
       // Login returns only roleId. Load the authoritative profile before granting navigation.
       await queryClient.cancelQueries({ queryKey: ['profile'], exact: true });
@@ -123,29 +128,37 @@ export function AuthProvider() {
           staleTime: 0,
           retry: false,
         });
+        const role = getRoleName(profile.data.role);
+        if (portal && (!role || !PORTALS[portal].roles.includes(role))) {
+          throw new PortalDeniedError(PORTALS[portal].deniedMessage);
+        }
         return profile.data;
       } catch (error) {
+        // Sai cổng: thu hồi phiên vừa cấp trên server rồi mới xóa token
+        if (error instanceof PortalDeniedError) {
+          void authControllerLogout({ refreshToken: data.refreshToken }).catch(() => {});
+        }
         // Do not fall back to a guessed role or leave a partially loaded session.
         tokenStore.clear();
         queryClient.removeQueries({ queryKey: ['profile'], exact: true });
         throw error;
       }
     },
-    onSuccess: (profile) => {
+    onSuccess: (profile, { portal }) => {
       // Quay lại trang trước khi đăng nhập (vd: giỏ hàng) nếu có
       const from = (location.state as { from?: string } | null)?.from;
-      if (from && from !== '/login') {
+      if (from && !from.endsWith('/login')) {
         navigate(from, { replace: true });
         return;
       }
       // Không có đích đến cụ thể → về trang chính của vai
-      navigate(getRoleHome(getRoleName(profile.role)), { replace: true });
+      navigate(portal ? PORTALS[portal].home : getRoleHome(getRoleName(profile.role)), { replace: true });
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
 
   const loginWithOtpMutation = useMutation({
-    mutationFn: async (body: AuthControllerLoginWithOtpBody) => {
+    mutationFn: async ({ body, portal }: { body: AuthControllerLoginWithOtpBody; portal?: Portal }) => {
       const { data } = await authControllerLoginWithOtp(body);
       await queryClient.cancelQueries({ queryKey: ['profile'], exact: true });
       queryClient.removeQueries({ queryKey: ['profile'], exact: true });
@@ -157,20 +170,27 @@ export function AuthProvider() {
           staleTime: 0,
           retry: false,
         });
+        const role = getRoleName(profile.data.role);
+        if (portal && (!role || !PORTALS[portal].roles.includes(role))) {
+          throw new PortalDeniedError(PORTALS[portal].deniedMessage);
+        }
         return profile.data;
       } catch (error) {
+        if (error instanceof PortalDeniedError) {
+          void authControllerLogout({ refreshToken: data.refreshToken }).catch(() => {});
+        }
         tokenStore.clear();
         queryClient.removeQueries({ queryKey: ['profile'], exact: true });
         throw error;
       }
     },
-    onSuccess: (profile) => {
+    onSuccess: (profile, { portal }) => {
       const from = (location.state as { from?: string } | null)?.from;
-      if (from && from !== '/login') {
+      if (from && !from.endsWith('/login')) {
         navigate(from, { replace: true });
         return;
       }
-      navigate(getRoleHome(getRoleName(profile.role)), { replace: true });
+      navigate(portal ? PORTALS[portal].home : getRoleHome(getRoleName(profile.role)), { replace: true });
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -194,7 +214,7 @@ export function AuthProvider() {
       tokenStore.clear();
       queryClient.clear();
       mergedRef.current = false;
-      navigate('/login', { replace: true });
+      navigate(PORTALS[portalOfPath(location.pathname)].loginPath, { replace: true });
     },
   });
 
@@ -202,11 +222,11 @@ export function AuthProvider() {
     user: status === 'authenticated' ? profileQuery.data ?? null : null,
     status,
     viewMode,
-    login: async (body) => {
-      await loginMutation.mutateAsync(body);
+    login: async (body, portal) => {
+      await loginMutation.mutateAsync({ body, portal });
     },
-    loginWithOtp: async (body) => {
-      await loginWithOtpMutation.mutateAsync(body);
+    loginWithOtp: async (body, portal) => {
+      await loginWithOtpMutation.mutateAsync({ body, portal });
     },
     register: async (body) => {
       await registerMutation.mutateAsync(body);

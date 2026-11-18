@@ -6,6 +6,10 @@ interface AuthHeroProps {
   lede: string;
   /** URL ảnh nền (tùy chọn) — nếu bỏ trống sẽ dùng gradient sang trọng mặc định. */
   image?: string;
+  /** Nhãn nhỏ phía trên tiêu đề, vd "Kênh người bán" */
+  eyebrow?: string;
+  /** Câu trang trí phía nền bên phải */
+  statement?: string;
   children: ReactNode;
 }
 
@@ -13,7 +17,14 @@ interface AuthHeroProps {
  * Auth pages: form nằm một phía (trái) trên nền toàn màn hình — sẵn sàng
  * cho ảnh background, panel glass trong suốt phủ lên ảnh.
  */
-export function AuthHero({ title, lede, image, children }: AuthHeroProps) {
+export function AuthHero({
+  title,
+  lede,
+  image,
+  eyebrow,
+  statement = 'Sàn công nghệ — tuyển chọn kỹ.',
+  children,
+}: AuthHeroProps) {
   return (
     <div className="relative min-h-svh overflow-hidden bg-[#171310]">
       {/* background layer — ảnh nếu có, ngược lại gradient luxury mặc định */}
@@ -52,11 +63,24 @@ export function AuthHero({ title, lede, image, children }: AuthHeroProps) {
       {/* form panel — một phía bên trái */}
       <div className="relative z-10 mx-auto flex min-h-svh w-full max-w-7xl items-center px-4 py-16 lg:px-8">
         <div className="w-full max-w-md">
-          <Link to="/" className="logo logo--light" aria-label="Vendaria — trang chủ">
-            Vendaria<span className="period period--light" aria-hidden />
-          </Link>
+          <div className="flex items-center justify-between gap-4">
+            <Link to="/welcome" className="logo logo--light" aria-label="Vendaria — giới thiệu">
+              Vendaria<span className="period period--light" aria-hidden />
+            </Link>
+            <Link
+              to="/welcome#portals"
+              className="text-xs font-medium text-white/60 transition-colors hover:text-white"
+            >
+              ← Chọn cổng khác
+            </Link>
+          </div>
 
           <div className="glass mt-8 rounded-xl p-8 sm:p-10">
+            {eyebrow && (
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+                {eyebrow}
+              </p>
+            )}
             <h1 className="page-title">{title}</h1>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">{lede}</p>
             <div className="mt-6">{children}</div>
@@ -71,7 +95,7 @@ export function AuthHero({ title, lede, image, children }: AuthHeroProps) {
       {/* statement phía nền (trang trí, không tương tác) */}
       <div className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-1/2 items-end justify-end p-12 lg:flex">
         <p className="max-w-sm text-right font-display text-5xl leading-[1.05] text-white/35">
-          Sàn công nghệ — tuyển chọn kỹ.
+          {statement}
         </p>
       </div>
     </div>

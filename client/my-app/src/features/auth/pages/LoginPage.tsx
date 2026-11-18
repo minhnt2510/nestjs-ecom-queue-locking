@@ -11,6 +11,7 @@ import { AuthHero } from '@/features/auth/components/AuthHero';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { GoogleButton } from '@/features/auth/components/GoogleButton';
+import { PORTALS, type Portal } from '@/features/auth/constants/portals';
 
 const loginSchema = z.object({
   email: z.string().min(1, 'Vui lòng nhập email').email('Email không hợp lệ'),
@@ -25,8 +26,16 @@ const otpLoginSchema = z.object({
 type LoginForm = z.infer<typeof loginSchema>;
 type OtpLoginForm = z.infer<typeof otpLoginSchema>;
 
-export function LoginPage() {
+const PORTAL_IMAGE: Record<Portal, string> = {
+  buyer: '/uploads/products/fashion_silk/silk_01.jpg',
+  seller: '/uploads/feed/artisan_stories/artisan_03.jpg',
+  admin: '',
+};
+
+/** Trang đăng nhập dùng chung cho 3 cổng: người mua (/login), người bán (/seller/login), quản trị (/admin/login). */
+export function LoginPage({ portal = 'buyer' }: { portal?: Portal }) {
   const { login, loginWithOtp } = useAuth();
+  const config = PORTALS[portal];
   const [authMode, setAuthMode] = useState<'password' | 'otp'>('password');
 
   // OTP cooldown
@@ -54,7 +63,7 @@ export function LoginPage() {
 
   const onSubmit = async (values: LoginForm) => {
     try {
-      await login(values);
+      await login(values, portal);
     } catch {
       // Lỗi đã báo bằng toast trong AuthContext
     }
@@ -62,10 +71,13 @@ export function LoginPage() {
 
   const onOtpSubmit = async (values: OtpLoginForm) => {
     try {
-      await loginWithOtp({
-        email: values.email,
-        code: values.code,
-      });
+      await loginWithOtp(
+        {
+          email: values.email,
+          code: values.code,
+        },
+        portal,
+      );
       toast.success('Đăng nhập thành công!');
     } catch {
       // Error is handled in context
@@ -95,8 +107,12 @@ export function LoginPage() {
 
   return (
     <AuthHero
-      title="Đăng nhập"
-      lede="Đăng nhập để mua sắm, theo dõi đơn hàng và trải nghiệm các dịch vụ của sàn."
+      key={portal}
+      eyebrow={portal === 'buyer' ? undefined : config.label}
+      title={config.title}
+      lede={config.lede}
+      statement={config.statement}
+      image={PORTAL_IMAGE[portal] || undefined}
     >
       {/* Mode switcher */}
       <div className="mb-5 flex rounded-lg bg-surface/60 p-1 border border-line">
@@ -218,33 +234,31 @@ export function LoginPage() {
         </form>
       )}
 
-      {/* divider + Google */}
-      <div className="mt-6 flex items-center gap-3" aria-hidden>
-        <span className="h-px flex-1 bg-line" />
-        <span className="text-xs text-ink-soft">hoặc</span>
-        <span className="h-px flex-1 bg-line" />
-      </div>
-      <div className="mt-4">
-        <GoogleButton />
-      </div>
+      {/* Google chỉ dành cho người mua (tài khoản Google tạo mới luôn là BUYER) */}
+      {portal === 'buyer' && (
+        <>
+          <div className="mt-6 flex items-center gap-3" aria-hidden>
+            <span className="h-px flex-1 bg-line" />
+            <span className="text-xs text-ink-soft">hoặc</span>
+            <span className="h-px flex-1 bg-line" />
+          </div>
+          <div className="mt-4">
+            <GoogleButton />
+          </div>
+        </>
+      )}
 
-      <div className="mt-5 flex items-center justify-between text-sm text-ink-soft">
-        <Link
-          to="/forgot-password"
-          className="text-xs text-ink-muted hover:text-accent hover:underline"
-        >
-          Quên mật khẩu?
-        </Link>
-        <p>
-          Chưa có tài khoản?{' '}
+      {portal !== 'admin' && (
+        <p className="mt-5 text-right text-sm text-ink-soft">
+          {portal === 'seller' ? 'Chưa có shop?' : 'Chưa có tài khoản?'}{' '}
           <Link
-            to="/register"
+            to={portal === 'seller' ? '/register-seller' : '/register'}
             className="font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
           >
-            Đăng ký
+            {portal === 'seller' ? 'Đăng ký bán hàng' : 'Đăng ký'}
           </Link>
         </p>
-      </div>
+      )}
     </AuthHero>
   );
 }

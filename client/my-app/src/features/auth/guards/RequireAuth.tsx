@@ -1,8 +1,10 @@
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { PORTALS, portalOfPath } from '@/features/auth/constants/portals';
 import { useAuth } from '@/features/auth/context/AuthContext';
 
 export function RequireAuth() {
   const { status } = useAuth();
+  const location = useLocation();
 
   if (status === 'loading') {
     return (
@@ -28,7 +30,13 @@ export function RequireAuth() {
   }
 
   if (status === 'guest') {
-    return <Navigate to="/login" replace />;
+    return (
+      <Navigate
+        to={PORTALS[portalOfPath(location.pathname)].loginPath}
+        state={{ from: location.pathname + location.search }}
+        replace
+      />
+    );
   }
 
   return <Outlet />;

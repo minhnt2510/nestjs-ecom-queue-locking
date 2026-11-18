@@ -1,10 +1,12 @@
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { PORTALS, portalOfPath } from '@/features/auth/constants/portals';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { getRoleName, type RoleName } from '@/features/auth/constants/roles';
 
 /** Gate navigation by the backend role name; API authorization stays on the server. */
 export function RequireRole({ roles }: { roles: RoleName[] }) {
   const { user, status } = useAuth();
+  const location = useLocation();
   const role = getRoleName(user?.role);
 
   if (status === 'loading') {
@@ -31,7 +33,13 @@ export function RequireRole({ roles }: { roles: RoleName[] }) {
   }
 
   if (status === 'guest') {
-    return <Navigate to="/login" replace />;
+    return (
+      <Navigate
+        to={PORTALS[portalOfPath(location.pathname)].loginPath}
+        state={{ from: location.pathname + location.search }}
+        replace
+      />
+    );
   }
 
   if (!role || !roles.includes(role)) {

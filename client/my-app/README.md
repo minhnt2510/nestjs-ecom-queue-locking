@@ -23,6 +23,17 @@ design system riêng (warm ivory, garnet + gold, serif Cormorant Garamond).
 | Seller | `/seller` — dashboard (thống kê + **biểu đồ doanh thu 14 ngày**, tồn kho thấp), quản lý sản phẩm (thêm/sửa/xóa với phân loại & SKU tự sinh), quản lý đơn hàng (chuyển trạng thái, xem chi tiết + địa chỉ giao) |
 | Admin | `/admin` — dashboard thống kê toàn hệ thống + biểu đồ doanh thu + sản phẩm bán chạy, `/admin/catalog` (CRUD thương hiệu & danh mục), trang Users (tìm kiếm, lọc role, khóa/mở khóa), quản lý đơn toàn hệ thống |
 
+## Cổng đăng nhập
+
+| Đường dẫn | Dành cho | Sau khi đăng nhập |
+|---|---|---|
+| `/welcome` | Trang giới thiệu + chọn cổng (khách lần đầu vào `/` được đưa tới đây) | — |
+| `/login` | Người mua (mọi tài khoản) | `/` |
+| `/seller/login` | Người bán (SELLER, ADMIN) | `/seller` |
+| `/admin/login` | Quản trị (ADMIN) | `/admin` |
+
+Sai vai so với cổng → báo lỗi và không giữ phiên. Cấu hình ở `features/auth/constants/portals.ts`.
+
 ## Chạy
 
 ```bash
@@ -67,7 +78,7 @@ src/
     ├── types/, constants/, utils/, data/
 ```
 
-Tính năng: `auth, account, home, catalog, reviews, checkout, orders, returns, feed, events,
+Tính năng: `landing, auth, account, home, catalog, reviews, checkout, orders, returns, feed, events,
 storefront, chat, notifications, assistant, info, seller, admin`.
 
 Quy ước:

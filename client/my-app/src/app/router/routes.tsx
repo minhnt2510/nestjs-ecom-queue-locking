@@ -5,6 +5,8 @@ import { RequireRole } from '@/features/auth/guards/RequireRole';
 import { AppShell } from '@/app/layouts/AppShell';
 import { AuthCallbackPage } from '@/features/auth/pages/AuthCallbackPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { LandingPage } from '@/features/landing/pages/LandingPage';
+import { WelcomeGate } from '@/features/landing/guards/WelcomeGate';
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
 import { RegisterPage } from '@/features/auth/pages/RegisterPage';
 import { RegisterSellerPage } from '@/features/auth/pages/RegisterSellerPage';
@@ -79,7 +81,10 @@ export const router = createBrowserRouter([
   {
     element: <AuthProvider />,
     children: [
-      { path: '/login', element: <LoginPage /> },
+      { path: '/welcome', element: <LandingPage /> },
+      { path: '/login', element: <LoginPage portal="buyer" /> },
+      { path: '/seller/login', element: <LoginPage portal="seller" /> },
+      { path: '/admin/login', element: <LoginPage portal="admin" /> },
       { path: '/forgot-password', element: <ForgotPasswordPage /> },
       { path: '/register', element: <RegisterPage /> },
       { path: '/register-seller', element: <RegisterSellerPage /> },
@@ -88,7 +93,7 @@ export const router = createBrowserRouter([
         element: <AppShell />,
         children: [
           // public browsing — catalog endpoints are public on the BE
-          { index: true, element: <HomePage /> },
+          { index: true, element: <WelcomeGate><HomePage /></WelcomeGate> },
           { path: 'products', element: <ProductsPage /> },
           { path: 'products/:id', element: <ProductDetailPage /> },
           { path: 'shops', element: <ShopsPage /> },

@@ -190,6 +190,10 @@ export function AppShell() {
 
             {/* Right: Hotline, Notification, Help, Language */}
             <div className="flex items-center gap-3">
+              <Link to="/welcome" className="hover:text-white transition-colors text-white/75">
+                Giới thiệu
+              </Link>
+              <span className="text-white/30">|</span>
               <a
                 href="tel:19001234"
                 className="flex items-center gap-1 hover:text-white transition-colors text-white/75"
