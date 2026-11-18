@@ -159,7 +159,7 @@ export function ShipmentPanel({ order }: { order: ShipmentPanelOrder }) {
       </div>
       {next.length > 0 && (
         <div className="rounded-lg border border-dashed border-line p-3">
-          <p className="mb-2 text-xs font-semibold text-ink-soft">
+          <p className="mb-2 text-sm font-semibold text-ink-soft">
             Mô phỏng hãng báo mốc (demo) — hiện: {shipmentStatusLabel(shipment.status)}
           </p>
           <div className="flex flex-wrap gap-2">

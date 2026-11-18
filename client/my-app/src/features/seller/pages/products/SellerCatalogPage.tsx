@@ -12,11 +12,10 @@ export function SellerCatalogPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-5 pb-12">
       <div className="border-b border-line pb-4">
-        <h1 className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-ink">
-          <span className="inline-block h-5 w-2 rounded-full bg-accent" />
-          Catalog
+        <h1 className="page-title">
+            Catalog
         </h1>
-        <p className="mt-1 text-xs text-ink-soft">Sửa nhanh giá, tồn cho nhiều SKU; ẩn/hiện, gắn danh mục, áp khuyến mãi hàng loạt; xem điểm hoàn thiện</p>
+        <p className="mt-1 text-sm text-ink-soft">Sửa nhanh giá, tồn cho nhiều SKU; ẩn/hiện, gắn danh mục, áp khuyến mãi hàng loạt; xem điểm hoàn thiện</p>
       </div>
       <div className="flex gap-1">
         {(
@@ -31,7 +30,7 @@ export function SellerCatalogPage() {
             type="button"
             onClick={() => setTab(id)}
             className={clsx(
-              'rounded-xl px-3 py-1.5 text-xs font-semibold',
+              'rounded-xl px-3 py-1.5 text-sm font-semibold',
               tab === id ? 'bg-accent text-white' : 'text-ink-soft hover:bg-white hover:text-ink',
             )}
           >

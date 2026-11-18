@@ -20,7 +20,7 @@ export function SellerCustomersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-ink">Khách hàng</h1>
+        <h1 className="page-title">Khách hàng</h1>
         <p className="mt-1 text-sm text-ink-soft">Người đã mua hoặc đang theo dõi shop, chia nhóm tự động theo số đơn, tổng chi và lần mua gần nhất.</p>
       </div>
       <CustomersTab />
@@ -100,12 +100,12 @@ function CustomersTab() {
               <tr key={c.userId} className="cursor-pointer hover:bg-paper-emit/50" onClick={() => setProfile(c.userId)}>
                 <td className="px-4 py-3">
                   <div className="font-medium text-ink">{c.name}</div>
-                  <div className="text-xs text-ink-soft">{c.email}</div>
+                  <div className="text-sm text-ink-soft">{c.email}</div>
                 </td>
                 <td className="px-4 py-3 text-right text-ink">{c.orders}</td>
                 <td className="px-4 py-3 text-right text-ink">{formatVND(c.spent)}</td>
                 <td className="px-4 py-3 text-ink-soft">{c.lastOrderAt ? new Date(c.lastOrderAt).toLocaleDateString('vi-VN') : '—'}</td>
-                <td className="px-4 py-3 text-xs text-ink-soft">
+                <td className="px-4 py-3 text-sm text-ink-soft">
                   {c.segments
                     .filter((s) => s !== 'BUYERS' && s !== 'FOLLOWERS')
                     .map((s) => data.segments.find((x) => x.key === s)?.label ?? s)

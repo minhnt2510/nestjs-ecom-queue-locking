@@ -80,18 +80,17 @@ export function SellerHomePage() {
       {/* 1. DASHBOARD HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
         <div>
-          <h1 className="text-xl font-bold text-ink tracking-tight flex items-center gap-2.5">
-            <span className="w-2 h-5 bg-accent rounded-full inline-block" />
+          <h1 className="page-title">
             Tổng quan Kênh Người Bán
           </h1>
-          <p className="text-xs text-ink-soft mt-1">
+          <p className="text-sm text-ink-soft mt-1">
             Hiệu suất kinh doanh thực tế & các nhiệm vụ cần vận hành trong ngày.
           </p>
         </div>
         <div className="flex items-center gap-3">
           <Link 
             to="/seller/analytics" 
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-accent bg-accent/5 hover:bg-accent/10 border border-accent/20 rounded-xl transition-all shadow-xs"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-bold text-accent bg-accent/5 hover:bg-accent/10 border border-accent/20 rounded-xl transition-all shadow-xs"
           >
             <TrendingUp size={15} />
             <span>Phân tích chi tiết</span>
@@ -107,7 +106,7 @@ export function SellerHomePage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* KPI 1: Revenue */}
         <div className="bg-white rounded-2xl border border-line p-5 shadow-xs hover:border-accent/30 transition-all">
-          <div className="flex items-center justify-between text-xs font-bold text-ink-soft mb-2">
+          <div className="flex items-center justify-between text-sm font-bold text-ink-soft mb-2">
             <span>Doanh thu đã giao</span>
             <span className="p-2 rounded-xl bg-accent/10 text-accent">
               <CircleDollarSign size={18} />
@@ -116,7 +115,7 @@ export function SellerHomePage() {
           <div className="text-2xl font-black text-ink tracking-tight">
             {formatVND(analytics?.revenue.delivered ?? 0)}
           </div>
-          <div className="mt-2 text-[11px] text-ink-soft flex items-center justify-between border-t border-line/60 pt-2">
+          <div className="mt-2 text-xs text-ink-soft flex items-center justify-between border-t border-line/60 pt-2">
             <span>Đang chờ giao:</span>
             <span className="font-bold text-accent">{formatVND(analytics?.revenue.pending ?? 0)}</span>
           </div>
@@ -124,7 +123,7 @@ export function SellerHomePage() {
 
         {/* KPI 2: Total Orders */}
         <div className="bg-white rounded-2xl border border-line p-5 shadow-xs hover:border-emerald-300 transition-all">
-          <div className="flex items-center justify-between text-xs font-bold text-ink-soft mb-2">
+          <div className="flex items-center justify-between text-sm font-bold text-ink-soft mb-2">
             <span>Đơn hàng đã hoàn thành</span>
             <span className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
               <ShoppingBag size={18} />
@@ -132,9 +131,9 @@ export function SellerHomePage() {
           </div>
           <div className="text-2xl font-black text-ink tracking-tight flex items-baseline gap-1.5">
             <span>{analytics?.orders.delivered ?? 0}</span>
-            <span className="text-xs font-bold text-ink-soft">/ {analytics?.orders.total ?? 0} tổng đơn</span>
+            <span className="text-sm font-bold text-ink-soft">/ {analytics?.orders.total ?? 0} tổng đơn</span>
           </div>
-          <div className="mt-2 text-[11px] text-ink-soft flex items-center justify-between border-t border-line/60 pt-2">
+          <div className="mt-2 text-xs text-ink-soft flex items-center justify-between border-t border-line/60 pt-2">
             <span>Đang chờ xử lý:</span>
             <span className="font-bold text-emerald-700">{analytics?.orders.pending ?? 0} đơn</span>
           </div>
@@ -156,10 +155,10 @@ export function SellerHomePage() {
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-ink">Danh sách Việc cần làm</h2>
-                  <p className="text-xs text-ink-soft">Các đơn hàng & thông tin cần người bán tương tác xử lý ngay.</p>
+                  <p className="text-sm text-ink-soft">Các đơn hàng & thông tin cần người bán tương tác xử lý ngay.</p>
                 </div>
               </div>
-              <span className="text-xs font-semibold px-2.5 py-1 bg-stone-100 rounded-lg text-ink-soft">
+              <span className="text-sm font-semibold px-2.5 py-1 bg-stone-100 rounded-lg text-ink-soft">
                 Hôm nay
               </span>
             </div>
@@ -186,7 +185,7 @@ export function SellerHomePage() {
                     <div className="text-3xl font-black text-ink group-hover:text-accent transition-colors">
                       {item.value}
                     </div>
-                    <div className="text-xs font-semibold text-ink-soft mt-1 group-hover:text-ink transition-colors">
+                    <div className="text-sm font-semibold text-ink-soft mt-1 group-hover:text-ink transition-colors">
                       {item.label}
                     </div>
                   </div>
@@ -218,10 +217,10 @@ export function SellerHomePage() {
                     <action.icon size={20} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-ink group-hover:text-accent transition-colors">
+                    <div className="text-sm font-bold text-ink group-hover:text-accent transition-colors">
                       {action.label}
                     </div>
-                    <div className="text-[11px] text-ink-soft truncate mt-0.5">
+                    <div className="text-xs text-ink-soft truncate mt-0.5">
                       {action.desc}
                     </div>
                   </div>
@@ -238,7 +237,7 @@ export function SellerHomePage() {
                 <Sparkles size={18} className="text-accent" />
                 Sản phẩm bán chạy
               </h2>
-              <Link to="/seller/analytics" className="text-xs font-bold text-accent hover:underline">
+              <Link to="/seller/analytics" className="text-sm font-bold text-accent hover:underline">
                 Xem tất cả
               </Link>
             </div>
@@ -254,25 +253,25 @@ export function SellerHomePage() {
                   ];
                   return (
                     <div key={i} className="flex items-center gap-3 p-2.5 hover:bg-stone-50/80 rounded-xl border border-transparent hover:border-line transition-all">
-                      <div className={clsx("w-7 h-7 rounded-lg border font-black text-xs flex items-center justify-center shrink-0 shadow-2xs", rankColors[i] || rankColors[3])}>
+                      <div className={clsx("w-7 h-7 rounded-lg border font-black text-sm flex items-center justify-center shrink-0 shadow-2xs", rankColors[i] || rankColors[3])}>
                         #{i + 1}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold text-ink truncate hover:text-accent transition-colors">
+                        <p className="text-sm font-bold text-ink truncate hover:text-accent transition-colors">
                           {p.name}
                         </p>
-                        <p className="text-[11px] text-ink-soft mt-0.5">
+                        <p className="text-xs text-ink-soft mt-0.5">
                           Đã bán <span className="font-semibold text-ink">{p.sales}</span> sản phẩm
                         </p>
                       </div>
-                      <div className="text-xs font-black text-ink text-right shrink-0">
+                      <div className="text-sm font-black text-ink text-right shrink-0">
                         {formatVND(p.revenue)}
                       </div>
                     </div>
                   );
                 })
               ) : (
-                <div className="text-center py-8 text-ink-soft text-xs">
+                <div className="text-center py-8 text-ink-soft text-sm">
                   Chưa có dữ liệu sản phẩm bán chạy trong thời gian này
                 </div>
               )}

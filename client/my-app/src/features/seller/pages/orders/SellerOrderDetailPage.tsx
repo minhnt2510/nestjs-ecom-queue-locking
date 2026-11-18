@@ -125,7 +125,7 @@ export function SellerOrderDetailPage() {
           <button onClick={() => navigate('/seller/orders')} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
             <ArrowLeft className="w-5 h-5 text-gray-600" />
           </button>
-          <h1 className="text-2xl font-bold">Chi tiết đơn hàng #{order.id}</h1>
+          <h1 className="page-title">Chi tiết đơn hàng #{order.id}</h1>
           <span className={`px-3 py-1 rounded-full text-sm font-medium ${orderStatusClass(order.status)}`}>
             {orderStatusLabel(order.status)}
           </span>
@@ -168,7 +168,7 @@ export function SellerOrderDetailPage() {
             </div>
             <div className="mt-6 pt-4 border-t border-gray-100">
               <OrderTotals order={order} />
-              <p className="mt-2 text-xs text-gray-500">
+              <p className="mt-2 text-sm text-gray-500">
                 Thanh toán: {order.paymentMethod === 'COD' ? 'Khi nhận hàng (COD)' : order.paymentMethod}
               </p>
             </div>
@@ -186,7 +186,7 @@ export function SellerOrderDetailPage() {
                   <div className="w-[calc(100%-2rem)] md:w-[calc(50%-1.5rem)] p-4 rounded-xl border border-gray-100 bg-white shadow-sm">
                     <div className="flex items-center justify-between space-x-2 mb-1">
                       <div className="font-bold text-gray-900">{orderStatusLabel(hist.status)}</div>
-                      <time className="text-xs font-medium text-gray-500">{formatDateTime(hist.createdAt)}</time>
+                      <time className="text-sm font-medium text-gray-500">{formatDateTime(hist.createdAt)}</time>
                     </div>
                     <div className="text-sm text-gray-600">
                       {hist.actor === 'BUYER' && 'Người mua'}
@@ -243,17 +243,17 @@ export function SellerOrderDetailPage() {
             )}
             {/* Giải thích ai chốt bước tiếp theo, để seller (và người xem demo) hiểu luồng giao hàng */}
             {order.status === 'PENDING_PICKUP' && !carrierActive && (
-              <p className="mt-3 rounded-md bg-paper-emit p-3 text-xs text-ink-soft">
+              <p className="mt-3 rounded-md bg-paper-emit p-3 text-sm text-ink-soft">
                 Giao qua hãng: bấm <b>Tạo vận đơn</b> ở khung Vận chuyển — trạng thái sau đó chạy theo hãng (bản demo có nút mô phỏng hãng báo mốc).
               </p>
             )}
             {order.status === 'PENDING_DELIVERY' && !carrierActive && (
-              <p className="mt-3 rounded-md bg-paper-emit p-3 text-xs text-ink-soft">
+              <p className="mt-3 rounded-md bg-paper-emit p-3 text-sm text-ink-soft">
                 Đơn shop tự giao: shop không tự xác nhận "Đã giao". Trạng thái <b>Đã giao</b> do <b>người mua</b> xác nhận bằng nút "Đã nhận hàng" trong đơn của họ.
               </p>
             )}
             {carrierActive && (
-              <p className="mt-3 rounded-md bg-paper-emit p-3 text-xs text-ink-soft">
+              <p className="mt-3 rounded-md bg-paper-emit p-3 text-sm text-ink-soft">
                 Đơn giao qua hãng: trạng thái lấy hàng / đang giao / đã giao cập nhật theo hãng vận chuyển (webhook có chữ ký). Bản demo dùng các nút mô phỏng ở khung Vận chuyển.
               </p>
             )}

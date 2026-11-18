@@ -95,7 +95,7 @@ function ExcelPanel() {
           <h2 className="flex items-center gap-2 text-sm font-bold text-ink">
             <Download size={16} aria-hidden /> Xuất catalog
           </h2>
-          <p className="mt-1 text-xs text-ink-soft">Mọi SKU còn bán: giá, tồn, ngưỡng, cân nặng, mã SKU. Sửa trong Excel rồi nhập lại ở bên cạnh.</p>
+          <p className="mt-1 text-sm text-ink-soft">Mọi SKU còn bán: giá, tồn, ngưỡng, cân nặng, mã SKU. Sửa trong Excel rồi nhập lại ở bên cạnh.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button loading={busy === 'export'} onClick={() => download('export')}>Tải catalog (.xlsx)</Button>
             <Button variant="soft" loading={busy === 'template'} onClick={() => download('template')}>Tải file mẫu</Button>
@@ -105,9 +105,9 @@ function ExcelPanel() {
           <h2 className="flex items-center gap-2 text-sm font-bold text-ink">
             <Upload size={16} aria-hidden /> Nhập từ Excel
           </h2>
-          <p className="mt-1 text-xs text-ink-soft">Dòng có ID SKU là sửa SKU; dòng trống ID SKU là sản phẩm mới (tạo dạng nháp). Hệ thống kiểm trước, bạn xác nhận mới ghi.</p>
+          <p className="mt-1 text-sm text-ink-soft">Dòng có ID SKU là sửa SKU; dòng trống ID SKU là sản phẩm mới (tạo dạng nháp). Hệ thống kiểm trước, bạn xác nhận mới ghi.</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-xs font-semibold hover:border-accent">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm font-semibold hover:border-accent">
               <FileSpreadsheet size={14} aria-hidden />
               {file ? file.name : 'Chọn file .xlsx'}
               <input
@@ -127,7 +127,7 @@ function ExcelPanel() {
 
       {preview && (
         <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-xs">
-          <div className="flex flex-wrap items-center gap-3 border-b border-line bg-stone-50/60 p-3.5 text-xs">
+          <div className="flex flex-wrap items-center gap-3 border-b border-line bg-stone-50/60 p-3.5 text-sm">
             <span className="font-semibold text-ink">
               {preview.updates} SKU thay đổi · {preview.creates} sản phẩm mới ·{' '}
               <span className={preview.errors ? 'text-rose-700' : 'text-emerald-700'}>{preview.errors} dòng lỗi</span>
@@ -137,10 +137,10 @@ function ExcelPanel() {
               Ghi vào catalog
             </Button>
           </div>
-          {!preview.valid && <p className="border-b border-line bg-rose-50 px-4 py-2 text-xs text-rose-700">Còn dòng lỗi nên chưa ghi được. Sửa file (xem file kết quả) rồi chọn lại.</p>}
+          {!preview.valid && <p className="border-b border-line bg-rose-50 px-4 py-2 text-sm text-rose-700">Còn dòng lỗi nên chưa ghi được. Sửa file (xem file kết quả) rồi chọn lại.</p>}
           <div className="max-h-[28rem] overflow-y-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 border-b border-line bg-stone-50 text-[11px] font-semibold uppercase tracking-wider text-ink-soft/80">
+            <table className="w-full text-left text-sm">
+              <thead className="sticky top-0 border-b border-line bg-stone-50 text-xs font-semibold uppercase tracking-wider text-ink-soft/80">
                 <tr>
                   <th className="w-16 px-3 py-2">Dòng</th>
                   <th className="w-24 px-3 py-2">Loại</th>

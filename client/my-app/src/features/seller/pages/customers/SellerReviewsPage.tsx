@@ -58,7 +58,7 @@ function ReplyBlock({ review }: { review: ManageReviewControllerFindAll200DataIt
       <div className="mt-3 rounded-md bg-paper-emit p-3">
         {review.replyContent ? (
           <>
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
               <MessageSquare size={13} aria-hidden />
               Phản hồi của shop
               {review.repliedAt && (
@@ -175,7 +175,7 @@ export function SellerReviewsPage() {
                       <p className="text-sm font-semibold text-ink">{r.user.name}</p>
                       <div className="mt-0.5 flex items-center gap-2">
                         <Stars rating={r.rating} />
-                        <span className="text-xs text-ink-soft">
+                        <span className="text-sm text-ink-soft">
                           {formatDateTime(r.createdAt)}
                         </span>
                       </div>
@@ -183,7 +183,7 @@ export function SellerReviewsPage() {
                   </div>
                   <Link
                     to={`/products/${r.product.id}`}
-                    className="shrink-0 text-xs font-semibold text-accent hover:underline"
+                    className="shrink-0 text-sm font-semibold text-accent hover:underline"
                   >
                     {r.product.name}
                   </Link>

@@ -60,7 +60,7 @@ export function PriceSuggestionTab({ engine }: { engine: AiEngine }) {
           </div>
           <div>
             <h2 className="text-sm font-bold text-ink">Gợi ý giá bán tối ưu</h2>
-            <p className="text-xs text-ink-soft">
+            <p className="text-sm text-ink-soft">
               Phân tích biên lợi nhuận &amp; mặt bằng giá đối thủ cạnh tranh trên sàn.
             </p>
           </div>
@@ -126,24 +126,24 @@ export function PriceSuggestionTab({ engine }: { engine: AiEngine }) {
           <div className="space-y-5 flex-1 overflow-y-auto">
             {/* Recommended Price Hero Badge */}
             <div className="rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-700 to-emerald-800 p-6 text-center text-white shadow-md">
-              <span className="text-xs font-semibold text-emerald-100 uppercase tracking-wider">
+              <span className="text-sm font-semibold text-emerald-100 uppercase tracking-wider">
                 Mức giá tối ưu đề xuất
               </span>
               <p className="tnum mt-1 text-4xl font-extrabold tracking-tight">
                 {formatVND(result.recommendedPrice)}
               </p>
-              <p className="text-[11px] text-emerald-100/80 mt-1">
+              <p className="text-xs text-emerald-100/80 mt-1">
                 Đã tối ưu cạnh tranh &amp; bảo toàn biên lợi nhuận
               </p>
             </div>
 
             {/* Market Range Bar */}
             <div className="rounded-xl border border-line bg-stone-50 p-4">
-              <span className="text-xs font-bold text-ink">Khoảng giá thị trường hiện tại</span>
+              <span className="text-sm font-bold text-ink">Khoảng giá thị trường hiện tại</span>
               <div className="mt-3 flex items-center justify-between gap-3">
                 <div className="text-center">
-                  <p className="text-[10px] uppercase font-semibold text-ink-soft">Thấp nhất</p>
-                  <p className="tnum text-xs font-bold text-ink">
+                  <p className="text-[11px] uppercase font-semibold text-ink-soft">Thấp nhất</p>
+                  <p className="tnum text-sm font-bold text-ink">
                     {formatVND(result.marketRange.min)}
                   </p>
                 </div>
@@ -151,8 +151,8 @@ export function PriceSuggestionTab({ engine }: { engine: AiEngine }) {
                   <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-3.5 w-3.5 rounded-full bg-white border-2 border-emerald-600 shadow-xs" />
                 </div>
                 <div className="text-center">
-                  <p className="text-[10px] uppercase font-semibold text-ink-soft">Cao nhất</p>
-                  <p className="tnum text-xs font-bold text-ink">
+                  <p className="text-[11px] uppercase font-semibold text-ink-soft">Cao nhất</p>
+                  <p className="tnum text-sm font-bold text-ink">
                     {formatVND(result.marketRange.max)}
                   </p>
                 </div>

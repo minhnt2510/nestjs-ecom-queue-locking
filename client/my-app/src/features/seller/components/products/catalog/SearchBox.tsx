@@ -8,7 +8,7 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-8 w-full rounded-xl border border-line bg-white pl-9 pr-8 text-xs outline-none focus:border-accent"
+        className="h-8 w-full rounded-xl border border-line bg-white pl-9 pr-8 text-sm outline-none focus:border-accent"
       />
       {value && (
         <button type="button" onClick={() => onChange('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-soft">

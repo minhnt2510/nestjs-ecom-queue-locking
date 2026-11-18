@@ -107,7 +107,7 @@ export function SellerShopSettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-ink">Cài đặt shop</h1>
+        <h1 className="page-title">Cài đặt shop</h1>
         <p className="mt-1 text-sm text-ink-soft">
           Thiết lập thông tin, địa chỉ lấy hàng và các cấu hình khác
         </p>
@@ -149,7 +149,7 @@ export function SellerShopSettingsPage() {
                   <option key={a.code} value={a.code}>{a.name}</option>
                 ))}
               </select>
-              <span className="mt-1 block text-xs text-ink-soft">Dùng để tính phí ship: cùng tỉnh / cùng miền / khác miền.</span>
+              <span className="mt-1 block text-sm text-ink-soft">Dùng để tính phí ship: cùng tỉnh / cùng miền / khác miền.</span>
             </label>
             <label className="block text-sm">
               <span className="mb-1 block font-medium text-ink">Cách giao hàng</span>
@@ -157,7 +157,7 @@ export function SellerShopSettingsPage() {
                 <option value="SIM">Qua hãng vận chuyển (mô phỏng)</option>
                 <option value="SELF">Shop tự giao</option>
               </select>
-              <span className="mt-1 block text-xs text-ink-soft">Qua hãng: tạo vận đơn, trạng thái đơn tự cập nhật theo hành trình.</span>
+              <span className="mt-1 block text-sm text-ink-soft">Qua hãng: tạo vận đơn, trạng thái đơn tự cập nhật theo hành trình.</span>
             </label>
           </div>
         </section>
@@ -180,7 +180,7 @@ export function SellerShopSettingsPage() {
                 Chế độ Tạm nghỉ (Vacation Mode)
               </span>
             </label>
-            <p className="pl-7 text-xs text-ink-soft">
+            <p className="pl-7 text-sm text-ink-soft">
               Bật chế độ này để ẩn toàn bộ sản phẩm và thông báo cho người mua bạn đang tạm nghỉ.
             </p>
 
@@ -214,7 +214,7 @@ export function SellerShopSettingsPage() {
               />
               <span className="text-sm font-medium text-ink">Tự ẩn sản phẩm khi hết hàng</span>
             </label>
-            <p className="pl-7 text-xs text-ink-soft">
+            <p className="pl-7 text-sm text-ink-soft">
               Mọi phân loại về 0 thì sản phẩm tạm ẩn khỏi sàn; nhập hàng lại thì tự hiện. Sản phẩm bạn tự ẩn không bị ảnh hưởng.
             </p>
           </div>
@@ -222,21 +222,21 @@ export function SellerShopSettingsPage() {
 
         <section className="rounded-xl bg-white p-6 shadow-[var(--shadow-card)]">
           <h2 className="mb-1 font-semibold text-ink">Hạn xử lý đơn</h2>
-          <p className="mb-4 text-xs text-ink-soft">
+          <p className="mb-4 text-sm text-ink-soft">
             Đơn sắp đến hạn (còn dưới 1/4 thời gian) hiện màu vàng ở trang Đơn hàng. Đơn quá hạn xác nhận sẽ bị hệ thống tự hủy.
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-sm">
               <span className="mb-1 block font-medium text-ink">Xác nhận đơn trong (giờ)</span>
               <input type="number" min={4} max={72} className="input w-full" {...register('confirmHours')} />
-              <span className="mt-1 block text-xs text-ink-soft">Tính từ lúc người mua đặt · 4–72 giờ</span>
-              {errors.confirmHours && <span className="mt-1 block text-xs text-error">{errors.confirmHours.message}</span>}
+              <span className="mt-1 block text-sm text-ink-soft">Tính từ lúc người mua đặt · 4–72 giờ</span>
+              {errors.confirmHours && <span className="mt-1 block text-sm text-error">{errors.confirmHours.message}</span>}
             </label>
             <label className="block text-sm">
               <span className="mb-1 block font-medium text-ink">Bàn giao vận chuyển trong (giờ)</span>
               <input type="number" min={12} max={168} className="input w-full" {...register('handoverHours')} />
-              <span className="mt-1 block text-xs text-ink-soft">Tính từ lúc xác nhận · 12–168 giờ</span>
-              {errors.handoverHours && <span className="mt-1 block text-xs text-error">{errors.handoverHours.message}</span>}
+              <span className="mt-1 block text-sm text-ink-soft">Tính từ lúc xác nhận · 12–168 giờ</span>
+              {errors.handoverHours && <span className="mt-1 block text-sm text-error">{errors.handoverHours.message}</span>}
             </label>
           </div>
         </section>

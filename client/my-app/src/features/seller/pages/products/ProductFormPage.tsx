@@ -337,7 +337,7 @@ export function ProductFormPage() {
                         key={category.id}
                         type="button"
                         className={clsx(
-                          'rounded-md border px-3 py-1.5 text-xs font-medium transition-colors',
+                          'rounded-md border px-3 py-1.5 text-sm font-medium transition-colors',
                           active
                             ? 'border-accent bg-accent-soft font-semibold text-accent'
                             : 'border-line-strong text-ink hover:border-accent hover:text-accent',
@@ -396,7 +396,7 @@ export function ProductFormPage() {
                 </span>
               </div>
               {isEdit && (
-                <p className="sm:col-span-2 text-xs text-ink-soft">
+                <p className="sm:col-span-2 text-sm text-ink-soft">
                   Đổi tên, mô tả, ảnh hoặc danh mục thì sản phẩm chờ sàn duyệt lại. Đổi giá, tồn không cần duyệt.
                 </p>
               )}
@@ -428,7 +428,7 @@ export function ProductFormPage() {
                 Thêm phân loại
               </Button>
             </div>
-            <p className="mt-1 text-xs text-ink-soft">
+            <p className="mt-1 text-sm text-ink-soft">
               Mỗi phân loại tạo một nhóm lựa chọn. SKU sẽ được sinh tự động từ
               tổ hợp các lựa chọn khi bấm cập nhật. Phiên bản bị bỏ sẽ ngừng bán;
               các đơn cũ vẫn được giữ nguyên.
@@ -440,7 +440,7 @@ export function ProductFormPage() {
             )}
 
             {variants.length === 0 ? (
-              <p className="mt-3 rounded-md bg-paper-emit px-3 py-3 text-xs text-ink-soft">
+              <p className="mt-3 rounded-md bg-paper-emit px-3 py-3 text-sm text-ink-soft">
                 Không có phân loại — sản phẩm có 1 phiên bản mặc định.
               </p>
             ) : (
@@ -532,7 +532,7 @@ export function ProductFormPage() {
                       </td>
                       <td>
                         <input
-                          className="input w-full text-xs"
+                          className="input w-full text-sm"
                           placeholder="https://.../anh.jpg"
                           value={sku.image}
                           onChange={(e) =>
@@ -547,7 +547,7 @@ export function ProductFormPage() {
               </table>
             </div>
             {touched && skus.some((s) => !Number.isInteger(Number(s.stock)) || Number(s.stock) < 0) && (
-              <p className="mt-2 text-xs text-error">
+              <p className="mt-2 text-sm text-error">
                 Tồn kho phải là số không âm.
               </p>
             )}

@@ -12,7 +12,7 @@ export function SubmitButton({ loading, label }: { loading: boolean; label: stri
     <button
       type="submit"
       disabled={loading}
-      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-xs font-bold text-white shadow-xs transition-all hover:bg-accent-strong active:scale-[0.99] disabled:opacity-60"
+      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-bold text-white shadow-xs transition-all hover:bg-accent-strong active:scale-[0.99] disabled:opacity-60"
     >
       {loading ? (
         <Loader2 size={16} className="animate-spin" aria-hidden />
@@ -28,11 +28,11 @@ export function ResultBlock({ label, text }: { label: string; text: string }) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-ink-soft">{label}</span>
+        <span className="text-sm font-semibold text-ink-soft">{label}</span>
         <CopyButton text={text} />
       </div>
       <div className="rounded-xl border border-line bg-stone-50/70 p-3.5">
-        <p className="whitespace-pre-wrap text-xs leading-relaxed text-ink">{text}</p>
+        <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink">{text}</p>
       </div>
     </div>
   );
@@ -61,7 +61,7 @@ export function EmptyResult({ message }: { message: string }) {
       <div className="grid h-12 w-12 place-items-center rounded-2xl bg-stone-100 text-stone-400">
         <Sparkles size={24} />
       </div>
-      <p className="text-xs font-medium text-ink-soft max-w-xs">{message}</p>
+      <p className="text-sm font-medium text-ink-soft max-w-xs">{message}</p>
     </div>
   );
 }

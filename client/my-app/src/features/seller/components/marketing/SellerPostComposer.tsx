@@ -119,7 +119,7 @@ export function SellerPostComposer({
               <span className="inline-block h-5 w-2 rounded-full bg-accent" />
               {isEditing ? 'Chỉnh Sửa Bài Đăng' : 'Tạo Bài Đăng Mới'}
             </h2>
-            <p className="mt-0.5 text-xs text-ink-soft">
+            <p className="mt-0.5 text-sm text-ink-soft">
               {isEditing
                 ? 'Cập nhật nội dung & hình ảnh của bài đăng gian hàng'
                 : 'Đăng thông báo, sản phẩm mới hoặc câu chuyện thương hiệu lên Bảng Tin'}
@@ -137,7 +137,7 @@ export function SellerPostComposer({
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           {/* Content Area */}
           <div>
-            <label className="block text-xs font-bold text-ink mb-1.5">
+            <label className="block text-sm font-bold text-ink mb-1.5">
               Nội dung bài viết <span className="text-accent">*</span>
             </label>
             <textarea
@@ -145,17 +145,17 @@ export function SellerPostComposer({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Chia sẻ câu chuyện chế tác, nguồn cảm hứng thiết kế hoặc thông báo hàng mới về..."
-              className="w-full rounded-xl border border-line p-3 text-xs text-ink placeholder:text-ink-soft/60 focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none transition-all shadow-2xs"
+              className="w-full rounded-xl border border-line p-3 text-sm text-ink placeholder:text-ink-soft/60 focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none transition-all shadow-2xs"
               required
             />
           </div>
 
           {/* Attach Product */}
           <div>
-            <label className="block text-xs font-bold text-ink mb-1.5">
+            <label className="block text-sm font-bold text-ink mb-1.5">
               Sản phẩm đính kèm (tối đa 6) · {productIds.length}/6
             </label>
-            <div className="max-h-40 overflow-y-auto rounded-xl border border-line bg-white p-2 text-xs shadow-2xs">
+            <div className="max-h-40 overflow-y-auto rounded-xl border border-line bg-white p-2 text-sm shadow-2xs">
               {myProducts.map((prod) => {
                 const name = prod.name;
                 const checked = productIds.includes(prod.id);
@@ -179,10 +179,10 @@ export function SellerPostComposer({
           {/* Image URLs */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-bold text-ink">
+              <label className="block text-sm font-bold text-ink">
                 Hình ảnh bài đăng (Tối đa 5 ảnh)
               </label>
-              <span className="text-[11px] font-mono text-ink-soft">{images.length}/5 ảnh</span>
+              <span className="text-xs font-mono text-ink-soft">{images.length}/5 ảnh</span>
             </div>
             <div className="flex gap-2 mb-2">
               <input
@@ -190,13 +190,13 @@ export function SellerPostComposer({
                 value={imageUrlInput}
                 onChange={(e) => setImageUrlInput(e.target.value)}
                 placeholder="Dán đường dẫn ảnh trực tiếp (URL)..."
-                className="flex-1 rounded-xl border border-line px-3.5 py-2 text-xs text-ink placeholder:text-ink-soft/60 focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none shadow-2xs"
+                className="flex-1 rounded-xl border border-line px-3.5 py-2 text-sm text-ink placeholder:text-ink-soft/60 focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none shadow-2xs"
               />
               <button
                 type="button"
                 onClick={handleAddImage}
                 disabled={!imageUrlInput.trim() || images.length >= 5}
-                className="rounded-xl bg-ink px-4 py-2 text-xs font-bold text-white hover:bg-accent transition-all disabled:opacity-40 shadow-2xs"
+                className="rounded-xl bg-ink px-4 py-2 text-sm font-bold text-white hover:bg-accent transition-all disabled:opacity-40 shadow-2xs"
               >
                 Thêm ảnh
               </button>
@@ -235,14 +235,14 @@ export function SellerPostComposer({
               type="button"
               onClick={onClose}
               disabled={isPending}
-              className="rounded-xl border border-line px-4 py-2 text-xs font-semibold text-ink hover:bg-stone-50 transition-colors"
+              className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-stone-50 transition-colors"
             >
               Hủy bỏ
             </button>
             <button
               type="submit"
               disabled={isPending || !content.trim()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-5 py-2 text-xs font-bold text-white shadow-xs hover:bg-accent-strong disabled:opacity-50 transition-all"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-5 py-2 text-sm font-bold text-white shadow-xs hover:bg-accent-strong disabled:opacity-50 transition-all"
             >
               {isPending ? (
                 <>

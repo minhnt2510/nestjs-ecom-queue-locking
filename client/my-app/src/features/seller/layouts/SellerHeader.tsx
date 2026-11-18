@@ -16,15 +16,18 @@ export function SellerHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white shadow-[0_2px_8px_rgba(33,29,25,0.08)]">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
         <div className="flex items-center gap-6">
-          <Link to="/seller" className="group flex items-center gap-2.5" aria-label="Vendaria — Kênh người bán">
-            <span className="font-display text-xl font-bold tracking-[0.2em] text-ink uppercase group-hover:text-accent transition-colors">
+          <Link
+            to="/seller"
+            className="group flex shrink-0 flex-col justify-center"
+            aria-label="Vendaria — Kênh người bán"
+          >
+            <span className="font-display text-2xl font-bold leading-tight tracking-[0.22em] text-ink transition-colors group-hover:text-accent">
               VENDARIA
             </span>
-            <span className="text-line-strong text-xs font-light">/</span>
-            <span className="text-[11px] font-bold tracking-widest uppercase text-ink-soft/80">
-              Studio Quản Trị
+            <span className="-mt-0.5 text-[9px] font-semibold tracking-[0.35em] text-ink-soft/75">
+              KÊNH NGƯỜI BÁN
             </span>
           </Link>
           <Link

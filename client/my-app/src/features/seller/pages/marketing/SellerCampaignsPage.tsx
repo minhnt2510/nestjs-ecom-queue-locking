@@ -59,7 +59,7 @@ export function SellerCampaignsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-ink">Chiến dịch của sàn</h1>
+        <h1 className="page-title">Chiến dịch của sàn</h1>
         <p className="mt-1 text-sm text-ink-soft">
           Đăng ký sản phẩm vào chương trình do sàn tổ chức. Sàn duyệt xong, giá chiến dịch tự áp dụng đúng khung giờ.
         </p>
@@ -82,13 +82,13 @@ export function SellerCampaignsPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 className="font-semibold text-ink">{c.name}</h3>
-                    <p className="text-xs text-ink-soft">/events/{c.slug}</p>
+                    <p className="text-sm text-ink-soft">/events/{c.slug}</p>
                   </div>
-                  <span className={clsx('rounded-full px-2.5 py-0.5 text-xs font-medium', c.status === 'RUNNING' ? 'bg-green-50 text-green-700' : 'bg-blue-50 text-blue-700')}>
+                  <span className={clsx('rounded-full px-2.5 py-0.5 text-sm font-medium', c.status === 'RUNNING' ? 'bg-green-50 text-green-700' : 'bg-blue-50 text-blue-700')}>
                     {c.status === 'RUNNING' ? 'Đang chạy' : 'Sắp diễn ra'}
                   </span>
                 </div>
-                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
                   <dt className="text-ink-soft">Chạy</dt>
                   <dd className="text-ink">{fmt(c.startAt)} → {fmt(c.endAt)}</dd>
                   <dt className="text-ink-soft">Hạn đăng ký</dt>
@@ -144,16 +144,16 @@ export function SellerCampaignsPage() {
                   <td className="px-4 py-3 text-ink">{r.campaign?.name ?? `#${r.campaignId}`}</td>
                   <td className="px-4 py-3">
                     <div className="font-medium text-ink">{r.sku.product.name ?? `Sản phẩm #${r.productId}`}</div>
-                    <div className="text-xs text-ink-soft">{r.sku.value}</div>
+                    <div className="text-sm text-ink-soft">{r.sku.value}</div>
                   </td>
-                  <td className="px-4 py-3 text-xs text-ink-soft">{r.slot.label ?? `${fmt(r.slot.startAt)}–${fmt(r.slot.endAt)}`}</td>
+                  <td className="px-4 py-3 text-sm text-ink-soft">{r.slot.label ?? `${fmt(r.slot.startAt)}–${fmt(r.slot.endAt)}`}</td>
                   <td className="px-4 py-3 text-right">
-                    <span className="text-xs text-ink-soft line-through">{formatVND(r.originalPrice)}</span>{' '}
+                    <span className="text-sm text-ink-soft line-through">{formatVND(r.originalPrice)}</span>{' '}
                     <span className="font-semibold text-accent">{formatVND(r.campaignPrice)}</span>
                   </td>
                   <td className="px-4 py-3 text-right text-ink">{r.quota}</td>
                   <td className="px-4 py-3">
-                    <span className={clsx('rounded-full px-2.5 py-0.5 text-xs font-medium', REG_LABEL[r.status].cls)}>{REG_LABEL[r.status].text}</span>
+                    <span className={clsx('rounded-full px-2.5 py-0.5 text-sm font-medium', REG_LABEL[r.status].cls)}>{REG_LABEL[r.status].text}</span>
                   </td>
                   <td className="px-4 py-3 text-right">
                     {r.status === 'PENDING' && (
@@ -255,7 +255,7 @@ function RegisterDialog({ campaign, onClose }: { campaign: Campaign; onClose: ()
               >
                 <span>
                   <span className="block font-medium text-ink">{s.productName}</span>
-                  <span className="text-xs text-ink-soft">
+                  <span className="text-sm text-ink-soft">
                     {s.value} · tồn {s.stock}
                     {s.moderationStatus !== 'APPROVED' || !s.isPublic ? ' · chưa bán trên sàn' : ''}
                   </span>
@@ -271,16 +271,16 @@ function RegisterDialog({ campaign, onClose }: { campaign: Campaign; onClose: ()
           <label className="block">
             <span className="mb-1 block font-medium text-ink">Giá chiến dịch (đ)</span>
             <input type="number" min={1} className="input w-full" value={price} onChange={(e) => setPrice(e.target.value)} />
-            {discount !== null && discount > 0 && <span className="mt-1 block text-xs text-ink-soft">Giảm {discount}%</span>}
+            {discount !== null && discount > 0 && <span className="mt-1 block text-sm text-ink-soft">Giảm {discount}%</span>}
           </label>
           <label className="block">
             <span className="mb-1 block font-medium text-ink">Số suất</span>
             <input type="number" min={1} max={CAMPAIGN_LIMITS.maxQuotaPerSku} className="input w-full" value={quota} onChange={(e) => setQuota(e.target.value)} />
-            <span className="mt-1 block text-xs text-ink-soft">Mỗi người mua tối đa {campaign.perUserLimit} suất</span>
+            <span className="mt-1 block text-sm text-ink-soft">Mỗi người mua tối đa {campaign.perUserLimit} suất</span>
           </label>
         </div>
 
-        {hint.length > 0 && <p className="rounded-lg bg-yellow-50 px-3 py-2 text-xs text-yellow-800">{hint.join(' ')}</p>}
+        {hint.length > 0 && <p className="rounded-lg bg-yellow-50 px-3 py-2 text-sm text-yellow-800">{hint.join(' ')}</p>}
 
         <div className="flex justify-end gap-2">
           <Button variant="ghost" className="btn--sm" disabled={submit.isPending} onClick={onClose}>

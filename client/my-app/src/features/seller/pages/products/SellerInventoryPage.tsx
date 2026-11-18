@@ -87,11 +87,10 @@ export function SellerInventoryPage() {
     <div className="mx-auto max-w-7xl space-y-5 pb-12">
       <div className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-ink">
-            <span className="inline-block h-5 w-2 rounded-full bg-accent" />
+          <h1 className="page-title">
             Kho hàng
           </h1>
-          <p className="mt-1 text-xs text-ink-soft">
+          <p className="mt-1 text-sm text-ink-soft">
             Mọi thay đổi tồn đều được ghi vào sổ kho: bán, giữ cho thanh toán, hoàn kho, nhập và điều chỉnh.
           </p>
         </div>
@@ -102,7 +101,7 @@ export function SellerInventoryPage() {
               setLowOnly(true);
               setPage(1);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-sm font-semibold text-amber-800"
           >
             <AlertTriangle size={14} /> {lowCount} SKU sắp hết hoặc đã hết
           </button>
@@ -124,7 +123,7 @@ export function SellerInventoryPage() {
                   setPage(1);
                 }}
                 className={clsx(
-                  'rounded-xl px-3 py-1.5 text-xs font-semibold transition-all',
+                  'rounded-xl px-3 py-1.5 text-sm font-semibold transition-all',
                   lowOnly === t.id ? 'bg-accent text-white shadow-2xs' : 'text-ink-soft hover:bg-white hover:text-ink',
                 )}
               >
@@ -138,7 +137,7 @@ export function SellerInventoryPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tên sản phẩm, phân loại, mã SKU, mã vạch…"
-              className="h-8 w-full rounded-xl border border-line bg-white py-1.5 pl-9 pr-8 text-xs text-ink outline-none focus:border-accent"
+              className="h-8 w-full rounded-xl border border-line bg-white py-1.5 pl-9 pr-8 text-sm text-ink outline-none focus:border-accent"
             />
             {search && (
               <button type="button" onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-soft">
@@ -149,17 +148,17 @@ export function SellerInventoryPage() {
         </div>
 
         {listQuery.isPending ? (
-          <p className="p-12 text-center text-xs text-ink-soft">Đang tải kho hàng…</p>
+          <p className="p-12 text-center text-sm text-ink-soft">Đang tải kho hàng…</p>
         ) : listQuery.isError ? (
-          <p className="p-12 text-center text-xs text-error">{errorMessage(listQuery.error)}</p>
+          <p className="p-12 text-center text-sm text-error">{errorMessage(listQuery.error)}</p>
         ) : rows.length === 0 ? (
-          <p className="p-12 text-center text-xs text-ink-soft">
+          <p className="p-12 text-center text-sm text-ink-soft">
             {q || lowOnly ? 'Không có SKU phù hợp.' : 'Shop chưa có SKU nào.'}
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-line bg-stone-50/90 text-[11px] font-semibold uppercase tracking-wider text-ink-soft/80">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-line bg-stone-50/90 text-xs font-semibold uppercase tracking-wider text-ink-soft/80">
                 <tr>
                   <th className="px-3.5 py-3">Sản phẩm / phân loại</th>
                   <th className="px-3.5 py-3 text-right">Có thể bán</th>
@@ -177,7 +176,7 @@ export function SellerInventoryPage() {
                         <ProductImage src={firstImage(r.images)} alt={r.productName} className="h-9 w-9 rounded-lg object-cover" />
                         <div className="min-w-0">
                           <p className="max-w-[260px] truncate font-semibold text-ink" title={r.productName}>{r.productName || `Sản phẩm #${r.productId}`}</p>
-                          <p className="text-[11px] text-ink-soft">{r.value} · {formatVND(r.price)}</p>
+                          <p className="text-xs text-ink-soft">{r.value} · {formatVND(r.price)}</p>
                         </div>
                       </div>
                     </td>
@@ -194,14 +193,14 @@ export function SellerInventoryPage() {
                         <button
                           type="button"
                           onClick={() => setAdjusting(r)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-xs font-semibold text-white hover:bg-accent-strong"
+                          className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-sm font-semibold text-white hover:bg-accent-strong"
                         >
                           <SlidersHorizontal size={12} /> Điều chỉnh
                         </button>
                         <button
                           type="button"
                           onClick={() => setHistoryOf(r)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-ink-soft hover:bg-stone-100"
+                          className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-sm font-semibold text-ink-soft hover:bg-stone-100"
                         >
                           <History size={12} /> Lịch sử
                         </button>
@@ -213,7 +212,7 @@ export function SellerInventoryPage() {
             </table>
           </div>
         )}
-        <div className="border-t border-line bg-stone-50/50 px-4 py-2.5 text-xs text-ink-soft">
+        <div className="border-t border-line bg-stone-50/50 px-4 py-2.5 text-sm text-ink-soft">
           {total} SKU · "Đang giữ" là hàng khách đã đặt qua VNPAY nhưng chưa thanh toán xong, sẽ tự nhả khi giao dịch hết hạn.
         </div>
       </div>
@@ -281,7 +280,7 @@ function AdjustDialog({ row, onClose, onDone }: { row: Row; onClose: () => void;
             key={id}
             type="button"
             onClick={() => setMode(id)}
-            className={clsx('rounded-lg px-3 py-1.5 text-xs font-semibold', mode === id ? 'bg-accent text-white' : 'border border-line text-ink-soft')}
+            className={clsx('rounded-lg px-3 py-1.5 text-sm font-semibold', mode === id ? 'bg-accent text-white' : 'border border-line text-ink-soft')}
           >
             {label}
           </button>
@@ -302,7 +301,7 @@ function AdjustDialog({ row, onClose, onDone }: { row: Row; onClose: () => void;
         />
       </label>
       {quantity.trim() !== '' && Number.isInteger(n) && (
-        <p className={clsx('mt-3 text-xs', after < 0 ? 'text-error' : 'text-ink-soft')}>
+        <p className={clsx('mt-3 text-sm', after < 0 ? 'text-error' : 'text-ink-soft')}>
           Tồn sau thay đổi: <b className="tnum">{after}</b>
         </p>
       )}
@@ -327,13 +326,13 @@ function HistoryDialog({ row, onClose }: { row: Row; onClose: () => void }) {
   const totalPages = Math.max(1, Math.ceil((query.data?.total ?? 0) / 10));
   return (
     <Dialog open title={`Lịch sử kho · ${row.value}`} onClose={onClose}>
-      <p className="mt-2 text-xs text-ink-soft">{row.productName}</p>
+      <p className="mt-2 text-sm text-ink-soft">{row.productName}</p>
       {query.isPending ? (
         <p className="mt-4 text-sm text-ink-soft">Đang tải…</p>
       ) : items.length === 0 ? (
         <p className="mt-4 text-sm text-ink-soft">Chưa có biến động.</p>
       ) : (
-        <ul className="mt-4 max-h-80 divide-y divide-line overflow-y-auto text-xs">
+        <ul className="mt-4 max-h-80 divide-y divide-line overflow-y-auto text-sm">
           {items.map((m) => (
             <li key={m.id} className="flex items-start justify-between gap-3 py-2">
               <div className="min-w-0">
@@ -353,7 +352,7 @@ function HistoryDialog({ row, onClose }: { row: Row; onClose: () => void }) {
         </ul>
       )}
       {totalPages > 1 && (
-        <div className="mt-3 flex items-center justify-between text-xs text-ink-soft">
+        <div className="mt-3 flex items-center justify-between text-sm text-ink-soft">
           <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="btn btn--ghost btn--sm">Trước</button>
           <span>Trang {page}/{totalPages}</span>
           <button type="button" disabled={page >= totalPages} onClick={() => setPage(page + 1)} className="btn btn--ghost btn--sm">Sau</button>

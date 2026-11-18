@@ -141,7 +141,7 @@ export function SellerOnboardingChecklist() {
             <h2 className="text-base font-bold text-ink">
               {allDone ? 'Gian hàng đã sẵn sàng nhận đơn!' : welcome ? 'Chúc mừng bạn đã mở gian hàng trên Vendaria!' : 'Hoàn tất khởi tạo gian hàng'}
             </h2>
-            <p className="mt-0.5 text-xs text-ink-soft">
+            <p className="mt-0.5 text-sm text-ink-soft">
               {allDone
                 ? 'Bạn đã hoàn thành các bước cơ bản. Theo dõi đơn hàng và tin nhắn ngay trên trang tổng quan.'
                 : `Còn ${steps.length - doneCount} bước để gian hàng sẵn sàng bán — mỗi bước chỉ mất vài phút.`}
@@ -165,7 +165,7 @@ export function SellerOnboardingChecklist() {
           >
             <div className="h-full rounded-full bg-success transition-[width] duration-500" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
           </div>
-          <span className="tnum text-xs font-bold text-ink">
+          <span className="tnum text-sm font-bold text-ink">
             {doneCount}/{steps.length}
           </span>
         </div>
@@ -178,7 +178,7 @@ export function SellerOnboardingChecklist() {
             >
               <span
                 className={clsx(
-                  'grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold',
+                  'grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold',
                   s.done ? 'bg-success text-white' : 'bg-white text-accent ring-1 ring-accent/30',
                 )}
               >
@@ -188,9 +188,9 @@ export function SellerOnboardingChecklist() {
                 <p className="text-sm font-semibold text-ink">
                   <span className="text-ink-soft">Bước {i + 1}.</span> {s.title}
                 </p>
-                <p className="mt-0.5 text-xs leading-relaxed text-ink-soft">{s.desc}</p>
+                <p className="mt-0.5 text-sm leading-relaxed text-ink-soft">{s.desc}</p>
                 {s.done ? (
-                  <p className="mt-2 text-xs font-semibold text-success">Đã xong</p>
+                  <p className="mt-2 text-sm font-semibold text-success">Đã xong</p>
                 ) : s.key === 'name' ? (
                   <form onSubmit={submitName} className="mt-2 flex gap-2">
                     <input
@@ -206,7 +206,7 @@ export function SellerOnboardingChecklist() {
                     </Button>
                   </form>
                 ) : s.to ? (
-                  <Link to={s.to} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-accent hover:underline">
+                  <Link to={s.to} className="mt-2 inline-flex items-center gap-1 text-sm font-bold text-accent hover:underline">
                     {s.cta} <ChevronRight size={13} aria-hidden />
                   </Link>
                 ) : null}

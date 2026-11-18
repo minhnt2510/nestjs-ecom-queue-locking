@@ -61,7 +61,7 @@ export function ProductContentTab({ engine }: { engine: AiEngine }) {
           </div>
           <div>
             <h2 className="text-sm font-bold text-ink">Sinh nội dung sản phẩm</h2>
-            <p className="text-xs text-ink-soft">
+            <p className="text-sm text-ink-soft">
               Nhập từ khóa chính, AI sẽ tạo bài viết mô tả sản phẩm chuẩn SEO.
             </p>
           </div>
@@ -147,14 +147,14 @@ export function ProductContentTab({ engine }: { engine: AiEngine }) {
             {/* Tags */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-soft">Tags gợi ý</span>
+                <span className="text-sm font-semibold text-ink-soft">Tags gợi ý</span>
                 <CopyButton text={result.tags.join(", ")} label="Copy Tags" />
               </div>
               <div className="flex flex-wrap gap-1.5 p-3 rounded-xl bg-stone-50 border border-line">
                 {result.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex items-center gap-1 rounded-lg bg-white border border-line px-2.5 py-1 text-xs font-semibold text-ink shadow-2xs"
+                    className="inline-flex items-center gap-1 rounded-lg bg-white border border-line px-2.5 py-1 text-sm font-semibold text-ink shadow-2xs"
                   >
                     <Tag size={11} className="text-accent" />
                     {tag}
@@ -166,12 +166,12 @@ export function ProductContentTab({ engine }: { engine: AiEngine }) {
             {/* Highlights */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-soft">Điểm nổi bật</span>
+                <span className="text-sm font-semibold text-ink-soft">Điểm nổi bật</span>
                 <CopyButton text={result.highlights.join("\n")} />
               </div>
               <div className="p-3.5 rounded-xl bg-amber-50/50 border border-amber-200/60 space-y-2">
                 {result.highlights.map((h, i) => (
-                  <div key={i} className="flex items-start gap-2 text-xs font-medium text-ink">
+                  <div key={i} className="flex items-start gap-2 text-sm font-medium text-ink">
                     <Star size={13} className="mt-0.5 shrink-0 text-amber-500 fill-amber-400" />
                     <span>{h}</span>
                   </div>

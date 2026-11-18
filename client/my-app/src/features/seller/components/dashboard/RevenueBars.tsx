@@ -17,7 +17,7 @@ export function RevenueBars({ data, title = 'Doanh thu theo thời gian' }: { da
     <div className="rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-sm font-bold text-ink">{title}</h2>
-        <span className="tnum text-xs text-ink-soft">
+        <span className="tnum text-sm text-ink-soft">
           Tổng: <span className="font-bold text-accent">{formatVND(total)}</span>
         </span>
       </div>
@@ -50,7 +50,7 @@ export function RevenueBars({ data, title = 'Doanh thu theo thời gian' }: { da
               />
               <span
                 className={clsx(
-                  'text-[9px] tabular-nums',
+                  'text-[11px] tabular-nums',
                   i % 2 === 0 ? 'text-ink-soft' : 'text-transparent',
                 )}
               >
@@ -61,7 +61,7 @@ export function RevenueBars({ data, title = 'Doanh thu theo thời gian' }: { da
         })}
       </div>
 
-      <p className="mt-2 text-xs text-ink-soft">
+      <p className="mt-2 text-sm text-ink-soft">
         Chỉ tính đơn <span className="font-semibold text-success">Đã giao</span> —
         đơn hủy/trả hàng không tính vào doanh thu.
       </p>

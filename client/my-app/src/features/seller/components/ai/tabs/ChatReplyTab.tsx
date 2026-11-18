@@ -59,7 +59,7 @@ export function ChatReplyTab({ engine }: { engine: AiEngine }) {
           </div>
           <div>
             <h2 className="text-sm font-bold text-ink">Soạn tin phản hồi khách hàng</h2>
-            <p className="text-xs text-ink-soft">
+            <p className="text-sm text-ink-soft">
               Dán câu hỏi của khách, AI sẽ soạn phản hồi tự động chuẩn chỉnh.
             </p>
           </div>
@@ -133,18 +133,18 @@ export function ChatReplyTab({ engine }: { engine: AiEngine }) {
             <div className="rounded-2xl border border-line bg-stone-50 p-4 space-y-3">
               {/* Customer Prompt Bubble */}
               <div className="flex flex-col items-end">
-                <span className="text-[10px] text-ink-soft mb-1">Khách hàng</span>
-                <div className="rounded-2xl rounded-tr-xs bg-stone-200 px-4 py-2.5 text-xs text-ink max-w-[85%] shadow-2xs">
+                <span className="text-[11px] text-ink-soft mb-1">Khách hàng</span>
+                <div className="rounded-2xl rounded-tr-xs bg-stone-200 px-4 py-2.5 text-sm text-ink max-w-[85%] shadow-2xs">
                   {customerMessage}
                 </div>
               </div>
 
               {/* AI Response Bubble */}
               <div className="flex flex-col items-start">
-                <span className="text-[10px] text-accent font-bold mb-1 flex items-center gap-1">
+                <span className="text-[11px] text-accent font-bold mb-1 flex items-center gap-1">
                   <Bot size={12} /> Trợ lý AI Shop
                 </span>
-                <div className="rounded-2xl rounded-tl-xs bg-accent text-white px-4 py-3 text-xs leading-relaxed max-w-[90%] shadow-xs">
+                <div className="rounded-2xl rounded-tl-xs bg-accent text-white px-4 py-3 text-sm leading-relaxed max-w-[90%] shadow-xs">
                   <p className="whitespace-pre-wrap">{result.suggestedReply}</p>
                 </div>
               </div>
@@ -153,8 +153,8 @@ export function ChatReplyTab({ engine }: { engine: AiEngine }) {
             {/* Stock Status Badge if present */}
             {result.stockStatus && (
               <div className="rounded-xl border border-line bg-white p-3 flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-soft">Tình trạng kho hàng</span>
-                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                <span className="text-sm font-semibold text-ink-soft">Tình trạng kho hàng</span>
+                <span className="text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                   {result.stockStatus}
                 </span>
               </div>

@@ -248,15 +248,15 @@ export function SellerMarketingPage() {
     return (
       <div>
         <p className="field-label">SKU tham gia flash sale</p>
-        <p className="mb-1.5 text-xs text-ink-soft">
+        <p className="mb-1.5 text-sm text-ink-soft">
           Mỗi SKU có giá sale và số suất riêng. Mặc định mỗi người mua tối đa 3 suất. Hết suất thì sản phẩm về giá thường.
         </p>
         <div className="max-h-72 overflow-y-auto rounded-sm border border-line">
           {products.length === 0 ? (
             <p className="p-4 text-sm text-ink-soft">Chưa có sản phẩm nào.</p>
           ) : (
-            <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 bg-paper-emit text-[11px] uppercase tracking-wide text-ink-soft">
+            <table className="w-full text-left text-sm">
+              <thead className="sticky top-0 bg-paper-emit text-xs uppercase tracking-wide text-ink-soft">
                 <tr>
                   <th className="px-2 py-2">SKU</th>
                   <th className="px-2 py-2 text-right">Giá gốc / tồn</th>
@@ -304,7 +304,7 @@ export function SellerMarketingPage() {
                         <td className="px-2 py-1.5">
                           <input
                             aria-label={`Giá sale ${s.value}`}
-                            className="input tnum h-8 w-28 px-2 text-xs"
+                            className="input tnum h-8 w-28 px-2 text-sm"
                             type="number"
                             min={1}
                             disabled={!on}
@@ -315,7 +315,7 @@ export function SellerMarketingPage() {
                         <td className="px-2 py-1.5">
                           <input
                             aria-label={`Số suất ${s.value}`}
-                            className="input tnum h-8 w-20 px-2 text-xs"
+                            className="input tnum h-8 w-20 px-2 text-sm"
                             type="number"
                             min={Math.max(1, row?.sold ?? 0)}
                             disabled={!on}
@@ -326,7 +326,7 @@ export function SellerMarketingPage() {
                         <td className="px-2 py-1.5">
                           <input
                             aria-label={`Giới hạn mỗi người ${s.value}`}
-                            className="input tnum h-8 w-16 px-2 text-xs"
+                            className="input tnum h-8 w-16 px-2 text-sm"
                             type="number"
                             min={1}
                             disabled={!on}
@@ -417,21 +417,21 @@ export function SellerMarketingPage() {
                   <tr key={p.id}>
                     <td>
                       <p className="text-sm font-semibold text-ink">{p.name}</p>
-                      {p.code && <p className="tnum mt-0.5 text-xs font-bold tracking-wide text-accent">{p.code}</p>}
+                      {p.code && <p className="tnum mt-0.5 text-sm font-bold tracking-wide text-accent">{p.code}</p>}
                     </td>
                     <td>
-                      <span className={`inline-block rounded-sm px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${TYPE_BADGE[p.type]}`}>
+                      <span className={`inline-block rounded-sm px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${TYPE_BADGE[p.type]}`}>
                         {TYPE_LABELS[p.type]}
                       </span>
                     </td>
                     <td className="tnum text-sm font-bold text-error">{benefitText(p)}</td>
-                    <td className="text-xs text-ink-soft">{conditionText(p)}</td>
-                    <td className="tnum text-xs text-ink-soft">{period}</td>
+                    <td className="text-sm text-ink-soft">{conditionText(p)}</td>
+                    <td className="tnum text-sm text-ink-soft">{period}</td>
                     <td className="tnum text-sm text-ink">
                       {p.type === 'VOUCHER' ? (p.maxUses != null ? `${p.usedCount}/${p.maxUses}` : p.usedCount) : '—'}
                     </td>
                     <td>
-                      <span className={`inline-block rounded-sm px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${status.className}`}>
+                      <span className={`inline-block rounded-sm px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${status.className}`}>
                         {status.label}
                       </span>
                     </td>
@@ -540,7 +540,7 @@ export function SellerMarketingPage() {
                   </div>
                 </div>
                 {form.discountType === 'FREESHIP' && (
-                  <p className="text-xs text-ink-soft">Phí vận chuyển sẽ có từ giai đoạn giao hàng; trước đó mã freeship hợp lệ nhưng giảm 0đ.</p>
+                  <p className="text-sm text-ink-soft">Phí vận chuyển sẽ có từ giai đoạn giao hàng; trước đó mã freeship hợp lệ nhưng giảm 0đ.</p>
                 )}
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div>
@@ -613,7 +613,7 @@ export function SellerMarketingPage() {
                     </div>
                   )}
                 </div>
-                <p className="text-xs text-ink-soft">Sản phẩm đang flash sale không được tính vào combo.</p>
+                <p className="text-sm text-ink-soft">Sản phẩm đang flash sale không được tính vào combo.</p>
                 {productPicker(form)}
               </>
             )}
@@ -629,7 +629,7 @@ export function SellerMarketingPage() {
               </div>
             </div>
 
-            {problem && <p className="text-xs text-error" role="alert">{problem}</p>}
+            {problem && <p className="text-sm text-error" role="alert">{problem}</p>}
 
             <div className="mt-2 flex gap-3">
               <Button variant="ghost" wide onClick={() => setForm(null)}>

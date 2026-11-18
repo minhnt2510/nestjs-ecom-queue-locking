@@ -23,7 +23,7 @@ export function SellerAiDigest() {
         <p className="flex items-center gap-2 text-sm font-bold text-ink">
           <Sparkles size={16} className="text-gold" aria-hidden /> Gợi ý hôm nay từ trợ lý
         </p>
-        {d && <span className="text-[11px] text-ink-soft">{d.model === 'rule-based' ? 'Tự động theo dữ liệu' : 'Nhận định bởi AI'}</span>}
+        {d && <span className="text-xs text-ink-soft">{d.model === 'rule-based' ? 'Tự động theo dữ liệu' : 'Nhận định bởi AI'}</span>}
       </div>
       {digestQuery.isPending ? (
         <p className="mt-3 text-sm text-ink-soft">Đang phân tích dữ liệu shop…</p>
@@ -37,12 +37,12 @@ export function SellerAiDigest() {
               {d.suggestions.map((s) => (
                 <li key={s.key}>
                   <Link to={s.link} className="group flex items-start gap-3 py-2.5">
-                    <span className={clsx('mt-0.5 shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase', LEVEL[s.level].cls)}>
+                    <span className={clsx('mt-0.5 shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold uppercase', LEVEL[s.level].cls)}>
                       {LEVEL[s.level].label}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-semibold text-ink group-hover:text-accent">{s.title}</span>
-                      <span className="block text-xs text-ink-soft">{s.detail}</span>
+                      <span className="block text-sm text-ink-soft">{s.detail}</span>
                     </span>
                     <ArrowRight size={14} className="mt-1 shrink-0 text-ink-soft group-hover:text-accent" aria-hidden />
                   </Link>

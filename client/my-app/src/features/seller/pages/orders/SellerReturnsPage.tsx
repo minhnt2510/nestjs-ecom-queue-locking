@@ -87,7 +87,7 @@ export function SellerReturnsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-ink">Trả hàng</h1>
+        <h1 className="page-title">Trả hàng</h1>
         <p className="mt-1 text-sm text-ink-soft">Người mua trả từng dòng, từng số lượng trong 7 ngày sau khi nhận. Tiền hoàn tính theo giá đã bán (không gồm phí ship) và trừ vào doanh thu của shop.</p>
       </div>
       <div className="flex flex-wrap gap-2 border-b border-paper-emit">
@@ -113,11 +113,11 @@ export function SellerReturnsPage() {
                 </Link>
                 <span className="text-ink-soft"> · {RETURN_REASON[r.reason]} · {new Date(r.createdAt).toLocaleString('vi-VN')}</span>
               </div>
-              <span className={clsx('rounded-full px-2.5 py-0.5 text-xs font-medium', RETURN_STATUS[r.status].cls)}>{RETURN_STATUS[r.status].text}</span>
+              <span className={clsx('rounded-full px-2.5 py-0.5 text-sm font-medium', RETURN_STATUS[r.status].cls)}>{RETURN_STATUS[r.status].text}</span>
             </div>
             {r.note && <p className="mt-1 text-sm text-ink">“{r.note}”</p>}
             {sellerNextStep(r) && (
-              <p className="mt-2 flex items-start gap-1.5 rounded-md bg-paper-emit/60 px-2.5 py-1.5 text-xs text-ink">
+              <p className="mt-2 flex items-start gap-1.5 rounded-md bg-paper-emit/60 px-2.5 py-1.5 text-sm text-ink">
                 <ArrowRight size={13} className="mt-0.5 shrink-0" aria-hidden />
                 <span>{sellerNextStep(r)}</span>
               </p>
@@ -125,7 +125,7 @@ export function SellerReturnsPage() {
             <EvidenceGallery items={r.images ?? []} />
             {r.status === 'DISPUTED' && <DisputeInfo r={r} />}
             {r.resolution && (
-              <p className="mt-2 rounded-md bg-paper-emit px-2.5 py-1.5 text-xs text-ink">
+              <p className="mt-2 rounded-md bg-paper-emit px-2.5 py-1.5 text-sm text-ink">
                 <b>Kết luận của sàn:</b> {r.resolution}
               </p>
             )}
@@ -242,7 +242,7 @@ function ReceiveDialog({ ret, onClose, onDone }: { ret: Ret; onClose: () => void
             </select>
           </div>
         ))}
-        <p className="text-xs text-ink-soft">Xác nhận sẽ ghi hoàn {formatVND(ret.refundAmount)} cho người mua và trừ doanh thu tương ứng của shop.</p>
+        <p className="text-sm text-ink-soft">Xác nhận sẽ ghi hoàn {formatVND(ret.refundAmount)} cho người mua và trừ doanh thu tương ứng của shop.</p>
         <div className="flex justify-end">
           <Button className="btn--sm" loading={m.isPending} onClick={() => m.mutate()}>
             Xác nhận đã nhận
@@ -257,7 +257,7 @@ function ReceiveDialog({ ret, onClose, onDone }: { ret: Ret; onClose: () => void
 function DisputeInfo({ r }: { r: Ret }) {
   const byShop = r.disputedBy === 'SHOP';
   return (
-    <div className="mt-2 rounded-md border border-line bg-paper-emit/60 px-2.5 py-2 text-xs text-ink">
+    <div className="mt-2 rounded-md border border-line bg-paper-emit/60 px-2.5 py-2 text-sm text-ink">
       <p className="font-semibold">{byShop ? 'Shop đã khiếu nại lên sàn' : 'Người mua đã khiếu nại lên sàn'}</p>
       <p className="mt-0.5 text-ink-soft">{r.disputeNote}</p>
     </div>

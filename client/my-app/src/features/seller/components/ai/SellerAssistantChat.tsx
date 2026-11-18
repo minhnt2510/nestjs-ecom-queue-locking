@@ -100,7 +100,7 @@ export function SellerAssistantChat() {
                         <Link
                           key={l.to + l.label}
                           to={l.to}
-                          className="rounded-full border border-accent/30 bg-accent/5 px-2.5 py-0.5 text-xs font-semibold text-accent hover:bg-accent/10"
+                          className="rounded-full border border-accent/30 bg-accent/5 px-2.5 py-0.5 text-sm font-semibold text-accent hover:bg-accent/10"
                         >
                           {l.label}
                         </Link>
@@ -108,12 +108,12 @@ export function SellerAssistantChat() {
                     </div>
                   )}
                   {m.role === 'assistant' && m.usedAi === false && (
-                    <p className="mt-1 text-[11px] text-ink-soft">AI đang bận, câu trả lời được dựng tự động từ dữ liệu.</p>
+                    <p className="mt-1 text-xs text-ink-soft">AI đang bận, câu trả lời được dựng tự động từ dữ liệu.</p>
                   )}
                 </div>
               </div>
             ))}
-            {chatMutation.isPending && <p className="text-xs text-ink-soft">Trợ lý đang xem dữ liệu…</p>}
+            {chatMutation.isPending && <p className="text-sm text-ink-soft">Trợ lý đang xem dữ liệu…</p>}
             {messages.length === 1 && (samplesQuery.data?.length ?? 0) > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {samplesQuery.data!.map((q) => (
@@ -121,7 +121,7 @@ export function SellerAssistantChat() {
                     key={q}
                     type="button"
                     onClick={() => ask(q)}
-                    className="rounded-full border border-line bg-white px-3 py-1 text-xs text-ink hover:border-accent hover:text-accent"
+                    className="rounded-full border border-line bg-white px-3 py-1 text-sm text-ink hover:border-accent hover:text-accent"
                   >
                     {q}
                   </button>

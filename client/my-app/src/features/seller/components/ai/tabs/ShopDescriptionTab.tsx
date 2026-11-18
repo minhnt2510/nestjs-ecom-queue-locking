@@ -63,7 +63,7 @@ export function ShopDescriptionTab({ engine }: { engine: AiEngine }) {
           </div>
           <div>
             <h2 className="text-sm font-bold text-ink">Sinh bộ nhận diện gian hàng</h2>
-            <p className="text-xs text-ink-soft">
+            <p className="text-sm text-ink-soft">
               Tạo Slogan, bài viết giới thiệu thương hiệu &amp; chính sách uy tín cho shop.
             </p>
           </div>
@@ -130,7 +130,7 @@ export function ShopDescriptionTab({ engine }: { engine: AiEngine }) {
           <div className="space-y-5 flex-1 overflow-y-auto">
             {/* Tagline / Slogan Hero */}
             <div className="rounded-2xl bg-stone-900 p-5 text-center text-white shadow-xs">
-              <span className="text-[10px] uppercase font-bold text-gold tracking-wider">
+              <span className="text-[11px] uppercase font-bold text-gold tracking-wider">
                 Slogan đại diện Shop
               </span>
               <p className="font-serif text-lg font-bold italic text-gold-soft mt-1">
@@ -144,12 +144,12 @@ export function ShopDescriptionTab({ engine }: { engine: AiEngine }) {
             {/* Policies */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-soft">Chính sách cam kết</span>
+                <span className="text-sm font-semibold text-ink-soft">Chính sách cam kết</span>
                 <CopyButton text={result.policies.join("\n")} />
               </div>
               <div className="space-y-1.5 p-3 rounded-xl bg-stone-50 border border-line">
                 {result.policies.map((p, i) => (
-                  <div key={i} className="flex items-start gap-2 text-xs text-ink font-medium">
+                  <div key={i} className="flex items-start gap-2 text-sm text-ink font-medium">
                     <CheckCircle2 size={13} className="mt-0.5 shrink-0 text-emerald-600" />
                     <span>{p}</span>
                   </div>

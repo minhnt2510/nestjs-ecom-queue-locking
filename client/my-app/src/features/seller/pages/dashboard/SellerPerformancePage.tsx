@@ -15,7 +15,7 @@ export function SellerPerformancePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-ink">Hiệu quả bán hàng</h1>
+          <h1 className="page-title">Hiệu quả bán hàng</h1>
           <p className="mt-1 text-sm text-ink-soft">Kết quả của từng chương trình khuyến mãi.</p>
         </div>
         <select className="input" value={days} onChange={(e) => setDays(Number(e.target.value))}>
@@ -44,7 +44,7 @@ export function SellerPerformancePage() {
                 <tr key={p.promotionId}>
                   <td className="px-4 py-3">
                     <div className="font-medium text-ink">{p.name}</div>
-                    <div className="text-xs text-ink-soft">
+                    <div className="text-sm text-ink-soft">
                       <span className={clsx('mr-1 rounded px-1.5 py-0.5', p.type === 'FLASH_SALE' ? 'bg-red-50 text-red-700' : 'bg-paper-emit')}>{TYPE_LABEL[p.type]}</span>
                       {p.campaignName && `Chiến dịch: ${p.campaignName}`}
                     </div>

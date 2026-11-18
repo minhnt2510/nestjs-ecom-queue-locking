@@ -87,7 +87,7 @@ function QuickEditGrid() {
   const dirty = changes.length;
   const inputCls = (row: SkuRow, field: EditField) =>
     clsx(
-      'h-7 w-full rounded-lg border px-2 text-xs tabular-nums outline-none focus:border-accent',
+      'h-7 w-full rounded-lg border px-2 text-sm tabular-nums outline-none focus:border-accent',
       'text-right',
       edits[row.skuId] && field in edits[row.skuId] ? 'border-amber-400 bg-amber-50' : 'border-line bg-white',
     );
@@ -97,14 +97,14 @@ function QuickEditGrid() {
       <div className="flex flex-col gap-3 border-b border-line bg-stone-50/60 p-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-3">
           <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Tìm tên, phân loại, mã SKU…" />
-          <label className="flex items-center gap-1.5 text-xs text-ink-soft">
+          <label className="flex items-center gap-1.5 text-sm text-ink-soft">
             <input type="checkbox" checked={lowOnly} onChange={(e) => { setLowOnly(e.target.checked); setPage(1); }} />
             Chỉ SKU sắp hết
           </label>
         </div>
         <div className="flex items-center gap-2">
           {dirty > 0 && (
-            <button type="button" className="text-xs text-ink-soft hover:text-ink" onClick={() => { setEdits({}); setSeenStock({}); }}>
+            <button type="button" className="text-sm text-ink-soft hover:text-ink" onClick={() => { setEdits({}); setSeenStock({}); }}>
               Bỏ sửa
             </button>
           )}
@@ -114,8 +114,8 @@ function QuickEditGrid() {
         </div>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="border-b border-line bg-stone-50/90 text-[11px] font-semibold uppercase tracking-wider text-ink-soft/80">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-line bg-stone-50/90 text-xs font-semibold uppercase tracking-wider text-ink-soft/80">
             <tr>
               <th className="px-3 py-2.5">Sản phẩm / phân loại</th>
               <th className="w-32 px-3 py-2.5 text-right">Giá</th>
@@ -132,7 +132,7 @@ function QuickEditGrid() {
                     <Link to={`/seller/products/${row.productId}/edit`} className="font-semibold text-ink hover:underline">
                       {row.productName}
                     </Link>
-                    <p className="text-[11px] text-ink-soft">
+                    <p className="text-xs text-ink-soft">
                       {row.value} · #{row.skuId}
                       {!row.isPublic && ' · đang ẩn'}
                       {low && <span className="ml-1 font-semibold text-rose-700">· sắp hết</span>}
@@ -148,7 +148,7 @@ function QuickEditGrid() {
                       />
                     </td>
                   ))}
-                  <td className="px-3 py-2 text-right text-[11px] text-ink-soft" title={`Bán 30 ngày: ${row.sold30}`}>
+                  <td className="px-3 py-2 text-right text-xs text-ink-soft" title={`Bán 30 ngày: ${row.sold30}`}>
                     {row.suggestReorder > 0 ? (
                       <>
                         <b className="text-ink">+{row.suggestReorder}</b>
@@ -165,9 +165,9 @@ function QuickEditGrid() {
             })}
           </tbody>
         </table>
-        {!rows.length && <p className="p-10 text-center text-xs text-ink-soft">{skusQuery.isPending ? 'Đang tải…' : 'Không có SKU phù hợp'}</p>}
+        {!rows.length && <p className="p-10 text-center text-sm text-ink-soft">{skusQuery.isPending ? 'Đang tải…' : 'Không có SKU phù hợp'}</p>}
       </div>
-      <div className="flex items-center justify-between border-t border-line bg-stone-50/50 px-4 py-2.5 text-xs text-ink-soft">
+      <div className="flex items-center justify-between border-t border-line bg-stone-50/50 px-4 py-2.5 text-sm text-ink-soft">
         <span>{skusQuery.data?.total ?? 0} SKU · ô vàng là ô đã sửa, chưa lưu</span>
         {(skusQuery.data?.total ?? 0) > PAGE && (
           <Pagination page={page} totalPages={Math.ceil((skusQuery.data?.total ?? 0) / PAGE)} onPage={setPage} />
@@ -188,13 +188,13 @@ function QuickEditGrid() {
                       {row ? `${row.productName} — ${row.value}` : `SKU #${r.skuId}`}
                     </p>
                     {r.diff.map((d) => (
-                      <p key={d.field} className="text-xs text-ink-soft">
+                      <p key={d.field} className="text-sm text-ink-soft">
                         {FIELD_LABEL[d.field]}: {d.field === 'price' ? formatVND(Number(d.before)) : (d.before ?? '—')} →{' '}
                         <b className="text-ink">{d.field === 'price' ? formatVND(Number(d.after)) : (d.after ?? '—')}</b>
                       </p>
                     ))}
                     {r.errors.map((e) => (
-                      <p key={e} className="text-xs font-semibold text-rose-700">{e}</p>
+                      <p key={e} className="text-sm font-semibold text-rose-700">{e}</p>
                     ))}
                   </li>
                 );

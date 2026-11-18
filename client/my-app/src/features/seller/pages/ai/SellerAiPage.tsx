@@ -77,18 +77,18 @@ export function SellerAiPage() {
                 <h1 className="font-display text-2xl font-bold tracking-tight text-white">
                   Trợ lý AI cho Người bán Vendaria
                 </h1>
-                <span className="inline-flex items-center gap-1 rounded-full bg-gold/20 border border-gold/40 px-2.5 py-0.5 text-[11px] font-bold text-gold">
+                <span className="inline-flex items-center gap-1 rounded-full bg-gold/20 border border-gold/40 px-2.5 py-0.5 text-xs font-bold text-gold">
                   PRO AI
                 </span>
               </div>
-              <p className="mt-1 text-xs text-stone-300 max-w-2xl">
+              <p className="mt-1 text-sm text-stone-300 max-w-2xl">
                 Tối ưu sản phẩm chuẩn SEO, định giá thị trường, phản hồi chat thông minh &amp; chẩn đoán sức khỏe gian hàng tự động.
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <div className="flex items-center gap-2 rounded-xl border border-white/20 bg-black/40 px-3.5 py-2 text-xs font-semibold text-white shadow-xs backdrop-blur-md">
+            <div className="flex items-center gap-2 rounded-xl border border-white/20 bg-black/40 px-3.5 py-2 text-sm font-semibold text-white shadow-xs backdrop-blur-md">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -131,13 +131,13 @@ export function SellerAiPage() {
               </div>
               <span
                 className={clsx(
-                  "text-xs font-bold transition-colors",
+                  "text-sm font-bold transition-colors",
                   isActive ? "text-accent" : "text-ink group-hover:text-accent"
                 )}
               >
                 {label}
               </span>
-              <span className="text-[11px] text-ink-soft/70 mt-0.5 truncate w-full">
+              <span className="text-xs text-ink-soft/70 mt-0.5 truncate w-full">
                 {desc}
               </span>
             </button>

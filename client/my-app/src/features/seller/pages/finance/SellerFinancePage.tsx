@@ -87,14 +87,14 @@ function PayoutAccountCard() {
             <Landmark size={16} className="text-accent" aria-hidden />
             Tài khoản nhận tiền
           </p>
-          <button type="button" onClick={startEdit} className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
+          <button type="button" onClick={startEdit} className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">
             <Pencil size={12} aria-hidden /> Đổi tài khoản
           </button>
         </div>
         <p className="mt-3 text-sm font-semibold text-ink">{account.bankName}</p>
         <p className="tnum mt-0.5 text-sm text-ink">{account.accountNumber}</p>
         <p className="mt-0.5 text-sm text-ink-soft">{account.accountHolder}</p>
-        <p className="mt-2 text-xs text-ink-soft">Sàn chuyển tiền rút vào tài khoản này. Tên chủ tài khoản phải đúng với ngân hàng, nếu sai lệnh rút sẽ bị chuyển lỗi.</p>
+        <p className="mt-2 text-sm text-ink-soft">Sàn chuyển tiền rút vào tài khoản này. Tên chủ tài khoản phải đúng với ngân hàng, nếu sai lệnh rút sẽ bị chuyển lỗi.</p>
       </div>
     );
   }
@@ -105,7 +105,7 @@ function PayoutAccountCard() {
         <Landmark size={16} className="text-accent" aria-hidden />
         {account ? 'Đổi tài khoản nhận tiền' : 'Thêm tài khoản nhận tiền'}
       </p>
-      {!account && <p className="mt-1 text-xs text-ink-soft">Cần lưu tài khoản ngân hàng trước khi gửi lệnh rút.</p>}
+      {!account && <p className="mt-1 text-sm text-ink-soft">Cần lưu tài khoản ngân hàng trước khi gửi lệnh rút.</p>}
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="block">
           <span className="label-caps">Ngân hàng</span>
@@ -123,7 +123,7 @@ function PayoutAccountCard() {
         <label className="block sm:col-span-2">
           <span className="label-caps">Chủ tài khoản</span>
           <input className="input uppercase" placeholder="NGUYEN VAN A" value={accountHolder} onChange={(e) => setAccountHolder(e.target.value)} required maxLength={100} />
-          <span className="mt-1 block text-xs text-ink-soft">Ghi đúng như trên thẻ/ứng dụng ngân hàng; hệ thống tự bỏ dấu và viết hoa.</span>
+          <span className="mt-1 block text-sm text-ink-soft">Ghi đúng như trên thẻ/ứng dụng ngân hàng; hệ thống tự bỏ dấu và viết hoa.</span>
         </label>
       </div>
       <div className="mt-4 flex justify-end gap-2">
@@ -266,7 +266,7 @@ export function SellerFinancePage() {
               <Icon size={17} aria-hidden />
             </span>
             <p className="tnum mt-3 text-2xl font-extrabold text-ink">{value}</p>
-            <p className="mt-0.5 text-xs text-ink-soft">{label}</p>
+            <p className="mt-0.5 text-sm text-ink-soft">{label}</p>
           </div>
         ))}
       </div>
@@ -293,7 +293,7 @@ export function SellerFinancePage() {
                   onChange={(e) => setAmount(e.target.value)}
                   required
                 />
-                <span className="mt-1 block text-xs text-ink-soft">
+                <span className="mt-1 block text-sm text-ink-soft">
                   Có thể rút: <b className="tnum">{formatVND(available)}</b>
                   {held > 0 && (
                     <>
@@ -315,7 +315,7 @@ export function SellerFinancePage() {
                   )}
                 </span>
               </label>
-              <p className="text-xs text-ink-soft sm:col-span-2">
+              <p className="text-sm text-ink-soft sm:col-span-2">
                 {payoutAccount ? (
                   <>
                     Chuyển về <b className="text-ink">{payoutAccount.bankName}</b> · {payoutAccount.accountNumber} · {payoutAccount.accountHolder}
@@ -353,20 +353,20 @@ export function SellerFinancePage() {
                       <p className="tnum text-sm font-semibold text-ink">
                         {formatVND(w.amount)}
                       </p>
-                      <p className="mt-0.5 truncate text-xs text-ink-soft">
+                      <p className="mt-0.5 truncate text-sm text-ink-soft">
                         {w.bankName} · {w.bankHolder} ·{' '}
                         {formatDateTime(w.createdAt)}
                       </p>
                       {w.status === 'PAID' && (
-                        <p className="mt-0.5 text-xs text-emerald-700">
+                        <p className="mt-0.5 text-sm text-emerald-700">
                           Đã chuyển{w.updatedAt ? ` lúc ${formatDateTime(w.updatedAt)}` : ''}{w.bankReference ? ` · mã GD ${w.bankReference}` : ''}
                         </p>
                       )}
                       {w.status === 'FAILED' && (
-                        <p className="mt-0.5 text-xs text-error">Chuyển lỗi. Tiền đã trả lại ví.</p>
+                        <p className="mt-0.5 text-sm text-error">Chuyển lỗi. Tiền đã trả lại ví.</p>
                       )}
                       {w.note && (
-                        <p className="mt-0.5 text-xs text-ink-soft">{w.note}</p>
+                        <p className="mt-0.5 text-sm text-ink-soft">{w.note}</p>
                       )}
                     </div>
                     <span className={`badge ${withdrawalStatusClass(w.status)}`}>
@@ -396,10 +396,10 @@ export function SellerFinancePage() {
                     <p className="text-sm font-semibold text-ink">
                       {walletTransactionTypeLabel(t.type)}
                     </p>
-                    <p className="mt-0.5 truncate text-xs text-ink-soft">
+                    <p className="mt-0.5 truncate text-sm text-ink-soft">
                       {t.note ?? formatDateTime(t.createdAt)}
                     </p>
-                    <p className="tnum mt-0.5 text-xs text-ink-soft">
+                    <p className="tnum mt-0.5 text-sm text-ink-soft">
                       Số dư sau: {formatVND(t.balanceAfter)}
                     </p>
                   </div>

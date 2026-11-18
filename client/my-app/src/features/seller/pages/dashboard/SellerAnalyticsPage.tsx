@@ -72,11 +72,10 @@ export function SellerAnalyticsPage() {
       {/* Header & Filter */}
       <div className="flex flex-col gap-4 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2.5 text-2xl font-black tracking-tight text-ink">
-            <span className="inline-block h-6 w-2.5 rounded-full bg-accent" />
+          <h1 className="page-title">
             Phân tích hiệu suất kinh doanh
           </h1>
-          <p className="mt-1 text-xs text-ink-soft">
+          <p className="mt-1 text-sm text-ink-soft">
             Theo dõi lưu lượng truy cập, tỷ lệ chuyển đổi, doanh thu và chất
             lượng phục vụ
           </p>
@@ -90,7 +89,7 @@ export function SellerAnalyticsPage() {
               type="button"
               onClick={() => setDays(range.value)}
               className={clsx(
-                "rounded-lg px-3 py-1.5 text-xs font-bold transition-all",
+                "rounded-lg px-3 py-1.5 text-sm font-bold transition-all",
                 days === range.value
                   ? "bg-accent text-white shadow-xs"
                   : "text-ink-soft hover:text-ink",
@@ -126,11 +125,11 @@ export function SellerAnalyticsPage() {
                       <h2 className="text-sm font-bold text-amber-950">
                         Cảnh báo kinh doanh & vận hành
                       </h2>
-                      <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-[11px] font-black text-amber-900">
+                      <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-xs font-black text-amber-900">
                         {alerts.length} phát hiện
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-amber-800">
+                    <p className="mt-0.5 text-sm text-amber-800">
                       Ghi nhận trong {days} ngày qua:{" "}
                       {opAlerts.length > 0
                         ? `${opAlerts.length} chỉ số cần lưu ý`
@@ -148,7 +147,7 @@ export function SellerAnalyticsPage() {
 
                 <div className="flex shrink-0 items-center gap-2">
                   {/* Alert Filter Tabs */}
-                  <div className="inline-flex rounded-lg bg-amber-100/70 p-0.5 text-xs font-semibold text-amber-900">
+                  <div className="inline-flex rounded-lg bg-amber-100/70 p-0.5 text-sm font-semibold text-amber-900">
                     <button
                       onClick={() => setAlertFilter("all")}
                       className={clsx(
@@ -191,7 +190,7 @@ export function SellerAnalyticsPage() {
                   {/* Toggle Expand/Collapse */}
                   <button
                     onClick={() => setAlertsExpanded(!alertsExpanded)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-amber-300/60 bg-white px-3 py-1.5 text-xs font-bold text-amber-900 shadow-xs transition-colors hover:bg-amber-100/50"
+                    className="inline-flex items-center gap-1 rounded-lg border border-amber-300/60 bg-white px-3 py-1.5 text-sm font-bold text-amber-900 shadow-xs transition-colors hover:bg-amber-100/50"
                   >
                     <span>{alertsExpanded ? "Thu gọn" : "Xem chi tiết"}</span>
                     {alertsExpanded ? (
@@ -215,7 +214,7 @@ export function SellerAnalyticsPage() {
                       <div
                         key={idx}
                         className={clsx(
-                          "flex items-center justify-between gap-3 rounded-xl border p-3 text-xs transition-colors",
+                          "flex items-center justify-between gap-3 rounded-xl border p-3 text-sm transition-colors",
                           isOp
                             ? "border-red-200/80 bg-red-50/60 text-red-950"
                             : "border-amber-200/80 bg-amber-50/60 text-amber-950",
@@ -241,7 +240,7 @@ export function SellerAnalyticsPage() {
                         {alert.type === "LOW_STOCK" && (
                           <Link
                             to="/seller/products"
-                            className="shrink-0 rounded-lg border border-amber-300/70 bg-amber-100 px-3 py-1 text-[11px] font-bold text-amber-800 transition-colors hover:bg-amber-200"
+                            className="shrink-0 rounded-lg border border-amber-300/70 bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800 transition-colors hover:bg-amber-200"
                           >
                             Nhập thêm hàng
                           </Link>
@@ -253,7 +252,7 @@ export function SellerAnalyticsPage() {
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 text-xs text-emerald-800 shadow-xs">
+            <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 text-sm text-emerald-800 shadow-xs">
               <CheckCircle2
                 className="size-4 shrink-0 text-emerald-600"
                 aria-hidden
@@ -269,7 +268,7 @@ export function SellerAnalyticsPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
             {/* 1. Doanh thu */}
             <div className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-xs transition-all hover:border-accent/30">
-              <div className="flex items-center justify-between gap-1 text-xs font-bold text-ink-soft">
+              <div className="flex items-center justify-between gap-1 text-sm font-bold text-ink-soft">
                 <span className="truncate">Doanh thu đã giao</span>
                 <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent">
                   <CircleDollarSign size={16} aria-hidden />
@@ -281,7 +280,7 @@ export function SellerAnalyticsPage() {
               >
                 {formatVND(revenue?.delivered ?? 0)}
               </p>
-              <p className="mt-2 flex items-center justify-between border-t border-line/60 pt-2 text-[11px] text-ink-soft">
+              <p className="mt-2 flex items-center justify-between border-t border-line/60 pt-2 text-xs text-ink-soft">
                 <span className="shrink-0">Đang chờ:</span>
                 <span
                   className="truncate font-bold text-accent"
@@ -295,7 +294,7 @@ export function SellerAnalyticsPage() {
 
             {/* 3. Đơn hàng */}
             <div className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-xs transition-all hover:border-emerald-300">
-              <div className="flex items-center justify-between gap-1 text-xs font-bold text-ink-soft">
+              <div className="flex items-center justify-between gap-1 text-sm font-bold text-ink-soft">
                 <span className="truncate">Đơn đã giao / Tổng</span>
                 <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
                   <ShoppingBag size={16} aria-hidden />
@@ -303,11 +302,11 @@ export function SellerAnalyticsPage() {
               </div>
               <p className="tnum mt-3 flex items-baseline gap-1 truncate text-lg font-black tracking-tight text-ink xl:text-xl">
                 {orders?.delivered ?? 0}{" "}
-                <span className="text-xs font-bold text-ink-soft">
+                <span className="text-sm font-bold text-ink-soft">
                   / {orders?.total ?? 0} đơn
                 </span>
               </p>
-              <p className="mt-2 flex items-center justify-between border-t border-line/60 pt-2 text-[11px] text-ink-soft">
+              <p className="mt-2 flex items-center justify-between border-t border-line/60 pt-2 text-xs text-ink-soft">
                 <span className="shrink-0">Đang chờ xử lý:</span>
                 <span className="truncate font-bold text-emerald-700">
                   {orders?.pending ?? 0} đơn
@@ -318,7 +317,7 @@ export function SellerAnalyticsPage() {
 
             {/* 5. Đánh giá */}
             <div className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-xs transition-all hover:border-amber-300">
-              <div className="flex items-center justify-between gap-1 text-xs font-bold text-ink-soft">
+              <div className="flex items-center justify-between gap-1 text-sm font-bold text-ink-soft">
                 <span className="truncate">Đánh giá trung bình</span>
                 <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-600">
                   <Star size={16} aria-hidden />
@@ -326,9 +325,9 @@ export function SellerAnalyticsPage() {
               </div>
               <p className="tnum mt-3 flex items-baseline gap-1 truncate text-lg font-black tracking-tight text-ink xl:text-xl">
                 {(rating?.average ?? 0).toFixed(1)}{" "}
-                <span className="text-xs font-bold text-ink-soft">/ 5.0</span>
+                <span className="text-sm font-bold text-ink-soft">/ 5.0</span>
               </p>
-              <p className="mt-2 flex items-center justify-between border-t border-line/60 pt-2 text-[11px] text-ink-soft">
+              <p className="mt-2 flex items-center justify-between border-t border-line/60 pt-2 text-xs text-ink-soft">
                 <span className="shrink-0">Lượt đánh giá:</span>
                 <span className="truncate font-bold text-amber-700">
                   {rating?.count ?? 0} lượt
@@ -345,7 +344,7 @@ export function SellerAnalyticsPage() {
                 <h2 className="text-sm font-bold text-ink">
                   Cơ cấu & Sức khỏe đơn hàng
                 </h2>
-                <span className="text-xs text-ink-soft">
+                <span className="text-sm text-ink-soft">
                   Tổng {orders?.total ?? 0} đơn
                 </span>
               </div>
@@ -353,7 +352,7 @@ export function SellerAnalyticsPage() {
               {/* Progress bars */}
               <div className="mt-5 space-y-4">
                 <div>
-                  <div className="flex items-center justify-between text-xs font-semibold">
+                  <div className="flex items-center justify-between text-sm font-semibold">
                     <span className="text-emerald-700">
                       Đã giao thành công ({orders?.delivered ?? 0})
                     </span>
@@ -370,7 +369,7 @@ export function SellerAnalyticsPage() {
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between text-xs font-semibold">
+                  <div className="flex items-center justify-between text-sm font-semibold">
                     <span className="text-blue-700">
                       Đang xử lý / Chờ giao ({orders?.pending ?? 0})
                     </span>
@@ -394,7 +393,7 @@ export function SellerAnalyticsPage() {
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between text-xs font-semibold">
+                  <div className="flex items-center justify-between text-sm font-semibold">
                     <span className="text-red-700">
                       Đã hủy đơn ({orders?.cancelled ?? 0})
                     </span>
@@ -411,7 +410,7 @@ export function SellerAnalyticsPage() {
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between text-xs font-semibold">
+                  <div className="flex items-center justify-between text-sm font-semibold">
                     <span className="text-amber-700">
                       Trả hàng / Hoàn tiền ({orders?.returned ?? 0})
                     </span>
@@ -435,7 +434,7 @@ export function SellerAnalyticsPage() {
                 </div>
               </div>
 
-              <div className="mt-5 rounded-md border border-line bg-paper-emit p-3 text-xs leading-relaxed text-ink-soft">
+              <div className="mt-5 rounded-md border border-line bg-paper-emit p-3 text-sm leading-relaxed text-ink-soft">
                 <p>
                   Mục tiêu lý tưởng: Tỷ lệ giao thành công{" "}
                   <span className="font-semibold text-emerald-700">≥ 80%</span>,
@@ -453,13 +452,13 @@ export function SellerAnalyticsPage() {
                 <h2 className="text-sm font-bold text-ink">
                   Top 5 Sản phẩm bán chạy
                 </h2>
-                <p className="mt-0.5 text-xs text-ink-soft">
+                <p className="mt-0.5 text-sm text-ink-soft">
                   Xếp hạng theo số lượng bán ra trong {days} ngày gần nhất
                 </p>
               </div>
               <Link
                 to="/seller/products"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-accent transition-opacity hover:opacity-80"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-accent transition-opacity hover:opacity-80"
               >
                 Quản lý sản phẩm <ArrowUpRight size={14} aria-hidden />
               </Link>
@@ -471,7 +470,7 @@ export function SellerAnalyticsPage() {
               </p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-sm">
                   <thead className="border-b border-line bg-paper-emit text-ink-soft">
                     <tr>
                       <th className="px-4 py-3 font-semibold">#</th>
@@ -499,7 +498,7 @@ export function SellerAnalyticsPage() {
                           </td>
                           <td className="px-4 py-3.5 font-medium text-ink">
                             <span className="font-semibold">{p.name}</span>
-                            <span className="ml-1.5 text-[11px] text-ink-soft">
+                            <span className="ml-1.5 text-xs text-ink-soft">
                               #{p.productId}
                             </span>
                           </td>
@@ -512,7 +511,7 @@ export function SellerAnalyticsPage() {
                           <td className="px-4 py-3.5 text-center">
                             <Link
                               to={`/seller/products/${p.productId}/edit`}
-                              className="text-xs font-semibold text-accent hover:underline"
+                              className="text-sm font-semibold text-accent hover:underline"
                             >
                               Sửa
                             </Link>

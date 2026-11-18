@@ -84,19 +84,20 @@ export function SellerLayout() {
     chatPath: "/seller/chat",
   });
   return (
-    <div className="flex min-h-svh flex-col bg-paper" style={{ zoom: 1.25 }}>
+    <div className="flex min-h-svh flex-col bg-paper">
       <SellerHeader />
-      <div className="mx-auto w-full max-w-[1360px] flex-1 px-3 py-5 sm:px-5">
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[200px_minmax(0,1fr)]">
-          <aside className="min-w-0 rounded-sm border border-line/70 bg-white p-2.5 shadow-xs lg:sticky lg:top-20">
-            <nav className="flex flex-col gap-0.5" aria-label="Điều hướng người bán">
+      <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
+          <aside className="min-w-0 rounded-lg bg-white p-3 shadow-[var(--shadow-card)] lg:sticky lg:top-20">
+            <p className="label-caps px-3 pb-2 pt-1">Kênh người bán</p>
+            <nav className="flex flex-col gap-1" aria-label="Điều hướng người bán">
               {NAV_GROUPS.map((group) => (
                 <div
                   key={group.title ?? "home"}
-                  className={clsx("flex flex-col gap-0.5", group.title && "mt-2 border-t border-line/60 pt-2")}
+                  className={clsx("flex flex-col gap-1", group.title && "mt-2 border-t border-line/60 pt-2")}
                 >
                   {group.title && (
-                    <p className="px-3 pb-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft/70">
+                    <p className="px-3 pb-0.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-soft/70">
                       {group.title}
                     </p>
                   )}
@@ -107,14 +108,14 @@ export function SellerLayout() {
                   end={end}
                   className={({ isActive }) =>
                     clsx(
-                      "flex items-center gap-2.5 rounded-xs px-3 py-2 text-xs font-semibold uppercase tracking-wider transition-colors",
+                      "flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-medium transition-colors",
                       isActive
-                        ? "bg-accent text-white"
+                        ? "bg-accent-soft font-semibold text-accent"
                         : "text-ink-soft hover:bg-paper-emit hover:text-ink",
                     )
                   }
                 >
-                  <Icon size={15} aria-hidden />
+                  <Icon size={16} aria-hidden />
                   {label}
                   {to === "/seller/chat" && chatUnread > 0 && (
                     <span
@@ -131,7 +132,7 @@ export function SellerLayout() {
             </nav>
           </aside>
 
-          <main className="min-h-[600px] min-w-0 rounded-2xl border border-line/70 bg-white p-4 shadow-xs sm:p-5 md:p-6">
+          <main className="min-h-[600px] min-w-0 rounded-lg bg-white p-5 shadow-[var(--shadow-card)] md:p-6">
             <Outlet />
           </main>
         </div>

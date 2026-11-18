@@ -84,11 +84,10 @@ export function SellerPostsPage() {
       {/* ── Page Header Bar ── */}
       <div className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-ink">
-            <span className="inline-block h-5 w-2 rounded-full bg-accent" />
+          <h1 className="page-title">
             Bảng Tin &amp; Bài Đăng Gian Hàng
           </h1>
-          <p className="mt-1 text-xs text-ink-soft">
+          <p className="mt-1 text-sm text-ink-soft">
             Xuất bản nhật ký chế tác, cập nhật sản phẩm mới &amp; tương tác trực tiếp với người theo dõi
           </p>
         </div>
@@ -96,7 +95,7 @@ export function SellerPostsPage() {
         <button
           type="button"
           onClick={handleOpenCreate}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-accent-strong shrink-0"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-bold text-white shadow-xs transition-all hover:bg-accent-strong shrink-0"
         >
           <Plus size={15} />
           <span>Tạo bài đăng mới</span>
@@ -120,7 +119,7 @@ export function SellerPostsPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm nội dung, SP…"
-                className="w-full h-8 rounded-xl border border-line bg-white py-1.5 pl-9 pr-8 text-xs font-medium text-ink placeholder:text-ink-soft outline-none focus:border-accent shadow-2xs"
+                className="w-full h-8 rounded-xl border border-line bg-white py-1.5 pl-9 pr-8 text-sm font-medium text-ink placeholder:text-ink-soft outline-none focus:border-accent shadow-2xs"
               />
               {searchQuery && (
                 <button
@@ -152,7 +151,7 @@ export function SellerPostsPage() {
               <p className="text-sm font-bold text-ink">
                 {searchQuery ? 'Không tìm thấy bài viết phù hợp' : 'Chưa có bài viết nào'}
               </p>
-              <p className="max-w-xs text-xs text-ink-soft mx-auto mt-1">
+              <p className="max-w-xs text-sm text-ink-soft mx-auto mt-1">
                 {searchQuery
                   ? 'Thử tìm kiếm với từ khóa khác hoặc xóa bộ lọc'
                   : 'Đăng bài viết đầu tiên để cập nhật tin tức & kết nối với người mua hàng.'}
@@ -160,7 +159,7 @@ export function SellerPostsPage() {
               <button
                 type="button"
                 onClick={handleOpenCreate}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-bold text-white shadow-xs"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-sm font-bold text-white shadow-xs"
               >
                 <Plus size={15} /> Tạo bài viết ngay
               </button>
@@ -184,7 +183,7 @@ export function SellerPostsPage() {
                     {/* Post Card Header */}
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-stone-50/50 px-4 py-3 sm:px-5">
                       <div className="flex items-center gap-2.5 flex-wrap">
-                        <span className="text-[11px] font-mono text-ink-soft">
+                        <span className="text-xs font-mono text-ink-soft">
                           {formatDateTime(post.createdAt)}
                         </span>
                       </div>
@@ -195,7 +194,7 @@ export function SellerPostsPage() {
                         <button
                           type="button"
                           onClick={() => handleOpenEdit(post)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-semibold text-ink hover:border-accent hover:text-accent transition-all shadow-2xs"
+                          className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1 text-sm font-semibold text-ink hover:border-accent hover:text-accent transition-all shadow-2xs"
                           title="Chỉnh sửa bài viết"
                         >
                           <Edit3 size={12} />
@@ -215,7 +214,7 @@ export function SellerPostsPage() {
 
                     {/* Post Content Body */}
                     <div className="p-4 sm:p-5 space-y-3.5">
-                      <p className="text-xs sm:text-sm text-ink leading-relaxed whitespace-pre-line">
+                      <p className="text-sm sm:text-sm text-ink leading-relaxed whitespace-pre-line">
                         {post.content}
                       </p>
 
@@ -248,7 +247,7 @@ export function SellerPostsPage() {
 
                       {/* Linked Product Box */}
                       {(post.products?.length ?? 0) > 1 && (
-                        <p className="mb-2 text-xs text-ink-soft">
+                        <p className="mb-2 text-sm text-ink-soft">
                           Bài gắn {post.products!.length} sản phẩm: {post.products!.map((p) => p.name).join(', ')}
                         </p>
                       )}
@@ -267,10 +266,10 @@ export function SellerPostsPage() {
                               </div>
                             )}
                             <div className="min-w-0">
-                              <p className="text-xs font-semibold text-ink truncate" title={productName}>
+                              <p className="text-sm font-semibold text-ink truncate" title={productName}>
                                 {productName}
                               </p>
-                              <p className="text-xs font-bold text-accent mt-0.5 tabular-nums">
+                              <p className="text-sm font-bold text-accent mt-0.5 tabular-nums">
                                 {formatVND(productPrice)}
                               </p>
                             </div>
@@ -279,7 +278,7 @@ export function SellerPostsPage() {
                           <Link
                             to={`/products/${product.id}`}
                             target="_blank"
-                            className="text-xs font-semibold text-accent hover:underline shrink-0 flex items-center gap-1"
+                            className="text-sm font-semibold text-accent hover:underline shrink-0 flex items-center gap-1"
                           >
                             <span>Xem chi tiết</span>
                             <ExternalLink size={12} />
@@ -289,7 +288,7 @@ export function SellerPostsPage() {
                     </div>
 
                     {/* Post Card Footer */}
-                    <div className="flex items-center justify-between px-4 py-2.5 border-t border-line bg-stone-50/40 text-xs text-ink-soft">
+                    <div className="flex items-center justify-between px-4 py-2.5 border-t border-line bg-stone-50/40 text-sm text-ink-soft">
                       <div className="flex items-center gap-4">
                         <span className="flex items-center gap-1.5 font-medium">
                           <Heart size={14} className="text-rose-500 fill-rose-500/20 shrink-0" />
@@ -299,7 +298,7 @@ export function SellerPostsPage() {
 
                       <Link
                         to="/"
-                        className="hover:text-accent font-semibold transition-colors flex items-center gap-1 text-xs"
+                        className="hover:text-accent font-semibold transition-colors flex items-center gap-1 text-sm"
                       >
                         <span>Xem trên Feed người mua</span>
                         <ExternalLink size={12} />
@@ -317,7 +316,7 @@ export function SellerPostsPage() {
           {/* KPI Stats Block (Grid 2x2) */}
           <div className="rounded-2xl border border-line bg-white p-4 shadow-xs space-y-3">
             <div className="flex items-center justify-between border-b border-line pb-2.5">
-              <span className="text-xs font-bold text-ink flex items-center gap-2">
+              <span className="text-sm font-bold text-ink flex items-center gap-2">
                 <Sparkles size={15} className="text-accent" />
                 Thống kê Bảng tin
               </span>
@@ -326,7 +325,7 @@ export function SellerPostsPage() {
             <div className="grid grid-cols-2 gap-2.5">
               {/* Stat 1 */}
               <div className="p-3 rounded-xl bg-stone-50 border border-line/70">
-                <div className="flex items-center justify-between text-[11px] font-bold text-ink-soft mb-1">
+                <div className="flex items-center justify-between text-xs font-bold text-ink-soft mb-1">
                   <span>Bài viết</span>
                   <span className="p-1.5 rounded-lg bg-rose-50 text-accent">
                     <Rss size={14} />
@@ -337,7 +336,7 @@ export function SellerPostsPage() {
 
               {/* Stat 3 */}
               <div className="p-3 rounded-xl bg-stone-50 border border-line/70">
-                <div className="flex items-center justify-between text-[11px] font-bold text-ink-soft mb-1">
+                <div className="flex items-center justify-between text-xs font-bold text-ink-soft mb-1">
                   <span>Yêu thích</span>
                   <span className="p-1.5 rounded-lg bg-rose-50 text-rose-600">
                     <Heart size={14} />
@@ -348,7 +347,7 @@ export function SellerPostsPage() {
 
               {/* Stat 4 */}
               <div className="p-3 rounded-xl bg-stone-50 border border-line/70">
-                <div className="flex items-center justify-between text-[11px] font-bold text-ink-soft mb-1">
+                <div className="flex items-center justify-between text-xs font-bold text-ink-soft mb-1">
                   <span>SP đính kèm</span>
                   <span className="p-1.5 rounded-lg bg-blue-50 text-blue-600">
                     <ShoppingBag size={14} />
@@ -361,11 +360,11 @@ export function SellerPostsPage() {
 
           {/* Seller Tips Card */}
           <div className="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-4 space-y-2.5">
-            <h4 className="text-xs font-bold text-amber-900 flex items-center gap-2">
+            <h4 className="text-sm font-bold text-amber-900 flex items-center gap-2">
               <Lightbulb size={15} className="text-amber-600 shrink-0" />
               <span>Mẹo tăng tương tác</span>
             </h4>
-            <ul className="space-y-2 text-xs text-amber-900/80 leading-relaxed">
+            <ul className="space-y-2 text-sm text-amber-900/80 leading-relaxed">
               <li className="flex items-start gap-2">
                 <span className="text-amber-600 font-bold">•</span>
                 <span>Bài đăng có đính kèm sản phẩm sở hữu tỷ lệ chốt đơn cao hơn 40%.</span>
@@ -398,14 +397,14 @@ export function SellerPostsPage() {
               <AlertTriangle size={22} />
               <h3 className="font-bold text-base text-ink">Xác nhận xóa bài đăng?</h3>
             </div>
-            <p className="text-xs text-ink-soft leading-relaxed">
+            <p className="text-sm text-ink-soft leading-relaxed">
               Bài viết sẽ bị gỡ vĩnh viễn khỏi Bảng Tin chung và trang của gian hàng. Thao tác này không thể hoàn tác.
             </p>
             <div className="flex items-center justify-end gap-2.5 mt-6 pt-4 border-t border-line">
               <button
                 type="button"
                 onClick={() => setDeletingPostId(null)}
-                className="rounded-xl border border-line px-4 py-2 text-xs font-semibold text-ink hover:bg-stone-50 transition-colors"
+                className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-stone-50 transition-colors"
               >
                 Hủy bỏ
               </button>
@@ -413,7 +412,7 @@ export function SellerPostsPage() {
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={deleteMutation.isPending}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 transition-colors disabled:opacity-50 shadow-2xs"
+                className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white hover:bg-rose-700 transition-colors disabled:opacity-50 shadow-2xs"
               >
                 {deleteMutation.isPending ? 'Đang xóa...' : 'Xóa bài viết'}
               </button>

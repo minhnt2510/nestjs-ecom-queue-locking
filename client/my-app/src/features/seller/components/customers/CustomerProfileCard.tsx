@@ -35,18 +35,18 @@ export function CustomerProfileCard({ userId, compact = false }: { userId: numbe
         </div>
         <div className="min-w-0">
           <div className="truncate font-semibold text-ink">{c.name}</div>
-          <div className="truncate text-xs text-ink-soft">{c.email}</div>
+          <div className="truncate text-sm text-ink-soft">{c.email}</div>
         </div>
       </div>
       <div className="flex flex-wrap gap-1">
         {c.segments.map((s) => (
-          <span key={s.key} className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">
+          <span key={s.key} className="rounded-full bg-accent/10 px-2 py-0.5 text-sm font-medium text-accent">
             {s.label}
           </span>
         ))}
-        {!c.segments.length && <span className="text-xs text-ink-soft">Chưa thuộc nhóm nào</span>}
+        {!c.segments.length && <span className="text-sm text-ink-soft">Chưa thuộc nhóm nào</span>}
       </div>
-      <dl className={clsx('grid gap-x-3 gap-y-1 text-xs', compact ? 'grid-cols-2' : 'grid-cols-4')}>
+      <dl className={clsx('grid gap-x-3 gap-y-1 text-sm', compact ? 'grid-cols-2' : 'grid-cols-4')}>
         <dt className="text-ink-soft">Số đơn</dt>
         <dd className="font-medium text-ink">{c.orders}</dd>
         <dt className="text-ink-soft">Tổng chi</dt>
@@ -64,10 +64,10 @@ export function CustomerProfileCard({ userId, compact = false }: { userId: numbe
       </dl>
       {c.recentOrders.length > 0 && (
         <div>
-          <div className="mb-1 text-xs font-medium text-ink-soft">Đơn gần đây</div>
+          <div className="mb-1 text-sm font-medium text-ink-soft">Đơn gần đây</div>
           <ul className="divide-y divide-paper-emit rounded-lg border border-paper-emit">
             {c.recentOrders.map((o) => (
-              <li key={o.id} className="flex items-center justify-between gap-2 px-3 py-1.5 text-xs">
+              <li key={o.id} className="flex items-center justify-between gap-2 px-3 py-1.5 text-sm">
                 <Link to={`/seller/orders/${o.id}`} className="font-medium text-accent hover:underline">
                   #{o.id}
                 </Link>
