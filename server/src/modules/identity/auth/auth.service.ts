@@ -6,7 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { VerificationCodeType } from '../../../../generated/prisma/client.js';
-import { MessageService } from '../../../core/i18n/messages.js';
+import { MessageService } from '../../../core/messages/messages.js';
 import { rejectedSellerLoginMessage } from './seller-application-login.js';
 import { ROLES } from '../../../common/constants/role.constants.js';
 import { RefreshTokenRepository } from '../../../domain/repositories/refresh-token.repository.js';

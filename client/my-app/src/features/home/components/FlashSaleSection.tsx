@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Zap, ChevronRight, ArrowRight } from 'lucide-react';
-import type { ProductControllerFindAll200DataItem } from '../../../api/hooks';
-import { ProductCard } from '../../catalog/components/ProductCard';
+import type { ProductControllerFindAll200DataItem } from '@/api/hooks';
+import { ProductCard } from '@/features/catalog/components/product/ProductCard';
 
 /* ── countdown hook ── */
 function useCountdown(targetHour: number) {

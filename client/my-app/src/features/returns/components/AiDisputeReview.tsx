@@ -2,10 +2,10 @@ import { useMutation } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
-import { manageReturnsControllerAiReview } from '../../../api/hooks';
-import { errorMessage } from '../../auth/lib/AuthContext';
-import { formatDateTime } from '../../../shared/lib/format';
-import { Button } from '../../../shared/ui/Button';
+import { manageReturnsControllerAiReview } from '@/api/hooks';
+import { errorMessage } from '@/features/auth/context/AuthContext';
+import { formatDateTime } from '@/utils/format';
+import { Button } from '@/components/ui/Button';
 
 type Review = Awaited<ReturnType<typeof manageReturnsControllerAiReview>>['data'];
 

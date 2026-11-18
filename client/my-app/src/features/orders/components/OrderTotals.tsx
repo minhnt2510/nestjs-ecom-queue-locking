@@ -1,4 +1,4 @@
-import { formatVND } from '../../../shared/lib/format';
+import { formatVND } from '@/utils/format';
 
 /** Tiền của đơn (v2): total = subtotal - discount + shippingFee; shippingFee đã trừ giảm phí ship. */
 export interface OrderTotalsSource {

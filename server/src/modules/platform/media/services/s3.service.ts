@@ -6,7 +6,7 @@ import {
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { ConfigService } from '../../../../core/config/config.service.js';
-import { MessageService } from '../../../../core/i18n/messages.js';
+import { MessageService } from '../../../../core/messages/messages.js';
 
 @Injectable()
 export class S3Service {

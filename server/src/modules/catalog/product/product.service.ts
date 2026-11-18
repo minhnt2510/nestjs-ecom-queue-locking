@@ -4,7 +4,7 @@ import {
   parseAttributeFilter,
 } from '../../../domain/catalog/content-changes.js';
 import { ROLES } from '../../../common/constants/role.constants.js';
-import { MessageService } from '../../../core/i18n/messages.js';
+import { MessageService } from '../../../core/messages/messages.js';
 import { BrandRepository } from '../../../domain/repositories/brand.repository.js';
 import { CategoryRepository } from '../../../domain/repositories/category.repository.js';
 import { ProductRepository } from '../../../domain/repositories/product.repository.js';

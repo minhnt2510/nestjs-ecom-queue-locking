@@ -11,7 +11,7 @@ import {
   type RoleName,
 } from '../../common/constants/role.constants.js';
 import { REQUIRE_PERMISSIONS_KEY } from '../decorators/require-permissions.decorator.js';
-import { MessageService } from '../i18n/messages.js';
+import { MessageService } from '../messages/messages.js';
 import type { AuthUser } from './auth.guard.js';
 
 /** Kiểm quyền theo bảng cố định ROLE_PERMISSIONS của vai trò. */

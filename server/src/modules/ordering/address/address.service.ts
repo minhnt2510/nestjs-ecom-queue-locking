@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { MessageService } from '../../../core/i18n/messages.js';
+import { MessageService } from '../../../core/messages/messages.js';
 import { UserAddressRepository } from '../../../domain/repositories/user-address.repository.js';
 import { ShippingService } from '../../../domain/shipping/shipping.service.js';
 import { CreateAddressDto, UpdateAddressDto } from './dto/address.dto.js';

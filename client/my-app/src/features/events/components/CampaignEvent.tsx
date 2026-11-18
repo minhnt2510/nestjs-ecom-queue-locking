@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { Clock } from 'lucide-react';
-import { publicCampaignControllerBySlug } from '../../../api/hooks';
-import type { PublicCampaignControllerBySlug200 } from '../../../api/hooks';
-import { formatVND, imageUrl } from '../../../shared/lib/format';
+import { publicCampaignControllerBySlug } from '@/api/hooks';
+import type { PublicCampaignControllerBySlug200 } from '@/api/hooks';
+import { formatVND, imageUrl } from '@/utils/format';
 
 type Campaign = NonNullable<PublicCampaignControllerBySlug200>;
 

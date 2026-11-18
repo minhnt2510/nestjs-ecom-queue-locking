@@ -11,8 +11,8 @@ import {
   addressControllerRemove,
   addressControllerUpdate,
   areaControllerList,
-} from '../../../api/hooks';
-import { Button } from '../../../shared/ui/Button';
+} from '@/api/hooks';
+import { Button } from '@/components/ui/Button';
 
 const addressSchema = z.object({
   fullName: z.string().min(2, 'Tên quá ngắn'),

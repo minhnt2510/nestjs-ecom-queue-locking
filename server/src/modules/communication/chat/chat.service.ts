@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { ROLES } from '../../../common/constants/role.constants.js';
 import type { AuthUser } from '../../../core/guards/auth.guard.js';
-import { MessageService } from '../../../core/i18n/messages.js';
+import { MessageService } from '../../../core/messages/messages.js';
 import { ConversationRepository } from '../../../domain/repositories/conversation.repository.js';
 import { ChatGateway } from './chat.gateway.js';
 import {

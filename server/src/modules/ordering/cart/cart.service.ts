@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { MessageService } from '../../../core/i18n/messages.js';
+import { MessageService } from '../../../core/messages/messages.js';
 import { CartRepository } from '../../../domain/repositories/cart.repository.js';
 import { PromotionRepository } from '../../../domain/repositories/promotion.repository.js';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';

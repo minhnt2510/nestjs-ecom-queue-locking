@@ -2,8 +2,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Lock } from "lucide-react";
-import { authControllerChangePassword } from "../../../api/hooks";
-import { errorMessage } from "../../auth/lib/AuthContext";
+import { authControllerChangePassword } from "@/api/hooks";
+import { errorMessage } from "@/features/auth/context/AuthContext";
 
 export function PasswordSection() {
   const [oldPassword, setOldPassword] = useState("");

@@ -5,12 +5,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import { TriangleAlert } from 'lucide-react';
-import { useAuth, errorMessage } from '../lib/AuthContext';
-import { authControllerSendOtp } from '../../../api/hooks';
-import { AuthHero } from '../components/AuthHero';
-import { Button } from '../../../shared/ui/Button';
-import { Field } from '../../../shared/ui/Field';
-import { GoogleButton } from '../components/GoogleButton';
+import { useAuth, errorMessage } from '@/features/auth/context/AuthContext';
+import { authControllerSendOtp } from '@/api/hooks';
+import { AuthHero } from '@/features/auth/components/AuthHero';
+import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
+import { GoogleButton } from '@/features/auth/components/GoogleButton';
 
 const loginSchema = z.object({
   email: z.string().min(1, 'Vui lòng nhập email').email('Email không hợp lệ'),

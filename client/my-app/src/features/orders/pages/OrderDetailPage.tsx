@@ -1,30 +1,30 @@
 import { useState } from 'react';
-import { BuyerCancelDialog } from '../components/BuyerCancelDialog';
+import { BuyerCancelDialog } from '@/features/orders/components/BuyerCancelDialog';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ArrowLeft, MessageCircle, Store, X } from 'lucide-react';
 import clsx from 'clsx';
-import { errorMessage } from '../../auth/lib/AuthContext';
+import { errorMessage } from '@/features/auth/context/AuthContext';
 import {
   buyerOrderControllerConfirmReceived,
   useBuyerOrderControllerFindOne,
   useShopSettingsControllerGetPublicSettings,
-} from '../../../api/hooks';
-import { Button } from '../../../shared/ui/Button';
-import { shipmentOf } from '../lib/shipment';
-import { ProductImage } from '../../../shared/components/ProductImage';
-import { OrderStatusTimeline } from '../components/OrderStatusTimeline';
-import { ShipmentTracking } from '../components/ShipmentTracking';
-import { ShipmentMap } from '../components/ShipmentMap';
-import { OrderTotals } from '../components/OrderTotals';
-import { BuyerReturnPanel } from '../../returns/components/BuyerReturnPanel';
+} from '@/api/hooks';
+import { Button } from '@/components/ui/Button';
+import { shipmentOf } from '@/features/orders/utils/shipment';
+import { ProductImage } from '@/components/common/ProductImage';
+import { OrderStatusTimeline } from '@/features/orders/components/OrderStatusTimeline';
+import { ShipmentTracking } from '@/features/orders/components/shipment/ShipmentTracking';
+import { ShipmentMap } from '@/features/orders/components/shipment/ShipmentMap';
+import { OrderTotals } from '@/features/orders/components/OrderTotals';
+import { BuyerReturnPanel } from '@/features/returns/components/BuyerReturnPanel';
 import {
   formatDateTime,
   formatVND,
   orderStatusClass,
   orderStatusLabel,
-} from '../../../shared/lib/format';
+} from '@/utils/format';
 
 /** productId đi kèm dòng đơn (API trả trong snapshot.sku); thiếu thì không hiện link đánh giá. */
 function reviewProductId(item: object): number | undefined {

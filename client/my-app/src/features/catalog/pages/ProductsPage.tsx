@@ -9,22 +9,22 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { parseSearchIntent, type SearchIntentResult } from '../../assistant/lib/api';
-import { errorMessage } from '../../auth/lib/AuthContext';
+import { parseSearchIntent, type SearchIntentResult } from '@/features/assistant/api/assistant';
+import { errorMessage } from '@/features/auth/context/AuthContext';
 import {
   useBrandControllerFindAll,
   useCategoryControllerFindAll,
   useProductControllerFindAll,
-} from '../../../api/hooks';
+} from '@/api/hooks';
 import type {
   CategoryControllerFindAll200Item,
   ProductControllerFindAllParams,
-} from '../../../api/hooks';
-import { Pagination } from '../../../shared/components/Pagination';
-import { ProductCard } from '../components/ProductCard';
-import { ProductFilter } from '../components/ProductFilter';
-import { AttributeFilter } from '../components/AttributeFilter';
-import { formatVND } from '../../../shared/lib/format';
+} from '@/api/hooks';
+import { Pagination } from '@/components/common/Pagination';
+import { ProductCard } from '@/features/catalog/components/product/ProductCard';
+import { ProductFilter } from '@/features/catalog/components/filters/ProductFilter';
+import { AttributeFilter } from '@/features/catalog/components/filters/AttributeFilter';
+import { formatVND } from '@/utils/format';
 
 const PAGE_SIZE = 12;
 

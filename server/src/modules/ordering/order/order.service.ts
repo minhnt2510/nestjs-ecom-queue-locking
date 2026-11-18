@@ -12,7 +12,7 @@ import {
   buyerCancelText,
   type BuyerCancelReason,
 } from '../../../domain/orders/cancel-reasons.js';
-import { MessageService } from '../../../core/i18n/messages.js';
+import { MessageService } from '../../../core/messages/messages.js';
 import { CartRepository } from '../../../domain/repositories/cart.repository.js';
 import { OrderRepository } from '../../../domain/repositories/order.repository.js';
 import { UserRepository } from '../../../domain/repositories/user.repository.js';

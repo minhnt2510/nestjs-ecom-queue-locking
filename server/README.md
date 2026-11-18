@@ -18,7 +18,7 @@ Xây dựng trên NestJS 11, Prisma 7 (PostgreSQL), Zod (validate + serialize) v
 ```
 src/
 ├── main.ts, app.module.ts
-├── core/      # hạ tầng dùng chung: config, prisma, guards, decorators, filters, pipes, i18n, mail, jobs, events, swagger
+├── core/      # hạ tầng dùng chung: config, prisma, guards, decorators, filters, pipes, messages (thông báo tiếng Việt), mail, jobs, events, swagger
 ├── domain/    # nghiệp vụ lõi nhiều module cùng dùng: repositories, pricing, inventory, shipping, orders, catalog
 ├── common/    # hằng số và hàm tiện ích thuần
 └── modules/   # mỗi nhóm nghiệp vụ một thư mục, bên trong là các module NestJS

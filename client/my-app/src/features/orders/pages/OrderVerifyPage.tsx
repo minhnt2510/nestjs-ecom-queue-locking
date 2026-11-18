@@ -1,8 +1,8 @@
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, PackageCheck, ShieldAlert } from 'lucide-react';
-import { orderVerifyControllerVerify } from '../../../api/hooks';
-import { formatDateTime, orderStatusClass, orderStatusLabel, shipmentStatusLabel } from '../../../shared/lib/format';
+import { orderVerifyControllerVerify } from '@/api/hooks';
+import { formatDateTime, orderStatusClass, orderStatusLabel, shipmentStatusLabel } from '@/utils/format';
 
 interface VerifyResult {
   valid: boolean;

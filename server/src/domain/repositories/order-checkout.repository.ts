@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ActorType } from '../../../generated/prisma/client.js';
-import { MessageService } from '../../core/i18n/messages.js';
+import { MessageService } from '../../core/messages/messages.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { lockCheckout } from '../../common/utils/checkout-lock.js';
 import { InventoryService } from '../inventory/inventory.service.js';

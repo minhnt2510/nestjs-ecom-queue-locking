@@ -3,7 +3,7 @@ import { mkdir, writeFile, unlink } from 'fs/promises';
 import { dirname, extname, join } from 'path';
 import { randomUUID } from 'crypto';
 import { ConfigService } from '../../../core/config/config.service.js';
-import { MessageService } from '../../../core/i18n/messages.js';
+import { MessageService } from '../../../core/messages/messages.js';
 import { S3Service } from './services/s3.service.js';
 
 /**

@@ -1,5 +1,5 @@
 import { Sparkles, Store } from 'lucide-react';
-import { useFeaturedSocialSellers, type ExploreSellerItem } from '../lib/api';
+import { useFeaturedSocialSellers, type ExploreSellerItem } from '@/features/feed/api/feed';
 
 interface ArtisanStoryReelProps {
   selectedSellerId?: number | null;

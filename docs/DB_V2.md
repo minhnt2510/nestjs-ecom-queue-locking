@@ -286,7 +286,7 @@ Kiểm tra nào lỗi thì cả migration rollback.
 | Phân quyền | Bảng Role/Permission, trang Roles, sub-account seller |
 | Bảo mật | 2FA (TOTP) |
 | Rủi ro | Module Risk / COD risk |
-| Đa ngôn ngữ dữ liệu | Bảng translation (nội dung chỉ còn tiếng Việt). **UI đa ngôn ngữ ở FE vẫn giữ.** |
+| Đa ngôn ngữ | Bảng translation (nội dung chỉ còn tiếng Việt); BE bỏ dịch theo `Accept-Language`, thông báo lỗi chỉ tiếng Việt. **UI đa ngôn ngữ chuyển hẳn về FE (react-i18next, `src/locales`).** |
 | Hồ sơ | gender, dob |
 | Sản phẩm | draft, hẹn giờ publish, virtualPrice, nhiều ảnh (còn 1 ảnh), mô tả brand/category |
 | SKU | sellerSku, weight, ngưỡng tồn kho |

@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { Prisma, OrderStatus } from '../../../generated/prisma/client.js';
 import { ROLES } from '../../common/constants/role.constants.js';
-import { MessageService } from '../../core/i18n/messages.js';
+import { MessageService } from '../../core/messages/messages.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import {
   DEFAULT_SLA,

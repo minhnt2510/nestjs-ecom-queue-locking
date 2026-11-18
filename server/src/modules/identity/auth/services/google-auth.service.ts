@@ -2,7 +2,7 @@ import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { OAuth2Client } from 'google-auth-library';
 import { google } from 'googleapis';
 import { ConfigService } from '../../../../core/config/config.service.js';
-import { MessageService } from '../../../../core/i18n/messages.js';
+import { MessageService } from '../../../../core/messages/messages.js';
 
 export interface GoogleProfile {
   googleId: string;

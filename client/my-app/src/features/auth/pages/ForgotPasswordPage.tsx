@@ -5,11 +5,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import { TriangleAlert } from 'lucide-react';
-import { authControllerForgotPassword, authControllerResetPassword } from '../../../api/hooks';
-import { errorMessage } from '../lib/AuthContext';
-import { AuthHero } from '../components/AuthHero';
-import { Button } from '../../../shared/ui/Button';
-import { Field } from '../../../shared/ui/Field';
+import { authControllerForgotPassword, authControllerResetPassword } from '@/api/hooks';
+import { errorMessage } from '@/features/auth/context/AuthContext';
+import { AuthHero } from '@/features/auth/components/AuthHero';
+import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
 
 const forgotSchema = z.object({
   email: z.string().min(1, 'Vui lòng nhập email').email('Email không hợp lệ'),

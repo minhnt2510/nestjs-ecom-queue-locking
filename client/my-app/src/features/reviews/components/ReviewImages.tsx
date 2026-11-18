@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { errorMessage } from '../../auth/lib/AuthContext';
-import { mediaSrc, uploadEvidence } from '../../../shared/lib/media';
+import { errorMessage } from '@/features/auth/context/AuthContext';
+import { mediaSrc, uploadEvidence } from '@/utils/media';
 
 export const REVIEW_MAX_IMAGES = 5;
 const REVIEW_MAX_MB = 5;

@@ -25,9 +25,7 @@ interface OrderConfirmationEmailProps {
 }
 
 export function formatVnd(value: number): string {
-  return (
-    '₫' + Math.round(value).toLocaleString('vi-VN')
-  );
+  return '₫' + Math.round(value).toLocaleString('vi-VN');
 }
 
 export function OrderConfirmationEmail({
@@ -48,8 +46,8 @@ export function OrderConfirmationEmail({
             Xác nhận đơn hàng #{String(orderId)}
           </Heading>
           <Text style={paragraph}>
-            Chào <strong>{name}</strong>, cảm ơn bạn đã đặt hàng trên sàn.
-            Đơn hàng <strong>#{String(orderId)}</strong> đang chờ người bán xác
+            Chào <strong>{name}</strong>, cảm ơn bạn đã đặt hàng trên sàn. Đơn
+            hàng <strong>#{String(orderId)}</strong> đang chờ người bán xác
             nhận.
           </Text>
 

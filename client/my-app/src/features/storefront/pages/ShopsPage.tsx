@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Store, Search, MessageCircle, Package, ArrowRight } from 'lucide-react';
-import { useShopsControllerSearchShops } from '../../../api/hooks';
-import { FollowButton } from '../../feed/components/FollowButton';
+import { useShopsControllerSearchShops } from '@/api/hooks';
+import { FollowButton } from '@/features/feed/components/FollowButton';
 
 export function ShopsPage() {
   const [searchParams, setSearchParams] = useSearchParams();

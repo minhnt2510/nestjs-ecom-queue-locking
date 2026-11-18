@@ -6,10 +6,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Camera, User, Package, ChevronRight, Store } from "lucide-react";
-import { useAuth, errorMessage } from "../../auth/lib/AuthContext";
-import { tokenStore } from "../../../api/token";
-import { imageUrl } from "../../../shared/lib/format";
-import { PasswordSection } from "../components/PasswordSection";
+import { useAuth, errorMessage } from "@/features/auth/context/AuthContext";
+import { tokenStore } from "@/api/token";
+import { imageUrl } from "@/utils/format";
+import { PasswordSection } from "@/features/account/components/PasswordSection";
 
 import axios from "axios";
 

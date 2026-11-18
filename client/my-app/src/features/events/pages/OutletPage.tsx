@@ -1,4 +1,4 @@
-import { CampaignEventPage } from '../components/CampaignEvent';
+import { CampaignEventPage } from '@/features/events/components/CampaignEvent';
 
 /** GĐ6.5: trang sự kiện đọc chiến dịch sàn đang chạy (slug `outlet`). */
 export function OutletPage() {

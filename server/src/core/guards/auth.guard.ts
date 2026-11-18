@@ -8,7 +8,7 @@ import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
 import { IS_PUBLIC_KEY } from '../decorators/is-public.decorator.js';
-import { MessageService } from '../i18n/messages.js';
+import { MessageService } from '../messages/messages.js';
 import { UserRepository } from '../../domain/repositories/user.repository.js';
 
 export interface AuthUser {

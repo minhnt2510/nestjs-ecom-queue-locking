@@ -11,14 +11,14 @@ import {
   Compass,
   BookOpen,
 } from 'lucide-react';
-import { useSocialFeed, type SellerPostItem } from '../lib/api';
-import { SocialFeedCard } from '../components/SocialFeedCard';
-import { FeedTrendingSidebar } from '../components/FeedTrendingSidebar';
-import { ArtisanStoryReel } from '../components/ArtisanStoryReel';
-import { TodayVouchersDrop } from '../components/TodayVouchersDrop';
-import { FlashSaleSection } from '../components/FlashSaleSection';
-import { SOCIAL_FEED_SEED_ITEMS } from '../demo-data/social-feed-seed';
-import type { SocialFeedItem, FeedContentType } from '../lib/types';
+import { useSocialFeed, type SellerPostItem } from '@/features/feed/api/feed';
+import { SocialFeedCard } from '@/features/feed/components/post/SocialFeedCard';
+import { FeedTrendingSidebar } from '@/features/feed/components/sidebar/FeedTrendingSidebar';
+import { ArtisanStoryReel } from '@/features/feed/components/ArtisanStoryReel';
+import { TodayVouchersDrop } from '@/features/feed/components/sidebar/TodayVouchersDrop';
+import { FlashSaleSection } from '@/features/feed/components/sidebar/FlashSaleSection';
+import { SOCIAL_FEED_SEED_ITEMS } from '@/features/feed/data/socialFeedSeed';
+import type { SocialFeedItem, FeedContentType } from '@/features/feed/types/feed';
 
 type SocialTab =
   | 'FOR_YOU'

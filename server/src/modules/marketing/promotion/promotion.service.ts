@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client.js';
 import { ROLES } from '../../../common/constants/role.constants.js';
-import { MessageService } from '../../../core/i18n/messages.js';
+import { MessageService } from '../../../core/messages/messages.js';
 import { PromotionRepository } from '../../../domain/repositories/promotion.repository.js';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import {

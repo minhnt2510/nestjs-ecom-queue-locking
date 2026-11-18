@@ -1,24 +1,24 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { useCategoryControllerFindAll, useProductControllerFindAll } from '../../../api/hooks';
-import type { ProductControllerFindAllParams } from '../../../api/hooks';
-import { ProductCard } from '../../catalog/components/ProductCard';
+import { useCategoryControllerFindAll, useProductControllerFindAll } from '@/api/hooks';
+import type { ProductControllerFindAllParams } from '@/api/hooks';
+import { ProductCard } from '@/features/catalog/components/product/ProductCard';
 
 /* ── new homepage sections ── */
-import { CategorySidebar } from '../components/CategorySidebar';
-import { HeroBannerSlider } from '../components/HeroBannerSlider';
-import { PolicyStrip } from '../components/PolicyStrip';
-import { CategoryQuickAccess } from '../components/CategoryQuickAccess';
-import { FlashSaleSection } from '../components/FlashSaleSection';
-import { PromoBannerGrid } from '../components/PromoBannerGrid';
-import { FeaturedShopsSection } from '../components/FeaturedShopsSection';
+import { CategorySidebar } from '@/features/home/components/CategorySidebar';
+import { HeroBannerSlider } from '@/features/home/components/HeroBannerSlider';
+import { PolicyStrip } from '@/features/home/components/PolicyStrip';
+import { CategoryQuickAccess } from '@/features/home/components/CategoryQuickAccess';
+import { FlashSaleSection } from '@/features/home/components/FlashSaleSection';
+import { PromoBannerGrid } from '@/features/home/components/PromoBannerGrid';
+import { FeaturedShopsSection } from '@/features/home/components/FeaturedShopsSection';
 import {
   HomeSuggestionTabs,
   type SuggestionTabKey,
-} from '../components/HomeSuggestionTabs';
-import { FeedPage } from '../../feed/pages/FeedPage';
-import { ExploreSellerPage } from '../../feed/pages/ExploreSellerPage';
+} from '@/features/home/components/HomeSuggestionTabs';
+import { FeedPage } from '@/features/feed/pages/FeedPage';
+import { ExploreSellerPage } from '@/features/feed/pages/ExploreSellerPage';
 
 /* ── suggestion tab params ── */
 const TAB_PARAMS: Record<

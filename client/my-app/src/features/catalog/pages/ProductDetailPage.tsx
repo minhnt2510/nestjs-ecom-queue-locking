@@ -18,24 +18,24 @@ import {
   useProductControllerFindById,
   usePublicPromotionControllerFlashSale,
   useShopsControllerGetShop,
-} from '../../../api/hooks';
-import { useAuth } from '../../auth/lib/AuthContext';
-import { useCart } from '../../checkout/lib/useCart';
-import { Button } from '../../../shared/ui/Button';
-import { ProductCard } from '../components/ProductCard';
-import { ProductImage } from '../../../shared/components/ProductImage';
-import { ReviewSection } from '../../reviews/components/ReviewSection';
-import { WishlistButton } from '../components/WishlistButton';
-import { ProductDescription } from '../components/ProductDescription';
-import { SizeGuideButton } from '../components/SizeGuide';
-import { sizeGuideKind } from '../lib/sizeGuides';
-import { TrustBadges } from '../components/TrustBadges';
+} from '@/api/hooks';
+import { useAuth } from '@/features/auth/context/AuthContext';
+import { useCart } from '@/features/checkout/hooks/useCart';
+import { Button } from '@/components/ui/Button';
+import { ProductCard } from '@/features/catalog/components/product/ProductCard';
+import { ProductImage } from '@/components/common/ProductImage';
+import { ReviewSection } from '@/features/reviews/components/ReviewSection';
+import { WishlistButton } from '@/features/catalog/components/product/WishlistButton';
+import { ProductDescription } from '@/features/catalog/components/product-detail/ProductDescription';
+import { SizeGuideButton } from '@/features/catalog/components/product-detail/SizeGuide';
+import { sizeGuideKind } from '@/features/catalog/constants/sizeGuides';
+import { TrustBadges } from '@/features/catalog/components/product-detail/TrustBadges';
 import {
   
   formatDateTime,
   formatVND,
   
-} from '../../../shared/lib/format';
+} from '@/utils/format';
 import clsx from 'clsx';
 
 export function ProductDetailPage() {

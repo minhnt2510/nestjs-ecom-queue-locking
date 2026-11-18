@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { UserPlus, UserCheck, UserX, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useAuth } from '../../auth/lib/AuthContext';
-import { useFollowStatus, useFollowMutation, useUnfollowMutation } from '../lib/api';
+import { useAuth } from '@/features/auth/context/AuthContext';
+import { useFollowStatus, useFollowMutation, useUnfollowMutation } from '@/features/feed/api/feed';
 
 export interface FollowButtonProps {
   sellerId: number;

@@ -25,7 +25,14 @@ interface WalletChangeEmailProps {
 const vnd = (n: number) => `${Math.abs(n).toLocaleString('vi-VN')}đ`;
 
 /** UC36: email báo biến động số dư ví của shop. */
-export function WalletChangeEmail({ name, title, message, amount, balanceAfter, link }: WalletChangeEmailProps) {
+export function WalletChangeEmail({
+  name,
+  title,
+  message,
+  amount,
+  balanceAfter,
+  link,
+}: WalletChangeEmailProps) {
   const sign = amount > 0 ? '+' : amount < 0 ? '−' : '';
   return (
     <Html>
@@ -39,13 +46,22 @@ export function WalletChangeEmail({ name, title, message, amount, balanceAfter, 
           </Text>
           <Section style={box}>
             {amount !== 0 && (
-              <Text style={{ ...amountText, color: amount > 0 ? '#15803d' : '#b31217' }}>
+              <Text
+                style={{
+                  ...amountText,
+                  color: amount > 0 ? '#15803d' : '#b31217',
+                }}
+              >
                 {sign}
                 {vnd(amount)}
               </Text>
             )}
             <Text style={muted}>{message}</Text>
-            {balanceAfter != null && <Text style={muted}>Số dư sau giao dịch: {vnd(balanceAfter)}</Text>}
+            {balanceAfter != null && (
+              <Text style={muted}>
+                Số dư sau giao dịch: {vnd(balanceAfter)}
+              </Text>
+            )}
           </Section>
           <Button href={link} style={button}>
             Xem ví người bán
@@ -58,10 +74,16 @@ export function WalletChangeEmail({ name, title, message, amount, balanceAfter, 
 
 const main = {
   backgroundColor: '#f6f9fc',
-  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+  fontFamily:
+    '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
   padding: '40px 0',
 };
-const container = { backgroundColor: '#ffffff', borderRadius: '8px', padding: '32px', maxWidth: '520px' };
+const container = {
+  backgroundColor: '#ffffff',
+  borderRadius: '8px',
+  padding: '32px',
+  maxWidth: '520px',
+};
 const heading = { fontSize: '22px', lineHeight: '28px', color: '#0f172a' };
 const paragraph = { fontSize: '15px', lineHeight: '24px', color: '#334155' };
 const box = {
@@ -72,7 +94,12 @@ const box = {
   margin: '16px 0',
 };
 const amountText = { fontSize: '20px', fontWeight: 'bold', margin: '0' };
-const muted = { fontSize: '13px', color: '#64748b', marginTop: '6px', marginBottom: '0' };
+const muted = {
+  fontSize: '13px',
+  color: '#64748b',
+  marginTop: '6px',
+  marginBottom: '0',
+};
 const button = {
   backgroundColor: '#b31217',
   color: '#ffffff',

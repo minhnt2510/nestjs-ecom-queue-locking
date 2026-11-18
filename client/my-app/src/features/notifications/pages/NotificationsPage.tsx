@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, CheckCircle2, Info, Package, Star, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { notificationControllerFindAll, notificationControllerMarkAllRead, notificationControllerMarkRead } from '../../../api/hooks';
-import { useAuth } from '../../auth/lib/AuthContext';
-import { Button } from '../../../shared/ui/Button';
+import { notificationControllerFindAll, notificationControllerMarkAllRead, notificationControllerMarkRead } from '@/api/hooks';
+import { useAuth } from '@/features/auth/context/AuthContext';
+import { Button } from '@/components/ui/Button';
 
 function getIcon(type: string) {
   if (type === 'ORDER') return <Package size={20} className="text-blue-500" />;

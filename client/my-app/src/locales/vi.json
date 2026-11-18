@@ -1,0 +1,20 @@
+{
+  "nav": {
+    "home": "Trang chủ",
+    "products": "Sản phẩm",
+    "orders": "Đơn hàng",
+    "seller": "Kênh bán",
+    "admin": "Quản trị hệ thống",
+    "my_orders": "Đơn hàng của tôi",
+    "help": "Trợ Giúp",
+    "search_placeholder": "Tìm kiếm sản phẩm, thương hiệu, nhà mốt thủ công...",
+    "search": "Tìm kiếm",
+    "login": "Đăng nhập",
+    "register": "Đăng ký",
+    "logout": "Đăng xuất",
+    "account": "Tài khoản của tôi",
+    "wishlist": "Sản phẩm yêu thích",
+    "my_reviews": "Đánh giá của tôi",
+    "purchases": "Đơn mua"
+  }
+}

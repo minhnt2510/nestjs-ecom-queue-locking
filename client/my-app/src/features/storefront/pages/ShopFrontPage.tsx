@@ -1,5 +1,5 @@
 
-import { ShopPageBlocks } from '../components/ShopPageBlocks';
+import { ShopPageBlocks } from '@/features/storefront/components/ShopPageBlocks';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { MessageCircle, Store, Users, Clock, Rss, MapPin, ShoppingBag } from 'lucide-react';
@@ -7,14 +7,14 @@ import {
   useShopsControllerGetShop,
   useProductControllerFindAll,
   useCategoryControllerFindAll,
-} from '../../../api/hooks';
-import { useSellerPosts } from '../../feed/lib/api';
-import { ProductCard } from '../../catalog/components/ProductCard';
-import { Pagination } from '../../../shared/components/Pagination';
-import { FollowButton } from '../../feed/components/FollowButton';
-import { SellerPostCard } from '../../feed/components/SellerPostCard';
+} from '@/api/hooks';
+import { useSellerPosts } from '@/features/feed/api/feed';
+import { ProductCard } from '@/features/catalog/components/product/ProductCard';
+import { Pagination } from '@/components/common/Pagination';
+import { FollowButton } from '@/features/feed/components/FollowButton';
+import { SellerPostCard } from '@/features/feed/components/post/SellerPostCard';
 import clsx from 'clsx';
-import { useAuth } from '../../auth/lib/AuthContext';
+import { useAuth } from '@/features/auth/context/AuthContext';
 
 export function ShopFrontPage() {
   const { id } = useParams<{ id: string }>();

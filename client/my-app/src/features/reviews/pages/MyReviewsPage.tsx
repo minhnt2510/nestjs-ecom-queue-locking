@@ -3,16 +3,16 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Star, Trash2 } from 'lucide-react';
-import { errorMessage } from '../../auth/lib/AuthContext';
+import { errorMessage } from '@/features/auth/context/AuthContext';
 import {
   reviewControllerRemove,
   useReviewControllerFindMine,
-} from '../../../api/hooks';
-import { Dialog } from '../../../shared/ui/Dialog';
-import { Button } from '../../../shared/ui/Button';
-import { ProductImage } from '../../../shared/components/ProductImage';
-import { ReviewImageStrip } from '../components/ReviewImages';
-import { formatDate } from '../../../shared/lib/format';
+} from '@/api/hooks';
+import { Dialog } from '@/components/ui/Dialog';
+import { Button } from '@/components/ui/Button';
+import { ProductImage } from '@/components/common/ProductImage';
+import { ReviewImageStrip } from '@/features/reviews/components/ReviewImages';
+import { formatDate } from '@/utils/format';
 
 export function MyReviewsPage() {
   const queryClient = useQueryClient();

@@ -1,5 +1,5 @@
 import { PlayCircle } from 'lucide-react';
-import { isVideo, mediaSrc } from '../../../shared/lib/media';
+import { isVideo, mediaSrc } from '@/utils/media';
 
 /** Ảnh/video bằng chứng của yêu cầu trả hàng: bấm để mở bản đầy đủ ở tab mới */
 export function EvidenceGallery({ items, size = 64 }: { items: string[]; size?: number }) {

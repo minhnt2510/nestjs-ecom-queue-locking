@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Store, ArrowRight, Package } from 'lucide-react';
-import { useShopsControllerSearchShops } from '../../../api/hooks';
+import { useShopsControllerSearchShops } from '@/api/hooks';
 
 export function FeaturedShopsSection() {
   const { data, isLoading } = useShopsControllerSearchShops(

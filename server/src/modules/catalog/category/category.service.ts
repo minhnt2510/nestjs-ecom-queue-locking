@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { MessageService } from '../../../core/i18n/messages.js';
+import { MessageService } from '../../../core/messages/messages.js';
 import { CategoryRepository } from '../../../domain/repositories/category.repository.js';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto.js';
 

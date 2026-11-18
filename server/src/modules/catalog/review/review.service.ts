@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ROLES } from '../../../common/constants/role.constants.js';
-import { MessageService } from '../../../core/i18n/messages.js';
+import { MessageService } from '../../../core/messages/messages.js';
 import { ReviewRepository } from '../../../domain/repositories/review.repository.js';
 import type { AuthUser } from '../../../core/guards/auth.guard.js';
 import { NotificationService } from '../../communication/notification/notification.service.js';

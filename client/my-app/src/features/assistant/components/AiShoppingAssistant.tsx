@@ -16,15 +16,15 @@ import {
   ExternalLink,
   Image as ImageIcon,
 } from "lucide-react";
-import { useAuth } from "../../auth/lib/AuthContext";
+import { useAuth } from "@/features/auth/context/AuthContext";
 import {
   askBuyerAssistant,
   askShoppingAssistant,
   type ShoppingAssistantProduct,
   type ShoppingAssistantVoucher,
   type AiEngine,
-} from "../lib/api";
-import { formatVND } from "../../../shared/lib/format";
+} from "@/features/assistant/api/assistant";
+import { formatVND } from "@/utils/format";
 
 interface Message {
   id: string;

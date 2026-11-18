@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Truck, Copy, CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { CampaignEventBlock } from "../components/CampaignEvent";
+import { CampaignEventBlock } from "@/features/events/components/CampaignEvent";
 
 export function ZeroFeePage() {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
@@ -115,4 +115,4 @@ export function ZeroFeePage() {
       </div>
     </div>
   );
-}
+}

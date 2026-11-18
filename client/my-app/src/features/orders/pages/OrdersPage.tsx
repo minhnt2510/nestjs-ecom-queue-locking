@@ -1,19 +1,19 @@
 import { useState } from 'react';
-import { BuyerCancelDialog } from '../components/BuyerCancelDialog';
+import { BuyerCancelDialog } from '@/features/orders/components/BuyerCancelDialog';
 import { Link, useNavigate } from 'react-router-dom';
 import { MessageCircle, Store } from 'lucide-react';
 import clsx from 'clsx';
 import {
   useBuyerOrderControllerFindAll,
-} from '../../../api/hooks';
-import type { BuyerOrderControllerFindAll200Item } from '../../../api/hooks';
-import { orderTotal } from '../components/OrderTotals';
+} from '@/api/hooks';
+import type { BuyerOrderControllerFindAll200Item } from '@/api/hooks';
+import { orderTotal } from '@/features/orders/components/OrderTotals';
 import {
   formatDateTime,
   formatVND,
   orderStatusClass,
   orderStatusLabel,
-} from '../../../shared/lib/format';
+} from '@/utils/format';
 
 type Order = BuyerOrderControllerFindAll200Item;
 

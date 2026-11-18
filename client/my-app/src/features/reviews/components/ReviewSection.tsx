@@ -9,15 +9,15 @@ import {
   reviewControllerCreate,
   useBuyerOrderControllerFindAll,
   useReviewControllerFindByProduct,
-} from '../../../api/hooks';
+} from '@/api/hooks';
 import type {
   BuyerOrderControllerFindAll200Item,
   ReviewControllerFindByProduct200DataItem,
-} from '../../../api/hooks';
-import { errorMessage, useAuth } from '../../auth/lib/AuthContext';
-import { imageUrl } from "../../../shared/lib/format";
-import { formatDate } from '../../../shared/lib/format';
-import { Button } from '../../../shared/ui/Button';
+} from '@/api/hooks';
+import { errorMessage, useAuth } from '@/features/auth/context/AuthContext';
+import { imageUrl } from "@/utils/format";
+import { formatDate } from '@/utils/format';
+import { Button } from '@/components/ui/Button';
 import { ReviewImagePicker, ReviewImageStrip } from './ReviewImages';
 
 const PAGE_SIZE = 5;

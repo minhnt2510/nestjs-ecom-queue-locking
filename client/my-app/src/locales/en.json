@@ -1,0 +1,20 @@
+{
+  "nav": {
+    "home": "Home",
+    "products": "Products",
+    "orders": "Orders",
+    "seller": "Seller Centre",
+    "admin": "Admin System",
+    "my_orders": "My Orders",
+    "help": "Help",
+    "search_placeholder": "Search products, ateliers, handcrafted collections...",
+    "search": "Search",
+    "login": "Login",
+    "register": "Register",
+    "logout": "Logout",
+    "account": "My Account",
+    "wishlist": "Wishlist",
+    "my_reviews": "My Reviews",
+    "purchases": "My Purchases"
+  }
+}

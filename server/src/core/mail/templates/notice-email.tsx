@@ -1,4 +1,13 @@
-import { Body, Button, Container, Head, Heading, Html, Preview, Text } from '@react-email/components';
+import {
+  Body,
+  Button,
+  Container,
+  Head,
+  Heading,
+  Html,
+  Preview,
+  Text,
+} from '@react-email/components';
 
 interface NoticeEmailProps {
   heading: string;
@@ -33,10 +42,16 @@ export function NoticeEmail({ heading, lines, cta }: NoticeEmailProps) {
 
 const main = {
   backgroundColor: '#f6f9fc',
-  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+  fontFamily:
+    '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
   padding: '40px 0',
 };
-const container = { backgroundColor: '#ffffff', borderRadius: '8px', padding: '32px', maxWidth: '520px' };
+const container = {
+  backgroundColor: '#ffffff',
+  borderRadius: '8px',
+  padding: '32px',
+  maxWidth: '520px',
+};
 const headingStyle = { fontSize: '22px', lineHeight: '28px', color: '#0f172a' };
 const paragraph = { fontSize: '15px', lineHeight: '24px', color: '#334155' };
 const button = {

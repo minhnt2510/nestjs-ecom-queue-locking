@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import clsx from 'clsx';
-import { errorMessage } from '../../auth/lib/AuthContext';
+import { errorMessage } from '@/features/auth/context/AuthContext';
 import {
   buyerReturnsControllerCancel,
   buyerReturnsControllerCreate,
@@ -10,15 +10,15 @@ import {
   buyerReturnsControllerEligibility,
   buyerReturnsControllerMine,
   buyerReturnsControllerShipped,
-} from '../../../api/hooks';
-import type { BuyerReturnsControllerCreateBody } from '../../../api/hooks';
-import { Button } from '../../../shared/ui/Button';
-import { Dialog } from '../../../shared/ui/Dialog';
-import { formatVND } from '../../../shared/lib/format';
-import { isNoGoodsReason, isShopOverdue, RETURN_REASON, RETURN_STATUS, SHOP_RESPONSE_HOURS } from '../lib/returnLabels';
+} from '@/api/hooks';
+import type { BuyerReturnsControllerCreateBody } from '@/api/hooks';
+import { Button } from '@/components/ui/Button';
+import { Dialog } from '@/components/ui/Dialog';
+import { formatVND } from '@/utils/format';
+import { isNoGoodsReason, isShopOverdue, RETURN_REASON, RETURN_STATUS, SHOP_RESPONSE_HOURS } from '@/features/returns/constants/returnLabels';
 import { EvidenceGallery } from './EvidenceGallery';
 import { RefundStatus } from './RefundStatus';
-import { isVideo, mediaSrc, uploadEvidence } from '../../../shared/lib/media';
+import { isVideo, mediaSrc, uploadEvidence } from '@/utils/media';
 import { ArrowRight, ImagePlus, MessageCircle, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 

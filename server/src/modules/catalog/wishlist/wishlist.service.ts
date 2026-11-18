@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { MessageService } from '../../../core/i18n/messages.js';
+import { MessageService } from '../../../core/messages/messages.js';
 import { WishlistRepository } from '../../../domain/repositories/wishlist.repository.js';
 import { ProductReadRepository } from '../../../domain/repositories/product-read.repository.js';
 

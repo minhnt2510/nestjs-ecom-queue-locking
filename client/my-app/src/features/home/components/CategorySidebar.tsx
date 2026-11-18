@@ -13,7 +13,7 @@ import {
   Home,
   type LucideIcon,
 } from 'lucide-react';
-import type { CategoryControllerFindAll200Item } from '../../../api/hooks';
+import type { CategoryControllerFindAll200Item } from '@/api/hooks';
 
 interface CategoryItem {
   name: string;

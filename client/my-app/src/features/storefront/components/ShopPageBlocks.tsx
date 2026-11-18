@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { publicShopPageControllerGet } from '../../../api/hooks';
-import { formatVND } from '../../../shared/lib/format';
+import { publicShopPageControllerGet } from '@/api/hooks';
+import { formatVND } from '@/utils/format';
 
 const until = (iso: string | null) => (iso ? `HSD: ${new Date(iso).toLocaleDateString('vi-VN')}` : 'Không giới hạn thời gian');
 

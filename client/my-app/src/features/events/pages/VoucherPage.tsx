@@ -13,8 +13,8 @@ import {
   Clock,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useAuth } from '../../auth/lib/AuthContext';
-import { formatVND } from '../../../shared/lib/format';
+import { useAuth } from '@/features/auth/context/AuthContext';
+import { formatVND } from '@/utils/format';
 
 interface RewardVoucher {
   id: string;

@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { CheckCircle2, XCircle } from 'lucide-react';
-import { orderStatusLabel } from '../../../shared/lib/format';
+import { orderStatusLabel } from '@/utils/format';
 
 const TIMELINE = [
   'PENDING_CONFIRMATION',

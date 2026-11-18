@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { buyerReturnsControllerMine } from '../../../api/hooks';
-import { LoadingSpinner } from '../../../shared/ui/LoadingSpinner';
+import { buyerReturnsControllerMine } from '@/api/hooks';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 
 /**
  * Đích của thông báo trả hàng phía người mua (`/returns/:id`): thông báo chỉ mang mã yêu cầu,

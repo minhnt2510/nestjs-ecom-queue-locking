@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { authControllerGetGoogleAuthUrl } from '../../../api/hooks';
-import { errorMessage } from '../lib/AuthContext';
+import { authControllerGetGoogleAuthUrl } from '@/api/hooks';
+import { errorMessage } from '@/features/auth/context/AuthContext';
 
 /** Nút đăng nhập Google — lấy authorize-url từ BE rồi redirect qua Google. */
 export function GoogleButton() {

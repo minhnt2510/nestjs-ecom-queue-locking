@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Compass, Search, Store, Package, Users, ArrowRight, TrendingUp } from 'lucide-react';
-import { useAuth } from '../../auth/lib/AuthContext';
-import { useExploreSellers, useFeaturedSocialSellers } from '../lib/api';
-import { FollowButton } from '../components/FollowButton';
+import { useAuth } from '@/features/auth/context/AuthContext';
+import { useExploreSellers, useFeaturedSocialSellers } from '@/features/feed/api/feed';
+import { FollowButton } from '@/features/feed/components/FollowButton';
 
 export function ExploreSellerPage() {
   const { user } = useAuth();

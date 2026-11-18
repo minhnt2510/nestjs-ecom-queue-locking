@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { toast } from 'sonner';
-import { buyerOrderControllerCancel, type BuyerOrderControllerCancelBody } from '../../../api/hooks';
-import { errorMessage } from '../../auth/lib/AuthContext';
-import { Button } from '../../../shared/ui/Button';
-import { Dialog } from '../../../shared/ui/Dialog';
+import { buyerOrderControllerCancel, type BuyerOrderControllerCancelBody } from '@/api/hooks';
+import { errorMessage } from '@/features/auth/context/AuthContext';
+import { Button } from '@/components/ui/Button';
+import { Dialog } from '@/components/ui/Dialog';
 
 type ReasonCode = BuyerOrderControllerCancelBody['reasonCode'];
 

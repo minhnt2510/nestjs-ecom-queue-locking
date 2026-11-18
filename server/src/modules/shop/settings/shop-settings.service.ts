@@ -1,7 +1,7 @@
 import { DEFAULT_SLA } from '../../../domain/orders/order-sla.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
-import { MessageService } from '../../../core/i18n/messages.js';
+import { MessageService } from '../../../core/messages/messages.js';
 import { ShippingService } from '../../../domain/shipping/shipping.service.js';
 import { UpdateShopSettingsDto } from './dto/shop-settings.dto.js';
 

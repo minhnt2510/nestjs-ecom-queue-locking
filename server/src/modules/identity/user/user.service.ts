@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { User } from '../../../../generated/prisma/client.js';
-import { MessageService } from '../../../core/i18n/messages.js';
+import { MessageService } from '../../../core/messages/messages.js';
 import { UserRepository } from '../../../domain/repositories/user.repository.js';
 import { HashingService } from '../auth/services/hashing.service.js';
 import { CreateUserDto, UpdateUserDto } from './dto/user.dto.js';

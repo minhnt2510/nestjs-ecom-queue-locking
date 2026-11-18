@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import { MessageService } from '../../../core/i18n/messages.js';
+import { MessageService } from '../../../core/messages/messages.js';
 import { WalletRepository } from '../../../domain/repositories/wallet.repository.js';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import { toDong } from '../../../common/utils/money.js';

@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { VerificationCodeType } from '../../../../../generated/prisma/client.js';
 import { ConfigService } from '../../../../core/config/config.service.js';
-import { MessageService } from '../../../../core/i18n/messages.js';
+import { MessageService } from '../../../../core/messages/messages.js';
 import { VerificationCodeRepository } from '../../../../domain/repositories/verification-code.repository.js';
 import { MailService } from '../../../../core/mail/mail.service.js';
 import ms from 'ms';

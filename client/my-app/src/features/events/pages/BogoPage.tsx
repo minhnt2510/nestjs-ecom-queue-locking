@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { Gift, Sparkles, ArrowRight } from "lucide-react";
-import { useProductControllerFindAll } from "../../../api/hooks";
-import { formatVND, imageUrl } from "../../../shared/lib/format";
-import { CampaignEventBlock } from "../components/CampaignEvent";
+import { useProductControllerFindAll } from "@/api/hooks";
+import { formatVND, imageUrl } from "@/utils/format";
+import { CampaignEventBlock } from "@/features/events/components/CampaignEvent";
 
 const firstSkuImage = (skus: unknown) =>
   Array.isArray(skus)

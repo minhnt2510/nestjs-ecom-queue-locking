@@ -2,11 +2,11 @@ import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useAuth } from '../lib/AuthContext';
-import { AuthHero } from '../components/AuthHero';
-import { Button } from '../../../shared/ui/Button';
-import { Field } from '../../../shared/ui/Field';
-import { GoogleButton } from '../components/GoogleButton';
+import { useAuth } from '@/features/auth/context/AuthContext';
+import { AuthHero } from '@/features/auth/components/AuthHero';
+import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
+import { GoogleButton } from '@/features/auth/components/GoogleButton';
 
 const registerSchema = z
   .object({
