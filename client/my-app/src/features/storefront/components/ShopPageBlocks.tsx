@@ -54,24 +54,24 @@ export function ShopPageBlocks({ shopId }: { shopId: number }) {
           )}
           <div className="flex flex-wrap gap-2 text-sm">
             {p.campaigns.map((c) => (
-              <Link key={`c${c.id}`} to={`/events/${c.slug}`} className="rounded-full bg-red-50 px-3 py-1 font-medium text-red-700 hover:bg-red-100">
+              <Link key={`c${c.id}`} to={`/events/${c.slug}`} className="rounded-full bg-accent-soft px-3 py-1 font-medium text-accent hover:bg-accent-soft">
                 Tham gia: {c.name}
               </Link>
             ))}
             {p.flashSales
               .filter((f) => !f.fromCampaign)
               .map((f) => (
-                <span key={`f${f.id}`} className="rounded-full bg-orange-50 px-3 py-1 text-orange-700">
+                <span key={`f${f.id}`} className="rounded-full bg-gold-soft px-3 py-1 text-gold-strong">
                   Flash sale: {f.name} · {f.items} sản phẩm
                 </span>
               ))}
             {p.discounts.map((d) => (
-              <span key={`d${d.id}`} className="rounded-full bg-green-50 px-3 py-1 text-green-700">
+              <span key={`d${d.id}`} className="rounded-full bg-success/10 px-3 py-1 text-success">
                 {d.name}: giảm {d.percent}%
               </span>
             ))}
             {p.combos.map((c) => (
-              <span key={`m${c.id}`} className="rounded-full bg-purple-50 px-3 py-1 text-purple-700">
+              <span key={`m${c.id}`} className="rounded-full bg-paper-emit px-3 py-1 text-ink">
                 Combo: {c.name}
               </span>
             ))}

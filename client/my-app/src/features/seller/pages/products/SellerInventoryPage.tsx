@@ -101,7 +101,7 @@ export function SellerInventoryPage() {
               setLowOnly(true);
               setPage(1);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-sm font-semibold text-amber-800"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-gold/30 bg-gold-soft px-3 py-1.5 text-sm font-semibold text-gold-strong"
           >
             <AlertTriangle size={14} /> {lowCount} SKU sắp hết hoặc đã hết
           </button>
@@ -109,7 +109,7 @@ export function SellerInventoryPage() {
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-xs">
-        <div className="flex flex-col gap-3 border-b border-line bg-stone-50/60 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-line bg-paper-emit/60 p-3.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex gap-1">
             {[
               { id: false, label: 'Tất cả SKU' },
@@ -158,7 +158,7 @@ export function SellerInventoryPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-line bg-stone-50/90 text-xs font-semibold uppercase tracking-wider text-ink-soft/80">
+              <thead className="border-b border-line bg-paper-emit/90 text-xs font-semibold uppercase tracking-wider text-ink-soft/80">
                 <tr>
                   <th className="px-3.5 py-3">Sản phẩm / phân loại</th>
                   <th className="px-3.5 py-3 text-right">Có thể bán</th>
@@ -170,7 +170,7 @@ export function SellerInventoryPage() {
               </thead>
               <tbody className="divide-y divide-line/70">
                 {rows.map((r) => (
-                  <tr key={r.skuId} className="hover:bg-stone-50/60">
+                  <tr key={r.skuId} className="hover:bg-paper-emit/60">
                     <td className="px-3.5 py-2.5">
                       <div className="flex items-center gap-2.5">
                         <ProductImage src={firstImage(r.images)} alt={r.productName} className="h-9 w-9 rounded-lg object-cover" />
@@ -181,7 +181,7 @@ export function SellerInventoryPage() {
                       </div>
                     </td>
                     <td className="px-3.5 py-2.5 text-right">
-                      <span className={clsx('tnum font-bold', r.available === 0 ? 'text-rose-600' : r.low ? 'text-amber-700' : 'text-ink')}>
+                      <span className={clsx('tnum font-bold', r.available === 0 ? 'text-accent' : r.low ? 'text-gold-strong' : 'text-ink')}>
                         {r.available}
                       </span>
                     </td>
@@ -200,7 +200,7 @@ export function SellerInventoryPage() {
                         <button
                           type="button"
                           onClick={() => setHistoryOf(r)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-sm font-semibold text-ink-soft hover:bg-stone-100"
+                          className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-sm font-semibold text-ink-soft hover:bg-paper-emit"
                         >
                           <History size={12} /> Lịch sử
                         </button>
@@ -212,7 +212,7 @@ export function SellerInventoryPage() {
             </table>
           </div>
         )}
-        <div className="border-t border-line bg-stone-50/50 px-4 py-2.5 text-sm text-ink-soft">
+        <div className="border-t border-line bg-paper-emit/50 px-4 py-2.5 text-sm text-ink-soft">
           {total} SKU · "Đang giữ" là hàng khách đã đặt qua VNPAY nhưng chưa thanh toán xong, sẽ tự nhả khi giao dịch hết hạn.
         </div>
       </div>
@@ -343,7 +343,7 @@ function HistoryDialog({ row, onClose }: { row: Row; onClose: () => void }) {
                 </p>
               </div>
               <div className="shrink-0 text-right">
-                <p className={clsx('tnum font-bold', m.quantity > 0 ? 'text-emerald-700' : m.quantity < 0 ? 'text-rose-600' : 'text-ink-soft')}>
+                <p className={clsx('tnum font-bold', m.quantity > 0 ? 'text-success' : m.quantity < 0 ? 'text-accent' : 'text-ink-soft')}>
                   {m.quantity > 0 ? '+' : ''}{m.quantity}
                 </p>
               </div>

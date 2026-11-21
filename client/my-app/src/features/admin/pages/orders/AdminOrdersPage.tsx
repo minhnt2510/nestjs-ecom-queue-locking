@@ -177,9 +177,9 @@ export function AdminOrdersPage() {
           onClick={() => updateParams({ status: item, page: null })}>{orderStatusLabel(item)}{data ? ' (' + (data.countsByStatus[item] ?? 0) + ')' : ''}</button>)}
       </div>
 
-      {invalidFilters ? <p role="alert" className="rounded-lg border border-red-200 bg-white p-5 text-sm text-error">{invalidFilters}</p>
+      {invalidFilters ? <p role="alert" className="rounded-lg border border-accent/30 bg-white p-5 text-sm text-error">{invalidFilters}</p>
         : query.isPending ? <p role="status" className="rounded-lg bg-white p-8 text-center text-ink-soft">Đang tải đơn hàng…</p>
-        : query.isError ? <div role="alert" className="rounded-lg border border-red-200 bg-white p-6"><p className="text-sm text-error">Không tải được danh sách đơn. {errorMessage(query.error)}</p><Button className="mt-3" variant="ghost" onClick={() => void query.refetch()}>Thử lại</Button></div>
+        : query.isError ? <div role="alert" className="rounded-lg border border-accent/30 bg-white p-6"><p className="text-sm text-error">Không tải được danh sách đơn. {errorMessage(query.error)}</p><Button className="mt-3" variant="ghost" onClick={() => void query.refetch()}>Thử lại</Button></div>
         : data ? <>
           <div className="flex flex-wrap justify-between gap-2 text-sm text-ink-soft"><p>{data.total} đơn phù hợp · Trang {page}/{totalPages}</p>{query.isFetching && <p role="status">Đang cập nhật…</p>}</div>
           {!data.items.length ? <div className="rounded-lg bg-white p-8 text-center text-ink-soft"><p>Không có đơn phù hợp.</p>{page > 1 && <Button variant="ghost" className="mt-3" onClick={() => updateParams({ page: null })}>Về trang đầu</Button>}</div> : <>

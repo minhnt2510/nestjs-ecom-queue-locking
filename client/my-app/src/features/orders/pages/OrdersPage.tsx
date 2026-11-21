@@ -103,7 +103,7 @@ export function OrdersPage() {
           filtered.map((order) => {
             // Cùng con số với trang chi tiết đơn và trợ lý AI (đã gồm phí vận chuyển, trừ giảm giá)
             const total = orderTotal(order);
-            const shopName = (order as any).createdBy?.shopName;
+            const shopName = (order.seller?.shop?.name ?? order.seller?.name);
             const shopId = order.sellerId;
 
             return (

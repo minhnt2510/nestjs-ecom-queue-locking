@@ -132,7 +132,7 @@ export function SellerOnboardingChecklist() {
 
   return (
     <section className="overflow-hidden rounded-2xl border border-accent/20 bg-white shadow-xs" aria-label="Khởi tạo gian hàng">
-      <div className="flex items-start justify-between gap-4 bg-gradient-to-r from-accent/10 via-gold-soft/60 to-transparent px-5 py-4">
+      <div className="flex items-start justify-between gap-4 bg-paper-emit px-5 py-4">
         <div className="flex items-start gap-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-white">
             <PartyPopper size={20} aria-hidden />

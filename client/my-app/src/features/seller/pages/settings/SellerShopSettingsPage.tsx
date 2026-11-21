@@ -173,7 +173,7 @@ export function SellerShopSettingsPage() {
             <label className="flex items-center gap-3">
               <input
                 type="checkbox"
-                className="h-4 w-4 rounded border-gray-300 text-accent focus:ring-accent"
+                className="h-4 w-4 rounded border-line-strong text-accent focus:ring-accent"
                 {...register('vacationMode')}
               />
               <span className="text-sm font-medium text-ink">
@@ -187,7 +187,7 @@ export function SellerShopSettingsPage() {
             <label className="mt-4 flex items-center gap-3">
               <input
                 type="checkbox"
-                className="h-4 w-4 rounded border-gray-300 text-accent focus:ring-accent"
+                className="h-4 w-4 rounded border-line-strong text-accent focus:ring-accent"
                 {...register('chatEnabled')}
               />
               <span className="text-sm font-medium text-ink">
@@ -198,7 +198,7 @@ export function SellerShopSettingsPage() {
             <label className="mt-4 flex items-center gap-3">
               <input
                 type="checkbox"
-                className="h-4 w-4 rounded border-gray-300 text-accent focus:ring-accent"
+                className="h-4 w-4 rounded border-line-strong text-accent focus:ring-accent"
                 {...register('notificationsEnabled')}
               />
               <span className="text-sm font-medium text-ink">
@@ -209,7 +209,7 @@ export function SellerShopSettingsPage() {
             <label className="mt-4 flex items-center gap-3">
               <input
                 type="checkbox"
-                className="h-4 w-4 rounded border-gray-300 text-accent focus:ring-accent"
+                className="h-4 w-4 rounded border-line-strong text-accent focus:ring-accent"
                 {...register('autoHideOutOfStock')}
               />
               <span className="text-sm font-medium text-ink">Tự ẩn sản phẩm khi hết hàng</span>

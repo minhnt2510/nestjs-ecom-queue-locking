@@ -69,7 +69,7 @@ function CampaignView({ campaign }: { campaign: Campaign }) {
         <h2 className="text-xl font-bold text-ink">{campaign.name}</h2>
         {campaign.description && <p className="max-w-2xl text-sm text-ink-soft">{campaign.description}</p>}
         {slot && (
-          <div className="mt-1 flex items-center gap-2 rounded-full bg-red-50 px-4 py-1.5 font-mono text-sm font-bold text-red-600">
+          <div className="mt-1 flex items-center gap-2 rounded-full bg-accent-soft px-4 py-1.5 font-mono text-sm font-bold text-accent">
             <Clock size={16} />
             {running ? 'Kết thúc sau' : now < slotStart ? 'Bắt đầu sau' : 'Đã kết thúc'}
             {now <= slotEnd && <span>{countdown(running ? slotEnd : slotStart, now)}</span>}
@@ -88,7 +88,7 @@ function CampaignView({ campaign }: { campaign: Campaign }) {
                 onClick={() => setSlotId(s.id)}
                 className={clsx(
                   'rounded-lg px-4 py-2 text-sm font-medium transition-colors',
-                  s.id === current ? 'bg-red-500 text-white' : 'bg-white text-ink hover:bg-red-50',
+                  s.id === current ? 'bg-accent text-white' : 'bg-white text-ink hover:bg-accent-soft',
                   ended && s.id !== current && 'opacity-50',
                 )}
               >
@@ -116,16 +116,16 @@ function CampaignView({ campaign }: { campaign: Campaign }) {
               >
                 <div className="relative aspect-square bg-paper-emit">
                   {i.image && <img src={imageUrl(i.image)} alt={i.productName} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />}
-                  {off > 0 && <span className="absolute left-0 top-0 rounded-br-lg bg-red-500 px-2 py-1 text-xs font-bold text-white">-{off}%</span>}
+                  {off > 0 && <span className="absolute left-0 top-0 rounded-br-lg bg-accent px-2 py-1 text-xs font-bold text-white">-{off}%</span>}
                 </div>
                 <div className="flex flex-1 flex-col p-3">
                   <h3 className="mb-1 line-clamp-2 text-sm font-medium text-ink group-hover:text-accent">{i.productName}</h3>
                   <p className="mb-2 text-xs text-ink-soft">{i.skuValue}</p>
                   <div className="mt-auto">
-                    <div className="text-lg font-bold text-red-500">{formatVND(i.campaignPrice)}</div>
+                    <div className="text-lg font-bold text-accent">{formatVND(i.campaignPrice)}</div>
                     <div className="mb-2 text-xs text-ink-soft line-through">{formatVND(i.price)}</div>
-                    <div className="relative flex h-4 w-full items-center justify-center overflow-hidden rounded-full bg-red-100">
-                      <div className="absolute left-0 top-0 h-full bg-gradient-to-r from-red-500 to-orange-400" style={{ width: `${pct}%` }} />
+                    <div className="relative flex h-4 w-full items-center justify-center overflow-hidden rounded-full bg-accent-soft">
+                      <div className="absolute left-0 top-0 h-full bg-accent" style={{ width: `${pct}%` }} />
                       <span className="relative z-10 text-[10px] font-bold uppercase text-white drop-shadow">
                         {soldOut ? 'Hết suất' : running ? `Đã bán ${i.sold}/${i.quota}` : `${i.quota} suất`}
                       </span>
@@ -144,8 +144,8 @@ function CampaignView({ campaign }: { campaign: Campaign }) {
 /** Trang sự kiện chỉ gồm tiêu đề + khối chiến dịch (thay các trang "đang phát triển"). */
 export function CampaignEventPage({ slug, title, subtitle, gradient }: { slug: string; title: string; subtitle: string; gradient: string }) {
   return (
-    <div className="min-h-screen bg-gray-50 pb-12">
-      <div className={clsx('bg-gradient-to-r text-white', gradient)}>
+    <div className="min-h-screen bg-paper-emit pb-12">
+      <div className={clsx('text-white', gradient)}>
         <div className="mx-auto flex max-w-7xl flex-col items-center px-4 py-10 text-center">
           <h1 className="text-3xl font-extrabold uppercase tracking-tight">{title}</h1>
           <p className="mt-2 max-w-2xl opacity-90">{subtitle}</p>

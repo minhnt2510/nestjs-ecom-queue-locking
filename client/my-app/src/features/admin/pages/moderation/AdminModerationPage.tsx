@@ -101,7 +101,7 @@ export function AdminModerationPage() {
       {isLoading ? (
         <div className="flex h-40 items-center justify-center text-ink-soft">Đang tải...</div>
       ) : isError ? (
-        <div role="alert" className="rounded-xl border border-red-200 bg-white p-6">
+        <div role="alert" className="rounded-xl border border-accent/30 bg-white p-6">
           <p className="text-sm text-error">Không tải được danh sách sản phẩm. {errorMessage(error)}</p>
           <Button variant="ghost" className="mt-3 btn--sm" onClick={() => void refetch()}>Thử lại</Button>
         </div>
@@ -132,10 +132,10 @@ export function AdminModerationPage() {
                       className={clsx(
                         'rounded-full px-2.5 py-0.5 text-xs font-medium',
                         p.moderationStatus === 'APPROVED'
-                          ? 'bg-green-50 text-green-700'
+                          ? 'bg-success/10 text-success'
                           : p.moderationStatus === 'REJECTED'
-                          ? 'bg-red-50 text-red-700'
-                          : 'bg-yellow-50 text-yellow-700'
+                          ? 'bg-accent-soft text-accent'
+                          : 'bg-gold-soft text-gold-strong'
                       )}
                     >
                       {p.moderationStatus === 'APPROVED'
@@ -149,7 +149,7 @@ export function AdminModerationPage() {
                     <div className="flex items-center justify-end gap-2">
                       {p.moderationStatus !== 'APPROVED' && (
                         <Button
-                          className="btn--sm flex items-center gap-1 bg-green-600 text-white hover:bg-green-700"
+                          className="btn--sm flex items-center gap-1 bg-success text-white hover:bg-success"
                           disabled={mutation.isPending}
                           onClick={() => setConfirm({ id: p.id, name: getName(p), action: 'APPROVED' })}
                         >
@@ -204,7 +204,7 @@ export function AdminModerationPage() {
                 className={clsx(
                   'btn--sm',
                   confirm.action === 'APPROVED'
-                    ? 'bg-green-600 text-white hover:bg-green-700'
+                    ? 'bg-success text-white hover:bg-success'
                     : 'text-error',
                 )}
                 variant={confirm.action === 'REJECTED' ? 'ghost' : 'primary'}

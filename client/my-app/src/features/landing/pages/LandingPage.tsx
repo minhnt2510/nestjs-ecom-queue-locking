@@ -189,8 +189,8 @@ export function LandingPage() {
           <p className="eyebrow">Ba vai trò — ba cổng</p>
           <h2 className="section-title mt-2">Bạn vào sàn với vai trò nào?</h2>
           <p className="lede mt-3">
-            Mỗi cổng có trang đăng nhập riêng và chỉ mở cho đúng loại tài khoản. Tài khoản người bán và
-            quản trị vẫn mua sắm được ở cổng người mua.
+            Mỗi cổng có trang đăng nhập riêng và chỉ mở cho đúng loại tài khoản. Chỉ tài khoản người mua
+            mới đặt hàng được; người bán và quản trị viên dùng cổng của mình để vận hành.
           </p>
         </div>
 

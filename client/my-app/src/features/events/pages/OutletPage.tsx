@@ -7,7 +7,7 @@ export function OutletPage() {
       slug="outlet"
       title="Hàng Outlet"
       subtitle="Xả kho giá tốt từ các shop trên sàn."
-      gradient="from-slate-600 to-gray-800"
+      gradient="bg-ink"
     />
   );
 }

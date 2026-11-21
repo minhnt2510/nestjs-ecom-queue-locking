@@ -40,15 +40,15 @@ interface Message {
 }
 
 const QUICK_PROMPTS = [
-  "🎁 Gợi ý quà tặng dưới 500k",
-  "🔥 Sản phẩm nào đang bán chạy?",
+  "Gợi ý quà tặng dưới 500k",
+  "Sản phẩm nào đang bán chạy?",
   "🎟️ Hôm nay có voucher giảm giá nào?",
   "👟 Tìm giày thể thao nam êm chân",
 ];
 
 /** Người mua đã đăng nhập: thêm câu hỏi tra cứu đơn, trả hàng, chính sách */
 const BUYER_PROMPTS = [
-  "📦 Đơn hàng gần đây của tôi thế nào?",
+  "Đơn hàng gần đây của tôi thế nào?",
   "↩️ Yêu cầu trả hàng của tôi tới đâu rồi?",
   "📜 Chính sách đổi trả bao nhiêu ngày?",
   ...QUICK_PROMPTS.slice(0, 2),
@@ -270,7 +270,7 @@ export function AiShoppingAssistant() {
                       AI
                     </span>
                   </div>
-                  <p className="text-[11px] text-stone-300">
+                  <p className="text-[11px] text-ink-soft/60">
                     Tư vấn tìm hàng &amp; săn deal độc quyền
                   </p>
                 </div>
@@ -280,7 +280,7 @@ export function AiShoppingAssistant() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="rounded-lg p-1.5 text-stone-300 transition-colors hover:bg-white/10 hover:text-white"
+                  className="rounded-lg p-1.5 text-ink-soft/60 transition-colors hover:bg-white/10 hover:text-white"
                   title="Làm mới hội thoại"
                 >
                   <RotateCcw size={15} />
@@ -288,7 +288,7 @@ export function AiShoppingAssistant() {
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="rounded-lg p-1.5 text-stone-300 transition-colors hover:bg-white/10 hover:text-white"
+                  className="rounded-lg p-1.5 text-ink-soft/60 transition-colors hover:bg-white/10 hover:text-white"
                   title="Đóng chat"
                 >
                   <X size={18} />
@@ -331,7 +331,7 @@ export function AiShoppingAssistant() {
                         className="max-h-48 w-full rounded-xl object-contain"
                       />
                       {msg.imageName && (
-                        <p className="px-2 py-1 text-[10px] text-stone-300 truncate flex items-center gap-1">
+                        <p className="px-2 py-1 text-[10px] text-ink-soft/60 truncate flex items-center gap-1">
                           <ImageIcon size={10} />
                           {msg.imageName}
                         </p>

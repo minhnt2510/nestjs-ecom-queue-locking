@@ -179,7 +179,7 @@ export function CampaignDetails({ id, onClose }: { id: number; onClose: () => vo
         <CampaignRules campaign={c} />
         {confirm && (
           <form
-            className="space-y-3 rounded-lg border border-amber-300 p-4"
+            className="space-y-3 rounded-lg border border-gold/30 p-4"
             onSubmit={(e) => {
               e.preventDefault();
               if (!change.isPending) change.mutate(confirm);
@@ -326,7 +326,7 @@ export function CampaignDetails({ id, onClose }: { id: number; onClose: () => vo
                         %
                       </div>
                       {r.sku.price !== r.originalPrice && (
-                        <div className="text-xs text-amber-700">
+                        <div className="text-xs text-gold-strong">
                           Giá hiện tại: {money(r.sku.price)}
                         </div>
                       )}

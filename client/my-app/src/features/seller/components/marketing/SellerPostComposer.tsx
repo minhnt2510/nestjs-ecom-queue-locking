@@ -128,7 +128,7 @@ export function SellerPostComposer({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-1.5 text-ink-soft hover:bg-stone-100 hover:text-ink transition-colors"
+            className="rounded-xl p-1.5 text-ink-soft hover:bg-paper-emit hover:text-ink transition-colors"
           >
             <X size={18} />
           </button>
@@ -208,7 +208,7 @@ export function SellerPostComposer({
                 {images.map((img, idx) => (
                   <div
                     key={idx}
-                    className="relative aspect-[4/3] rounded-xl overflow-hidden border border-line bg-stone-100 group"
+                    className="relative aspect-[4/3] rounded-xl overflow-hidden border border-line bg-paper-emit group"
                   >
                     <img
                       src={img}
@@ -235,7 +235,7 @@ export function SellerPostComposer({
               type="button"
               onClick={onClose}
               disabled={isPending}
-              className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-stone-50 transition-colors"
+              className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-paper-emit transition-colors"
             >
               Hủy bỏ
             </button>

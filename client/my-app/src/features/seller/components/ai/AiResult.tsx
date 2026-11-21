@@ -31,7 +31,7 @@ export function ResultBlock({ label, text }: { label: string; text: string }) {
         <span className="text-sm font-semibold text-ink-soft">{label}</span>
         <CopyButton text={text} />
       </div>
-      <div className="rounded-xl border border-line bg-stone-50/70 p-3.5">
+      <div className="rounded-xl border border-line bg-paper-emit/70 p-3.5">
         <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink">{text}</p>
       </div>
     </div>
@@ -43,11 +43,11 @@ export function ResultSkeleton() {
     <div className="space-y-4 my-auto">
       {[0, 1, 2].map((i) => (
         <div key={i} className="animate-pulse space-y-2">
-          <div className="h-3 w-28 rounded bg-stone-200" />
-          <div className="rounded-xl border border-line bg-stone-100 p-4 space-y-2">
-            <div className="h-3 w-full rounded bg-stone-200" />
-            <div className="h-3 w-4/5 rounded bg-stone-200" />
-            <div className="h-3 w-2/3 rounded bg-stone-200" />
+          <div className="h-3 w-28 rounded bg-line" />
+          <div className="rounded-xl border border-line bg-paper-emit p-4 space-y-2">
+            <div className="h-3 w-full rounded bg-line" />
+            <div className="h-3 w-4/5 rounded bg-line" />
+            <div className="h-3 w-2/3 rounded bg-line" />
           </div>
         </div>
       ))}
@@ -58,7 +58,7 @@ export function ResultSkeleton() {
 export function EmptyResult({ message }: { message: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 my-auto py-12 text-center">
-      <div className="grid h-12 w-12 place-items-center rounded-2xl bg-stone-100 text-stone-400">
+      <div className="grid h-12 w-12 place-items-center rounded-2xl bg-paper-emit text-ink-soft">
         <Sparkles size={24} />
       </div>
       <p className="text-sm font-medium text-ink-soft max-w-xs">{message}</p>

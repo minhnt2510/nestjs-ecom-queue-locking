@@ -84,7 +84,7 @@ export function FollowButton({
       className={`inline-flex items-center justify-center rounded-full transition-all duration-200 cursor-pointer ${sizeClasses} ${
         isFollowing
           ? isHovered
-            ? 'bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 hover:border-rose-300'
+            ? 'bg-accent-soft text-accent border border-accent/30 hover:bg-accent-soft hover:border-accent/30'
             : 'bg-paper text-ink-soft border border-line hover:border-ink-soft/40'
           : 'bg-accent text-white hover:bg-accent/90 shadow-sm active:scale-95'
       } ${className}`}
@@ -100,7 +100,7 @@ export function FollowButton({
           </>
         ) : (
           <>
-            <UserCheck size={size === 'xs' ? 12 : 14} className="text-emerald-600" />
+            <UserCheck size={size === 'xs' ? 12 : 14} className="text-success" />
             <span>Đang theo dõi</span>
           </>
         )

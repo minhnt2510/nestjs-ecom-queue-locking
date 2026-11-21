@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import clsx from 'clsx';
+import { ImageOff } from 'lucide-react';
 
 /**
  * Trả về ảnh mặc định thẩm mỹ dựa theo tên sản phẩm / danh mục
@@ -34,6 +35,8 @@ export function ProductImage({
   className?: string;
 }) {
   const fallback = getProductFallbackImage(alt);
+  // Ảnh giữ chỗ dạng chữ (SVG sinh tự động) hiển thị rất xấu khi thu nhỏ → dùng khung trống trung tính
+  const isTextPlaceholder = !!src && src.startsWith('data:image/svg');
   const initial = (src && src.trim() && src !== 'null' && src !== 'undefined') ? src.trim() : fallback;
   const [currentSrc, setCurrentSrc] = useState<string>(initial);
   const [hasError, setHasError] = useState(false);
@@ -44,10 +47,23 @@ export function ProductImage({
     setHasError(false);
   }, [src, fallback]);
 
+  if (isTextPlaceholder) {
+    return (
+      <div
+        className={clsx('relative flex flex-col items-center justify-center gap-1.5 overflow-hidden bg-paper-emit text-ink-soft/70', className)}
+        role="img"
+        aria-label={alt}
+      >
+        <ImageOff size={22} aria-hidden />
+        <span className="text-xs">Chưa có ảnh</span>
+      </div>
+    );
+  }
+
   return (
     <div
       className={clsx(
-        'relative overflow-hidden bg-neutral-100 flex items-center justify-center',
+        'relative overflow-hidden bg-paper-emit flex items-center justify-center',
         className
       )}
       role="img"

@@ -13,6 +13,7 @@
   --accent-soft: #fbecec;      /* pale garnet surface */
   --gold: #bf9b30;             /* metallic gold detail */
   --gold-soft: #f5eeda;        /* pale gold surface */
+  --gold-strong: #7d6420;      /* gold text on light surface (readable) */
   --line: #e7e0d3;             /* warm hairline */
   --line-strong: #d5cbb9;      /* input borders */
   --error: #c0392b;

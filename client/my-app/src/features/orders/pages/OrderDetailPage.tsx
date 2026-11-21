@@ -152,7 +152,7 @@ export function OrderDetailPage() {
                 <div>
                   <div className="flex items-center gap-1.5">
                     <h3 className="text-sm font-bold text-ink">
-                      {(order as any).createdBy?.shopName || 'Gian Hàng'}
+                      {(order.seller?.shop?.name ?? order.seller?.name) || 'Gian Hàng'}
                     </h3>
                     <span className="rounded bg-accent/10 px-1.5 py-0.2 text-[10px] font-bold text-accent">
                       Shop

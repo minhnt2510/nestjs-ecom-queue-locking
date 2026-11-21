@@ -125,7 +125,7 @@ export function VnpayPaymentPage() {
         </div>
       )}
       {!isQr && showWaitingForIpn && (
-        <div className="mt-5 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
+        <div className="mt-5 flex items-start gap-2 rounded-xl border border-gold/30 bg-gold-soft p-4 text-gold-strong">
           <Clock3 className="mt-0.5 flex-shrink-0" size={16} />
           <p className="text-sm leading-relaxed">Hệ thống đang chờ IPN từ VNPay. Nếu bạn đã hoàn tất thanh toán ở cổng, vui lòng bấm <strong>Kiểm tra lại trạng thái</strong> sau vài giây. IPN có thể tới chậm trong môi trường sandbox.</p>
         </div>

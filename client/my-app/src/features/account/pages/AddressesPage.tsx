@@ -143,7 +143,7 @@ export function AddressesPage() {
               <User size={18} /> Hồ sơ
             </a>
             <div className="flex items-center gap-2 bg-paper-emit px-4 py-3 text-sm font-medium text-ink">
-              <MapPin size={18} className="text-blue-500" /> Sổ địa chỉ
+              <MapPin size={18} className="text-ink-soft" /> Sổ địa chỉ
             </div>
           </div>
         </div>
@@ -166,12 +166,12 @@ export function AddressesPage() {
                   <div>
                     <label className="mb-1 block text-sm">Họ và tên</label>
                     <input {...register('fullName')} className="w-full rounded-sm border px-3 py-2 text-sm" />
-                    {errors.fullName && <p className="text-xs text-red-500">{errors.fullName.message}</p>}
+                    {errors.fullName && <p className="text-xs text-accent">{errors.fullName.message}</p>}
                   </div>
                   <div>
                     <label className="mb-1 block text-sm">Số điện thoại</label>
                     <input {...register('phone')} className="w-full rounded-sm border px-3 py-2 text-sm" />
-                    {errors.phone && <p className="text-xs text-red-500">{errors.phone.message}</p>}
+                    {errors.phone && <p className="text-xs text-accent">{errors.phone.message}</p>}
                   </div>
                 </div>
 
@@ -184,7 +184,7 @@ export function AddressesPage() {
                         <option key={a.code} value={a.code}>{a.name}</option>
                       ))}
                     </select>
-                    {errors.provinceCode && <p className="text-xs text-red-500">{errors.provinceCode.message}</p>}
+                    {errors.provinceCode && <p className="text-xs text-accent">{errors.provinceCode.message}</p>}
                   </div>
                   <div>
                     <label className="mb-1 block text-sm">Quận/Huyện</label>
@@ -199,7 +199,7 @@ export function AddressesPage() {
                 <div>
                   <label className="mb-1 block text-sm">Địa chỉ cụ thể</label>
                   <textarea {...register('detail')} className="w-full rounded-sm border px-3 py-2 text-sm" rows={2} />
-                  {errors.detail && <p className="text-xs text-red-500">{errors.detail.message}</p>}
+                  {errors.detail && <p className="text-xs text-accent">{errors.detail.message}</p>}
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -240,9 +240,9 @@ export function AddressesPage() {
                       )}
                     </div>
                     <div className="flex gap-2">
-                      <button onClick={() => handleEdit(addr)} className="text-blue-600 hover:underline">Sửa</button>
+                      <button onClick={() => handleEdit(addr)} className="text-ink hover:underline">Sửa</button>
                       {!addr.isDefault && (
-                        <button onClick={() => handleDelete(addr.id)} className="text-red-600 hover:underline">Xóa</button>
+                        <button onClick={() => handleDelete(addr.id)} className="text-accent hover:underline">Xóa</button>
                       )}
                     </div>
                   </div>

@@ -15,9 +15,11 @@ import { CurrentUser } from '../../../core/decorators/current-user.decorator.js'
 import type { AuthUser } from '../../../core/guards/auth.guard.js';
 import { SellerSocialService } from './seller-social.service.js';
 import {
+  CreatePostCommentDto,
   CreateSellerPostDto,
   UpdateSellerPostDto,
 } from './dto/seller-social.dto.js';
+import { PostCommentService } from './post-comment.service.js';
 import { SellerFollowService } from './seller-follow.service.js';
 import { SocialFeedService } from './social-feed.service.js';
 
@@ -28,6 +30,7 @@ export class SellerSocialController {
     private readonly service: SellerSocialService,
     private readonly follows: SellerFollowService,
     private readonly feed: SocialFeedService,
+    private readonly comments: PostCommentService,
   ) {}
 
   // ── FOLLOW ────────────────────────────────────────────────────────────────
@@ -104,6 +107,38 @@ export class SellerSocialController {
     @CurrentUser() user: AuthUser,
   ) {
     return this.service.likePost(postId, user.sub);
+  }
+
+  // ── BÌNH LUẬN ─────────────────────────────────────────────────────────────
+
+  /** Bình luận của một bài đăng (ai cũng xem được), mới nhất trước */
+  @IsPublic()
+  @Get('posts/:id/comments')
+  listComments(
+    @Param('id', ParseIntPipe) postId: number,
+    @Query('cursor') cursor?: string,
+  ) {
+    return this.comments.list(postId, cursor ? Number(cursor) : undefined);
+  }
+
+  /** Viết bình luận (cần đăng nhập) */
+  @Post('posts/:id/comments')
+  addComment(
+    @Param('id', ParseIntPipe) postId: number,
+    @Body() dto: CreatePostCommentDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.comments.create(postId, dto.content, user);
+  }
+
+  /** Xóa bình luận: người viết, shop đăng bài hoặc quản trị viên */
+  @Delete('posts/:id/comments/:commentId')
+  deleteComment(
+    @Param('id', ParseIntPipe) postId: number,
+    @Param('commentId', ParseIntPipe) commentId: number,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.comments.remove(postId, commentId, user);
   }
 
   /** Xóa bài đăng (soft-delete) */

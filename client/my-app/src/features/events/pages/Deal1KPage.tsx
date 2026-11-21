@@ -7,7 +7,7 @@ export function Deal1KPage() {
       slug="deal-1k"
       title="Deal 1K"
       subtitle="Sản phẩm giá siêu hời trong khung giờ của sàn, số suất có hạn."
-      gradient="from-amber-500 to-orange-600"
+      gradient="bg-ink"
     />
   );
 }

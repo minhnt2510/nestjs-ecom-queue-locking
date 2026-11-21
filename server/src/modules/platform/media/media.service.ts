@@ -2,7 +2,6 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { mkdir, writeFile, unlink } from 'fs/promises';
 import { dirname, extname, join } from 'path';
 import { randomUUID } from 'crypto';
-import { ConfigService } from '../../../core/config/config.service.js';
 import { MessageService } from '../../../core/messages/messages.js';
 import { S3Service } from './services/s3.service.js';
 
@@ -40,7 +39,6 @@ const EVIDENCE_VIDEO_TYPES: Record<string, string[]> = {
 export class MediaService {
   constructor(
     private readonly s3Service: S3Service,
-    private readonly configService: ConfigService,
     private readonly messageService: MessageService,
   ) {}
 
@@ -52,21 +50,24 @@ export class MediaService {
     this.validateFile(file);
 
     const key = this.generateKey(file.originalname);
-    if (this.s3Service.isConfigured) {
-      await this.s3Service.upload(key, file.buffer, file.mimetype);
-      return {
-        url: `https://${this.s3Service.bucketName}.s3.${this.configService.get('AWS_REGION')}.amazonaws.com/${key}`,
-        key,
-      };
-    }
+    const url = await this.store(key, file.buffer, file.mimetype);
+    return { url, key };
+  }
 
-    // Local fallback — lưu vào uploads/ khi chưa cấu hình S3.
-    // Lưu ý: uploads/ phải được mount vào Docker volume để không bị mất
-    // khi restart. Xem docker-compose.yml để biết thêm.
+  /**
+   * Lưu file mới tải lên: có cấu hình S3 (AWS_BUCKET...) thì đẩy lên S3, không thì ghi vào
+   * thư mục uploads/ của server (cần mount volume khi chạy Docker).
+   * Ảnh/video demo có sẵn nằm ở client/public/uploads và không đi qua hàm này.
+   */
+  private async store(key: string, body: Buffer, contentType: string) {
+    if (this.s3Service.isConfigured) {
+      await this.s3Service.upload(key, body, contentType);
+      return this.s3Service.publicUrl(key);
+    }
     const filePath = join(process.cwd(), 'uploads', key);
     await mkdir(dirname(filePath), { recursive: true });
-    await writeFile(filePath, file.buffer);
-    return { url: `/uploads/${key}`, key };
+    await writeFile(filePath, body);
+    return `/uploads/${key}`;
   }
 
   async uploadFiles(files?: Express.Multer.File[]) {
@@ -102,16 +103,7 @@ export class MediaService {
         );
       }
       const key = `evidence/${this.generateKey(file.originalname)}`;
-      let url: string;
-      if (this.s3Service.isConfigured) {
-        await this.s3Service.upload(key, file.buffer, file.mimetype);
-        url = `https://${this.s3Service.bucketName}.s3.${this.configService.get('AWS_REGION')}.amazonaws.com/${key}`;
-      } else {
-        const filePath = join(process.cwd(), 'uploads', key);
-        await mkdir(dirname(filePath), { recursive: true });
-        await writeFile(filePath, file.buffer);
-        url = `/uploads/${key}`;
-      }
+      const url = await this.store(key, file.buffer, file.mimetype);
       results.push({ url, key, kind: vid ? 'video' : 'image' });
     }
     return { files: results };
@@ -132,13 +124,15 @@ export class MediaService {
   }
 
   async deleteFile(key: string) {
-    if (this.s3Service.isConfigured) {
-      await this.s3Service.delete(key);
-      return;
-    }
-
     const filePath = join(process.cwd(), 'uploads', key);
-    await unlink(filePath);
+    // File cũ lưu local (trước khi bật S3) vẫn xóa được ở local.
+    const isLocal = await unlink(filePath).then(
+      () => true,
+      () => false,
+    );
+    if (!isLocal && this.s3Service.isConfigured) {
+      await this.s3Service.delete(key);
+    }
   }
 
   private validateFile(

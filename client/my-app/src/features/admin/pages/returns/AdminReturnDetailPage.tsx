@@ -38,10 +38,10 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 function Statement({ who, tone, children }: { who: string; tone: 'buyer' | 'shop' | 'dispute' | 'resolution'; children: ReactNode }) {
   const cls = {
-    buyer: 'border-blue-200 bg-blue-50/60',
-    shop: 'border-amber-200 bg-amber-50/60',
-    dispute: 'border-orange-200 bg-orange-50/60',
-    resolution: 'border-emerald-200 bg-emerald-50/60',
+    buyer: 'border-line bg-paper-emit/60',
+    shop: 'border-gold/30 bg-gold-soft/60',
+    dispute: 'border-gold/30 bg-gold-soft/60',
+    resolution: 'border-success/30 bg-success/10',
   }[tone];
   return (
     <div className={clsx('rounded-md border p-3', cls)}>
@@ -303,7 +303,7 @@ export function AdminReturnDetailPage() {
               <Row label="Đang khiếu nại">{buyer.returns.disputed}</Row>
             </div>
             {buyer.orders >= 3 && buyerReturnRate >= 0.3 && (
-              <p className="mt-2 flex items-start gap-1.5 rounded-md bg-amber-50 p-2 text-xs text-amber-800">
+              <p className="mt-2 flex items-start gap-1.5 rounded-md bg-gold-soft p-2 text-xs text-gold-strong">
                 <AlertTriangle size={14} className="mt-0.5 shrink-0" />
                 Tỉ lệ trả hàng cao ({Math.round(buyerReturnRate * 100)}% số đơn) — nên xem kỹ minh chứng.
               </p>

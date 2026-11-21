@@ -105,8 +105,8 @@ export function AdminShopsPage() {
                         className={clsx(
                           'rounded-full px-2.5 py-0.5 text-xs font-medium',
                           isBlocked
-                            ? 'bg-red-50 text-red-700'
-                            : 'bg-green-50 text-green-700',
+                            ? 'bg-accent-soft text-accent'
+                            : 'bg-success/10 text-success',
                         )}
                       >
                         {isBlocked ? 'Đã khóa' : 'Hoạt động'}

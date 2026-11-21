@@ -115,7 +115,7 @@ export function ArtisanStoryReel({
                 </div>
 
                 {/* Subtle active status indicator dot */}
-                <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 border-2 border-white ring-1 ring-emerald-600/30" />
+                <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-success border-2 border-white ring-1 ring-success/30" />
               </div>
 
               <span

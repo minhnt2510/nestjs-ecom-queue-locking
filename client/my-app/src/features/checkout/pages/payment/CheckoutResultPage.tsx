@@ -59,7 +59,7 @@ export function CheckoutResultPage() {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8">
       <div className="flex items-start gap-3">
-        <CheckCircle2 className="mt-0.5 shrink-0 text-emerald-600" />
+        <CheckCircle2 className="mt-0.5 shrink-0 text-success" />
         <div>
           <h1 className="page-title">Đặt hàng thành công</h1>
           <p className="mt-1 text-sm text-ink-soft">

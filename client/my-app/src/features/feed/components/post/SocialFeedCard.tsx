@@ -21,7 +21,7 @@ import {
   ZoomIn
 } from 'lucide-react';
 import { toast } from 'sonner';
-import type { SocialFeedItem, FeedComment } from '@/features/feed/types/feed';
+import type { SocialFeedItem } from '@/features/feed/types/feed';
 import { formatVND } from '@/utils/format';
 import { useCart } from '@/features/checkout/hooks/useCart';
 import { useAuth } from '@/features/auth/context/AuthContext';
@@ -46,11 +46,11 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
   const [hasSaved, setHasSaved] = useState(item.hasSaved || false);
   const [saves, setSaves] = useState(item.savesCount);
   const [isFollowing, setIsFollowing] = useState(item.author.isFollowing || false);
-  const [comments, setComments] = useState<FeedComment[]>(item.comments);
   const [commentsCount, setCommentsCount] = useState(item.commentsCount);
 
   // Modals
   const [isCommentDrawerOpen, setIsCommentDrawerOpen] = useState(false);
+  const closeComments = useCallback(() => setIsCommentDrawerOpen(false), []);
 
   // Lightbox
   const [lightboxItems, setLightboxItems] = useState<{ type: 'image' | 'video'; src: string; poster?: string }[]>([]);
@@ -206,21 +206,6 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
       videoRef.current.play();
       setIsPlaying(true);
     }
-  };
-
-  // Add comment from drawer
-  const handleAddComment = (text: string) => {
-    const newComment: FeedComment = {
-      id: `new-${Date.now()}`,
-      userName: 'Bạn',
-      userAvatar: '/uploads/feed/koc_reviews/rev_img_01.jpg',
-      content: text,
-      createdAt: 'Vừa xong',
-      likesCount: 0,
-      isVerifiedBuyer: false,
-    };
-    setComments((prev) => [newComment, ...prev]);
-    setCommentsCount((prev) => prev + 1);
   };
 
   return (
@@ -385,7 +370,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
 
         {/* ── 2. SHORT VIDEO (TIKTOK SHOP) PRESENTATION ── */}
         {item.type === 'SHORT_VIDEO' && item.videoData && (
-          <div className="rounded-lg overflow-hidden border border-line bg-neutral-900 relative max-w-[390px] mx-auto shadow-md">
+          <div className="rounded-lg overflow-hidden border border-line bg-ink relative max-w-[390px] mx-auto shadow-md">
             <div className="bg-paper-emit border-b border-line px-3.5 py-2 flex items-center gap-2 text-xs text-ink-soft">
               <Music size={12} className="text-accent shrink-0" />
               <span className="truncate font-medium">{item.videoData.soundTitle}</span>
@@ -749,14 +734,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
 
             <button
               type="button"
-              onClick={() => {
-                if (isGuest) {
-                  toast.info('Đăng nhập để bình luận bài viết');
-                  navigate('/login', { state: { from: '/feed' } });
-                  return;
-                }
-                setIsCommentDrawerOpen(true);
-              }}
+              onClick={() => setIsCommentDrawerOpen(true)}
               className="inline-flex items-center gap-1.5 hover:text-accent transition-colors cursor-pointer"
               title="Bình luận"
             >
@@ -797,11 +775,11 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
 
       <FeedCommentDrawer
         isOpen={isCommentDrawerOpen}
-        onClose={() => setIsCommentDrawerOpen(false)}
-        comments={comments}
-        totalCount={commentsCount}
+        onClose={closeComments}
         postAuthorName={item.author.shopName || item.author.name}
-        onAddComment={handleAddComment}
+        backendPostId={item.backendPostId}
+        seedComments={item.comments}
+        onCountChange={setCommentsCount}
       />
 
       {/* Lightbox */}

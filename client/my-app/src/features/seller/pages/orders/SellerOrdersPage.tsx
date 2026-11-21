@@ -224,7 +224,7 @@ export function SellerOrdersPage() {
           ].map((m) => (
             <div key={m.label} className="rounded-2xl border border-line bg-white p-4 shadow-xs">
               <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">{m.label}</p>
-              <p className={clsx('mt-1 text-2xl font-bold tabular-nums', m.warn ? 'text-rose-700' : 'text-ink')}>{m.value}</p>
+              <p className={clsx('mt-1 text-2xl font-bold tabular-nums', m.warn ? 'text-accent' : 'text-ink')}>{m.value}</p>
               <p className="mt-1 text-xs text-ink-soft">{m.hint}</p>
             </div>
           ))}
@@ -234,7 +234,7 @@ export function SellerOrdersPage() {
       {/* Main Table Card */}
       <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-xs">
         {/* Filter Tabs & Search Header */}
-        <div className="flex flex-col gap-3 border-b border-line bg-stone-50/60 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-line bg-paper-emit/60 p-3.5 sm:flex-row sm:items-center sm:justify-between">
           {/* Status Tabs */}
           <div className="flex flex-wrap gap-1">
             {TABS.map((t) => (
@@ -281,7 +281,7 @@ export function SellerOrdersPage() {
 
         {/* GĐ4.1–4.3: thanh thao tác hàng loạt */}
         {selected.size > 0 && (
-          <div className="flex flex-wrap items-center gap-2 border-b border-line bg-amber-50/60 px-3.5 py-2.5 text-sm">
+          <div className="flex flex-wrap items-center gap-2 border-b border-line bg-gold-soft/60 px-3.5 py-2.5 text-sm">
             <span className="font-semibold text-ink">Đã chọn {selected.size} đơn</span>
             {(['CONFIRM', 'CREATE_SHIPMENT'] as const).map((a) => (
               <button
@@ -298,7 +298,7 @@ export function SellerOrdersPage() {
               type="button"
               disabled={bulkMutation.isPending}
               onClick={() => runBulk('CANCEL')}
-              className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+              className="rounded-lg border border-accent/30 bg-accent-soft px-2.5 py-1 font-semibold text-accent hover:bg-accent-soft disabled:opacity-50"
             >
               Hủy
             </button>
@@ -307,7 +307,7 @@ export function SellerOrdersPage() {
               type="button"
               disabled={printMutation.isPending}
               onClick={() => printMutation.mutate('labels')}
-              className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1 font-semibold text-ink hover:bg-stone-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1 font-semibold text-ink hover:bg-paper-emit"
             >
               <Printer size={12} aria-hidden /> In nhãn
             </button>
@@ -315,7 +315,7 @@ export function SellerOrdersPage() {
               type="button"
               disabled={printMutation.isPending}
               onClick={() => printMutation.mutate('pick')}
-              className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1 font-semibold text-ink hover:bg-stone-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1 font-semibold text-ink hover:bg-paper-emit"
             >
               <ClipboardList size={12} aria-hidden /> Danh sách soạn hàng
             </button>
@@ -332,7 +332,7 @@ export function SellerOrdersPage() {
           </div>
         ) : filteredOrders.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-stone-100 text-ink-soft">
+            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-paper-emit text-ink-soft">
               <ShoppingBag size={24} />
             </div>
             <p className="text-sm font-bold text-ink">
@@ -356,7 +356,7 @@ export function SellerOrdersPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-line bg-stone-50/90 text-ink-soft/80 text-xs font-semibold uppercase tracking-wider">
+              <thead className="border-b border-line bg-paper-emit/90 text-ink-soft/80 text-xs font-semibold uppercase tracking-wider">
                 <tr>
                   <th className="w-8 py-3 pl-3.5">
                     <input
@@ -391,7 +391,7 @@ export function SellerOrdersPage() {
                   return (
                     <tr
                       key={order.id}
-                      className="transition-colors hover:bg-stone-50/60 cursor-pointer"
+                      className="transition-colors hover:bg-paper-emit/60 cursor-pointer"
                       onClick={() => openDetail(order)}
                     >
                       <td className="py-3 pl-3.5 align-middle" onClick={(e) => e.stopPropagation()}>
@@ -433,7 +433,7 @@ export function SellerOrdersPage() {
 
                       {/* Số sản phẩm */}
                       <td className="px-3.5 py-3 align-middle text-center whitespace-nowrap">
-                        <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg text-sm font-medium text-ink-soft bg-stone-100 border border-stone-200/60 font-mono">
+                        <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg text-sm font-medium text-ink-soft bg-paper-emit border border-line/60 font-mono">
                           {itemCount} món
                         </span>
                       </td>
@@ -464,7 +464,7 @@ export function SellerOrdersPage() {
                               className={clsx(
                                 'inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-sm font-semibold transition-all shadow-2xs',
                                 action.danger
-                                  ? 'border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                                  ? 'border border-accent/30 bg-accent-soft text-accent hover:bg-accent-soft'
                                   : 'bg-accent text-white hover:bg-accent-strong',
                               )}
                               onClick={() => act(order.id, action.status, action.label)}
@@ -474,7 +474,7 @@ export function SellerOrdersPage() {
                           ))}
                           <button
                             type="button"
-                            className="inline-flex items-center justify-center p-1.5 rounded-lg text-ink-soft hover:bg-stone-100 hover:text-ink transition-colors"
+                            className="inline-flex items-center justify-center p-1.5 rounded-lg text-ink-soft hover:bg-paper-emit hover:text-ink transition-colors"
                             title="Xem chi tiết đơn"
                             onClick={() => openDetail(order)}
                           >
@@ -491,7 +491,7 @@ export function SellerOrdersPage() {
         )}
 
         {/* Table Footer */}
-        <div className="border-t border-line bg-stone-50/50 px-4 py-2.5 text-sm text-ink-soft flex items-center justify-between">
+        <div className="border-t border-line bg-paper-emit/50 px-4 py-2.5 text-sm text-ink-soft flex items-center justify-between">
           <span>
             Hiển thị <strong className="text-ink">{filteredOrders.length}</strong> / {total} đơn hàng
           </span>
@@ -539,7 +539,7 @@ export function SellerOrdersPage() {
             {bulkResult.results
               .filter((r) => !r.ok)
               .map((r) => (
-                <li key={r.orderId} className="rounded-lg bg-rose-50 px-3 py-2">
+                <li key={r.orderId} className="rounded-lg bg-accent-soft px-3 py-2">
                   <span className="font-mono font-bold">#{r.orderId}</span> — {r.error}
                 </li>
               ))}

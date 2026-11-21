@@ -127,20 +127,20 @@ function ExcelPanel() {
 
       {preview && (
         <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-xs">
-          <div className="flex flex-wrap items-center gap-3 border-b border-line bg-stone-50/60 p-3.5 text-sm">
+          <div className="flex flex-wrap items-center gap-3 border-b border-line bg-paper-emit/60 p-3.5 text-sm">
             <span className="font-semibold text-ink">
               {preview.updates} SKU thay đổi · {preview.creates} sản phẩm mới ·{' '}
-              <span className={preview.errors ? 'text-rose-700' : 'text-emerald-700'}>{preview.errors} dòng lỗi</span>
+              <span className={preview.errors ? 'text-accent' : 'text-success'}>{preview.errors} dòng lỗi</span>
             </span>
             <Button variant="soft" loading={busy === 'report'} onClick={report}>Tải file kết quả</Button>
             <Button className="ml-auto" disabled={!preview.valid} loading={busy === 'apply'} onClick={apply}>
               Ghi vào catalog
             </Button>
           </div>
-          {!preview.valid && <p className="border-b border-line bg-rose-50 px-4 py-2 text-sm text-rose-700">Còn dòng lỗi nên chưa ghi được. Sửa file (xem file kết quả) rồi chọn lại.</p>}
+          {!preview.valid && <p className="border-b border-line bg-accent-soft px-4 py-2 text-sm text-accent">Còn dòng lỗi nên chưa ghi được. Sửa file (xem file kết quả) rồi chọn lại.</p>}
           <div className="max-h-[28rem] overflow-y-auto">
             <table className="w-full text-left text-sm">
-              <thead className="sticky top-0 border-b border-line bg-stone-50 text-xs font-semibold uppercase tracking-wider text-ink-soft/80">
+              <thead className="sticky top-0 border-b border-line bg-paper-emit text-xs font-semibold uppercase tracking-wider text-ink-soft/80">
                 <tr>
                   <th className="w-16 px-3 py-2">Dòng</th>
                   <th className="w-24 px-3 py-2">Loại</th>
@@ -150,12 +150,12 @@ function ExcelPanel() {
               </thead>
               <tbody className="divide-y divide-line/70">
                 {preview.rows.map((r) => (
-                  <tr key={r.row} className={r.ok ? '' : 'bg-rose-50/60'}>
+                  <tr key={r.row} className={r.ok ? '' : 'bg-accent-soft/60'}>
                     <td className="px-3 py-2 font-mono">{r.row}</td>
                     <td className="px-3 py-2">{r.kind === 'CREATE' ? 'Tạo mới' : r.kind === 'UPDATE' ? 'Sửa SKU' : 'Lỗi'}</td>
                     <td className="px-3 py-2">{r.label || '—'}</td>
                     <td className="px-3 py-2">
-                      {r.ok ? (r.changes.length ? r.changes.join('; ') : 'Không đổi') : <span className="font-semibold text-rose-700">{r.errors.join('; ')}</span>}
+                      {r.ok ? (r.changes.length ? r.changes.join('; ') : 'Không đổi') : <span className="font-semibold text-accent">{r.errors.join('; ')}</span>}
                     </td>
                   </tr>
                 ))}

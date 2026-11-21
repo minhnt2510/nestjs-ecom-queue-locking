@@ -71,7 +71,7 @@ export function AdminOrderDetails({ id, onBack, onAction, busy }: {
     </div>
     <h1 className="page-title">Chi tiết đơn #{id}</h1>
     {query.isPending ? <p role="status" className="rounded-lg bg-white p-8 text-ink-soft">Đang tải chi tiết đơn…</p>
-      : query.isError ? <div role="alert" className="rounded-lg border border-red-200 bg-white p-6">
+      : query.isError ? <div role="alert" className="rounded-lg border border-accent/30 bg-white p-6">
         <p className="text-error">Không tải được đơn #{id}. {errorMessage(query.error)}</p>
         <p className="mt-2 text-sm text-ink-soft">Đơn có thể đã bị xóa hoặc tài khoản không có quyền xem.</p>
         <Button variant="ghost" className="mt-3" onClick={() => void query.refetch()}>Thử lại</Button>

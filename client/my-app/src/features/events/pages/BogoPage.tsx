@@ -17,8 +17,8 @@ export function BogoPage() {
   const products = data?.data.data ?? [];
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-12">
-      <div className="bg-gradient-to-r from-pink-500 to-rose-500 text-white">
+    <div className="min-h-screen bg-paper-emit pb-12">
+      <div className="bg-accent text-white">
         <div className="max-w-6xl mx-auto px-4 py-16 flex flex-col md:flex-row items-center justify-between">
           <div className="md:w-1/2 text-center md:text-left mb-8 md:mb-0">
             <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-1.5 rounded-full text-sm font-semibold uppercase tracking-wider mb-6">
@@ -31,13 +31,13 @@ export function BogoPage() {
             <p className="text-xl md:text-2xl font-medium opacity-90 max-w-md drop-shadow-sm mb-8">
               Deal chồng deal, quà chồng quà. Săn ngay kẻo lỡ!
             </p>
-            <button className="bg-white text-rose-500 font-bold px-8 py-3 rounded-full shadow-lg hover:bg-gray-100 transition-colors transform hover:scale-105 duration-200">
+            <button className="bg-white text-accent font-bold px-8 py-3 rounded-full shadow-lg hover:bg-paper-emit transition-colors transform hover:scale-105 duration-200">
               Khám phá ngay
             </button>
           </div>
           <div className="md:w-1/2 flex justify-center relative">
             <Gift className="w-64 h-64 text-white opacity-90 drop-shadow-2xl animate-bounce" style={{animationDuration: '3s'}} />
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-5xl font-black text-rose-500 bg-white p-4 rounded-full shadow-2xl rotate-12">
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-5xl font-black text-accent bg-white p-4 rounded-full shadow-2xl rotate-12">
               BOGO
             </div>
           </div>
@@ -61,9 +61,9 @@ export function BogoPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="animate-pulse bg-white p-4 rounded-2xl shadow-sm space-y-4">
-                <div className="bg-gray-200 aspect-square rounded-xl w-full"></div>
-                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                <div className="h-6 bg-gray-200 rounded w-1/2"></div>
+                <div className="bg-line aspect-square rounded-xl w-full"></div>
+                <div className="h-4 bg-line rounded w-3/4"></div>
+                <div className="h-6 bg-line rounded w-1/2"></div>
               </div>
             ))}
           </div>
@@ -72,10 +72,10 @@ export function BogoPage() {
             {products.map((product) => (
               <div key={product.id} className="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all border border-line group flex flex-col overflow-hidden">
                 <div className="relative">
-                  <div className="absolute top-3 left-3 bg-rose-500 text-white text-xs font-black px-3 py-1.5 rounded-full z-10 shadow-md transform -rotate-6 group-hover:rotate-0 transition-transform">
+                  <div className="absolute top-3 left-3 bg-accent text-white text-xs font-black px-3 py-1.5 rounded-full z-10 shadow-md transform -rotate-6 group-hover:rotate-0 transition-transform">
                     MUA 1 TẶNG 1
                   </div>
-                  <Link to={`/products/${product.id}`} className="block aspect-square overflow-hidden bg-gray-100">
+                  <Link to={`/products/${product.id}`} className="block aspect-square overflow-hidden bg-paper-emit">
                     <img
                       src={imageUrl(firstSkuImage(product.skus))}
                       alt={product.name}
@@ -86,27 +86,27 @@ export function BogoPage() {
                 
                 <div className="p-5 flex flex-col flex-1">
                   <Link to={`/products/${product.id}`}>
-                    <h3 className="font-medium text-ink line-clamp-2 mb-3 group-hover:text-rose-500 transition-colors h-11 leading-snug">
+                    <h3 className="font-medium text-ink line-clamp-2 mb-3 group-hover:text-accent transition-colors h-11 leading-snug">
                       {product.name}
                     </h3>
                   </Link>
                   
                   <div className="mt-auto">
                     <div className="flex items-center gap-2 mb-4">
-                      <span className="text-xl font-bold text-rose-500">
+                      <span className="text-xl font-bold text-accent">
                         {formatVND(product.price)}
                       </span>
                     </div>
                     
-                    <div className="bg-rose-50 rounded-xl p-3 mb-4 flex items-start gap-2 border border-rose-100">
-                      <Gift className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
+                    <div className="bg-accent-soft rounded-xl p-3 mb-4 flex items-start gap-2 border border-accent/30">
+                      <Gift className="w-5 h-5 text-accent shrink-0 mt-0.5" />
                       <div className="text-sm">
-                        <span className="text-rose-700 font-semibold block mb-0.5">Quà tặng kèm:</span>
-                        <span className="text-rose-600/80">Cùng loại hoặc sản phẩm trị giá tương đương</span>
+                        <span className="text-accent font-semibold block mb-0.5">Quà tặng kèm:</span>
+                        <span className="text-accent/80">Cùng loại hoặc sản phẩm trị giá tương đương</span>
                       </div>
                     </div>
                     
-                    <Link to={`/products/${product.id}`} className="w-full btn bg-rose-500 text-white hover:bg-rose-600 border-transparent rounded-xl flex items-center justify-center gap-2">
+                    <Link to={`/products/${product.id}`} className="w-full btn bg-accent text-white hover:bg-accent border-transparent rounded-xl flex items-center justify-center gap-2">
                       Chọn mua ngay
                       <ArrowRight size={16} />
                     </Link>

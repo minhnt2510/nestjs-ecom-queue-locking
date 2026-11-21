@@ -1,8 +1,11 @@
 import axios from 'axios';
 
-/** Đường dẫn file tải lên máy chủ (`/uploads/...`) → URL đầy đủ theo địa chỉ API; URL S3 giữ nguyên. */
+/** Đường dẫn file tải lên máy chủ (`/uploads/...`) → URL đầy đủ theo địa chỉ API; URL S3 và ảnh demo giữ nguyên. */
 export function mediaSrc(url: string): string {
-  if (/^https?:\/\//.test(url)) return url;
+  if (/^(https?:|data:|blob:)/.test(url)) return url;
+  // Ảnh/video demo có sẵn (client/public/uploads/products|feed|brands|videos...) do frontend phục vụ;
+  // chỉ file người dùng tải lên server (uploads/<năm>/<tháng>/..., uploads/evidence/...) mới đi qua địa chỉ API.
+  if (!/^\/?uploads\/(\d{4}\/|evidence\/)/.test(url)) return url;
   const base = String(axios.defaults.baseURL ?? '').replace(/\/+$/, '');
   return `${base}${url.startsWith('/') ? '' : '/'}${url}`;
 }

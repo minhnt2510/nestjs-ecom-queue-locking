@@ -93,7 +93,7 @@ export class ReviewReminderService implements OnModuleInit {
     await this.notifications.notify({
       userId: order.userId,
       type: 'REVIEW',
-      title: '⭐ Bạn thấy sản phẩm thế nào?',
+      title: 'Bạn thấy sản phẩm thế nào?',
       message: `Đơn #${order.id}: đánh giá "${first}"${order.items.length > 1 ? ` và ${order.items.length - 1} sản phẩm khác` : ''} để giúp người mua khác lựa chọn.`,
       referenceId: order.id,
       referenceType: 'ORDER',

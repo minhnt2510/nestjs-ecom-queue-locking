@@ -4,9 +4,9 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 import { useSellerAssistantControllerDigest } from '@/api/hooks';
 
 const LEVEL = {
-  HIGH: { label: 'Gấp', cls: 'bg-red-50 text-error border-red-200' },
-  MEDIUM: { label: 'Nên làm', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
-  LOW: { label: 'Gợi ý', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
+  HIGH: { label: 'Gấp', cls: 'bg-accent-soft text-error border-accent/30' },
+  MEDIUM: { label: 'Nên làm', cls: 'bg-gold-soft text-gold-strong border-gold/30' },
+  LOW: { label: 'Gợi ý', cls: 'bg-paper-emit text-ink border-line' },
 } as const;
 
 /**

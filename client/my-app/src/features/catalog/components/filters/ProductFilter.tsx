@@ -394,7 +394,7 @@ export function ProductFilter({
                     <Star
                       key={i}
                       size={13}
-                      className={i <= star ? 'fill-amber-400 text-amber-400' : 'text-line-strong'}
+                      className={i <= star ? 'fill-gold text-gold' : 'text-line-strong'}
                     />
                   ))}
                 </span>

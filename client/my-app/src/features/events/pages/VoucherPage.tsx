@@ -121,7 +121,7 @@ export function VoucherPage() {
     <div className="min-h-screen bg-body-bg py-8 pb-16">
       <div className="mx-auto max-w-7xl px-4 space-y-8">
         {/* ── 1. Hero Header Đậm chất Đặc Quyền Vendaria ── */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-ink via-ink/95 to-accent-strong p-8 text-white shadow-lg border border-line-strong">
+        <div className="relative overflow-hidden rounded-lg bg-ink p-8 text-white">
           <div className="absolute right-0 top-0 -mt-10 -mr-10 h-64 w-64 rounded-full bg-accent/20 blur-3xl pointer-events-none" />
           <div className="relative z-10 max-w-2xl space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur-xs border border-white/15">
@@ -179,7 +179,7 @@ export function VoucherPage() {
           <div className="mt-5 space-y-2">
             <div className="h-2 w-full overflow-hidden rounded-full bg-paper-emit">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-accent to-accent-strong transition-all duration-500"
+                className="h-full rounded-full bg-accent transition-all duration-500"
                 style={{ width: '49%' }}
               />
             </div>
@@ -253,7 +253,7 @@ export function VoucherPage() {
                               : v.type === 'SHIPPING'
                                 ? 'bg-success/15 text-success'
                                 : v.type === 'CASHBACK'
-                                  ? 'bg-amber-500/15 text-amber-700'
+                                  ? 'bg-gold/15 text-gold-strong'
                                   : 'bg-accent/10 text-accent'
                           }`}
                         >

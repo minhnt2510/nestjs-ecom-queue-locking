@@ -1,246 +1,303 @@
-import React, { useState } from 'react';
-import { X, Heart, Send, CheckCircle2, MessageCircle, Sparkles } from 'lucide-react';
-import type { FeedComment } from '@/features/feed/types/feed';
-import { useAuth } from '@/features/auth/context/AuthContext';
+import { useEffect, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { Link } from 'react-router-dom';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { MessageCircle, Send, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
+import type { FeedComment } from '@/features/feed/types/feed';
+import { socialFeedApi, type PostCommentItem } from '@/features/feed/api/feed';
+import { useAuth, errorMessage } from '@/features/auth/context/AuthContext';
+import { getRoleName } from '@/features/auth/constants/roles';
 
 interface FeedCommentDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  comments: FeedComment[];
-  totalCount: number;
   postAuthorName: string;
-  onAddComment: (text: string) => void;
+  /** Bài thật của shop: bình luận lưu trên server. Bỏ trống với bài mẫu. */
+  backendPostId?: number;
+  /** Bình luận có sẵn của bài mẫu (chỉ hiển thị, không lưu server) */
+  seedComments: FeedComment[];
+  /** Báo số bình luận mới cho thẻ bài đăng */
+  onCountChange: (count: number) => void;
 }
 
-const QUICK_EMOJIS = ['❤️', '🔥', '👏', '🥰', '💯', '🛍️', '✨', '⭐'];
+/** Một dòng bình luận dùng chung cho bài thật và bài mẫu */
+interface CommentRow {
+  key: string;
+  name: string;
+  avatar?: string | null;
+  content: string;
+  time: string;
+  isAuthor?: boolean;
+  isBuyer?: boolean;
+  canDelete?: boolean;
+  serverId?: number;
+  reply?: { name: string; content: string; time: string };
+}
 
+function relativeTime(iso: string): string {
+  const diff = Math.max(0, Date.now() - new Date(iso).getTime());
+  const min = Math.floor(diff / 60_000);
+  if (min < 1) return 'Vừa xong';
+  if (min < 60) return `${min} phút trước`;
+  const hours = Math.floor(min / 60);
+  if (hours < 24) return `${hours} giờ trước`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days} ngày trước`;
+  return new Date(iso).toLocaleDateString('vi-VN');
+}
+
+function Avatar({ name, src }: { name: string; src?: string | null }) {
+  if (src) {
+    return <img src={src} alt="" className="h-8 w-8 shrink-0 rounded-full border border-line object-cover" />;
+  }
+  return (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-paper-emit text-xs font-semibold text-ink-soft">
+      {name.trim()[0]?.toUpperCase() ?? '?'}
+    </span>
+  );
+}
+
+/** Hộp bình luận của một bài đăng trên bảng tin. Hiển thị qua portal để luôn nằm giữa màn hình. */
 export function FeedCommentDrawer({
   isOpen,
   onClose,
-  comments,
-  totalCount,
   postAuthorName,
-  onAddComment,
+  backendPostId,
+  seedComments,
+  onCountChange,
 }: FeedCommentDrawerProps) {
-  const { user } = useAuth();
+  const { user, status } = useAuth();
+  const queryClient = useQueryClient();
   const [inputText, setInputText] = useState('');
-  const [commentLikes, setCommentLikes] = useState<Record<string, { count: number; liked: boolean }>>({});
+  const [localComments, setLocalComments] = useState<FeedComment[]>(seedComments);
+  const isServer = backendPostId !== undefined;
+  const isAdmin = getRoleName(user?.role) === 'ADMIN';
+
+  const commentsQuery = useInfiniteQuery({
+    queryKey: ['post-comments', backendPostId],
+    queryFn: ({ pageParam }) => socialFeedApi.getComments(backendPostId!, pageParam),
+    initialPageParam: undefined as number | undefined,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    enabled: isOpen && isServer,
+  });
+
+  const total = commentsQuery.data?.pages[0]?.total;
+  useEffect(() => {
+    if (total !== undefined) onCountChange(total);
+  }, [total, onCountChange]);
+
+  const addMutation = useMutation({
+    mutationFn: (content: string) => socialFeedApi.addComment(backendPostId!, content),
+    onSuccess: () => {
+      setInputText('');
+      void queryClient.invalidateQueries({ queryKey: ['post-comments', backendPostId] });
+    },
+    onError: (err) => toast.error(errorMessage(err)),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (commentId: number) => socialFeedApi.deleteComment(backendPostId!, commentId),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['post-comments', backendPostId] }),
+    onError: (err) => toast.error(errorMessage(err)),
+  });
+
+  // Esc để đóng, khóa cuộn trang phía sau khi đang mở
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
-  const handleToggleLikeComment = (commentId: string, initialLikes: number) => {
-    setCommentLikes((prev) => {
-      const current = prev[commentId] || { count: initialLikes, liked: false };
-      const nextLiked = !current.liked;
-      return {
-        ...prev,
-        [commentId]: {
-          liked: nextLiked,
-          count: nextLiked ? current.count + 1 : current.count - 1,
-        },
-      };
-    });
-  };
+  const rows: CommentRow[] = isServer
+    ? (commentsQuery.data?.pages.flatMap((p) => p.data) ?? []).map((c: PostCommentItem) => ({
+        key: `s${c.id}`,
+        serverId: c.id,
+        name: c.user.name,
+        avatar: c.user.avatar,
+        content: c.content,
+        time: relativeTime(c.createdAt),
+        isAuthor: c.isAuthor,
+        isBuyer: c.isBuyer,
+        canDelete: !!user && (user.id === c.user.id || isAdmin),
+      }))
+    : localComments.map((c) => ({
+        key: c.id,
+        name: c.userName,
+        avatar: c.userAvatar,
+        content: c.content,
+        time: c.createdAt,
+        isBuyer: c.isVerifiedBuyer,
+        reply: c.creatorReply
+          ? { name: c.creatorReply.creatorName, content: c.creatorReply.content, time: c.creatorReply.createdAt }
+          : undefined,
+      }));
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const count = isServer ? (total ?? 0) : localComments.length;
+
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const text = inputText.trim();
-    if (!text) return;
-    onAddComment(text);
+    if (!text || !user) return;
+    if (isServer) {
+      addMutation.mutate(text);
+      return;
+    }
+    // Bài mẫu: chỉ thêm trên giao diện
+    const next: FeedComment[] = [
+      {
+        id: `local-${Date.now()}`,
+        userId: user.id,
+        userName: user.name,
+        userAvatar: user.avatar ?? '',
+        content: text,
+        createdAt: 'Vừa xong',
+        likesCount: 0,
+      },
+      ...localComments,
+    ];
+    setLocalComments(next);
+    onCountChange(next.length);
     setInputText('');
-    toast.success('Đã gửi bình luận của bạn!');
   };
 
-  const handleAddEmoji = (emoji: string) => {
-    setInputText((prev) => prev + emoji);
-  };
+  return createPortal(
+    <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true">
+      <div className="absolute inset-0 bg-ink/60" onClick={onClose} />
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-ink/70 backdrop-blur-xs transition-opacity"
-        onClick={onClose}
-      />
-
-      {/* Drawer Dialog */}
-      <div className="relative z-10 w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-xl shadow-2xl border border-line-strong flex flex-col max-h-[85vh] sm:max-h-[80vh] overflow-hidden animate-in fade-in slide-in-from-bottom duration-200">
-        {/* Drawer Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-line bg-paper-emit/40">
-          <div className="flex items-center gap-2">
-            <MessageCircle size={18} className="text-accent" />
-            <h3 className="font-bold text-sm text-ink sm:text-base">
-              Bình luận ({totalCount})
-            </h3>
-            <span className="text-[11px] text-ink-soft truncate max-w-[150px]">
-              · {postAuthorName}
-            </span>
+      <div className="relative flex max-h-[85vh] w-full flex-col overflow-hidden rounded-t-xl border border-line bg-white shadow-xl sm:max-w-lg sm:rounded-xl">
+        <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <MessageCircle size={17} className="text-ink-soft" aria-hidden />
+            <h3 className="text-sm font-semibold text-ink">Bình luận ({count.toLocaleString('vi-VN')})</h3>
+            <span className="truncate text-xs text-ink-soft">· {postAuthorName}</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full hover:bg-paper text-ink-soft hover:text-ink transition-colors cursor-pointer"
+            className="rounded-full p-1.5 text-ink-soft transition-colors hover:bg-paper hover:text-ink"
             aria-label="Đóng"
           >
             <X size={18} />
           </button>
         </div>
 
-        {/* Comments List */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
-          {comments.length === 0 ? (
-            <div className="py-12 text-center text-ink-soft">
-              <Sparkles size={28} className="mx-auto text-accent/40 mb-2" />
-              <p className="text-sm font-semibold">Chưa có bình luận nào</p>
-              <p className="text-xs text-ink-soft/70 mt-1">
-                Hãy là người đầu tiên để lại ý kiến hoặc đặt câu hỏi cho người bán!
-              </p>
+        <div className="flex-1 space-y-4 overflow-y-auto p-5">
+          {isServer && commentsQuery.isLoading && <p className="py-10 text-center text-sm text-ink-soft">Đang tải bình luận…</p>}
+          {isServer && commentsQuery.isError && (
+            <p className="py-10 text-center text-sm text-ink-soft">Không tải được bình luận, thử lại sau.</p>
+          )}
+          {!commentsQuery.isLoading && rows.length === 0 && (
+            <div className="py-10 text-center">
+              <p className="text-sm font-medium text-ink">Chưa có bình luận nào</p>
+              <p className="mt-1 text-xs text-ink-soft">Hãy là người đầu tiên đặt câu hỏi cho shop.</p>
             </div>
-          ) : (
-            comments.map((c) => {
-              const likeState = commentLikes[c.id] || {
-                count: c.likesCount,
-                liked: c.hasLiked || false,
-              };
+          )}
 
-              return (
-                <div key={c.id} className="space-y-2">
-                  <div className="flex items-start gap-3">
-                    <img
-                      src={c.userAvatar}
-                      alt={c.userName}
-                      className="h-8 w-8 rounded-full object-cover border border-line shrink-0"
-                    />
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-bold text-ink">
-                          {c.userName}
-                        </span>
-
-                        {c.isVerifiedBuyer && (
-                          <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-1.5 py-0.2 text-[9px] font-bold text-emerald-700 border border-emerald-200">
-                            <CheckCircle2 size={9} />
-                            <span>Đã mua hàng</span>
-                          </span>
-                        )}
-
-                        {c.badge && (
-                          <span className="rounded-full bg-amber-50 px-1.5 py-0.2 text-[9px] font-bold text-amber-700 border border-amber-200">
-                            {c.badge}
-                          </span>
-                        )}
-
-                        <span className="text-[10px] text-ink-soft">
-                          {c.createdAt}
-                        </span>
-                      </div>
-
-                      <p className="text-xs text-ink/90 mt-1 leading-relaxed">
-                        {c.content}
-                      </p>
-
-                      <div className="flex items-center gap-4 mt-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleLikeComment(c.id, c.likesCount)}
-                          className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors cursor-pointer ${
-                            likeState.liked ? 'text-rose-600 font-bold' : 'text-ink-soft hover:text-rose-600'
-                          }`}
-                        >
-                          <Heart
-                            size={11}
-                            className={likeState.liked ? 'fill-rose-600 text-rose-600' : ''}
-                          />
-                          <span>{likeState.count}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setInputText(`@${c.userName} `)}
-                          className="text-[11px] text-ink-soft hover:text-accent font-medium cursor-pointer"
-                        >
-                          Trả lời
-                        </button>
-                      </div>
-                    </div>
+          {rows.map((c) => (
+            <div key={c.key} className="space-y-2">
+              <div className="flex items-start gap-3">
+                <Avatar name={c.name} src={c.avatar} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-semibold text-ink">{c.name}</span>
+                    {c.isAuthor && (
+                      <span className="rounded-sm bg-paper-emit px-1.5 text-[11px] font-medium text-ink-soft">Tác giả</span>
+                    )}
+                    {c.isBuyer && (
+                      <span className="rounded-sm bg-paper-emit px-1.5 text-[11px] font-medium text-ink-soft">Đã mua hàng</span>
+                    )}
+                    <span className="text-xs text-ink-soft">{c.time}</span>
                   </div>
-
-                  {/* Creator / Shop Reply Thread */}
-                  {c.creatorReply && (
-                    <div className="ml-10 pl-3 border-l-2 border-accent/30 flex items-start gap-2.5 pt-1">
-                      <div className="h-6 w-6 rounded-full bg-accent text-white flex items-center justify-center text-[10px] font-bold shrink-0">
-                        Shop
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-accent">
-                            {c.creatorReply.creatorName}
-                          </span>
-                          <span className="rounded-xs bg-accent/10 px-1 py-0.2 text-[8px] font-extrabold uppercase text-accent">
-                            Tác giả
-                          </span>
-                          <span className="text-[10px] text-ink-soft">
-                            {c.creatorReply.createdAt}
-                          </span>
-                        </div>
-                        <p className="text-xs text-ink/80 mt-0.5 leading-relaxed">
-                          {c.creatorReply.content}
-                        </p>
-                      </div>
-                    </div>
-                  )}
+                  <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-ink">{c.content}</p>
+                  <div className="mt-1 flex items-center gap-4">
+                    {status === 'authenticated' && (
+                      <button
+                        type="button"
+                        onClick={() => setInputText(`@${c.name} `)}
+                        className="text-xs font-medium text-ink-soft hover:text-ink"
+                      >
+                        Trả lời
+                      </button>
+                    )}
+                    {c.canDelete && c.serverId !== undefined && (
+                      <button
+                        type="button"
+                        onClick={() => deleteMutation.mutate(c.serverId!)}
+                        disabled={deleteMutation.isPending}
+                        className="inline-flex items-center gap-1 text-xs text-ink-soft hover:text-accent"
+                      >
+                        <Trash2 size={12} aria-hidden /> Xóa
+                      </button>
+                    )}
+                  </div>
                 </div>
-              );
-            })
+              </div>
+
+              {c.reply && (
+                <div className="ml-11 border-l-2 border-line pl-3">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-ink">{c.reply.name}</span>
+                    <span className="rounded-sm bg-paper-emit px-1.5 text-[11px] font-medium text-ink-soft">Tác giả</span>
+                    <span className="text-xs text-ink-soft">{c.reply.time}</span>
+                  </div>
+                  <p className="mt-0.5 text-sm leading-relaxed text-ink">{c.reply.content}</p>
+                </div>
+              )}
+            </div>
+          ))}
+
+          {isServer && commentsQuery.hasNextPage && (
+            <button
+              type="button"
+              onClick={() => void commentsQuery.fetchNextPage()}
+              disabled={commentsQuery.isFetchingNextPage}
+              className="w-full py-2 text-sm font-medium text-ink-soft hover:text-ink"
+            >
+              {commentsQuery.isFetchingNextPage ? 'Đang tải…' : 'Xem thêm bình luận'}
+            </button>
           )}
         </div>
 
-        {/* Quick Emoji Bar */}
-        <div className="flex items-center gap-1 px-4 py-1.5 bg-paper-emit/50 border-t border-line/50 overflow-x-auto scrollbar-none">
-          <span className="text-[10px] font-bold text-ink-soft uppercase shrink-0 mr-1">
-            Phản ứng nhanh:
-          </span>
-          {QUICK_EMOJIS.map((emoji) => (
+        {status === 'authenticated' && user ? (
+          <form onSubmit={handleSubmit} className="flex items-center gap-2.5 border-t border-line bg-white p-3 sm:p-4">
+            <Avatar name={user.name} src={user.avatar} />
+            <input
+              type="text"
+              value={inputText}
+              maxLength={500}
+              onChange={(e) => setInputText(e.target.value)}
+              placeholder="Viết bình luận hoặc hỏi về sản phẩm…"
+              aria-label="Nội dung bình luận"
+              className="flex-1 rounded-full border border-line bg-paper-emit/50 px-4 py-2 text-sm text-ink placeholder:text-ink-soft/70 focus:border-ink-soft focus:bg-white focus:outline-none"
+            />
             <button
-              key={emoji}
-              type="button"
-              onClick={() => handleAddEmoji(emoji)}
-              className="px-2 py-0.5 text-sm hover:scale-125 transition-transform cursor-pointer"
+              type="submit"
+              disabled={!inputText.trim() || addMutation.isPending}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white transition-colors hover:bg-accent-strong disabled:opacity-40"
+              aria-label="Gửi bình luận"
             >
-              {emoji}
+              <Send size={14} />
             </button>
-          ))}
-        </div>
-
-        {/* Comment Input Footer */}
-        <form
-          onSubmit={handleSubmit}
-          className="p-3 sm:p-4 bg-white border-t border-line flex items-center gap-2.5"
-        >
-          <div className="h-8 w-8 rounded-full bg-accent/15 text-accent font-bold text-xs flex items-center justify-center shrink-0">
-            {user?.name?.[0]?.toUpperCase() || 'U'}
+          </form>
+        ) : (
+          <div className="border-t border-line p-4 text-center text-sm text-ink-soft">
+            <Link to="/login" state={{ from: '/feed' }} className="font-semibold text-accent hover:underline">
+              Đăng nhập
+            </Link>{' '}
+            để bình luận.
           </div>
-
-          <input
-            type="text"
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            placeholder="Để lại bình luận hoặc hỏi về sản phẩm..."
-            className="flex-1 rounded-full border border-line bg-paper-emit/50 px-4 py-2 text-xs text-ink placeholder:text-ink-soft/70 focus:border-accent focus:bg-white focus:outline-none"
-          />
-
-          <button
-            type="submit"
-            disabled={!inputText.trim()}
-            className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-40 disabled:hover:bg-accent transition-colors cursor-pointer shrink-0"
-            aria-label="Gửi bình luận"
-          >
-            <Send size={13} />
-          </button>
-        </form>
+        )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

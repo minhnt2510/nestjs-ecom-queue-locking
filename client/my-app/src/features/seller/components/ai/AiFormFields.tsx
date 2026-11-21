@@ -24,13 +24,13 @@ export function CopyButton({ text, label = "Sao chép" }: { text: string; label?
       className={clsx(
         "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-sm font-semibold transition-all shadow-2xs",
         copied
-          ? "border-emerald-300 bg-emerald-50 text-emerald-700"
-          : "border-line bg-white text-ink-soft hover:border-accent hover:text-accent hover:bg-stone-50"
+          ? "border-success/30 bg-success/10 text-success"
+          : "border-line bg-white text-ink-soft hover:border-accent hover:text-accent hover:bg-paper-emit"
       )}
       title="Sao chép nội dung"
     >
       {copied ? (
-        <Check size={13} className="text-emerald-600 shrink-0" />
+        <Check size={13} className="text-success shrink-0" />
       ) : (
         <Copy size={13} className="shrink-0" />
       )}
@@ -56,7 +56,7 @@ export function FormField({
       <span className="flex items-center gap-1.5 text-sm font-bold text-ink">
         {Icon && <Icon size={14} className="text-ink-soft shrink-0" />}
         <span>{label}</span>
-        {required && <span className="text-rose-500">*</span>}
+        {required && <span className="text-accent">*</span>}
       </span>
       {children}
     </label>

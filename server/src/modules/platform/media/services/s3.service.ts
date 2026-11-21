@@ -47,6 +47,17 @@ export class S3Service {
     return this.bucket;
   }
 
+  /**
+   * Đường dẫn công khai của file. Đặt AWS_PUBLIC_URL khi dùng CloudFront hoặc tên miền riêng;
+   * bỏ trống thì dùng địa chỉ mặc định của bucket (bucket cần cho phép đọc công khai thư mục ảnh).
+   */
+  publicUrl(key: string): string {
+    const base = this.configService.get('AWS_PUBLIC_URL');
+    if (base) return `${base.replace(/\/+$/, '')}/${key}`;
+    const region = this.configService.get('AWS_REGION');
+    return `https://${this.bucket}.s3.${region}.amazonaws.com/${key}`;
+  }
+
   async upload(key: string, body: Buffer, contentType: string) {
     await this.getClient().send(
       new PutObjectCommand({

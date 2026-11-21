@@ -34,9 +34,10 @@ export function RevenueBars({ data, title = 'Doanh thu theo thời gian' }: { da
           return (
             <div
               key={point.label}
-              className="group relative flex flex-1 flex-col items-center gap-1"
+              className="group relative flex h-full flex-1 flex-col items-center gap-1"
               title={`${fullLabel}: ${formatVND(point.revenue)} (${point.count} đơn)`}
             >
+              <div className="flex w-full flex-1 items-end">
               <span
                 className={clsx(
                   'w-full rounded-sm transition-colors',
@@ -48,6 +49,7 @@ export function RevenueBars({ data, title = 'Doanh thu theo thời gian' }: { da
                 )}
                 style={{ height: `${height}%` }}
               />
+              </div>
               <span
                 className={clsx(
                   'text-[11px] tabular-nums',

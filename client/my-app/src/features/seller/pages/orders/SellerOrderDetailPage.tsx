@@ -92,8 +92,8 @@ export function SellerOrderDetailPage() {
   });
 
 
-  if (isLoading) return <div className="p-8 text-center text-gray-500">Đang tải...</div>;
-  if (!order) return <div className="p-8 text-center text-red-500">Không tìm thấy đơn hàng.</div>;
+  if (isLoading) return <div className="p-8 text-center text-ink-soft">Đang tải...</div>;
+  if (!order) return <div className="p-8 text-center text-accent">Không tìm thấy đơn hàng.</div>;
 
   // GĐ3: đơn có vận đơn qua hãng thì trạng thái giao hàng chạy theo hành trình — chỉ còn hủy khi hãng chưa lấy hàng.
   const shipment = shipmentOf(order);
@@ -122,8 +122,8 @@ export function SellerOrderDetailPage() {
     <div className="max-w-5xl mx-auto space-y-6 pb-20">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4">
-          <button onClick={() => navigate('/seller/orders')} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
+          <button onClick={() => navigate('/seller/orders')} className="p-2 hover:bg-paper-emit rounded-full transition-colors">
+            <ArrowLeft className="w-5 h-5 text-ink" />
           </button>
           <h1 className="page-title">Chi tiết đơn hàng #{order.id}</h1>
           <span className={`px-3 py-1 rounded-full text-sm font-medium ${orderStatusClass(order.status)}`}>
@@ -138,57 +138,57 @@ export function SellerOrderDetailPage() {
         </div>
       </div>
 
-      <div className="bg-paper-emit p-6 rounded-xl border border-gray-100 shadow-sm">
+      <div className="bg-paper-emit p-6 rounded-xl border border-line shadow-sm">
         <h2 className="text-lg font-semibold mb-6">Tiến trình đơn hàng</h2>
         <OrderStatusTimeline status={order.status} />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="col-span-1 md:col-span-2 space-y-6">
-          <div className="bg-paper-emit p-6 rounded-xl border border-gray-100 shadow-sm">
+          <div className="bg-paper-emit p-6 rounded-xl border border-line shadow-sm">
             <h2 className="text-lg font-semibold mb-4">Danh sách sản phẩm</h2>
             <div className="space-y-4">
               {order.items.map((snap: any) => (
-                <div key={snap.id} className="flex space-x-4 border-b border-gray-100 pb-4 last:border-0 last:pb-0">
+                <div key={snap.id} className="flex space-x-4 border-b border-line pb-4 last:border-0 last:pb-0">
                   <ProductImage
-                    src={(snap as any).images?.[0]}
+                    src={snap.image ?? undefined}
                     alt={snap.productName}
-                    className="w-20 h-20 object-cover rounded-lg border border-gray-200"
+                    className="w-20 h-20 object-cover rounded-lg border border-line"
                   />
                   <div className="flex-1">
-                    <p className="font-medium text-gray-900">{snap.productName}</p>
-                    <p className="text-sm text-gray-500 mt-1">Phân loại: {snap.skuValue}</p>
+                    <p className="font-medium text-ink">{snap.productName}</p>
+                    <p className="text-sm text-ink-soft mt-1">Phân loại: {snap.skuValue}</p>
                     <div className="mt-2 flex justify-between">
-                      <span className="text-gray-900">{formatVND(snap.price)} x {snap.quantity}</span>
+                      <span className="text-ink">{formatVND(snap.price)} x {snap.quantity}</span>
                       <span className="font-medium text-primary">{formatVND(snap.price * snap.quantity)}</span>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
-            <div className="mt-6 pt-4 border-t border-gray-100">
+            <div className="mt-6 pt-4 border-t border-line">
               <OrderTotals order={order} />
-              <p className="mt-2 text-sm text-gray-500">
+              <p className="mt-2 text-sm text-ink-soft">
                 Thanh toán: {order.paymentMethod === 'COD' ? 'Khi nhận hàng (COD)' : order.paymentMethod}
               </p>
             </div>
           </div>
 
-          <div className="bg-paper-emit p-6 rounded-xl border border-gray-100 shadow-sm">
+          <div className="bg-paper-emit p-6 rounded-xl border border-line shadow-sm">
             <h2 className="text-lg font-semibold mb-4 flex items-center">
-              <FileText className="w-5 h-5 mr-2 text-gray-500" />
+              <FileText className="w-5 h-5 mr-2 text-ink-soft" />
               Lịch sử thao tác
             </h2>
-            <div className="space-y-4 relative before:absolute before:inset-0 before:ml-2 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-gray-200 before:to-transparent">
+            <div className="space-y-4 relative before:absolute before:inset-0 before:ml-2 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-line before:to-transparent">
                {(order as any).history?.map((hist: any) => (
                  <div key={hist.id} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
-                  <div className="flex items-center justify-center w-4 h-4 rounded-full border border-white bg-primary text-slate-500 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow" />
-                  <div className="w-[calc(100%-2rem)] md:w-[calc(50%-1.5rem)] p-4 rounded-xl border border-gray-100 bg-white shadow-sm">
+                  <div className="flex items-center justify-center w-4 h-4 rounded-full border border-white bg-primary text-ink-soft shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow" />
+                  <div className="w-[calc(100%-2rem)] md:w-[calc(50%-1.5rem)] p-4 rounded-xl border border-line bg-white shadow-sm">
                     <div className="flex items-center justify-between space-x-2 mb-1">
-                      <div className="font-bold text-gray-900">{orderStatusLabel(hist.status)}</div>
-                      <time className="text-sm font-medium text-gray-500">{formatDateTime(hist.createdAt)}</time>
+                      <div className="font-bold text-ink">{orderStatusLabel(hist.status)}</div>
+                      <time className="text-sm font-medium text-ink-soft">{formatDateTime(hist.createdAt)}</time>
                     </div>
-                    <div className="text-sm text-gray-600">
+                    <div className="text-sm text-ink">
                       {hist.actor === 'BUYER' && 'Người mua'}
                       {hist.actor === 'SELLER' && 'Người bán'}
                       {hist.actor === 'SYSTEM' && 'Hệ thống'}
@@ -200,31 +200,31 @@ export function SellerOrderDetailPage() {
                 </div>
                ))}
                {!(order as any).history?.length && (
-                 <p className="text-sm text-gray-500 text-center relative z-10 bg-white inline-block px-2">Chưa có lịch sử</p>
+                 <p className="text-sm text-ink-soft text-center relative z-10 bg-white inline-block px-2">Chưa có lịch sử</p>
                )}
             </div>
           </div>
         </div>
 
         <div className="col-span-1 space-y-6">
-          <div className="bg-paper-emit p-6 rounded-xl border border-gray-100 shadow-sm">
+          <div className="bg-paper-emit p-6 rounded-xl border border-line shadow-sm">
             <h2 className="text-lg font-semibold mb-4">Vận chuyển</h2>
             <ShipmentPanel order={order} />
           </div>
 
-          <div className="bg-paper-emit p-6 rounded-xl border border-gray-100 shadow-sm">
+          <div className="bg-paper-emit p-6 rounded-xl border border-line shadow-sm">
             <h2 className="text-lg font-semibold mb-4">Khách hàng</h2>
             <div className="space-y-2 text-sm">
-              <p><span className="text-gray-500 block mb-1">Người nhận:</span> <span className="font-medium text-gray-900 text-base">{order.shippingName || order.user?.name}</span></p>
-              <p><span className="text-gray-500 block mb-1">Số điện thoại:</span> <span className="font-medium text-gray-900">{order.shippingPhone}</span></p>
-              <p><span className="text-gray-500 block mb-1">Địa chỉ giao hàng:</span> <span className="font-medium text-gray-900">{order.shippingAddress}</span></p>
+              <p><span className="text-ink-soft block mb-1">Người nhận:</span> <span className="font-medium text-ink text-base">{order.shippingName || order.user?.name}</span></p>
+              <p><span className="text-ink-soft block mb-1">Số điện thoại:</span> <span className="font-medium text-ink">{order.shippingPhone}</span></p>
+              <p><span className="text-ink-soft block mb-1">Địa chỉ giao hàng:</span> <span className="font-medium text-ink">{order.shippingAddress}</span></p>
             </div>
           </div>
 
-          <div className="bg-paper-emit p-6 rounded-xl border border-gray-100 shadow-sm">
+          <div className="bg-paper-emit p-6 rounded-xl border border-line shadow-sm">
             <h2 className="text-lg font-semibold mb-4">Thao tác xử lý</h2>
             {actions.length === 0 ? (
-              <p className="text-gray-500 text-sm">Không có thao tác nào khả dụng ở trạng thái này.</p>
+              <p className="text-ink-soft text-sm">Không có thao tác nào khả dụng ở trạng thái này.</p>
             ) : (
               <div className="space-y-3">
                 {actions.map((act: any) => (
@@ -263,11 +263,11 @@ export function SellerOrderDetailPage() {
 
       <Dialog open={isCancelModalOpen} onClose={() => setIsCancelModalOpen(false)} title="Xác nhận hủy đơn hàng">
         <div className="p-6 pt-0">
-          <p className="text-sm text-gray-500 mb-4">Bạn đang chuẩn bị hủy đơn hàng này. Việc hủy đơn hàng do lỗi của Shop có thể làm tăng tỷ lệ đơn hàng không thành công.</p>
+          <p className="text-sm text-ink-soft mb-4">Bạn đang chuẩn bị hủy đơn hàng này. Việc hủy đơn hàng do lỗi của Shop có thể làm tăng tỷ lệ đơn hàng không thành công.</p>
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">Lý do hủy (Bắt buộc)</label>
+            <label className="block text-sm font-medium text-ink">Lý do hủy (Bắt buộc)</label>
             <select 
-              className="w-full border-gray-300 rounded-md shadow-sm focus:border-primary focus:ring focus:ring-primary/50 py-2 px-3"
+              className="w-full border-line-strong rounded-md shadow-sm focus:border-primary focus:ring focus:ring-primary/50 py-2 px-3"
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
             >

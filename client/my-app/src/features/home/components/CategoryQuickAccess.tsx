@@ -98,7 +98,7 @@ export function CategoryQuickAccess() {
           type="button"
           onClick={() => handleScroll("left")}
           aria-label="Cuộn sang trái"
-          className="hidden md:flex absolute -left-3.5 top-1/2 -translate-y-1/2 z-10 h-7 w-7 items-center justify-center rounded-full bg-white shadow-md border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-black transition cursor-pointer"
+          className="hidden md:flex absolute -left-3.5 top-1/2 -translate-y-1/2 z-10 h-7 w-7 items-center justify-center rounded-full bg-white shadow-md border border-line text-ink hover:bg-paper-emit hover:text-black transition cursor-pointer"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -114,9 +114,9 @@ export function CategoryQuickAccess() {
             <Link
               key={cat.name}
               to={cat.to}
-              className="flex flex-col items-center shrink-0 w-[84px] p-2 rounded-lg hover:bg-gray-50 transition group"
+              className="flex flex-col items-center shrink-0 w-[84px] p-2 rounded-lg hover:bg-paper-emit transition group"
             >
-              <div className="relative h-14 w-14 rounded-full p-1 bg-gradient-to-tr from-gray-100 to-gray-200 group-hover:from-amber-100 group-hover:to-amber-200 transition">
+              <div className="relative h-14 w-14 rounded-full p-1 bg-paper-emit group-hover:bg-gold-soft transition">
                 <div className="h-full w-full rounded-full overflow-hidden bg-white">
                   <img
                     src={cat.img}
@@ -126,7 +126,7 @@ export function CategoryQuickAccess() {
                   />
                 </div>
               </div>
-              <span className="mt-1.5 text-xs text-center text-gray-700 font-medium line-clamp-1 group-hover:text-black transition">
+              <span className="mt-1.5 text-xs text-center text-ink font-medium line-clamp-1 group-hover:text-black transition">
                 {cat.name}
               </span>
             </Link>
@@ -138,7 +138,7 @@ export function CategoryQuickAccess() {
           type="button"
           onClick={() => handleScroll("right")}
           aria-label="Cuộn sang phải"
-          className="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-10 h-7 w-7 items-center justify-center rounded-full bg-white shadow-md border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-black transition cursor-pointer"
+          className="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-10 h-7 w-7 items-center justify-center rounded-full bg-white shadow-md border border-line text-ink hover:bg-paper-emit hover:text-black transition cursor-pointer"
         >
           <ChevronRight className="h-4 w-4" />
         </button>

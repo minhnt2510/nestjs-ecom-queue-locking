@@ -38,7 +38,7 @@ export function RefundStatus({
     <div className="mt-2 space-y-1 text-xs">
       {refunds.map((r) =>
         r.status === 'PENDING' ? (
-          <div key={r.id} className="flex flex-wrap items-center gap-2 text-amber-700">
+          <div key={r.id} className="flex flex-wrap items-center gap-2 text-gold-strong">
             <span>
               Khoản hoàn {formatVND(r.amount)} đang chờ chuyển ({METHOD_LABEL[r.method] ?? r.method}).
             </span>
@@ -49,7 +49,7 @@ export function RefundStatus({
             )}
           </div>
         ) : (
-          <p key={r.id} className="text-emerald-700">
+          <p key={r.id} className="text-success">
             Đã chuyển {formatVND(r.amount)} ({METHOD_LABEL[r.method] ?? r.method}){r.reference ? ` · mã giao dịch ${r.reference}` : ''}
             {r.paidAt ? ` · ${formatDateTime(r.paidAt)}` : ''}
           </p>

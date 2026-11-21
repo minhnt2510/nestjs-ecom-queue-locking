@@ -84,7 +84,7 @@ export function ShopFrontPage() {
               <div className="text-center sm:text-left">
                 <h1 className="text-2xl font-bold text-white drop-shadow-md">{(shop as any).shopName}</h1>
                 <div className="mt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-xs text-white/90">
-                  <span>{(shop as any).shop?.vacationMode ? '🔴 Đang tạm nghỉ' : '🟢 Đang hoạt động'}</span>
+                  <span>{(shop as any).shop?.vacationMode ? 'Đang tạm nghỉ' : 'Đang hoạt động'}</span>
                   <span>•</span>
                   <span className="flex items-center gap-1 font-semibold text-accent-light">
                     <MapPin size={13} className="text-gold" />

@@ -19,12 +19,12 @@ export function FlashSalePage() {
   const products = data?.data.data ?? [];
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-12">
+    <div className="min-h-screen bg-paper-emit pb-12">
       {/* Banner / Header */}
-      <div className="bg-gradient-to-r from-red-600 to-orange-500 text-white">
+      <div className="bg-accent text-white">
         <div className="max-w-7xl mx-auto px-4 py-12 flex flex-col items-center justify-center text-center">
           <div className="flex items-center gap-3 mb-4">
-            <Zap className="w-10 h-10 fill-yellow-400 text-yellow-400 animate-pulse" />
+            <Zap className="w-10 h-10 fill-gold text-gold animate-pulse" />
             <h1 className="text-4xl font-extrabold tracking-tight uppercase italic">Flash Sale</h1>
           </div>
           <p className="text-lg opacity-90 max-w-2xl">
@@ -50,9 +50,9 @@ export function FlashSalePage() {
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
             {Array.from({ length: 12 }).map((_, i) => (
               <div key={i} className="animate-pulse bg-white p-4 rounded-xl shadow-sm space-y-4">
-                <div className="bg-gray-200 aspect-square rounded-lg w-full"></div>
-                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                <div className="h-6 bg-gray-200 rounded w-1/2"></div>
+                <div className="bg-line aspect-square rounded-lg w-full"></div>
+                <div className="h-4 bg-line rounded w-3/4"></div>
+                <div className="h-6 bg-line rounded w-1/2"></div>
               </div>
             ))}
           </div>
@@ -70,7 +70,7 @@ export function FlashSalePage() {
                     alt={product.name || product.id.toString()}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute top-0 left-0 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-br-lg z-10 flex items-center gap-1 shadow-sm">
+                  <div className="absolute top-0 left-0 bg-accent text-white text-xs font-bold px-2 py-1 rounded-br-lg z-10 flex items-center gap-1 shadow-sm">
                     <Zap size={12} className="fill-current" />
                     HOT
                   </div>
@@ -81,7 +81,7 @@ export function FlashSalePage() {
                   </h3>
                   <div className="mt-auto">
                     <div className="flex items-end gap-1.5 mb-1">
-                      <span className="text-lg font-bold text-red-500">
+                      <span className="text-lg font-bold text-accent">
                         {formatVND(product.price)}
                       </span>
                     </div>

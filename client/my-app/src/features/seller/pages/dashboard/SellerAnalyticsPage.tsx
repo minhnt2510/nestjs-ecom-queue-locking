@@ -106,30 +106,30 @@ export function SellerAnalyticsPage() {
           Đang tải dữ liệu phân tích…
         </div>
       ) : isError || !data ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/50 p-12 text-center text-sm font-semibold text-rose-700 shadow-xs">
+        <div className="rounded-2xl border border-accent/30 bg-accent-soft/50 p-12 text-center text-sm font-semibold text-accent shadow-xs">
           Không thể tải dữ liệu phân tích. Vui lòng thử lại sau.
         </div>
       ) : (
         <>
           {/* Smart Collapsible Alert Hub */}
           {alerts.length > 0 ? (
-            <div className="overflow-hidden rounded-2xl border border-amber-200 bg-amber-50/50 shadow-xs transition-all">
+            <div className="overflow-hidden rounded-2xl border border-gold/30 bg-gold-soft/50 shadow-xs transition-all">
               {/* Alert Summary Header */}
-              <div className="flex flex-col gap-3 bg-amber-50/80 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 bg-gold-soft/80 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="shrink-0 rounded-xl bg-amber-500/15 p-2 text-amber-700">
+                  <div className="shrink-0 rounded-xl bg-gold/15 p-2 text-gold-strong">
                     <AlertTriangle size={20} />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="text-sm font-bold text-amber-950">
+                      <h2 className="text-sm font-bold text-gold-strong">
                         Cảnh báo kinh doanh & vận hành
                       </h2>
-                      <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-xs font-black text-amber-900">
+                      <span className="rounded-full bg-gold/30 px-2 py-0.5 text-xs font-black text-gold-strong">
                         {alerts.length} phát hiện
                       </span>
                     </div>
-                    <p className="mt-0.5 text-sm text-amber-800">
+                    <p className="mt-0.5 text-sm text-gold-strong">
                       Ghi nhận trong {days} ngày qua:{" "}
                       {opAlerts.length > 0
                         ? `${opAlerts.length} chỉ số cần lưu ý`
@@ -147,14 +147,14 @@ export function SellerAnalyticsPage() {
 
                 <div className="flex shrink-0 items-center gap-2">
                   {/* Alert Filter Tabs */}
-                  <div className="inline-flex rounded-lg bg-amber-100/70 p-0.5 text-sm font-semibold text-amber-900">
+                  <div className="inline-flex rounded-lg bg-gold-soft/70 p-0.5 text-sm font-semibold text-gold-strong">
                     <button
                       onClick={() => setAlertFilter("all")}
                       className={clsx(
                         "rounded-md px-2.5 py-1 transition-colors",
                         alertFilter === "all"
-                          ? "bg-white text-amber-950 shadow-xs"
-                          : "hover:text-amber-950",
+                          ? "bg-white text-gold-strong shadow-xs"
+                          : "hover:text-gold-strong",
                       )}
                     >
                       Tất cả ({alerts.length})
@@ -165,8 +165,8 @@ export function SellerAnalyticsPage() {
                         className={clsx(
                           "rounded-md px-2.5 py-1 transition-colors",
                           alertFilter === "op"
-                            ? "bg-white text-amber-950 shadow-xs"
-                            : "hover:text-amber-950",
+                            ? "bg-white text-gold-strong shadow-xs"
+                            : "hover:text-gold-strong",
                         )}
                       >
                         Vận hành ({opAlerts.length})
@@ -178,8 +178,8 @@ export function SellerAnalyticsPage() {
                         className={clsx(
                           "rounded-md px-2.5 py-1 transition-colors",
                           alertFilter === "stock"
-                            ? "bg-white text-amber-950 shadow-xs"
-                            : "hover:text-amber-950",
+                            ? "bg-white text-gold-strong shadow-xs"
+                            : "hover:text-gold-strong",
                         )}
                       >
                         Tồn kho ({stockAlerts.length})
@@ -190,7 +190,7 @@ export function SellerAnalyticsPage() {
                   {/* Toggle Expand/Collapse */}
                   <button
                     onClick={() => setAlertsExpanded(!alertsExpanded)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-amber-300/60 bg-white px-3 py-1.5 text-sm font-bold text-amber-900 shadow-xs transition-colors hover:bg-amber-100/50"
+                    className="inline-flex items-center gap-1 rounded-lg border border-gold/30 bg-white px-3 py-1.5 text-sm font-bold text-gold-strong shadow-xs transition-colors hover:bg-gold-soft/50"
                   >
                     <span>{alertsExpanded ? "Thu gọn" : "Xem chi tiết"}</span>
                     {alertsExpanded ? (
@@ -204,7 +204,7 @@ export function SellerAnalyticsPage() {
 
               {/* Expanded Alert List */}
               {alertsExpanded && (
-                <div className="max-h-72 space-y-2.5 overflow-y-auto border-t border-amber-200/60 bg-white/60 p-4">
+                <div className="max-h-72 space-y-2.5 overflow-y-auto border-t border-gold/30 bg-white/60 p-4">
                   {filteredAlerts.map((alert, idx) => {
                     const isOp =
                       alert.type.includes("HIGH") ||
@@ -216,8 +216,8 @@ export function SellerAnalyticsPage() {
                         className={clsx(
                           "flex items-center justify-between gap-3 rounded-xl border p-3 text-sm transition-colors",
                           isOp
-                            ? "border-red-200/80 bg-red-50/60 text-red-950"
-                            : "border-amber-200/80 bg-amber-50/60 text-amber-950",
+                            ? "border-accent/30 bg-accent-soft/60 text-accent-strong"
+                            : "border-gold/30 bg-gold-soft/60 text-gold-strong",
                         )}
                       >
                         <div className="flex items-center gap-2.5">
@@ -225,8 +225,8 @@ export function SellerAnalyticsPage() {
                             className={clsx(
                               "shrink-0 rounded-lg p-1.5",
                               isOp
-                                ? "bg-red-100 text-red-700"
-                                : "bg-amber-100 text-amber-700",
+                                ? "bg-accent-soft text-accent"
+                                : "bg-gold-soft text-gold-strong",
                             )}
                           >
                             {alert.type === "LOW_STOCK" ? (
@@ -240,7 +240,7 @@ export function SellerAnalyticsPage() {
                         {alert.type === "LOW_STOCK" && (
                           <Link
                             to="/seller/products"
-                            className="shrink-0 rounded-lg border border-amber-300/70 bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800 transition-colors hover:bg-amber-200"
+                            className="shrink-0 rounded-lg border border-gold/30 bg-gold-soft px-3 py-1 text-xs font-bold text-gold-strong transition-colors hover:bg-gold/30"
                           >
                             Nhập thêm hàng
                           </Link>
@@ -252,9 +252,9 @@ export function SellerAnalyticsPage() {
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 text-sm text-emerald-800 shadow-xs">
+            <div className="flex items-center gap-2.5 rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-success shadow-xs">
               <CheckCircle2
-                className="size-4 shrink-0 text-emerald-600"
+                className="size-4 shrink-0 text-success"
                 aria-hidden
               />
               <span>
@@ -293,10 +293,10 @@ export function SellerAnalyticsPage() {
 
 
             {/* 3. Đơn hàng */}
-            <div className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-xs transition-all hover:border-emerald-300">
+            <div className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-xs transition-all hover:border-success/30">
               <div className="flex items-center justify-between gap-1 text-sm font-bold text-ink-soft">
                 <span className="truncate">Đơn đã giao / Tổng</span>
-                <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
+                <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-success/10 text-success">
                   <ShoppingBag size={16} aria-hidden />
                 </span>
               </div>
@@ -308,7 +308,7 @@ export function SellerAnalyticsPage() {
               </p>
               <p className="mt-2 flex items-center justify-between border-t border-line/60 pt-2 text-xs text-ink-soft">
                 <span className="shrink-0">Đang chờ xử lý:</span>
-                <span className="truncate font-bold text-emerald-700">
+                <span className="truncate font-bold text-success">
                   {orders?.pending ?? 0} đơn
                 </span>
               </p>
@@ -316,10 +316,10 @@ export function SellerAnalyticsPage() {
 
 
             {/* 5. Đánh giá */}
-            <div className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-xs transition-all hover:border-amber-300">
+            <div className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-xs transition-all hover:border-gold/30">
               <div className="flex items-center justify-between gap-1 text-sm font-bold text-ink-soft">
                 <span className="truncate">Đánh giá trung bình</span>
-                <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-600">
+                <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-gold-soft text-gold-strong">
                   <Star size={16} aria-hidden />
                 </span>
               </div>
@@ -329,7 +329,7 @@ export function SellerAnalyticsPage() {
               </p>
               <p className="mt-2 flex items-center justify-between border-t border-line/60 pt-2 text-xs text-ink-soft">
                 <span className="shrink-0">Lượt đánh giá:</span>
-                <span className="truncate font-bold text-amber-700">
+                <span className="truncate font-bold text-gold-strong">
                   {rating?.count ?? 0} lượt
                 </span>
               </p>
@@ -353,16 +353,16 @@ export function SellerAnalyticsPage() {
               <div className="mt-5 space-y-4">
                 <div>
                   <div className="flex items-center justify-between text-sm font-semibold">
-                    <span className="text-emerald-700">
+                    <span className="text-success">
                       Đã giao thành công ({orders?.delivered ?? 0})
                     </span>
-                    <span className="tnum font-bold text-emerald-700">
+                    <span className="tnum font-bold text-success">
                       {fulfillmentRate}%
                     </span>
                   </div>
-                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-emerald-100">
+                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-success/10">
                     <div
-                      className="h-full rounded-full bg-emerald-500 transition-all"
+                      className="h-full rounded-full bg-success transition-all"
                       style={{ width: `${fulfillmentRate}%` }}
                     />
                   </div>
@@ -370,10 +370,10 @@ export function SellerAnalyticsPage() {
 
                 <div>
                   <div className="flex items-center justify-between text-sm font-semibold">
-                    <span className="text-blue-700">
+                    <span className="text-ink">
                       Đang xử lý / Chờ giao ({orders?.pending ?? 0})
                     </span>
-                    <span className="tnum font-bold text-blue-700">
+                    <span className="tnum font-bold text-ink">
                       {orders?.total
                         ? Math.round(
                             ((orders.pending ?? 0) / orders.total) * 100,
@@ -382,9 +382,9 @@ export function SellerAnalyticsPage() {
                       %
                     </span>
                   </div>
-                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-blue-100">
+                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-paper-emit">
                     <div
-                      className="h-full rounded-full bg-blue-500 transition-all"
+                      className="h-full rounded-full bg-ink-soft transition-all"
                       style={{
                         width: `${orders?.total ? ((orders.pending ?? 0) / orders.total) * 100 : 0}%`,
                       }}
@@ -394,16 +394,16 @@ export function SellerAnalyticsPage() {
 
                 <div>
                   <div className="flex items-center justify-between text-sm font-semibold">
-                    <span className="text-red-700">
+                    <span className="text-accent">
                       Đã hủy đơn ({orders?.cancelled ?? 0})
                     </span>
-                    <span className="tnum font-bold text-red-700">
+                    <span className="tnum font-bold text-accent">
                       {cancelRate}%
                     </span>
                   </div>
-                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-red-100">
+                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-accent-soft">
                     <div
-                      className="h-full rounded-full bg-red-500 transition-all"
+                      className="h-full rounded-full bg-accent transition-all"
                       style={{ width: `${cancelRate}%` }}
                     />
                   </div>
@@ -411,10 +411,10 @@ export function SellerAnalyticsPage() {
 
                 <div>
                   <div className="flex items-center justify-between text-sm font-semibold">
-                    <span className="text-amber-700">
+                    <span className="text-gold-strong">
                       Trả hàng / Hoàn tiền ({orders?.returned ?? 0})
                     </span>
-                    <span className="tnum font-bold text-amber-700">
+                    <span className="tnum font-bold text-gold-strong">
                       {completedOrders > 0
                         ? Math.round(
                             ((orders?.returned ?? 0) / completedOrders) * 100,
@@ -423,9 +423,9 @@ export function SellerAnalyticsPage() {
                       %
                     </span>
                   </div>
-                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-amber-100">
+                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-gold-soft">
                     <div
-                      className="h-full rounded-full bg-amber-500 transition-all"
+                      className="h-full rounded-full bg-gold transition-all"
                       style={{
                         width: `${completedOrders > 0 ? ((orders?.returned ?? 0) / completedOrders) * 100 : 0}%`,
                       }}
@@ -437,9 +437,9 @@ export function SellerAnalyticsPage() {
               <div className="mt-5 rounded-md border border-line bg-paper-emit p-3 text-sm leading-relaxed text-ink-soft">
                 <p>
                   Mục tiêu lý tưởng: Tỷ lệ giao thành công{" "}
-                  <span className="font-semibold text-emerald-700">≥ 80%</span>,
+                  <span className="font-semibold text-success">≥ 80%</span>,
                   tỷ lệ hủy đơn{" "}
-                  <span className="font-semibold text-red-700">≤ 10%</span>.
+                  <span className="font-semibold text-accent">≤ 10%</span>.
                 </p>
               </div>
             </div>

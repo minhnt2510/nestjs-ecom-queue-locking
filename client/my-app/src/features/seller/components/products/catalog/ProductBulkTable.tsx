@@ -76,7 +76,7 @@ function ProductBulkTable() {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-xs">
-      <div className="flex flex-col gap-3 border-b border-line bg-stone-50/60 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-line bg-paper-emit/60 p-3.5 sm:flex-row sm:items-center sm:justify-between">
         <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Tìm tên sản phẩm…" />
         <div className="flex items-center gap-3 text-sm text-ink-soft">
           <span>
@@ -91,7 +91,7 @@ function ProductBulkTable() {
       </div>
 
       {selected.size > 0 && (
-        <div className="flex flex-wrap items-center gap-2 border-b border-line bg-amber-50/60 px-3.5 py-2.5 text-sm">
+        <div className="flex flex-wrap items-center gap-2 border-b border-line bg-gold-soft/60 px-3.5 py-2.5 text-sm">
           <span className="font-semibold text-ink">Đã chọn {selected.size} sản phẩm</span>
           <button type="button" disabled={bulk.isPending} onClick={() => run('HIDE')} className="rounded-lg border border-line bg-white px-2.5 py-1 font-semibold">Ẩn</button>
           <button type="button" disabled={bulk.isPending} onClick={() => run('SHOW')} className="rounded-lg border border-line bg-white px-2.5 py-1 font-semibold">Hiện</button>
@@ -118,7 +118,7 @@ function ProductBulkTable() {
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-line bg-stone-50/90 text-xs font-semibold uppercase tracking-wider text-ink-soft/80">
+          <thead className="border-b border-line bg-paper-emit/90 text-xs font-semibold uppercase tracking-wider text-ink-soft/80">
             <tr>
               <th className="w-8 py-2.5 pl-3.5">
                 <input type="checkbox" aria-label="Chọn tất cả trên trang" checked={allOnPage} onChange={() => setSelected(allOnPage ? new Set() : new Set(rows.map((r) => r.productId)))} />
@@ -143,16 +143,16 @@ function ProductBulkTable() {
                   </p>
                 </td>
                 <td className="px-3 py-2 text-xs">
-                  <span className={r.isPublic ? 'text-emerald-700' : 'text-ink-soft'}>{r.isPublic ? 'Đang hiện' : 'Đang ẩn'}</span>
+                  <span className={r.isPublic ? 'text-success' : 'text-ink-soft'}>{r.isPublic ? 'Đang hiện' : 'Đang ẩn'}</span>
                   <p className="text-ink-soft">{r.moderationStatus === 'APPROVED' ? 'Đã duyệt' : r.moderationStatus === 'PENDING' ? 'Chờ duyệt' : 'Bị từ chối'}</p>
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums">{r.minPrice == null ? '—' : formatVND(r.minPrice)}</td>
                 <td className="px-3 py-2 text-right tabular-nums">{r.totalStock}</td>
                 <td className="px-3 py-2">
                   <div className="flex items-center gap-2">
-                    <div className="h-1.5 w-24 overflow-hidden rounded-full bg-stone-100">
+                    <div className="h-1.5 w-24 overflow-hidden rounded-full bg-paper-emit">
                       <div
-                        className={clsx('h-full rounded-full', r.score >= 80 ? 'bg-emerald-500' : r.score >= 50 ? 'bg-amber-500' : 'bg-rose-500')}
+                        className={clsx('h-full rounded-full', r.score >= 80 ? 'bg-success' : r.score >= 50 ? 'bg-gold' : 'bg-accent')}
                         style={{ width: `${r.score}%` }}
                       />
                     </div>

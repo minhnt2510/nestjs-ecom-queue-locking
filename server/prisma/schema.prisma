@@ -237,6 +237,7 @@ model User {
   following      SellerFollow[]         @relation("Following")
   followers      SellerFollow[]         @relation("Followers")
   posts          SellerPost[]
+  postComments   SellerPostComment[]
   campaignRegs   CampaignRegistration[]
   buyerReturns   ReturnRequest[]        @relation("BuyerReturns")
   shopReturns    ReturnRequest[]        @relation("ShopReturns")
@@ -710,10 +711,25 @@ model SellerPost {
   deletedAt    DateTime?
   createdAt    DateTime  @default(now())
 
-  seller User @relation(fields: [sellerId], references: [id])
+  seller   User                @relation(fields: [sellerId], references: [id])
+  comments SellerPostComment[]
 
   @@index([sellerId, createdAt])
   @@index([createdAt])
+}
+
+/// Bình luận của người dùng dưới bài đăng của shop
+model SellerPostComment {
+  id        Int      @id @default(autoincrement())
+  postId    Int
+  userId    Int
+  content   String   @db.VarChar(500)
+  createdAt DateTime @default(now())
+
+  post SellerPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User       @relation(fields: [userId], references: [id])
+
+  @@index([postId, createdAt])
 }
 
 // ─── CHIẾN DỊCH SÀN ──────────────────────────────────────────────────────────

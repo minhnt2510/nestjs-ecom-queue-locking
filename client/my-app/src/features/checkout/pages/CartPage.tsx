@@ -386,10 +386,9 @@ export function CartPage() {
   if (isSeller) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-8 shadow-sm">
-          <span className="text-4xl">🏪</span>
-          <h2 className="mt-4 text-lg font-bold text-amber-950">Tài khoản Người bán (Seller)</h2>
-          <p className="mt-2 text-sm text-amber-800 leading-relaxed">
+        <div className="rounded-2xl border border-gold/30 bg-gold-soft/70 p-8 shadow-sm">
+          <h2 className="mt-4 text-lg font-bold text-gold-strong">Tài khoản Người bán (Seller)</h2>
+          <p className="mt-2 text-sm text-gold-strong leading-relaxed">
             Theo quy định nghiệp vụ, tài khoản Người bán không thể thực hiện đặt mua hàng trên sàn.
             Vui lòng sử dụng tài khoản Người mua (Buyer) nếu bạn muốn mua sắm.
           </p>
@@ -738,7 +737,7 @@ export function CartPage() {
                   />
                 </div>
                 {addresses.length === 0 && (
-                  <Link to="/addresses" className="mt-2 inline-block text-xs text-blue-600 hover:underline">
+                  <Link to="/addresses" className="mt-2 inline-block text-xs text-ink hover:underline">
                     + Thêm địa chỉ mới vào sổ địa chỉ
                   </Link>
                 )}
@@ -893,7 +892,7 @@ export function CartPage() {
                                 <span className="tnum shrink-0 font-semibold text-ink">
                                   {formatVND(sq.fee)}
                                   {shipDiscount > 0 && (
-                                    <span className="ml-1 text-emerald-600 font-bold">(-{formatVND(shipDiscount)})</span>
+                                    <span className="ml-1 text-success font-bold">(-{formatVND(shipDiscount)})</span>
                                   )}
                                 </span>
                               </div>

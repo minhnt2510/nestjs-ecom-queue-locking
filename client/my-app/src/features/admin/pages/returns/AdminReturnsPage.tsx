@@ -155,7 +155,7 @@ export function AdminReturnsPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <Link to={`/admin/returns/${r.id}`} className="text-base font-bold text-ink hover:text-accent hover:underline">Yêu cầu #{r.id}</Link>
                         <span className={clsx('rounded-full px-2.5 py-0.5 text-xs font-semibold', st.cls)}>{st.text}</span>
-                        {r.status === 'DISPUTED' && r.disputedBy === 'SHOP' && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Shop khiếu nại</span>}
+                        {r.status === 'DISPUTED' && r.disputedBy === 'SHOP' && <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-gold-strong">Shop khiếu nại</span>}
                         {bySystem && <span className="inline-flex items-center gap-1 rounded-full bg-paper-emit px-2 py-0.5 text-[11px] font-semibold text-ink-soft"><Bot size={12} />Hệ thống chuyển lên</span>}
                       </div>
                       <p className="mt-0.5 text-sm text-ink-soft">
@@ -163,7 +163,7 @@ export function AdminReturnsPage() {
                       </p>
                       <p className="mt-2 text-sm text-ink"><strong>Lý do:</strong> {RETURN_REASON[r.reason] ?? r.reason}{r.note ? ` — ${r.note}` : ''}</p>
                       {r.disputeNote && <p className="mt-1 text-sm text-ink"><strong>{r.disputedBy === 'SHOP' ? 'Shop khiếu nại' : 'Người mua khiếu nại'}:</strong> {r.disputeNote}</p>}
-                      {r.resolution && <p className="mt-1 text-sm text-emerald-700"><strong>Kết luận sàn:</strong> {r.resolution}</p>}
+                      {r.resolution && <p className="mt-1 text-sm text-success"><strong>Kết luận sàn:</strong> {r.resolution}</p>}
                       <ul className="mt-2 flex flex-col gap-1">
                         {r.items.map((i) => (
                           <li key={i.id} className="flex items-center gap-2 text-xs text-ink-soft">

@@ -105,7 +105,7 @@ export function SellerProductsPage() {
       {/* Main Table Card */}
       <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-xs">
         {/* Filter Tabs & Search Header */}
-        <div className="flex flex-col gap-3 border-b border-line bg-stone-50/60 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-line bg-paper-emit/60 p-3.5 sm:flex-row sm:items-center sm:justify-between">
           {/* Filter Tabs */}
           <div className="flex flex-wrap gap-1">
             {(
@@ -165,7 +165,7 @@ export function SellerProductsPage() {
           </div>
         ) : filteredProducts.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-stone-100 text-ink-soft">
+            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-paper-emit text-ink-soft">
               <Package size={24} />
             </div>
             <p className="text-sm font-bold text-ink">
@@ -196,7 +196,7 @@ export function SellerProductsPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-line bg-stone-50/90 text-ink-soft/80 text-xs font-semibold uppercase tracking-wider">
+              <thead className="border-b border-line bg-paper-emit/90 text-ink-soft/80 text-xs font-semibold uppercase tracking-wider">
                 <tr>
                   <th className="px-4 py-3 text-left font-semibold">Sản phẩm</th>
                   <th className="px-4 py-3 text-left font-semibold w-36">Giá bán</th>
@@ -219,7 +219,7 @@ export function SellerProductsPage() {
                   return (
                     <tr
                       key={product.id}
-                      className="transition-colors hover:bg-stone-50/60"
+                      className="transition-colors hover:bg-paper-emit/60"
                     >
                       {/* Product Name & Thumbnail */}
                       <td className="px-4 py-3 align-middle">
@@ -227,7 +227,7 @@ export function SellerProductsPage() {
                           <ProductImage
                             src={imageUrl(firstImage)}
                             alt={name}
-                            className="h-10 w-10 flex-shrink-0 rounded-lg border border-line object-cover bg-stone-50 shadow-2xs"
+                            className="h-10 w-10 flex-shrink-0 rounded-lg border border-line object-cover bg-paper-emit shadow-2xs"
                           />
                           <div className="min-w-0 flex-1">
                             <p className="font-semibold text-ink text-sm line-clamp-1 hover:text-accent transition-colors" title={name}>
@@ -259,15 +259,15 @@ export function SellerProductsPage() {
                       {/* Stock */}
                       <td className="px-4 py-3 align-middle text-center whitespace-nowrap">
                         {stock <= 0 ? (
-                          <span className="inline-flex items-center justify-center min-w-[36px] h-6 px-2.5 py-0.5 rounded-lg text-sm font-mono font-bold text-rose-700 bg-rose-50 border border-rose-200/80 tabular-nums">
+                          <span className="inline-flex items-center justify-center min-w-[36px] h-6 px-2.5 py-0.5 rounded-lg text-sm font-mono font-bold text-accent bg-accent-soft border border-accent/30 tabular-nums">
                             0
                           </span>
                         ) : lowStock ? (
-                          <span className="inline-flex items-center justify-center min-w-[36px] h-6 px-2.5 py-0.5 rounded-lg text-sm font-mono font-bold text-amber-800 bg-amber-50 border border-amber-300/80 shadow-2xs tabular-nums" title="Sắp hết hàng (≤ 5)">
+                          <span className="inline-flex items-center justify-center min-w-[36px] h-6 px-2.5 py-0.5 rounded-lg text-sm font-mono font-bold text-gold-strong bg-gold-soft border border-gold/30 shadow-2xs tabular-nums" title="Sắp hết hàng (≤ 5)">
                             {stock}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center justify-center min-w-[36px] h-6 px-2.5 py-0.5 rounded-lg text-sm font-mono font-semibold text-ink-soft bg-stone-100 border border-stone-200/60 tabular-nums">
+                          <span className="inline-flex items-center justify-center min-w-[36px] h-6 px-2.5 py-0.5 rounded-lg text-sm font-mono font-semibold text-ink-soft bg-paper-emit border border-line/60 tabular-nums">
                             {stock}
                           </span>
                         )}
@@ -276,13 +276,13 @@ export function SellerProductsPage() {
                       {/* Public Toggle Status */}
                       <td className="px-4 py-3 align-middle whitespace-nowrap">
                         {product.isPublic ? (
-                          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 bg-emerald-50/80 border border-emerald-200/60 px-2.5 py-1 rounded-full">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success bg-success/10 border border-success/30 px-2.5 py-1 rounded-full">
+                            <span className="h-1.5 w-1.5 rounded-full bg-success" />
                             Hiển thị
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-stone-600 bg-stone-100 border border-stone-200 px-2.5 py-1 rounded-full">
-                            <span className="h-1.5 w-1.5 rounded-full bg-stone-400" />
+                          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink bg-paper-emit border border-line px-2.5 py-1 rounded-full">
+                            <span className="h-1.5 w-1.5 rounded-full bg-ink-soft" />
                             Đã ẩn
                           </span>
                         )}
@@ -291,16 +291,16 @@ export function SellerProductsPage() {
                       {/* Moderation Status */}
                       <td className="px-4 py-3 align-middle whitespace-nowrap">
                         {product.moderationStatus === 'APPROVED' ? (
-                          <span className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700">
-                            <CheckCircle2 size={13} className="text-emerald-600" /> Đã duyệt
+                          <span className="inline-flex items-center gap-1 text-sm font-medium text-success">
+                            <CheckCircle2 size={13} className="text-success" /> Đã duyệt
                           </span>
                         ) : product.moderationStatus === 'REJECTED' ? (
-                          <span className="inline-flex items-center gap-1 text-sm font-medium text-rose-700">
-                            <XCircle size={13} className="text-rose-600" /> Từ chối
+                          <span className="inline-flex items-center gap-1 text-sm font-medium text-accent">
+                            <XCircle size={13} className="text-accent" /> Từ chối
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-sm font-medium text-amber-700">
-                            <Clock size={13} className="text-amber-600" /> Chờ duyệt
+                          <span className="inline-flex items-center gap-1 text-sm font-medium text-gold-strong">
+                            <Clock size={13} className="text-gold-strong" /> Chờ duyệt
                           </span>
                         )}
                       </td>
@@ -320,7 +320,7 @@ export function SellerProductsPage() {
                           </button>
                           <button
                             type="button"
-                            className="inline-flex items-center justify-center p-1.5 rounded-lg text-ink-soft hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                            className="inline-flex items-center justify-center p-1.5 rounded-lg text-ink-soft hover:bg-accent-soft hover:text-accent transition-colors"
                             title="Xóa sản phẩm"
                             onClick={() =>
                               setDeleting({ id: product.id, name })
@@ -339,7 +339,7 @@ export function SellerProductsPage() {
         )}
 
         {/* Table Footer */}
-        <div className="border-t border-line bg-stone-50/50 px-4 py-2.5 text-sm text-ink-soft flex items-center justify-between">
+        <div className="border-t border-line bg-paper-emit/50 px-4 py-2.5 text-sm text-ink-soft flex items-center justify-between">
           <span>
             Hiển thị <strong className="text-ink">{filteredProducts.length}</strong> / {products.length} sản phẩm
           </span>

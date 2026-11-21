@@ -27,7 +27,7 @@ export function ShopsPage() {
     <div className="min-h-screen bg-body-bg pb-12">
       {/* Hero Banner */}
       <section className="bg-ink text-white py-12 px-4 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-accent/20 to-transparent pointer-events-none" />
+        
         <div className="mx-auto max-w-7xl relative z-10 text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/20 px-3 py-1 text-xs font-semibold text-accent mb-3 border border-accent/30">
             <Store size={14} />

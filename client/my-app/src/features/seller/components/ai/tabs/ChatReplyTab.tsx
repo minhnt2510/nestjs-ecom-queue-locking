@@ -54,7 +54,7 @@ export function ChatReplyTab({ engine }: { engine: AiEngine }) {
       {/* Form Card */}
       <div className="rounded-2xl border border-line bg-white p-6 shadow-xs">
         <div className="flex items-center gap-2.5 border-b border-line pb-4 mb-5">
-          <div className="p-2 rounded-xl bg-blue-50 text-blue-600 border border-blue-200">
+          <div className="p-2 rounded-xl bg-paper-emit text-ink border border-line">
             <MessageSquare size={18} />
           </div>
           <div>
@@ -119,7 +119,7 @@ export function ChatReplyTab({ engine }: { engine: AiEngine }) {
       <div className="rounded-2xl border border-line bg-white p-6 shadow-xs flex flex-col">
         <div className="flex items-center justify-between border-b border-line pb-4 mb-5">
           <div className="flex items-center gap-2">
-            <Sparkles size={18} className="text-blue-500" />
+            <Sparkles size={18} className="text-ink-soft" />
             <h2 className="text-sm font-bold text-ink">Giao diện tin nhắn gợi ý</h2>
           </div>
           {result && <CopyButton text={result.suggestedReply} label="Sao chép câu trả lời" />}
@@ -130,11 +130,11 @@ export function ChatReplyTab({ engine }: { engine: AiEngine }) {
         ) : result ? (
           <div className="space-y-4 flex-1 overflow-y-auto">
             {/* Realistic Chat Bubble Container */}
-            <div className="rounded-2xl border border-line bg-stone-50 p-4 space-y-3">
+            <div className="rounded-2xl border border-line bg-paper-emit p-4 space-y-3">
               {/* Customer Prompt Bubble */}
               <div className="flex flex-col items-end">
                 <span className="text-[11px] text-ink-soft mb-1">Khách hàng</span>
-                <div className="rounded-2xl rounded-tr-xs bg-stone-200 px-4 py-2.5 text-sm text-ink max-w-[85%] shadow-2xs">
+                <div className="rounded-2xl rounded-tr-xs bg-line px-4 py-2.5 text-sm text-ink max-w-[85%] shadow-2xs">
                   {customerMessage}
                 </div>
               </div>
@@ -154,7 +154,7 @@ export function ChatReplyTab({ engine }: { engine: AiEngine }) {
             {result.stockStatus && (
               <div className="rounded-xl border border-line bg-white p-3 flex items-center justify-between">
                 <span className="text-sm font-semibold text-ink-soft">Tình trạng kho hàng</span>
-                <span className="text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                <span className="text-sm font-bold text-success bg-success/10 border border-success/30 px-2.5 py-0.5 rounded-full">
                   {result.stockStatus}
                 </span>
               </div>

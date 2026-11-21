@@ -292,7 +292,7 @@ export function AdminWithdrawalsPage() {
                       {formatDateTime(w.createdAt)}
                       {w.note ? ` · ${w.note}` : ''}
                     </p>
-                    {w.bankReference && <p className="mt-0.5 text-xs text-emerald-700">Mã GD {w.bankReference}</p>}
+                    {w.bankReference && <p className="mt-0.5 text-xs text-success">Mã GD {w.bankReference}</p>}
                   </div>
                   {w.status === 'PENDING' && (
                     <div className="flex shrink-0 gap-2">
@@ -316,7 +316,7 @@ export function AdminWithdrawalsPage() {
                     <div className="flex shrink-0 gap-2">
                       <button
                         type="button"
-                        className="rounded-md bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                        className="rounded-md bg-success/10 px-3 py-2 text-xs font-semibold text-success hover:bg-success/10"
                         onClick={() => setMarking({ item: w, result: 'PAID' })}
                       >
                         Đã chuyển

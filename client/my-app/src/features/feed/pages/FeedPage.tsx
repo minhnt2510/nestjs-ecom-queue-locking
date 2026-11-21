@@ -88,7 +88,7 @@ export function FeedPage() {
         createdAt: timeLabel,
         likesCount: post.likesCount ?? 0,
         hasLiked: post.liked ?? false,
-        commentsCount: 0,
+        commentsCount: post.commentsCount ?? 0,
         sharesCount: 0,
         savesCount: 0,
         comments: [],

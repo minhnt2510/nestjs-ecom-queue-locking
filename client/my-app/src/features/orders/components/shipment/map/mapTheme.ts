@@ -22,17 +22,17 @@ const SDK_TIMEOUT_MS = 15_000;
 export const TONE_ICON: Record<Journey['tone'], string> = {
   progress: 'bg-accent/10 text-accent',
   success: 'bg-success/10 text-success',
-  warning: 'bg-amber-100 text-amber-700',
+  warning: 'bg-gold-soft text-gold-strong',
 };
 
 export const TONE_CHIP: Record<Journey['tone'], string> = {
   progress: 'bg-accent-soft text-accent',
   success: 'bg-success/10 text-success',
-  warning: 'bg-amber-50 text-amber-800',
+  warning: 'bg-gold-soft text-gold-strong',
 };
 
 export const TONE_BAR: Record<Journey['tone'], string> = {
   progress: 'bg-accent',
   success: 'bg-success',
-  warning: 'bg-amber-500',
+  warning: 'bg-gold',
 };

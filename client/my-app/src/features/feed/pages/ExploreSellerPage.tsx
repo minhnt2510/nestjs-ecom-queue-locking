@@ -29,7 +29,7 @@ export function ExploreSellerPage() {
     <div className="min-h-screen bg-body-bg py-8 pb-16">
       <div className="mx-auto max-w-7xl px-4">
         {/* ── Hero Banner ── */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-accent via-accent/90 to-rose-600 p-8 text-white shadow-md mb-8">
+        <div className="relative overflow-hidden rounded-lg bg-ink p-8 text-white mb-8">
           <div className="absolute right-0 top-0 -mt-10 -mr-10 h-64 w-64 rounded-full bg-white/10 blur-2xl pointer-events-none" />
           <div className="relative z-10 max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur-xs mb-3">
@@ -113,7 +113,7 @@ export function ExploreSellerPage() {
                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                           />
                         ) : (
-                          <div className="h-full w-full bg-gradient-to-r from-accent/10 to-rose-100" />
+                          <div className="h-full w-full bg-paper-emit" />
                         )}
 
                         <div className="absolute -bottom-5 left-4 h-12 w-12 rounded-full border-2 border-white bg-white overflow-hidden shadow-xs">

@@ -7161,8 +7161,24 @@
                             "id": {
                               "type": "number"
                             },
+                            "userId": {
+                              "type": "number"
+                            },
+                            "skuId": {
+                              "type": "number"
+                            },
                             "quantity": {
                               "type": "number"
+                            },
+                            "lockedPaymentIntentId": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "promotionPercent": {
                               "anyOf": [
@@ -7174,16 +7190,13 @@
                                 }
                               ]
                             },
-                            "createdAt": {
-                              "type": "string"
-                            },
-                            "updatedAt": {
-                              "type": "string"
-                            },
                             "sku": {
                               "type": "object",
                               "properties": {
                                 "id": {
+                                  "type": "number"
+                                },
+                                "productId": {
                                   "type": "number"
                                 },
                                 "value": {
@@ -7195,62 +7208,73 @@
                                 "stock": {
                                   "type": "number"
                                 },
-                                "images": {},
+                                "image": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "optionIds": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "number"
+                                  }
+                                },
                                 "product": {
                                   "type": "object",
                                   "properties": {
                                     "id": {
                                       "type": "number"
                                     },
-                                    "sku": {
+                                    "sellerId": {
+                                      "type": "number"
+                                    },
+                                    "name": {
                                       "type": "string"
                                     },
                                     "isPublic": {
                                       "type": "boolean"
                                     },
-                                    "translations": {
-                                      "type": "array",
-                                      "items": {
-                                        "type": "object",
-                                        "properties": {
-                                          "id": {
-                                            "type": "number"
-                                          },
-                                          "name": {
-                                            "type": "string"
-                                          },
-                                          "description": {
-                                            "type": "string"
-                                          },
-                                          "language": {
-                                            "type": "object",
-                                            "properties": {
-                                              "id": {
-                                                "type": "number"
-                                              },
-                                              "name": {
-                                                "type": "string"
-                                              },
-                                              "code": {
-                                                "type": "string"
-                                              }
-                                            },
-                                            "required": [
-                                              "id",
-                                              "name",
-                                              "code"
-                                            ],
-                                            "additionalProperties": false
-                                          }
+                                    "variants": {},
+                                    "seller": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "number"
                                         },
-                                        "required": [
-                                          "id",
-                                          "name",
-                                          "description",
-                                          "language"
-                                        ],
-                                        "additionalProperties": false
-                                      }
+                                        "name": {
+                                          "type": "string"
+                                        },
+                                        "shop": {
+                                          "anyOf": [
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "name": {
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "name"
+                                              ],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name",
+                                        "shop"
+                                      ],
+                                      "additionalProperties": false
                                     },
                                     "brand": {
                                       "type": "object",
@@ -7258,67 +7282,35 @@
                                         "id": {
                                           "type": "number"
                                         },
-                                        "logo": {
+                                        "name": {
                                           "type": "string"
                                         },
-                                        "translations": {
-                                          "type": "array",
-                                          "items": {
-                                            "type": "object",
-                                            "properties": {
-                                              "id": {
-                                                "type": "number"
-                                              },
-                                              "name": {
-                                                "type": "string"
-                                              },
-                                              "description": {
-                                                "type": "string"
-                                              },
-                                              "language": {
-                                                "type": "object",
-                                                "properties": {
-                                                  "id": {
-                                                    "type": "number"
-                                                  },
-                                                  "name": {
-                                                    "type": "string"
-                                                  },
-                                                  "code": {
-                                                    "type": "string"
-                                                  }
-                                                },
-                                                "required": [
-                                                  "id",
-                                                  "name",
-                                                  "code"
-                                                ],
-                                                "additionalProperties": false
-                                              }
+                                        "logo": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string"
                                             },
-                                            "required": [
-                                              "id",
-                                              "name",
-                                              "description",
-                                              "language"
-                                            ],
-                                            "additionalProperties": false
-                                          }
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
                                         }
                                       },
                                       "required": [
                                         "id",
-                                        "logo",
-                                        "translations"
+                                        "name",
+                                        "logo"
                                       ],
                                       "additionalProperties": false
                                     }
                                   },
                                   "required": [
                                     "id",
-                                    "sku",
+                                    "sellerId",
+                                    "name",
                                     "isPublic",
-                                    "translations",
+                                    "variants",
+                                    "seller",
                                     "brand"
                                   ],
                                   "additionalProperties": false
@@ -7326,10 +7318,12 @@
                               },
                               "required": [
                                 "id",
+                                "productId",
                                 "value",
                                 "price",
                                 "stock",
-                                "images",
+                                "image",
+                                "optionIds",
                                 "product"
                               ],
                               "additionalProperties": false
@@ -7337,10 +7331,11 @@
                           },
                           "required": [
                             "id",
+                            "userId",
+                            "skuId",
                             "quantity",
+                            "lockedPaymentIntentId",
                             "promotionPercent",
-                            "createdAt",
-                            "updatedAt",
                             "sku"
                           ],
                           "additionalProperties": false
@@ -21106,6 +21101,99 @@
         ]
       }
     },
+    "/posts/{id}/comments": {
+      "get": {
+        "operationId": "SellerSocialController_listComments",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "seller-social"
+        ]
+      },
+      "post": {
+        "operationId": "SellerSocialController_addComment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePostCommentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "seller-social"
+        ]
+      }
+    },
+    "/posts/{id}/comments/{commentId}": {
+      "delete": {
+        "operationId": "SellerSocialController_deleteComment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "commentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "seller-social"
+        ]
+      }
+    },
     "/sellers/{id}/posts": {
       "get": {
         "operationId": "SellerSocialController_posts",
@@ -34512,6 +34600,20 @@
             "x-nestjs_zod-uses-3-point-1-syntax": true
           }
         }
+      },
+      "CreatePostCommentDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "x-nestjs_zod-parent-additional-properties": false
+          }
+        },
+        "required": [
+          "content"
+        ]
       }
     }
   }

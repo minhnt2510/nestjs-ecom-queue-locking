@@ -112,7 +112,7 @@ export function MessageBubble({
         className={clsx(
           'max-w-[85%] rounded-lg px-3.5 py-2.5 text-sm leading-relaxed shadow-sm sm:max-w-[75%]',
           message.voucherCode
-            ? 'border border-emerald-300 bg-emerald-50/70 text-ink shadow-xs'
+            ? 'border border-success/30 bg-success/10 text-ink shadow-xs'
             : mine
             ? 'rounded-br-sm bg-accent text-white'
             : 'rounded-bl-sm bg-white text-ink border border-line',
@@ -126,19 +126,19 @@ export function MessageBubble({
 
         {/* Khối Thẻ Voucher Độc Quyền (kèm nút Mua ngay cho Buyer) */}
         {message.voucherCode && (
-          <div className="mt-2.5 rounded-xl border border-emerald-300 bg-gradient-to-br from-white to-emerald-50/80 p-3 text-ink shadow-sm">
-            <div className="flex items-center justify-between gap-2 border-b border-emerald-100 pb-2">
-              <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
-                <Percent size={14} className="text-emerald-600" />
+          <div className="mt-2.5 rounded-lg border border-line bg-white p-3 text-ink">
+            <div className="flex items-center justify-between gap-2 border-b border-success/30 pb-2">
+              <span className="flex items-center gap-1.5 text-xs font-bold text-success">
+                <Percent size={14} className="text-success" />
                 Mã Giảm Giá Độc Quyền Chốt Deal
               </span>
-              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800">
+              <span className="rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-extrabold text-success">
                 {isSeller ? 'Đã cấp cho khách' : 'Dành riêng cho bạn'}
               </span>
             </div>
 
             <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="tnum rounded-md bg-emerald-100/80 px-2.5 py-1 text-sm font-extrabold tracking-wider text-emerald-950 border border-emerald-200">
+              <span className="tnum rounded-md bg-success/10 px-2.5 py-1 text-sm font-extrabold tracking-wider text-success border border-success/30">
                 {message.voucherCode}
               </span>
               <div className="flex items-center gap-1.5">
@@ -157,7 +157,7 @@ export function MessageBubble({
                     type="button"
                     disabled={addingToCart}
                     onClick={handleApplyVoucherAndBuyNow}
-                    className="flex items-center gap-1 rounded-md bg-emerald-600 px-3 py-1 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 active:scale-95 transition-all disabled:opacity-50"
+                    className="flex items-center gap-1 rounded-md bg-success px-3 py-1 text-xs font-bold text-white shadow-sm hover:bg-success active:scale-95 transition-all disabled:opacity-50"
                   >
                     {addingToCart ? (
                       <>

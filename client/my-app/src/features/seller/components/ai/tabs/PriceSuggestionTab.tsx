@@ -55,7 +55,7 @@ export function PriceSuggestionTab({ engine }: { engine: AiEngine }) {
       {/* Form Card */}
       <div className="rounded-2xl border border-line bg-white p-6 shadow-xs">
         <div className="flex items-center gap-2.5 border-b border-line pb-4 mb-5">
-          <div className="p-2 rounded-xl bg-amber-50 text-amber-600 border border-amber-200">
+          <div className="p-2 rounded-xl bg-gold-soft text-gold-strong border border-gold/30">
             <DollarSign size={18} />
           </div>
           <div>
@@ -116,7 +116,7 @@ export function PriceSuggestionTab({ engine }: { engine: AiEngine }) {
       {/* Result Card */}
       <div className="rounded-2xl border border-line bg-white p-6 shadow-xs flex flex-col">
         <div className="flex items-center gap-2 border-b border-line pb-4 mb-5">
-          <Sparkles size={18} className="text-amber-500" />
+          <Sparkles size={18} className="text-gold-strong" />
           <h2 className="text-sm font-bold text-ink">Chiến lược định giá AI</h2>
         </div>
 
@@ -125,20 +125,20 @@ export function PriceSuggestionTab({ engine }: { engine: AiEngine }) {
         ) : result ? (
           <div className="space-y-5 flex-1 overflow-y-auto">
             {/* Recommended Price Hero Badge */}
-            <div className="rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-700 to-emerald-800 p-6 text-center text-white shadow-md">
-              <span className="text-sm font-semibold text-emerald-100 uppercase tracking-wider">
+            <div className="rounded-lg bg-ink p-6 text-center text-white">
+              <span className="text-sm font-semibold text-success/70 uppercase tracking-wider">
                 Mức giá tối ưu đề xuất
               </span>
               <p className="tnum mt-1 text-4xl font-extrabold tracking-tight">
                 {formatVND(result.recommendedPrice)}
               </p>
-              <p className="text-xs text-emerald-100/80 mt-1">
+              <p className="text-xs text-success/70 mt-1">
                 Đã tối ưu cạnh tranh &amp; bảo toàn biên lợi nhuận
               </p>
             </div>
 
             {/* Market Range Bar */}
-            <div className="rounded-xl border border-line bg-stone-50 p-4">
+            <div className="rounded-xl border border-line bg-paper-emit p-4">
               <span className="text-sm font-bold text-ink">Khoảng giá thị trường hiện tại</span>
               <div className="mt-3 flex items-center justify-between gap-3">
                 <div className="text-center">
@@ -147,8 +147,8 @@ export function PriceSuggestionTab({ engine }: { engine: AiEngine }) {
                     {formatVND(result.marketRange.min)}
                   </p>
                 </div>
-                <div className="h-2 flex-1 rounded-full bg-gradient-to-r from-rose-300 via-amber-300 to-emerald-400 relative">
-                  <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-3.5 w-3.5 rounded-full bg-white border-2 border-emerald-600 shadow-xs" />
+                <div className="h-2 flex-1 rounded-full bg-line relative">
+                  <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-3.5 w-3.5 rounded-full bg-white border-2 border-success shadow-xs" />
                 </div>
                 <div className="text-center">
                   <p className="text-[11px] uppercase font-semibold text-ink-soft">Cao nhất</p>

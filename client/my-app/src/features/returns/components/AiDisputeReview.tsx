@@ -10,14 +10,14 @@ import { Button } from '@/components/ui/Button';
 type Review = Awaited<ReturnType<typeof manageReturnsControllerAiReview>>['data'];
 
 const SUGGESTION: Record<Review['suggestion'], { text: string; cls: string }> = {
-  APPROVE_RETURN: { text: 'Nghiêng về chấp nhận cho trả hàng', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  REJECT: { text: 'Nghiêng về giữ quyết định từ chối', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+  APPROVE_RETURN: { text: 'Nghiêng về chấp nhận cho trả hàng', cls: 'bg-success/10 text-success border-success/30' },
+  REJECT: { text: 'Nghiêng về giữ quyết định từ chối', cls: 'bg-gold-soft text-gold-strong border-gold/30' },
   UNCLEAR: { text: 'Chưa đủ dữ kiện để nghiêng về bên nào', cls: 'bg-paper-emit text-ink border-line' },
 };
 
 const LEANING: Record<Review['signals'][number]['leaning'], { text: string; cls: string }> = {
-  BUYER: { text: 'Có lợi cho người mua', cls: 'text-emerald-700' },
-  SHOP: { text: 'Có lợi cho shop', cls: 'text-amber-800' },
+  BUYER: { text: 'Có lợi cho người mua', cls: 'text-success' },
+  SHOP: { text: 'Có lợi cho shop', cls: 'text-gold-strong' },
   NEUTRAL: { text: 'Cần lưu ý', cls: 'text-ink-soft' },
 };
 

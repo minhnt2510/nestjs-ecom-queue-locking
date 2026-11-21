@@ -10,6 +10,7 @@ export interface SellerPostItem {
   productIds: number[];
   products: Array<{ id: number; name: string; price: number; image: string | null }>;
   likesCount: number;
+  commentsCount?: number;
   liked?: boolean;
   deletedAt: string | null;
   createdAt: string;
@@ -63,7 +64,40 @@ export interface UpdateSellerPostBody {
 
 // ── API Functions ────────────────────────────────────────────────────────────
 
+export interface PostCommentItem {
+  id: number;
+  postId: number;
+  content: string;
+  createdAt: string;
+  user: { id: number; name: string; avatar: string | null };
+  isAuthor: boolean;
+  isBuyer: boolean;
+}
+
+export interface PostCommentPage {
+  data: PostCommentItem[];
+  total: number;
+  nextCursor: number | null;
+}
+
 export const socialFeedApi = {
+  getComments: async (postId: number, cursor?: number) => {
+    const { data } = await axios.get<PostCommentPage>(`/posts/${postId}/comments`, {
+      params: cursor ? { cursor } : undefined,
+    });
+    return data;
+  },
+
+  addComment: async (postId: number, content: string) => {
+    const { data } = await axios.post<PostCommentItem>(`/posts/${postId}/comments`, { content });
+    return data;
+  },
+
+  deleteComment: async (postId: number, commentId: number) => {
+    const { data } = await axios.delete<{ success: boolean }>(`/posts/${postId}/comments/${commentId}`);
+    return data;
+  },
+
   getFeed: async (
     tab: 'FOR_YOU' | 'FOLLOWING' = 'FOR_YOU',
     cursor?: number,

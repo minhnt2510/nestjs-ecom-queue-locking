@@ -19,7 +19,7 @@ export function ErrorPanel({ error, retry }: { error: unknown; retry: () => void
   return (
     <div
       role="alert"
-      className="space-y-3 rounded-lg border border-red-200 bg-white p-4"
+      className="space-y-3 rounded-lg border border-accent/30 bg-white p-4"
     >
       <p className="text-sm text-error">{errorMessage(error)}</p>
       <Button variant="ghost" onClick={retry}>

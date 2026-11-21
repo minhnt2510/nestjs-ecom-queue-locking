@@ -15,19 +15,19 @@ function CheckCard({ c }: { c: Check }) {
     <article
       className={clsx(
         'rounded-lg border bg-white p-4 shadow-[var(--shadow-card)]',
-        ok ? 'border-line' : c.severity === 'ERROR' ? 'border-red-200' : 'border-amber-200',
+        ok ? 'border-line' : c.severity === 'ERROR' ? 'border-accent/30' : 'border-gold/30',
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-2.5">
-          <Icon size={18} className={clsx('mt-0.5 shrink-0', ok ? 'text-emerald-600' : c.severity === 'ERROR' ? 'text-error' : 'text-amber-600')} aria-hidden />
+          <Icon size={18} className={clsx('mt-0.5 shrink-0', ok ? 'text-success' : c.severity === 'ERROR' ? 'text-error' : 'text-gold-strong')} aria-hidden />
           <div>
             <h2 className="font-semibold text-ink">{c.title}</h2>
             <p className="mt-0.5 text-sm text-ink-soft">{c.description}</p>
           </div>
         </div>
         <div className="text-right">
-          <p className={clsx('tnum text-lg font-bold', ok ? 'text-emerald-700' : c.severity === 'ERROR' ? 'text-error' : 'text-amber-700')}>
+          <p className={clsx('tnum text-lg font-bold', ok ? 'text-success' : c.severity === 'ERROR' ? 'text-error' : 'text-gold-strong')}>
             {ok ? 'Khớp' : c.severity === 'ERROR' ? `${c.count} chỗ lệch` : `${c.count} việc chờ`}
           </p>
           {!ok && c.amount !== null && <p className="tnum text-xs text-ink-soft">{formatVND(c.amount)}</p>}
@@ -78,7 +78,7 @@ export function AdminReconciliationPage() {
           <div
             className={clsx(
               'mt-4 rounded-lg p-4 text-sm font-semibold',
-              r.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800',
+              r.ok ? 'bg-success/10 text-success' : 'bg-accent-soft text-accent-strong',
             )}
           >
             {r.ok ? 'Số liệu khớp.' : `Có ${r.problems} chỗ lệch cần điều tra.`}

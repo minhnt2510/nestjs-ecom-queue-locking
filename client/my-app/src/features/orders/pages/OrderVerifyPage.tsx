@@ -41,7 +41,7 @@ export function OrderVerifyPage() {
     return (
       <div className="mx-auto max-w-lg px-4 py-12">
         <div className="rounded-lg bg-white p-6 text-center shadow-[var(--shadow-card)]">
-          <ShieldAlert className="mx-auto text-red-600" size={44} />
+          <ShieldAlert className="mx-auto text-accent" size={44} />
           <h1 className="mt-3 text-xl font-bold text-ink">Không xác minh được nhãn</h1>
           <p className="mt-2 text-sm text-ink-soft">
             Mã QR không hợp lệ hoặc nhãn không do sàn phát hành. Không nên nhận hàng hay thanh toán khi chưa liên hệ shop hoặc tổng đài 1900 1234.
@@ -55,7 +55,7 @@ export function OrderVerifyPage() {
     <div className="mx-auto max-w-lg px-4 py-8">
       <div className="rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
         <div className="flex items-center gap-3">
-          <CheckCircle2 className="shrink-0 text-emerald-600" size={36} />
+          <CheckCircle2 className="shrink-0 text-success" size={36} />
           <div>
             <h1 className="text-lg font-bold text-ink">Nhãn hợp lệ — đơn #{data.orderId}</h1>
             <p className="text-xs text-ink-soft">Nhãn do sàn phát hành, thông tin dưới đây lấy trực tiếp từ hệ thống.</p>

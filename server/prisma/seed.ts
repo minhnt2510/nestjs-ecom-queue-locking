@@ -531,6 +531,14 @@ async function main() {
   console.log(
     '  🏪 Seller5: nordic@living.com      / Seller123! (Nordic Art & Living)',
   );
+  // Bút toán tồn đầu kỳ: SKU.stock ở trên được ghi thẳng, sổ kho phải khớp (trang Công việc nền đối chiếu).
+  await prisma.$executeRaw`
+    INSERT INTO "InventoryMovement" ("skuId", "type", "quantity", "refType", "refId", "createdAt")
+    SELECT s."id", 'ADJUST', s."stock" - COALESCE(SUM(m."quantity"), 0), 'OPENING', s."id", NOW()
+      FROM "SKU" s LEFT JOIN "InventoryMovement" m ON m."skuId" = s."id"
+     GROUP BY s."id", s."stock"
+    HAVING s."stock" <> COALESCE(SUM(m."quantity"), 0)
+    ON CONFLICT ("type", "refType", "refId", "skuId") DO NOTHING`;
 }
 
 main()

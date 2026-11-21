@@ -89,7 +89,7 @@ export function SellerApplicationsPanel() {
                   {a.reviewedAt && ` · xử lý lúc ${formatDateTime(a.reviewedAt)}`}
                 </p>
                 {a.duplicatePhone && (
-                  <p className="mt-1 inline-flex items-center gap-1 rounded bg-amber-50 px-2 py-0.5 text-xs text-amber-700">
+                  <p className="mt-1 inline-flex items-center gap-1 rounded bg-gold-soft px-2 py-0.5 text-xs text-gold-strong">
                     <AlertTriangle size={12} aria-hidden /> Số điện thoại đã dùng cho tài khoản khác
                   </p>
                 )}

@@ -45,7 +45,7 @@ export function SellerPerformancePage() {
                   <td className="px-4 py-3">
                     <div className="font-medium text-ink">{p.name}</div>
                     <div className="text-sm text-ink-soft">
-                      <span className={clsx('mr-1 rounded px-1.5 py-0.5', p.type === 'FLASH_SALE' ? 'bg-red-50 text-red-700' : 'bg-paper-emit')}>{TYPE_LABEL[p.type]}</span>
+                      <span className={clsx('mr-1 rounded px-1.5 py-0.5', p.type === 'FLASH_SALE' ? 'bg-accent-soft text-accent' : 'bg-paper-emit')}>{TYPE_LABEL[p.type]}</span>
                       {p.campaignName && `Chiến dịch: ${p.campaignName}`}
                     </div>
                   </td>

@@ -436,7 +436,7 @@ export function ProfilePage() {
               </Link>
             </div>
           ) : user?.role !== 'ADMIN' ? (
-            <div className="mt-4 rounded-xl border border-accent/30 bg-gradient-to-r from-accent/10 via-accent/5 to-transparent p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="mt-4 rounded-lg border border-line bg-paper-emit p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="grid h-11 w-11 place-items-center rounded-xl bg-accent text-white shadow-xs shrink-0">
                   <Store size={22} />

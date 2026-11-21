@@ -224,19 +224,19 @@ export function SellerFinancePage() {
       label: 'Doanh thu đã ghi nhận',
       value: formatVND(totalRevenue),
       icon: CircleDollarSign,
-      tone: 'bg-emerald-100 text-emerald-700',
+      tone: 'bg-success/10 text-success',
     },
     {
       label: 'Đã rút',
       value: formatVND(totalWithdrawn),
       icon: HandCoins,
-      tone: 'bg-sky-100 text-sky-700',
+      tone: 'bg-paper-emit text-ink',
     },
     {
       label: 'Tạm giữ (thời hạn đổi trả)',
       value: formatVND(held),
       icon: Clock3,
-      tone: 'bg-amber-100 text-amber-700',
+      tone: 'bg-gold-soft text-gold-strong',
     },
     {
       label: 'Đang chờ giao',
@@ -358,7 +358,7 @@ export function SellerFinancePage() {
                         {formatDateTime(w.createdAt)}
                       </p>
                       {w.status === 'PAID' && (
-                        <p className="mt-0.5 text-sm text-emerald-700">
+                        <p className="mt-0.5 text-sm text-success">
                           Đã chuyển{w.updatedAt ? ` lúc ${formatDateTime(w.updatedAt)}` : ''}{w.bankReference ? ` · mã GD ${w.bankReference}` : ''}
                         </p>
                       )}
@@ -404,7 +404,7 @@ export function SellerFinancePage() {
                     </p>
                   </div>
                   <span
-                    className={`tnum text-sm font-bold ${t.amount >= 0 ? 'text-emerald-700' : 'text-ink'}`}
+                    className={`tnum text-sm font-bold ${t.amount >= 0 ? 'text-success' : 'text-ink'}`}
                   >
                     {t.amount >= 0 ? '+' : ''}
                     {formatVND(t.amount)}

@@ -64,7 +64,7 @@ export class SellerSocialService {
         this.notificationService.notify({
           userId: f.followerId,
           type: 'PRODUCT',
-          title: `🏪 ${shopName} vừa đăng bài mới`,
+          title: `${shopName} vừa đăng bài mới`,
           message: preview,
           referenceId: post.id,
           referenceType: 'SELLER_POST',
@@ -139,8 +139,19 @@ export class SellerSocialService {
             ).map((l) => l.id),
           )
         : new Set<number>();
+    const commentRows = posts.length
+      ? await this.prisma.sellerPostComment.groupBy({
+          by: ['postId'],
+          where: { postId: { in: posts.map((p) => p.id) } },
+          _count: { _all: true },
+        })
+      : [];
+    const commentCount = new Map(
+      commentRows.map((r) => [r.postId, r._count._all]),
+    );
     return posts.map((p) => ({
       ...withoutLikers(p),
+      commentsCount: commentCount.get(p.id) ?? 0,
       products: p.productIds
         .map((id) => byId.get(id))
         .filter((x): x is PostProduct => !!x),

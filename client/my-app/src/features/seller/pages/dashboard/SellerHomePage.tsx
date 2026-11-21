@@ -56,12 +56,12 @@ export function SellerHomePage() {
   const returned = orders.filter((o) => o.status === "RETURNED").length;
 
   const todoItems = [
-    { label: "Chờ xác nhận", value: pendingConfirm, to: "/seller/orders", alert: pendingConfirm > 0, icon: Box, color: "text-blue-600", bg: "bg-blue-50/80 border-blue-100" },
-    { label: "Chờ lấy hàng", value: pendingPickup, to: "/seller/orders", icon: Truck, color: "text-amber-600", bg: "bg-amber-50/80 border-amber-100" },
-    { label: "Đơn hủy", value: cancelled, to: "/seller/orders", icon: Ban, color: "text-rose-600", bg: "bg-rose-50/80 border-rose-100" },
-    { label: "Trả hàng/Hoàn tiền", value: returned, to: "/seller/orders", alert: returned > 0, icon: RotateCcw, color: "text-purple-600", bg: "bg-purple-50/80 border-purple-100" },
-    { label: "Hết hàng", value: outOfStockCount, to: "/seller/products", alert: outOfStockCount > 0, icon: Package, color: "text-slate-600", bg: "bg-slate-50 border-slate-200" },
-    { label: "Tin nhắn mới", value: chatUnread, to: "/seller/chat", alert: chatUnread > 0, icon: MessageSquare, color: "text-emerald-600", bg: "bg-emerald-50/80 border-emerald-100" },
+    { label: "Chờ xác nhận", value: pendingConfirm, to: "/seller/orders", alert: pendingConfirm > 0, icon: Box, color: "text-ink", bg: "bg-paper-emit/80 border-line" },
+    { label: "Chờ lấy hàng", value: pendingPickup, to: "/seller/orders", icon: Truck, color: "text-gold-strong", bg: "bg-gold-soft/80 border-gold/30" },
+    { label: "Đơn hủy", value: cancelled, to: "/seller/orders", icon: Ban, color: "text-accent", bg: "bg-accent-soft/80 border-accent/30" },
+    { label: "Trả hàng/Hoàn tiền", value: returned, to: "/seller/orders", alert: returned > 0, icon: RotateCcw, color: "text-ink", bg: "bg-paper-emit/80 border-line" },
+    { label: "Hết hàng", value: outOfStockCount, to: "/seller/products", alert: outOfStockCount > 0, icon: Package, color: "text-ink", bg: "bg-paper-emit border-line" },
+    { label: "Tin nhắn mới", value: chatUnread, to: "/seller/chat", alert: chatUnread > 0, icon: MessageSquare, color: "text-success", bg: "bg-success/10 border-success/30" },
   ];
 
   const quickActions = [
@@ -122,10 +122,10 @@ export function SellerHomePage() {
         </div>
 
         {/* KPI 2: Total Orders */}
-        <div className="bg-white rounded-2xl border border-line p-5 shadow-xs hover:border-emerald-300 transition-all">
+        <div className="bg-white rounded-2xl border border-line p-5 shadow-xs hover:border-success/30 transition-all">
           <div className="flex items-center justify-between text-sm font-bold text-ink-soft mb-2">
             <span>Đơn hàng đã hoàn thành</span>
-            <span className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
+            <span className="p-2 rounded-xl bg-success/10 text-success">
               <ShoppingBag size={18} />
             </span>
           </div>
@@ -135,7 +135,7 @@ export function SellerHomePage() {
           </div>
           <div className="mt-2 text-xs text-ink-soft flex items-center justify-between border-t border-line/60 pt-2">
             <span>Đang chờ xử lý:</span>
-            <span className="font-bold text-emerald-700">{analytics?.orders.pending ?? 0} đơn</span>
+            <span className="font-bold text-success">{analytics?.orders.pending ?? 0} đơn</span>
           </div>
         </div>
 
@@ -158,7 +158,7 @@ export function SellerHomePage() {
                   <p className="text-sm text-ink-soft">Các đơn hàng & thông tin cần người bán tương tác xử lý ngay.</p>
                 </div>
               </div>
-              <span className="text-sm font-semibold px-2.5 py-1 bg-stone-100 rounded-lg text-ink-soft">
+              <span className="text-sm font-semibold px-2.5 py-1 bg-paper-emit rounded-lg text-ink-soft">
                 Hôm nay
               </span>
             </div>
@@ -176,8 +176,8 @@ export function SellerHomePage() {
                     </div>
                     {item.alert && (
                       <span className="flex h-3 w-3 relative">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-3 w-3 bg-rose-600"></span>
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-3 w-3 bg-accent"></span>
                       </span>
                     )}
                   </div>
@@ -202,7 +202,7 @@ export function SellerHomePage() {
           <section className="bg-white rounded-2xl shadow-xs border border-line p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-bold text-ink flex items-center gap-2">
-                <Zap size={18} className="text-amber-500" />
+                <Zap size={18} className="text-gold-strong" />
                 Công cụ nhanh
               </h2>
             </div>
@@ -213,7 +213,7 @@ export function SellerHomePage() {
                   to={action.to}
                   className="group flex items-center gap-3.5 p-3.5 rounded-xl border border-line hover:border-accent/40 hover:bg-accent/5 transition-all shadow-2xs"
                 >
-                  <div className="p-2.5 rounded-xl bg-slate-100 group-hover:bg-accent group-hover:text-white text-ink transition-colors shrink-0">
+                  <div className="p-2.5 rounded-xl bg-paper-emit group-hover:bg-accent group-hover:text-white text-ink transition-colors shrink-0">
                     <action.icon size={20} />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -246,13 +246,13 @@ export function SellerHomePage() {
               {analytics?.topProducts && analytics.topProducts.length > 0 ? (
                 analytics.topProducts.slice(0, 4).map((p, i) => {
                   const rankColors = [
-                    "bg-amber-100 text-amber-800 border-amber-300",
-                    "bg-slate-100 text-slate-700 border-slate-300",
-                    "bg-orange-100 text-orange-800 border-orange-300",
-                    "bg-gray-100 text-gray-700 border-gray-200"
+                    "bg-gold-soft text-gold-strong border-gold/30",
+                    "bg-paper-emit text-ink border-line-strong",
+                    "bg-gold-soft text-gold-strong border-gold/30",
+                    "bg-paper-emit text-ink border-line"
                   ];
                   return (
-                    <div key={i} className="flex items-center gap-3 p-2.5 hover:bg-stone-50/80 rounded-xl border border-transparent hover:border-line transition-all">
+                    <div key={i} className="flex items-center gap-3 p-2.5 hover:bg-paper-emit/80 rounded-xl border border-transparent hover:border-line transition-all">
                       <div className={clsx("w-7 h-7 rounded-lg border font-black text-sm flex items-center justify-center shrink-0 shadow-2xs", rankColors[i] || rankColors[3])}>
                         #{i + 1}
                       </div>

@@ -31,9 +31,9 @@ const fmt = (iso: string) =>
   new Date(iso).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
 
 const REG_LABEL: Record<Registration['status'], { text: string; cls: string }> = {
-  PENDING: { text: 'Chờ duyệt', cls: 'bg-yellow-50 text-yellow-700' },
-  APPROVED: { text: 'Đã duyệt', cls: 'bg-green-50 text-green-700' },
-  REJECTED: { text: 'Từ chối', cls: 'bg-red-50 text-red-700' },
+  PENDING: { text: 'Chờ duyệt', cls: 'bg-gold-soft text-gold-strong' },
+  APPROVED: { text: 'Đã duyệt', cls: 'bg-success/10 text-success' },
+  REJECTED: { text: 'Từ chối', cls: 'bg-accent-soft text-accent' },
   WITHDRAWN: { text: 'Đã rút', cls: 'bg-paper-emit text-ink-soft' },
   CANCELLED: { text: 'Chiến dịch hủy', cls: 'bg-paper-emit text-ink-soft' },
 };
@@ -84,7 +84,7 @@ export function SellerCampaignsPage() {
                     <h3 className="font-semibold text-ink">{c.name}</h3>
                     <p className="text-sm text-ink-soft">/events/{c.slug}</p>
                   </div>
-                  <span className={clsx('rounded-full px-2.5 py-0.5 text-sm font-medium', c.status === 'RUNNING' ? 'bg-green-50 text-green-700' : 'bg-blue-50 text-blue-700')}>
+                  <span className={clsx('rounded-full px-2.5 py-0.5 text-sm font-medium', c.status === 'RUNNING' ? 'bg-success/10 text-success' : 'bg-paper-emit text-ink')}>
                     {c.status === 'RUNNING' ? 'Đang chạy' : 'Sắp diễn ra'}
                   </span>
                 </div>
@@ -280,7 +280,7 @@ function RegisterDialog({ campaign, onClose }: { campaign: Campaign; onClose: ()
           </label>
         </div>
 
-        {hint.length > 0 && <p className="rounded-lg bg-yellow-50 px-3 py-2 text-sm text-yellow-800">{hint.join(' ')}</p>}
+        {hint.length > 0 && <p className="rounded-lg bg-gold-soft px-3 py-2 text-sm text-gold-strong">{hint.join(' ')}</p>}
 
         <div className="flex justify-end gap-2">
           <Button variant="ghost" className="btn--sm" disabled={submit.isPending} onClick={onClose}>

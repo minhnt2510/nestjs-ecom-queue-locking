@@ -89,12 +89,12 @@ function QuickEditGrid() {
     clsx(
       'h-7 w-full rounded-lg border px-2 text-sm tabular-nums outline-none focus:border-accent',
       'text-right',
-      edits[row.skuId] && field in edits[row.skuId] ? 'border-amber-400 bg-amber-50' : 'border-line bg-white',
+      edits[row.skuId] && field in edits[row.skuId] ? 'border-gold bg-gold-soft' : 'border-line bg-white',
     );
 
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-xs">
-      <div className="flex flex-col gap-3 border-b border-line bg-stone-50/60 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-line bg-paper-emit/60 p-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-3">
           <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Tìm tên, phân loại, mã SKU…" />
           <label className="flex items-center gap-1.5 text-sm text-ink-soft">
@@ -115,7 +115,7 @@ function QuickEditGrid() {
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-line bg-stone-50/90 text-xs font-semibold uppercase tracking-wider text-ink-soft/80">
+          <thead className="border-b border-line bg-paper-emit/90 text-xs font-semibold uppercase tracking-wider text-ink-soft/80">
             <tr>
               <th className="px-3 py-2.5">Sản phẩm / phân loại</th>
               <th className="w-32 px-3 py-2.5 text-right">Giá</th>
@@ -127,7 +127,7 @@ function QuickEditGrid() {
             {rows.map((row) => {
               const low = row.stock <= 5;
               return (
-                <tr key={row.skuId} className={clsx(edits[row.skuId] && 'bg-amber-50/30')}>
+                <tr key={row.skuId} className={clsx(edits[row.skuId] && 'bg-gold-soft/30')}>
                   <td className="px-3 py-2">
                     <Link to={`/seller/products/${row.productId}/edit`} className="font-semibold text-ink hover:underline">
                       {row.productName}
@@ -135,7 +135,7 @@ function QuickEditGrid() {
                     <p className="text-xs text-ink-soft">
                       {row.value} · #{row.skuId}
                       {!row.isPublic && ' · đang ẩn'}
-                      {low && <span className="ml-1 font-semibold text-rose-700">· sắp hết</span>}
+                      {low && <span className="ml-1 font-semibold text-accent">· sắp hết</span>}
                     </p>
                   </td>
                   {(['price', 'stock'] as const).map((f) => (
@@ -167,7 +167,7 @@ function QuickEditGrid() {
         </table>
         {!rows.length && <p className="p-10 text-center text-sm text-ink-soft">{skusQuery.isPending ? 'Đang tải…' : 'Không có SKU phù hợp'}</p>}
       </div>
-      <div className="flex items-center justify-between border-t border-line bg-stone-50/50 px-4 py-2.5 text-sm text-ink-soft">
+      <div className="flex items-center justify-between border-t border-line bg-paper-emit/50 px-4 py-2.5 text-sm text-ink-soft">
         <span>{skusQuery.data?.total ?? 0} SKU · ô vàng là ô đã sửa, chưa lưu</span>
         {(skusQuery.data?.total ?? 0) > PAGE && (
           <Pagination page={page} totalPages={Math.ceil((skusQuery.data?.total ?? 0) / PAGE)} onPage={setPage} />
@@ -176,14 +176,14 @@ function QuickEditGrid() {
 
       {preview && (
         <Dialog open title={`Xem trước: ${preview.changedSkus} SKU thay đổi`} onClose={() => setPreview(null)}>
-          {!preview.valid && <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">Còn dòng lỗi. Sửa các dòng đỏ rồi xem trước lại; chưa ghi gì.</p>}
+          {!preview.valid && <p className="mt-3 rounded-lg bg-accent-soft px-3 py-2 text-sm text-accent">Còn dòng lỗi. Sửa các dòng đỏ rồi xem trước lại; chưa ghi gì.</p>}
           <ul className="mt-3 max-h-80 space-y-2 overflow-y-auto text-sm">
             {preview.rows
               .filter((r) => r.diff.length || !r.ok)
               .map((r) => {
                 const row = byId.get(r.skuId);
                 return (
-                  <li key={r.skuId} className={clsx('rounded-lg px-3 py-2', r.ok ? 'bg-stone-50' : 'bg-rose-50')}>
+                  <li key={r.skuId} className={clsx('rounded-lg px-3 py-2', r.ok ? 'bg-paper-emit' : 'bg-accent-soft')}>
                     <p className="font-semibold">
                       {row ? `${row.productName} — ${row.value}` : `SKU #${r.skuId}`}
                     </p>
@@ -194,7 +194,7 @@ function QuickEditGrid() {
                       </p>
                     ))}
                     {r.errors.map((e) => (
-                      <p key={e} className="text-sm font-semibold text-rose-700">{e}</p>
+                      <p key={e} className="text-sm font-semibold text-accent">{e}</p>
                     ))}
                   </li>
                 );

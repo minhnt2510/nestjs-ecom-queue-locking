@@ -7,7 +7,7 @@ export function FreeshipPage() {
       slug="freeship"
       title="Miễn Phí Ship"
       subtitle="Sản phẩm từ các shop tham gia chương trình vận chuyển ưu đãi."
-      gradient="from-teal-500 to-emerald-600"
+      gradient="bg-ink"
     />
   );
 }

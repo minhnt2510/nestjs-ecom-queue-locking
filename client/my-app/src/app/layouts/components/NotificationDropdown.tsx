@@ -59,16 +59,16 @@ export function NotificationDropdown() {
   const getNotificationIcon = (type: string, title: string) => {
     const t = (type + ' ' + title).toUpperCase();
     if (t.includes('ORDER') || t.includes('ĐƠN HÀNG')) {
-      return { icon: ShoppingBag, color: 'text-blue-600', bg: 'bg-blue-50 border-blue-100' };
+      return { icon: ShoppingBag, color: 'text-ink', bg: 'bg-paper-emit border-line' };
     }
     if (t.includes('WALLET') || t.includes('DOANH THU') || t.includes('FINANCE')) {
-      return { icon: CircleDollarSign, color: 'text-emerald-600', bg: 'bg-emerald-50 border-emerald-100' };
+      return { icon: CircleDollarSign, color: 'text-success', bg: 'bg-success/10 border-success/30' };
     }
     if (t.includes('FOLLOW') || t.includes('THEO DÕI') || t.includes('USER')) {
-      return { icon: UserCheck, color: 'text-purple-600', bg: 'bg-purple-50 border-purple-100' };
+      return { icon: UserCheck, color: 'text-ink', bg: 'bg-paper-emit border-line' };
     }
     if (t.includes('ALERT') || t.includes('CẢNH BÁO') || t.includes('STOCK')) {
-      return { icon: AlertTriangle, color: 'text-amber-600', bg: 'bg-amber-50 border-amber-100' };
+      return { icon: AlertTriangle, color: 'text-gold-strong', bg: 'bg-gold-soft border-gold/30' };
     }
     return { icon: Sparkles, color: 'text-accent', bg: 'bg-accent/10 border-accent/20' };
   };
@@ -101,12 +101,12 @@ export function NotificationDropdown() {
       trigger={({ toggle }) => (
         <button
           onClick={toggle}
-          className="relative flex h-9 w-9 items-center justify-center rounded-full text-ink-soft hover:bg-stone-100 hover:text-accent transition-colors"
+          className="relative flex h-9 w-9 items-center justify-center rounded-full text-ink-soft hover:bg-paper-emit hover:text-accent transition-colors"
           title="Thông báo"
         >
           <Bell size={19} />
           {unreadCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black text-white shadow-xs animate-pulse">
+            <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-black text-white shadow-xs animate-pulse">
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>
           )}
@@ -117,7 +117,7 @@ export function NotificationDropdown() {
       {({ close }) => (
         <div className="w-80 sm:w-96 rounded-2xl border border-line bg-white shadow-2xl overflow-hidden">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-line p-3.5 bg-stone-50/80">
+          <div className="flex items-center justify-between border-b border-line p-3.5 bg-paper-emit/80">
             <div className="flex items-center gap-2">
               <h3 className="font-bold text-sm text-ink">Thông báo</h3>
               {unreadCount > 0 && (
@@ -170,7 +170,7 @@ export function NotificationDropdown() {
                       close();
                     }}
                     className={clsx(
-                      'group flex items-start gap-3 p-3.5 text-xs transition-colors hover:bg-stone-50 relative',
+                      'group flex items-start gap-3 p-3.5 text-xs transition-colors hover:bg-paper-emit relative',
                       !n.isRead ? 'bg-accent/5 font-medium' : 'bg-white'
                     )}
                   >
@@ -200,7 +200,7 @@ export function NotificationDropdown() {
           </div>
 
           {/* Footer */}
-          <div className="border-t border-line p-2.5 bg-stone-50/50 text-center">
+          <div className="border-t border-line p-2.5 bg-paper-emit/50 text-center">
             <Link
               to="/notifications"
               onClick={close}

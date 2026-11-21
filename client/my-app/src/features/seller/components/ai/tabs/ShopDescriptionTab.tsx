@@ -58,7 +58,7 @@ export function ShopDescriptionTab({ engine }: { engine: AiEngine }) {
       {/* Form Card */}
       <div className="rounded-2xl border border-line bg-white p-6 shadow-xs">
         <div className="flex items-center gap-2.5 border-b border-line pb-4 mb-5">
-          <div className="p-2 rounded-xl bg-purple-50 text-purple-600 border border-purple-200">
+          <div className="p-2 rounded-xl bg-paper-emit text-ink border border-line">
             <Store size={18} />
           </div>
           <div>
@@ -118,7 +118,7 @@ export function ShopDescriptionTab({ engine }: { engine: AiEngine }) {
       <div className="rounded-2xl border border-line bg-white p-6 shadow-xs flex flex-col">
         <div className="flex items-center justify-between border-b border-line pb-4 mb-5">
           <div className="flex items-center gap-2">
-            <Sparkles size={18} className="text-purple-500" />
+            <Sparkles size={18} className="text-ink-soft" />
             <h2 className="text-sm font-bold text-ink">Bộ mô tả thương hiệu AI</h2>
           </div>
           {result && <CopyButton text={`${result.tagline}\n\n${result.description}`} label="Sao chép tất cả" />}
@@ -129,7 +129,7 @@ export function ShopDescriptionTab({ engine }: { engine: AiEngine }) {
         ) : result ? (
           <div className="space-y-5 flex-1 overflow-y-auto">
             {/* Tagline / Slogan Hero */}
-            <div className="rounded-2xl bg-stone-900 p-5 text-center text-white shadow-xs">
+            <div className="rounded-2xl bg-ink p-5 text-center text-white shadow-xs">
               <span className="text-[11px] uppercase font-bold text-gold tracking-wider">
                 Slogan đại diện Shop
               </span>
@@ -147,10 +147,10 @@ export function ShopDescriptionTab({ engine }: { engine: AiEngine }) {
                 <span className="text-sm font-semibold text-ink-soft">Chính sách cam kết</span>
                 <CopyButton text={result.policies.join("\n")} />
               </div>
-              <div className="space-y-1.5 p-3 rounded-xl bg-stone-50 border border-line">
+              <div className="space-y-1.5 p-3 rounded-xl bg-paper-emit border border-line">
                 {result.policies.map((p, i) => (
                   <div key={i} className="flex items-start gap-2 text-sm text-ink font-medium">
-                    <CheckCircle2 size={13} className="mt-0.5 shrink-0 text-emerald-600" />
+                    <CheckCircle2 size={13} className="mt-0.5 shrink-0 text-success" />
                     <span>{p}</span>
                   </div>
                 ))}

@@ -59,6 +59,7 @@ export const sellerPostResponseSchema = z.object({
     }),
   ),
   likesCount: z.number(),
+  commentsCount: z.number().optional(),
   liked: z.boolean().optional(),
   deletedAt: z.coerce.string().nullable(),
   createdAt: z.coerce.string(),
@@ -117,3 +118,11 @@ export const exploreSellerSchema = z.object({
   isFollowing: z.boolean(),
 });
 export class ExploreSellerDto extends createZodDto(exploreSellerSchema) {}
+
+// ── Bình luận bài đăng ───────────────────────────────────────────────────────
+export const createPostCommentSchema = z
+  .object({ content: z.string().trim().min(1).max(500) })
+  .strict();
+export class CreatePostCommentDto extends createZodDto(
+  createPostCommentSchema,
+) {}

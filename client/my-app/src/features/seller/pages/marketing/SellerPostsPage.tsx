@@ -138,14 +138,14 @@ export function SellerPostsPage() {
             <div className="space-y-4 py-4">
               {[1, 2].map((i) => (
                 <div key={i} className="animate-pulse rounded-2xl border border-line p-5 space-y-3 bg-white">
-                  <div className="h-4 w-1/4 rounded bg-stone-100" />
-                  <div className="h-14 w-full rounded bg-stone-100" />
+                  <div className="h-4 w-1/4 rounded bg-paper-emit" />
+                  <div className="h-14 w-full rounded bg-paper-emit" />
                 </div>
               ))}
             </div>
           ) : filteredPosts.length === 0 ? (
             <div className="rounded-2xl border border-line bg-white p-12 text-center shadow-xs">
-              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-stone-100 text-ink-soft mx-auto mb-3">
+              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-paper-emit text-ink-soft mx-auto mb-3">
                 <Rss size={24} />
               </div>
               <p className="text-sm font-bold text-ink">
@@ -181,7 +181,7 @@ export function SellerPostsPage() {
                     )}
                   >
                     {/* Post Card Header */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-stone-50/50 px-4 py-3 sm:px-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper-emit/50 px-4 py-3 sm:px-5">
                       <div className="flex items-center gap-2.5 flex-wrap">
                         <span className="text-xs font-mono text-ink-soft">
                           {formatDateTime(post.createdAt)}
@@ -204,7 +204,7 @@ export function SellerPostsPage() {
                         <button
                           type="button"
                           onClick={() => setDeletingPostId(post.id)}
-                          className="inline-flex items-center justify-center p-1.5 rounded-lg text-ink-soft hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                          className="inline-flex items-center justify-center p-1.5 rounded-lg text-ink-soft hover:bg-accent-soft hover:text-accent transition-colors"
                           title="Xóa bài viết"
                         >
                           <Trash2 size={13} />
@@ -232,7 +232,7 @@ export function SellerPostsPage() {
                           {post.images.map((img, i) => (
                             <div
                               key={i}
-                              className="aspect-[4/3] rounded-xl overflow-hidden border border-line bg-stone-100"
+                              className="aspect-[4/3] rounded-xl overflow-hidden border border-line bg-paper-emit"
                             >
                               <img
                                 src={img}
@@ -252,7 +252,7 @@ export function SellerPostsPage() {
                         </p>
                       )}
                       {product && (
-                        <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-line bg-stone-50/70 max-w-md hover:border-accent/40 transition-colors">
+                        <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-line bg-paper-emit/70 max-w-md hover:border-accent/40 transition-colors">
                           <div className="flex items-center gap-3 min-w-0">
                             {productImg ? (
                               <img
@@ -261,7 +261,7 @@ export function SellerPostsPage() {
                                 className="h-10 w-10 rounded-lg object-cover border border-line shrink-0"
                               />
                             ) : (
-                              <div className="h-10 w-10 rounded-lg bg-stone-200 border border-line grid place-items-center shrink-0">
+                              <div className="h-10 w-10 rounded-lg bg-line border border-line grid place-items-center shrink-0">
                                 <ShoppingBag size={16} className="text-ink-soft" />
                               </div>
                             )}
@@ -288,10 +288,10 @@ export function SellerPostsPage() {
                     </div>
 
                     {/* Post Card Footer */}
-                    <div className="flex items-center justify-between px-4 py-2.5 border-t border-line bg-stone-50/40 text-sm text-ink-soft">
+                    <div className="flex items-center justify-between px-4 py-2.5 border-t border-line bg-paper-emit/40 text-sm text-ink-soft">
                       <div className="flex items-center gap-4">
                         <span className="flex items-center gap-1.5 font-medium">
-                          <Heart size={14} className="text-rose-500 fill-rose-500/20 shrink-0" />
+                          <Heart size={14} className="text-accent fill-accent/20 shrink-0" />
                           <span>{post.likesCount || 0} yêu thích</span>
                         </span>
                       </div>
@@ -324,10 +324,10 @@ export function SellerPostsPage() {
 
             <div className="grid grid-cols-2 gap-2.5">
               {/* Stat 1 */}
-              <div className="p-3 rounded-xl bg-stone-50 border border-line/70">
+              <div className="p-3 rounded-xl bg-paper-emit border border-line/70">
                 <div className="flex items-center justify-between text-xs font-bold text-ink-soft mb-1">
                   <span>Bài viết</span>
-                  <span className="p-1.5 rounded-lg bg-rose-50 text-accent">
+                  <span className="p-1.5 rounded-lg bg-accent-soft text-accent">
                     <Rss size={14} />
                   </span>
                 </div>
@@ -335,42 +335,42 @@ export function SellerPostsPage() {
               </div>
 
               {/* Stat 3 */}
-              <div className="p-3 rounded-xl bg-stone-50 border border-line/70">
+              <div className="p-3 rounded-xl bg-paper-emit border border-line/70">
                 <div className="flex items-center justify-between text-xs font-bold text-ink-soft mb-1">
                   <span>Yêu thích</span>
-                  <span className="p-1.5 rounded-lg bg-rose-50 text-rose-600">
+                  <span className="p-1.5 rounded-lg bg-accent-soft text-accent">
                     <Heart size={14} />
                   </span>
                 </div>
-                <div className="tnum text-xl font-extrabold text-rose-600 tracking-tight">{totalLikes}</div>
+                <div className="tnum text-xl font-extrabold text-accent tracking-tight">{totalLikes}</div>
               </div>
 
               {/* Stat 4 */}
-              <div className="p-3 rounded-xl bg-stone-50 border border-line/70">
+              <div className="p-3 rounded-xl bg-paper-emit border border-line/70">
                 <div className="flex items-center justify-between text-xs font-bold text-ink-soft mb-1">
                   <span>SP đính kèm</span>
-                  <span className="p-1.5 rounded-lg bg-blue-50 text-blue-600">
+                  <span className="p-1.5 rounded-lg bg-paper-emit text-ink">
                     <ShoppingBag size={14} />
                   </span>
                 </div>
-                <div className="tnum text-xl font-extrabold text-blue-700 tracking-tight">{attachedProductsCount}</div>
+                <div className="tnum text-xl font-extrabold text-ink tracking-tight">{attachedProductsCount}</div>
               </div>
             </div>
           </div>
 
           {/* Seller Tips Card */}
-          <div className="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-4 space-y-2.5">
-            <h4 className="text-sm font-bold text-amber-900 flex items-center gap-2">
-              <Lightbulb size={15} className="text-amber-600 shrink-0" />
+          <div className="rounded-2xl border border-gold/30 bg-gold-soft/50 p-4 space-y-2.5">
+            <h4 className="text-sm font-bold text-gold-strong flex items-center gap-2">
+              <Lightbulb size={15} className="text-gold-strong shrink-0" />
               <span>Mẹo tăng tương tác</span>
             </h4>
-            <ul className="space-y-2 text-sm text-amber-900/80 leading-relaxed">
+            <ul className="space-y-2 text-sm text-gold-strong/80 leading-relaxed">
               <li className="flex items-start gap-2">
-                <span className="text-amber-600 font-bold">•</span>
+                <span className="text-gold-strong font-bold">•</span>
                 <span>Bài đăng có đính kèm sản phẩm sở hữu tỷ lệ chốt đơn cao hơn 40%.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-amber-600 font-bold">•</span>
+                <span className="text-gold-strong font-bold">•</span>
                 <span>Thường xuyên ghim các chương trình ưu đãi lớn lên đầu bảng tin.</span>
               </li>
             </ul>
@@ -393,7 +393,7 @@ export function SellerPostsPage() {
       {deletingPostId !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-line">
-            <div className="flex items-center gap-3 text-rose-600 mb-3">
+            <div className="flex items-center gap-3 text-accent mb-3">
               <AlertTriangle size={22} />
               <h3 className="font-bold text-base text-ink">Xác nhận xóa bài đăng?</h3>
             </div>
@@ -404,7 +404,7 @@ export function SellerPostsPage() {
               <button
                 type="button"
                 onClick={() => setDeletingPostId(null)}
-                className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-stone-50 transition-colors"
+                className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-paper-emit transition-colors"
               >
                 Hủy bỏ
               </button>
@@ -412,7 +412,7 @@ export function SellerPostsPage() {
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={deleteMutation.isPending}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white hover:bg-rose-700 transition-colors disabled:opacity-50 shadow-2xs"
+                className="rounded-xl bg-accent px-4 py-2 text-sm font-bold text-white hover:bg-accent-strong transition-colors disabled:opacity-50 shadow-2xs"
               >
                 {deleteMutation.isPending ? 'Đang xóa...' : 'Xóa bài viết'}
               </button>

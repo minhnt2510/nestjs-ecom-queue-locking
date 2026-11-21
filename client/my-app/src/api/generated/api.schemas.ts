@@ -230,6 +230,14 @@ export interface UpdateSellerPostDto {
   isPinned?: boolean;
 }
 
+export interface CreatePostCommentDto {
+  /**
+     * @minLength 1
+     * @maxLength 500
+     */
+  content: string;
+}
+
 export type AuthControllerLoginBody = {
   /** @pattern ^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$ */
   email: string;
@@ -2241,61 +2249,50 @@ export type ManageProductControllerModerateBody = {
   note?: string;
 };
 
-export type CartControllerGetCart200ItemItemsItemSkuProductTranslationsItemLanguage = {
-  id: number;
+export type CartControllerGetCart200ItemItemsItemSkuProductSellerShop = {
   name: string;
-  code: string;
-};
+} | null;
 
-export type CartControllerGetCart200ItemItemsItemSkuProductTranslationsItem = {
+export type CartControllerGetCart200ItemItemsItemSkuProductSeller = {
   id: number;
   name: string;
-  description: string;
-  language: CartControllerGetCart200ItemItemsItemSkuProductTranslationsItemLanguage;
-};
-
-export type CartControllerGetCart200ItemItemsItemSkuProductBrandTranslationsItemLanguage = {
-  id: number;
-  name: string;
-  code: string;
-};
-
-export type CartControllerGetCart200ItemItemsItemSkuProductBrandTranslationsItem = {
-  id: number;
-  name: string;
-  description: string;
-  language: CartControllerGetCart200ItemItemsItemSkuProductBrandTranslationsItemLanguage;
+  shop: CartControllerGetCart200ItemItemsItemSkuProductSellerShop;
 };
 
 export type CartControllerGetCart200ItemItemsItemSkuProductBrand = {
   id: number;
-  logo: string;
-  translations: CartControllerGetCart200ItemItemsItemSkuProductBrandTranslationsItem[];
+  name: string;
+  logo: string | null;
 };
 
 export type CartControllerGetCart200ItemItemsItemSkuProduct = {
   id: number;
-  sku: string;
+  sellerId: number;
+  name: string;
   isPublic: boolean;
-  translations: CartControllerGetCart200ItemItemsItemSkuProductTranslationsItem[];
+  variants: unknown;
+  seller: CartControllerGetCart200ItemItemsItemSkuProductSeller;
   brand: CartControllerGetCart200ItemItemsItemSkuProductBrand;
 };
 
 export type CartControllerGetCart200ItemItemsItemSku = {
   id: number;
+  productId: number;
   value: string;
   price: number;
   stock: number;
-  images: unknown;
+  image: string | null;
+  optionIds: number[];
   product: CartControllerGetCart200ItemItemsItemSkuProduct;
 };
 
 export type CartControllerGetCart200ItemItemsItem = {
   id: number;
+  userId: number;
+  skuId: number;
   quantity: number;
+  lockedPaymentIntentId: number | null;
   promotionPercent: number | null;
-  createdAt: string;
-  updatedAt: string;
   sku: CartControllerGetCart200ItemItemsItemSku;
 };
 
@@ -5827,6 +5824,10 @@ export type AddressControllerUpdate200 = {
 export type SellerSocialControllerMyPostsParams = {
 page: string;
 limit: string;
+};
+
+export type SellerSocialControllerListCommentsParams = {
+cursor: string;
 };
 
 export type SellerSocialControllerPostsParams = {

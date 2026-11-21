@@ -1,3 +1,4 @@
+import type { Prisma } from '../../../../generated/prisma/client.js';
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import {
@@ -266,19 +267,15 @@ Trả về JSON DUY NHẤT:
     );
 
     // ─── BƯỚC 2: RAG Database Retrieval (2-Tier Precise Matching) ───
-    const priceCondition: any = {};
+    const priceCondition: Prisma.IntFilter = {};
     if (intent.minPrice) priceCondition.gte = intent.minPrice;
     if (intent.maxPrice) priceCondition.lte = intent.maxPrice;
 
     // Tầng 1: Ưu tiên tuyệt đối tìm theo TÊN sản phẩm và DANH MỤC sản phẩm
-    const primaryConditions: any[] = [];
+    const primaryConditions: Prisma.ProductWhereInput[] = [];
     for (const kw of refinedKeywords) {
       primaryConditions.push(
-        {
-          translations: {
-            some: { name: { contains: kw, mode: 'insensitive' } },
-          },
-        },
+        { name: { contains: kw, mode: 'insensitive' } },
         {
           categoryIds: {
             hasSome: await this.categoryIdsByName(kw, 'contains'),
@@ -310,19 +307,27 @@ Trả về JSON DUY NHẤT:
           take: 1,
         },
       },
-      take: 8,
+      take: 30,
       orderBy: { createdAt: 'desc' },
     });
+    // Xếp sản phẩm khớp nhiều từ khóa trong tên lên trước, giữ 8 kết quả tốt nhất
+    const hits = (name: string) => {
+      const n = name.toLowerCase();
+      return refinedKeywords.filter((k) => n.includes(k.toLowerCase())).length;
+    };
+    matchedProducts = matchedProducts
+      .map((p, i) => ({ p, i, h: hits(p.name) }))
+      .sort((a, b) => b.h - a.h || a.i - b.i)
+      .slice(0, 8)
+      .map((x) => x.p);
 
     // Tầng 2: Nếu không tìm thấy theo tên & danh mục, mới mở rộng sang mô tả (với từ khóa >= 4 ký tự)
     if (matchedProducts.length === 0 && refinedKeywords.length > 0) {
-      const descConditions: any[] = [];
+      const descConditions: Prisma.ProductWhereInput[] = [];
       for (const kw of refinedKeywords) {
         if (kw.length >= 4) {
           descConditions.push({
-            translations: {
-              some: { description: { contains: kw, mode: 'insensitive' } },
-            },
+            description: { contains: kw, mode: 'insensitive' },
           });
         }
       }

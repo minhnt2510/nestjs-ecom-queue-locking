@@ -105,12 +105,12 @@ export function ParcelMarker({ stage }: { stage: JourneyStage }) {
     // Dịch xuống nửa chiều cao để tâm biểu tượng nằm đúng toạ độ (ghim mặc định neo ở đáy).
     <div className="relative grid h-12 w-12 translate-y-1/2 place-items-center">
       {!delivered && (
-        <span className={clsx('absolute inset-1 rounded-full motion-safe:animate-ping', warning ? 'bg-amber-400/40' : 'bg-accent/35')} />
+        <span className={clsx('absolute inset-1 rounded-full motion-safe:animate-ping', warning ? 'bg-gold/40' : 'bg-accent/35')} />
       )}
       <span
         className={clsx(
           'relative grid h-10 w-10 place-items-center rounded-full border-2 border-white text-white shadow-lg',
-          delivered ? 'bg-success' : warning ? 'bg-amber-500' : 'bg-accent',
+          delivered ? 'bg-success' : warning ? 'bg-gold' : 'bg-accent',
         )}
       >
         <StageIcon stage={stage} size={18} />

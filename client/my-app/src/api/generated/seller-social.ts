@@ -28,10 +28,12 @@ import type {
 } from 'axios';
 
 import type {
+  CreatePostCommentDto,
   CreateSellerPostDto,
   SellerSocialControllerExploreSellersParams,
   SellerSocialControllerFeaturedSellersParams,
   SellerSocialControllerGetFeedParams,
+  SellerSocialControllerListCommentsParams,
   SellerSocialControllerMyPostsParams,
   SellerSocialControllerPostsParams,
   UpdateSellerPostDto
@@ -815,6 +817,282 @@ export function useSellerSocialControllerLikePost<TData = Awaited<ReturnType<typ
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getSellerSocialControllerLikePostQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const sellerSocialControllerListComments = (
+    id: number,
+    params: SellerSocialControllerListCommentsParams, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.get(
+      `/posts/${id}/comments`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+
+
+
+export const getSellerSocialControllerListCommentsQueryKey = (id: number,
+    params?: SellerSocialControllerListCommentsParams,) => {
+    return [
+    `/posts/${id}/comments`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSellerSocialControllerListCommentsQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerListComments>>, TError = AxiosError<unknown>>(id: number,
+    params: SellerSocialControllerListCommentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerListComments>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerListCommentsQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerListComments>>> = ({ signal }) => sellerSocialControllerListComments(id,params, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerListComments>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSocialControllerListCommentsQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerListComments>>>
+export type SellerSocialControllerListCommentsQueryError = AxiosError<unknown>
+
+
+export function useSellerSocialControllerListComments<TData = Awaited<ReturnType<typeof sellerSocialControllerListComments>>, TError = AxiosError<unknown>>(
+ id: number,
+    params: SellerSocialControllerListCommentsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerListComments>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerListComments>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerListComments>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerListComments<TData = Awaited<ReturnType<typeof sellerSocialControllerListComments>>, TError = AxiosError<unknown>>(
+ id: number,
+    params: SellerSocialControllerListCommentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerListComments>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerListComments>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerListComments>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerListComments<TData = Awaited<ReturnType<typeof sellerSocialControllerListComments>>, TError = AxiosError<unknown>>(
+ id: number,
+    params: SellerSocialControllerListCommentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerListComments>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerSocialControllerListComments<TData = Awaited<ReturnType<typeof sellerSocialControllerListComments>>, TError = AxiosError<unknown>>(
+ id: number,
+    params: SellerSocialControllerListCommentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerListComments>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerSocialControllerListCommentsQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const sellerSocialControllerAddComment = (
+    id: number,
+    createPostCommentDto: CreatePostCommentDto, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.post(
+      `/posts/${id}/comments`,
+      createPostCommentDto,options
+    );
+  }
+
+
+
+
+export const getSellerSocialControllerAddCommentQueryKey = (id: number,
+    createPostCommentDto?: CreatePostCommentDto,) => {
+    return [
+    'POST', `/posts/${id}/comments`, createPostCommentDto
+    ] as const;
+    }
+
+
+export const getSellerSocialControllerAddCommentQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerAddComment>>, TError = AxiosError<unknown>>(id: number,
+    createPostCommentDto: CreatePostCommentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerAddComment>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerAddCommentQueryKey(id,createPostCommentDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerAddComment>>> = ({ signal }) => sellerSocialControllerAddComment(id,createPostCommentDto, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerAddComment>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSocialControllerAddCommentQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerAddComment>>>
+export type SellerSocialControllerAddCommentQueryError = AxiosError<unknown>
+
+
+export function useSellerSocialControllerAddComment<TData = Awaited<ReturnType<typeof sellerSocialControllerAddComment>>, TError = AxiosError<unknown>>(
+ id: number,
+    createPostCommentDto: CreatePostCommentDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerAddComment>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerAddComment>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerAddComment>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerAddComment<TData = Awaited<ReturnType<typeof sellerSocialControllerAddComment>>, TError = AxiosError<unknown>>(
+ id: number,
+    createPostCommentDto: CreatePostCommentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerAddComment>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerAddComment>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerAddComment>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerAddComment<TData = Awaited<ReturnType<typeof sellerSocialControllerAddComment>>, TError = AxiosError<unknown>>(
+ id: number,
+    createPostCommentDto: CreatePostCommentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerAddComment>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerSocialControllerAddComment<TData = Awaited<ReturnType<typeof sellerSocialControllerAddComment>>, TError = AxiosError<unknown>>(
+ id: number,
+    createPostCommentDto: CreatePostCommentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerAddComment>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerSocialControllerAddCommentQueryOptions(id,createPostCommentDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const sellerSocialControllerDeleteComment = (
+    id: number,
+    commentId: number, options?: AxiosRequestConfig
+ ): Promise<AxiosResponse<void>> => {
+
+
+    return axios.default.delete(
+      `/posts/${id}/comments/${commentId}`,options
+    );
+  }
+
+
+
+
+export const getSellerSocialControllerDeleteCommentQueryKey = (id: number,
+    commentId: number,) => {
+    return [
+    'DELETE', `/posts/${id}/comments/${commentId}`
+    ] as const;
+    }
+
+
+export const getSellerSocialControllerDeleteCommentQueryOptions = <TData = Awaited<ReturnType<typeof sellerSocialControllerDeleteComment>>, TError = AxiosError<unknown>>(id: number,
+    commentId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerDeleteComment>>, TError, TData>>, axios?: AxiosRequestConfig}
+) => {
+
+const {query: queryOptions, axios: axiosOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellerSocialControllerDeleteCommentQueryKey(id,commentId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellerSocialControllerDeleteComment>>> = ({ signal }) => sellerSocialControllerDeleteComment(id,commentId, { signal, ...axiosOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && commentId !== null && commentId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerDeleteComment>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSocialControllerDeleteCommentQueryResult = NonNullable<Awaited<ReturnType<typeof sellerSocialControllerDeleteComment>>>
+export type SellerSocialControllerDeleteCommentQueryError = AxiosError<unknown>
+
+
+export function useSellerSocialControllerDeleteComment<TData = Awaited<ReturnType<typeof sellerSocialControllerDeleteComment>>, TError = AxiosError<unknown>>(
+ id: number,
+    commentId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerDeleteComment>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerDeleteComment>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerDeleteComment>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerDeleteComment<TData = Awaited<ReturnType<typeof sellerSocialControllerDeleteComment>>, TError = AxiosError<unknown>>(
+ id: number,
+    commentId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerDeleteComment>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSocialControllerDeleteComment>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSocialControllerDeleteComment>>
+        > , 'initialData'
+      >, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSellerSocialControllerDeleteComment<TData = Awaited<ReturnType<typeof sellerSocialControllerDeleteComment>>, TError = AxiosError<unknown>>(
+ id: number,
+    commentId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerDeleteComment>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSellerSocialControllerDeleteComment<TData = Awaited<ReturnType<typeof sellerSocialControllerDeleteComment>>, TError = AxiosError<unknown>>(
+ id: number,
+    commentId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sellerSocialControllerDeleteComment>>, TError, TData>>, axios?: AxiosRequestConfig}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSellerSocialControllerDeleteCommentQueryOptions(id,commentId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

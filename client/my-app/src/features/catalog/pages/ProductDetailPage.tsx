@@ -439,7 +439,7 @@ export function ProductDetailPage() {
                   ✏️ Quản lý & Chỉnh sửa sản phẩm này (Kênh Bán)
                 </Link>
               ) : (
-                <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-center text-xs font-medium text-amber-900 leading-relaxed">
+                <div className="rounded-xl border border-gold/30 bg-gold-soft/80 p-3.5 text-center text-xs font-medium text-gold-strong leading-relaxed">
                   ⚠️ <strong>Tài khoản Người bán (Seller):</strong> Bạn không thể đặt mua hàng trên sàn. Vui lòng sử dụng tài khoản Người mua nếu muốn mua sắm.
                 </div>
               )}
@@ -493,7 +493,7 @@ export function ProductDetailPage() {
                 {(shop as any).shopName}
               </Link>
               <div className="mt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-xs text-ink-soft">
-                <span>{(shop as any).shop?.vacationMode ? '🔴 Đang tạm nghỉ' : '🟢 Đang hoạt động'}</span>
+                <span>{(shop as any).shop?.vacationMode ? 'Đang tạm nghỉ' : 'Đang hoạt động'}</span>
                 <span>•</span>
                 <span className="flex items-center gap-1 font-semibold text-ink">
                   <MapPin size={13} className="text-accent" />

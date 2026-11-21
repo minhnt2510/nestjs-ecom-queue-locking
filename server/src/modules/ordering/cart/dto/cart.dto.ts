@@ -16,34 +16,36 @@ const updateCartItemSchema = z
   })
   .strict();
 
-const cartTranslationSchema = z.object({
-  id: z.number(),
-  name: z.string(),
-  description: z.string(),
-  language: z.object({ id: z.number(), name: z.string(), code: z.string() }),
-});
-
 const cartItemResponseSchema = z.object({
   id: z.number(),
+  userId: z.number(),
+  skuId: z.number(),
   quantity: z.number(),
+  lockedPaymentIntentId: z.number().nullable(),
   promotionPercent: z.number().nullable(),
-  createdAt: z.coerce.string(),
-  updatedAt: z.coerce.string(),
   sku: z.object({
     id: z.number(),
+    productId: z.number(),
     value: z.string(),
     price: z.number(),
     stock: z.number(),
-    images: z.any(),
+    image: z.string().nullable(),
+    optionIds: z.array(z.number()),
     product: z.object({
       id: z.number(),
-      sku: z.string(),
+      sellerId: z.number(),
+      name: z.string(),
       isPublic: z.boolean(),
-      translations: z.array(cartTranslationSchema),
+      variants: z.any(),
+      seller: z.object({
+        id: z.number(),
+        name: z.string(),
+        shop: z.object({ name: z.string() }).nullable(),
+      }),
       brand: z.object({
         id: z.number(),
-        logo: z.string(),
-        translations: z.array(cartTranslationSchema),
+        name: z.string(),
+        logo: z.string().nullable(),
       }),
     }),
   }),

@@ -31,6 +31,8 @@ export const envSchema = z.object({
   AWS_ACCESS_KEY_ID: z.string().optional(),
   AWS_SECRET_ACCESS_KEY: z.string().optional(),
   AWS_BUCKET: z.string().optional(),
+  /** Tùy chọn: CloudFront / tên miền riêng phục vụ ảnh trên S3 */
+  AWS_PUBLIC_URL: z.string().optional(),
   /** GĐ3: khóa ký webhook hãng vận chuyển mô phỏng (không đặt thì suy ra từ JWT_SECRET). */
   SHIPPING_SIM_SECRET: z.string().min(16).optional(),
   VNPAY_TMN_CODE: z.string().length(8).optional(),

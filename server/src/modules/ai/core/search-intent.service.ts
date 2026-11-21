@@ -149,19 +149,21 @@ export class SearchIntentService {
     }
 
     const matchedKnown = keywords.length > 0;
-    // Nếu không khớp từ khóa chuyên biệt, lấy các từ có nghĩa
+    // Nếu không khớp từ khóa chuyên biệt, lấy các từ có nghĩa (so khớp nguyên từ, không cắt giữa chữ)
     if (keywords.length === 0) {
-      const clean = text
-        .replace(/[?.,!]/g, '')
-        .replace(
-          /(?:tôi|toi|muốn|muon|tìm|tim|có|co|không|khong|ạ|a|giúp|giup|với|voi|bạn|ban|nào|nao|mình|minh|shop|xem|mua|cần|can|dưới|duoi|trên|tren|khoảng|khoang|dạng|dang|như|nhu|này|nay|\d+tr|\d+k)/gi,
+      const FILLER = new Set(
+        'tôi toi muốn muon tìm tim có co không khong ạ à giúp giup với voi bạn ban nào nao mình minh shop xem mua cần can dưới duoi trên tren khoảng khoang dạng dang như nhu này nay gợi goi ý y đi di cho của cua là la và va thì thi nhé nhe hả ha ơi oi giá gia tầm tam triệu trieu nghìn nghin ngàn ngan đồng dong k tr vnd'.split(
           ' ',
-        )
-        .trim();
-      const words = clean.split(/\s+/).filter((w) => w.length >= 2);
-      if (words.length > 0) {
-        keywords.push(words.join(' '));
-      }
+        ),
+      );
+      const words = text
+        .replace(/[?.,!;:()"']/g, ' ')
+        .split(/\s+/)
+        .map((w) => w.trim())
+        .filter(
+          (w) => w.length >= 2 && !FILLER.has(w) && !/^\d+(k|tr|m)?$/.test(w),
+        );
+      keywords.push(...new Set(words));
     }
 
     return { keywords, minPrice, maxPrice, matchedKnown };

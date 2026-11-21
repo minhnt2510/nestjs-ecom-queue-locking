@@ -24,28 +24,28 @@ const TABS = [
     label: "Nội dung sản phẩm",
     desc: "Viết bài chuẩn SEO",
     icon: FileText,
-    color: "text-rose-600 bg-rose-50 border-rose-200",
+    color: "text-accent bg-accent-soft border-accent/30",
   },
   {
     id: "price",
     label: "Gợi ý giá bán",
     desc: "Tối ưu biên lợi nhuận",
     icon: DollarSign,
-    color: "text-amber-600 bg-amber-50 border-amber-200",
+    color: "text-gold-strong bg-gold-soft border-gold/30",
   },
   {
     id: "chat",
     label: "Trả lời chat",
     desc: "Phản hồi khách 24/7",
     icon: MessageSquare,
-    color: "text-blue-600 bg-blue-50 border-blue-200",
+    color: "text-ink bg-paper-emit border-line",
   },
   {
     id: "shop",
     label: "Mô tả gian hàng",
     desc: "Slogan & định vị",
     icon: Store,
-    color: "text-purple-600 bg-purple-50 border-purple-200",
+    color: "text-ink bg-paper-emit border-line",
   },
 ] as const;
 
@@ -62,7 +62,7 @@ export function SellerAiPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-12">
       {/* ═══ AI Banner ═══ */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#1c1815] via-[#2d1215] to-[#8e0f12] p-6 text-white shadow-md border-b-2 border-gold/40">
+      <div className="relative overflow-hidden rounded-lg bg-ink p-6 text-white">
         {/* Background ambient glow */}
         <div className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-accent/20 blur-3xl" />
         <div className="pointer-events-none absolute left-1/3 -bottom-12 h-48 w-48 rounded-full bg-gold/10 blur-2xl" />
@@ -81,7 +81,7 @@ export function SellerAiPage() {
                   PRO AI
                 </span>
               </div>
-              <p className="mt-1 text-sm text-stone-300 max-w-2xl">
+              <p className="mt-1 text-sm text-ink-soft/60 max-w-2xl">
                 Tối ưu sản phẩm chuẩn SEO, định giá thị trường, phản hồi chat thông minh &amp; chẩn đoán sức khỏe gian hàng tự động.
               </p>
             </div>
@@ -90,8 +90,8 @@ export function SellerAiPage() {
           <div className="flex items-center gap-3 shrink-0">
             <div className="flex items-center gap-2 rounded-xl border border-white/20 bg-black/40 px-3.5 py-2 text-sm font-semibold text-white shadow-xs backdrop-blur-md">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-success"></span>
               </span>
               <Cpu size={14} className="text-gold" />
               <span>CKey · Qwen v2.5</span>

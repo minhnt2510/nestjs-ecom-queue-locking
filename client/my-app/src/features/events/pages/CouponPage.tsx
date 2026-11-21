@@ -7,7 +7,7 @@ export function CouponPage() {
       slug="coupon"
       title="Mã Giảm Giá"
       subtitle="Săn mã giảm giá từ các shop tham gia chương trình của sàn."
-      gradient="from-pink-500 to-rose-500"
+      gradient="bg-ink"
     />
   );
 }

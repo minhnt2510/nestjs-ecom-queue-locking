@@ -21,7 +21,7 @@ export function ZeroFeePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-12">
+    <div className="min-h-screen bg-paper-emit pb-12">
       <div className="bg-[#00bfa5] text-white overflow-hidden relative">
         <div className="absolute top-0 right-0 -mt-20 -mr-20 text-white/10">
           <Truck size={400} />
@@ -74,7 +74,7 @@ export function ZeroFeePage() {
                   </div>
                   <button 
                     onClick={() => copyCode(v.code, i)}
-                    className={`btn ${copiedIndex === i ? 'btn--primary bg-green-500 border-green-500 hover:bg-green-600' : 'btn--outline'} btn--sm`}
+                    className={`btn ${copiedIndex === i ? 'btn--primary bg-success border-success hover:bg-success' : 'btn--outline'} btn--sm`}
                   >
                     <span className="btn-label flex items-center gap-1.5">
                       {copiedIndex === i ? (

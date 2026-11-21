@@ -125,7 +125,9 @@ export function walletTransactionTypeLabel(type: string): string {
 
 export function imageUrl(url: string | null | undefined): string | undefined {
   if (!url) return undefined;
-  if (url.startsWith('http') || url.startsWith('blob:')) return url;
+  if (/^(https?:|blob:|data:)/.test(url)) return url;
+  // Ảnh demo (public/uploads/products|feed|brands...) do frontend phục vụ; chỉ file tải lên server mới đi qua API
+  if (!/^\/?uploads\/(\d{4}\/|evidence\/)/.test(url)) return url;
   return (import.meta.env.VITE_API_URL ?? 'http://localhost:3000') + (url.startsWith('/') ? '' : '/') + url;
 }
 

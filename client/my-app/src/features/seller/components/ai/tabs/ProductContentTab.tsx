@@ -56,7 +56,7 @@ export function ProductContentTab({ engine }: { engine: AiEngine }) {
       {/* Form Card */}
       <div className="rounded-2xl border border-line bg-white p-6 shadow-xs">
         <div className="flex items-center gap-2.5 border-b border-line pb-4 mb-5">
-          <div className="p-2 rounded-xl bg-rose-50 text-rose-600 border border-rose-200">
+          <div className="p-2 rounded-xl bg-accent-soft text-accent border border-accent/30">
             <FileText size={18} />
           </div>
           <div>
@@ -150,7 +150,7 @@ export function ProductContentTab({ engine }: { engine: AiEngine }) {
                 <span className="text-sm font-semibold text-ink-soft">Tags gợi ý</span>
                 <CopyButton text={result.tags.join(", ")} label="Copy Tags" />
               </div>
-              <div className="flex flex-wrap gap-1.5 p-3 rounded-xl bg-stone-50 border border-line">
+              <div className="flex flex-wrap gap-1.5 p-3 rounded-xl bg-paper-emit border border-line">
                 {result.tags.map((tag) => (
                   <span
                     key={tag}
@@ -169,10 +169,10 @@ export function ProductContentTab({ engine }: { engine: AiEngine }) {
                 <span className="text-sm font-semibold text-ink-soft">Điểm nổi bật</span>
                 <CopyButton text={result.highlights.join("\n")} />
               </div>
-              <div className="p-3.5 rounded-xl bg-amber-50/50 border border-amber-200/60 space-y-2">
+              <div className="p-3.5 rounded-xl bg-gold-soft/50 border border-gold/30 space-y-2">
                 {result.highlights.map((h, i) => (
                   <div key={i} className="flex items-start gap-2 text-sm font-medium text-ink">
-                    <Star size={13} className="mt-0.5 shrink-0 text-amber-500 fill-amber-400" />
+                    <Star size={13} className="mt-0.5 shrink-0 text-gold-strong fill-gold" />
                     <span>{h}</span>
                   </div>
                 ))}
