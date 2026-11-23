@@ -27,10 +27,6 @@ import type {
   AxiosResponse
 } from 'axios';
 
-import type {
-  MediaControllerGetPresignedUrlBody
-} from './api.schemas';
-
 
 
 
@@ -295,91 +291,6 @@ export function useMediaControllerEvidence<TData = Awaited<ReturnType<typeof med
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getMediaControllerEvidenceQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const mediaControllerGetPresignedUrl = (
-    mediaControllerGetPresignedUrlBody: MediaControllerGetPresignedUrlBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
-
-
-    return axios.default.post(
-      `/media/presigned-url`,
-      mediaControllerGetPresignedUrlBody,options
-    );
-  }
-
-
-
-
-export const getMediaControllerGetPresignedUrlQueryKey = (mediaControllerGetPresignedUrlBody?: MediaControllerGetPresignedUrlBody,) => {
-    return [
-    'POST', `/media/presigned-url`, mediaControllerGetPresignedUrlBody
-    ] as const;
-    }
-
-
-export const getMediaControllerGetPresignedUrlQueryOptions = <TData = Awaited<ReturnType<typeof mediaControllerGetPresignedUrl>>, TError = AxiosError<unknown>>(mediaControllerGetPresignedUrlBody: MediaControllerGetPresignedUrlBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mediaControllerGetPresignedUrl>>, TError, TData>>, axios?: AxiosRequestConfig}
-) => {
-
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getMediaControllerGetPresignedUrlQueryKey(mediaControllerGetPresignedUrlBody);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof mediaControllerGetPresignedUrl>>> = ({ signal }) => mediaControllerGetPresignedUrl(mediaControllerGetPresignedUrlBody, { signal, ...axiosOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof mediaControllerGetPresignedUrl>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type MediaControllerGetPresignedUrlQueryResult = NonNullable<Awaited<ReturnType<typeof mediaControllerGetPresignedUrl>>>
-export type MediaControllerGetPresignedUrlQueryError = AxiosError<unknown>
-
-
-export function useMediaControllerGetPresignedUrl<TData = Awaited<ReturnType<typeof mediaControllerGetPresignedUrl>>, TError = AxiosError<unknown>>(
- mediaControllerGetPresignedUrlBody: MediaControllerGetPresignedUrlBody, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof mediaControllerGetPresignedUrl>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof mediaControllerGetPresignedUrl>>,
-          TError,
-          Awaited<ReturnType<typeof mediaControllerGetPresignedUrl>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMediaControllerGetPresignedUrl<TData = Awaited<ReturnType<typeof mediaControllerGetPresignedUrl>>, TError = AxiosError<unknown>>(
- mediaControllerGetPresignedUrlBody: MediaControllerGetPresignedUrlBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mediaControllerGetPresignedUrl>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof mediaControllerGetPresignedUrl>>,
-          TError,
-          Awaited<ReturnType<typeof mediaControllerGetPresignedUrl>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMediaControllerGetPresignedUrl<TData = Awaited<ReturnType<typeof mediaControllerGetPresignedUrl>>, TError = AxiosError<unknown>>(
- mediaControllerGetPresignedUrlBody: MediaControllerGetPresignedUrlBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mediaControllerGetPresignedUrl>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
-export function useMediaControllerGetPresignedUrl<TData = Awaited<ReturnType<typeof mediaControllerGetPresignedUrl>>, TError = AxiosError<unknown>>(
- mediaControllerGetPresignedUrlBody: MediaControllerGetPresignedUrlBody, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mediaControllerGetPresignedUrl>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getMediaControllerGetPresignedUrlQueryOptions(mediaControllerGetPresignedUrlBody,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

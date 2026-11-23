@@ -28,7 +28,6 @@ import type {
 } from 'axios';
 
 import type {
-  ShopsControllerGetFeaturedShops200Item,
   ShopsControllerGetShop200,
   ShopsControllerSearchShops200Item,
   ShopsControllerSearchShopsParams
@@ -129,90 +128,6 @@ export function useShopsControllerSearchShops<TData = Awaited<ReturnType<typeof 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getShopsControllerSearchShopsQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const shopsControllerGetFeaturedShops = (
-     options?: AxiosRequestConfig
- ): Promise<AxiosResponse<ShopsControllerGetFeaturedShops200Item[]>> => {
-
-
-    return axios.default.get(
-      `/shops/featured`,options
-    );
-  }
-
-
-
-
-export const getShopsControllerGetFeaturedShopsQueryKey = () => {
-    return [
-    `/shops/featured`
-    ] as const;
-    }
-
-
-export const getShopsControllerGetFeaturedShopsQueryOptions = <TData = Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError, TData>>, axios?: AxiosRequestConfig}
-) => {
-
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getShopsControllerGetFeaturedShopsQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>> = ({ signal }) => shopsControllerGetFeaturedShops({ signal, ...axiosOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ShopsControllerGetFeaturedShopsQueryResult = NonNullable<Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>>
-export type ShopsControllerGetFeaturedShopsQueryError = AxiosError<unknown>
-
-
-export function useShopsControllerGetFeaturedShops<TData = Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError = AxiosError<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>,
-          TError,
-          Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useShopsControllerGetFeaturedShops<TData = Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>,
-          TError,
-          Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>
-        > , 'initialData'
-      >, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useShopsControllerGetFeaturedShops<TData = Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
-export function useShopsControllerGetFeaturedShops<TData = Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof shopsControllerGetFeaturedShops>>, TError, TData>>, axios?: AxiosRequestConfig}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getShopsControllerGetFeaturedShopsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

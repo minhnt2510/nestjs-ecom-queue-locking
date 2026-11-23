@@ -1,0 +1,32 @@
+import { Body, Controller, Get, Put } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { ZodSerializerDto } from 'nestjs-zod';
+import { CurrentUser } from '../../../../core/decorators/current-user.decorator.js';
+import type { AuthUser } from '../../../../core/guards/auth.guard.js';
+import {
+  ApiZodBody,
+  ApiZodOkResponse,
+} from '../../../../core/swagger/api-zod.decorators.js';
+import { ProfileResponseDto, UpdateProfileDto } from './dto/profile.dto.js';
+import { ProfileService } from './profile.service.js';
+
+@ApiTags('profile')
+@Controller('profile')
+export class ProfileController {
+  constructor(private readonly profileService: ProfileService) {}
+
+  @Get()
+  @ApiZodOkResponse(ProfileResponseDto)
+  @ZodSerializerDto(ProfileResponseDto)
+  getProfile(@CurrentUser() user: AuthUser) {
+    return this.profileService.getProfile(user.sub);
+  }
+
+  @Put()
+  @ApiZodBody(UpdateProfileDto)
+  @ApiZodOkResponse(ProfileResponseDto)
+  @ZodSerializerDto(ProfileResponseDto)
+  updateProfile(@CurrentUser() user: AuthUser, @Body() dto: UpdateProfileDto) {
+    return this.profileService.updateProfile(user.sub, dto);
+  }
+}

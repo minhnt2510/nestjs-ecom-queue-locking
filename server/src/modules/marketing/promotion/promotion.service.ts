@@ -50,15 +50,6 @@ export class PromotionService {
     return promotion;
   }
 
-  /** GĐ6: flash sale sinh từ chiến dịch sàn do sàn quản lý (rút/hủy qua chiến dịch), shop không sửa/xóa. */
-  private assertNotCampaign(promotion: { campaignId?: number | null }) {
-    if (promotion.campaignId) {
-      throw new BadRequestException(
-        'Khuyến mãi này thuộc chiến dịch của sàn, không sửa hoặc xóa ở đây được.',
-      );
-    }
-  }
-
   async findOne(id: number, userId: number, roleName: string) {
     return this.assertOwnership(id, userId, roleName);
   }
@@ -180,7 +171,6 @@ export class PromotionService {
     roleName: string,
   ) {
     const current = await this.assertOwnership(id, userId, roleName);
-    this.assertNotCampaign(current);
     const ownerId = current.sellerId;
     const merged: PromotionShape = {
       type: current.type,
@@ -319,7 +309,7 @@ export class PromotionService {
   }
 
   async remove(id: number, userId: number, roleName: string) {
-    this.assertNotCampaign(await this.assertOwnership(id, userId, roleName));
+    await this.assertOwnership(id, userId, roleName);
     return this.promotionRepository.softDelete(id);
   }
 

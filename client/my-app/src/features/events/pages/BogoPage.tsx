@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { Gift, Sparkles, ArrowRight } from "lucide-react";
 import { useProductControllerFindAll } from "@/api/hooks";
 import { formatVND, imageUrl } from "@/utils/format";
-import { CampaignEventBlock } from "@/features/events/components/CampaignEvent";
 
 const firstSkuImage = (skus: unknown) =>
   Array.isArray(skus)
@@ -44,10 +43,6 @@ export function BogoPage() {
         </div>
       </div>
 
-      {/* GĐ6.5: chiến dịch sàn slug bogo */}
-      <div className="max-w-7xl mx-auto px-4 mt-10">
-        <CampaignEventBlock slug="bogo" />
-      </div>
 
       <div className="max-w-7xl mx-auto px-4 mt-16">
         <div className="flex flex-col md:flex-row justify-between items-end mb-8 gap-4">

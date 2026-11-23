@@ -600,84 +600,6 @@ export type NotificationControllerBroadcastBody = {
   message: string;
 };
 
-export type ProfileControllerGetProfile200Role = typeof ProfileControllerGetProfile200Role[keyof typeof ProfileControllerGetProfile200Role];
-
-
-export const ProfileControllerGetProfile200Role = {
-  ADMIN: 'ADMIN',
-  SELLER: 'SELLER',
-  BUYER: 'BUYER',
-} as const;
-
-export type ProfileControllerGetProfile200 = {
-  id: number;
-  email: string;
-  name: string;
-  phone: string;
-  shopName?: string | null;
-  avatar?: string | null;
-  status: string;
-  role: ProfileControllerGetProfile200Role;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type ProfileControllerUpdateProfileBody = {
-  /** @minLength 1 */
-  name?: string;
-  /**
-     * @minLength 10
-     * @maxLength 15
-     */
-  phone?: string;
-  avatar?: string;
-  /** @minLength 1 */
-  shopName?: string;
-};
-
-export type ProfileControllerUpdateProfile200Role = typeof ProfileControllerUpdateProfile200Role[keyof typeof ProfileControllerUpdateProfile200Role];
-
-
-export const ProfileControllerUpdateProfile200Role = {
-  ADMIN: 'ADMIN',
-  SELLER: 'SELLER',
-  BUYER: 'BUYER',
-} as const;
-
-export type ProfileControllerUpdateProfile200 = {
-  id: number;
-  email: string;
-  name: string;
-  phone: string;
-  shopName?: string | null;
-  avatar?: string | null;
-  status: string;
-  role: ProfileControllerUpdateProfile200Role;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type ProfileControllerGetShopSettings200 = {
-  id: number;
-  shopName?: string | null;
-  address?: string | null;
-  citizenId?: string | null;
-};
-
-export type ProfileControllerUpdateShopSettingsBody = {
-  /** @minLength 1 */
-  shopName?: string;
-  address?: string;
-  citizenId?: string;
-};
-
-export type ProfileControllerUpdateShopSettings200 = {
-  id: number;
-  shopName?: string | null;
-  address?: string | null;
-  citizenId?: string | null;
-};
-
 export type UserControllerFindAll200ItemStatus = typeof UserControllerFindAll200ItemStatus[keyof typeof UserControllerFindAll200ItemStatus];
 
 
@@ -952,47 +874,412 @@ export type SellerApplicationControllerRejectBody = {
   reason: string;
 };
 
-export type MediaControllerGetPresignedUrlBody = {
-  /** @minLength 1 */
-  fileName: string;
-  /** @minLength 1 */
-  contentType: string;
-};
+export type ProfileControllerGetProfile200Role = typeof ProfileControllerGetProfile200Role[keyof typeof ProfileControllerGetProfile200Role];
 
-export type BrandControllerFindAll200Item = {
+
+export const ProfileControllerGetProfile200Role = {
+  ADMIN: 'ADMIN',
+  SELLER: 'SELLER',
+  BUYER: 'BUYER',
+} as const;
+
+export type ProfileControllerGetProfile200 = {
   id: number;
+  email: string;
   name: string;
-  logo: string;
+  phone: string;
+  shopName?: string | null;
+  avatar?: string | null;
+  status: string;
+  role: ProfileControllerGetProfile200Role;
+  createdAt: string;
+  updatedAt: string;
 };
 
-export type BrandControllerCreateBody = {
-  /** @minLength 1 */
-  name: string;
-  logo: string;
-};
-
-export type BrandControllerCreate200 = {
-  id: number;
-  name: string;
-  logo: string;
-};
-
-export type BrandControllerFindById200 = {
-  id: number;
-  name: string;
-  logo: string;
-};
-
-export type BrandControllerUpdateBody = {
+export type ProfileControllerUpdateProfileBody = {
   /** @minLength 1 */
   name?: string;
-  logo?: string;
+  /**
+     * @minLength 10
+     * @maxLength 15
+     */
+  phone?: string;
+  avatar?: string;
+  /** @minLength 1 */
+  shopName?: string;
 };
 
-export type BrandControllerUpdate200 = {
+export type ProfileControllerUpdateProfile200Role = typeof ProfileControllerUpdateProfile200Role[keyof typeof ProfileControllerUpdateProfile200Role];
+
+
+export const ProfileControllerUpdateProfile200Role = {
+  ADMIN: 'ADMIN',
+  SELLER: 'SELLER',
+  BUYER: 'BUYER',
+} as const;
+
+export type ProfileControllerUpdateProfile200 = {
+  id: number;
+  email: string;
+  name: string;
+  phone: string;
+  shopName?: string | null;
+  avatar?: string | null;
+  status: string;
+  role: ProfileControllerUpdateProfile200Role;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AddressControllerFindAll200Item = {
+  /** @minLength 2 */
+  fullName: string;
+  /** @minLength 9 */
+  phone: string;
+  /** @minLength 2 */
+  province: string;
+  provinceCode?: string | null;
+  /** @minLength 2 */
+  district: string;
+  /** @minLength 2 */
+  ward: string;
+  /** @minLength 2 */
+  detail: string;
+  isDefault?: boolean;
+  id: number;
+  userId: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AddressControllerCreateBody = {
+  /** @minLength 2 */
+  fullName: string;
+  /** @minLength 9 */
+  phone: string;
+  /** @minLength 2 */
+  province: string;
+  provinceCode?: string | null;
+  /** @minLength 2 */
+  district: string;
+  /** @minLength 2 */
+  ward: string;
+  /** @minLength 2 */
+  detail: string;
+  isDefault?: boolean;
+};
+
+export type AddressControllerCreate200 = {
+  /** @minLength 2 */
+  fullName: string;
+  /** @minLength 9 */
+  phone: string;
+  /** @minLength 2 */
+  province: string;
+  provinceCode?: string | null;
+  /** @minLength 2 */
+  district: string;
+  /** @minLength 2 */
+  ward: string;
+  /** @minLength 2 */
+  detail: string;
+  isDefault?: boolean;
+  id: number;
+  userId: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AddressControllerUpdateBody = {
+  /** @minLength 2 */
+  fullName?: string;
+  /** @minLength 9 */
+  phone?: string;
+  /** @minLength 2 */
+  province?: string;
+  provinceCode?: string | null;
+  /** @minLength 2 */
+  district?: string;
+  /** @minLength 2 */
+  ward?: string;
+  /** @minLength 2 */
+  detail?: string;
+  isDefault?: boolean;
+};
+
+export type AddressControllerUpdate200 = {
+  /** @minLength 2 */
+  fullName: string;
+  /** @minLength 9 */
+  phone: string;
+  /** @minLength 2 */
+  province: string;
+  provinceCode?: string | null;
+  /** @minLength 2 */
+  district: string;
+  /** @minLength 2 */
+  ward: string;
+  /** @minLength 2 */
+  detail: string;
+  isDefault?: boolean;
+  id: number;
+  userId: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type WishlistControllerFindAll200ItemProductAttributes = {[key: string]: string | number | boolean};
+
+export type WishlistControllerFindAll200ItemProductModerationStatus = typeof WishlistControllerFindAll200ItemProductModerationStatus[keyof typeof WishlistControllerFindAll200ItemProductModerationStatus];
+
+
+export const WishlistControllerFindAll200ItemProductModerationStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+} as const;
+
+export type WishlistControllerFindAll200ItemProductVariantsItemOptionsItem = {
+  id: number;
+  value: string;
+  variantId: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type WishlistControllerFindAll200ItemProductVariantsItem = {
+  id: number;
+  name: string;
+  productId: number;
+  createdAt: string;
+  updatedAt: string;
+  options: WishlistControllerFindAll200ItemProductVariantsItemOptionsItem[];
+};
+
+export type WishlistControllerFindAll200ItemProductSkusItemVariantOptionsItemVariantOptionVariant = {
+  id: number;
+  name: string;
+  productId: number;
+};
+
+export type WishlistControllerFindAll200ItemProductSkusItemVariantOptionsItemVariantOption = {
+  id: number;
+  value: string;
+  variantId: number;
+  variant: WishlistControllerFindAll200ItemProductSkusItemVariantOptionsItemVariantOptionVariant;
+};
+
+export type WishlistControllerFindAll200ItemProductSkusItemVariantOptionsItem = {
+  skuId: number;
+  variantOptionId: number;
+  variantOption: WishlistControllerFindAll200ItemProductSkusItemVariantOptionsItemVariantOption;
+};
+
+export type WishlistControllerFindAll200ItemProductSkusItem = {
+  id: number;
+  value: string;
+  price: number;
+  stock: number;
+  image: string | null;
+  productId: number;
+  deletedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  variantOptions: WishlistControllerFindAll200ItemProductSkusItemVariantOptionsItem[];
+};
+
+export type WishlistControllerFindAll200ItemProductCategoriesItemCategory = {
+  id: number;
+  name: string;
+  parentId: number | null;
+};
+
+export type WishlistControllerFindAll200ItemProductCategoriesItem = {
+  productId: number;
+  categoryId: number;
+  category: WishlistControllerFindAll200ItemProductCategoriesItemCategory;
+};
+
+export type WishlistControllerFindAll200ItemProductBrand = {
   id: number;
   name: string;
   logo: string;
+};
+
+export type WishlistControllerFindAll200ItemProductSellerShop = {
+  name: string;
+  logo?: string | null;
+  vacationMode?: boolean;
+  pickupAddress?: string | null;
+  pickupProvinceCode?: string | null;
+} | null;
+
+export type WishlistControllerFindAll200ItemProductSeller = {
+  id: number;
+  name: string;
+  avatar: string | null;
+  shop?: WishlistControllerFindAll200ItemProductSellerShop;
+} | null;
+
+export type WishlistControllerFindAll200ItemProductReviewSummary = {
+  average: number;
+  count: number;
+};
+
+export type WishlistControllerFindAll200ItemProduct = {
+  id: number;
+  name: string;
+  description: string;
+  price: number;
+  attributes: WishlistControllerFindAll200ItemProductAttributes;
+  isPublic: boolean;
+  moderationStatus: WishlistControllerFindAll200ItemProductModerationStatus;
+  brandId: number;
+  sellerId: number;
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  variants: WishlistControllerFindAll200ItemProductVariantsItem[];
+  skus: WishlistControllerFindAll200ItemProductSkusItem[];
+  categories: WishlistControllerFindAll200ItemProductCategoriesItem[];
+  brand: WishlistControllerFindAll200ItemProductBrand;
+  seller?: WishlistControllerFindAll200ItemProductSeller;
+  reviewSummary?: WishlistControllerFindAll200ItemProductReviewSummary;
+  soldCount?: number;
+};
+
+export type WishlistControllerFindAll200Item = {
+  id: number;
+  userId: number;
+  productId: number;
+  product: WishlistControllerFindAll200ItemProduct;
+};
+
+export type WishlistControllerAdd200ProductAttributes = {[key: string]: string | number | boolean};
+
+export type WishlistControllerAdd200ProductModerationStatus = typeof WishlistControllerAdd200ProductModerationStatus[keyof typeof WishlistControllerAdd200ProductModerationStatus];
+
+
+export const WishlistControllerAdd200ProductModerationStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+} as const;
+
+export type WishlistControllerAdd200ProductVariantsItemOptionsItem = {
+  id: number;
+  value: string;
+  variantId: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type WishlistControllerAdd200ProductVariantsItem = {
+  id: number;
+  name: string;
+  productId: number;
+  createdAt: string;
+  updatedAt: string;
+  options: WishlistControllerAdd200ProductVariantsItemOptionsItem[];
+};
+
+export type WishlistControllerAdd200ProductSkusItemVariantOptionsItemVariantOptionVariant = {
+  id: number;
+  name: string;
+  productId: number;
+};
+
+export type WishlistControllerAdd200ProductSkusItemVariantOptionsItemVariantOption = {
+  id: number;
+  value: string;
+  variantId: number;
+  variant: WishlistControllerAdd200ProductSkusItemVariantOptionsItemVariantOptionVariant;
+};
+
+export type WishlistControllerAdd200ProductSkusItemVariantOptionsItem = {
+  skuId: number;
+  variantOptionId: number;
+  variantOption: WishlistControllerAdd200ProductSkusItemVariantOptionsItemVariantOption;
+};
+
+export type WishlistControllerAdd200ProductSkusItem = {
+  id: number;
+  value: string;
+  price: number;
+  stock: number;
+  image: string | null;
+  productId: number;
+  deletedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  variantOptions: WishlistControllerAdd200ProductSkusItemVariantOptionsItem[];
+};
+
+export type WishlistControllerAdd200ProductCategoriesItemCategory = {
+  id: number;
+  name: string;
+  parentId: number | null;
+};
+
+export type WishlistControllerAdd200ProductCategoriesItem = {
+  productId: number;
+  categoryId: number;
+  category: WishlistControllerAdd200ProductCategoriesItemCategory;
+};
+
+export type WishlistControllerAdd200ProductBrand = {
+  id: number;
+  name: string;
+  logo: string;
+};
+
+export type WishlistControllerAdd200ProductSellerShop = {
+  name: string;
+  logo?: string | null;
+  vacationMode?: boolean;
+  pickupAddress?: string | null;
+  pickupProvinceCode?: string | null;
+} | null;
+
+export type WishlistControllerAdd200ProductSeller = {
+  id: number;
+  name: string;
+  avatar: string | null;
+  shop?: WishlistControllerAdd200ProductSellerShop;
+} | null;
+
+export type WishlistControllerAdd200ProductReviewSummary = {
+  average: number;
+  count: number;
+};
+
+export type WishlistControllerAdd200Product = {
+  id: number;
+  name: string;
+  description: string;
+  price: number;
+  attributes: WishlistControllerAdd200ProductAttributes;
+  isPublic: boolean;
+  moderationStatus: WishlistControllerAdd200ProductModerationStatus;
+  brandId: number;
+  sellerId: number;
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  variants: WishlistControllerAdd200ProductVariantsItem[];
+  skus: WishlistControllerAdd200ProductSkusItem[];
+  categories: WishlistControllerAdd200ProductCategoriesItem[];
+  brand: WishlistControllerAdd200ProductBrand;
+  seller?: WishlistControllerAdd200ProductSeller;
+  reviewSummary?: WishlistControllerAdd200ProductReviewSummary;
+  soldCount?: number;
+};
+
+export type WishlistControllerAdd200 = {
+  id: number;
+  userId: number;
+  productId: number;
+  product: WishlistControllerAdd200Product;
 };
 
 export type CategoryControllerFindAll200ItemAttributesItemType = typeof CategoryControllerFindAll200ItemAttributesItemType[keyof typeof CategoryControllerFindAll200ItemAttributesItemType];
@@ -1306,6 +1593,42 @@ export type AdminCategoryAttributeControllerUpdate200Item = {
      * @maximum 9007199254740991
      */
   usageCount: number;
+};
+
+export type BrandControllerFindAll200Item = {
+  id: number;
+  name: string;
+  logo: string;
+};
+
+export type BrandControllerCreateBody = {
+  /** @minLength 1 */
+  name: string;
+  logo: string;
+};
+
+export type BrandControllerCreate200 = {
+  id: number;
+  name: string;
+  logo: string;
+};
+
+export type BrandControllerFindById200 = {
+  id: number;
+  name: string;
+  logo: string;
+};
+
+export type BrandControllerUpdateBody = {
+  /** @minLength 1 */
+  name?: string;
+  logo?: string;
+};
+
+export type BrandControllerUpdate200 = {
+  id: number;
+  name: string;
+  logo: string;
 };
 
 export type ProductControllerFindAllParams = {
@@ -2247,6 +2570,132 @@ export type ManageProductControllerModerateBody = {
   status: ManageProductControllerModerateBodyStatus;
   /** @maxLength 300 */
   note?: string;
+};
+
+export type InventoryControllerListParams = {
+/**
+ * @maxLength 100
+ */
+q?: string;
+lowOnly?: InventoryControllerListLowOnly;
+/**
+ * @maximum 9007199254740991
+ * @exclusiveMinimum 0
+ */
+page?: number;
+/**
+ * @maximum 100
+ * @exclusiveMinimum 0
+ */
+limit?: number;
+};
+
+export type InventoryControllerListLowOnly = typeof InventoryControllerListLowOnly[keyof typeof InventoryControllerListLowOnly];
+
+
+export const InventoryControllerListLowOnly = {
+  true: 'true',
+  false: 'false',
+} as const;
+
+export type InventoryControllerList200ItemsItem = {
+  skuId: number;
+  productId: number;
+  productName: string;
+  value: string;
+  sellerSku: string | null;
+  barcode: string | null;
+  price: number;
+  images: unknown;
+  available: number;
+  reserved: number;
+  onHand: number;
+  lowStockThreshold: number;
+  low: boolean;
+};
+
+export type InventoryControllerList200 = {
+  items: InventoryControllerList200ItemsItem[];
+  total: number;
+  lowCount: number;
+  page: number;
+  limit: number;
+};
+
+export type InventoryControllerHistoryParams = {
+/**
+ * @maximum 9007199254740991
+ * @exclusiveMinimum 0
+ */
+page?: number;
+/**
+ * @maximum 100
+ * @exclusiveMinimum 0
+ */
+limit?: number;
+};
+
+export type InventoryControllerHistory200ItemsItemType = typeof InventoryControllerHistory200ItemsItemType[keyof typeof InventoryControllerHistory200ItemsItemType];
+
+
+export const InventoryControllerHistory200ItemsItemType = {
+  INITIAL: 'INITIAL',
+  IMPORT: 'IMPORT',
+  ADJUST: 'ADJUST',
+  SALE: 'SALE',
+  RESERVE: 'RESERVE',
+  RELEASE: 'RELEASE',
+  CANCEL_RESTOCK: 'CANCEL_RESTOCK',
+  RETURN_RESTOCK: 'RETURN_RESTOCK',
+} as const;
+
+export type InventoryControllerHistory200ItemsItem = {
+  id: number;
+  skuId: number;
+  type: InventoryControllerHistory200ItemsItemType;
+  quantity: number;
+  refType: string | null;
+  refId: number | null;
+  createdAt: string;
+};
+
+export type InventoryControllerHistory200 = {
+  items: InventoryControllerHistory200ItemsItem[];
+  total: number;
+  page: number;
+  limit: number;
+};
+
+export type InventoryControllerAdjustBodyMode = typeof InventoryControllerAdjustBodyMode[keyof typeof InventoryControllerAdjustBodyMode];
+
+
+export const InventoryControllerAdjustBodyMode = {
+  SET: 'SET',
+  DELTA: 'DELTA',
+} as const;
+
+export type InventoryControllerAdjustBody = {
+  mode: InventoryControllerAdjustBodyMode;
+  /**
+     * @minimum -1000000
+     * @maximum 1000000
+     */
+  quantity: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  expectedStock: number;
+  /**
+     * @minLength 3
+     * @maxLength 300
+     */
+  reason: string;
+};
+
+export type InventoryControllerAdjust200 = {
+  skuId: number;
+  stock: number;
 };
 
 export type CartControllerGetCart200ItemItemsItemSkuProductSellerShop = {
@@ -4425,260 +4874,6 @@ export type ManageReviewControllerReply200 = {
   user: ManageReviewControllerReply200User;
 };
 
-export type WishlistControllerFindAll200ItemProductAttributes = {[key: string]: string | number | boolean};
-
-export type WishlistControllerFindAll200ItemProductModerationStatus = typeof WishlistControllerFindAll200ItemProductModerationStatus[keyof typeof WishlistControllerFindAll200ItemProductModerationStatus];
-
-
-export const WishlistControllerFindAll200ItemProductModerationStatus = {
-  PENDING: 'PENDING',
-  APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED',
-} as const;
-
-export type WishlistControllerFindAll200ItemProductVariantsItemOptionsItem = {
-  id: number;
-  value: string;
-  variantId: number;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type WishlistControllerFindAll200ItemProductVariantsItem = {
-  id: number;
-  name: string;
-  productId: number;
-  createdAt: string;
-  updatedAt: string;
-  options: WishlistControllerFindAll200ItemProductVariantsItemOptionsItem[];
-};
-
-export type WishlistControllerFindAll200ItemProductSkusItemVariantOptionsItemVariantOptionVariant = {
-  id: number;
-  name: string;
-  productId: number;
-};
-
-export type WishlistControllerFindAll200ItemProductSkusItemVariantOptionsItemVariantOption = {
-  id: number;
-  value: string;
-  variantId: number;
-  variant: WishlistControllerFindAll200ItemProductSkusItemVariantOptionsItemVariantOptionVariant;
-};
-
-export type WishlistControllerFindAll200ItemProductSkusItemVariantOptionsItem = {
-  skuId: number;
-  variantOptionId: number;
-  variantOption: WishlistControllerFindAll200ItemProductSkusItemVariantOptionsItemVariantOption;
-};
-
-export type WishlistControllerFindAll200ItemProductSkusItem = {
-  id: number;
-  value: string;
-  price: number;
-  stock: number;
-  image: string | null;
-  productId: number;
-  deletedAt?: string | null;
-  createdAt: string;
-  updatedAt: string;
-  variantOptions: WishlistControllerFindAll200ItemProductSkusItemVariantOptionsItem[];
-};
-
-export type WishlistControllerFindAll200ItemProductCategoriesItemCategory = {
-  id: number;
-  name: string;
-  parentId: number | null;
-};
-
-export type WishlistControllerFindAll200ItemProductCategoriesItem = {
-  productId: number;
-  categoryId: number;
-  category: WishlistControllerFindAll200ItemProductCategoriesItemCategory;
-};
-
-export type WishlistControllerFindAll200ItemProductBrand = {
-  id: number;
-  name: string;
-  logo: string;
-};
-
-export type WishlistControllerFindAll200ItemProductSellerShop = {
-  name: string;
-  logo?: string | null;
-  vacationMode?: boolean;
-  pickupAddress?: string | null;
-  pickupProvinceCode?: string | null;
-} | null;
-
-export type WishlistControllerFindAll200ItemProductSeller = {
-  id: number;
-  name: string;
-  avatar: string | null;
-  shop?: WishlistControllerFindAll200ItemProductSellerShop;
-} | null;
-
-export type WishlistControllerFindAll200ItemProductReviewSummary = {
-  average: number;
-  count: number;
-};
-
-export type WishlistControllerFindAll200ItemProduct = {
-  id: number;
-  name: string;
-  description: string;
-  price: number;
-  attributes: WishlistControllerFindAll200ItemProductAttributes;
-  isPublic: boolean;
-  moderationStatus: WishlistControllerFindAll200ItemProductModerationStatus;
-  brandId: number;
-  sellerId: number;
-  deletedAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-  variants: WishlistControllerFindAll200ItemProductVariantsItem[];
-  skus: WishlistControllerFindAll200ItemProductSkusItem[];
-  categories: WishlistControllerFindAll200ItemProductCategoriesItem[];
-  brand: WishlistControllerFindAll200ItemProductBrand;
-  seller?: WishlistControllerFindAll200ItemProductSeller;
-  reviewSummary?: WishlistControllerFindAll200ItemProductReviewSummary;
-  soldCount?: number;
-};
-
-export type WishlistControllerFindAll200Item = {
-  id: number;
-  userId: number;
-  productId: number;
-  product: WishlistControllerFindAll200ItemProduct;
-};
-
-export type WishlistControllerAdd200ProductAttributes = {[key: string]: string | number | boolean};
-
-export type WishlistControllerAdd200ProductModerationStatus = typeof WishlistControllerAdd200ProductModerationStatus[keyof typeof WishlistControllerAdd200ProductModerationStatus];
-
-
-export const WishlistControllerAdd200ProductModerationStatus = {
-  PENDING: 'PENDING',
-  APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED',
-} as const;
-
-export type WishlistControllerAdd200ProductVariantsItemOptionsItem = {
-  id: number;
-  value: string;
-  variantId: number;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type WishlistControllerAdd200ProductVariantsItem = {
-  id: number;
-  name: string;
-  productId: number;
-  createdAt: string;
-  updatedAt: string;
-  options: WishlistControllerAdd200ProductVariantsItemOptionsItem[];
-};
-
-export type WishlistControllerAdd200ProductSkusItemVariantOptionsItemVariantOptionVariant = {
-  id: number;
-  name: string;
-  productId: number;
-};
-
-export type WishlistControllerAdd200ProductSkusItemVariantOptionsItemVariantOption = {
-  id: number;
-  value: string;
-  variantId: number;
-  variant: WishlistControllerAdd200ProductSkusItemVariantOptionsItemVariantOptionVariant;
-};
-
-export type WishlistControllerAdd200ProductSkusItemVariantOptionsItem = {
-  skuId: number;
-  variantOptionId: number;
-  variantOption: WishlistControllerAdd200ProductSkusItemVariantOptionsItemVariantOption;
-};
-
-export type WishlistControllerAdd200ProductSkusItem = {
-  id: number;
-  value: string;
-  price: number;
-  stock: number;
-  image: string | null;
-  productId: number;
-  deletedAt?: string | null;
-  createdAt: string;
-  updatedAt: string;
-  variantOptions: WishlistControllerAdd200ProductSkusItemVariantOptionsItem[];
-};
-
-export type WishlistControllerAdd200ProductCategoriesItemCategory = {
-  id: number;
-  name: string;
-  parentId: number | null;
-};
-
-export type WishlistControllerAdd200ProductCategoriesItem = {
-  productId: number;
-  categoryId: number;
-  category: WishlistControllerAdd200ProductCategoriesItemCategory;
-};
-
-export type WishlistControllerAdd200ProductBrand = {
-  id: number;
-  name: string;
-  logo: string;
-};
-
-export type WishlistControllerAdd200ProductSellerShop = {
-  name: string;
-  logo?: string | null;
-  vacationMode?: boolean;
-  pickupAddress?: string | null;
-  pickupProvinceCode?: string | null;
-} | null;
-
-export type WishlistControllerAdd200ProductSeller = {
-  id: number;
-  name: string;
-  avatar: string | null;
-  shop?: WishlistControllerAdd200ProductSellerShop;
-} | null;
-
-export type WishlistControllerAdd200ProductReviewSummary = {
-  average: number;
-  count: number;
-};
-
-export type WishlistControllerAdd200Product = {
-  id: number;
-  name: string;
-  description: string;
-  price: number;
-  attributes: WishlistControllerAdd200ProductAttributes;
-  isPublic: boolean;
-  moderationStatus: WishlistControllerAdd200ProductModerationStatus;
-  brandId: number;
-  sellerId: number;
-  deletedAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-  variants: WishlistControllerAdd200ProductVariantsItem[];
-  skus: WishlistControllerAdd200ProductSkusItem[];
-  categories: WishlistControllerAdd200ProductCategoriesItem[];
-  brand: WishlistControllerAdd200ProductBrand;
-  seller?: WishlistControllerAdd200ProductSeller;
-  reviewSummary?: WishlistControllerAdd200ProductReviewSummary;
-  soldCount?: number;
-};
-
-export type WishlistControllerAdd200 = {
-  id: number;
-  userId: number;
-  productId: number;
-  product: WishlistControllerAdd200Product;
-};
-
 export type PromotionControllerFindAll200ItemType = typeof PromotionControllerFindAll200ItemType[keyof typeof PromotionControllerFindAll200ItemType];
 
 
@@ -4760,7 +4955,6 @@ export type PromotionControllerFindAll200Item = {
   comboPercent: number | null;
   comboPrice: number | null;
   sellerId: number;
-  campaignId: number | null;
   createdAt: string;
   updatedAt: string;
   products?: PromotionControllerFindAll200ItemProductsItem[];
@@ -4940,7 +5134,6 @@ export type PromotionControllerCreate200 = {
   comboPercent: number | null;
   comboPrice: number | null;
   sellerId: number;
-  campaignId: number | null;
   createdAt: string;
   updatedAt: string;
   products?: PromotionControllerCreate200ProductsItem[];
@@ -5028,7 +5221,6 @@ export type PromotionControllerFindOne200 = {
   comboPercent: number | null;
   comboPrice: number | null;
   sellerId: number;
-  campaignId: number | null;
   createdAt: string;
   updatedAt: string;
   products?: PromotionControllerFindOne200ProductsItem[];
@@ -5198,7 +5390,6 @@ export type PromotionControllerUpdate200 = {
   comboPercent: number | null;
   comboPrice: number | null;
   sellerId: number;
-  campaignId: number | null;
   createdAt: string;
   updatedAt: string;
   products?: PromotionControllerUpdate200ProductsItem[];
@@ -5713,8 +5904,6 @@ keyword: string;
 
 export type ShopsControllerSearchShops200Item = { [key: string]: unknown };
 
-export type ShopsControllerGetFeaturedShops200Item = { [key: string]: unknown };
-
 export type ShopsControllerGetShop200 = {
   id: number;
   productCount: number;
@@ -5724,101 +5913,124 @@ export type ShopsControllerGetShop200 = {
   [key: string]: unknown;
  };
 
-export type AddressControllerFindAll200Item = {
-  /** @minLength 2 */
-  fullName: string;
-  /** @minLength 9 */
-  phone: string;
-  /** @minLength 2 */
-  province: string;
-  provinceCode?: string | null;
-  /** @minLength 2 */
-  district: string;
-  /** @minLength 2 */
-  ward: string;
-  /** @minLength 2 */
-  detail: string;
-  isDefault?: boolean;
+export type PublicShopPageControllerGet200PromotionsVouchersItemKind = typeof PublicShopPageControllerGet200PromotionsVouchersItemKind[keyof typeof PublicShopPageControllerGet200PromotionsVouchersItemKind];
+
+
+export const PublicShopPageControllerGet200PromotionsVouchersItemKind = {
+  PERCENT: 'PERCENT',
+  AMOUNT: 'AMOUNT',
+  FREESHIP: 'FREESHIP',
+} as const;
+
+export type PublicShopPageControllerGet200PromotionsVouchersItem = {
   id: number;
-  userId: number;
-  createdAt: string;
-  updatedAt: string;
+  name: string;
+  code: string;
+  kind: PublicShopPageControllerGet200PromotionsVouchersItemKind;
+  percent: number | null;
+  amount: number | null;
+  maxDiscount: number | null;
+  minOrderValue: number;
+  endAt: string | null;
 };
 
-export type AddressControllerCreateBody = {
-  /** @minLength 2 */
-  fullName: string;
-  /** @minLength 9 */
-  phone: string;
-  /** @minLength 2 */
-  province: string;
-  provinceCode?: string | null;
-  /** @minLength 2 */
-  district: string;
-  /** @minLength 2 */
-  ward: string;
-  /** @minLength 2 */
-  detail: string;
-  isDefault?: boolean;
-};
-
-export type AddressControllerCreate200 = {
-  /** @minLength 2 */
-  fullName: string;
-  /** @minLength 9 */
-  phone: string;
-  /** @minLength 2 */
-  province: string;
-  provinceCode?: string | null;
-  /** @minLength 2 */
-  district: string;
-  /** @minLength 2 */
-  ward: string;
-  /** @minLength 2 */
-  detail: string;
-  isDefault?: boolean;
+export type PublicShopPageControllerGet200PromotionsDiscountsItem = {
   id: number;
-  userId: number;
-  createdAt: string;
-  updatedAt: string;
+  name: string;
+  percent: number;
+  endAt: string | null;
 };
 
-export type AddressControllerUpdateBody = {
-  /** @minLength 2 */
-  fullName?: string;
-  /** @minLength 9 */
-  phone?: string;
-  /** @minLength 2 */
-  province?: string;
-  provinceCode?: string | null;
-  /** @minLength 2 */
-  district?: string;
-  /** @minLength 2 */
-  ward?: string;
-  /** @minLength 2 */
-  detail?: string;
-  isDefault?: boolean;
-};
-
-export type AddressControllerUpdate200 = {
-  /** @minLength 2 */
-  fullName: string;
-  /** @minLength 9 */
-  phone: string;
-  /** @minLength 2 */
-  province: string;
-  provinceCode?: string | null;
-  /** @minLength 2 */
-  district: string;
-  /** @minLength 2 */
-  ward: string;
-  /** @minLength 2 */
-  detail: string;
-  isDefault?: boolean;
+export type PublicShopPageControllerGet200PromotionsFlashSalesItem = {
   id: number;
-  userId: number;
-  createdAt: string;
-  updatedAt: string;
+  name: string;
+  items: number;
+  endAt: string | null;
+};
+
+export type PublicShopPageControllerGet200PromotionsCombosItem = {
+  id: number;
+  name: string;
+  comboType: string | null;
+  buyQty: number | null;
+  getQty: number | null;
+  percent: number | null;
+  price: number | null;
+  endAt: string | null;
+};
+
+export type PublicShopPageControllerGet200Promotions = {
+  vouchers: PublicShopPageControllerGet200PromotionsVouchersItem[];
+  discounts: PublicShopPageControllerGet200PromotionsDiscountsItem[];
+  flashSales: PublicShopPageControllerGet200PromotionsFlashSalesItem[];
+  combos: PublicShopPageControllerGet200PromotionsCombosItem[];
+};
+
+export type PublicShopPageControllerGet200 = {
+  shopId: number;
+  promotions: PublicShopPageControllerGet200Promotions;
+};
+
+export type BuyerAssistantControllerChatBodyHistoryItemRole = typeof BuyerAssistantControllerChatBodyHistoryItemRole[keyof typeof BuyerAssistantControllerChatBodyHistoryItemRole];
+
+
+export const BuyerAssistantControllerChatBodyHistoryItemRole = {
+  user: 'user',
+  assistant: 'assistant',
+} as const;
+
+export type BuyerAssistantControllerChatBodyHistoryItem = {
+  role: BuyerAssistantControllerChatBodyHistoryItemRole;
+  /** @maxLength 2000 */
+  content: string;
+};
+
+export type BuyerAssistantControllerChatBodyStyle = typeof BuyerAssistantControllerChatBodyStyle[keyof typeof BuyerAssistantControllerChatBodyStyle];
+
+
+export const BuyerAssistantControllerChatBodyStyle = {
+  helpful: 'helpful',
+  humorous: 'humorous',
+  concise: 'concise',
+} as const;
+
+export type BuyerAssistantControllerChatBody = {
+  /** @maxLength 1000 */
+  message: string;
+  imageBase64?: string;
+  /** @maxLength 200 */
+  imageName?: string;
+  /** @maxItems 12 */
+  history?: BuyerAssistantControllerChatBodyHistoryItem[];
+  style: BuyerAssistantControllerChatBodyStyle;
+};
+
+export type BuyerAssistantControllerChat200SuggestedProductsItem = {
+  id: number;
+  name: string;
+  price: number;
+  image: string | null;
+  rating?: number;
+};
+
+export type BuyerAssistantControllerChat200SuggestedVouchersItem = {
+  code: string;
+  discount: string;
+  description: string;
+};
+
+export type BuyerAssistantControllerChat200LinksItem = {
+  label: string;
+  to: string;
+};
+
+export type BuyerAssistantControllerChat200 = {
+  reply: string;
+  suggestedProducts: BuyerAssistantControllerChat200SuggestedProductsItem[];
+  suggestedVouchers: BuyerAssistantControllerChat200SuggestedVouchersItem[];
+  modelUsed: string;
+  tool: string;
+  links: BuyerAssistantControllerChat200LinksItem[];
 };
 
 export type SellerSocialControllerMyPostsParams = {
@@ -5848,132 +6060,6 @@ keyword: string;
 
 export type SellerSocialControllerFeaturedSellersParams = {
 userId: string;
-};
-
-export type InventoryControllerListParams = {
-/**
- * @maxLength 100
- */
-q?: string;
-lowOnly?: InventoryControllerListLowOnly;
-/**
- * @maximum 9007199254740991
- * @exclusiveMinimum 0
- */
-page?: number;
-/**
- * @maximum 100
- * @exclusiveMinimum 0
- */
-limit?: number;
-};
-
-export type InventoryControllerListLowOnly = typeof InventoryControllerListLowOnly[keyof typeof InventoryControllerListLowOnly];
-
-
-export const InventoryControllerListLowOnly = {
-  true: 'true',
-  false: 'false',
-} as const;
-
-export type InventoryControllerList200ItemsItem = {
-  skuId: number;
-  productId: number;
-  productName: string;
-  value: string;
-  sellerSku: string | null;
-  barcode: string | null;
-  price: number;
-  images: unknown;
-  available: number;
-  reserved: number;
-  onHand: number;
-  lowStockThreshold: number;
-  low: boolean;
-};
-
-export type InventoryControllerList200 = {
-  items: InventoryControllerList200ItemsItem[];
-  total: number;
-  lowCount: number;
-  page: number;
-  limit: number;
-};
-
-export type InventoryControllerHistoryParams = {
-/**
- * @maximum 9007199254740991
- * @exclusiveMinimum 0
- */
-page?: number;
-/**
- * @maximum 100
- * @exclusiveMinimum 0
- */
-limit?: number;
-};
-
-export type InventoryControllerHistory200ItemsItemType = typeof InventoryControllerHistory200ItemsItemType[keyof typeof InventoryControllerHistory200ItemsItemType];
-
-
-export const InventoryControllerHistory200ItemsItemType = {
-  INITIAL: 'INITIAL',
-  IMPORT: 'IMPORT',
-  ADJUST: 'ADJUST',
-  SALE: 'SALE',
-  RESERVE: 'RESERVE',
-  RELEASE: 'RELEASE',
-  CANCEL_RESTOCK: 'CANCEL_RESTOCK',
-  RETURN_RESTOCK: 'RETURN_RESTOCK',
-} as const;
-
-export type InventoryControllerHistory200ItemsItem = {
-  id: number;
-  skuId: number;
-  type: InventoryControllerHistory200ItemsItemType;
-  quantity: number;
-  refType: string | null;
-  refId: number | null;
-  createdAt: string;
-};
-
-export type InventoryControllerHistory200 = {
-  items: InventoryControllerHistory200ItemsItem[];
-  total: number;
-  page: number;
-  limit: number;
-};
-
-export type InventoryControllerAdjustBodyMode = typeof InventoryControllerAdjustBodyMode[keyof typeof InventoryControllerAdjustBodyMode];
-
-
-export const InventoryControllerAdjustBodyMode = {
-  SET: 'SET',
-  DELTA: 'DELTA',
-} as const;
-
-export type InventoryControllerAdjustBody = {
-  mode: InventoryControllerAdjustBodyMode;
-  /**
-     * @minimum -1000000
-     * @maximum 1000000
-     */
-  quantity: number;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  expectedStock: number;
-  /**
-     * @minLength 3
-     * @maxLength 300
-     */
-  reason: string;
-};
-
-export type InventoryControllerAdjust200 = {
-  skuId: number;
-  stock: number;
 };
 
 export type JobsControllerSummary200JobsItemStatus = typeof JobsControllerSummary200JobsItemStatus[keyof typeof JobsControllerSummary200JobsItemStatus];
@@ -6519,1114 +6605,6 @@ export type FulfillmentControllerMetrics200 = {
 
 export type OrderVerifyControllerVerifyParams = {
 c: string;
-};
-
-export type AdminCampaignControllerListParams = {
-status?: AdminCampaignControllerListStatus;
-/**
- * @maxLength 40
- */
-slug?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-page?: number;
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
-};
-
-export type AdminCampaignControllerListStatus = typeof AdminCampaignControllerListStatus[keyof typeof AdminCampaignControllerListStatus];
-
-
-export const AdminCampaignControllerListStatus = {
-  DRAFT: 'DRAFT',
-  UPCOMING: 'UPCOMING',
-  RUNNING: 'RUNNING',
-  ENDED: 'ENDED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type AdminCampaignControllerList200ItemsItemStatus = typeof AdminCampaignControllerList200ItemsItemStatus[keyof typeof AdminCampaignControllerList200ItemsItemStatus];
-
-
-export const AdminCampaignControllerList200ItemsItemStatus = {
-  DRAFT: 'DRAFT',
-  UPCOMING: 'UPCOMING',
-  RUNNING: 'RUNNING',
-  ENDED: 'ENDED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type AdminCampaignControllerList200ItemsItemSlotsItem = {
-  id: number;
-  campaignId?: number;
-  label: string | null;
-  startAt: string;
-  endAt: string;
-};
-
-export type _AdminCampaignControllerList200ItemsItemCount = {
-  registrations: number;
-};
-
-export type AdminCampaignControllerList200ItemsItem = {
-  id: number;
-  slug: string;
-  name: string;
-  bannerUrl: string | null;
-  status: AdminCampaignControllerList200ItemsItemStatus;
-  registerEndAt: string;
-  startAt: string;
-  endAt: string;
-  minDiscountPercent: number;
-  perUserLimit: number;
-  createdAt: string;
-  slots: AdminCampaignControllerList200ItemsItemSlotsItem[];
-  _count?: _AdminCampaignControllerList200ItemsItemCount;
-};
-
-export type AdminCampaignControllerList200 = {
-  items: AdminCampaignControllerList200ItemsItem[];
-  total: number;
-  page: number;
-  limit: number;
-};
-
-export type AdminCampaignControllerCreateBodySlug = typeof AdminCampaignControllerCreateBodySlug[keyof typeof AdminCampaignControllerCreateBodySlug];
-
-
-export const AdminCampaignControllerCreateBodySlug = {
-  'flash-sale': 'flash-sale',
-  'deal-1k': 'deal-1k',
-  outlet: 'outlet',
-  freeship: 'freeship',
-  voucher: 'voucher',
-  coupon: 'coupon',
-  bogo: 'bogo',
-  'zero-fee': 'zero-fee',
-  topup: 'topup',
-  video: 'video',
-  live: 'live',
-  international: 'international',
-  loyalty: 'loyalty',
-} as const;
-
-export type AdminCampaignControllerCreateBody = {
-  slug: AdminCampaignControllerCreateBodySlug;
-  /**
-     * @minLength 3
-     * @maxLength 120
-     */
-  name: string;
-  bannerUrl?: string | null;
-  registerEndAt: string;
-  startAt: string;
-  endAt: string;
-  /**
-     * @minimum 0
-     * @maximum 90
-     */
-  minDiscountPercent?: number;
-  /**
-     * @minimum 1
-     * @maximum 100
-     */
-  perUserLimit?: number;
-};
-
-export type AdminCampaignControllerCreate200Status = typeof AdminCampaignControllerCreate200Status[keyof typeof AdminCampaignControllerCreate200Status];
-
-
-export const AdminCampaignControllerCreate200Status = {
-  DRAFT: 'DRAFT',
-  UPCOMING: 'UPCOMING',
-  RUNNING: 'RUNNING',
-  ENDED: 'ENDED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type AdminCampaignControllerCreate200SlotsItem = {
-  id: number;
-  campaignId?: number;
-  label: string | null;
-  startAt: string;
-  endAt: string;
-};
-
-export type _AdminCampaignControllerCreate200Count = {
-  registrations: number;
-};
-
-export type AdminCampaignControllerCreate200 = {
-  id: number;
-  slug: string;
-  name: string;
-  bannerUrl: string | null;
-  status: AdminCampaignControllerCreate200Status;
-  registerEndAt: string;
-  startAt: string;
-  endAt: string;
-  minDiscountPercent: number;
-  perUserLimit: number;
-  createdAt: string;
-  slots: AdminCampaignControllerCreate200SlotsItem[];
-  _count?: _AdminCampaignControllerCreate200Count;
-};
-
-export type AdminCampaignControllerDetail200Status = typeof AdminCampaignControllerDetail200Status[keyof typeof AdminCampaignControllerDetail200Status];
-
-
-export const AdminCampaignControllerDetail200Status = {
-  DRAFT: 'DRAFT',
-  UPCOMING: 'UPCOMING',
-  RUNNING: 'RUNNING',
-  ENDED: 'ENDED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type AdminCampaignControllerDetail200SlotsItem = {
-  id: number;
-  campaignId?: number;
-  label: string | null;
-  startAt: string;
-  endAt: string;
-};
-
-export type _AdminCampaignControllerDetail200Count = {
-  registrations: number;
-};
-
-export type AdminCampaignControllerDetail200 = {
-  id: number;
-  slug: string;
-  name: string;
-  bannerUrl: string | null;
-  status: AdminCampaignControllerDetail200Status;
-  registerEndAt: string;
-  startAt: string;
-  endAt: string;
-  minDiscountPercent: number;
-  perUserLimit: number;
-  createdAt: string;
-  slots: AdminCampaignControllerDetail200SlotsItem[];
-  _count?: _AdminCampaignControllerDetail200Count;
-};
-
-export type AdminCampaignControllerUpdateBodySlug = typeof AdminCampaignControllerUpdateBodySlug[keyof typeof AdminCampaignControllerUpdateBodySlug];
-
-
-export const AdminCampaignControllerUpdateBodySlug = {
-  'flash-sale': 'flash-sale',
-  'deal-1k': 'deal-1k',
-  outlet: 'outlet',
-  freeship: 'freeship',
-  voucher: 'voucher',
-  coupon: 'coupon',
-  bogo: 'bogo',
-  'zero-fee': 'zero-fee',
-  topup: 'topup',
-  video: 'video',
-  live: 'live',
-  international: 'international',
-  loyalty: 'loyalty',
-} as const;
-
-export type AdminCampaignControllerUpdateBody = {
-  slug?: AdminCampaignControllerUpdateBodySlug;
-  /**
-     * @minLength 3
-     * @maxLength 120
-     */
-  name?: string;
-  bannerUrl?: string | null;
-  registerEndAt?: string;
-  startAt?: string;
-  endAt?: string;
-  /**
-     * @minimum 0
-     * @maximum 90
-     */
-  minDiscountPercent?: number;
-  /**
-     * @minimum 1
-     * @maximum 100
-     */
-  perUserLimit?: number;
-};
-
-export type AdminCampaignControllerUpdate200Status = typeof AdminCampaignControllerUpdate200Status[keyof typeof AdminCampaignControllerUpdate200Status];
-
-
-export const AdminCampaignControllerUpdate200Status = {
-  DRAFT: 'DRAFT',
-  UPCOMING: 'UPCOMING',
-  RUNNING: 'RUNNING',
-  ENDED: 'ENDED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type AdminCampaignControllerUpdate200SlotsItem = {
-  id: number;
-  campaignId?: number;
-  label: string | null;
-  startAt: string;
-  endAt: string;
-};
-
-export type _AdminCampaignControllerUpdate200Count = {
-  registrations: number;
-};
-
-export type AdminCampaignControllerUpdate200 = {
-  id: number;
-  slug: string;
-  name: string;
-  bannerUrl: string | null;
-  status: AdminCampaignControllerUpdate200Status;
-  registerEndAt: string;
-  startAt: string;
-  endAt: string;
-  minDiscountPercent: number;
-  perUserLimit: number;
-  createdAt: string;
-  slots: AdminCampaignControllerUpdate200SlotsItem[];
-  _count?: _AdminCampaignControllerUpdate200Count;
-};
-
-export type AdminCampaignControllerPublish200Status = typeof AdminCampaignControllerPublish200Status[keyof typeof AdminCampaignControllerPublish200Status];
-
-
-export const AdminCampaignControllerPublish200Status = {
-  DRAFT: 'DRAFT',
-  UPCOMING: 'UPCOMING',
-  RUNNING: 'RUNNING',
-  ENDED: 'ENDED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type AdminCampaignControllerPublish200SlotsItem = {
-  id: number;
-  campaignId?: number;
-  label: string | null;
-  startAt: string;
-  endAt: string;
-};
-
-export type _AdminCampaignControllerPublish200Count = {
-  registrations: number;
-};
-
-export type AdminCampaignControllerPublish200 = {
-  id: number;
-  slug: string;
-  name: string;
-  bannerUrl: string | null;
-  status: AdminCampaignControllerPublish200Status;
-  registerEndAt: string;
-  startAt: string;
-  endAt: string;
-  minDiscountPercent: number;
-  perUserLimit: number;
-  createdAt: string;
-  slots: AdminCampaignControllerPublish200SlotsItem[];
-  _count?: _AdminCampaignControllerPublish200Count;
-};
-
-export type AdminCampaignControllerCancelBody = {
-  /**
-     * @minLength 3
-     * @maxLength 300
-     */
-  reason: string;
-};
-
-export type AdminCampaignControllerCancel200Status = typeof AdminCampaignControllerCancel200Status[keyof typeof AdminCampaignControllerCancel200Status];
-
-
-export const AdminCampaignControllerCancel200Status = {
-  DRAFT: 'DRAFT',
-  UPCOMING: 'UPCOMING',
-  RUNNING: 'RUNNING',
-  ENDED: 'ENDED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type AdminCampaignControllerCancel200SlotsItem = {
-  id: number;
-  campaignId?: number;
-  label: string | null;
-  startAt: string;
-  endAt: string;
-};
-
-export type _AdminCampaignControllerCancel200Count = {
-  registrations: number;
-};
-
-export type AdminCampaignControllerCancel200 = {
-  id: number;
-  slug: string;
-  name: string;
-  bannerUrl: string | null;
-  status: AdminCampaignControllerCancel200Status;
-  registerEndAt: string;
-  startAt: string;
-  endAt: string;
-  minDiscountPercent: number;
-  perUserLimit: number;
-  createdAt: string;
-  slots: AdminCampaignControllerCancel200SlotsItem[];
-  _count?: _AdminCampaignControllerCancel200Count;
-};
-
-export type AdminCampaignControllerRegistrationsParams = {
-status?: AdminCampaignControllerRegistrationsStatus;
-};
-
-export type AdminCampaignControllerRegistrationsStatus = typeof AdminCampaignControllerRegistrationsStatus[keyof typeof AdminCampaignControllerRegistrationsStatus];
-
-
-export const AdminCampaignControllerRegistrationsStatus = {
-  PENDING: 'PENDING',
-  APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED',
-  WITHDRAWN: 'WITHDRAWN',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type AdminCampaignControllerRegistrations200ItemStatus = typeof AdminCampaignControllerRegistrations200ItemStatus[keyof typeof AdminCampaignControllerRegistrations200ItemStatus];
-
-
-export const AdminCampaignControllerRegistrations200ItemStatus = {
-  PENDING: 'PENDING',
-  APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED',
-  WITHDRAWN: 'WITHDRAWN',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type AdminCampaignControllerRegistrations200ItemSlot = {
-  id: number;
-  campaignId?: number;
-  label: string | null;
-  startAt: string;
-  endAt: string;
-};
-
-export type AdminCampaignControllerRegistrations200ItemSkuProduct = {
-  id: number;
-  name: string;
-};
-
-export type AdminCampaignControllerRegistrations200ItemSku = {
-  id: number;
-  value: string;
-  price: number;
-  stock: number;
-  image: string | null;
-  product: AdminCampaignControllerRegistrations200ItemSkuProduct;
-};
-
-export type AdminCampaignControllerRegistrations200ItemCampaignStatus = typeof AdminCampaignControllerRegistrations200ItemCampaignStatus[keyof typeof AdminCampaignControllerRegistrations200ItemCampaignStatus];
-
-
-export const AdminCampaignControllerRegistrations200ItemCampaignStatus = {
-  DRAFT: 'DRAFT',
-  UPCOMING: 'UPCOMING',
-  RUNNING: 'RUNNING',
-  ENDED: 'ENDED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type AdminCampaignControllerRegistrations200ItemCampaign = {
-  id: number;
-  name: string;
-  slug: string;
-  status: AdminCampaignControllerRegistrations200ItemCampaignStatus;
-  startAt: string;
-  endAt: string;
-};
-
-export type AdminCampaignControllerRegistrations200Item = {
-  id: number;
-  campaignId: number;
-  slotId: number;
-  sellerId: number;
-  productId: number;
-  skuId: number;
-  campaignPrice: number;
-  quota: number;
-  originalPrice: number;
-  status: AdminCampaignControllerRegistrations200ItemStatus;
-  promotionId: number | null;
-  createdAt: string;
-  slot: AdminCampaignControllerRegistrations200ItemSlot;
-  sku: AdminCampaignControllerRegistrations200ItemSku;
-  campaign?: AdminCampaignControllerRegistrations200ItemCampaign;
-};
-
-export type AdminCampaignControllerReviewBodyDecision = typeof AdminCampaignControllerReviewBodyDecision[keyof typeof AdminCampaignControllerReviewBodyDecision];
-
-
-export const AdminCampaignControllerReviewBodyDecision = {
-  APPROVE: 'APPROVE',
-  REJECT: 'REJECT',
-} as const;
-
-export type AdminCampaignControllerReviewBody = {
-  decision: AdminCampaignControllerReviewBodyDecision;
-  note?: string | null;
-};
-
-export type AdminCampaignControllerReview200Status = typeof AdminCampaignControllerReview200Status[keyof typeof AdminCampaignControllerReview200Status];
-
-
-export const AdminCampaignControllerReview200Status = {
-  PENDING: 'PENDING',
-  APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED',
-  WITHDRAWN: 'WITHDRAWN',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type AdminCampaignControllerReview200Slot = {
-  id: number;
-  campaignId?: number;
-  label: string | null;
-  startAt: string;
-  endAt: string;
-};
-
-export type AdminCampaignControllerReview200SkuProduct = {
-  id: number;
-  name: string;
-};
-
-export type AdminCampaignControllerReview200Sku = {
-  id: number;
-  value: string;
-  price: number;
-  stock: number;
-  image: string | null;
-  product: AdminCampaignControllerReview200SkuProduct;
-};
-
-export type AdminCampaignControllerReview200CampaignStatus = typeof AdminCampaignControllerReview200CampaignStatus[keyof typeof AdminCampaignControllerReview200CampaignStatus];
-
-
-export const AdminCampaignControllerReview200CampaignStatus = {
-  DRAFT: 'DRAFT',
-  UPCOMING: 'UPCOMING',
-  RUNNING: 'RUNNING',
-  ENDED: 'ENDED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type AdminCampaignControllerReview200Campaign = {
-  id: number;
-  name: string;
-  slug: string;
-  status: AdminCampaignControllerReview200CampaignStatus;
-  startAt: string;
-  endAt: string;
-};
-
-export type AdminCampaignControllerReview200 = {
-  id: number;
-  campaignId: number;
-  slotId: number;
-  sellerId: number;
-  productId: number;
-  skuId: number;
-  campaignPrice: number;
-  quota: number;
-  originalPrice: number;
-  status: AdminCampaignControllerReview200Status;
-  promotionId: number | null;
-  createdAt: string;
-  slot: AdminCampaignControllerReview200Slot;
-  sku: AdminCampaignControllerReview200Sku;
-  campaign?: AdminCampaignControllerReview200Campaign;
-};
-
-export type SellerCampaignControllerOpen200ItemStatus = typeof SellerCampaignControllerOpen200ItemStatus[keyof typeof SellerCampaignControllerOpen200ItemStatus];
-
-
-export const SellerCampaignControllerOpen200ItemStatus = {
-  DRAFT: 'DRAFT',
-  UPCOMING: 'UPCOMING',
-  RUNNING: 'RUNNING',
-  ENDED: 'ENDED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type SellerCampaignControllerOpen200ItemSlotsItem = {
-  id: number;
-  campaignId?: number;
-  label: string | null;
-  startAt: string;
-  endAt: string;
-};
-
-export type SellerCampaignControllerOpen200ItemMyRegistrations = {[key: string]: number};
-
-export type SellerCampaignControllerOpen200Item = {
-  id: number;
-  slug: string;
-  name: string;
-  bannerUrl: string | null;
-  status: SellerCampaignControllerOpen200ItemStatus;
-  registerEndAt: string;
-  startAt: string;
-  endAt: string;
-  minDiscountPercent: number;
-  perUserLimit: number;
-  createdAt: string;
-  slots: SellerCampaignControllerOpen200ItemSlotsItem[];
-  registrationOpen: boolean;
-  myRegistrations: SellerCampaignControllerOpen200ItemMyRegistrations;
-};
-
-export type SellerCampaignControllerMineParams = {
-/**
- * @maximum 9007199254740991
- * @exclusiveMinimum 0
- */
-campaignId?: number;
-};
-
-export type SellerCampaignControllerMine200ItemStatus = typeof SellerCampaignControllerMine200ItemStatus[keyof typeof SellerCampaignControllerMine200ItemStatus];
-
-
-export const SellerCampaignControllerMine200ItemStatus = {
-  PENDING: 'PENDING',
-  APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED',
-  WITHDRAWN: 'WITHDRAWN',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type SellerCampaignControllerMine200ItemSlot = {
-  id: number;
-  campaignId?: number;
-  label: string | null;
-  startAt: string;
-  endAt: string;
-};
-
-export type SellerCampaignControllerMine200ItemSkuProduct = {
-  id: number;
-  name: string;
-};
-
-export type SellerCampaignControllerMine200ItemSku = {
-  id: number;
-  value: string;
-  price: number;
-  stock: number;
-  image: string | null;
-  product: SellerCampaignControllerMine200ItemSkuProduct;
-};
-
-export type SellerCampaignControllerMine200ItemCampaignStatus = typeof SellerCampaignControllerMine200ItemCampaignStatus[keyof typeof SellerCampaignControllerMine200ItemCampaignStatus];
-
-
-export const SellerCampaignControllerMine200ItemCampaignStatus = {
-  DRAFT: 'DRAFT',
-  UPCOMING: 'UPCOMING',
-  RUNNING: 'RUNNING',
-  ENDED: 'ENDED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type SellerCampaignControllerMine200ItemCampaign = {
-  id: number;
-  name: string;
-  slug: string;
-  status: SellerCampaignControllerMine200ItemCampaignStatus;
-  startAt: string;
-  endAt: string;
-};
-
-export type SellerCampaignControllerMine200Item = {
-  id: number;
-  campaignId: number;
-  slotId: number;
-  sellerId: number;
-  productId: number;
-  skuId: number;
-  campaignPrice: number;
-  quota: number;
-  originalPrice: number;
-  status: SellerCampaignControllerMine200ItemStatus;
-  promotionId: number | null;
-  createdAt: string;
-  slot: SellerCampaignControllerMine200ItemSlot;
-  sku: SellerCampaignControllerMine200ItemSku;
-  campaign?: SellerCampaignControllerMine200ItemCampaign;
-};
-
-export type SellerCampaignControllerRegisterBody = {
-  /**
-     * @maximum 9007199254740991
-     * @exclusiveMinimum 0
-     */
-  slotId: number;
-  /**
-     * @maximum 9007199254740991
-     * @exclusiveMinimum 0
-     */
-  skuId: number;
-  /**
-     * @maximum 9007199254740991
-     * @exclusiveMinimum 0
-     */
-  campaignPrice: number;
-  /**
-     * @maximum 9007199254740991
-     * @exclusiveMinimum 0
-     */
-  quota: number;
-};
-
-export type SellerCampaignControllerRegister200Status = typeof SellerCampaignControllerRegister200Status[keyof typeof SellerCampaignControllerRegister200Status];
-
-
-export const SellerCampaignControllerRegister200Status = {
-  PENDING: 'PENDING',
-  APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED',
-  WITHDRAWN: 'WITHDRAWN',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type SellerCampaignControllerRegister200Slot = {
-  id: number;
-  campaignId?: number;
-  label: string | null;
-  startAt: string;
-  endAt: string;
-};
-
-export type SellerCampaignControllerRegister200SkuProduct = {
-  id: number;
-  name: string;
-};
-
-export type SellerCampaignControllerRegister200Sku = {
-  id: number;
-  value: string;
-  price: number;
-  stock: number;
-  image: string | null;
-  product: SellerCampaignControllerRegister200SkuProduct;
-};
-
-export type SellerCampaignControllerRegister200CampaignStatus = typeof SellerCampaignControllerRegister200CampaignStatus[keyof typeof SellerCampaignControllerRegister200CampaignStatus];
-
-
-export const SellerCampaignControllerRegister200CampaignStatus = {
-  DRAFT: 'DRAFT',
-  UPCOMING: 'UPCOMING',
-  RUNNING: 'RUNNING',
-  ENDED: 'ENDED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type SellerCampaignControllerRegister200Campaign = {
-  id: number;
-  name: string;
-  slug: string;
-  status: SellerCampaignControllerRegister200CampaignStatus;
-  startAt: string;
-  endAt: string;
-};
-
-export type SellerCampaignControllerRegister200 = {
-  id: number;
-  campaignId: number;
-  slotId: number;
-  sellerId: number;
-  productId: number;
-  skuId: number;
-  campaignPrice: number;
-  quota: number;
-  originalPrice: number;
-  status: SellerCampaignControllerRegister200Status;
-  promotionId: number | null;
-  createdAt: string;
-  slot: SellerCampaignControllerRegister200Slot;
-  sku: SellerCampaignControllerRegister200Sku;
-  campaign?: SellerCampaignControllerRegister200Campaign;
-};
-
-export type SellerCampaignControllerWithdraw200Status = typeof SellerCampaignControllerWithdraw200Status[keyof typeof SellerCampaignControllerWithdraw200Status];
-
-
-export const SellerCampaignControllerWithdraw200Status = {
-  PENDING: 'PENDING',
-  APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED',
-  WITHDRAWN: 'WITHDRAWN',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type SellerCampaignControllerWithdraw200Slot = {
-  id: number;
-  campaignId?: number;
-  label: string | null;
-  startAt: string;
-  endAt: string;
-};
-
-export type SellerCampaignControllerWithdraw200SkuProduct = {
-  id: number;
-  name: string;
-};
-
-export type SellerCampaignControllerWithdraw200Sku = {
-  id: number;
-  value: string;
-  price: number;
-  stock: number;
-  image: string | null;
-  product: SellerCampaignControllerWithdraw200SkuProduct;
-};
-
-export type SellerCampaignControllerWithdraw200CampaignStatus = typeof SellerCampaignControllerWithdraw200CampaignStatus[keyof typeof SellerCampaignControllerWithdraw200CampaignStatus];
-
-
-export const SellerCampaignControllerWithdraw200CampaignStatus = {
-  DRAFT: 'DRAFT',
-  UPCOMING: 'UPCOMING',
-  RUNNING: 'RUNNING',
-  ENDED: 'ENDED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type SellerCampaignControllerWithdraw200Campaign = {
-  id: number;
-  name: string;
-  slug: string;
-  status: SellerCampaignControllerWithdraw200CampaignStatus;
-  startAt: string;
-  endAt: string;
-};
-
-export type SellerCampaignControllerWithdraw200 = {
-  id: number;
-  campaignId: number;
-  slotId: number;
-  sellerId: number;
-  productId: number;
-  skuId: number;
-  campaignPrice: number;
-  quota: number;
-  originalPrice: number;
-  status: SellerCampaignControllerWithdraw200Status;
-  promotionId: number | null;
-  createdAt: string;
-  slot: SellerCampaignControllerWithdraw200Slot;
-  sku: SellerCampaignControllerWithdraw200Sku;
-  campaign?: SellerCampaignControllerWithdraw200Campaign;
-};
-
-export type PublicCampaignControllerBySlug200Status = typeof PublicCampaignControllerBySlug200Status[keyof typeof PublicCampaignControllerBySlug200Status];
-
-
-export const PublicCampaignControllerBySlug200Status = {
-  DRAFT: 'DRAFT',
-  UPCOMING: 'UPCOMING',
-  RUNNING: 'RUNNING',
-  ENDED: 'ENDED',
-  CANCELLED: 'CANCELLED',
-} as const;
-
-export type PublicCampaignControllerBySlug200SlotsItem = {
-  id: number;
-  campaignId?: number;
-  label: string | null;
-  startAt: string;
-  endAt: string;
-  live: boolean;
-};
-
-export type PublicCampaignControllerBySlug200ItemsItem = {
-  slotId: number;
-  productId: number;
-  skuId: number;
-  productName: string;
-  skuValue: string;
-  image: string | null;
-  price: number;
-  campaignPrice: number;
-  quota: number;
-  sold: number;
-};
-
-export type PublicCampaignControllerBySlug200 = {
-  id: number;
-  slug: string;
-  name: string;
-  description: string | null;
-  bannerUrl: string | null;
-  status: PublicCampaignControllerBySlug200Status;
-  startAt: string;
-  endAt: string;
-  slots: PublicCampaignControllerBySlug200SlotsItem[];
-  items: PublicCampaignControllerBySlug200ItemsItem[];
-} | null;
-
-export type CustomersControllerListParams = {
-/**
- * @maxLength 100
- */
-q?: string;
-segment?: CustomersControllerListSegment;
-sort?: CustomersControllerListSort;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-page?: number;
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
-};
-
-export type CustomersControllerListSegment = typeof CustomersControllerListSegment[keyof typeof CustomersControllerListSegment];
-
-
-export const CustomersControllerListSegment = {
-  BUYERS: 'BUYERS',
-  NEW: 'NEW',
-  LOYAL: 'LOYAL',
-  VIP: 'VIP',
-  AT_RISK: 'AT_RISK',
-  FOLLOWERS: 'FOLLOWERS',
-  FOLLOWER_NO_ORDER: 'FOLLOWER_NO_ORDER',
-} as const;
-
-export type CustomersControllerListSort = typeof CustomersControllerListSort[keyof typeof CustomersControllerListSort];
-
-
-export const CustomersControllerListSort = {
-  spent: 'spent',
-  orders: 'orders',
-  lastOrder: 'lastOrder',
-} as const;
-
-export type CustomersControllerList200ItemsItemSegmentsItem = typeof CustomersControllerList200ItemsItemSegmentsItem[keyof typeof CustomersControllerList200ItemsItemSegmentsItem];
-
-
-export const CustomersControllerList200ItemsItemSegmentsItem = {
-  BUYERS: 'BUYERS',
-  NEW: 'NEW',
-  LOYAL: 'LOYAL',
-  VIP: 'VIP',
-  AT_RISK: 'AT_RISK',
-  FOLLOWERS: 'FOLLOWERS',
-  FOLLOWER_NO_ORDER: 'FOLLOWER_NO_ORDER',
-} as const;
-
-export type CustomersControllerList200ItemsItem = {
-  userId: number;
-  name: string;
-  email: string;
-  avatar: string | null;
-  orders: number;
-  spent: number;
-  firstOrderAt: string | null;
-  lastOrderAt: string | null;
-  following: boolean;
-  segments: CustomersControllerList200ItemsItemSegmentsItem[];
-};
-
-export type CustomersControllerList200SegmentsItemKey = typeof CustomersControllerList200SegmentsItemKey[keyof typeof CustomersControllerList200SegmentsItemKey];
-
-
-export const CustomersControllerList200SegmentsItemKey = {
-  BUYERS: 'BUYERS',
-  NEW: 'NEW',
-  LOYAL: 'LOYAL',
-  VIP: 'VIP',
-  AT_RISK: 'AT_RISK',
-  FOLLOWERS: 'FOLLOWERS',
-  FOLLOWER_NO_ORDER: 'FOLLOWER_NO_ORDER',
-} as const;
-
-export type CustomersControllerList200SegmentsItem = {
-  key: CustomersControllerList200SegmentsItemKey;
-  label: string;
-  count: number;
-};
-
-export type CustomersControllerList200 = {
-  items: CustomersControllerList200ItemsItem[];
-  total: number;
-  page: number;
-  limit: number;
-  segments: CustomersControllerList200SegmentsItem[];
-};
-
-export type CustomersControllerProfile200SegmentsItemKey = typeof CustomersControllerProfile200SegmentsItemKey[keyof typeof CustomersControllerProfile200SegmentsItemKey];
-
-
-export const CustomersControllerProfile200SegmentsItemKey = {
-  BUYERS: 'BUYERS',
-  NEW: 'NEW',
-  LOYAL: 'LOYAL',
-  VIP: 'VIP',
-  AT_RISK: 'AT_RISK',
-  FOLLOWERS: 'FOLLOWERS',
-  FOLLOWER_NO_ORDER: 'FOLLOWER_NO_ORDER',
-} as const;
-
-export type CustomersControllerProfile200SegmentsItem = {
-  key: CustomersControllerProfile200SegmentsItemKey;
-  label: string;
-};
-
-export type CustomersControllerProfile200RecentOrdersItem = {
-  id: number;
-  status: string;
-  total: number;
-  createdAt: string;
-  items: number;
-};
-
-export type CustomersControllerProfile200 = {
-  id: number;
-  name: string;
-  email: string;
-  avatar: string | null;
-  createdAt: string;
-  orders: number;
-  spent: number;
-  firstOrderAt: string | null;
-  lastOrderAt: string | null;
-  following: boolean;
-  cancelledOrders: number;
-  returnedOrders: number;
-  segments: CustomersControllerProfile200SegmentsItem[];
-  recentOrders: CustomersControllerProfile200RecentOrdersItem[];
-};
-
-export type PublicShopPageControllerGet200PromotionsVouchersItemKind = typeof PublicShopPageControllerGet200PromotionsVouchersItemKind[keyof typeof PublicShopPageControllerGet200PromotionsVouchersItemKind];
-
-
-export const PublicShopPageControllerGet200PromotionsVouchersItemKind = {
-  PERCENT: 'PERCENT',
-  AMOUNT: 'AMOUNT',
-  FREESHIP: 'FREESHIP',
-} as const;
-
-export type PublicShopPageControllerGet200PromotionsVouchersItem = {
-  id: number;
-  name: string;
-  code: string;
-  kind: PublicShopPageControllerGet200PromotionsVouchersItemKind;
-  percent: number | null;
-  amount: number | null;
-  maxDiscount: number | null;
-  minOrderValue: number;
-  endAt: string | null;
-};
-
-export type PublicShopPageControllerGet200PromotionsDiscountsItem = {
-  id: number;
-  name: string;
-  percent: number;
-  endAt: string | null;
-};
-
-export type PublicShopPageControllerGet200PromotionsFlashSalesItem = {
-  id: number;
-  name: string;
-  items: number;
-  endAt: string | null;
-  fromCampaign: boolean;
-};
-
-export type PublicShopPageControllerGet200PromotionsCombosItem = {
-  id: number;
-  name: string;
-  comboType: string | null;
-  buyQty: number | null;
-  getQty: number | null;
-  percent: number | null;
-  price: number | null;
-  endAt: string | null;
-};
-
-export type PublicShopPageControllerGet200PromotionsCampaignsItem = {
-  id: number;
-  name: string;
-  slug: string;
-  startAt: string;
-  endAt: string;
-  status: string;
-};
-
-export type PublicShopPageControllerGet200Promotions = {
-  vouchers: PublicShopPageControllerGet200PromotionsVouchersItem[];
-  discounts: PublicShopPageControllerGet200PromotionsDiscountsItem[];
-  flashSales: PublicShopPageControllerGet200PromotionsFlashSalesItem[];
-  combos: PublicShopPageControllerGet200PromotionsCombosItem[];
-  campaigns: PublicShopPageControllerGet200PromotionsCampaignsItem[];
-};
-
-export type PublicShopPageControllerGet200 = {
-  shopId: number;
-  promotions: PublicShopPageControllerGet200Promotions;
-};
-
-export type PerformanceControllerProgramsParams = {
-/**
- * @minimum 1
- * @maximum 90
- */
-days?: number;
-};
-
-export type PerformanceControllerPrograms200ProgramsItemType = typeof PerformanceControllerPrograms200ProgramsItemType[keyof typeof PerformanceControllerPrograms200ProgramsItemType];
-
-
-export const PerformanceControllerPrograms200ProgramsItemType = {
-  VOUCHER: 'VOUCHER',
-  DISCOUNT: 'DISCOUNT',
-  FLASH_SALE: 'FLASH_SALE',
-  COMBO: 'COMBO',
-} as const;
-
-export type PerformanceControllerPrograms200ProgramsItem = {
-  promotionId: number;
-  name: string;
-  type: PerformanceControllerPrograms200ProgramsItemType;
-  campaignName: string | null;
-  orders: number;
-  revenue: number;
-  discount: number;
-  newBuyers: number;
-  returningBuyers: number;
-};
-
-export type PerformanceControllerPrograms200PostsItem = {
-  postId: number;
-  orders: number;
-  revenue: number;
-};
-
-export type PerformanceControllerPrograms200 = {
-  days: number;
-  programs: PerformanceControllerPrograms200ProgramsItem[];
-  posts: PerformanceControllerPrograms200PostsItem[];
 };
 
 export type BuyerReturnsControllerEligibility200OpenRequestStatus = typeof BuyerReturnsControllerEligibility200OpenRequestStatus[keyof typeof BuyerReturnsControllerEligibility200OpenRequestStatus];
@@ -9545,38 +8523,6 @@ export type ManageReturnsControllerMarkRefundPaid200 = {
   refunds?: ManageReturnsControllerMarkRefundPaid200RefundsItem[];
 };
 
-export type CatalogControllerImportPreview200RowsItemKind = typeof CatalogControllerImportPreview200RowsItemKind[keyof typeof CatalogControllerImportPreview200RowsItemKind];
-
-
-export const CatalogControllerImportPreview200RowsItemKind = {
-  UPDATE: 'UPDATE',
-  CREATE: 'CREATE',
-  ERROR: 'ERROR',
-} as const;
-
-export type CatalogControllerImportPreview200RowsItem = {
-  row: number;
-  kind: CatalogControllerImportPreview200RowsItemKind;
-  ok: boolean;
-  label: string;
-  errors: string[];
-  changes: string[];
-};
-
-export type CatalogControllerImportPreview200 = {
-  rows: CatalogControllerImportPreview200RowsItem[];
-  valid: boolean;
-  updates: number;
-  creates: number;
-  errors: number;
-};
-
-export type CatalogControllerImportApply200 = {
-  updated: number;
-  created: number;
-  createdProductIds: number[];
-};
-
 export type CatalogControllerSkusParams = {
 /**
  * @maxLength 100
@@ -9985,67 +8931,5 @@ export type SellerAssistantControllerDigest200 = {
   summary: string;
   model: string;
   generatedAt: string;
-};
-
-export type BuyerAssistantControllerChatBodyHistoryItemRole = typeof BuyerAssistantControllerChatBodyHistoryItemRole[keyof typeof BuyerAssistantControllerChatBodyHistoryItemRole];
-
-
-export const BuyerAssistantControllerChatBodyHistoryItemRole = {
-  user: 'user',
-  assistant: 'assistant',
-} as const;
-
-export type BuyerAssistantControllerChatBodyHistoryItem = {
-  role: BuyerAssistantControllerChatBodyHistoryItemRole;
-  /** @maxLength 2000 */
-  content: string;
-};
-
-export type BuyerAssistantControllerChatBodyStyle = typeof BuyerAssistantControllerChatBodyStyle[keyof typeof BuyerAssistantControllerChatBodyStyle];
-
-
-export const BuyerAssistantControllerChatBodyStyle = {
-  helpful: 'helpful',
-  humorous: 'humorous',
-  concise: 'concise',
-} as const;
-
-export type BuyerAssistantControllerChatBody = {
-  /** @maxLength 1000 */
-  message: string;
-  imageBase64?: string;
-  /** @maxLength 200 */
-  imageName?: string;
-  /** @maxItems 12 */
-  history?: BuyerAssistantControllerChatBodyHistoryItem[];
-  style: BuyerAssistantControllerChatBodyStyle;
-};
-
-export type BuyerAssistantControllerChat200SuggestedProductsItem = {
-  id: number;
-  name: string;
-  price: number;
-  image: string | null;
-  rating?: number;
-};
-
-export type BuyerAssistantControllerChat200SuggestedVouchersItem = {
-  code: string;
-  discount: string;
-  description: string;
-};
-
-export type BuyerAssistantControllerChat200LinksItem = {
-  label: string;
-  to: string;
-};
-
-export type BuyerAssistantControllerChat200 = {
-  reply: string;
-  suggestedProducts: BuyerAssistantControllerChat200SuggestedProductsItem[];
-  suggestedVouchers: BuyerAssistantControllerChat200SuggestedVouchersItem[];
-  modelUsed: string;
-  tool: string;
-  links: BuyerAssistantControllerChat200LinksItem[];
 };
 

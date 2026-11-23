@@ -1,5 +1,4 @@
 import {
-  Body,
   Controller,
   Post,
   UploadedFile,
@@ -9,8 +8,6 @@ import {
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { memoryStorage } from 'multer';
-import { ApiZodBody } from '../../../core/swagger/api-zod.decorators.js';
-import { GetPresignedUrlDto } from './dto/media.dto.js';
 import { EVIDENCE_MAX_VIDEO, MediaService } from './media.service.js';
 
 const multerOptions = {
@@ -18,7 +15,7 @@ const multerOptions = {
   limits: { fileSize: 5 * 1024 * 1024 },
 };
 
-/** Tải file lên: mọi endpoint đều cần đăng nhập (trước đây upload/uploads/presigned-url để công khai). */
+/** Tải file lên: mọi endpoint đều cần đăng nhập (trước đây upload/uploads để công khai). */
 @ApiTags('media')
 @Controller('media')
 export class MediaController {
@@ -49,11 +46,5 @@ export class MediaController {
   )
   evidence(@UploadedFiles() files?: Express.Multer.File[]) {
     return this.mediaService.uploadEvidence(files);
-  }
-
-  @Post('presigned-url')
-  @ApiZodBody(GetPresignedUrlDto)
-  getPresignedUrl(@Body() dto: GetPresignedUrlDto) {
-    return this.mediaService.getPresignedUploadUrl(dto);
   }
 }

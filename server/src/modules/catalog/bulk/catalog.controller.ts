@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Get,
@@ -9,15 +8,7 @@ import {
   Post,
   Put,
   Query,
-  Res,
-  UploadedFile,
-  UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiConsumes } from '@nestjs/swagger';
-import type { Response } from 'express';
-import { memoryStorage } from 'multer';
-import { z } from 'zod';
 import { ApiTags } from '@nestjs/swagger';
 import { PERMISSIONS } from '../../../common/constants/role.constants.js';
 import { CurrentUser } from '../../../core/decorators/current-user.decorator.js';
@@ -29,7 +20,6 @@ import {
   ApiZodOkResponse,
 } from '../../../core/swagger/api-zod.decorators.js';
 import { CatalogAutomationService } from './catalog-automation.service.js';
-import { CatalogExcelService } from './catalog-excel.service.js';
 import { CatalogService } from './catalog.service.js';
 import {
   CatalogApplyDto,
@@ -46,41 +36,6 @@ import {
   SaveProductAttributesDto,
 } from './dto/catalog.dto.js';
 
-const XLSX_UPLOAD = {
-  storage: memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 },
-};
-
-function requireXlsx(file?: Express.Multer.File) {
-  if (!file?.buffer?.length)
-    throw new BadRequestException('Chọn file .xlsx để nhập.');
-  if (!/\.xlsx$/i.test(file.originalname ?? ''))
-    throw new BadRequestException('Chỉ nhận file .xlsx.');
-  return file.buffer;
-}
-
-const ImportPreviewSchema = z.object({
-  rows: z.array(
-    z.object({
-      row: z.number(),
-      kind: z.enum(['UPDATE', 'CREATE', 'ERROR']),
-      ok: z.boolean(),
-      label: z.string(),
-      errors: z.array(z.string()),
-      changes: z.array(z.string()),
-    }),
-  ),
-  valid: z.boolean(),
-  updates: z.number(),
-  creates: z.number(),
-  errors: z.number(),
-});
-const ImportApplySchema = z.object({
-  updated: z.number(),
-  created: z.number(),
-  createdProductIds: z.array(z.number()),
-});
-
 /** Catalog quy mô lớn của shop (GĐ5). */
 @ApiTags('seller-catalog')
 @Controller('seller/catalog')
@@ -88,81 +43,7 @@ export class CatalogController {
   constructor(
     private readonly catalog: CatalogService,
     private readonly automation: CatalogAutomationService,
-    private readonly excel: CatalogExcelService,
   ) {}
-
-  // ---------- GĐ5.1–5.2: Excel ----------
-
-  private sendXlsx(res: Response, name: string, data: Buffer) {
-    res
-      .set({
-        'Content-Type':
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'Content-Disposition': `attachment; filename="${name}"`,
-        'Cache-Control': 'private, no-store',
-      })
-      .send(data);
-  }
-
-  @Get('export.xlsx')
-  @RequirePermissions(PERMISSIONS.product.read)
-  async export(@CurrentUser() user: AuthUser, @Res() res: Response) {
-    const day = new Date().toISOString().slice(0, 10);
-    this.sendXlsx(
-      res,
-      `catalog-${day}.xlsx`,
-      await this.excel.export(user.shopId),
-    );
-  }
-
-  @Get('import/template.xlsx')
-  @RequirePermissions(PERMISSIONS.product.read)
-  async template(@Res() res: Response) {
-    this.sendXlsx(res, 'mau-nhap-catalog.xlsx', await this.excel.template());
-  }
-
-  @Post('import/preview')
-  @HttpCode(200)
-  @RequirePermissions(PERMISSIONS.product.update)
-  @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FileInterceptor('file', XLSX_UPLOAD))
-  @ApiZodOkResponse(ImportPreviewSchema)
-  importPreview(
-    @CurrentUser() user: AuthUser,
-    @UploadedFile() file?: Express.Multer.File,
-  ) {
-    return this.excel.preview(user.shopId, requireXlsx(file));
-  }
-
-  @Post('import/report')
-  @HttpCode(200)
-  @RequirePermissions(PERMISSIONS.product.update)
-  @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FileInterceptor('file', XLSX_UPLOAD))
-  async importReport(
-    @CurrentUser() user: AuthUser,
-    @Res() res: Response,
-    @UploadedFile() file?: Express.Multer.File,
-  ) {
-    this.sendXlsx(
-      res,
-      'ket-qua-nhap-catalog.xlsx',
-      await this.excel.report(user.shopId, requireXlsx(file)),
-    );
-  }
-
-  @Post('import/apply')
-  @HttpCode(200)
-  @RequirePermissions(PERMISSIONS.product.update)
-  @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FileInterceptor('file', XLSX_UPLOAD))
-  @ApiZodOkResponse(ImportApplySchema)
-  importApply(
-    @CurrentUser() user: AuthUser,
-    @UploadedFile() file?: Express.Multer.File,
-  ) {
-    return this.excel.apply(user.shopId, user.sub, requireXlsx(file));
-  }
 
   @Get('skus')
   @RequirePermissions(PERMISSIONS.product.read)

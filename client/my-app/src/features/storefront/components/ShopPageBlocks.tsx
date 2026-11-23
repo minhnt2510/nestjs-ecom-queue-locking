@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { publicShopPageControllerGet } from '@/api/hooks';
@@ -15,7 +14,7 @@ export function ShopPageBlocks({ shopId }: { shopId: number }) {
   });
   if (!data) return null;
   const p = data.promotions;
-  const hasPromo = p.vouchers.length + p.discounts.length + p.flashSales.length + p.combos.length + p.campaigns.length > 0;
+  const hasPromo = p.vouchers.length + p.discounts.length + p.flashSales.length + p.combos.length > 0;
 
   const copy = (code: string) => {
     navigator.clipboard?.writeText(code).then(
@@ -53,14 +52,7 @@ export function ShopPageBlocks({ shopId }: { shopId: number }) {
             </div>
           )}
           <div className="flex flex-wrap gap-2 text-sm">
-            {p.campaigns.map((c) => (
-              <Link key={`c${c.id}`} to={`/events/${c.slug}`} className="rounded-full bg-accent-soft px-3 py-1 font-medium text-accent hover:bg-accent-soft">
-                Tham gia: {c.name}
-              </Link>
-            ))}
-            {p.flashSales
-              .filter((f) => !f.fromCampaign)
-              .map((f) => (
+            {p.flashSales.map((f) => (
                 <span key={`f${f.id}`} className="rounded-full bg-gold-soft px-3 py-1 text-gold-strong">
                   Flash sale: {f.name} · {f.items} sản phẩm
                 </span>

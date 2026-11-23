@@ -44,7 +44,7 @@ export const PORTALS: Record<Portal, PortalConfig> = {
     roles: ['ADMIN'],
     label: 'Quản trị',
     title: 'Quản trị hệ thống',
-    lede: 'Dành cho quản trị viên: duyệt shop và sản phẩm, chiến dịch, đối soát, khiếu nại và rút tiền.',
+    lede: 'Dành cho quản trị viên: duyệt shop và sản phẩm, đối soát, khiếu nại và rút tiền.',
     statement: 'Vận hành sàn minh bạch, an toàn.',
     deniedMessage: 'Tài khoản này không có quyền quản trị.',
   },

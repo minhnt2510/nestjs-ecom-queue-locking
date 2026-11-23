@@ -4,7 +4,6 @@ import {
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { ConfigService } from '../../../../core/config/config.service.js';
 import { MessageService } from '../../../../core/messages/messages.js';
 
@@ -73,14 +72,5 @@ export class S3Service {
     await this.getClient().send(
       new DeleteObjectCommand({ Bucket: this.bucket, Key: key }),
     );
-  }
-
-  async getUploadPresignedUrl(key: string, contentType: string) {
-    const command = new PutObjectCommand({
-      Bucket: this.bucket,
-      Key: key,
-      ContentType: contentType,
-    });
-    return getSignedUrl(this.getClient(), command, { expiresIn: 300 });
   }
 }

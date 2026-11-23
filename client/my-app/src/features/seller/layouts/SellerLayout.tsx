@@ -2,10 +2,7 @@ import { NavLink, Outlet } from "react-router-dom";
 import clsx from "clsx";
 import {
   BadgePercent,
-  Megaphone,
   Undo2,
-  Users,
-  TrendingUp,
   BarChart3,
   LayoutDashboard,
   MessageCircle,
@@ -40,7 +37,6 @@ const NAV_GROUPS: Array<{ title: string | null; links: NavItem[] }> = [
       { to: "/seller/returns", label: "Trả hàng", icon: Undo2, end: false },
       { to: "/seller/chat", label: "Chat", icon: MessageCircle, end: false },
       { to: "/seller/reviews", label: "Đánh giá", icon: Star, end: false },
-      { to: "/seller/customers", label: "Khách hàng", icon: Users, end: false },
     ],
   },
   {
@@ -55,7 +51,6 @@ const NAV_GROUPS: Array<{ title: string | null; links: NavItem[] }> = [
     title: "Quảng bá",
     links: [
       { to: "/seller/promotions", label: "Khuyến mãi", icon: BadgePercent, end: false },
-      { to: "/seller/campaigns", label: "Chiến dịch sàn", icon: Megaphone, end: false },
       { to: "/seller/posts", label: "Bảng tin shop", icon: Rss, end: false },
     ],
   },
@@ -63,7 +58,6 @@ const NAV_GROUPS: Array<{ title: string | null; links: NavItem[] }> = [
     title: "Số liệu & AI",
     links: [
       { to: "/seller/analytics", label: "Phân tích", icon: BarChart3, end: false },
-      { to: "/seller/performance", label: "Hiệu quả", icon: TrendingUp, end: false },
       { to: "/seller/ai", label: "Trợ lý AI", icon: Sparkles, end: false },
     ],
   },

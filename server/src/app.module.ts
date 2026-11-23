@@ -8,40 +8,29 @@ import { AuthGuard } from './core/guards/auth.guard.js';
 import { PermissionGuard } from './core/guards/permission.guard.js';
 // Tài khoản
 import { AuthModule } from './modules/identity/auth/auth.module.js';
-import { ProfileModule } from './modules/identity/profile/profile.module.js';
 import { UserModule } from './modules/identity/user/user.module.js';
 // Sản phẩm, danh mục, kho
-import { BrandModule } from './modules/catalog/brand/brand.module.js';
 import { CatalogModule } from './modules/catalog/bulk/catalog.module.js';
 import { CategoryModule } from './modules/catalog/category/category.module.js';
-import { InventoryModule } from './modules/catalog/inventory/inventory.module.js';
 import { ProductModule } from './modules/catalog/product/product.module.js';
 import { ReviewModule } from './modules/catalog/review/review.module.js';
-import { WishlistModule } from './modules/catalog/wishlist/wishlist.module.js';
 // Giỏ hàng, đặt hàng, thanh toán
-import { AddressModule } from './modules/ordering/address/address.module.js';
 import { CartModule } from './modules/ordering/cart/cart.module.js';
 import { OrderModule } from './modules/ordering/order/order.module.js';
 import { PaymentModule } from './modules/ordering/payment/payment.module.js';
 // Vận chuyển, giao nhận, trả hàng
-import { FulfillmentModule } from './modules/logistics/fulfillment/fulfillment.module.js';
 import { ReturnsModule } from './modules/logistics/returns/returns.module.js';
 import { ShippingModule } from './modules/logistics/shipping/shipping.module.js';
-// Khuyến mãi, chiến dịch, mạng xã hội
-import { CampaignModule } from './modules/marketing/campaign/campaign.module.js';
+// Khuyến mãi, bảng tin
 import { PromotionModule } from './modules/marketing/promotion/promotion.module.js';
 import { SellerSocialModule } from './modules/marketing/social/seller-social.module.js';
 // Kênh người bán
-import { CustomersModule } from './modules/shop/customers/customers.module.js';
-import { PerformanceModule } from './modules/shop/performance/performance.module.js';
-import { ShopPageModule } from './modules/shop/page/shop-page.module.js';
 import { ShopSettingsModule } from './modules/shop/settings/shop-settings.module.js';
 // Tài chính, thống kê
 import { AnalyticsModule } from './modules/finance/analytics/analytics.module.js';
 import { FinanceModule } from './modules/finance/wallet/finance.module.js';
 // Dịch vụ AI
 import { AiModule } from './modules/ai/core/ai.module.js';
-import { BuyerAssistantModule } from './modules/ai/buyer-assistant/buyer-assistant.module.js';
 import { SellerAssistantModule } from './modules/ai/seller-assistant/seller-assistant.module.js';
 // Trò chuyện, thông báo
 import { ChatModule } from './modules/communication/chat/chat.module.js';
@@ -55,38 +44,27 @@ import { MediaModule } from './modules/platform/media/media.module.js';
     CoreModule,
     DomainModule,
     AuthModule,
-    ProfileModule,
     UserModule,
     MediaModule,
-    BrandModule,
     CategoryModule,
     ProductModule,
     CartModule,
     OrderModule,
     ReviewModule,
-    WishlistModule,
     PromotionModule,
     ChatModule,
     FinanceModule,
     AnalyticsModule,
     ShopSettingsModule,
     NotificationModule,
-    AddressModule,
     PaymentModule,
     AiModule,
     SellerSocialModule,
-    InventoryModule,
     JobsModule,
     ShippingModule,
-    FulfillmentModule,
-    CampaignModule,
-    CustomersModule,
-    ShopPageModule,
-    PerformanceModule,
     ReturnsModule,
     CatalogModule,
     SellerAssistantModule,
-    BuyerAssistantModule,
   ],
   controllers: [GoogleCallbackRedirectController, HealthController],
   providers: [

@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { Truck, Copy, CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { CampaignEventBlock } from "@/features/events/components/CampaignEvent";
 
 export function ZeroFeePage() {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
@@ -40,10 +39,6 @@ export function ZeroFeePage() {
         </div>
       </div>
 
-      {/* GĐ6.5: chiến dịch sàn slug zero-fee */}
-      <div className="max-w-7xl mx-auto px-4 mt-10">
-        <CampaignEventBlock slug="zero-fee" />
-      </div>
 
       <div className="max-w-4xl mx-auto px-4 mt-12">
         <h2 className="text-2xl font-bold text-ink mb-6 flex items-center gap-2">
@@ -115,4 +110,4 @@ export function ZeroFeePage() {
       </div>
     </div>
   );
-}
+}

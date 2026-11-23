@@ -149,22 +149,6 @@ enum NotificationType {
   FOLLOW
 }
 
-enum CampaignStatus {
-  DRAFT
-  UPCOMING
-  RUNNING
-  ENDED
-  CANCELLED
-}
-
-enum CampaignRegistrationStatus {
-  PENDING
-  APPROVED
-  REJECTED
-  WITHDRAWN
-  CANCELLED
-}
-
 enum ReturnStatus {
   REQUESTED
   APPROVED
@@ -238,7 +222,6 @@ model User {
   followers      SellerFollow[]         @relation("Followers")
   posts          SellerPost[]
   postComments   SellerPostComment[]
-  campaignRegs   CampaignRegistration[]
   buyerReturns   ReturnRequest[]        @relation("BuyerReturns")
   shopReturns    ReturnRequest[]        @relation("ShopReturns")
 }
@@ -355,7 +338,6 @@ model SKU {
   cartItems    CartItem[]
   orderItems   OrderItem[]
   flashItems   FlashSaleItem[]
-  campaignRegs CampaignRegistration[]
 
   @@index([productId])
 }
@@ -515,18 +497,14 @@ model Promotion {
   productIds    Int[]                 @default([])
   /// COMBO: { type: BUY_X_GET_Y|MULTI_BUY|BUNDLE_PRICE, buyQty, getQty?, percent?, price? }
   combo         Json?
-  campaignId    Int? // flash sale sinh ra khi admin duyệt đăng ký chiến dịch
   createdAt     DateTime              @default(now())
   updatedAt     DateTime              @updatedAt
 
   seller       User                   @relation(fields: [sellerId], references: [id])
-  campaign     Campaign?              @relation(fields: [campaignId], references: [id])
   flashItems   FlashSaleItem[]
   redemptions  PromotionRedemption[]
-  campaignRegs CampaignRegistration[]
 
   @@index([sellerId, type, isActive])
-  @@index([campaignId])
   @@index([productIds], type: Gin)
 }
 
@@ -730,51 +708,6 @@ model SellerPostComment {
   user User       @relation(fields: [userId], references: [id])
 
   @@index([postId, createdAt])
-}
-
-// ─── CHIẾN DỊCH SÀN ──────────────────────────────────────────────────────────
-
-/// Chiến dịch do admin tạo; một khung giờ duy nhất startAt–endAt
-model Campaign {
-  id                 Int            @id @default(autoincrement())
-  slug               String // trang /events/<slug>
-  name               String
-  bannerUrl          String?
-  status             CampaignStatus @default(DRAFT)
-  registerEndAt      DateTime // hạn shop đăng ký
-  startAt            DateTime
-  endAt              DateTime
-  minDiscountPercent Int            @default(0) // giá chiến dịch phải thấp hơn giá SKU ít nhất x%
-  perUserLimit       Int            @default(3)
-  createdAt          DateTime       @default(now())
-
-  registrations CampaignRegistration[]
-  promotions    Promotion[]
-
-  @@index([status, startAt])
-  @@index([slug, status])
-}
-
-/// Shop đăng ký một SKU vào chiến dịch; duyệt thì sinh FlashSaleItem trong Promotion
-model CampaignRegistration {
-  id            Int                        @id @default(autoincrement())
-  campaignId    Int
-  sellerId      Int
-  skuId         Int
-  campaignPrice Int
-  quota         Int
-  status        CampaignRegistrationStatus @default(PENDING)
-  promotionId   Int?
-  createdAt     DateTime                   @default(now())
-
-  campaign  Campaign   @relation(fields: [campaignId], references: [id])
-  seller    User       @relation(fields: [sellerId], references: [id])
-  sku       SKU        @relation(fields: [skuId], references: [id])
-  promotion Promotion? @relation(fields: [promotionId], references: [id])
-
-  @@unique([campaignId, skuId])
-  @@index([campaignId, status])
-  @@index([sellerId, status])
 }
 
 // ─── TRẢ HÀNG ────────────────────────────────────────────────────────────────

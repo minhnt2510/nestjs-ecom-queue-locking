@@ -70,58 +70,6 @@ export class ShopsController {
   }
 
   @IsPublic()
-  @Get('featured')
-  @ApiOkResponse({ schema: { type: 'array', items: { type: 'object' } } })
-  async getFeaturedShops() {
-    const shops = await this.prisma.user.findMany({
-      where: {
-        role: 'SELLER',
-        status: 'ACTIVE',
-      },
-      select: {
-        id: true,
-        email: true,
-        avatar: true,
-        createdAt: true,
-        shop: {
-          select: {
-            name: true,
-            logo: true,
-            banner: true,
-            description: true,
-            vacationMode: true,
-            pickupAddress: true,
-            pickupProvinceCode: true,
-          },
-        },
-        _count: {
-          select: {
-            products: {
-              where: { deletedAt: null, isPublic: true },
-            },
-          },
-        },
-      },
-      orderBy: {
-        products: {
-          _count: 'desc',
-        },
-      },
-      take: 8,
-    });
-
-    return shops.map((s) => ({
-      id: s.id,
-      shopName: s.shop?.name || 'Gian Hàng',
-      email: s.email,
-      avatar: s.avatar,
-      createdAt: s.createdAt,
-      shop: s.shop,
-      productCount: s._count?.products ?? 0,
-    }));
-  }
-
-  @IsPublic()
   @Get(':id')
   @ApiOkResponse({
     schema: {

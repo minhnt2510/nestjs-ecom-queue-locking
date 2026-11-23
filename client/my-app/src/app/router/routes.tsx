@@ -35,9 +35,6 @@ import { SellerHomePage } from '@/features/seller/pages/dashboard/SellerHomePage
 import { SellerProductsPage } from '@/features/seller/pages/products/SellerProductsPage';
 import { SellerOrdersPage } from '@/features/seller/pages/orders/SellerOrdersPage';
 import { SellerCatalogPage } from '@/features/seller/pages/products/SellerCatalogPage';
-import { SellerCampaignsPage } from '@/features/seller/pages/marketing/SellerCampaignsPage';
-import { SellerCustomersPage } from '@/features/seller/pages/customers/SellerCustomersPage';
-import { SellerPerformancePage } from '@/features/seller/pages/dashboard/SellerPerformancePage';
 import { SellerReturnsPage } from '@/features/seller/pages/orders/SellerReturnsPage';
 import { SellerOrderDetailPage } from '@/features/seller/pages/orders/SellerOrderDetailPage';
 import { SellerMarketingPage } from '@/features/seller/pages/marketing/SellerMarketingPage';
@@ -52,7 +49,6 @@ import { AdminWithdrawalsPage } from '@/features/admin/pages/finance/AdminWithdr
 import { AdminPaymentsPage } from '@/features/admin/pages/finance/AdminPaymentsPage';
 import { AdminReconciliationPage } from '@/features/admin/pages/finance/AdminReconciliationPage';
 import { AdminModerationPage } from '@/features/admin/pages/moderation/AdminModerationPage';
-import { AdminCampaignsPage } from '@/features/admin/pages/campaigns/AdminCampaignsPage';
 import { AdminShopsPage } from '@/features/admin/pages/shops/AdminShopsPage';
 import { AdminNotificationsPage } from '@/features/admin/pages/system/AdminNotificationsPage';
 import { AdminLayout } from '@/features/admin/layouts/AdminLayout';
@@ -68,10 +64,6 @@ import { AdminReturnDetailPage } from '@/features/admin/pages/returns/AdminRetur
 import { ExploreSellerPage } from '@/features/feed/pages/ExploreSellerPage';
 import { SellerPostsPage } from '@/features/seller/pages/marketing/SellerPostsPage';
 import { VoucherPage } from '@/features/events/pages/VoucherPage';
-import { CouponPage } from '@/features/events/pages/CouponPage';
-import { FreeshipPage } from '@/features/events/pages/FreeshipPage';
-import { OutletPage } from '@/features/events/pages/OutletPage';
-import { Deal1KPage } from '@/features/events/pages/Deal1KPage';
 import { FlashSalePage } from '@/features/events/pages/FlashSalePage';
 import { ZeroFeePage } from '@/features/events/pages/ZeroFeePage';
 import { BogoPage } from '@/features/events/pages/BogoPage';
@@ -103,10 +95,6 @@ export const router = createBrowserRouter([
           { path: 'chinh-sach/:slug', element: <PolicyPage /> },
           { path: 'explore', element: <ExploreSellerPage /> },
           { path: 'events/voucher', element: <VoucherPage /> },
-          { path: 'events/coupon', element: <CouponPage /> },
-          { path: 'events/freeship', element: <FreeshipPage /> },
-          { path: 'events/outlet', element: <OutletPage /> },
-          { path: 'events/deal-1k', element: <Deal1KPage /> },
           { path: 'events/flash-sale', element: <FlashSalePage /> },
           { path: 'events/zero-fee', element: <ZeroFeePage /> },
           { path: 'events/bogo', element: <BogoPage /> },
@@ -142,7 +130,6 @@ export const router = createBrowserRouter([
                       { path: 'payments', element: <AdminPaymentsPage /> },
                       { path: 'reconciliation', element: <AdminReconciliationPage /> },
                       { path: 'moderation', element: <AdminModerationPage /> },
-                      { path: 'campaigns', element: <AdminCampaignsPage /> },
                       { path: 'shops', element: <AdminShopsPage /> },
                       { path: 'returns', element: <AdminReturnsPage /> },
                       { path: 'returns/:id', element: <AdminReturnDetailPage /> },
@@ -177,9 +164,6 @@ export const router = createBrowserRouter([
                   { path: 'products/:id/edit', element: <ProductFormPage /> },
                   { path: 'inventory', element: <SellerInventoryPage /> },
                   { path: 'catalog', element: <SellerCatalogPage /> },
-                  { path: 'campaigns', element: <SellerCampaignsPage /> },
-                  { path: 'customers', element: <SellerCustomersPage /> },
-                  { path: 'performance', element: <SellerPerformancePage /> },
                   { path: 'returns', element: <SellerReturnsPage /> },
                   { path: 'posts', element: <SellerPostsPage /> },
                   { path: 'orders', element: <SellerOrdersPage /> },

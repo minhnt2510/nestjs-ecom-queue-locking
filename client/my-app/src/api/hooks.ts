@@ -1,6 +1,5 @@
 // Điểm vào duy nhất cho client API sinh bởi orval (`npm run api:gen`): mỗi tag OpenAPI một file trong ./generated.
 export * from './generated/addresses';
-export * from './generated/admin-campaigns';
 export * from './generated/admin-category-attributes';
 export * from './generated/ai';
 export * from './generated/api.schemas';
@@ -8,7 +7,6 @@ export * from './generated/areas';
 export * from './generated/auth';
 export * from './generated/brands';
 export * from './generated/buyer-assistant';
-export * from './generated/campaigns';
 export * from './generated/cart';
 export * from './generated/catalog';
 export * from './generated/categories';
@@ -39,12 +37,9 @@ export * from './generated/returns';
 export * from './generated/reviews';
 export * from './generated/seller-applications';
 export * from './generated/seller-assistant';
-export * from './generated/seller-campaigns';
 export * from './generated/seller-catalog';
-export * from './generated/seller-customers';
 export * from './generated/seller-fulfillment';
 export * from './generated/seller-inventory';
-export * from './generated/seller-performance';
 export * from './generated/seller-returns';
 export * from './generated/seller-shipments';
 export * from './generated/seller-social';

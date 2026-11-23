@@ -50,9 +50,9 @@ const PORTAL_CARDS: PortalCard[] = [
     icon: Store,
     image: '/uploads/feed/artisan_stories/artisan_03.jpg',
     features: [
-      { icon: Package, text: 'Sản phẩm, phân loại, tồn kho, nhập Excel hàng loạt' },
+      { icon: Package, text: 'Sản phẩm, phân loại, tồn kho, sửa giá và tồn hàng loạt' },
       { icon: Truck, text: 'Xử lý đơn, in vận đơn, giao hàng và đổi trả' },
-      { icon: Tags, text: 'Voucher, flash sale, combo, đăng ký chiến dịch của sàn' },
+      { icon: Tags, text: 'Voucher, flash sale, combo, bài đăng bảng tin' },
       { icon: Wallet, text: 'Doanh thu về ví shop, rút tiền về ngân hàng' },
       { icon: Bot, text: 'Trợ lý AI viết mô tả, gợi ý giá, trả lời khách' },
     ],
@@ -63,7 +63,7 @@ const PORTAL_CARDS: PortalCard[] = [
     icon: ShieldCheck,
     features: [
       { icon: BadgeCheck, text: 'Duyệt hồ sơ mở shop và kiểm duyệt sản phẩm' },
-      { icon: Tags, text: 'Tạo chiến dịch, duyệt shop đăng ký tham gia' },
+      { icon: Tags, text: 'Gửi thông báo toàn sàn, giám sát công việc nền' },
       { icon: Gavel, text: 'Phân xử khiếu nại đổi trả giữa người mua và shop' },
       { icon: ChartNoAxesColumn, text: 'Đối soát thanh toán, duyệt rút tiền, thống kê toàn sàn' },
     ],

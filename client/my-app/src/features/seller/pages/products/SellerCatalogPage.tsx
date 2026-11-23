@@ -2,9 +2,8 @@ import { useState } from 'react';
 import clsx from 'clsx';
 import { QuickEditGrid } from "@/features/seller/components/products/catalog/QuickEditGrid";
 import { ProductBulkTable } from "@/features/seller/components/products/catalog/ProductBulkTable";
-import { ExcelPanel } from "@/features/seller/components/products/catalog/ExcelPanel";
 
-type Tab = 'skus' | 'products' | 'excel';
+type Tab = 'skus' | 'products';
 
 /** Catalog quy mô lớn (GĐ5.3, 5.4, 5.7). */
 export function SellerCatalogPage() {
@@ -22,7 +21,6 @@ export function SellerCatalogPage() {
           [
             ['skus', 'Sửa nhanh giá & tồn'],
             ['products', 'Sản phẩm & điểm hoàn thiện'],
-            ['excel', 'Nhập / Xuất Excel'],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -38,7 +36,7 @@ export function SellerCatalogPage() {
           </button>
         ))}
       </div>
-      {tab === 'skus' ? <QuickEditGrid /> : tab === 'products' ? <ProductBulkTable /> : <ExcelPanel />}
+      {tab === 'skus' ? <QuickEditGrid /> : <ProductBulkTable />}
     </div>
   );
 }

@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { Zap, TrendingUp } from "lucide-react";
 import { useProductControllerFindAll } from "@/api/hooks";
 import { formatVND, imageUrl } from "@/utils/format";
-import { CampaignEventBlock } from "@/features/events/components/CampaignEvent";
 
 const firstSkuImage = (skus: unknown) =>
   Array.isArray(skus)
@@ -33,10 +32,6 @@ export function FlashSalePage() {
         </div>
       </div>
 
-      {/* GĐ6.5: flash sale do sàn tổ chức (chiến dịch slug flash-sale) */}
-      <div className="max-w-7xl mx-auto px-4 mt-8">
-        <CampaignEventBlock slug="flash-sale" emptyText="Sàn chưa mở khung giờ flash sale nào. Xem flash sale của các shop bên dưới." />
-      </div>
 
       <div className="max-w-7xl mx-auto px-4 mt-10">
         <div className="flex items-center justify-between mb-6">

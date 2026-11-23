@@ -210,8 +210,6 @@ const promotionResponseSchema = z.object({
   comboPercent: z.number().nullable(),
   comboPrice: z.number().nullable(),
   sellerId: z.number(),
-  /** Flash sale do chiến dịch sàn tạo ra */
-  campaignId: z.number().nullable(),
   createdAt: z.coerce.string(),
   updatedAt: z.coerce.string(),
   products: z.array(promotionProductResponseSchema).optional(),

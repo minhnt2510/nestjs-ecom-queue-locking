@@ -27,7 +27,6 @@ const LINKS = [
   { to: '/admin/payments', label: 'Thanh toán VNPAY', icon: CreditCard, end: false },
   { to: '/admin/reconciliation', label: 'Đối soát', icon: Scale, end: false },
   { to: '/admin/moderation', label: 'Kiểm duyệt', icon: ShieldCheck, end: false },
-  { to: '/admin/campaigns', label: 'Chiến dịch sàn', icon: Megaphone, end: false },
   { to: '/admin/notifications', label: 'Thông báo', icon: Megaphone, end: false },
   { to: '/admin/shops', label: 'Quản lý Shops', icon: Store, end: false },
   { to: '/admin/jobs', label: 'Công việc nền', icon: Cog, end: false },

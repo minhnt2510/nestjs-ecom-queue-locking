@@ -109,20 +109,6 @@ export class MediaService {
     return { files: results };
   }
 
-  async getPresignedUploadUrl(dto: { fileName: string; contentType: string }) {
-    if (!this.s3Service.isConfigured) {
-      throw new BadRequestException(this.messageService.t('s3NotConfigured'));
-    }
-    this.validatePresign(dto.fileName, dto.contentType);
-
-    const key = this.generateKey(dto.fileName);
-    const url = await this.s3Service.getUploadPresignedUrl(
-      key,
-      dto.contentType,
-    );
-    return { url, key };
-  }
-
   async deleteFile(key: string) {
     const filePath = join(process.cwd(), 'uploads', key);
     // File cũ lưu local (trước khi bật S3) vẫn xóa được ở local.
