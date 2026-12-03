@@ -179,7 +179,7 @@ export class SellerReturnsController {
     return this.shopReturns.receive(id, user.shopId, user.sub, dto.items);
   }
 
-  /** Đơn COD: shop chuyển khoản hoàn cho người mua rồi ghi mã giao dịch. */
+  /** Giữ để tương thích client cũ: sàn là bên hoàn tiền cho mọi đơn nên luôn từ chối shop đánh dấu. */
   @Post(':id/refunds/:refundId/mark-paid')
   @RequirePermissions(PERMISSIONS.order.updateStatus)
   @ApiZodBody(MarkRefundPaidDto)

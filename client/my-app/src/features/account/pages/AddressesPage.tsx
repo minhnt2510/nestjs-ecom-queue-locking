@@ -13,16 +13,17 @@ import {
   areaControllerList,
 } from '@/api/hooks';
 import { Button } from '@/components/ui/Button';
+import { tr } from '@/lib/i18n';
 
 const addressSchema = z.object({
-  fullName: z.string().min(2, 'Tên quá ngắn'),
-  phone: z.string().min(9, 'Số điện thoại không hợp lệ'),
+  fullName: z.string().min(2, tr('account.ten_qua_ngan')),
+  phone: z.string().min(9, tr('account.so_dien_thoai_khong_hop_le')),
   // GĐ3: chọn 1 trong 34 tỉnh/thành để tính phí ship; tên tỉnh lấy theo danh mục.
-  provinceCode: z.string().min(2, 'Vui lòng chọn Tỉnh/Thành phố'),
+  provinceCode: z.string().min(2, tr('account.vui_long_chon_tinh_thanh_pho')),
   province: z.string().optional(),
-  district: z.string().min(2, 'Vui lòng nhập Quận/Huyện'),
-  ward: z.string().min(2, 'Vui lòng nhập Phường/Xã'),
-  detail: z.string().min(2, 'Vui lòng nhập địa chỉ cụ thể'),
+  district: z.string().min(2, tr('account.vui_long_nhap_quan_huyen')),
+  ward: z.string().min(2, tr('account.vui_long_nhap_phuong_xa')),
+  detail: z.string().min(2, tr('account.vui_long_nhap_dia_chi_cu')),
   isDefault: z.boolean().optional(),
 });
 type AddressForm = z.infer<typeof addressSchema>;
@@ -97,12 +98,12 @@ export function AddressesPage() {
   };
 
   const handleDelete = (id: number) => {
-    if (!confirm('Bạn có chắc muốn xóa địa chỉ này?')) return;
+    if (!confirm(tr('account.ban_co_chac_muon_xoa_dia'))) return;
     removeMut.mutate(
       id,
       {
         onSuccess: () => {
-          toast.success('Xóa địa chỉ thành công');
+          toast.success(tr('account.xoa_dia_chi_thanh_cong'));
         },
       },
     );
@@ -114,7 +115,7 @@ export function AddressesPage() {
         { id: editingId, data },
         {
           onSuccess: () => {
-            toast.success('Cập nhật địa chỉ thành công');
+            toast.success(tr('account.cap_nhat_dia_chi_thanh_cong'));
             setIsAdding(false);
             setEditingId(null);
           },
@@ -125,7 +126,7 @@ export function AddressesPage() {
         data,
         {
           onSuccess: () => {
-            toast.success('Thêm địa chỉ thành công');
+            toast.success(tr('account.them_dia_chi_thanh_cong'));
             setIsAdding(false);
           },
         },
@@ -140,10 +141,10 @@ export function AddressesPage() {
         <div className="w-full shrink-0 md:w-60">
           <div className="rounded-sm border border-line bg-white py-2">
             <a href="/profile" className="flex items-center gap-2 px-4 py-3 text-sm text-ink-soft hover:bg-paper-emit">
-              <User size={18} /> Hồ sơ
+              <User size={18} /> {tr('account.ho_so')}
             </a>
             <div className="flex items-center gap-2 bg-paper-emit px-4 py-3 text-sm font-medium text-ink">
-              <MapPin size={18} className="text-ink-soft" /> Sổ địa chỉ
+              <MapPin size={18} className="text-ink-soft" /> {tr('account.so_dia_chi')}
             </div>
           </div>
         </div>
@@ -151,10 +152,10 @@ export function AddressesPage() {
         {/* Content */}
         <div className="flex-1 rounded-sm border border-line bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-line px-6 py-4">
-            <h1 className="text-lg font-medium text-ink">Địa chỉ của tôi</h1>
+            <h1 className="text-lg font-medium text-ink">{tr('account.dia_chi_cua_toi')}</h1>
             {!isAdding && (
               <Button onClick={handleAddNew} disabled={addresses.length >= 10}>
-                <Plus size={16} className="mr-2" /> Thêm địa chỉ mới
+                <Plus size={16} className="mr-2" /> {tr('account.them_dia_chi_moi')}
               </Button>
             )}
           </div>
@@ -164,12 +165,12 @@ export function AddressesPage() {
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="mb-1 block text-sm">Họ và tên</label>
+                    <label className="mb-1 block text-sm">{tr('account.ho_va_ten')}</label>
                     <input {...register('fullName')} className="w-full rounded-sm border px-3 py-2 text-sm" />
                     {errors.fullName && <p className="text-xs text-accent">{errors.fullName.message}</p>}
                   </div>
                   <div>
-                    <label className="mb-1 block text-sm">Số điện thoại</label>
+                    <label className="mb-1 block text-sm">{tr('account.so_dien_thoai')}</label>
                     <input {...register('phone')} className="w-full rounded-sm border px-3 py-2 text-sm" />
                     {errors.phone && <p className="text-xs text-accent">{errors.phone.message}</p>}
                   </div>
@@ -177,9 +178,9 @@ export function AddressesPage() {
 
                 <div className="grid grid-cols-3 gap-4">
                   <div>
-                    <label className="mb-1 block text-sm">Tỉnh/Thành phố</label>
+                    <label className="mb-1 block text-sm">{tr('account.tinh_thanh_pho')}</label>
                     <select {...register('provinceCode')} className="w-full rounded-sm border px-3 py-2 text-sm">
-                      <option value="">-- Chọn tỉnh/thành --</option>
+                      <option value="">{tr('account.chon_tinh_thanh')}</option>
                       {areas.map((a) => (
                         <option key={a.code} value={a.code}>{a.name}</option>
                       ))}
@@ -187,35 +188,35 @@ export function AddressesPage() {
                     {errors.provinceCode && <p className="text-xs text-accent">{errors.provinceCode.message}</p>}
                   </div>
                   <div>
-                    <label className="mb-1 block text-sm">Quận/Huyện</label>
+                    <label className="mb-1 block text-sm">{tr('account.quan_huyen')}</label>
                     <input {...register('district')} className="w-full rounded-sm border px-3 py-2 text-sm" />
                   </div>
                   <div>
-                    <label className="mb-1 block text-sm">Phường/Xã</label>
+                    <label className="mb-1 block text-sm">{tr('account.phuong_xa')}</label>
                     <input {...register('ward')} className="w-full rounded-sm border px-3 py-2 text-sm" />
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-sm">Địa chỉ cụ thể</label>
+                  <label className="mb-1 block text-sm">{tr('account.dia_chi_cu_the')}</label>
                   <textarea {...register('detail')} className="w-full rounded-sm border px-3 py-2 text-sm" rows={2} />
                   {errors.detail && <p className="text-xs text-accent">{errors.detail.message}</p>}
                 </div>
 
                 <div className="flex items-center gap-2">
                   <input type="checkbox" id="isDefault" {...register('isDefault')} />
-                  <label htmlFor="isDefault" className="text-sm">Đặt làm địa chỉ mặc định</label>
+                  <label htmlFor="isDefault" className="text-sm">{tr('account.dat_lam_dia_chi_mac_dinh')}</label>
                 </div>
 
                 <div className="flex justify-end gap-2 pt-4">
-                  <Button type="button" variant="ghost" onClick={() => setIsAdding(false)}>Hủy</Button>
-                  <Button type="submit" disabled={isSubmitting}>Lưu địa chỉ</Button>
+                  <Button type="button" variant="ghost" onClick={() => setIsAdding(false)}>{tr('account.huy')}</Button>
+                  <Button type="submit" disabled={isSubmitting}>{tr('account.luu_dia_chi')}</Button>
                 </div>
               </form>
             ) : addresses.length === 0 ? (
               <div className="py-12 text-center text-ink-soft">
                 <MapPin size={48} className="mx-auto mb-4 text-line-strong" />
-                <p>Bạn chưa có địa chỉ nào</p>
+                <p>{tr('account.ban_chua_co_dia_chi_nao')}</p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -235,14 +236,14 @@ export function AddressesPage() {
                       </div>
                       {addr.isDefault && (
                         <span className="mt-2 inline-block border border-accent px-1.5 py-0.5 text-xs text-accent">
-                          Mặc định
+                          {tr('account.mac_dinh')}
                         </span>
                       )}
                     </div>
                     <div className="flex gap-2">
-                      <button onClick={() => handleEdit(addr)} className="text-ink hover:underline">Sửa</button>
+                      <button onClick={() => handleEdit(addr)} className="text-ink hover:underline">{tr('account.sua')}</button>
                       {!addr.isDefault && (
-                        <button onClick={() => handleDelete(addr.id)} className="text-accent hover:underline">Xóa</button>
+                        <button onClick={() => handleDelete(addr.id)} className="text-accent hover:underline">{tr('account.xoa')}</button>
                       )}
                     </div>
                   </div>

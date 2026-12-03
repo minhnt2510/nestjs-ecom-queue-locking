@@ -91,9 +91,11 @@ export class ProductService {
   }
 
   async create(dto: CreateProductDto, userId: number) {
-    const brand = await this.brandRepository.findById(dto.brandId);
-    if (!brand) {
-      throw new NotFoundException(this.messageService.t('brandNotFound'));
+    if (dto.brandId) {
+      const brand = await this.brandRepository.findById(dto.brandId);
+      if (!brand) {
+        throw new NotFoundException(this.messageService.t('brandNotFound'));
+      }
     }
 
     for (const categoryId of dto.categoryIds) {
@@ -123,7 +125,7 @@ export class ProductService {
   ) {
     await this.findOneManage(id, userId, roleName);
 
-    if (dto.brandId !== undefined) {
+    if (dto.brandId) {
       const brand = await this.brandRepository.findById(dto.brandId);
       if (!brand) {
         throw new NotFoundException(this.messageService.t('brandNotFound'));

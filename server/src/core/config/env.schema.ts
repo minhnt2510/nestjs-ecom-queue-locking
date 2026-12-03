@@ -31,6 +31,10 @@ export const envSchema = z.object({
   AWS_ACCESS_KEY_ID: z.string().optional(),
   AWS_SECRET_ACCESS_KEY: z.string().optional(),
   AWS_BUCKET: z.string().optional(),
+  /** Tên khác của AWS_BUCKET (đặt một trong hai). */
+  S3_BUCKET_NAME: z.string().optional(),
+  /** Đặt false để tạm tắt S3 dù đã có cấu hình; ảnh mới khi đó lưu vào uploads/ của server. */
+  USE_S3: z.string().optional(),
   /** Tùy chọn: CloudFront / tên miền riêng phục vụ ảnh trên S3 */
   AWS_PUBLIC_URL: z.string().optional(),
   /** GĐ3: khóa ký webhook hãng vận chuyển mô phỏng (không đặt thì suy ra từ JWT_SECRET). */

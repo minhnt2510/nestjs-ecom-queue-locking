@@ -1,182 +1,219 @@
-import { useState } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { Store, Search, MessageCircle, Package, ArrowRight } from 'lucide-react';
-import { useShopsControllerSearchShops } from '@/api/hooks';
+import { useMemo, useState, type FormEvent } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import clsx from 'clsx';
+import { ArrowRight, Package, Search, Store, Users, X } from 'lucide-react';
+import { useProductControllerFindAll } from '@/api/hooks';
+import { ProductImage } from '@/components/common/ProductImage';
+import { useExploreSellers, type ExploreSellerItem } from '@/features/feed/api/feed';
 import { FollowButton } from '@/features/feed/components/FollowButton';
+import { formatVND, imageUrl } from '@/utils/format';
+import { tr } from '@/lib/i18n';
 
+type SortKey = 'followers' | 'products' | 'name';
+
+const SORTS: { key: SortKey; label: string }[] = [
+  { key: 'followers', label: tr('storefront.nhieu_nguoi_theo_doi') },
+  { key: 'products', label: tr('storefront.nhieu_san_pham') },
+  { key: 'name', label: tr('storefront.ten_a_z') },
+];
+
+/** 4 sản phẩm mới nhất của gian hàng, bấm vào là xem chi tiết sản phẩm. */
+function ShopProducts({ sellerId }: { sellerId: number }) {
+  const { data, isPending } = useProductControllerFindAll(
+    { sellerId, page: 1, limit: 4, sortBy: 'createdAt', order: 'desc' },
+    { query: { select: (res) => res.data } },
+  );
+  const products = data?.data ?? [];
+
+  if (isPending) {
+    return (
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="aspect-square animate-pulse rounded-lg bg-paper-emit" />
+        ))}
+      </div>
+    );
+  }
+  if (products.length === 0) {
+    return (
+      <div className="grid h-full min-h-28 place-items-center rounded-lg border border-dashed border-line text-xs text-ink-soft">
+        {tr('storefront.gian_hang_chua_dang_san_pham')}
+      </div>
+    );
+  }
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {products.map((p) => (
+        <Link key={p.id} to={`/products/${p.id}`} className="group/item block">
+          <div className="aspect-square overflow-hidden rounded-lg bg-paper-emit">
+            <ProductImage
+              src={p.skus.find((k) => k.image)?.image ?? undefined}
+              alt={p.name}
+              className="h-full w-full transition-transform duration-300 group-hover/item:scale-105"
+            />
+          </div>
+          <p className="mt-1.5 line-clamp-1 text-xs text-ink group-hover/item:text-accent">{p.name}</p>
+          <p className="text-xs font-bold text-accent">{formatVND(p.price)}</p>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+/** Một gian hàng: thông tin và nút theo dõi bên trái, sản phẩm tiêu biểu bên phải. */
+function ShopRow({ seller }: { seller: ExploreSellerItem }) {
+  const shopName = seller.shop?.name || seller.name;
+  const logo = imageUrl(seller.shop?.logo || seller.avatar);
+
+  return (
+    <article className="grid gap-5 rounded-2xl border border-line/50 bg-white p-5 transition-colors hover:border-accent/30 lg:grid-cols-[320px_1fr]">
+      <div className="flex flex-col">
+        <div className="flex items-start gap-3">
+          <Link
+            to={`/shop/${seller.id}`}
+            className="h-14 w-14 shrink-0 overflow-hidden rounded-full border border-line bg-paper"
+          >
+            {logo ? (
+              <img src={logo} alt={shopName} className="h-full w-full object-cover" />
+            ) : (
+              <span className="grid h-full w-full place-items-center text-accent">
+                <Store size={22} aria-hidden />
+              </span>
+            )}
+          </Link>
+          <div className="min-w-0">
+            <Link to={`/shop/${seller.id}`} className="block truncate text-base font-bold text-ink hover:text-accent">
+              {shopName}
+            </Link>
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
+              <span className="inline-flex items-center gap-1">
+                <Package size={13} aria-hidden /> {seller._count.products} {tr('storefront.san_pham')}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Users size={13} aria-hidden /> {seller._count.followers} {tr('storefront.nguoi_theo_doi_2')}
+              </span>
+            </div>
+          </div>
+        </div>
+        <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-ink-soft">
+          {seller.shop?.description || tr('storefront.gian_hang_da_duoc_san_duyet')}
+        </p>
+        <div className="mt-auto flex items-center gap-2 pt-4">
+          <FollowButton sellerId={seller.id} initialFollowing={seller.isFollowing} size="sm" />
+          <Link
+            to={`/shop/${seller.id}`}
+            className="inline-flex items-center gap-1 rounded-full border border-line-strong px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+          >
+            {tr('storefront.vao_gian_hang')} <ArrowRight size={13} aria-hidden />
+          </Link>
+        </div>
+      </div>
+      <ShopProducts sellerId={seller.id} />
+    </article>
+  );
+}
+
+/** Gian Hàng: danh sách gian hàng trên sàn, mỗi gian hàng kèm sản phẩm tiêu biểu. */
 export function ShopsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const keywordParam = searchParams.get('keyword') || '';
-  const [searchInput, setSearchInput] = useState(keywordParam);
+  const keyword = searchParams.get('keyword') ?? '';
+  const [input, setInput] = useState(keyword);
+  const [sort, setSort] = useState<SortKey>('followers');
+  const { data: sellers = [], isLoading } = useExploreSellers(keyword || undefined);
 
-  const { data: shops = [], isLoading } = useShopsControllerSearchShops(
-    { keyword: keywordParam },
-    { query: { select: (res: any) => res.data } }
-  );
+  const sorted = useMemo(() => {
+    // Không tìm kiếm thì chỉ hiện gian hàng đã có sản phẩm; tìm theo tên thì hiện đủ.
+    const list = keyword ? [...sellers] : sellers.filter((s) => s._count.products > 0);
+    if (sort === 'followers') list.sort((a, b) => b._count.followers - a._count.followers);
+    if (sort === 'products') list.sort((a, b) => b._count.products - a._count.products);
+    if (sort === 'name')
+      list.sort((a, b) => (a.shop?.name || a.name).localeCompare(b.shop?.name || b.name, 'vi'));
+    return list;
+  }, [sellers, sort, keyword]);
 
-  const handleSearch = (e: React.FormEvent) => {
+  const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (searchInput.trim()) {
-      setSearchParams({ keyword: searchInput.trim() });
-    } else {
-      setSearchParams({});
-    }
+    const q = input.trim();
+    setSearchParams(q ? { keyword: q } : {});
   };
 
   return (
     <div className="min-h-screen bg-body-bg pb-12">
-      {/* Hero Banner */}
-      <section className="bg-ink text-white py-12 px-4 relative overflow-hidden">
-        
-        <div className="mx-auto max-w-7xl relative z-10 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/20 px-3 py-1 text-xs font-semibold text-accent mb-3 border border-accent/30">
-            <Store size={14} />
-            Hệ Thống Đa Gian Hàng
-          </span>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl text-white">
-            Khám Phá Các Gian Hàng Đối Tác
-          </h1>
-          <p className="mt-2 text-white/70 text-sm max-w-xl mx-auto">
-            Hàng trăm cửa hàng chính hãng và người bán uy tín với hàng ngàn sản phẩm chất lượng cao đang chờ đón bạn.
-          </p>
-
-          {/* Search bar */}
-          <form onSubmit={handleSearch} className="mt-6 max-w-lg mx-auto flex items-center gap-2">
-            <div className="relative flex-1">
-              <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-soft" />
-              <input
-                type="text"
-                placeholder="Tìm kiếm theo tên cửa hàng..."
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                className="w-full rounded-lg bg-white pl-10 pr-4 py-2.5 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-accent"
-              />
-            </div>
+      <div className="mx-auto max-w-7xl px-4 pt-8">
+        <header className="flex flex-col gap-4 rounded-2xl border border-line/50 bg-white px-6 py-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h1 className="page-title">{tr('storefront.gian_hang')}</h1>
+            <p className="mt-1 text-sm text-ink-soft">
+              {tr('storefront.cac_gian_hang_da_duoc_san')}
+            </p>
+          </div>
+          <form
+            onSubmit={submit}
+            className="flex w-full items-center gap-2 rounded-xl border-2 border-line-strong bg-white p-1 transition-colors focus-within:border-accent md:w-96"
+          >
+            <Search size={16} className="ml-2 shrink-0 text-ink-soft" aria-hidden />
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={tr('storefront.tim_gian_hang_theo_ten')}
+              aria-label={tr('storefront.tim_gian_hang')}
+              className="min-w-0 flex-1 border-0 bg-transparent px-1 py-2 text-sm input-bare outline-none"
+            />
             <button
               type="submit"
-              className="rounded-lg bg-accent px-5 py-2.5 text-sm font-bold text-white hover:bg-accent-strong transition-colors"
+              className="shrink-0 rounded-lg bg-accent px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-accent-strong"
             >
-              Tìm kiếm
+              {tr('storefront.tim')}
             </button>
           </form>
-        </div>
-      </section>
+        </header>
 
-      {/* Main Content */}
-      <div className="mx-auto max-w-7xl px-4 mt-8">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-lg font-bold text-ink flex items-center gap-2">
-            <Store size={20} className="text-accent" />
-            {keywordParam ? `Kết quả tìm kiếm cho "${keywordParam}"` : 'Tất Cả Gian Hàng'}
-          </h2>
-          <span className="text-xs font-medium text-ink-soft">
-            {shops.length} gian hàng đang hoạt động
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <span className="text-sm font-semibold text-ink">
+            {isLoading ? tr('storefront.dang_tai') : keyword ? tr('storefront.ket_qua_cho', { length: sorted.length, keyword: keyword }) : tr('storefront.gian_hang_2', { length: sorted.length })}
           </span>
-        </div>
-
-        {isLoading ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {Array.from({ length: 8 }, (_, i) => (
-              <div key={i} className="h-56 rounded-xl bg-white p-4 shadow-sm animate-pulse border border-line" />
-            ))}
-          </div>
-        ) : shops.length === 0 ? (
-          <div className="rounded-xl bg-white p-16 text-center shadow-sm border border-line">
-            <Store size={48} className="mx-auto text-ink-soft/40 mb-3" />
-            <p className="text-base font-bold text-ink">Không tìm thấy gian hàng nào</p>
-            <p className="mt-1 text-sm text-ink-soft max-w-sm mx-auto">
-              Không có gian hàng nào phù hợp với từ khóa "{keywordParam}". Hãy thử tìm kiếm với từ khóa khác hoặc xem tất cả gian hàng.
-            </p>
+          {keyword && (
             <button
+              type="button"
               onClick={() => {
-                setSearchInput('');
+                setInput('');
                 setSearchParams({});
               }}
-              className="mt-4 rounded-lg bg-accent px-4 py-2 text-xs font-bold text-white hover:bg-accent-strong transition-colors"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
             >
-              Xem tất cả gian hàng
+              <X size={13} aria-hidden /> {tr('storefront.xoa_tim_kiem')}
             </button>
+          )}
+          <div className="ml-auto flex items-center gap-1">
+            {SORTS.map((s) => (
+              <button
+                key={s.key}
+                type="button"
+                onClick={() => setSort(s.key)}
+                className={clsx(
+                  'rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
+                  sort === s.key ? 'bg-ink text-white' : 'text-ink hover:bg-paper-emit',
+                )}
+              >
+                {s.label}
+              </button>
+            ))}
           </div>
-        ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {shops.map((shop: any, idx: number) => {
-              const fallbackBanners = [
-                '/uploads/feed/artisan_stories/artisan_01.jpg',
-                '/uploads/feed/artisan_stories/artisan_02.jpg',
-                '/uploads/feed/artisan_stories/artisan_03.jpg',
-                '/uploads/feed/artisan_stories/artisan_04.jpg',
-                '/uploads/feed/artisan_stories/artisan_05.jpg',
-                '/uploads/feed/artisan_stories/artisan_06.jpg',
-              ];
-              const banner = shop.shop?.banner || fallbackBanners[idx % fallbackBanners.length];
-              const logo = shop.shop?.logo || shop.avatar;
+        </div>
 
-              return (
-                <div
-                  key={shop.id}
-                  className="group overflow-hidden rounded-xl bg-white border border-line shadow-xs hover:border-accent/40 hover:shadow-md transition-all flex flex-col"
-                >
-                  {/* Banner */}
-                  <div
-                    className="aspect-[16/7] w-full bg-cover bg-center relative"
-                    style={{ backgroundImage: `url(${banner})` }}
-                  >
-                    <div className="absolute inset-0 bg-black/25" />
-                  </div>
-
-                  {/* Body */}
-                  <div className="p-4 pt-0 flex-1 flex flex-col relative">
-                    {/* Logo */}
-                    <div className="-mt-8 mb-2 flex items-end justify-between">
-                      <div className="h-16 w-16 rounded-full border-2 border-white bg-white shadow-md overflow-hidden grid place-items-center shrink-0">
-                        {logo ? (
-                          <img src={logo} alt={shop.shopName} className="h-full w-full object-cover" />
-                        ) : (
-                          <Store size={24} className="text-ink-soft" />
-                        )}
-                      </div>
-                      <span className="rounded bg-accent/10 px-2 py-0.5 text-[10px] font-bold text-accent">
-                        Shop Uy Tín
-                      </span>
-                    </div>
-
-                    {/* Name & Desc */}
-                    <h3 className="font-bold text-base text-ink line-clamp-1 group-hover:text-accent transition-colors">
-                      {shop.shopName}
-                    </h3>
-                    <p className="mt-1 text-xs text-ink-soft line-clamp-2 min-h-8">
-                      {shop.shop?.description || 'Chuyên cung cấp các sản phẩm chất lượng cao với dịch vụ tận tâm.'}
-                    </p>
-
-                    {/* Stats */}
-                    <div className="mt-3 flex items-center gap-1.5 text-xs text-ink-soft border-t border-line/60 pt-2.5">
-                      <Package size={14} className="text-accent" />
-                      <span>{shop.productCount ?? 0} sản phẩm</span>
-                    </div>
-
-                    {/* Action buttons */}
-                    <div className="mt-4 pt-2 flex items-center gap-2">
-                      <FollowButton sellerId={shop.id} size="sm" />
-                      <Link
-                        to={`/shop/${shop.id}`}
-                        className="flex-1 flex items-center justify-center gap-1 rounded-lg bg-accent px-3 py-2 text-xs font-bold text-white hover:bg-accent-strong transition-colors"
-                      >
-                        Vào Shop <ArrowRight size={13} />
-                      </Link>
-                      <Link
-                        to={`/chat?sellerId=${shop.id}`}
-                        className="grid h-8 w-8 place-items-center rounded-lg border border-line bg-paper-emit text-ink-soft hover:text-accent hover:border-accent transition-colors shrink-0"
-                        title="Chat với shop"
-                      >
-                        <MessageCircle size={15} />
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+        <div className="mt-4 space-y-4">
+          {isLoading ? (
+            [0, 1, 2].map((i) => <div key={i} className="h-52 animate-pulse rounded-2xl bg-white" />)
+          ) : sorted.length === 0 ? (
+            <div className="rounded-2xl border border-line/50 bg-white p-14 text-center">
+              <Store size={36} className="mx-auto text-ink-soft/40" aria-hidden />
+              <p className="mt-2 font-semibold text-ink">{tr('storefront.khong_tim_thay_gian_hang')}</p>
+              <p className="mt-1 text-sm text-ink-soft">{tr('storefront.thu_tim_voi_ten_khac')}</p>
+            </div>
+          ) : (
+            sorted.map((seller) => <ShopRow key={seller.id} seller={seller} />)
+          )}
+        </div>
       </div>
     </div>
   );

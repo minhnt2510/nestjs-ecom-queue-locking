@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { catalogFiltersQuery } from '@/features/catalog/utils/attributeFilterQuery';
+import { tr } from '@/lib/i18n';
 
 /** Đọc/ghi tham số `attrs` dạng `id:giá trị;id:min-max` (GĐ5.5). */
 export function parseAttrs(raw: string | null): Record<number, string> {
@@ -36,7 +37,7 @@ export function AttributeFilter({
   if (!usable.length) return null;
   return (
     <div className="mt-4 space-y-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)]">
-      <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">Thuộc tính</p>
+      <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">{tr('catalog.thuoc_tinh')}</p>
       {usable.map((a) => (
         <div key={a.id}>
           <p className="mb-1.5 text-sm font-semibold text-ink">
@@ -60,7 +61,7 @@ export function AttributeFilter({
                     current[a.id] === o ? 'border-accent bg-accent text-white' : 'border-line text-ink hover:border-accent',
                   )}
                 >
-                  {a.type === 'BOOLEAN' ? (o === 'true' ? 'Có' : 'Không') : o}
+                  {a.type === 'BOOLEAN' ? (o === 'true' ? tr('catalog.co') : tr('catalog.khong')) : o}
                 </button>
               ))}
             </div>
@@ -84,10 +85,10 @@ function NumberRange({ value, onApply }: { value?: string; onApply: (range: stri
         onApply(a || b ? `${a || 0}-${b || 1e9}` : '');
       }}
     >
-      <input name="min" defaultValue={min} inputMode="decimal" placeholder="Từ" className="input h-8 w-20 text-xs" />
+      <input name="min" defaultValue={min} inputMode="decimal" placeholder={tr('catalog.tu')} className="input h-8 w-20 text-xs" />
       <span className="text-ink-soft">–</span>
-      <input name="max" defaultValue={max && max !== '1000000000' ? max : ''} inputMode="decimal" placeholder="Đến" className="input h-8 w-20 text-xs" />
-      <button type="submit" className="rounded-lg border border-line px-2 py-1 text-xs hover:border-accent">Lọc</button>
+      <input name="max" defaultValue={max && max !== '1000000000' ? max : ''} inputMode="decimal" placeholder={tr('catalog.den')} className="input h-8 w-20 text-xs" />
+      <button type="submit" className="rounded-lg border border-line px-2 py-1 text-xs hover:border-accent">{tr('catalog.loc')}</button>
     </form>
   );
 }

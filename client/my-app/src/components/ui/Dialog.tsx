@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { tr } from '@/lib/i18n';
 
 interface DialogProps {
   open: boolean;
@@ -40,7 +41,7 @@ export function Dialog({
         type="button"
         className="fixed inset-0 cursor-default bg-ink/50 backdrop-blur-xs transition-opacity"
         onClick={onClose}
-        aria-label="Đóng hộp thoại"
+        aria-label={tr('common.dong_hop_thoai')}
         tabIndex={-1}
       />
       <div
@@ -54,7 +55,7 @@ export function Dialog({
             type="button"
             onClick={onClose}
             className="btn btn--ghost btn--icon"
-            aria-label="Đóng"
+            aria-label={tr('common.dong')}
           >
             <X size={16} aria-hidden />
           </button>

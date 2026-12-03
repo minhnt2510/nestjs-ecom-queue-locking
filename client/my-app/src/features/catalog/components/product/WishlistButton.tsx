@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { useRoleAccess } from '@/features/auth/hooks/useRoleAccess';
 import { useWishlist } from '@/features/catalog/hooks/useWishlist';
+import { tr } from '@/lib/i18n';
 
 interface WishlistButtonProps {
   productId: number;
@@ -37,7 +38,7 @@ export function WishlistButton({ productId, className }: WishlistButtonProps) {
       type="button"
       onClick={onClick}
       disabled={busy}
-      aria-label={active ? 'Bỏ yêu thích' : 'Thêm vào yêu thích'}
+      aria-label={active ? tr('catalog.bo_yeu_thich') : tr('catalog.them_vao_yeu_thich')}
       aria-pressed={active}
       className={clsx(
         'grid h-8 w-8 place-items-center rounded-full bg-white/90 shadow-sm backdrop-blur transition-all',

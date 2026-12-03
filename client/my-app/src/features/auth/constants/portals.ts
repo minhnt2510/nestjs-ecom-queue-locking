@@ -1,4 +1,5 @@
 import type { RoleName } from '@/features/auth/constants/roles';
+import { tr } from '@/lib/i18n';
 
 /** Ba cổng đăng nhập: cùng một API đăng nhập, khác nhau ở giao diện, quyền được vào và trang đích. */
 export type Portal = 'buyer' | 'seller' | 'admin';
@@ -22,31 +23,31 @@ export const PORTALS: Record<Portal, PortalConfig> = {
     loginPath: '/login',
     home: '/',
     roles: ['BUYER', 'SELLER', 'ADMIN'],
-    label: 'Người mua',
-    title: 'Đăng nhập mua sắm',
-    lede: 'Mua sắm từ nhiều shop trong một giỏ hàng, thanh toán VNPAY / VietQR / COD và theo dõi đơn hàng.',
-    statement: 'Mua sắm từ những shop được tuyển chọn.',
-    deniedMessage: 'Tài khoản không được phép đăng nhập.',
+    label: tr('auth.nguoi_mua'),
+    title: tr('auth.dang_nhap_mua_sam'),
+    lede: tr('auth.mua_sam_tu_nhieu_shop_trong'),
+    statement: tr('auth.mua_sam_tu_nhung_shop_duoc'),
+    deniedMessage: tr('auth.tai_khoan_khong_duoc_phep_dang'),
   },
   seller: {
     loginPath: '/seller/login',
     home: '/seller',
     roles: ['SELLER', 'ADMIN'],
-    label: 'Kênh người bán',
-    title: 'Kênh người bán',
-    lede: 'Quản lý sản phẩm, tồn kho, đơn hàng, khuyến mãi và doanh thu của shop.',
-    statement: 'Mở shop, bán hàng, nhận tiền về ví.',
-    deniedMessage: 'Tài khoản này chưa phải người bán. Hãy đăng ký mở shop trước.',
+    label: tr('auth.kenh_nguoi_ban'),
+    title: tr('auth.kenh_nguoi_ban'),
+    lede: tr('auth.quan_ly_san_pham_ton_kho'),
+    statement: tr('auth.mo_shop_ban_hang_nhan_tien'),
+    deniedMessage: tr('auth.tai_khoan_nay_chua_phai_nguoi'),
   },
   admin: {
     loginPath: '/admin/login',
     home: '/admin',
     roles: ['ADMIN'],
-    label: 'Quản trị',
-    title: 'Quản trị hệ thống',
-    lede: 'Dành cho quản trị viên: duyệt shop và sản phẩm, đối soát, khiếu nại và rút tiền.',
-    statement: 'Vận hành sàn minh bạch, an toàn.',
-    deniedMessage: 'Tài khoản này không có quyền quản trị.',
+    label: tr('auth.quan_tri'),
+    title: tr('auth.quan_tri_he_thong'),
+    lede: tr('auth.danh_cho_quan_tri_vien_duyet'),
+    statement: tr('auth.van_hanh_san_minh_bach_an'),
+    deniedMessage: tr('auth.tai_khoan_nay_khong_co_quyen'),
   },
 };
 

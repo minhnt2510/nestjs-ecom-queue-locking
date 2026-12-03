@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   ConflictException,
 } from '@nestjs/common';
+import type { Prisma } from '../../../../generated/prisma/client.js';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import { NotificationService } from '../../communication/notification/notification.service.js';
 import type { AuthUser } from '../../../core/guards/auth.guard.js';
@@ -103,6 +104,10 @@ export class SellerFollowService {
     return follows.map((f) => ({ ...f.seller, isFollowing: true }));
   }
 
+  /**
+   * Danh sách gian hàng cho trang Gian Hàng: mọi người bán đang hoạt động, kể cả shop đã theo dõi
+   * (đánh dấu isFollowing để hiện đúng nút Theo dõi / Đang theo dõi).
+   */
   async exploreSellers(userId?: number, keyword?: string) {
     const following = userId
       ? await this.prisma.sellerFollow.findMany({
@@ -110,15 +115,9 @@ export class SellerFollowService {
           select: { sellerId: true },
         })
       : [];
-    const followingIds = following.map((f) => f.sellerId);
-    const excludeIds = userId ? [...followingIds, userId] : followingIds;
+    const followingIds = new Set(following.map((f) => f.sellerId));
 
-    const where: any = {
-      role: 'SELLER',
-      status: 'ACTIVE',
-      ...(excludeIds.length > 0 ? { id: { notIn: excludeIds } } : {}),
-    };
-
+    const where: Prisma.UserWhereInput = { role: 'SELLER', status: 'ACTIVE' };
     if (keyword?.trim()) {
       where.shop = { name: { contains: keyword.trim(), mode: 'insensitive' } };
     }
@@ -140,10 +139,10 @@ export class SellerFollowService {
         },
       },
       orderBy: { followers: { _count: 'desc' } },
-      take: 20,
+      take: 100,
     });
 
-    return sellers.map((s) => ({ ...s, isFollowing: false }));
+    return sellers.map((s) => ({ ...s, isFollowing: followingIds.has(s.id) }));
   }
 
   async getFeaturedSellers(userId?: number) {

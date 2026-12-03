@@ -4,6 +4,7 @@ import { useAuth } from '@/features/auth/context/AuthContext';
 import { useMyFollowing } from '@/features/feed/api/feed';
 import { FollowButton } from '@/features/feed/components/FollowButton';
 import { useShopsControllerSearchShops } from '@/api/hooks';
+import { tr } from '@/lib/i18n';
 
 export function FeedTrendingSidebar() {
   const { status } = useAuth();
@@ -22,26 +23,26 @@ export function FeedTrendingSidebar() {
         <div className="flex items-center gap-1.5 text-ink pb-2 border-b border-line/40">
           <ShieldCheck size={16} className="text-accent shrink-0" />
           <h4 className="font-bold text-xs uppercase tracking-wider">
-            Tiêu Chuẩn Giám Tuyển Vendaria
+            {tr('feed.tieu_chuan_giam_tuyen_vendaria')}
           </h4>
         </div>
         <div className="space-y-2 text-[11px] text-ink-soft leading-relaxed">
           <div className="flex items-start gap-2">
             <span className="text-accent font-bold mt-0.5">•</span>
             <p>
-              <strong className="text-ink">100% Chế tác thủ công:</strong> Kiểm duyệt xuất xứ và tay nghề nghệ nhân trước khi xuất xưởng.
+              <strong className="text-ink">{tr('feed.100_che_tac_thu_cong')}</strong> {tr('feed.kiem_duyet_xuat_xu_va_tay')}
             </p>
           </div>
           <div className="flex items-start gap-2">
             <span className="text-accent font-bold mt-0.5">•</span>
             <p>
-              <strong className="text-ink">Ký quỹ Escrow 3 ngày:</strong> Tiền thanh toán được giữ an toàn tại sàn cho đến khi bạn ưng ý sản phẩm.
+              <strong className="text-ink">{tr('feed.ky_quy_escrow_3_ngay')}</strong> {tr('feed.tien_thanh_toan_duoc_giu_an')}
             </p>
           </div>
           <div className="flex items-start gap-2">
             <span className="text-accent font-bold mt-0.5">•</span>
             <p>
-              <strong className="text-ink">Bảo chứng khiếu nại độc lập:</strong> Mỗi xưởng chịu trách nhiệm riêng rẽ trong đơn đa gian hàng.
+              <strong className="text-ink">{tr('feed.bao_chung_khieu_nai_doc_lap')}</strong> {tr('feed.moi_xuong_chiu_trach_nhiem_rieng')}
             </p>
           </div>
         </div>
@@ -53,20 +54,20 @@ export function FeedTrendingSidebar() {
           <div className="flex items-center gap-1.5">
             <Sparkles size={14} className="text-accent" />
             <h3 className="text-xs font-bold uppercase tracking-wider text-ink">
-              Xưởng Thủ Công Tiêu Biểu
+              {tr('feed.xuong_thu_cong_tieu_bieu')}
             </h3>
           </div>
           <Link
             to="/shops"
             className="text-[10px] font-semibold text-accent hover:underline"
           >
-            Tất cả xưởng
+            {tr('feed.tat_ca_xuong')}
           </Link>
         </div>
 
         <div className="space-y-2.5">
           {featuredShops.length === 0 && (
-            <p className="text-[11px] text-ink-soft">Chưa có gian hàng nổi bật.</p>
+            <p className="text-[11px] text-ink-soft">{tr('feed.chua_co_gian_hang_noi_bat')}</p>
           )}
           {featuredShops.map((shop) => {
             const avatar = shop.avatar || shop.shop?.logo;
@@ -95,7 +96,7 @@ export function FeedTrendingSidebar() {
                       {shop.shopName}
                     </h4>
                     <p className="text-[10px] text-ink-soft truncate">
-                      {shop.productCount} sản phẩm
+                      {shop.productCount} {tr('feed.san_pham')}
                     </p>
                   </div>
                 </Link>
@@ -114,13 +115,13 @@ export function FeedTrendingSidebar() {
         <div className="rounded-sm border border-line bg-white p-3.5 space-y-2">
           <div className="flex items-center justify-between pb-1.5 border-b border-line/40">
             <h4 className="font-bold text-xs uppercase tracking-wider text-ink">
-              Đang Theo Dõi ({following.length})
+              {tr('feed.dang_theo_doi_3')}{following.length})
             </h4>
             <Link
-              to="/explore"
+              to="/shops"
               className="text-[10px] font-semibold text-accent hover:underline"
             >
-              Tất cả
+              {tr('feed.tat_ca')}
             </Link>
           </div>
           <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">

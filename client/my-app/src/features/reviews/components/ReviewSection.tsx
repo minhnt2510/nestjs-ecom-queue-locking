@@ -19,6 +19,7 @@ import { imageUrl } from "@/utils/format";
 import { formatDate } from '@/utils/format';
 import { Button } from '@/components/ui/Button';
 import { ReviewImagePicker, ReviewImageStrip } from './ReviewImages';
+import { tr } from '@/lib/i18n';
 
 const PAGE_SIZE = 5;
 
@@ -106,7 +107,7 @@ export function ReviewSection({
   const createMutation = useMutation({
     mutationFn: () => reviewControllerCreate(productId, { rating, content, images }),
     onSuccess: () => {
-      toast.success('Cảm ơn bạn đã đánh giá sản phẩm');
+      toast.success(tr('reviews.cam_on_ban_da_danh_gia'));
       setShowForm(false);
       setContent('');
       setImages([]);
@@ -125,13 +126,13 @@ export function ReviewSection({
     <section
       id="danh-gia"
       className="mt-4 scroll-mt-24 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] sm:p-6"
-      aria-label="Đánh giá sản phẩm"
+      aria-label={tr('reviews.danh_gia_san_pham')}
     >
       <h2 className="border-b border-line pb-2 text-base font-bold text-ink">
-        Đánh giá sản phẩm
+        {tr('reviews.danh_gia_san_pham')}
         {summary && summary.count > 0 && (
           <span className="ml-2 text-sm font-medium text-ink-soft">
-            ({summary.count} lượt)
+            ({summary.count} {tr('reviews.luot')}
           </span>
         )}
       </h2>
@@ -159,7 +160,7 @@ export function ReviewSection({
                 ))}
               </div>
               <p className="mt-2 text-xs text-ink-soft">
-                {summary.count} đánh giá
+                {summary.count} {tr('reviews.danh_gia')}
               </p>
               <div className="mt-4 w-full space-y-1.5">
                 {([5, 4, 3, 2, 1] as const).map((star) => {
@@ -191,10 +192,10 @@ export function ReviewSection({
                 aria-hidden
               />
               <p className="mt-2 text-sm font-semibold text-ink">
-                Chưa có đánh giá
+                {tr('reviews.chua_co_danh_gia')}
               </p>
               <p className="mt-1 text-xs text-ink-soft">
-                Hãy là người đầu tiên nhận xét sản phẩm này.
+                {tr('reviews.hay_la_nguoi_dau_tien_nhan')}
               </p>
             </div>
           )}
@@ -204,12 +205,12 @@ export function ReviewSection({
               className="mt-4 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-strong"
               onClick={() => setShowForm(true)}
             >
-              Viết đánh giá
+              {tr('reviews.viet_danh_gia')}
             </button>
           )}
           {authenticated && !hasPurchasedAndDelivered && !myReview && (
             <div className="mt-4 rounded-md border border-line bg-white/70 p-2.5 text-center text-xs text-ink-soft">
-              Chỉ khách hàng đã mua và nhận hàng thành công mới có thể đánh giá sản phẩm này.
+              {tr('reviews.chi_khach_hang_da_mua_va')}
             </div>
           )}
           {!authenticated && (
@@ -217,7 +218,7 @@ export function ReviewSection({
               to="/login"
               className="mt-4 text-xs font-semibold text-accent transition-opacity hover:opacity-80"
             >
-              Đăng nhập để đánh giá
+              {tr('reviews.dang_nhap_de_danh_gia')}
             </Link>
           )}
         </div>
@@ -237,11 +238,11 @@ export function ReviewSection({
               }}
             >
               <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-bold text-ink">Đánh giá của bạn</p>
+                <p className="text-sm font-bold text-ink">{tr('reviews.danh_gia_cua_ban')}</p>
                 <div
                   className="flex items-center gap-0.5"
                   role="radiogroup"
-                  aria-label="Số sao"
+                  aria-label={tr('reviews.so_sao')}
                 >
                   {[1, 2, 3, 4, 5].map((star) => {
                     const active =
@@ -271,13 +272,13 @@ export function ReviewSection({
                     );
                   })}
                   <span className="ml-2 text-xs font-semibold text-ink">
-                    {rating} sao
+                    {rating} {tr('reviews.sao')}
                   </span>
                 </div>
               </div>
               <textarea
                 className="input mt-3 min-h-24 w-full resize-y"
-                placeholder="Chia sẻ trải nghiệm của bạn về sản phẩm..."
+                placeholder={tr('reviews.chia_se_trai_nghiem_cua_ban')}
                 value={content}
                 maxLength={1000}
                 onChange={(e) => setContent(e.target.value)}
@@ -292,14 +293,14 @@ export function ReviewSection({
                     setImages([]);
                   }}
                 >
-                  Hủy
+                  {tr('reviews.huy')}
                 </Button>
                 <Button
                   type="submit"
                   loading={createMutation.isPending}
                   disabled={!content.trim()}
                 >
-                  Gửi đánh giá
+                  {tr('reviews.gui_danh_gia')}
                 </Button>
               </div>
             </form>
@@ -307,7 +308,7 @@ export function ReviewSection({
 
           {myReview && (
             <p className="mb-4 rounded-md bg-accent-soft px-3 py-2 text-xs font-medium text-accent">
-              Bạn đã đánh giá sản phẩm này rồi. Cảm ơn bạn!
+              {tr('reviews.ban_da_danh_gia_san_pham')}
             </p>
           )}
 
@@ -326,7 +327,7 @@ export function ReviewSection({
             </div>
           ) : items.length === 0 ? (
             <p className="py-8 text-center text-sm text-ink-soft">
-              Chưa có đánh giá nào cho sản phẩm này.
+              {tr('reviews.chua_co_danh_gia_nao_cho')}
             </p>
           ) : (
             <ul className="flex flex-col divide-y divide-line">
@@ -377,7 +378,7 @@ export function ReviewSection({
                   <ReviewImageStrip images={review.images} />
                   {review.replyContent && (
                     <div className="mt-2.5 rounded-md bg-paper-emit px-3 py-2 text-sm">
-                      <p className="text-xs font-semibold text-ink">Phản hồi của shop</p>
+                      <p className="text-xs font-semibold text-ink">{tr('reviews.phan_hoi_cua_shop')}</p>
                       <p className="mt-0.5 whitespace-pre-line text-ink-soft">{review.replyContent}</p>
                     </div>
                   )}
@@ -392,7 +393,7 @@ export function ReviewSection({
               onClick={() => setPage((p) => p + 1)}
             >
               <ChevronDown size={15} aria-hidden />
-              Xem thêm đánh giá
+              {tr('reviews.xem_them_danh_gia')}
             </button>
           )}
         </div>

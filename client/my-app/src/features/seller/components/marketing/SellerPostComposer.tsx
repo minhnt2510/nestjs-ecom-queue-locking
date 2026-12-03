@@ -1,6 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { X, Sparkles, Loader2, Trash2 } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import axios from 'axios';
+import { X, Sparkles, Loader2, Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
+import { errorMessage } from '@/features/auth/context/AuthContext';
+import { mediaSrc } from '@/utils/media';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { useProductControllerFindAll } from '@/api/hooks';
 import {
@@ -29,6 +32,8 @@ export function SellerPostComposer({
   const [content, setContent] = useState('');
   const [images, setImages] = useState<string[]>([]);
   const [imageUrlInput, setImageUrlInput] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   // GĐ7.5: tối đa 6 sản phẩm, hẹn giờ đăng
   const [productIds, setProductIds] = useState<number[]>([]);
 
@@ -67,6 +72,41 @@ export function SellerPostComposer({
     }
     setImages([...images, url]);
     setImageUrlInput('');
+  };
+
+  /** Tải ảnh từ máy lên (lưu trên S3 khi đã cấu hình), rồi thêm đường dẫn vào bài đăng. */
+  const handleUploadImages = async (fileList: FileList | null) => {
+    const files = Array.from(fileList ?? []);
+    if (files.length === 0) return;
+    const room = 5 - images.length;
+    if (room <= 0) {
+      toast.error('Chỉ được thêm tối đa 5 hình ảnh');
+      return;
+    }
+    const picked = files.slice(0, room);
+    if (picked.some((f) => !f.type.startsWith('image/'))) {
+      toast.error('Chỉ nhận file ảnh JPG, PNG, WEBP hoặc GIF');
+      return;
+    }
+    if (picked.some((f) => f.size > 5 * 1024 * 1024)) {
+      toast.error('Mỗi ảnh tối đa 5 MB');
+      return;
+    }
+    setUploading(true);
+    try {
+      const form = new FormData();
+      picked.forEach((f) => form.append('files', f));
+      const { data } = await axios.post<{ files: { url: string }[] }>('/media/uploads', form, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      setImages((prev) => [...prev, ...data.files.map((f) => f.url)].slice(0, 5));
+      if (files.length > room) toast.info(`Chỉ thêm ${room} ảnh đầu, bài đăng tối đa 5 ảnh`);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
   };
 
   const handleRemoveImage = (index: number) => {
@@ -200,6 +240,23 @@ export function SellerPostComposer({
               >
                 Thêm ảnh
               </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                multiple
+                className="hidden"
+                onChange={(e) => void handleUploadImages(e.target.files)}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploading || images.length >= 5}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-sm font-bold text-ink hover:border-accent hover:text-accent transition-all disabled:opacity-40 shadow-2xs"
+              >
+                {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                Tải ảnh lên
+              </button>
             </div>
 
             {/* Image Preview List with uniform aspect ratio */}
@@ -211,7 +268,7 @@ export function SellerPostComposer({
                     className="relative aspect-[4/3] rounded-xl overflow-hidden border border-line bg-paper-emit group"
                   >
                     <img
-                      src={img}
+                      src={mediaSrc(img)}
                       alt={`Preview ${idx}`}
                       className="h-full w-full object-cover"
                     />

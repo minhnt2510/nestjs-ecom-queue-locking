@@ -9,6 +9,7 @@ import {
 } from '@/api/hooks';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { errorMessage } from '@/features/auth/context/AuthContext';
+import { tr } from '@/lib/i18n';
 
 /** Trạng thái wishlist dùng chung — danh sách + kiểm tra + toggle. */
 export function useWishlist() {
@@ -35,7 +36,7 @@ export function useWishlist() {
     mutationFn: (productId: number) => wishlistControllerAdd(productId),
     onSuccess: () => {
       invalidate();
-      toast.success('Đã thêm vào danh sách yêu thích');
+      toast.success(tr('catalog.da_them_vao_danh_sach_yeu'));
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -44,7 +45,7 @@ export function useWishlist() {
     mutationFn: (productId: number) => wishlistControllerRemove(productId),
     onSuccess: () => {
       invalidate();
-      toast.success('Đã xóa khỏi danh sách yêu thích');
+      toast.success(tr('catalog.da_xoa_khoi_danh_sach_yeu'));
     },
     onError: (err) => toast.error(errorMessage(err)),
   });

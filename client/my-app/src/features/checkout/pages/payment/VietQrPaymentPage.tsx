@@ -6,6 +6,7 @@ import { ExternalLink, RefreshCw, ShieldCheck, Clock3, Copy, Landmark } from 'lu
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { formatVND } from '@/utils/format';
+import { tr } from '@/lib/i18n';
 
 type Payment = {
   id: number;
@@ -35,7 +36,7 @@ function CopyRow({ label, value }: { label: string; value: string }) {
       <span className="text-ink-soft">{label}</span>
       <span className="flex items-center gap-2">
         <strong className="tnum text-right text-ink">{value}</strong>
-        <button type="button" aria-label={`Chép ${label}`} className="rounded p-1 text-ink-soft hover:bg-paper-emit hover:text-accent" onClick={() => { void navigator.clipboard?.writeText(value); toast.success(`Đã chép ${label.toLowerCase()}`); }}>
+        <button type="button" aria-label={tr('checkout.chep', { label: label })} className="rounded p-1 text-ink-soft hover:bg-paper-emit hover:text-accent" onClick={() => { void navigator.clipboard?.writeText(value); toast.success(tr('checkout.da_chep', { v: label.toLowerCase() })); }}>
           <Copy size={14} />
         </button>
       </span>
@@ -44,8 +45,8 @@ function CopyRow({ label, value }: { label: string; value: string }) {
 }
 
 const statusText: Record<Payment['status'], string> = {
-  PENDING: 'Đang chờ thanh toán', PAID: 'Thanh toán thành công', EXPIRED: 'Mã QR đã hết hạn',
-  REFUND_REQUIRED: 'Đang chờ hoàn tiền', REFUNDED: 'Đã hoàn tiền', FAILED: 'Thanh toán không thành công',
+  PENDING: tr('checkout.dang_cho_thanh_toan'), PAID: tr('checkout.thanh_toan_thanh_cong'), EXPIRED: tr('checkout.ma_qr_da_het_han'),
+  REFUND_REQUIRED: tr('checkout.dang_cho_hoan_tien'), REFUNDED: tr('checkout.da_hoan_tien'), FAILED: tr('checkout.thanh_toan_khong_thanh_cong'),
 };
 
 export function VnpayPaymentPage() {
@@ -86,8 +87,8 @@ export function VnpayPaymentPage() {
     }
   }, [payment?.status, payment?.orderId, payment?.orderIds, client, navigate]);
 
-  if (paymentQuery.isPending) return <p className="mx-auto max-w-xl px-4 py-12 text-sm text-ink-soft">Đang tải thông tin thanh toán…</p>;
-  if (paymentQuery.isError || !payment) return <p className="mx-auto max-w-xl px-4 py-12 text-sm text-error">Không tìm thấy giao dịch thanh toán.</p>;
+  if (paymentQuery.isPending) return <p className="mx-auto max-w-xl px-4 py-12 text-sm text-ink-soft">{tr('checkout.dang_tai_thong_tin_thanh_toan')}</p>;
+  if (paymentQuery.isError || !payment) return <p className="mx-auto max-w-xl px-4 py-12 text-sm text-error">{tr('checkout.khong_tim_thay_giao_dich_thanh')}</p>;
   const minutes = Math.floor(seconds / 60);
   const remainingSeconds = String(seconds % 60).padStart(2, '0');
   const returnedFromVnpay = new URLSearchParams(location.search).get('returned') === '1';
@@ -103,43 +104,43 @@ export function VnpayPaymentPage() {
 
   return <main className="mx-auto max-w-xl px-4 py-8">
     <div className="rounded-xl bg-white p-6 shadow-[var(--shadow-card)]">
-      <div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 text-accent" /><div><h1 className="page-title">{isQr ? 'Chuyển khoản VietQR' : 'Thanh toán VNPAY'}</h1><p className="mt-1 text-sm text-ink-soft">{statusText[payment.status]}</p></div></div>
-      <div className="mt-6 rounded-lg bg-paper-emit p-4"><p className="text-sm text-ink-soft">Tổng cần thanh toán</p><p className="tnum mt-1 text-3xl font-extrabold text-accent">{formatVND(payment.amount)}</p>{payment.status === 'PENDING' && <p className="mt-2 text-sm font-semibold text-ink">Mã giữ hàng còn {minutes}:{remainingSeconds}</p>}</div>
+      <div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 text-accent" /><div><h1 className="page-title">{isQr ? tr('checkout.chuyen_khoan_vietqr') : tr('checkout.thanh_toan_vnpay')}</h1><p className="mt-1 text-sm text-ink-soft">{statusText[payment.status]}</p></div></div>
+      <div className="mt-6 rounded-lg bg-paper-emit p-4"><p className="text-sm text-ink-soft">{tr('checkout.tong_can_thanh_toan')}</p><p className="tnum mt-1 text-3xl font-extrabold text-accent">{formatVND(payment.amount)}</p>{payment.status === 'PENDING' && <p className="mt-2 text-sm font-semibold text-ink">{tr('checkout.ma_giu_hang_con')} {minutes}:{remainingSeconds}</p>}</div>
       {isQr && payment.status === 'PENDING' && (
         <div className="mt-5 rounded-xl border border-line p-4">
           <div className="flex flex-col items-center">
-            <img src={payment.qrDataUrl!} alt="Mã VietQR chuyển khoản" className="h-64 w-64 rounded-lg bg-white object-contain" />
-            <p className="mt-2 text-center text-xs text-ink-soft">Mở app ngân hàng bất kỳ → Quét QR. Số tiền và nội dung đã điền sẵn, đừng sửa nội dung.</p>
+            <img src={payment.qrDataUrl!} alt={tr('checkout.ma_vietqr_chuyen_khoan')} className="h-64 w-64 rounded-lg bg-white object-contain" />
+            <p className="mt-2 text-center text-xs text-ink-soft">{tr('checkout.mo_app_ngan_hang_bat_ky')}</p>
           </div>
           <div className="mt-3 divide-y divide-line border-t border-line">
             <div className="flex items-center justify-between gap-3 py-2 text-sm">
-              <span className="text-ink-soft">Ngân hàng</span>
+              <span className="text-ink-soft">{tr('checkout.ngan_hang')}</span>
               <strong className="flex items-center gap-1.5 text-ink"><Landmark size={14} />{BANK_NAME[payment.receivingBankBin ?? ''] ?? payment.receivingBankBin}</strong>
             </div>
-            {payment.receivingAccountNo && <CopyRow label="Số tài khoản" value={payment.receivingAccountNo} />}
-            {payment.receivingAccountName && <div className="flex items-center justify-between gap-3 py-2 text-sm"><span className="text-ink-soft">Chủ tài khoản</span><strong className="text-ink">{payment.receivingAccountName}</strong></div>}
-            <CopyRow label="Số tiền" value={String(payment.amount)} />
-            {payment.transferContent && <CopyRow label="Nội dung" value={payment.transferContent} />}
+            {payment.receivingAccountNo && <CopyRow label={tr('checkout.so_tai_khoan')} value={payment.receivingAccountNo} />}
+            {payment.receivingAccountName && <div className="flex items-center justify-between gap-3 py-2 text-sm"><span className="text-ink-soft">{tr('checkout.chu_tai_khoan')}</span><strong className="text-ink">{payment.receivingAccountName}</strong></div>}
+            <CopyRow label={tr('checkout.so_tien')} value={String(payment.amount)} />
+            {payment.transferContent && <CopyRow label={tr('checkout.noi_dung')} value={payment.transferContent} />}
           </div>
-          <p className="mt-3 rounded-md bg-gold-soft px-3 py-2 text-xs font-medium text-ink">Chuyển <b>đúng số tiền</b> và <b>đúng nội dung</b>. Đơn tự xác nhận trong vài giây sau khi tiền vào tài khoản; trang này tự cập nhật.</p>
+          <p className="mt-3 rounded-md bg-gold-soft px-3 py-2 text-xs font-medium text-ink">{tr('checkout.chuyen')} <b>{tr('checkout.dung_so_tien')}</b> {tr('checkout.va')} <b>{tr('checkout.dung_noi_dung')}</b>{tr('checkout.don_tu_xac_nhan_trong_vai')}</p>
         </div>
       )}
       {!isQr && showWaitingForIpn && (
         <div className="mt-5 flex items-start gap-2 rounded-xl border border-gold/30 bg-gold-soft p-4 text-gold-strong">
           <Clock3 className="mt-0.5 flex-shrink-0" size={16} />
-          <p className="text-sm leading-relaxed">Hệ thống đang chờ IPN từ VNPay. Nếu bạn đã hoàn tất thanh toán ở cổng, vui lòng bấm <strong>Kiểm tra lại trạng thái</strong> sau vài giây. IPN có thể tới chậm trong môi trường sandbox.</p>
+          <p className="text-sm leading-relaxed">{tr('checkout.he_thong_dang_cho_ipn_tu')} <strong>{tr('checkout.kiem_tra_lai_trang_thai')}</strong> {tr('checkout.sau_vai_giay_ipn_co_the')}</p>
         </div>
       )}
-      {!isQr && payment.status === 'PENDING' && <div className="mt-5 rounded-xl border border-line bg-paper-emit p-4"><p className="text-sm font-semibold text-ink">Thanh toán tại cổng VNPAY</p><p className="mt-1.5 text-sm leading-relaxed text-ink-soft">VNPAY hiển thị các phương thức đã hỗ trợ cho merchant, trong đó có quét QR khi kênh này được bật. Đơn hàng chỉ được tạo sau khi máy chủ xác minh phản hồi có chữ ký hợp lệ từ VNPAY.</p>{returnedFromVnpay && <p className="mt-3 rounded-md bg-gold-soft px-3 py-2 text-xs font-medium text-ink">{returnCheckFailed ? 'Không thể xác minh phản hồi trả về. Hệ thống tiếp tục chờ IPN; vui lòng không thanh toán lại.' : 'VNPAY đã chuyển bạn về sàn. Hệ thống đang cập nhật trạng thái thanh toán.'}</p>}</div>}
+      {!isQr && payment.status === 'PENDING' && <div className="mt-5 rounded-xl border border-line bg-paper-emit p-4"><p className="text-sm font-semibold text-ink">{tr('checkout.thanh_toan_tai_cong_vnpay')}</p><p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{tr('checkout.vnpay_hien_thi_cac_phuong_thuc')}</p>{returnedFromVnpay && <p className="mt-3 rounded-md bg-gold-soft px-3 py-2 text-xs font-medium text-ink">{returnCheckFailed ? tr('checkout.khong_the_xac_minh_phan_hoi') : tr('checkout.vnpay_da_chuyen_ban_ve_san')}</p>}</div>}
       <ul className="mt-5 divide-y divide-line border-y border-line">{payment.items.map((item) => <li key={item.id} className="flex justify-between gap-4 py-3 text-sm"><span>{item.productName} × {item.quantity}</span><strong className="tnum">{formatVND(item.price * item.quantity)}</strong></li>)}</ul>
-      {!isQr && payment.status === 'PENDING' && payment.checkoutUrl && <Button wide className="mt-6" loading={refreshCheckout.isPending} onClick={() => refreshCheckout.mutate()}><ExternalLink size={16} /> Mở cổng thanh toán VNPAY</Button>}
-      {payment.status === 'PENDING' && <Button variant="ghost" wide className="mt-3" onClick={() => paymentQuery.refetch()}><RefreshCw size={16} /> Kiểm tra lại trạng thái</Button>}
+      {!isQr && payment.status === 'PENDING' && payment.checkoutUrl && <Button wide className="mt-6" loading={refreshCheckout.isPending} onClick={() => refreshCheckout.mutate()}><ExternalLink size={16} /> {tr('checkout.mo_cong_thanh_toan_vnpay')}</Button>}
+      {payment.status === 'PENDING' && <Button variant="ghost" wide className="mt-3" onClick={() => paymentQuery.refetch()}><RefreshCw size={16} /> {tr('checkout.kiem_tra_lai_trang_thai')}</Button>}
       {!isQr && canRecreate && (
         <Button wide className="mt-6" loading={refreshCheckout.isPending} onClick={() => refreshCheckout.mutate()}>
-          <ExternalLink size={16} /> Thử mở lại cổng VNPAY
+          <ExternalLink size={16} /> {tr('checkout.thu_mo_lai_cong_vnpay')}
         </Button>
       )}
-      {terminal && <Link to="/cart" className="mt-3 block"><Button wide variant="ghost">Quay lại giỏ hàng</Button></Link>}
+      {terminal && <Link to="/cart" className="mt-3 block"><Button wide variant="ghost">{tr('checkout.quay_lai_gio_hang')}</Button></Link>}
     </div>
   </main>;
 }

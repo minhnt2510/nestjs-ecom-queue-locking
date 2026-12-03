@@ -8,6 +8,7 @@ import {
 } from '@/api/hooks';
 import { errorMessage } from '@/features/auth/context/AuthContext';
 import { Button } from '@/components/ui/Button';
+import { tr } from '@/lib/i18n';
 
 export function SettingsCard({ conversation }: { conversation: ChatControllerFindAll200Item }) {
   const queryClient = useQueryClient();
@@ -24,7 +25,7 @@ export function SettingsCard({ conversation }: { conversation: ChatControllerFin
       chatControllerUpdateSettings(body),
     onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ predicate: (q) => String(q.queryKey[0] ?? '').startsWith('/chat') });
-      toast.success(vars.autoReplyEnabled ? 'Đã bật tự động trả lời' : 'Đã tắt tự động trả lời');
+      toast.success(vars.autoReplyEnabled ? tr('chat.da_bat_tu_dong_tra_loi') : tr('chat.da_tat_tu_dong_tra_loi'));
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -44,9 +45,9 @@ export function SettingsCard({ conversation }: { conversation: ChatControllerFin
     <div className="rounded-lg border border-line bg-paper-emit/60 p-3">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-ink">Tự động trả lời</p>
+          <p className="text-sm font-semibold text-ink">{tr('chat.tu_dong_tra_loi')}</p>
           <p className="text-xs text-ink-soft">
-            Gửi tin nhắn trả lời ngay khi khách nhắn tin
+            {tr('chat.gui_tin_nhan_tra_loi_ngay')}
           </p>
         </div>
         <button
@@ -73,7 +74,7 @@ export function SettingsCard({ conversation }: { conversation: ChatControllerFin
             className="input min-h-16 resize-y"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="VD: Cảm ơn bạn đã liên hệ, shop sẽ phản hồi sớm!"
+            placeholder={tr('chat.vd_cam_on_ban_da_lien')}
             maxLength={500}
           />
           <Button
@@ -82,7 +83,7 @@ export function SettingsCard({ conversation }: { conversation: ChatControllerFin
             className="self-end"
             loading={settingsMutation.isPending}
           >
-            Lưu nội dung
+            {tr('chat.luu_noi_dung')}
           </Button>
         </form>
       )}

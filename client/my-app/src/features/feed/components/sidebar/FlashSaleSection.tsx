@@ -3,6 +3,7 @@ import { Flame, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatVND } from '@/utils/format';
 import { getArtisanProductById } from '@/features/feed/data/artisanProducts';
+import { tr } from '@/lib/i18n';
 
 interface FlashSaleItem {
   id: number;
@@ -60,17 +61,17 @@ export function FlashSaleSection() {
         <div className="flex items-center gap-2">
           <Flame size={16} className="text-accent" />
           <h3 className="text-xs font-bold uppercase tracking-wider text-ink">
-            Ưu Đãi Xưởng Thủ Công Hôm Nay
+            {tr('feed.uu_dai_xuong_thu_cong_hom')}
           </h3>
           <span className="rounded-xs bg-accent-soft text-accent px-1.5 py-0.2 text-[10px] font-bold uppercase">
-            Số lượng giới hạn
+            {tr('feed.so_luong_gioi_han')}
           </span>
         </div>
 
         {/* Countdown timer */}
         <div className="flex items-center gap-1.5 text-xs font-semibold">
           <Clock size={12} className="text-accent" />
-          <span className="text-ink-soft text-[11px]">Kết thúc sau:</span>
+          <span className="text-ink-soft text-[11px]">{tr('feed.ket_thuc_sau')}</span>
           <span className="rounded bg-ink px-1.5 py-0.5 text-[11px] font-mono text-white">
             {pad(timeLeft.hours)}
           </span>
@@ -141,8 +142,8 @@ export function FlashSaleSection() {
                     />
                   </div>
                   <div className="mt-1 flex items-center justify-between text-[10px] text-ink-soft">
-                    <span>Đã đặt {soldPercentage}%</span>
-                    <span>Còn {item.totalStock - item.soldCount} tác phẩm</span>
+                    <span>{tr('feed.da_dat')} {soldPercentage}%</span>
+                    <span>{tr('feed.con')} {item.totalStock - item.soldCount} {tr('feed.tac_pham')}</span>
                   </div>
                 </div>
               </div>

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Zap, TrendingUp } from "lucide-react";
 import { useProductControllerFindAll } from "@/api/hooks";
 import { formatVND, imageUrl } from "@/utils/format";
+import { tr } from '@/lib/i18n';
 
 const firstSkuImage = (skus: unknown) =>
   Array.isArray(skus)
@@ -27,7 +28,7 @@ export function FlashSalePage() {
             <h1 className="text-4xl font-extrabold tracking-tight uppercase italic">Flash Sale</h1>
           </div>
           <p className="text-lg opacity-90 max-w-2xl">
-            Săn deal chớp nhoáng mỗi ngày. Giá hủy diệt chỉ có trong khung giờ vàng. Đừng bỏ lỡ!
+            {tr('events.san_deal_chop_nhoang_moi_ngay')}
           </p>
         </div>
       </div>
@@ -37,7 +38,7 @@ export function FlashSalePage() {
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-bold flex items-center gap-2 text-ink">
             <TrendingUp className="text-accent" />
-            Flash sale của shop
+            {tr('events.flash_sale_cua_shop')}
           </h2>
         </div>
 
@@ -80,7 +81,7 @@ export function FlashSalePage() {
                         {formatVND(product.price)}
                       </span>
                     </div>
-                    <div className="text-xs text-ink-soft">Giá flash sale hiện ở trang sản phẩm</div>
+                    <div className="text-xs text-ink-soft">{tr('events.gia_flash_sale_hien_o_trang')}</div>
                   </div>
                 </div>
               </Link>
@@ -89,8 +90,8 @@ export function FlashSalePage() {
         ) : (
           <div className="text-center py-20 bg-white rounded-xl shadow-sm border border-line">
             <Zap className="w-16 h-16 text-ink-soft mx-auto mb-4 opacity-50" />
-            <h3 className="text-xl font-bold text-ink mb-2">Chưa có sản phẩm Flash Sale</h3>
-            <p className="text-ink-soft">Hãy quay lại vào khung giờ tiếp theo nhé!</p>
+            <h3 className="text-xl font-bold text-ink mb-2">{tr('events.chua_co_san_pham_flash_sale')}</h3>
+            <p className="text-ink-soft">{tr('events.hay_quay_lai_vao_khung_gio')}</p>
           </div>
         )}
       </div>

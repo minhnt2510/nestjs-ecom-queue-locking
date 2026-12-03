@@ -26,6 +26,7 @@ import type {
 import { Outlet } from 'react-router-dom';
 import { getRoleHome, getRoleName } from '@/features/auth/constants/roles';
 import { PORTALS, portalOfPath, type Portal } from '@/features/auth/constants/portals';
+import { tr } from '@/lib/i18n';
 
 type AuthStatus = 'loading' | 'authenticated' | 'guest';
 
@@ -57,7 +58,7 @@ export function errorMessage(err: unknown): string {
   if (Array.isArray(message)) return message.join(', ');
   if (typeof message === 'string') return message;
   if (err instanceof PortalDeniedError) return err.message;
-  return 'Đã xảy ra lỗi, vui lòng thử lại';
+  return tr('auth.da_xay_ra_loi_vui_long');
 }
 
 export function AuthProvider() {
@@ -109,7 +110,7 @@ export function AuthProvider() {
       clearGuestCart();
       queryClient.invalidateQueries({ queryKey: ['/cart'] });
       toast.success(
-        `Đã gộp ${guest.length} sản phẩm từ giỏ hàng tạm vào tài khoản`,
+        tr('auth.da_gop_san_pham_tu_gio', { length: guest.length }),
       );
     });
   }, [status, queryClient]);
@@ -199,7 +200,7 @@ export function AuthProvider() {
     mutationFn: (body: AuthControllerRegisterBody) =>
       authControllerRegister(body),
     onSuccess: () => {
-      toast.success('Đăng ký thành công, vui lòng đăng nhập');
+      toast.success(tr('auth.dang_ky_thanh_cong_vui_long'));
       navigate('/login', { replace: true });
     },
     onError: (err) => toast.error(errorMessage(err)),

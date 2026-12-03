@@ -34,6 +34,7 @@ import { ProductImage } from '@/components/common/ProductImage';
 import { formatVND } from '@/utils/format';
 import { getCartItemImage, unitPrice, offerText } from "@/features/checkout/utils/cartPricing";
 import { ShopVouchers } from "@/features/checkout/components/ShopVouchers";
+import { tr } from '@/lib/i18n';
 
 function newCheckoutKey(): string {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -105,7 +106,7 @@ export function CartPage() {
             cartControllerAddItem({ skuId: sku.id, quantity: 1 })
               .then(() => {
                 queryClient.invalidateQueries({ queryKey: getCartControllerGetCartQueryKey() });
-                toast.success('Đã thêm sản phẩm thỏa thuận vào giỏ hàng!');
+                toast.success(tr('checkout.da_them_san_pham_thoa_thuan'));
               })
               .catch(() => {});
           }
@@ -293,7 +294,7 @@ export function CartPage() {
       queryClient.invalidateQueries({ queryKey: ['/cart'] });
       queryClient.invalidateQueries({ queryKey: ['/buyer/orders'] });
       const ids = data.orders.map((o) => o.id);
-      toast.success(ids.length > 1 ? `Đã tạo ${ids.length} đơn hàng theo từng cửa hàng` : 'Đã tạo đơn hàng');
+      toast.success(ids.length > 1 ? tr('checkout.da_tao_don_hang_theo_tung', { length: ids.length }) : tr('checkout.da_tao_don_hang'));
       navigate(`/checkout/success?orders=${ids.join(',')}`);
     },
     onError: (err) => {
@@ -341,36 +342,36 @@ export function CartPage() {
       return;
     }
     if (selectedItems.length === 0) {
-      setShippingError('Vui lòng chọn ít nhất một sản phẩm để đặt hàng');
+      setShippingError(tr('checkout.vui_long_chon_it_nhat_mot'));
       return;
     }
     if (!shippingName.trim() || !shippingPhone.trim() || !shippingAddress.trim()) {
-      setShippingError('Vui lòng điền đầy đủ tên người nhận, số điện thoại và địa chỉ');
+      setShippingError(tr('checkout.vui_long_dien_day_du_ten'));
       return;
     }
     if (!shippingProvinceCode) {
-      setShippingError('Vui lòng chọn tỉnh/thành nhận hàng để tính phí vận chuyển');
+      setShippingError(tr('checkout.vui_long_chon_tinh_thanh_nhan'));
       return;
     }
     if (shippingPhone.trim().length < 8) {
-      setShippingError('Số điện thoại phải có ít nhất 8 chữ số');
+      setShippingError(tr('checkout.so_dien_thoai_phai_co_it'));
       return;
     }
     if (shippingAddress.trim().length < 5) {
-      setShippingError('Địa chỉ giao hàng quá ngắn (tối thiểu 5 ký tự)');
+      setShippingError(tr('checkout.dia_chi_giao_hang_qua_ngan'));
       return;
     }
     if (quote && quote.voucherErrors.length > 0) {
-      setShippingError(`Mã ${quote.voucherErrors[0].code}: ${quote.voucherErrors[0].reason} Bỏ mã này hoặc chọn mã khác để đặt hàng.`);
+      setShippingError(tr('checkout.ma_bo_ma_nay_hoac_chon', { code: quote.voucherErrors[0].code, reason: quote.voucherErrors[0].reason }));
       return;
     }
     if (authenticated && quoteQuery.isFetching) {
-      setShippingError('Đang tính lại giá, vui lòng thử lại sau giây lát.');
+      setShippingError(tr('checkout.dang_tinh_lai_gia_vui_long'));
       return;
     }
     // Không có báo giá thì người mua chưa thấy phí ship: không cho đặt (tránh gửi đơn không kèm tổng kiểm tra).
     if (authenticated && !quote) {
-      setShippingError('Chưa tính được giá và phí vận chuyển. Bấm "Tính lại" rồi đặt hàng.');
+      setShippingError(tr('checkout.chua_tinh_duoc_gia_va_phi'));
       return;
     }
     setShippingError(null);
@@ -387,17 +388,16 @@ export function CartPage() {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center">
         <div className="rounded-2xl border border-gold/30 bg-gold-soft/70 p-8 shadow-sm">
-          <h2 className="mt-4 text-lg font-bold text-gold-strong">Tài khoản Người bán (Seller)</h2>
+          <h2 className="mt-4 text-lg font-bold text-gold-strong">{tr('checkout.tai_khoan_nguoi_ban_seller')}</h2>
           <p className="mt-2 text-sm text-gold-strong leading-relaxed">
-            Theo quy định nghiệp vụ, tài khoản Người bán không thể thực hiện đặt mua hàng trên sàn.
-            Vui lòng sử dụng tài khoản Người mua (Buyer) nếu bạn muốn mua sắm.
+            {tr('checkout.theo_quy_dinh_nghiep_vu_tai')}
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link
               to="/seller"
               className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-strong transition-colors"
             >
-              Về Kênh người bán
+              {tr('checkout.ve_kenh_nguoi_ban')}
             </Link>
           </div>
         </div>
@@ -408,41 +408,39 @@ export function CartPage() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-        <h1 className="page-title">Giỏ hàng</h1>
+        <h1 className="page-title">{tr('checkout.gio_hang')}</h1>
         <span className="text-sm text-ink-soft">
-          {items.length > 0 ? `${items.length} mục` : ''}
+          {items.length > 0 ? tr('checkout.muc', { length: items.length }) : ''}
         </span>
         <Link
-          to="/products"
+          to="/store"
           className="ml-auto inline-flex items-center gap-1.5 text-sm font-medium text-accent transition-opacity hover:opacity-80"
         >
           <ArrowLeft size={15} aria-hidden />
-          Tiếp tục mua sắm
+          {tr('checkout.tiep_tuc_mua_sam')}
         </Link>
       </div>
 
       {!authenticated && items.length > 0 && (
         <p className="mt-3 flex items-center gap-2 rounded-md bg-gold-soft px-4 py-2.5 text-xs font-medium text-ink">
           <Lock size={13} aria-hidden />
-          Bạn đang xem giỏ hàng tạm. Đăng nhập để đặt hàng — sản phẩm trong giỏ
-          sẽ được gộp vào tài khoản của bạn.
+          {tr('checkout.ban_dang_xem_gio_hang_tam')}
         </p>
       )}
 
       {isPending ? (
-        <p className="mt-6 text-sm text-ink-soft">Đang tải giỏ hàng…</p>
+        <p className="mt-6 text-sm text-ink-soft">{tr('checkout.dang_tai_gio_hang')}</p>
       ) : items.length === 0 ? (
         <div className="mt-4 flex flex-col items-center gap-4 rounded-lg bg-white px-6 py-24 text-center shadow-[var(--shadow-card)]">
-          <p className="text-base font-bold text-ink">Giỏ hàng đang trống</p>
+          <p className="text-base font-bold text-ink">{tr('checkout.gio_hang_dang_trong')}</p>
           <p className="max-w-sm text-sm leading-relaxed text-ink-soft">
-            Chưa có sản phẩm nào trong giỏ. Sản phẩm thêm vào sẽ nằm ở đây,
-            sẵn sàng để đặt hàng.
+            {tr('checkout.chua_co_san_pham_nao_trong')}
           </p>
           <Link
-            to="/products"
+            to="/store"
             className="mt-1 rounded-md bg-accent px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-strong"
           >
-            Mua sắm ngay
+            {tr('checkout.mua_sam_ngay')}
           </Link>
         </div>
       ) : (
@@ -463,7 +461,7 @@ export function CartPage() {
                         className="h-4 w-4 accent-accent rounded cursor-pointer"
                         checked={groupAll}
                         onChange={() => toggleGroup(group.items)}
-                        aria-label={`Chọn toàn bộ ${group.shopName || 'cửa hàng'}`}
+                        aria-label={tr('checkout.chon_toan_bo', { v: group.shopName || tr('checkout.cua_hang_2') })}
                       />
                       <div className="flex items-center gap-1.5">
                         <Store size={15} className="text-accent shrink-0" />
@@ -472,11 +470,11 @@ export function CartPage() {
                             to={`/shop/${group.shopId}`}
                             className="text-sm font-bold text-ink hover:text-accent hover:underline transition-colors"
                           >
-                            {group.shopName || 'Gian Hàng'}
+                            {group.shopName || tr('checkout.gian_hang')}
                           </Link>
                         ) : (
                           <h2 className="text-sm font-bold text-ink">
-                            {group.shopName || 'Gian Hàng'}
+                            {group.shopName || tr('checkout.gian_hang')}
                           </h2>
                         )}
                         <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-bold text-accent">
@@ -489,7 +487,7 @@ export function CartPage() {
                           return (
                             <span className="inline-flex items-center gap-1 rounded bg-paper-emit px-2 py-0.5 text-[10px] font-medium text-ink-soft border border-line">
                               <MapPin size={10} className="text-accent" />
-                              Kho: {fromArea?.name || sq?.fromProvinceCode}
+                              {tr('checkout.kho')} {fromArea?.name || sq?.fromProvinceCode}
                               {sq?.fee ? ` · Ship: ${formatVND(sq.fee)}` : ''}
                             </span>
                           );
@@ -498,7 +496,7 @@ export function CartPage() {
                     </div>
                     <div className="flex items-center gap-3 text-xs">
                       <span className="text-ink-soft hidden sm:inline">
-                        {group.items.length} mục
+                        {group.items.length} {tr('checkout.muc_2')}
                       </span>
                       {group.shopId > 0 && (
                         <Link
@@ -515,10 +513,10 @@ export function CartPage() {
                   {/* ledger header */}
                   <div className="hidden grid-cols-[32px_minmax(0,1fr)_110px_130px_110px_44px] items-center gap-3 border-b border-line bg-paper-emit px-4 py-2 text-xs font-semibold text-ink-soft md:grid">
                     <span aria-hidden />
-                    <span>Sản phẩm</span>
-                    <span className="text-right">Đơn giá</span>
-                    <span className="text-center">Số lượng</span>
-                    <span className="text-right">Thành tiền</span>
+                    <span>{tr('checkout.san_pham')}</span>
+                    <span className="text-right">{tr('checkout.don_gia')}</span>
+                    <span className="text-center">{tr('checkout.so_luong')}</span>
+                    <span className="text-right">{tr('checkout.thanh_tien')}</span>
                     <span aria-hidden />
                   </div>
 
@@ -550,7 +548,7 @@ export function CartPage() {
                           className="h-4 w-4 accent-accent"
                           checked={checked}
                           onChange={() => toggle(item.id)}
-                          aria-label={`Chọn ${productName ?? item.sku.value}`}
+                          aria-label={tr('checkout.chon', { v: productName ?? item.sku.value })}
                         />
                         <div className="flex items-center gap-3">
                           <ProductImage
@@ -577,8 +575,8 @@ export function CartPage() {
                             {ql?.flashNotice && (
                               <p className="mt-1 text-xs font-medium text-error">
                                 {ql.flashNotice.available > 0
-                                  ? `Chỉ còn ${ql.flashNotice.available} suất giá sale ${formatVND(ql.flashNotice.salePrice)}. Giảm số lượng xuống ${ql.flashNotice.available} để được giá sale.`
-                                  : `Đã hết suất giá sale ${formatVND(ql.flashNotice.salePrice)}, đang tính giá thường.`}
+                                  ? tr('checkout.chi_con_suat_gia_sale_giam', { available: ql.flashNotice.available, v: formatVND(ql.flashNotice.salePrice), available2: ql.flashNotice.available })
+                                  : tr('checkout.da_het_suat_gia_sale_dang', { v: formatVND(ql.flashNotice.salePrice) })}
                               </p>
                             )}
                           </div>
@@ -608,7 +606,7 @@ export function CartPage() {
                               className="grid h-8 w-8 place-items-center text-ink transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
                               disabled={item.quantity <= 1}
                               onClick={() => step(item, -1)}
-                              aria-label="Giảm số lượng"
+                              aria-label={tr('checkout.giam_so_luong')}
                             >
                               <Minus size={13} aria-hidden />
                             </button>
@@ -619,7 +617,7 @@ export function CartPage() {
                               className="grid h-8 w-8 place-items-center text-ink transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
                               disabled={atMax}
                               onClick={() => step(item, 1)}
-                              aria-label="Tăng số lượng"
+                              aria-label={tr('checkout.tang_so_luong')}
                             >
                               <Plus size={13} aria-hidden />
                             </button>
@@ -634,7 +632,7 @@ export function CartPage() {
                           <button
                             className="grid h-8 w-8 place-items-center rounded-md text-ink-soft transition-colors hover:bg-paper-emit hover:text-error"
                             onClick={() => removeItem(item.id)}
-                            aria-label="Xóa khỏi giỏ"
+                            aria-label={tr('checkout.xoa_khoi_gio')}
                           >
                             <Trash2 size={15} aria-hidden />
                           </button>
@@ -656,19 +654,19 @@ export function CartPage() {
                 checked={allSelected}
                 onChange={toggleAll}
               />
-              Chọn tất cả ({items.length})
+              {tr('checkout.chon_tat_ca')}{items.length})
             </label>
           </div>
 
           <aside className="rounded-lg bg-white p-5 shadow-[var(--shadow-card)] lg:sticky lg:top-24">
-            <h2 className="text-sm font-bold text-ink">Tóm tắt đơn hàng</h2>
+            <h2 className="text-sm font-bold text-ink">{tr('checkout.tom_tat_don_hang')}</h2>
 
             {/* thông tin giao hàng */}
             {authenticated && items.length > 0 && (
               <div className="mt-3.5 border-t border-line pt-3.5">
                 <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-soft">
                   <MapPin size={13} aria-hidden />
-                  Thông tin giao hàng
+                  {tr('checkout.thong_tin_giao_hang')}
                 </p>
                 {addresses.length > 0 && (
                   <div className="mt-2.5 mb-2.5">
@@ -689,7 +687,7 @@ export function CartPage() {
                       }}
                       defaultValue=""
                     >
-                      <option value="" disabled>-- Chọn địa chỉ đã lưu --</option>
+                      <option value="" disabled>{tr('checkout.chon_dia_chi_da_luu')}</option>
                       {addresses.map(a => (
                         <option key={a.id} value={a.id}>
                           {a.fullName} - {a.phone} ({a.detail}, {a.ward}, {a.district}, {a.province})
@@ -701,18 +699,18 @@ export function CartPage() {
                 <div className="mt-2 flex flex-col gap-2">
                   <input
                     className="input text-xs"
-                    placeholder="Tên người nhận *"
+                    placeholder={tr('checkout.ten_nguoi_nhan')}
                     value={shippingName}
                     onChange={(e) => setShippingName(e.target.value)}
-                    aria-label="Tên người nhận"
+                    aria-label={tr('checkout.ten_nguoi_nhan_2')}
                   />
                   <input
                     className="input text-xs"
-                    placeholder="Số điện thoại *"
+                    placeholder={tr('checkout.so_dien_thoai')}
                     type="tel"
                     value={shippingPhone}
                     onChange={(e) => setShippingPhone(e.target.value)}
-                    aria-label="Số điện thoại người nhận"
+                    aria-label={tr('checkout.so_dien_thoai_nguoi_nhan')}
                   />
                   <select
                     className="input w-full cursor-pointer text-xs"
@@ -721,24 +719,24 @@ export function CartPage() {
                       setShippingProvinceCode(e.target.value);
                       setShippingError(null);
                     }}
-                    aria-label="Tỉnh/thành nhận hàng"
+                    aria-label={tr('checkout.tinh_thanh_nhan_hang')}
                   >
-                    <option value="">-- Tỉnh/thành nhận hàng * --</option>
+                    <option value="">{tr('checkout.tinh_thanh_nhan_hang_2')}</option>
                     {areas.map((a) => (
                       <option key={a.code} value={a.code}>{a.name}</option>
                     ))}
                   </select>
                   <textarea
                     className="input min-h-14 w-full resize-y text-xs"
-                    placeholder="Địa chỉ nhận hàng *"
+                    placeholder={tr('checkout.dia_chi_nhan_hang')}
                     value={shippingAddress}
                     onChange={(e) => setShippingAddress(e.target.value)}
-                    aria-label="Địa chỉ nhận hàng"
+                    aria-label={tr('checkout.dia_chi_nhan_hang_2')}
                   />
                 </div>
                 {addresses.length === 0 && (
                   <Link to="/addresses" className="mt-2 inline-block text-xs text-ink hover:underline">
-                    + Thêm địa chỉ mới vào sổ địa chỉ
+                    {tr('checkout.them_dia_chi_moi_vao_so')}
                   </Link>
                 )}
                 {shippingError && (
@@ -753,7 +751,7 @@ export function CartPage() {
               <div className="mt-3.5 border-t border-line pt-3.5">
                 <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-soft">
                   <BadgePercent size={13} aria-hidden />
-                  Mã giảm giá
+                  {tr('checkout.ma_giam_gia')}
                 </p>
                 <form
                   className="mt-2 flex items-stretch gap-2"
@@ -765,21 +763,21 @@ export function CartPage() {
                 >
                   <input
                     className="input tnum text-xs"
-                    placeholder="Nhập mã (vd: LUAVIP10)"
+                    placeholder={tr('checkout.nhap_ma_vd_luavip10')}
                     value={voucherInput}
                     onChange={(e) => setVoucherInput(e.target.value.toUpperCase())}
                     maxLength={20}
-                    aria-label="Mã giảm giá"
+                    aria-label={tr('checkout.ma_giam_gia')}
                   />
                   <button type="submit" className="btn btn--ghost btn--sm shrink-0" disabled={!voucherInput.trim()}>
-                    <span className="btn-label">Áp dụng</span>
+                    <span className="btn-label">{tr('checkout.ap_dung')}</span>
                   </button>
                 </form>
 
                 {/* Gợi ý voucher có sẵn từ các shop trong giỏ */}
                 {quote?.offers && quote.offers.length > 0 && (
                   <div className="mt-2.5">
-                    <span className="text-[11px] text-ink-soft block mb-1.5 font-medium">Mã có sẵn từ các shop:</span>
+                    <span className="text-[11px] text-ink-soft block mb-1.5 font-medium">{tr('checkout.ma_co_san_tu_cac_shop')}</span>
                     <div className="flex flex-wrap gap-1.5">
                       {quote.offers.map((o) => {
                         const using = voucherCodes.includes(o.code);
@@ -809,33 +807,33 @@ export function CartPage() {
                 {orphanErrors.map((e) => (
                   <p key={e.code} className="mt-1.5 flex items-center gap-1.5 text-xs text-error">
                     <span className="tnum font-bold">{e.code}</span> {e.reason}
-                    <button type="button" className="hover:opacity-70" aria-label={`Bỏ mã ${e.code}`} onClick={() => removeCode(e.code)}>
+                    <button type="button" className="hover:opacity-70" aria-label={tr('checkout.bo_ma', { code: e.code })} onClick={() => removeCode(e.code)}>
                       <X size={12} aria-hidden />
                     </button>
                   </p>
                 ))}
                 <p className="mt-1.5 text-[11px] text-ink-soft">
-                  Mỗi shop dùng được 1 voucher giảm giá và 1 voucher freeship.
+                  {tr('checkout.moi_shop_dung_duoc_1_voucher')}
                 </p>
               </div>
             )}
 
             <dl className="mt-4 space-y-3">
               <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-sm text-ink-soft">Sản phẩm đã chọn</dt>
+                <dt className="text-sm text-ink-soft">{tr('checkout.san_pham_da_chon')}</dt>
                 <dd className="tnum text-sm font-semibold text-ink">
-                  {selectedCount} ({selectedItems.length} loại)
+                  {selectedCount} ({selectedItems.length} {tr('checkout.loai')}
                 </dd>
               </div>
               {quote ? (
                 <>
                   <div className="flex items-baseline justify-between gap-4">
-                    <dt className="text-sm text-ink-soft">Tiền hàng</dt>
+                    <dt className="text-sm text-ink-soft">{tr('checkout.tien_hang')}</dt>
                     <dd className="tnum text-sm text-ink">{formatVND(quote.totals.itemsSubtotal)}</dd>
                   </div>
                   {quote.totals.productDiscount > 0 && (
                     <div className="flex items-baseline justify-between gap-4">
-                      <dt className="text-sm text-ink-soft">Giảm giá / flash sale</dt>
+                      <dt className="text-sm text-ink-soft">{tr('checkout.giam_gia_flash_sale')}</dt>
                       <dd className="tnum text-sm font-semibold text-error">-{formatVND(quote.totals.productDiscount)}</dd>
                     </div>
                   )}
@@ -855,11 +853,11 @@ export function CartPage() {
                     <div className="border-t border-dashed border-line pt-2 mt-2">
                       <div className="flex items-baseline justify-between gap-4">
                         <dt className="flex items-center gap-1 text-sm font-semibold text-ink">
-                          <Truck size={14} className="text-accent" aria-hidden /> Phí vận chuyển ({quote.shipping?.shops?.length || 0} kiện)
+                          <Truck size={14} className="text-accent" aria-hidden /> {tr('checkout.phi_van_chuyen')}{quote.shipping?.shops?.length || 0} {tr('checkout.kien')}
                         </dt>
                         <dd className="tnum text-sm font-bold text-ink">
                           {quote.shipping?.missingProvince ? (
-                            <span className="text-xs font-normal text-error">Chọn tỉnh/thành để tính</span>
+                            <span className="text-xs font-normal text-error">{tr('checkout.chon_tinh_thanh_de_tinh')}</span>
                           ) : (
                             formatVND(quote.totals.shippingFee)
                           )}
@@ -876,12 +874,12 @@ export function CartPage() {
                             const shipDiscount = shopQuote?.shippingDiscount ?? 0;
                             const zoneLabel =
                               sq.zone === 'SAME_PROVINCE'
-                                ? 'Cùng tỉnh'
+                                ? tr('checkout.cung_tinh')
                                 : sq.zone === 'SAME_REGION'
-                                ? 'Cùng miền'
+                                ? tr('checkout.cung_mien')
                                 : sq.zone === 'NEAR_REGION'
-                                ? 'Cận miền'
-                                : 'Xuyên miền';
+                                ? tr('checkout.can_mien')
+                                : tr('checkout.xuyen_mien');
 
                             return (
                               <div key={sq.shopId} className="flex items-center justify-between text-ink-soft">
@@ -904,12 +902,12 @@ export function CartPage() {
                   )}
                   {quote.totals.shippingDiscount > 0 && (
                     <div className="flex items-baseline justify-between gap-4">
-                      <dt className="text-sm text-ink-soft">Giảm phí vận chuyển</dt>
+                      <dt className="text-sm text-ink-soft">{tr('checkout.giam_phi_van_chuyen')}</dt>
                       <dd className="tnum text-sm font-semibold text-error">-{formatVND(quote.totals.shippingDiscount)}</dd>
                     </div>
                   )}
                   <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
-                    <dt className="text-sm text-ink-soft">Tổng thanh toán</dt>
+                    <dt className="text-sm text-ink-soft">{tr('checkout.tong_thanh_toan')}</dt>
                     <dd className={clsx('tnum text-2xl font-extrabold text-accent', quoteQuery.isFetching && 'opacity-60')}>
                       {formatVND(quote.totals.total)}
                     </dd>
@@ -919,20 +917,20 @@ export function CartPage() {
                 <>
                   {authenticated && selectedItems.length > 0 && quoteQuery.isError && (
                     <div className="rounded-lg bg-error/10 px-3 py-2 text-xs text-error" role="alert">
-                      Chưa tính được giá và phí vận chuyển.{' '}
+                      {tr('checkout.chua_tinh_duoc_gia_va_phi_2')}{' '}
                       <button type="button" className="font-semibold underline" onClick={() => quoteQuery.refetch()}>
-                        Tính lại
+                        {tr('checkout.tinh_lai')}
                       </button>
                     </div>
                   )}
                   {selectedDiscount > 0 && (
                     <div className="flex items-baseline justify-between gap-4">
-                      <dt className="text-sm text-ink-soft">Giảm giá</dt>
+                      <dt className="text-sm text-ink-soft">{tr('checkout.giam_gia')}</dt>
                       <dd className="tnum text-sm font-semibold text-error">-{formatVND(selectedDiscount)}</dd>
                     </div>
                   )}
                   <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
-                    <dt className="text-sm text-ink-soft">Tổng tiền</dt>
+                    <dt className="text-sm text-ink-soft">{tr('checkout.tong_tien')}</dt>
                     <dd className="tnum text-2xl font-extrabold text-accent">{formatVND(selectedTotal)}</dd>
                   </div>
                 </>
@@ -940,18 +938,18 @@ export function CartPage() {
             </dl>
             {authenticated && (
               <fieldset className="mt-4 border-t border-line pt-4">
-                <legend className="text-sm font-semibold text-ink">Phương thức thanh toán</legend>
+                <legend className="text-sm font-semibold text-ink">{tr('checkout.phuong_thuc_thanh_toan')}</legend>
                 <label className={clsx('mt-2.5 flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors', paymentMethod === 'COD' ? 'border-accent bg-accent/5' : 'border-line hover:border-line-strong')}>
                   <input type="radio" name="payment-method" value="COD" checked={paymentMethod === 'COD'} onChange={() => setPaymentMethod('COD')} className="mt-0.5 accent-accent" />
-                  <span><span className="block text-sm font-semibold text-ink">Thanh toán khi nhận hàng (COD)</span><span className="mt-0.5 block text-xs text-ink-soft">Thanh toán tiền mặt khi nhận được hàng.</span></span>
+                  <span><span className="block text-sm font-semibold text-ink">{tr('checkout.thanh_toan_khi_nhan_hang_cod')}</span><span className="mt-0.5 block text-xs text-ink-soft">{tr('checkout.thanh_toan_tien_mat_khi_nhan')}</span></span>
                 </label>
                 <label className={clsx('mt-2 flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors', paymentMethod === 'VNPAY' ? 'border-accent bg-accent/5' : 'border-line hover:border-line-strong')}>
                   <input type="radio" name="payment-method" value="VNPAY" checked={paymentMethod === 'VNPAY'} onChange={() => setPaymentMethod('VNPAY')} className="mt-0.5 accent-accent" />
-                  <span><span className="block text-sm font-semibold text-ink">VNPAY</span><span className="mt-0.5 block text-xs text-ink-soft">Chọn quét QR hoặc phương thức được VNPAY hỗ trợ.</span></span>
+                  <span><span className="block text-sm font-semibold text-ink">VNPAY</span><span className="mt-0.5 block text-xs text-ink-soft">{tr('checkout.chon_quet_qr_hoac_phuong_thuc')}</span></span>
                 </label>
                 <label className={clsx('mt-2 flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors', paymentMethod === 'VIETQR' ? 'border-accent bg-accent/5' : 'border-line hover:border-line-strong')}>
                   <input type="radio" name="payment-method" value="VIETQR" checked={paymentMethod === 'VIETQR'} onChange={() => setPaymentMethod('VIETQR')} className="mt-0.5 accent-accent" />
-                  <span><span className="block text-sm font-semibold text-ink">Chuyển khoản ngân hàng (VietQR)</span><span className="mt-0.5 block text-xs text-ink-soft">Quét mã bằng app ngân hàng bất kỳ, đơn tự xác nhận khi tiền vào.</span></span>
+                  <span><span className="block text-sm font-semibold text-ink">{tr('checkout.chuyen_khoan_ngan_hang_vietqr')}</span><span className="mt-0.5 block text-xs text-ink-soft">{tr('checkout.quet_ma_bang_app_ngan_hang')}</span></span>
                 </label>
               </fieldset>
             )}
@@ -962,16 +960,16 @@ export function CartPage() {
               onClick={checkout}
               disabled={selectedItems.length === 0}
             >
-              {authenticated ? (paymentMethod === 'VNPAY' ? 'Tiếp tục thanh toán VNPAY' : paymentMethod === 'VIETQR' ? 'Lấy mã QR chuyển khoản' : 'Đặt hàng COD') : 'Đăng nhập để đặt hàng'}
+              {authenticated ? (paymentMethod === 'VNPAY' ? tr('checkout.tiep_tuc_thanh_toan_vnpay') : paymentMethod === 'VIETQR' ? tr('checkout.lay_ma_qr_chuyen_khoan') : tr('checkout.dat_hang_cod')) : tr('checkout.dang_nhap_de_dat_hang')}
             </Button>
             {!authenticated && (
               <p className="mt-3 text-center text-xs leading-relaxed text-ink-soft">
-                Sau khi đăng nhập, giỏ hàng tạm sẽ tự động gộp vào tài khoản.
+                {tr('checkout.sau_khi_dang_nhap_gio_hang')}
               </p>
             )}
             {items.some((item) => item.quantity >= item.sku.stock) && (
               <p className="mt-3 text-xs leading-relaxed text-ink-soft">
-                Một số sản phẩm đang chạm giới hạn tồn kho.
+                {tr('checkout.mot_so_san_pham_dang_cham')}
               </p>
             )}
           </aside>

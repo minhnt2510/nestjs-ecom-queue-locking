@@ -32,6 +32,7 @@ import { resolvePlace, lerp, etaText, StageIcon, useNow } from "@/features/order
 import { MapIconButton, ViewButton, PlaceSummary, MapSkeleton, GoogleEmbedMap } from "@/features/orders/components/shipment/map/MapControls";
 import { GoogleJsMap } from "@/features/orders/components/shipment/map/GoogleJsMap";
 import type { ShipmentMapPlace } from '@/features/orders/components/shipment/map/types';
+import { tr } from '@/lib/i18n';
 
 export type { ShipmentMapPlace };
 
@@ -102,7 +103,7 @@ export function ShipmentMap({
   }, [fullscreen]);
 
   const provider = shipment?.provider ?? shopProvider ?? 'SIM';
-  const courier = provider === 'SELF' ? 'Shop tự giao' : 'VNPost Express';
+  const courier = provider === 'SELF' ? tr('orders.shop_tu_giao') : 'VNPost Express';
   const trackingCode = shipment?.trackingCode ?? null;
   const percent = Math.round(journey.progress * 100);
 
@@ -111,7 +112,7 @@ export function ShipmentMap({
     navigator.clipboard?.writeText(trackingCode).then(
       () => {
         setCopied(true);
-        toast.success('Đã sao chép mã vận đơn');
+        toast.success(tr('orders.da_sao_chep_ma_van_don'));
         window.setTimeout(() => setCopied(false), 1800);
       },
       () => toast.error('Không sao chép được mã vận đơn'),
@@ -132,7 +133,7 @@ export function ShipmentMap({
         <div className="fixed inset-0 z-[80] bg-ink/60 backdrop-blur-sm" onClick={() => setFullscreen(false)} aria-hidden />
       )}
       <section
-        aria-label="Theo dõi vận chuyển trên Google Maps"
+        aria-label={tr('orders.theo_doi_van_chuyen_tren_google')}
         className={clsx(
           'overflow-hidden rounded-xl border border-line bg-white',
           fullscreen ? 'fixed inset-3 z-[90] flex flex-col shadow-2xl sm:inset-6' : 'relative',
@@ -153,13 +154,13 @@ export function ShipmentMap({
                     type="button"
                     onClick={copyCode}
                     className="inline-flex items-center gap-1 font-mono font-semibold text-ink transition-colors hover:text-accent"
-                    title="Sao chép mã vận đơn"
+                    title={tr('orders.sao_chep_ma_van_don')}
                   >
                     {trackingCode}
                     {copied ? <Check size={12} className="text-success" aria-hidden /> : <Copy size={12} aria-hidden />}
                   </button>
                 ) : (
-                  <span>{shipment ? 'Đang cấp mã vận đơn…' : 'Chưa tạo vận đơn'}</span>
+                  <span>{shipment ? tr('orders.dang_cap_ma_van_don') : tr('orders.chua_tao_van_don')}</span>
                 )}
                 <span aria-hidden>·</span>
                 <span>{ZONE_LABEL[zone]}</span>
@@ -189,25 +190,25 @@ export function ShipmentMap({
               onTimeout={handleSdkTimeout}
             />
           )}
-          {showEmbed && <GoogleEmbedMap src={embedSrc} title={`Google Maps: lộ trình từ ${from.name} tới ${to.name}`} />}
+          {showEmbed && <GoogleEmbedMap src={embedSrc} title={tr('orders.google_maps_lo_trinh_tu_toi', { name: from.name, name2: to.name })} />}
           {!jsActive && !showEmbed && <MapSkeleton />}
 
           <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5">
             {showEmbed ? (
-              <div className="flex overflow-hidden rounded-lg border border-line bg-white/95 shadow-md backdrop-blur-sm" role="group" aria-label="Chế độ xem bản đồ">
+              <div className="flex overflow-hidden rounded-lg border border-line bg-white/95 shadow-md backdrop-blur-sm" role="group" aria-label={tr('orders.che_do_xem_ban_do')}>
                 <ViewButton active={embedView === 'route'} onClick={() => setEmbedView('route')} icon={<Route size={14} aria-hidden />}>
-                  Lộ trình
+                  {tr('orders.lo_trinh')}
                 </ViewButton>
                 <ViewButton active={embedView === 'parcel'} onClick={() => setEmbedView('parcel')} icon={<Truck size={14} aria-hidden />}>
-                  Kiện hàng
+                  {tr('orders.kien_hang')}
                 </ViewButton>
               </div>
             ) : jsActive ? (
-              <MapIconButton label="Định vị kiện hàng" onClick={() => setCenterRequest((n) => n + 1)}>
+              <MapIconButton label={tr('orders.dinh_vi_kien_hang')} onClick={() => setCenterRequest((n) => n + 1)}>
                 <Crosshair size={16} aria-hidden />
               </MapIconButton>
             ) : null}
-            <MapIconButton label={fullscreen ? 'Thu nhỏ bản đồ' : 'Xem toàn màn hình'} onClick={() => setFullscreen((v) => !v)}>
+            <MapIconButton label={fullscreen ? tr('orders.thu_nho_ban_do') : tr('orders.xem_toan_man_hinh')} onClick={() => setFullscreen((v) => !v)}>
               {fullscreen ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />}
             </MapIconButton>
           </div>
@@ -219,7 +220,7 @@ export function ShipmentMap({
             <div
               className="relative h-1.5 min-w-16 flex-1 rounded-full bg-line"
               role="progressbar"
-              aria-label="Tiến độ vận chuyển (ước tính)"
+              aria-label={tr('orders.tien_do_van_chuyen_uoc_tinh')}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={percent}
@@ -242,7 +243,7 @@ export function ShipmentMap({
           </div>
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-soft">
             <p>
-              {journey.detail} <span className="opacity-80">Vị trí kiện hàng được ước tính theo mốc vận đơn.</span>
+              {journey.detail} <span className="opacity-80">{tr('orders.vi_tri_kien_hang_duoc_uoc')}</span>
             </p>
             {from.known && to.known && (
               <a
@@ -251,7 +252,7 @@ export function ShipmentMap({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 font-semibold text-accent hover:underline"
               >
-                Mở trong Google Maps <ExternalLink size={12} aria-hidden />
+                {tr('orders.mo_trong_google_maps')} <ExternalLink size={12} aria-hidden />
               </a>
             )}
           </div>

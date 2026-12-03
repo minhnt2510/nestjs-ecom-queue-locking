@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import clsx from 'clsx';
 import { ImageOff } from 'lucide-react';
+import { tr } from '@/lib/i18n';
 
 /**
  * Trả về ảnh mặc định thẩm mỹ dựa theo tên sản phẩm / danh mục
@@ -55,7 +56,7 @@ export function ProductImage({
         aria-label={alt}
       >
         <ImageOff size={22} aria-hidden />
-        <span className="text-xs">Chưa có ảnh</span>
+        <span className="text-xs">{tr('common.chua_co_anh')}</span>
       </div>
     );
   }

@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { type JourneyStage } from '@/features/orders/utils/shipmentJourney';
 import { StageIcon } from '@/features/orders/components/shipment/map/mapUtils';
+import { tr } from '@/lib/i18n';
 
 export function MapIconButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
@@ -58,7 +59,7 @@ export function MapSkeleton() {
       <div className="absolute inset-0 animate-pulse bg-[radial-gradient(var(--line-strong)_1px,transparent_1px)] [background-size:18px_18px] opacity-70" />
       <div className="relative flex flex-col items-center gap-2 rounded-xl bg-white/90 px-4 py-3 text-ink-soft shadow-sm">
         <span className="h-6 w-6 animate-spin rounded-full border-2 border-accent border-t-transparent" />
-        <span className="text-xs font-medium">Đang tải bản đồ Google Maps…</span>
+        <span className="text-xs font-medium">{tr('orders.dang_tai_ban_do_google_maps')}</span>
       </div>
     </div>
   );

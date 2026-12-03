@@ -17,7 +17,7 @@ export interface ProductVariantInput {
 }
 
 export interface ProductCreateData {
-  brandId: number;
+  brandId?: number | null;
   isPublic: boolean;
   ownerId: number;
   name: string;
@@ -30,7 +30,8 @@ export interface ProductCreateData {
 }
 
 export interface ProductUpdateData {
-  brandId?: number;
+  /** undefined: giữ nguyên; null: bỏ thương hiệu. */
+  brandId?: number | null;
   isPublic?: boolean;
   moderationStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
   updatedById: number;

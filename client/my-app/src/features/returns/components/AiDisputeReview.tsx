@@ -6,19 +6,20 @@ import { manageReturnsControllerAiReview } from '@/api/hooks';
 import { errorMessage } from '@/features/auth/context/AuthContext';
 import { formatDateTime } from '@/utils/format';
 import { Button } from '@/components/ui/Button';
+import { tr } from '@/lib/i18n';
 
 type Review = Awaited<ReturnType<typeof manageReturnsControllerAiReview>>['data'];
 
 const SUGGESTION: Record<Review['suggestion'], { text: string; cls: string }> = {
-  APPROVE_RETURN: { text: 'Nghiêng về chấp nhận cho trả hàng', cls: 'bg-success/10 text-success border-success/30' },
-  REJECT: { text: 'Nghiêng về giữ quyết định từ chối', cls: 'bg-gold-soft text-gold-strong border-gold/30' },
-  UNCLEAR: { text: 'Chưa đủ dữ kiện để nghiêng về bên nào', cls: 'bg-paper-emit text-ink border-line' },
+  APPROVE_RETURN: { text: tr('returns.nghieng_ve_chap_nhan_cho_tra'), cls: 'bg-success/10 text-success border-success/30' },
+  REJECT: { text: tr('returns.nghieng_ve_giu_quyet_dinh_tu'), cls: 'bg-gold-soft text-gold-strong border-gold/30' },
+  UNCLEAR: { text: tr('returns.chua_du_du_kien_de_nghieng'), cls: 'bg-paper-emit text-ink border-line' },
 };
 
 const LEANING: Record<Review['signals'][number]['leaning'], { text: string; cls: string }> = {
-  BUYER: { text: 'Có lợi cho người mua', cls: 'text-success' },
-  SHOP: { text: 'Có lợi cho shop', cls: 'text-gold-strong' },
-  NEUTRAL: { text: 'Cần lưu ý', cls: 'text-ink-soft' },
+  BUYER: { text: tr('returns.co_loi_cho_nguoi_mua'), cls: 'text-success' },
+  SHOP: { text: tr('returns.co_loi_cho_shop'), cls: 'text-gold-strong' },
+  NEUTRAL: { text: tr('returns.can_luu_y'), cls: 'text-ink-soft' },
 };
 
 function List({ title, items }: { title: string; items: string[] }) {
@@ -46,27 +47,27 @@ export function AiDisputeReview({ returnId }: { returnId: number }) {
     <section className="rounded-lg border border-accent/30 bg-white p-5 shadow-[var(--shadow-card)]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
-          <Sparkles size={17} className="text-accent" /> AI hỗ trợ phân xử
+          <Sparkles size={17} className="text-accent" /> {tr('returns.ai_ho_tro_phan_xu')}
         </h2>
         <Button className="btn--sm" loading={m.isPending} onClick={() => m.mutate()}>
-          {r ? 'Phân tích lại' : 'Phân tích hồ sơ'}
+          {r ? tr('returns.phan_tich_lai') : tr('returns.phan_tich_ho_so')}
         </Button>
       </div>
       {!r && !m.isPending && (
         <p className="mt-2 text-sm text-ink-soft">
-          AI đọc lý do, phản hồi của shop, lịch sử trả hàng của hai bên, tin nhắn và vận đơn, rồi tóm tắt và đề xuất. Thông tin liên hệ được che trước khi gửi. AI không xem được ảnh/video.
+          {tr('returns.ai_doc_ly_do_phan_hoi')}
         </p>
       )}
       {r && (
         <div className="mt-3 space-y-3">
           <div className={clsx('rounded-md border px-3 py-2 text-sm font-semibold', SUGGESTION[r.suggestion].cls)}>{SUGGESTION[r.suggestion].text}</div>
           <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink">{r.summary}</p>
-          <List title="Điểm mâu thuẫn" items={r.conflicts} />
-          <List title="Lý do" items={r.reasons} />
-          <List title="Admin nên tự kiểm tra" items={r.checks} />
+          <List title={tr('returns.diem_mau_thuan')} items={r.conflicts} />
+          <List title={tr('returns.ly_do')} items={r.reasons} />
+          <List title={tr('returns.admin_nen_tu_kiem_tra')} items={r.checks} />
           {r.signals.length > 0 && (
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Tín hiệu hệ thống tính theo luật</div>
+              <div className="text-xs font-semibold uppercase tracking-wide text-ink-soft">{tr('returns.tin_hieu_he_thong_tinh_theo')}</div>
               <ul className="mt-1 space-y-1 text-sm">
                 {r.signals.map((s) => (
                   <li key={s.key} className="flex gap-2">
@@ -78,7 +79,7 @@ export function AiDisputeReview({ returnId }: { returnId: number }) {
             </div>
           )}
           <p className="text-xs text-ink-soft">
-            {r.source === 'AI' ? `Tạo bởi AI (${r.model})` : 'AI chưa khả dụng, kết quả tính theo luật'} · {formatDateTime(r.generatedAt)} · chỉ để tham khảo, quyết định cuối là của admin.
+            {r.source === 'AI' ? tr('returns.tao_boi_ai', { model: r.model }) : tr('returns.ai_chua_kha_dung_ket_qua')} · {formatDateTime(r.generatedAt)} {tr('returns.chi_de_tham_khao_quyet_dinh')}
           </p>
         </div>
       )}

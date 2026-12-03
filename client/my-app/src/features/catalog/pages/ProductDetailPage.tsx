@@ -37,6 +37,7 @@ import {
   
 } from '@/utils/format';
 import clsx from 'clsx';
+import { tr } from '@/lib/i18n';
 
 export function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -176,7 +177,7 @@ export function ProductDetailPage() {
   if (productQuery.isPending) {
     return (
       <div className="mx-auto w-full max-w-7xl px-4 py-10">
-        <p className="text-sm text-ink-soft">Đang tải sản phẩm…</p>
+        <p className="text-sm text-ink-soft">{tr('catalog.dang_tai_san_pham')}</p>
       </div>
     );
   }
@@ -185,9 +186,9 @@ export function ProductDetailPage() {
     return (
       <div className="mx-auto w-full max-w-7xl px-4 py-10">
         <div className="flex flex-col items-center gap-4 rounded-lg bg-white px-6 py-20 text-center shadow-[var(--shadow-card)]">
-          <p className="text-base font-bold text-ink">Không tìm thấy sản phẩm</p>
-          <Link to="/products" className="text-sm font-semibold text-accent">
-            ← Quay lại cửa hàng
+          <p className="text-base font-bold text-ink">{tr('catalog.khong_tim_thay_san_pham')}</p>
+          <Link to="/store" className="text-sm font-semibold text-accent">
+            {tr('catalog.quay_lai_cua_hang')}
           </Link>
         </div>
       </div>
@@ -195,7 +196,7 @@ export function ProductDetailPage() {
   }
 
   const name = product.name;
-  const brandName = product.brand.name;
+  const brandName = product.brand?.name;
   const description = product.description;
 
   const price = currentSku?.price ?? product.price;
@@ -223,11 +224,11 @@ export function ProductDetailPage() {
         aria-label="Breadcrumb"
       >
         <Link to="/" className="transition-colors hover:text-accent">
-          Trang chủ
+          {tr('catalog.trang_chu')}
         </Link>
         <span aria-hidden>/</span>
-        <Link to="/products" className="transition-colors hover:text-accent">
-          Sản phẩm
+        <Link to="/store" className="transition-colors hover:text-accent">
+          {tr('catalog.san_mua_sam')}
         </Link>
         <span aria-hidden>/</span>
         <span className="truncate font-semibold text-ink">{name}</span>
@@ -247,10 +248,10 @@ export function ProductDetailPage() {
               type="button"
               onClick={() => setIsZoomOpen(true)}
               className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg bg-black/70 hover:bg-black/90 px-3 py-1.5 text-xs font-medium text-white shadow-md backdrop-blur-xs transition-all cursor-pointer opacity-80 hover:opacity-100"
-              title="Phóng to ảnh"
+              title={tr('catalog.phong_to_anh')}
             >
               <Maximize2 size={13} />
-              <span>Xem trọn vẹn</span>
+              <span>{tr('catalog.xem_tron_ven')}</span>
             </button>
           </div>
           {images.length > 1 && (
@@ -266,7 +267,7 @@ export function ProductDetailPage() {
                       : 'border-transparent hover:border-line-strong opacity-75 hover:opacity-100',
                   )}
                   onClick={() => setActiveImage(i)}
-                  aria-label={`Xem ảnh ${i + 1}`}
+                  aria-label={tr('catalog.xem_anh', { v: i + 1 })}
                   aria-current={activeImage === i}
                 >
                   <ProductImage src={img} alt="" className="h-full w-full object-cover" />
@@ -297,10 +298,10 @@ export function ProductDetailPage() {
                   <Zap size={16} aria-hidden /> Flash sale
                 </p>
                 {flash.endAt && (
-                  <p className="text-xs font-semibold opacity-90">Kết thúc {formatDateTime(flash.endAt)}</p>
+                  <p className="text-xs font-semibold opacity-90">{tr('catalog.ket_thuc')} {formatDateTime(flash.endAt)}</p>
                 )}
               </div>
-              {flashSkuLabel && <p className="mt-1 text-xs font-semibold opacity-90">Áp dụng cho phân loại {flashSkuLabel}</p>}
+              {flashSkuLabel && <p className="mt-1 text-xs font-semibold opacity-90">{tr('catalog.ap_dung_cho_phan_loai')} {flashSkuLabel}</p>}
               <div className="mt-1.5 flex flex-wrap items-baseline gap-3">
                 <span className="tnum text-2xl font-extrabold">{formatVND(flash.salePrice)}</span>
                 <span className="tnum text-sm line-through opacity-80">{formatVND(flash.basePrice)}</span>
@@ -311,11 +312,11 @@ export function ProductDetailPage() {
                     <div className="h-full rounded-full bg-white" style={{ width: `${Math.min(100, (flash.sold / flash.quota) * 100)}%` }} />
                   </div>
                   <p className="mt-1 text-xs font-semibold">
-                    Còn {flash.remaining}/{flash.quota} suất · tối đa {flash.perUserLimit} suất mỗi người
+                    {tr('catalog.con')} {flash.remaining}/{flash.quota} {tr('catalog.suat_toi_da')} {flash.perUserLimit} {tr('catalog.suat_moi_nguoi')}
                   </p>
                 </>
               ) : (
-                <p className="mt-1 text-xs font-semibold">Đã hết suất giá sale, sản phẩm đang bán giá thường.</p>
+                <p className="mt-1 text-xs font-semibold">{tr('catalog.da_het_suat_gia_sale_san')}</p>
               )}
             </div>
           )}
@@ -349,14 +350,14 @@ export function ProductDetailPage() {
                       <p className="text-sm font-semibold text-ink">
                         {variant.name}:{' '}
                         <span className="font-bold text-accent">
-                          {selectedOpt?.value ?? 'Chưa chọn'}
+                          {selectedOpt?.value ?? tr('catalog.chua_chon')}
                         </span>
                       </p>
                       {guide ? (
                         <SizeGuideButton kind={guide} shopId={product.sellerId} productId={product.id} />
                       ) : (
                         <span className="text-[11px] font-medium text-ink-soft">
-                          {variant.options.length} lựa chọn
+                          {variant.options.length} {tr('catalog.lua_chon')}
                         </span>
                       )}
                     </div>
@@ -398,7 +399,7 @@ export function ProductDetailPage() {
                 className="grid h-10 w-10 place-items-center text-ink transition-colors hover:bg-paper-emit hover:text-accent active:bg-line disabled:cursor-not-allowed disabled:opacity-40"
                 disabled={!currentSku || quantity <= 1}
                 onClick={() => setRequestedQuantity(quantity - 1)}
-                aria-label="Giảm số lượng"
+                aria-label={tr('catalog.giam_so_luong')}
               >
                 <Minus size={14} aria-hidden />
               </button>
@@ -409,7 +410,7 @@ export function ProductDetailPage() {
                 className="grid h-10 w-10 place-items-center text-ink transition-colors hover:bg-paper-emit hover:text-accent active:bg-line disabled:cursor-not-allowed disabled:opacity-40"
                 disabled={!currentSku || quantity >= currentSku.stock}
                 onClick={() => setRequestedQuantity(quantity + 1)}
-                aria-label="Tăng số lượng"
+                aria-label={tr('catalog.tang_so_luong')}
               >
                 <Plus size={14} aria-hidden />
               </button>
@@ -417,11 +418,11 @@ export function ProductDetailPage() {
             {currentSku && (
               <div className="flex flex-col gap-0.5">
                 <p className="text-xs text-ink-soft">
-                  Kho còn: <span className="tnum font-bold text-ink">{currentSku.stock}</span> sản phẩm
+                  {tr('catalog.kho_con')} <span className="tnum font-bold text-ink">{currentSku.stock}</span> {tr('catalog.san_pham')}
                 </p>
                 {currentSku.value && currentSku.value !== 'Mặc định' && currentSku.value !== 'Tiêu chuẩn' && (
                   <p className="text-[11px] text-ink-soft">
-                    Đang chọn: <strong className="text-ink font-semibold">{currentSku.value}</strong>
+                    {tr('catalog.dang_chon')} <strong className="text-ink font-semibold">{currentSku.value}</strong>
                   </p>
                 )}
               </div>
@@ -436,20 +437,20 @@ export function ProductDetailPage() {
                   to={`/seller/products/${product.id}/edit`}
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-bold text-white shadow-sm hover:bg-accent-strong transition-all"
                 >
-                  ✏️ Quản lý & Chỉnh sửa sản phẩm này (Kênh Bán)
+                  {tr('catalog.quan_ly_chinh_sua_san_pham')}
                 </Link>
               ) : (
                 <div className="rounded-xl border border-gold/30 bg-gold-soft/80 p-3.5 text-center text-xs font-medium text-gold-strong leading-relaxed">
-                  ⚠️ <strong>Tài khoản Người bán (Seller):</strong> Bạn không thể đặt mua hàng trên sàn. Vui lòng sử dụng tài khoản Người mua nếu muốn mua sắm.
+                  ⚠️ <strong>{tr('catalog.tai_khoan_nguoi_ban_seller')}</strong> {tr('catalog.ban_khong_the_dat_mua_hang')}
                 </div>
               )}
             </div>
           ) : !currentSku ? (
             <p className="mt-5 text-sm text-error">
-              Vui lòng chọn đầy đủ phân loại sản phẩm
+              {tr('catalog.vui_long_chon_day_du_phan')}
             </p>
           ) : outOfStock ? (
-            <p className="mt-5 text-sm font-semibold text-error">Phân loại này tạm hết hàng</p>
+            <p className="mt-5 text-sm font-semibold text-error">{tr('catalog.phan_loai_nay_tam_het_hang')}</p>
           ) : (
             <>
               <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -459,13 +460,13 @@ export function ProductDetailPage() {
                   onClick={() => addToCart(currentSku.id)}
                 >
                   <ShoppingCart size={16} aria-hidden />
-                  Thêm vào giỏ hàng
+                  {tr('catalog.them_vao_gio_hang')}
                 </Button>
                 <Button
                   loading={cartPending}
                   onClick={() => buyNow(currentSku.id)}
                 >
-                  Mua ngay
+                  {tr('catalog.mua_ngay')}
                 </Button>
               </div>
             </>
@@ -493,11 +494,11 @@ export function ProductDetailPage() {
                 {(shop as any).shopName}
               </Link>
               <div className="mt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-xs text-ink-soft">
-                <span>{(shop as any).shop?.vacationMode ? 'Đang tạm nghỉ' : 'Đang hoạt động'}</span>
+                <span>{(shop as any).shop?.vacationMode ? tr('catalog.dang_tam_nghi') : tr('catalog.dang_hoat_dong')}</span>
                 <span>•</span>
                 <span className="flex items-center gap-1 font-semibold text-ink">
                   <MapPin size={13} className="text-accent" />
-                  {(shop as any).shop?.pickupAddress || (shop as any).shop?.pickupProvinceCode || 'TP. Hồ Chí Minh'}
+                  {(shop as any).shop?.pickupAddress || (shop as any).shop?.pickupProvinceCode || tr('catalog.tp_ho_chi_minh')}
                 </span>
               </div>
             </div>
@@ -508,7 +509,7 @@ export function ProductDetailPage() {
                   className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-md border border-accent px-6 py-2.5 text-sm font-semibold text-accent transition-colors hover:bg-accent-soft/50"
                 >
                   <MessageCircle size={16} aria-hidden />
-                  Chat ngay
+                  {tr('catalog.chat_ngay')}
                 </Link>
               )}
               <Link
@@ -516,7 +517,7 @@ export function ProductDetailPage() {
                 className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-md bg-paper-emit border border-line px-6 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-line/50"
               >
                 <Store size={16} aria-hidden />
-                Xem Shop
+                {tr('catalog.xem_shop')}
               </Link>
             </div>
           </div>
@@ -526,7 +527,7 @@ export function ProductDetailPage() {
       {description && (
         <div className="mt-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] sm:p-6">
           <h2 className="border-b border-line pb-2 text-base font-bold text-ink">
-            Mô tả sản phẩm
+            {tr('catalog.mo_ta_san_pham')}
           </h2>
           <ProductDescription text={description} />
         </div>
@@ -535,13 +536,13 @@ export function ProductDetailPage() {
       {/* specs */}
       <div className="mt-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] sm:p-6">
         <h2 className="border-b border-line pb-2 text-base font-bold text-ink">
-          Thông tin chi tiết
+          {tr('catalog.thong_tin_chi_tiet')}
         </h2>
         <dl className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
-          <SpecRow label="Mã sản phẩm" value={`SP${product.id}`} />
-          <SpecRow label="Thương hiệu" value={brandName ?? '—'} />
+          <SpecRow label={tr('catalog.ma_san_pham')} value={`SP${product.id}`} />
+          <SpecRow label={tr('catalog.thuong_hieu')} value={brandName ?? '—'} />
           <SpecRow
-            label="Danh mục"
+            label={tr('catalog.danh_muc')}
             value={
               product.categories
                 .map((c) => c.category.name)
@@ -549,9 +550,9 @@ export function ProductDetailPage() {
                 .join(', ') || '—'
             }
           />
-          <SpecRow label="Giá gốc" value={formatVND(product.price)} />
-          <SpecRow label="Giá bán" value={formatVND(price)} />
-          <SpecRow label="Ngày đăng" value={formatDateTime(product.createdAt)} />
+          <SpecRow label={tr('catalog.gia_goc')} value={formatVND(product.price)} />
+          <SpecRow label={tr('catalog.gia_ban')} value={formatVND(price)} />
+          <SpecRow label={tr('catalog.ngay_dang')} value={formatDateTime(product.createdAt)} />
         </dl>
       </div>
 
@@ -565,13 +566,13 @@ export function ProductDetailPage() {
         <section className="mt-4 rounded-lg bg-white p-4 shadow-[var(--shadow-card)] sm:p-6">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="border-b-0 pb-0 text-base font-bold text-ink">
-              Sản phẩm liên quan
+              {tr('catalog.san_pham_lien_quan')}
             </h2>
             <Link
-              to={`/products?categoryId=${product.categories[0]?.categoryId}`}
+              to={`/store?categoryId=${product.categories[0]?.categoryId}`}
               className="inline-flex items-center gap-1 text-xs font-semibold text-accent transition-opacity hover:opacity-80"
             >
-              Xem thêm <ArrowRight size={13} aria-hidden />
+              {tr('catalog.xem_them')} <ArrowRight size={13} aria-hidden />
             </Link>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -596,7 +597,7 @@ export function ProductDetailPage() {
               type="button"
               onClick={() => setIsZoomOpen(false)}
               className="absolute top-4 right-4 z-10 rounded-full bg-black/60 p-2 text-white hover:bg-black/90 transition-colors cursor-pointer"
-              aria-label="Đóng"
+              aria-label={tr('catalog.dong')}
             >
               <X size={20} />
             </button>

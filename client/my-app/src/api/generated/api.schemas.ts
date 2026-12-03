@@ -1104,7 +1104,7 @@ export type WishlistControllerFindAll200ItemProductBrand = {
   id: number;
   name: string;
   logo: string;
-};
+} | null;
 
 export type WishlistControllerFindAll200ItemProductSellerShop = {
   name: string;
@@ -1134,7 +1134,7 @@ export type WishlistControllerFindAll200ItemProduct = {
   attributes: WishlistControllerFindAll200ItemProductAttributes;
   isPublic: boolean;
   moderationStatus: WishlistControllerFindAll200ItemProductModerationStatus;
-  brandId: number;
+  brandId: number | null;
   sellerId: number;
   deletedAt: string | null;
   createdAt: string;
@@ -1231,7 +1231,7 @@ export type WishlistControllerAdd200ProductBrand = {
   id: number;
   name: string;
   logo: string;
-};
+} | null;
 
 export type WishlistControllerAdd200ProductSellerShop = {
   name: string;
@@ -1261,7 +1261,7 @@ export type WishlistControllerAdd200Product = {
   attributes: WishlistControllerAdd200ProductAttributes;
   isPublic: boolean;
   moderationStatus: WishlistControllerAdd200ProductModerationStatus;
-  brandId: number;
+  brandId: number | null;
   sellerId: number;
   deletedAt: string | null;
   createdAt: string;
@@ -1772,7 +1772,7 @@ export type ProductControllerFindAll200DataItemBrand = {
   id: number;
   name: string;
   logo: string;
-};
+} | null;
 
 export type ProductControllerFindAll200DataItemSellerShop = {
   name: string;
@@ -1802,7 +1802,7 @@ export type ProductControllerFindAll200DataItem = {
   attributes: ProductControllerFindAll200DataItemAttributes;
   isPublic: boolean;
   moderationStatus: ProductControllerFindAll200DataItemModerationStatus;
-  brandId: number;
+  brandId: number | null;
   sellerId: number;
   deletedAt: string | null;
   createdAt: string;
@@ -1899,7 +1899,7 @@ export type ProductControllerFindById200Brand = {
   id: number;
   name: string;
   logo: string;
-};
+} | null;
 
 export type ProductControllerFindById200SellerShop = {
   name: string;
@@ -1929,7 +1929,7 @@ export type ProductControllerFindById200 = {
   attributes: ProductControllerFindById200Attributes;
   isPublic: boolean;
   moderationStatus: ProductControllerFindById200ModerationStatus;
-  brandId: number;
+  brandId: number | null;
   sellerId: number;
   deletedAt: string | null;
   createdAt: string;
@@ -2019,7 +2019,7 @@ export type ManageProductControllerFindAll200ItemBrand = {
   id: number;
   name: string;
   logo: string;
-};
+} | null;
 
 export type ManageProductControllerFindAll200ItemSellerShop = {
   name: string;
@@ -2049,7 +2049,7 @@ export type ManageProductControllerFindAll200Item = {
   attributes: ManageProductControllerFindAll200ItemAttributes;
   isPublic: boolean;
   moderationStatus: ManageProductControllerFindAll200ItemModerationStatus;
-  brandId: number;
+  brandId: number | null;
   sellerId: number;
   deletedAt: string | null;
   createdAt: string;
@@ -2109,11 +2109,7 @@ export type ManageProductControllerCreateBody = {
   /** @minLength 1 */
   name: string;
   description: string;
-  /**
-     * @maximum 9007199254740991
-     * @exclusiveMinimum 0
-     */
-  brandId: number;
+  brandId?: number | null;
   isPublic: boolean;
   /**
      * @items.maximum 9007199254740991
@@ -2201,7 +2197,7 @@ export type ManageProductControllerCreate200Brand = {
   id: number;
   name: string;
   logo: string;
-};
+} | null;
 
 export type ManageProductControllerCreate200SellerShop = {
   name: string;
@@ -2231,7 +2227,7 @@ export type ManageProductControllerCreate200 = {
   attributes: ManageProductControllerCreate200Attributes;
   isPublic: boolean;
   moderationStatus: ManageProductControllerCreate200ModerationStatus;
-  brandId: number;
+  brandId: number | null;
   sellerId: number;
   deletedAt: string | null;
   createdAt: string;
@@ -2321,7 +2317,7 @@ export type ManageProductControllerFindOne200Brand = {
   id: number;
   name: string;
   logo: string;
-};
+} | null;
 
 export type ManageProductControllerFindOne200SellerShop = {
   name: string;
@@ -2351,7 +2347,7 @@ export type ManageProductControllerFindOne200 = {
   attributes: ManageProductControllerFindOne200Attributes;
   isPublic: boolean;
   moderationStatus: ManageProductControllerFindOne200ModerationStatus;
-  brandId: number;
+  brandId: number | null;
   sellerId: number;
   deletedAt: string | null;
   createdAt: string;
@@ -2421,11 +2417,7 @@ export type ManageProductControllerUpdateBody = {
   /** @minLength 1 */
   name?: string;
   description?: string;
-  /**
-     * @maximum 9007199254740991
-     * @exclusiveMinimum 0
-     */
-  brandId?: number;
+  brandId?: number | null;
   isPublic?: boolean;
   /**
      * @items.maximum 9007199254740991
@@ -2513,7 +2505,7 @@ export type ManageProductControllerUpdate200Brand = {
   id: number;
   name: string;
   logo: string;
-};
+} | null;
 
 export type ManageProductControllerUpdate200SellerShop = {
   name: string;
@@ -2543,7 +2535,7 @@ export type ManageProductControllerUpdate200 = {
   attributes: ManageProductControllerUpdate200Attributes;
   isPublic: boolean;
   moderationStatus: ManageProductControllerUpdate200ModerationStatus;
-  brandId: number;
+  brandId: number | null;
   sellerId: number;
   deletedAt: string | null;
   createdAt: string;
@@ -2712,7 +2704,7 @@ export type CartControllerGetCart200ItemItemsItemSkuProductBrand = {
   id: number;
   name: string;
   logo: string | null;
-};
+} | null;
 
 export type CartControllerGetCart200ItemItemsItemSkuProduct = {
   id: number;

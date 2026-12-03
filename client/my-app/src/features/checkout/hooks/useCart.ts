@@ -17,6 +17,7 @@ import {
   type GuestCartItem,
 } from '@/features/checkout/utils/guestCart';
 import { getProductFallbackImage } from '@/components/common/ProductImage';
+import { tr } from '@/lib/i18n';
 
 /** Dạng xem giỏ hàng — vừa khớp dữ liệu server vừa dữ liệu guest. */
 export interface CartItemView {
@@ -119,7 +120,7 @@ export function useCart() {
       cartControllerAddItem(input),
     onSuccess: () => {
       invalidateServer();
-      toast.success('Đã thêm vào giỏ hàng');
+      toast.success(tr('checkout.da_them_vao_gio_hang'));
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -135,7 +136,7 @@ export function useCart() {
     mutationFn: (id: number) => cartControllerRemoveItem(id),
     onSuccess: () => {
       invalidateServer();
-      toast.success('Đã xóa khỏi giỏ hàng');
+      toast.success(tr('checkout.da_xoa_khoi_gio_hang'));
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -180,7 +181,7 @@ export function useCart() {
       return;
     }
     updateGuest((prev) => prev.filter((i) => i.skuId !== id));
-    toast.success('Đã xóa khỏi giỏ hàng');
+    toast.success(tr('checkout.da_xoa_khoi_gio_hang'));
   };
 
   /** Xóa toàn bộ giỏ khách (sau khi gộp thành công). */

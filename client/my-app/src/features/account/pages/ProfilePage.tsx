@@ -12,6 +12,7 @@ import { imageUrl } from "@/utils/format";
 import { PasswordSection } from "@/features/account/components/PasswordSection";
 
 import axios from "axios";
+import { tr } from '@/lib/i18n';
 
 /* extended profile update body (beyond orval-generated type) */
 type UpdateProfileBody = {
@@ -26,13 +27,13 @@ const updateProfileApi = (body: UpdateProfileBody) =>
 
 /* ─── schema ─────────────────────────────────────────────── */
 const profileSchema = z.object({
-  name: z.string().min(1, "Vui lòng nhập tên"),
+  name: z.string().min(1, tr('account.vui_long_nhap_ten')),
   phoneNumber: z
     .string()
     .refine(
       (v) =>
         v.trim() === "" || (v.trim().length >= 10 && v.trim().length <= 15),
-      { message: "Số điện thoại từ 10 đến 15 số" },
+      { message: tr('account.so_dien_thoai_tu_10_den') },
     ),
   shopName: z.string().optional(),
 });
@@ -41,8 +42,8 @@ type ProfileForm = z.infer<typeof profileSchema>;
 
 /* ─── sidebar nav ─────────────────────────────────────────── */
 const sidebarNav = [
-  { label: "Hồ sơ", icon: User, href: "/profile", active: true },
-  { label: 'Sổ địa chỉ', icon: Package, href: '/addresses', active: false },
+  { label: tr('account.ho_so'), icon: User, href: "/profile", active: true },
+  { label: tr('account.so_dia_chi'), icon: Package, href: '/addresses', active: false },
   /* 
   { label: 'Ngân hàng', icon: href: '#', active: false },
   { label: 'Đổi mật khẩu', icon: Lock, href: '#', active: false },
@@ -64,7 +65,7 @@ export function ProfilePage() {
     mutationFn: (body: UpdateProfileBody) => updateProfileApi(body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile"] });
-      toast.success("Cập nhật hồ sơ thành công!");
+      toast.success(tr('account.cap_nhat_ho_so_thanh_cong'));
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -78,7 +79,7 @@ export function ProfilePage() {
       if (res.data?.accessToken) {
         tokenStore.setTokens(res.data.accessToken, res.data.refreshToken);
       }
-      toast.success('Chúc mừng! Bạn đã nâng cấp tài khoản thành Người Bán thành công.');
+      toast.success(tr('account.chuc_mung_ban_da_nang_cap'));
       queryClient.invalidateQueries({ queryKey: ['profile'] });
       setTimeout(() => {
         window.location.href = '/seller?welcome=1';
@@ -131,7 +132,7 @@ export function ProfilePage() {
 
       await updateProfileApi({ avatar: avatarUrl });
       queryClient.invalidateQueries({ queryKey: ["profile"] });
-      toast.success("Đã cập nhật ảnh đại diện");
+      toast.success(tr('account.da_cap_nhat_anh_dai_dien'));
     } catch (err) {
       toast.error(errorMessage(err));
       setAvatarPreview(null);
@@ -159,7 +160,7 @@ export function ProfilePage() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8">
       {/* page heading */}
-      <h1 className="sr-only">Tài khoản</h1>
+      <h1 className="sr-only">{tr('account.tai_khoan')}</h1>
 
       <div className="flex gap-6 items-start">
         {/* ──── sidebar ──────────────────────────────────── */}
@@ -189,13 +190,13 @@ export function ProfilePage() {
                 className="flex items-center gap-1 text-xs text-ink-soft transition-colors hover:text-accent"
               >
                 <Camera size={11} />
-                Sửa hồ sơ
+                {tr('account.sua_ho_so')}
               </button>
             </div>
           </div>
 
           {/* nav items */}
-          <nav className="flex flex-col" aria-label="Tài khoản">
+          <nav className="flex flex-col" aria-label={tr('account.tai_khoan')}>
             {sidebarNav.map((item) => (
               <NavLink
                 key={item.label}
@@ -228,7 +229,7 @@ export function ProfilePage() {
               className="flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm text-ink transition-colors hover:text-accent"
             >
               <Package size={16} className="text-ink-soft" />
-              Đơn Mua
+              {tr('account.don_mua')}
             </Link>
           </div>
         </aside>
@@ -238,9 +239,9 @@ export function ProfilePage() {
           <div className="rounded-sm bg-white shadow-[var(--shadow-card)]">
             {/* panel header */}
             <div className="border-b border-line px-8 py-5">
-              <h2 className="text-lg font-semibold text-ink">Hồ Sơ Của Tôi</h2>
+              <h2 className="text-lg font-semibold text-ink">{tr('account.ho_so_cua_toi')}</h2>
               <p className="mt-0.5 text-sm text-ink-soft">
-                Quản lý thông tin hồ sơ để bảo mật tài khoản
+                {tr('account.quan_ly_thong_tin_ho_so')}
               </p>
             </div>
 
@@ -257,7 +258,7 @@ export function ProfilePage() {
                 {/* username (readonly) */}
                 <div className="mb-5 grid grid-cols-[140px_1fr] items-center gap-4">
                   <label className="text-right text-sm text-ink-soft">
-                    Tên đăng nhập
+                    {tr('account.ten_dang_nhap')}
                   </label>
                   <span className="text-sm text-ink">
                     {user?.email?.split("@")[0]}
@@ -270,7 +271,7 @@ export function ProfilePage() {
                     htmlFor="profile-name"
                     className="pt-2.5 text-right text-sm text-ink-soft"
                   >
-                    Tên
+                    {tr('account.ten')}
                   </label>
                   <div>
                     <input
@@ -304,7 +305,7 @@ export function ProfilePage() {
                       onClick={() => toast.info("Tính năng đang phát triển")}
                       className="text-xs text-accent transition-colors hover:text-accent-strong"
                     >
-                      Thay đổi
+                      {tr('account.thay_doi')}
                     </button>
                   </div>
                 </div>
@@ -315,7 +316,7 @@ export function ProfilePage() {
                     htmlFor="profile-phone"
                     className="pt-2.5 text-right text-sm text-ink-soft"
                   >
-                    Số điện thoại
+                    {tr('account.so_dien_thoai')}
                   </label>
                   <div>
                     <div className="flex items-center gap-3">
@@ -325,7 +326,7 @@ export function ProfilePage() {
                         autoComplete="tel"
                         className="input max-w-sm"
                         aria-invalid={!!errors.phoneNumber}
-                        placeholder="Nhập số điện thoại"
+                        placeholder={tr('account.nhap_so_dien_thoai')}
                         {...register("phoneNumber")}
                       />
                       <button
@@ -333,7 +334,7 @@ export function ProfilePage() {
                         onClick={() => toast.info("Tính năng đang phát triển")}
                         className="shrink-0 text-xs text-accent transition-colors hover:text-accent-strong"
                       >
-                        Thay đổi
+                        {tr('account.thay_doi')}
                       </button>
                     </div>
                     {errors.phoneNumber && (
@@ -355,7 +356,7 @@ export function ProfilePage() {
                     data-loading={isSubmitting || updateMutation.isPending}
                     className="btn btn--primary w-36"
                   >
-                    <span className="btn-label">Lưu</span>
+                    <span className="btn-label">{tr('account.luu')}</span>
                   </button>
                 </div>
               </form>
@@ -392,7 +393,7 @@ export function ProfilePage() {
                   className="btn btn--ghost flex items-center gap-2 px-4 text-sm"
                 >
                   <Camera size={14} />
-                  Chọn ảnh
+                  {tr('account.chon_anh')}
                 </button>
 
                 <input
@@ -404,8 +405,8 @@ export function ProfilePage() {
                 />
 
                 <div className="space-y-1 text-center text-xs text-ink-soft">
-                  <p>Dụng lượng file tối đa 1 MB</p>
-                  <p>Định dạng: .JPEG, .PNG</p>
+                  <p>{tr('account.dung_luong_file_toi_da_1')}</p>
+                  <p>{tr('account.dinh_dang_jpeg_png')}</p>
                 </div>
               </div>
             </div>
@@ -423,16 +424,16 @@ export function ProfilePage() {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-ink">
-                    Kênh Người Bán {user.shopName ? `(${user.shopName})` : ''}
+                    {tr('account.kenh_nguoi_ban')} {user.shopName ? `(${user.shopName})` : ''}
                   </h3>
-                  <p className="text-xs text-ink-soft">Quản lý sản phẩm, đơn hàng và phân tích doanh thu</p>
+                  <p className="text-xs text-ink-soft">{tr('account.quan_ly_san_pham_don_hang')}</p>
                 </div>
               </div>
               <Link
                 to="/seller"
                 className="rounded-lg bg-accent px-4 py-2 text-xs font-bold text-white hover:bg-accent-strong transition-colors text-center shrink-0"
               >
-                Vào Kênh Bán
+                {tr('account.vao_kenh_ban')}
               </Link>
             </div>
           ) : user?.role !== 'ADMIN' ? (
@@ -442,9 +443,9 @@ export function ProfilePage() {
                   <Store size={22} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-ink">Bán Hàng Cùng Sàn</h3>
+                  <h3 className="text-sm font-bold text-ink">{tr('account.ban_hang_cung_san')}</h3>
                   <p className="text-xs text-ink-soft mt-0.5 max-w-md">
-                    Nâng cấp tài khoản thành Người Bán để bắt đầu mở gian hàng, đăng sản phẩm và kinh doanh ngay hôm nay.
+                    {tr('account.nang_cap_tai_khoan_thanh_nguoi')}
                   </p>
                 </div>
               </div>
@@ -455,14 +456,14 @@ export function ProfilePage() {
                 className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-accent-strong transition-colors cursor-pointer disabled:opacity-60 shrink-0"
               >
                 <Store size={14} />
-                <span>{isUpgrading ? 'Đang kích hoạt...' : 'Trở thành Người Bán'}</span>
+                <span>{isUpgrading ? tr('account.dang_kich_hoat') : tr('account.tro_thanh_nguoi_ban')}</span>
               </button>
             </div>
           ) : null}
 
           {/* mobile sidebar nav */}
           <div className="mt-4 rounded-sm bg-white shadow-[var(--shadow-card)] lg:hidden">
-            <nav className="divide-y divide-line" aria-label="Tài khoản">
+            <nav className="divide-y divide-line" aria-label={tr('account.tai_khoan')}>
               {sidebarNav.slice(1).map((item) => (
                 <Link
                   key={item.label}

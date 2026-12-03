@@ -1,33 +1,34 @@
 import { Link } from 'react-router-dom';
 import { AtSign, Camera, Globe, Play } from 'lucide-react';
+import { tr } from '@/lib/i18n';
 
 const FOOTER_COLUMNS: Array<{
   title: string;
   links: Array<{ label: string; to?: string }>;
 }> = [
   {
-    title: 'Chăm sóc khách hàng',
+    title: tr('app.cham_soc_khach_hang'),
     links: [
-      { label: 'Quy chế hoạt động', to: '/chinh-sach/quy-che' },
-      { label: 'Khám phá các gian hàng', to: '/shops' },
-      { label: 'Đăng ký mở gian hàng', to: '/register-seller' },
-      { label: 'Kênh người bán', to: '/seller' },
+      { label: tr('app.quy_che_hoat_dong'), to: '/chinh-sach/quy-che' },
+      { label: tr('app.kham_pha_cac_gian_hang'), to: '/shops' },
+      { label: tr('app.dang_ky_mo_gian_hang'), to: '/register-seller' },
+      { label: tr('app.kenh_nguoi_ban'), to: '/seller' },
     ],
   },
   {
-    title: 'Về sàn',
+    title: tr('app.ve_san'),
     links: [
-      { label: 'Giới thiệu về Vendaria', to: '/chinh-sach/quy-che' },
-      { label: 'Điều khoản sử dụng', to: '/chinh-sach/dieu-khoan' },
-      { label: 'Chính sách bảo mật', to: '/chinh-sach/chinh-sach-bao-mat' },
+      { label: tr('app.gioi_thieu_ve_vendaria'), to: '/chinh-sach/quy-che' },
+      { label: tr('app.dieu_khoan_su_dung'), to: '/chinh-sach/dieu-khoan' },
+      { label: tr('app.chinh_sach_bao_mat'), to: '/chinh-sach/chinh-sach-bao-mat' },
     ],
   },
   {
-    title: 'Thanh toán & vận chuyển',
+    title: tr('app.thanh_toan_van_chuyen'),
     links: [
-      { label: 'Các phương thức thanh toán', to: '/cart' },
-      { label: 'Chính sách vận chuyển', to: '/chinh-sach/quy-che' },
-      { label: 'Tra cứu đơn hàng', to: '/orders' },
+      { label: tr('app.cac_phuong_thuc_thanh_toan'), to: '/cart' },
+      { label: tr('app.chinh_sach_van_chuyen'), to: '/chinh-sach/quy-che' },
+      { label: tr('app.tra_cuu_don_hang'), to: '/orders' },
     ],
   },
 ];
@@ -36,7 +37,7 @@ const SOCIALS = [
   { label: 'Website', icon: Globe },
   { label: 'Instagram', icon: Camera },
   { label: 'YouTube', icon: Play },
-  { label: 'Liên hệ', icon: AtSign },
+  { label: tr('app.lien_he'), icon: AtSign },
 ];
 
 export function AppFooter() {
@@ -50,8 +51,7 @@ export function AppFooter() {
             <span className="period period--light" aria-hidden />
           </p>
           <p className="mt-3 text-xs leading-relaxed text-white/50">
-            Nền tảng thương mại điện tử — khóa luận tốt nghiệp xây dựng trên
-            NestJS, Prisma và React.
+            {tr('app.nen_tang_thuong_mai_dien_tu')}
           </p>
           <div className="mt-4 flex items-center gap-2">
             {SOCIALS.map(({ label, icon: Icon }) => (
@@ -90,7 +90,7 @@ export function AppFooter() {
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-white/40">
-          <span>© 2026 Vendaria — Khóa luận tốt nghiệp</span>
+          <span>{tr('app.2026_vendaria_khoa_luan_tot_nghiep')}</span>
           <span>NestJS · Prisma · React</span>
         </div>
       </div>

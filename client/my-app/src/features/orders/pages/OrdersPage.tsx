@@ -14,6 +14,7 @@ import {
   orderStatusClass,
   orderStatusLabel,
 } from '@/utils/format';
+import { tr } from '@/lib/i18n';
 
 type Order = BuyerOrderControllerFindAll200Item;
 
@@ -40,25 +41,25 @@ export function OrdersPage() {
     : orders;
 
   const FILTERS = [
-    { key: '', label: 'Tất cả' },
-    { key: 'PENDING_CONFIRMATION', label: 'Chờ xác nhận' },
-    { key: 'PENDING_PICKUP', label: 'Chờ lấy hàng' },
-    { key: 'PENDING_DELIVERY', label: 'Đang giao' },
-    { key: 'DELIVERED', label: 'Đã giao' },
-    { key: 'CANCELLED', label: 'Đã hủy' },
-    { key: 'RETURNED', label: 'Đã trả' },
+    { key: '', label: tr('orders.tat_ca') },
+    { key: 'PENDING_CONFIRMATION', label: tr('orders.cho_xac_nhan') },
+    { key: 'PENDING_PICKUP', label: tr('orders.cho_lay_hang') },
+    { key: 'PENDING_DELIVERY', label: tr('orders.dang_giao') },
+    { key: 'DELIVERED', label: tr('orders.da_giao_2') },
+    { key: 'CANCELLED', label: tr('orders.da_huy') },
+    { key: 'RETURNED', label: tr('orders.da_tra') },
   ] as const;
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-        <h1 className="page-title">Đơn mua</h1>
+        <h1 className="page-title">{tr('orders.don_mua')}</h1>
         <span className="text-sm text-ink-soft">
-          Theo dõi trạng thái và hủy đơn khi cần thiết
+          {tr('orders.theo_doi_trang_thai_va_huy')}
         </span>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Lọc trạng thái đơn">
+      <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label={tr('orders.loc_trang_thai_don')}>
         {FILTERS.map((f) => {
           const count =
             f.key === ''
@@ -87,16 +88,16 @@ export function OrdersPage() {
       <div className="mt-4 space-y-4">
         {ordersQuery.isPending ? (
           <div className="rounded-xl bg-white p-12 text-center text-sm text-ink-soft shadow-[var(--shadow-card)]">
-            Đang tải đơn hàng…
+            {tr('orders.dang_tai_don_hang')}
           </div>
         ) : !filtered?.length ? (
           <div className="flex flex-col items-center gap-4 rounded-xl bg-white px-6 py-20 text-center shadow-[var(--shadow-card)]">
             <span className="period" aria-hidden />
-            <p className="text-base font-bold text-ink">Chưa có đơn hàng nào</p>
+            <p className="text-base font-bold text-ink">{tr('orders.chua_co_don_hang_nao')}</p>
             <p className="max-w-sm text-sm leading-relaxed text-ink-soft">
               {statusFilter
-                ? 'Không có đơn hàng nào ở trạng thái này.'
-                : 'Đơn hàng sau khi đặt sẽ xuất hiện tại đây.'}
+                ? tr('orders.khong_co_don_hang_nao_o')
+                : tr('orders.don_hang_sau_khi_dat_se')}
             </p>
           </div>
         ) : (
@@ -120,10 +121,10 @@ export function OrdersPage() {
                         to={`/shop/${shopId}`}
                         className="text-sm font-bold text-ink hover:text-accent hover:underline transition-colors"
                       >
-                        {shopName || 'Gian Hàng'}
+                        {shopName || tr('orders.gian_hang')}
                       </Link>
                     ) : (
-                      <span className="text-sm font-bold text-ink">{shopName || 'Gian Hàng'}</span>
+                      <span className="text-sm font-bold text-ink">{shopName || tr('orders.gian_hang')}</span>
                     )}
                     <span className="rounded bg-accent/10 px-1.5 py-0.2 text-[10px] font-bold text-accent">
                       Shop
@@ -168,7 +169,7 @@ export function OrdersPage() {
                             />
                           ) : (
                             <div className="grid h-full w-full place-items-center text-xs text-ink-soft">
-                              SP
+                              {tr('orders.sp')}
                             </div>
                           )}
                         </div>
@@ -176,7 +177,7 @@ export function OrdersPage() {
                           <p className="line-clamp-1 text-sm font-semibold text-ink">
                             {item.productName}
                           </p>
-                          <p className="text-xs text-ink-soft">Phân loại: {item.skuValue}</p>
+                          <p className="text-xs text-ink-soft">{tr('orders.phan_loai')} {item.skuValue}</p>
                           <p className="text-xs text-ink-soft">x{item.quantity}</p>
                         </div>
                       </div>
@@ -193,13 +194,13 @@ export function OrdersPage() {
                 {/* Order Footer */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-paper-emit/20 px-4 py-3.5 sm:px-6">
                   <div className="text-xs text-ink-soft">
-                    Ngày đặt: {formatDateTime(order.createdAt)}
+                    {tr('orders.ngay_dat_2')} {formatDateTime(order.createdAt)}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-4">
                     <div className="text-right">
                       <span className="text-xs text-ink-soft mr-2">
-                        Tổng số tiền ({order.items.length} sản phẩm):
+                        {tr('orders.tong_so_tien')}{order.items.length} {tr('orders.san_pham')}
                       </span>
                       <span className="tnum text-base font-bold text-accent">
                         {formatVND(total)}
@@ -213,7 +214,7 @@ export function OrdersPage() {
                           className="rounded-lg border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-ink-soft hover:border-error hover:text-error transition-colors"
                           onClick={() => setCancelling(order)}
                         >
-                          Hủy đơn
+                          {tr('orders.huy_don')}
                         </button>
                       )}
                       <button
@@ -221,7 +222,7 @@ export function OrdersPage() {
                         className="rounded-lg bg-accent px-4 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-accent-strong transition-colors"
                         onClick={() => navigate(`/orders/${order.id}`)}
                       >
-                        Xem chi tiết
+                        {tr('orders.xem_chi_tiet')}
                       </button>
                     </div>
                   </div>

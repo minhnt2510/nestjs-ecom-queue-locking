@@ -18,6 +18,8 @@ void i18n.use(initReactI18next).init({
   lng: initialLanguage(),
   fallbackLng: 'vi',
   interpolation: { escapeValue: false },
+  // Nạp đồng bộ để các hằng số cấp module (nhãn trạng thái, danh sách lựa chọn...) dịch được ngay khi import.
+  initAsync: false,
 });
 
 i18n.on('languageChanged', (lng) => {
@@ -25,5 +27,20 @@ i18n.on('languageChanged', (lng) => {
   document.documentElement.lang = lng;
 });
 document.documentElement.lang = i18n.language;
+
+/**
+ * Dịch theo khóa, dùng được cả trong component lẫn hằng số cấp module.
+ * Đổi ngôn ngữ thì nạp lại trang (xem setLanguage) để mọi chuỗi đã dịch được tính lại.
+ */
+export function tr(key: string, options?: Record<string, unknown>): string {
+  return options ? i18n.t(key, options) : i18n.t(key);
+}
+
+/** Đổi ngôn ngữ giao diện: lưu lựa chọn rồi nạp lại trang. */
+export function setLanguage(lng: Language) {
+  if (lng === i18n.language) return;
+  localStorage.setItem(STORAGE_KEY, lng);
+  window.location.reload();
+}
 
 export default i18n;

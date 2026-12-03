@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { Truck } from 'lucide-react';
 import { formatDateTime, shipmentStatusLabel } from '@/utils/format';
+import { tr } from '@/lib/i18n';
 
 export interface ShipmentEventView {
   id: number;
@@ -27,7 +28,7 @@ export function ShipmentTracking({ shipment }: { shipment: ShipmentView }) {
         {shipment.trackingCode ? (
           <span className="rounded bg-line px-2 py-0.5 font-mono text-xs">{shipment.trackingCode}</span>
         ) : (
-          <span className="text-xs text-ink-soft">Đang lấy mã vận đơn…</span>
+          <span className="text-xs text-ink-soft">{tr('orders.dang_lay_ma_van_don')}</span>
         )}
       </div>
       {events.length > 0 && (

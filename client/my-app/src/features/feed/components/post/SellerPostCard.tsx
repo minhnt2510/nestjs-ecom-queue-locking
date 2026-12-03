@@ -15,6 +15,7 @@ import {
 } from '@/features/feed/api/feed';
 import { FollowButton } from '@/features/feed/components/FollowButton';
 import { formatVND, formatDateTime, imageUrl } from '@/utils/format';
+import { tr } from '@/lib/i18n';
 
 export function SellerPostCard({ post }: { post: SellerPostItem }) {
   const [likes, setLikes] = useState(post.likesCount || 0);
@@ -38,7 +39,7 @@ export function SellerPostCard({ post }: { post: SellerPostItem }) {
       setLikes(before.likes);
       setHasLiked(before.hasLiked);
       const status = (err as { response?: { status?: number } })?.response?.status;
-      toast.error(status === 401 ? 'Đăng nhập để thích bài viết' : 'Không thích được bài viết, thử lại sau');
+      toast.error(status === 401 ? tr('feed.dang_nhap_de_thich_bai_viet') : tr('feed.khong_thich_duoc_bai_viet_thu'));
     }
   };
 
@@ -51,7 +52,7 @@ export function SellerPostCard({ post }: { post: SellerPostItem }) {
       }).catch(() => {});
     } else {
       navigator.clipboard.writeText(window.location.href);
-      toast.success('Đã sao chép liên kết bài viết');
+      toast.success(tr('feed.da_sao_chep_lien_ket_bai'));
     }
   };
 
@@ -95,7 +96,7 @@ export function SellerPostCard({ post }: { post: SellerPostItem }) {
               {post.seller._count?.followers !== undefined && (
                 <>
                   <span>•</span>
-                  <span>{post.seller._count.followers} theo dõi</span>
+                  <span>{post.seller._count.followers} {tr('feed.theo_doi_2')}</span>
                 </>
               )}
             </div>
@@ -144,7 +145,7 @@ export function SellerPostCard({ post }: { post: SellerPostItem }) {
                 />
                 {idx === 2 && post.images.length > 3 && (
                   <div className="absolute inset-0 bg-ink/60 flex items-center justify-center text-white font-bold text-sm tracking-wider">
-                    +{post.images.length - 3} ẢNH
+                    +{post.images.length - 3} {tr('feed.anh')}
                   </div>
                 )}
               </div>
@@ -156,7 +157,7 @@ export function SellerPostCard({ post }: { post: SellerPostItem }) {
       {/* ── Sản phẩm gắn trong bài ── */}
       {(post.products?.length ?? 0) > 0 && (
         <div className="mx-4 mb-3 space-y-2">
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-accent">Sản phẩm trong bài</span>
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-accent">{tr('feed.san_pham_trong_bai')}</span>
           {post.products!.map((p) => (
             <Link
               key={p.id}
@@ -192,7 +193,7 @@ export function SellerPostCard({ post }: { post: SellerPostItem }) {
             className={`inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
               hasLiked ? 'text-accent font-semibold' : 'hover:text-accent'
             }`}
-            title="Thả tim bài viết"
+            title={tr('feed.tha_tim_bai_viet')}
           >
             <Heart size={14} className={hasLiked ? 'fill-accent text-accent' : ''} />
             <span>{likes}</span>
@@ -203,7 +204,7 @@ export function SellerPostCard({ post }: { post: SellerPostItem }) {
             className="inline-flex items-center gap-1.5 hover:text-accent transition-colors"
           >
             <Store size={14} />
-            <span>Ghé gian hàng</span>
+            <span>{tr('feed.ghe_gian_hang')}</span>
           </Link>
 
           <Link
@@ -211,7 +212,7 @@ export function SellerPostCard({ post }: { post: SellerPostItem }) {
             className="inline-flex items-center gap-1.5 hover:text-accent transition-colors"
           >
             <MessageCircle size={14} />
-            <span className="hidden sm:inline">Nhắn tin</span>
+            <span className="hidden sm:inline">{tr('feed.nhan_tin')}</span>
           </Link>
         </div>
 
@@ -219,10 +220,10 @@ export function SellerPostCard({ post }: { post: SellerPostItem }) {
           type="button"
           onClick={handleShare}
           className="inline-flex items-center gap-1 hover:text-ink transition-colors cursor-pointer"
-          title="Chia sẻ bài viết"
+          title={tr('feed.chia_se_bai_viet')}
         >
           <Share2 size={13} />
-          <span className="hidden sm:inline">Chia sẻ</span>
+          <span className="hidden sm:inline">{tr('feed.chia_se')}</span>
         </button>
       </div>
     </article>

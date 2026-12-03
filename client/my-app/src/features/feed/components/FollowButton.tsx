@@ -3,6 +3,7 @@ import { UserPlus, UserCheck, UserX, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { useFollowStatus, useFollowMutation, useUnfollowMutation } from '@/features/feed/api/feed';
+import { tr } from '@/lib/i18n';
 
 export interface FollowButtonProps {
   sellerId: number;
@@ -56,15 +57,15 @@ export function FollowButton({
     try {
       if (isFollowing) {
         await unfollowMutation.mutateAsync(sellerId);
-        toast.success('Đã hủy theo dõi gian hàng');
+        toast.success(tr('feed.da_huy_theo_doi_gian_hang'));
         onFollowChange?.(false, Math.max(0, followersCount - 1));
       } else {
         await followMutation.mutateAsync(sellerId);
-        toast.success('Đang theo dõi gian hàng! Bạn sẽ nhận được tin tức & sản phẩm mới nhất');
+        toast.success(tr('feed.dang_theo_doi_gian_hang_ban'));
         onFollowChange?.(true, followersCount + 1);
       }
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Có lỗi xảy ra khi thao tác');
+      toast.error(err?.response?.data?.message || tr('feed.co_loi_xay_ra_khi_thao'));
     }
   };
 
@@ -88,7 +89,7 @@ export function FollowButton({
             : 'bg-paper text-ink-soft border border-line hover:border-ink-soft/40'
           : 'bg-accent text-white hover:bg-accent/90 shadow-sm active:scale-95'
       } ${className}`}
-      title={isFollowing ? 'Nhấn để hủy theo dõi' : 'Theo dõi để nhận cập nhật từ người bán'}
+      title={isFollowing ? tr('feed.nhan_de_huy_theo_doi') : tr('feed.theo_doi_de_nhan_cap_nhat')}
     >
       {isPending ? (
         <Loader2 size={size === 'xs' ? 12 : 14} className="animate-spin" />
@@ -96,18 +97,18 @@ export function FollowButton({
         isHovered ? (
           <>
             <UserX size={size === 'xs' ? 12 : 14} />
-            <span>Bỏ theo dõi</span>
+            <span>{tr('feed.bo_theo_doi')}</span>
           </>
         ) : (
           <>
             <UserCheck size={size === 'xs' ? 12 : 14} className="text-success" />
-            <span>Đang theo dõi</span>
+            <span>{tr('feed.dang_theo_doi')}</span>
           </>
         )
       ) : (
         <>
           <UserPlus size={size === 'xs' ? 12 : 14} />
-          <span>Theo dõi</span>
+          <span>{tr('feed.theo_doi')}</span>
         </>
       )}
 

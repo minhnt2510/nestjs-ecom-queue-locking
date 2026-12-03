@@ -176,7 +176,7 @@ export function AdminReturnsPage() {
                       <p className="tnum mt-2 text-sm font-semibold text-ink">Tổng hoàn: {formatVND(r.refundAmount)}</p>
                       <RefundStatus
                         refunds={r.refunds}
-                        canMark={(f) => f.method === 'VNPAY' || f.method === 'VIETQR'}
+                        canMark={() => true}
                         onMark={(refundId, body) => manageReturnsControllerMarkRefundPaid(r.id, refundId, body)}
                         onDone={() => queryClient.invalidateQueries({ queryKey: ['/manage/returns'] })}
                       />

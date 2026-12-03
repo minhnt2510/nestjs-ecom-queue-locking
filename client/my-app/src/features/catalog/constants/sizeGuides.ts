@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 /** Bảng quy đổi kích cỡ theo loại sản phẩm và cách chọn bảng cho một phân loại (dùng ở trang sản phẩm). */
 export type SizeGuideKind = 'shoes' | 'womens' | 'mens' | 'trousers' | 'bracelet' | 'ring';
 
@@ -29,8 +30,8 @@ export interface SizeChart {
 
 export const SIZE_CHARTS: Record<SizeGuideKind, SizeChart> = {
   shoes: {
-    title: 'Giày da (cỡ EU)',
-    head: ['EU', 'UK', 'US', 'Dài bàn chân'],
+    title: tr('catalog.giay_da_co_eu'),
+    head: ['EU', 'UK', 'US', tr('catalog.dai_ban_chan')],
     rows: [
       ['39', '6', '7', '24,3 – 24,7 cm'],
       ['40', '6,5', '7,5', '24,8 – 25,3 cm'],
@@ -39,17 +40,17 @@ export const SIZE_CHARTS: Record<SizeGuideKind, SizeChart> = {
       ['43', '9', '10', '26,6 – 27,1 cm'],
     ],
     howTo: [
-      'Đứng thẳng trên tờ giấy, đánh dấu điểm gót và đầu ngón chân dài nhất rồi đo khoảng cách.',
-      'Đo vào buổi chiều (lúc bàn chân nở nhất) và lấy số đo của bàn chân dài hơn.',
+      tr('catalog.dung_thang_tren_to_giay_danh'),
+      tr('catalog.do_vao_buoi_chieu_luc_ban'),
     ],
     tips: [
-      'Phom Oxford và Derby của xưởng ôm chân: mu bàn chân cao hoặc chân bè (bề ngang trên 10 cm) nên tăng 1 size.',
-      'Giày da mới hơi chật sẽ giãn vừa sau 1–2 tuần; nếu rộng, dùng thêm lót gót da.',
+      tr('catalog.phom_oxford_va_derby_cua_xuong'),
+      tr('catalog.giay_da_moi_hoi_chat_se'),
     ],
   },
   womens: {
-    title: 'Thời trang nữ',
-    head: ['Size', 'Cân nặng', 'Chiều cao', 'Ngực', 'Eo', 'Mông'],
+    title: tr('catalog.thoi_trang_nu'),
+    head: ['Size', tr('catalog.can_nang'), tr('catalog.chieu_cao'), tr('catalog.nguc'), 'Eo', tr('catalog.mong')],
     rows: [
       ['S', '42 – 49 kg', '150 – 158 cm', '80 – 84', '62 – 66', '86 – 90'],
       ['M', '50 – 56 kg', '155 – 163 cm', '84 – 88', '66 – 70', '90 – 94'],
@@ -57,49 +58,49 @@ export const SIZE_CHARTS: Record<SizeGuideKind, SizeChart> = {
       ['XL', '65 – 72 kg', '163 – 170 cm', '93 – 98', '75 – 80', '99 – 104'],
     ],
     howTo: [
-      'Ngực: đo vòng quanh chỗ nở nhất. Eo: chỗ nhỏ nhất. Mông: chỗ nở nhất, khép hai chân.',
-      'Đo sát người nhưng không siết thước; số đo vòng tính bằng cm.',
+      tr('catalog.nguc_do_vong_quanh_cho_no'),
+      tr('catalog.do_sat_nguoi_nhung_khong_siet'),
     ],
-    tips: ['Lụa ít co giãn: số đo nằm giữa hai size thì chọn size lớn hơn.', 'Đầm ôm hoặc cắt xéo (bias cut): ưu tiên số đo vòng mông khi chọn size.'],
+    tips: [tr('catalog.lua_it_co_gian_so_do'), tr('catalog.dam_om_hoac_cat_xeo_bias')],
   },
   mens: {
-    title: 'Áo nam (sơ mi, áo thun & polo)',
-    head: ['Size', 'Cổ áo sơ mi', 'Cân nặng', 'Chiều cao', 'Vòng ngực'],
+    title: tr('catalog.ao_nam_so_mi_ao_thun'),
+    head: ['Size', tr('catalog.co_ao_so_mi'), tr('catalog.can_nang'), tr('catalog.chieu_cao'), tr('catalog.vong_nguc')],
     rows: [
       ['S', '38 cm', '55 – 62 kg', '162 – 168 cm', '88 – 92 cm'],
       ['M', '39 cm', '63 – 69 kg', '168 – 173 cm', '92 – 98 cm'],
       ['L', '40 cm', '70 – 77 kg', '172 – 178 cm', '98 – 104 cm'],
       ['XL', '41 cm', '78 – 85 kg', '176 – 183 cm', '104 – 110 cm'],
     ],
-    howTo: ['Cổ áo: đo vòng quanh chân cổ, đặt một ngón tay giữa thước và cổ.', 'Ngực: đo vòng quanh chỗ nở nhất, hai tay buông thả.'],
-    tips: ['Sơ mi ghi "Size 39 (M)" nghĩa là cổ áo 39 cm, form size M.', 'Thích mặc rộng hoặc áo phom oversize: giữ đúng size, không cần tăng.'],
+    howTo: [tr('catalog.co_ao_do_vong_quanh_chan'), tr('catalog.nguc_do_vong_quanh_cho_no_2')],
+    tips: [tr('catalog.so_mi_ghi_size_39_m'), tr('catalog.thich_mac_rong_hoac_ao_phom')],
   },
   trousers: {
-    title: 'Quần tây & quần jeans',
-    head: ['Size', 'Size chữ', 'Vòng eo', 'Vòng mông', 'Cân nặng gợi ý'],
+    title: tr('catalog.quan_tay_quan_jeans'),
+    head: ['Size', tr('catalog.size_chu'), tr('catalog.vong_eo'), tr('catalog.vong_mong'), tr('catalog.can_nang_goi_y')],
     rows: [
       ['29', 'S', '74 – 76 cm', '90 – 93 cm', '58 – 64 kg'],
       ['30', 'M', '77 – 79 cm', '93 – 96 cm', '64 – 70 kg'],
       ['31', 'L', '80 – 82 cm', '96 – 99 cm', '70 – 75 kg'],
       ['32', 'XL', '83 – 86 cm', '99 – 102 cm', '75 – 80 kg'],
     ],
-    howTo: ['Vòng eo: đo ngang rốn (quần cạp cao: cao hơn rốn khoảng 2 cm).', 'Vòng mông: đo quanh chỗ nở nhất, khép hai chân.'],
-    tips: ['Gấu quần chừa sẵn 4 cm, tiệm sửa lai miễn phí theo chiều cao.', 'Vòng eo nằm giữa hai size: chọn size lớn hơn.'],
+    howTo: [tr('catalog.vong_eo_do_ngang_ron_quan'), tr('catalog.vong_mong_do_quanh_cho_no')],
+    tips: [tr('catalog.gau_quan_chua_san_4_cm'), tr('catalog.vong_eo_nam_giua_hai_size')],
   },
   bracelet: {
-    title: 'Vòng tay bạc',
-    head: ['Size', 'Chu vi cổ tay', 'Chu vi vòng'],
+    title: tr('catalog.vong_tay_bac'),
+    head: ['Size', tr('catalog.chu_vi_co_tay'), tr('catalog.chu_vi_vong')],
     rows: [
       ['S', '14 – 15 cm', '16 cm'],
       ['M', '15 – 16 cm', '17 cm'],
       ['L', '16 – 17,5 cm', '18,5 cm'],
     ],
-    howTo: ['Quấn một sợi chỉ hoặc thước dây quanh cổ tay, ngay dưới xương cổ tay, rồi đo chiều dài.'],
-    tips: ['Thích đeo lỏng: chọn tăng 1 size.'],
+    howTo: [tr('catalog.quan_mot_soi_chi_hoac_thuoc')],
+    tips: [tr('catalog.thich_deo_long_chon_tang_1')],
   },
   ring: {
-    title: 'Nhẫn bạc',
-    head: ['Ni', 'Chu vi trong', 'Đường kính trong'],
+    title: tr('catalog.nhan_bac'),
+    head: ['Ni', 'Chu vi trong', tr('catalog.duong_kinh_trong')],
     rows: [
       ['10', '50 mm', '15,9 mm'],
       ['12', '52 mm', '16,5 mm'],
@@ -108,7 +109,7 @@ export const SIZE_CHARTS: Record<SizeGuideKind, SizeChart> = {
       ['18', '58 mm', '18,5 mm'],
       ['20', '60 mm', '19,1 mm'],
     ],
-    howTo: ['Quấn sợi chỉ quanh chân ngón tay đeo nhẫn, đánh dấu chỗ giao nhau rồi đo chiều dài (chu vi).', 'Hoặc đo đường kính trong của một chiếc nhẫn vừa tay.'],
-    tips: ['Đo vào cuối ngày, khi ngón tay nở nhất.', 'Nhẫn cặp có thể ghi ni riêng cho từng chiếc trong ghi chú đơn hàng.'],
+    howTo: [tr('catalog.quan_soi_chi_quanh_chan_ngon'), tr('catalog.hoac_do_duong_kinh_trong_cua')],
+    tips: [tr('catalog.do_vao_cuoi_ngay_khi_ngon'), tr('catalog.nhan_cap_co_the_ghi_ni')],
   },
 };

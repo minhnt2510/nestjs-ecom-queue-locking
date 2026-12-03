@@ -12,10 +12,11 @@ import {
   orderStatusClass,
   orderStatusLabel,
 } from '@/utils/format';
+import { tr } from '@/lib/i18n';
 
 const PAYMENT_LABEL: Record<string, string> = {
-  COD: 'Thanh toán khi nhận hàng',
-  VNPAY: 'Đã thanh toán qua VNPAY',
+  COD: tr('checkout.thanh_toan_khi_nhan_hang'),
+  VNPAY: tr('checkout.da_thanh_toan_qua_vnpay'),
   VIETQR: 'VietQR',
 };
 
@@ -51,7 +52,7 @@ export function CheckoutResultPage() {
   if (ids.length === 0) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 text-sm text-ink-soft">
-        Không có thông tin đơn hàng. <Link to="/orders" className="font-semibold text-accent hover:underline">Xem đơn của tôi</Link>
+        {tr('checkout.khong_co_thong_tin_don_hang')} <Link to="/orders" className="font-semibold text-accent hover:underline">{tr('checkout.xem_don_cua_toi')}</Link>
       </div>
     );
   }
@@ -61,17 +62,17 @@ export function CheckoutResultPage() {
       <div className="flex items-start gap-3">
         <CheckCircle2 className="mt-0.5 shrink-0 text-success" />
         <div>
-          <h1 className="page-title">Đặt hàng thành công</h1>
+          <h1 className="page-title">{tr('checkout.dat_hang_thanh_cong')}</h1>
           <p className="mt-1 text-sm text-ink-soft">
             {ids.length > 1
-              ? `Đơn của bạn được tách thành ${ids.length} đơn theo từng cửa hàng. Mỗi cửa hàng xác nhận và giao đơn của mình độc lập.`
-              : 'Cửa hàng sẽ xác nhận đơn của bạn trong thời gian sớm nhất.'}
+              ? tr('checkout.don_cua_ban_duoc_tach_thanh', { length: ids.length })
+              : tr('checkout.cua_hang_se_xac_nhan_don')}
           </p>
         </div>
       </div>
 
       {loading ? (
-        <p className="mt-6 text-sm text-ink-soft">Đang tải thông tin đơn hàng…</p>
+        <p className="mt-6 text-sm text-ink-soft">{tr('checkout.dang_tai_thong_tin_don_hang')}</p>
       ) : (
         <ul className="mt-6 space-y-3">
           {orders.map((order) => {
@@ -82,7 +83,7 @@ export function CheckoutResultPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="flex items-center gap-2 text-sm font-semibold text-ink">
                     <Store size={15} className="text-ink-soft" />
-                    {order.seller?.shop?.name ?? 'Cửa hàng'}
+                    {order.seller?.shop?.name ?? tr('checkout.cua_hang')}
                   </p>
                   <span className={`badge ${orderStatusClass(order.status)}`}>
                     {orderStatusLabel(order.status)}
@@ -91,7 +92,7 @@ export function CheckoutResultPage() {
                 <div className="mt-3 flex flex-wrap items-end justify-between gap-2 text-sm">
                   <div className="text-ink-soft">
                     <p>
-                      Mã đơn <span className="font-mono font-semibold text-ink">#{order.id}</span> · {itemCount} sản phẩm
+                      {tr('checkout.ma_don')} <span className="font-mono font-semibold text-ink">#{order.id}</span> · {itemCount} {tr('checkout.san_pham_2')}
                     </p>
                     <p className="mt-0.5 text-xs">
                       {PAYMENT_LABEL[order.paymentMethod ?? 'COD'] ?? order.paymentMethod}
@@ -100,7 +101,7 @@ export function CheckoutResultPage() {
                   <div className="text-right">
                     <p className="tnum font-bold text-accent">{formatVND(total)}</p>
                     <Link to={`/orders/${order.id}`} className="text-xs font-semibold text-accent hover:underline">
-                      Xem chi tiết
+                      {tr('checkout.xem_chi_tiet')}
                     </Link>
                   </div>
                 </div>
@@ -112,23 +113,23 @@ export function CheckoutResultPage() {
 
       {failed > 0 && (
         <p className="mt-3 text-xs text-error">
-          Không tải được {failed} đơn. Bạn vẫn có thể xem tại trang Đơn của tôi.
+          {tr('checkout.khong_tai_duoc')} {failed} {tr('checkout.don_ban_van_co_the_xem')}
         </p>
       )}
 
       {!loading && orders.length > 1 && (
         <div className="mt-4 flex items-center justify-between border-t border-line pt-4 text-sm">
-          <span className="text-ink-soft">Tổng {orders.length} đơn</span>
+          <span className="text-ink-soft">{tr('checkout.tong')} {orders.length} {tr('checkout.don')}</span>
           <span className="tnum text-lg font-extrabold text-accent">{formatVND(grandTotal)}</span>
         </div>
       )}
 
       <div className="mt-6 flex flex-wrap gap-3">
         <Link to="/orders" className="btn btn--primary">
-          <span className="btn-label">Xem đơn của tôi</span>
+          <span className="btn-label">{tr('checkout.xem_don_cua_toi')}</span>
         </Link>
-        <Link to="/products" className="btn btn--ghost">
-          <span className="btn-label">Tiếp tục mua sắm</span>
+        <Link to="/store" className="btn btn--ghost">
+          <span className="btn-label">{tr('checkout.tiep_tuc_mua_sam')}</span>
         </Link>
       </div>
     </div>

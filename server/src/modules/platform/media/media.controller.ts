@@ -1,13 +1,19 @@
 import {
   Controller,
+  Get,
+  NotFoundException,
+  Param,
   Post,
+  Res,
   UploadedFile,
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
-import { ApiConsumes, ApiTags } from '@nestjs/swagger';
+import { ApiConsumes, ApiExcludeEndpoint, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { memoryStorage } from 'multer';
+import { IsPublic } from '../../../core/decorators/is-public.decorator.js';
 import { EVIDENCE_MAX_VIDEO, MediaService } from './media.service.js';
 
 const multerOptions = {
@@ -20,6 +26,26 @@ const multerOptions = {
 @Controller('media')
 export class MediaController {
   constructor(private readonly mediaService: MediaService) {}
+
+  /**
+   * Trả file đã lưu trên S3 qua server, để bucket giữ ở chế độ riêng tư.
+   * Dùng khi AWS_PUBLIC_URL trỏ về <địa chỉ API>/media/file.
+   */
+  @IsPublic()
+  @ApiExcludeEndpoint()
+  @Get('file/*path')
+  async file(
+    @Param('path') path: string | string[],
+    @Res() res: Response,
+  ): Promise<void> {
+    const key = Array.isArray(path) ? path.join('/') : path;
+    const file = await this.mediaService.readFile(key);
+    if (!file) throw new NotFoundException('Không tìm thấy file');
+    res.setHeader('Content-Type', file.contentType);
+    if (file.contentLength) res.setHeader('Content-Length', file.contentLength);
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    file.body.pipe(res);
+  }
 
   @Post('upload')
   @ApiConsumes('multipart/form-data')

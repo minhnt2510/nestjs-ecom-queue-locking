@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useChatControllerFindAll } from '@/api/hooks';
 import { onChatMessage, useChatConnection, useChatRealtime } from '@/lib/socket';
+import { tr } from '@/lib/i18n';
 
 /**
  * Hộp thư chat dùng chung cho header người mua và menu người bán:
@@ -29,8 +30,8 @@ export function useChatInbox(opts: { enabled: boolean; myId: number; chatPath: s
         message?: { senderId?: number; content?: string; imageUrl?: string | null };
       };
       if (!p.conversationId || !p.message || p.message.senderId === myId) return;
-      const preview = p.message.content?.trim() || (p.message.imageUrl ? '[Hình ảnh]' : 'Bạn có tin nhắn mới');
-      toast('Tin nhắn mới', {
+      const preview = p.message.content?.trim() || (p.message.imageUrl ? tr('chat.hinh_anh') : tr('chat.ban_co_tin_nhan_moi'));
+      toast(tr('chat.tin_nhan_moi'), {
         id: `chat-${p.conversationId}`, // nhiều tin liên tiếp cùng hội thoại chỉ hiện 1 toast
         description: preview.length > 80 ? preview.slice(0, 80) + '…' : preview,
         action: { label: 'Xem', onClick: () => navigate(`${chatPath}?conversationId=${p.conversationId}`) },

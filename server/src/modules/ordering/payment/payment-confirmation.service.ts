@@ -59,12 +59,9 @@ export class PaymentConfirmationService {
         if (used) return { RspCode: '02', Message: 'Order already confirmed' };
       }
       if (row.code !== '00') {
-        if (intent.status === 'PENDING') {
-          await tx.paymentIntent.update({
-            where: { id },
-            data: { status: 'FAILED', providerRef: ref },
-          });
-        }
+        // Thanh toán không thành công: giữ nguyên PENDING để hàng vẫn được giữ tới khi hết hạn,
+        // rồi job payment:expire-pending trả kho, voucher, suất flash sale (UC13 – 5.2, UC33).
+        // Không chuyển FAILED ở đây: trước đây FAILED làm hàng bị giữ vĩnh viễn vì job chỉ quét PENDING.
         return { RspCode: '00', Message: 'Confirm Success' };
       }
       if (intent.status === 'EXPIRED') {

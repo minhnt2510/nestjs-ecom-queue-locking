@@ -1,4 +1,5 @@
 import type { Zone } from '@/constants/vnProvinces';
+import { tr } from '@/lib/i18n';
 
 /**
  * Hành trình kiện hàng cho bản đồ theo dõi đơn: chặng hiện tại, vị trí ước tính trên tuyến và ngày giao dự kiến.
@@ -121,8 +122,8 @@ export function computeJourney({ orderStatus, orderCreatedAt, history = [], ship
         stage,
         progress: 0,
         tone: 'progress',
-        title: 'Shop đang chuẩn bị hàng',
-        detail: 'Đơn đang chờ shop xác nhận và đóng gói tại xưởng.',
+        title: tr('orders.shop_dang_chuan_bi_hang'),
+        detail: tr('orders.don_dang_cho_shop_xac_nhan'),
         eta: etaAfter(Math.max(created + HANDOVER_HOURS * HOUR, now)),
         deliveredAt: null,
       };
@@ -131,10 +132,10 @@ export function computeJourney({ orderStatus, orderCreatedAt, history = [], ship
         stage,
         progress: 0,
         tone: 'progress',
-        title: 'Chờ shipper lấy hàng',
+        title: tr('orders.cho_shipper_lay_hang'),
         detail: shipment
-          ? 'Vận đơn đã tạo, shipper sẽ đến xưởng lấy hàng.'
-          : 'Shop đã xác nhận đơn và đang đóng gói để bàn giao cho đơn vị vận chuyển.',
+          ? tr('orders.van_don_da_tao_shipper_se')
+          : tr('orders.shop_da_xac_nhan_don_va'),
         eta: etaAfter(Math.max(created + HANDOVER_HOURS * HOUR, now)),
         deliveredAt: null,
       };
@@ -143,8 +144,8 @@ export function computeJourney({ orderStatus, orderCreatedAt, history = [], ship
         stage,
         progress: 0.05,
         tone: 'progress',
-        title: 'Shipper đã lấy hàng',
-        detail: 'Kiện hàng đã rời xưởng, đang về bưu cục phân loại.',
+        title: tr('orders.shipper_da_lay_hang'),
+        detail: tr('orders.kien_hang_da_roi_xuong_dang'),
         eta: etaAfter(pickedAt ?? now),
         deliveredAt: null,
       };
@@ -154,8 +155,8 @@ export function computeJourney({ orderStatus, orderCreatedAt, history = [], ship
         stage,
         progress: 0.08 + 0.84 * clamp01((now - start) / transit),
         tone: 'progress',
-        title: 'Đang vận chuyển',
-        detail: 'Kiện hàng đang trên đường tới địa chỉ nhận của bạn.',
+        title: tr('orders.dang_van_chuyen'),
+        detail: tr('orders.kien_hang_dang_tren_duong_toi'),
         eta: etaAfter(start),
         deliveredAt: null,
       };
@@ -165,8 +166,8 @@ export function computeJourney({ orderStatus, orderCreatedAt, history = [], ship
         stage,
         progress: 1,
         tone: 'success',
-        title: 'Đã giao thành công',
-        detail: 'Kiện hàng đã tới tay người nhận.',
+        title: tr('orders.da_giao_thanh_cong'),
+        detail: tr('orders.kien_hang_da_toi_tay_nguoi'),
         eta: null,
         deliveredAt: eventAt('DELIVERED') ?? historyAt('DELIVERED') ?? null,
       };
@@ -175,8 +176,8 @@ export function computeJourney({ orderStatus, orderCreatedAt, history = [], ship
         stage,
         progress: 0.94,
         tone: 'warning',
-        title: 'Giao hàng chưa thành công',
-        detail: 'Shipper sẽ liên hệ giao lại, hoặc hoàn hàng về shop nếu không liên lạc được.',
+        title: tr('orders.giao_hang_chua_thanh_cong'),
+        detail: tr('orders.shipper_se_lien_he_giao_lai'),
         eta: { from: now + DAY, to: now + 2 * DAY },
         deliveredAt: null,
       };
@@ -186,8 +187,8 @@ export function computeJourney({ orderStatus, orderCreatedAt, history = [], ship
         stage,
         progress: Math.max(0.04, 0.94 * (1 - clamp01((now - start) / transit))),
         tone: 'warning',
-        title: 'Đang hoàn hàng về shop',
-        detail: 'Đơn không giao được, kiện hàng đang được chuyển trả về xưởng.',
+        title: tr('orders.dang_hoan_hang_ve_shop'),
+        detail: tr('orders.don_khong_giao_duoc_kien_hang'),
         eta: null,
         deliveredAt: null,
       };
@@ -197,8 +198,8 @@ export function computeJourney({ orderStatus, orderCreatedAt, history = [], ship
         stage,
         progress: 0,
         tone: 'warning',
-        title: 'Đã hoàn hàng về shop',
-        detail: 'Kiện hàng đã về lại xưởng của shop.',
+        title: tr('orders.da_hoan_hang_ve_shop'),
+        detail: tr('orders.kien_hang_da_ve_lai_xuong'),
         eta: null,
         deliveredAt: null,
       };

@@ -5,6 +5,7 @@ import { formatVND } from '@/utils/format';
 import { ProductImage } from '@/components/common/ProductImage';
 import { WishlistButton } from './WishlistButton';
 import { FollowButton } from '@/features/feed/components/FollowButton';
+import { tr } from '@/lib/i18n';
 
 export function ProductCard({
   product,
@@ -36,7 +37,7 @@ export function ProductCard({
           {outOfStock && (
             <div className="absolute inset-0 grid place-items-center bg-ink/40">
               <span className="rounded-sm bg-white/95 px-2 py-1 text-xs font-bold uppercase tracking-wide text-ink">
-                Hết hàng
+                {tr('catalog.het_hang')}
               </span>
             </div>
           )}
@@ -129,7 +130,7 @@ export function ProductCard({
             {/* "Đã bán 0" là tín hiệu xấu với người mua: chỉ hiện khi đã có lượt bán */}
             {(product.soldCount ?? 0) > 0 && (
               <span className="text-[10px] text-ink-soft tnum">
-                Đã bán {(product.soldCount ?? 0).toLocaleString('vi-VN')}
+                {tr('catalog.da_ban')} {(product.soldCount ?? 0).toLocaleString('vi-VN')}
               </span>
             )}
           </div>
@@ -142,12 +143,12 @@ export function ProductCard({
                 {product.seller?.shop?.pickupAddress
                   ? product.seller!.shop!.pickupAddress.split(',').pop()?.trim()
                   : product.seller?.shop?.pickupProvinceCode === 'HA_NOI'
-                    ? 'Hà Nội'
+                    ? tr('catalog.ha_noi')
                     : product.seller?.shop?.pickupProvinceCode === 'DA_NANG'
-                      ? 'Đà Nẵng'
+                      ? tr('catalog.da_nang')
                       : product.seller?.shop?.pickupProvinceCode === 'LAM_DONG'
-                        ? 'Lâm Đồng'
-                        : 'TP. Hồ Chí Minh'}
+                        ? tr('catalog.lam_dong')
+                        : tr('catalog.tp_ho_chi_minh')}
               </span>
             </span>
           </div>

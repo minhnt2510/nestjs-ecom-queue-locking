@@ -19,6 +19,7 @@ import { TodayVouchersDrop } from '@/features/feed/components/sidebar/TodayVouch
 import { FlashSaleSection } from '@/features/feed/components/sidebar/FlashSaleSection';
 import { SOCIAL_FEED_SEED_ITEMS } from '@/features/feed/data/socialFeedSeed';
 import type { SocialFeedItem, FeedContentType } from '@/features/feed/types/feed';
+import { tr } from '@/lib/i18n';
 
 type SocialTab =
   | 'FOR_YOU'
@@ -67,7 +68,7 @@ export function FeedPage() {
       const type: FeedContentType = 'BRAND_POST';
       const postDate = new Date(post.createdAt);
       const diffHours = Math.max(1, Math.floor((Date.now() - postDate.getTime()) / 3_600_000));
-      const timeLabel = diffHours < 24 ? `${diffHours} giờ trước` : `${Math.floor(diffHours / 24)} ngày trước`;
+      const timeLabel = diffHours < 24 ? tr('feed.gio_truoc_2', { diffHours: diffHours }) : tr('feed.ngay_truoc_2', { v: Math.floor(diffHours / 24) });
       const first = post.products?.[0];
       const shopName = post.seller.shop?.name || post.seller.name;
       return {
@@ -79,7 +80,7 @@ export function FeedPage() {
           name: post.seller.name,
           shopName,
           avatar: post.seller.shop?.logo || post.seller.avatar || '',
-          badgeText: 'Gian hàng',
+          badgeText: tr('feed.gian_hang'),
           followersCount: post.seller._count?.followers ?? 0,
           isFollowing: post.isFollowing || false,
         },
@@ -160,11 +161,11 @@ export function FeedPage() {
   };
 
   const tabsConfig = [
-    { key: 'FOR_YOU', label: 'TẤT CẢ BÀI VIẾT', icon: Flame },
-    { key: 'SHORT_VIDEO', label: 'VIDEO QUY TRÌNH', icon: Video },
-    { key: 'KOC_REVIEW', label: 'REVIEW GIÁM TUYỂN', icon: Star },
-    { key: 'BRAND_POST', label: 'LOOKBOOK XƯỞNG', icon: BookOpen },
-    { key: 'FOLLOWING', label: 'ĐANG THEO DÕI', icon: Users },
+    { key: 'FOR_YOU', label: tr('feed.tat_ca_bai_viet'), icon: Flame },
+    { key: 'SHORT_VIDEO', label: tr('feed.video_quy_trinh'), icon: Video },
+    { key: 'KOC_REVIEW', label: tr('feed.review_giam_tuyen'), icon: Star },
+    { key: 'BRAND_POST', label: tr('feed.lookbook_xuong'), icon: BookOpen },
+    { key: 'FOLLOWING', label: tr('feed.dang_theo_doi_4'), icon: Users },
   ] as const;
 
   return (
@@ -179,14 +180,14 @@ export function FeedPage() {
               </span>
               <span className="h-1 w-1 rounded-full bg-white/40" />
               <span className="text-[10px] font-semibold uppercase tracking-wider text-white/60">
-                CHUỖI BÁN HÀNG SALES CHAIN
+                {tr('feed.chuoi_ban_hang_sales_chain')}
               </span>
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[0.03em] text-white">
-              Bảng Tin Thủ Công & Thiết Kế Độc Bản
+              {tr('feed.bang_tin_thu_cong_thiet_ke')}
             </h1>
             <p className="text-xs sm:text-sm text-white/70 max-w-xl leading-relaxed">
-              Khám phá video quy trình xưởng may, góc nhìn nghệ nhân và đánh giá chân thực từ cộng đồng giám tuyển thời trang & không gian sống.
+              {tr('feed.kham_pha_video_quy_trinh_xuong')}
             </p>
           </div>
 
@@ -195,7 +196,7 @@ export function FeedPage() {
               onClick={() => refetch()}
               disabled={isRefetching}
               className="inline-flex items-center gap-1.5 rounded-xs bg-white/10 hover:bg-white/20 px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-white border border-white/20 transition-colors cursor-pointer"
-              title="Làm mới bảng tin"
+              title={tr('feed.lam_moi_bang_tin')}
             >
               <RefreshCw size={13} className={isRefetching ? 'animate-spin' : ''} />
             </button>
@@ -254,7 +255,7 @@ export function FeedPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none flex-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-ink-soft shrink-0 mr-1">
-                    Chủ đề:
+                    {tr('feed.chu_de')}
                   </span>
                   {TRENDING_HASHTAGS.map((tag) => {
                     const isActive = selectedTag === tag;
@@ -284,7 +285,7 @@ export function FeedPage() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Tìm tác phẩm, xưởng..."
+                    placeholder={tr('feed.tim_tac_pham_xuong')}
                     className="w-full rounded-xs border border-line bg-paper-emit/40 pl-8 pr-7 py-1 text-xs text-ink placeholder:text-ink-soft/70 focus:border-accent focus:bg-white focus:outline-none"
                   />
                   {searchQuery && (
@@ -304,7 +305,7 @@ export function FeedPage() {
                   <div className="flex items-center gap-1.5 text-ink-soft">
                     <Filter size={12} className="text-accent" />
                     <span>
-                      Đang lọc: {filteredPosts.length} bài viết phù hợp
+                      {tr('feed.dang_loc')} {filteredPosts.length} {tr('feed.bai_viet_phu_hop')}
                     </span>
                   </div>
                   <button
@@ -312,7 +313,7 @@ export function FeedPage() {
                     onClick={handleResetFilters}
                     className="text-accent font-bold uppercase tracking-wider text-[11px] hover:underline cursor-pointer"
                   >
-                    Xóa tất cả bộ lọc
+                    {tr('feed.xoa_tat_ca_bo_loc')}
                   </button>
                 </div>
               )}
@@ -342,17 +343,17 @@ export function FeedPage() {
               <div className="rounded-sm border border-line bg-white p-10 text-center shadow-xs">
                 <Compass size={32} className="mx-auto text-ink-soft/40 mb-3" />
                 <h3 className="font-bold text-base text-ink">
-                  Không tìm thấy bài đăng phù hợp
+                  {tr('feed.khong_tim_thay_bai_dang_phu')}
                 </h3>
                 <p className="text-xs text-ink-soft mt-1 max-w-sm mx-auto">
-                  Hãy thử tìm từ khóa khác hoặc xóa tiêu chí lọc để xem toàn bộ bảng tin.
+                  {tr('feed.hay_thu_tim_tu_khoa_khac')}
                 </p>
                 <button
                   type="button"
                   onClick={handleResetFilters}
                   className="mt-3 inline-flex items-center gap-1.5 rounded-xs bg-ink text-white px-3.5 py-1.5 text-xs font-semibold hover:bg-ink-soft"
                 >
-                  Xem tất cả
+                  {tr('feed.xem_tat_ca')}
                 </button>
               </div>
             ) : (

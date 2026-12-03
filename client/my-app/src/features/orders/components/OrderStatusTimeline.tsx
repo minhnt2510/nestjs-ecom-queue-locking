@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { orderStatusLabel } from '@/utils/format';
+import { tr } from '@/lib/i18n';
 
 const TIMELINE = [
   'PENDING_CONFIRMATION',
@@ -57,7 +58,7 @@ export function OrderStatusTimeline({ status }: { status: string }) {
       {failed && (
         <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-error">
           <XCircle size={14} aria-hidden />
-          Giao hàng thất bại — chờ giao lại hoặc hoàn hàng về shop
+          {tr('orders.giao_hang_that_bai_cho_giao')}
         </p>
       )}
       {terminal && (
@@ -68,7 +69,7 @@ export function OrderStatusTimeline({ status }: { status: string }) {
           )}
         >
           <XCircle size={14} aria-hidden />
-          {orderStatusLabel(status)} — đơn đã kết thúc ở trạng thái này
+          {orderStatusLabel(status)} {tr('orders.don_da_ket_thuc_o_trang')}
         </p>
       )}
     </div>

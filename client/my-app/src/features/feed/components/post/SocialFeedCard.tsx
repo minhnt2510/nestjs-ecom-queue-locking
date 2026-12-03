@@ -27,6 +27,7 @@ import { useCart } from '@/features/checkout/hooks/useCart';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { FeedCommentDrawer } from './FeedCommentDrawer';
 import { Lightbox } from "@/features/feed/components/post/Lightbox";
+import { tr } from '@/lib/i18n';
 
 /* ── Lightbox Modal ── */
 
@@ -88,7 +89,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
         setHasLiked(res.liked);
       } catch (err) {
         const errStatus = (err as { response?: { status?: number } })?.response?.status;
-        toast.error(errStatus === 401 ? 'Đăng nhập để thích bài viết' : 'Không thích được bài viết, thử lại sau');
+        toast.error(errStatus === 401 ? tr('feed.dang_nhap_de_thich_bai_viet') : tr('feed.khong_thich_duoc_bai_viet_thu'));
       }
       return;
     }
@@ -98,7 +99,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
     } else {
       setLikes((prev) => prev + 1);
       setHasLiked(true);
-      toast.success('Đã thả tim bài viết');
+      toast.success(tr('feed.da_tha_tim_bai_viet'));
     }
   };
 
@@ -116,7 +117,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
     } else {
       setSaves((prev) => prev + 1);
       setHasSaved(true);
-      toast.success('Đã lưu bài viết');
+      toast.success(tr('feed.da_luu_bai_viet'));
     }
   };
 
@@ -132,7 +133,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
         .catch(() => {});
     } else {
       navigator.clipboard.writeText(window.location.href);
-      toast.success('Đã sao chép liên kết');
+      toast.success(tr('feed.da_sao_chep_lien_ket'));
     }
   };
 
@@ -149,15 +150,15 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
         setIsFollowing(res.following);
       } catch (err) {
         const status = (err as { response?: { status?: number } })?.response?.status;
-        toast.error(status === 401 ? 'Đăng nhập để theo dõi gian hàng' : 'Không cập nhật được theo dõi');
+        toast.error(status === 401 ? tr('feed.dang_nhap_de_theo_doi_gian') : tr('feed.khong_cap_nhat_duoc_theo_doi'));
       }
       return;
     }
     setIsFollowing(!isFollowing);
     toast.success(
       isFollowing
-        ? `Đã bỏ theo dõi ${item.author.shopName || item.author.name}`
-        : `Đang theo dõi ${item.author.shopName || item.author.name}`,
+        ? tr('feed.da_bo_theo_doi', { v: item.author.shopName || item.author.name })
+        : tr('feed.dang_theo_doi_2', { v: item.author.shopName || item.author.name }),
     );
   };
 
@@ -193,7 +194,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
     if (!item.voucherData) return;
     setIsVoucherClaimed(true);
     navigator.clipboard?.writeText(item.voucherData.code);
-    toast.success(`Đã lưu mã [${item.voucherData.code}] vào ví`);
+    toast.success(tr('feed.da_luu_ma_vao_vi', { code: item.voucherData.code }));
   };
 
   // Toggle video play
@@ -244,7 +245,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
 
                 {!item.backendPostId && (
                   <span className="rounded-xs border border-line px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-ink-soft">
-                    Minh hoạ
+                    {tr('feed.minh_hoa')}
                   </span>
                 )}
                 {item.author.badgeText && !item.author.isMall && (
@@ -283,7 +284,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
                 : 'bg-accent text-white hover:bg-accent-strong'
             }`}
           >
-            {isFollowing ? 'Đang theo dõi' : '+ Theo dõi'}
+            {isFollowing ? tr('feed.dang_theo_doi') : tr('feed.theo_doi_3')}
           </button>
         </div>
 
@@ -334,7 +335,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
               <div className="absolute top-3 left-3 flex items-center gap-2">
                 <span className="flex items-center gap-1.5 rounded-xs bg-ink/80 border border-white/20 px-2 py-0.5 text-[10px] font-bold text-white tracking-wider">
                   <Play size={10} className="fill-white" />
-                  <span>PHÓNG SỰ XƯỞNG THỦ CÔNG</span>
+                  <span>{tr('feed.phong_su_xuong_thu_cong')}</span>
                 </span>
               </div>
 
@@ -343,7 +344,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
                 type="button"
                 onClick={() => setLiveIsMuted((m) => !m)}
                 className="absolute top-3 right-3 h-7 w-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition-colors cursor-pointer z-10"
-                aria-label="Âm thanh"
+                aria-label={tr('feed.am_thanh')}
               >
                 {liveIsMuted ? <VolumeX size={13} /> : <Volume2 size={13} />}
               </button>
@@ -360,7 +361,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
                   ])
                 }
                 className="absolute bottom-3 right-3 h-7 w-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition-colors cursor-pointer z-10"
-                aria-label="Mở rộng"
+                aria-label={tr('feed.mo_rong')}
               >
                 <ZoomIn size={13} />
               </button>
@@ -394,7 +395,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
                 className={`absolute inset-0 m-auto h-12 w-12 rounded-full bg-black/50 text-white flex items-center justify-center transition-opacity cursor-pointer ${
                   isPlaying ? 'opacity-0 hover:opacity-100' : 'opacity-100'
                 }`}
-                aria-label={isPlaying ? 'Tạm dừng' : 'Phát'}
+                aria-label={isPlaying ? tr('feed.tam_dung') : tr('feed.phat')}
               >
                 {isPlaying ? <Pause size={20} /> : <Play size={20} className="ml-0.5" />}
               </button>
@@ -403,7 +404,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
                 type="button"
                 onClick={() => setIsMuted(!isMuted)}
                 className="absolute top-3 right-3 h-7 w-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition-colors cursor-pointer"
-                aria-label="Âm thanh"
+                aria-label={tr('feed.am_thanh')}
               >
                 {isMuted ? <VolumeX size={13} /> : <Volume2 size={13} />}
               </button>
@@ -415,7 +416,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
                   openLightbox([{ type: 'video', src: item.videoData!.videoUrl, poster: item.videoData!.posterUrl }])
                 }
                 className="absolute bottom-3 right-3 h-7 w-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition-colors cursor-pointer"
-                aria-label="Xem toàn màn hình"
+                aria-label={tr('feed.xem_toan_man_hinh')}
               >
                 <ZoomIn size={13} />
               </button>
@@ -437,7 +438,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
                         <span className="text-[10px] font-bold text-accent uppercase tracking-wider">
-                          Ghim trong video
+                          {tr('feed.ghim_trong_video')}
                         </span>
                         {item.pinnedProduct.discountPercent && (
                           <span className="rounded-xs bg-accent-soft px-1.5 py-0.2 text-[10px] font-bold text-accent">
@@ -464,7 +465,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
                     className="shrink-0 bg-accent hover:bg-accent-strong text-white font-semibold text-xs px-3 py-1.5 rounded-xs transition-colors cursor-pointer flex items-center gap-1"
                   >
                     <ShoppingBag size={12} />
-                    <span>Thêm giỏ</span>
+                    <span>{tr('feed.them_gio')}</span>
                   </button>
                 </div>
               )}
@@ -489,13 +490,13 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
                 <span className="text-xs font-bold text-ink">
                   {item.reviewData.rating}.0 / 5.0
                 </span>
-                <span className="text-xs text-ink-soft">· Đánh giá trải nghiệm thực tế</span>
+                <span className="text-xs text-ink-soft">{tr('feed.danh_gia_trai_nghiem_thuc_te')}</span>
               </div>
 
               {item.reviewData.verifiedOrder && (
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-soft shrink-0">
                   <CheckCircle2 size={12} className="text-accent" />
-                  <span>Đơn mua xác thực</span>
+                  <span>{tr('feed.don_mua_xac_thuc')}</span>
                 </span>
               )}
             </div>
@@ -571,7 +572,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
                     {item.voucherData.discountTitle}
                   </h4>
                   <p className="text-xs text-ink-soft mt-0.5">
-                    {item.voucherData.minSpend} · Mã:{' '}
+                    {item.voucherData.minSpend} {tr('feed.ma')}{' '}
                     <span className="font-mono font-bold text-ink">
                       {item.voucherData.code}
                     </span>
@@ -593,12 +594,12 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
                 {isVoucherClaimed ? (
                   <>
                     <Check size={13} className="text-accent" />
-                    <span>Đã lưu vào ví</span>
+                    <span>{tr('feed.da_luu_vao_vi')}</span>
                   </>
                 ) : (
                   <>
                     <Copy size={12} />
-                    <span>Lưu mã</span>
+                    <span>{tr('feed.luu_ma')}</span>
                   </>
                 )}
               </button>
@@ -607,7 +608,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
             {/* Tiến độ lưu gọn gàng */}
             <div className="space-y-1">
               <div className="flex items-center justify-between text-[11px] text-ink-soft">
-                <span>Đã lưu {item.voucherData.claimedPercent}%</span>
+                <span>{tr('feed.da_luu')} {item.voucherData.claimedPercent}%</span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-line overflow-hidden">
                 <div
@@ -651,7 +652,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
                       className={`h-1.5 rounded-full transition-all cursor-pointer ${
                         activePhotoIdx === i ? 'w-5 bg-accent' : 'w-1.5 bg-white/70'
                       }`}
-                      aria-label={`Ảnh ${i + 1}`}
+                      aria-label={tr('feed.anh_2', { v: i + 1 })}
                     />
                   ))}
                 </div>
@@ -679,7 +680,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
               />
               <div className="min-w-0">
                 <span className="text-[10px] font-bold text-accent uppercase tracking-wider block">
-                  Sản phẩm trong bài
+                  {tr('feed.san_pham_trong_bai')}
                 </span>
                 <h4 className="font-semibold text-xs text-ink truncate mt-0.5">
                   {item.pinnedProduct.name}
@@ -709,7 +710,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
               className="shrink-0 inline-flex items-center gap-1.5 rounded-xs bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-strong transition-colors cursor-pointer"
             >
               <ShoppingBag size={12} />
-              <span className="hidden sm:inline">Thêm giỏ</span>
+              <span className="hidden sm:inline">{tr('feed.them_gio')}</span>
             </button>
           </div>
         )}
@@ -723,7 +724,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
               className={`inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                 hasLiked ? 'text-accent font-bold' : 'hover:text-accent'
               }`}
-              title="Thả tim"
+              title={tr('feed.tha_tim')}
             >
               <Heart
                 size={15}
@@ -736,7 +737,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
               type="button"
               onClick={() => setIsCommentDrawerOpen(true)}
               className="inline-flex items-center gap-1.5 hover:text-accent transition-colors cursor-pointer"
-              title="Bình luận"
+              title={tr('feed.binh_luan_2')}
             >
               <MessageCircle size={15} />
               <span>{commentsCount.toLocaleString('vi-VN')}</span>
@@ -748,7 +749,7 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
               className={`inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                 hasSaved ? 'text-accent font-bold' : 'hover:text-accent'
               }`}
-              title="Lưu"
+              title={tr('feed.luu')}
             >
               <Bookmark
                 size={15}
@@ -764,10 +765,10 @@ export function SocialFeedCard({ item, onTagClick }: SocialFeedCardProps) {
               type="button"
               onClick={handleShare}
               className="inline-flex items-center gap-1 hover:text-ink transition-colors cursor-pointer"
-              title="Chia sẻ"
+              title={tr('feed.chia_se')}
             >
               <Share2 size={14} />
-              <span className="hidden sm:inline">Chia sẻ</span>
+              <span className="hidden sm:inline">{tr('feed.chia_se')}</span>
             </button>
           </div>
         </div>

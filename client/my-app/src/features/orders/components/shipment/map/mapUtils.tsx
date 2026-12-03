@@ -16,6 +16,7 @@ import {
 import { formatDateTime } from '@/utils/format';
 import { VIETNAM_CENTER, WEEKDAYS } from '@/features/orders/components/shipment/map/mapTheme';
 import { type LatLng, type ShipmentMapPlace } from '@/features/orders/components/shipment/map/types';
+import { tr } from '@/lib/i18n';
 
 export interface ResolvedPlace {
   name: string;
@@ -38,8 +39,8 @@ export function resolvePlace(place: ShipmentMapPlace): ResolvedPlace {
   const searchable = address && (isLikelyStreetAddress(address) || !province) ? label : (province?.name ?? '');
   return {
     name: place.name,
-    label: label || 'Chưa có địa chỉ',
-    query: [searchable, 'Việt Nam'].filter(Boolean).join(', '),
+    label: label || tr('orders.chua_co_dia_chi'),
+    query: [searchable, tr('orders.viet_nam')].filter(Boolean).join(', '),
     approx: province ? { lat: province.lat, lng: province.lng } : VIETNAM_CENTER,
     province,
     known: searchable !== '',
@@ -58,12 +59,12 @@ export function dayLabel(ms: number) {
 
 export function etaText(journey: Journey): string {
   if (journey.stage === 'DELIVERED') {
-    return journey.deliveredAt ? `Đã giao ${formatDateTime(new Date(journey.deliveredAt))}` : 'Đã giao thành công';
+    return journey.deliveredAt ? tr('orders.da_giao', { v: formatDateTime(new Date(journey.deliveredAt)) }) : tr('orders.da_giao_thanh_cong');
   }
   if (!journey.eta) return journey.title;
   const from = dayLabel(journey.eta.from);
   const to = dayLabel(journey.eta.to);
-  const prefix = journey.stage === 'FAILED' ? 'Giao lại dự kiến' : 'Dự kiến giao';
+  const prefix = journey.stage === 'FAILED' ? tr('orders.giao_lai_du_kien') : tr('orders.du_kien_giao');
   return from === to ? `${prefix} ${from}` : `${prefix} ${from} – ${to}`;
 }
 

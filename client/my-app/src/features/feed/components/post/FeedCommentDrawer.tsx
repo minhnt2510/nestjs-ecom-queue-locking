@@ -8,6 +8,7 @@ import type { FeedComment } from '@/features/feed/types/feed';
 import { socialFeedApi, type PostCommentItem } from '@/features/feed/api/feed';
 import { useAuth, errorMessage } from '@/features/auth/context/AuthContext';
 import { getRoleName } from '@/features/auth/constants/roles';
+import { tr } from '@/lib/i18n';
 
 interface FeedCommentDrawerProps {
   isOpen: boolean;
@@ -38,12 +39,12 @@ interface CommentRow {
 function relativeTime(iso: string): string {
   const diff = Math.max(0, Date.now() - new Date(iso).getTime());
   const min = Math.floor(diff / 60_000);
-  if (min < 1) return 'Vừa xong';
-  if (min < 60) return `${min} phút trước`;
+  if (min < 1) return tr('feed.vua_xong');
+  if (min < 60) return tr('feed.phut_truoc', { min: min });
   const hours = Math.floor(min / 60);
-  if (hours < 24) return `${hours} giờ trước`;
+  if (hours < 24) return tr('feed.gio_truoc', { hours: hours });
   const days = Math.floor(hours / 24);
-  if (days < 30) return `${days} ngày trước`;
+  if (days < 30) return tr('feed.ngay_truoc', { days: days });
   return new Date(iso).toLocaleDateString('vi-VN');
 }
 
@@ -159,7 +160,7 @@ export function FeedCommentDrawer({
         userName: user.name,
         userAvatar: user.avatar ?? '',
         content: text,
-        createdAt: 'Vừa xong',
+        createdAt: tr('feed.vua_xong'),
         likesCount: 0,
       },
       ...localComments,
@@ -177,28 +178,28 @@ export function FeedCommentDrawer({
         <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
           <div className="flex min-w-0 items-center gap-2">
             <MessageCircle size={17} className="text-ink-soft" aria-hidden />
-            <h3 className="text-sm font-semibold text-ink">Bình luận ({count.toLocaleString('vi-VN')})</h3>
+            <h3 className="text-sm font-semibold text-ink">{tr('feed.binh_luan')}{count.toLocaleString('vi-VN')})</h3>
             <span className="truncate text-xs text-ink-soft">· {postAuthorName}</span>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="rounded-full p-1.5 text-ink-soft transition-colors hover:bg-paper hover:text-ink"
-            aria-label="Đóng"
+            aria-label={tr('feed.dong')}
           >
             <X size={18} />
           </button>
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
-          {isServer && commentsQuery.isLoading && <p className="py-10 text-center text-sm text-ink-soft">Đang tải bình luận…</p>}
+          {isServer && commentsQuery.isLoading && <p className="py-10 text-center text-sm text-ink-soft">{tr('feed.dang_tai_binh_luan')}</p>}
           {isServer && commentsQuery.isError && (
-            <p className="py-10 text-center text-sm text-ink-soft">Không tải được bình luận, thử lại sau.</p>
+            <p className="py-10 text-center text-sm text-ink-soft">{tr('feed.khong_tai_duoc_binh_luan_thu')}</p>
           )}
           {!commentsQuery.isLoading && rows.length === 0 && (
             <div className="py-10 text-center">
-              <p className="text-sm font-medium text-ink">Chưa có bình luận nào</p>
-              <p className="mt-1 text-xs text-ink-soft">Hãy là người đầu tiên đặt câu hỏi cho shop.</p>
+              <p className="text-sm font-medium text-ink">{tr('feed.chua_co_binh_luan_nao')}</p>
+              <p className="mt-1 text-xs text-ink-soft">{tr('feed.hay_la_nguoi_dau_tien_dat')}</p>
             </div>
           )}
 
@@ -210,10 +211,10 @@ export function FeedCommentDrawer({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-semibold text-ink">{c.name}</span>
                     {c.isAuthor && (
-                      <span className="rounded-sm bg-paper-emit px-1.5 text-[11px] font-medium text-ink-soft">Tác giả</span>
+                      <span className="rounded-sm bg-paper-emit px-1.5 text-[11px] font-medium text-ink-soft">{tr('feed.tac_gia')}</span>
                     )}
                     {c.isBuyer && (
-                      <span className="rounded-sm bg-paper-emit px-1.5 text-[11px] font-medium text-ink-soft">Đã mua hàng</span>
+                      <span className="rounded-sm bg-paper-emit px-1.5 text-[11px] font-medium text-ink-soft">{tr('feed.da_mua_hang')}</span>
                     )}
                     <span className="text-xs text-ink-soft">{c.time}</span>
                   </div>
@@ -225,7 +226,7 @@ export function FeedCommentDrawer({
                         onClick={() => setInputText(`@${c.name} `)}
                         className="text-xs font-medium text-ink-soft hover:text-ink"
                       >
-                        Trả lời
+                        {tr('feed.tra_loi')}
                       </button>
                     )}
                     {c.canDelete && c.serverId !== undefined && (
@@ -235,7 +236,7 @@ export function FeedCommentDrawer({
                         disabled={deleteMutation.isPending}
                         className="inline-flex items-center gap-1 text-xs text-ink-soft hover:text-accent"
                       >
-                        <Trash2 size={12} aria-hidden /> Xóa
+                        <Trash2 size={12} aria-hidden /> {tr('feed.xoa')}
                       </button>
                     )}
                   </div>
@@ -246,7 +247,7 @@ export function FeedCommentDrawer({
                 <div className="ml-11 border-l-2 border-line pl-3">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-semibold text-ink">{c.reply.name}</span>
-                    <span className="rounded-sm bg-paper-emit px-1.5 text-[11px] font-medium text-ink-soft">Tác giả</span>
+                    <span className="rounded-sm bg-paper-emit px-1.5 text-[11px] font-medium text-ink-soft">{tr('feed.tac_gia')}</span>
                     <span className="text-xs text-ink-soft">{c.reply.time}</span>
                   </div>
                   <p className="mt-0.5 text-sm leading-relaxed text-ink">{c.reply.content}</p>
@@ -262,7 +263,7 @@ export function FeedCommentDrawer({
               disabled={commentsQuery.isFetchingNextPage}
               className="w-full py-2 text-sm font-medium text-ink-soft hover:text-ink"
             >
-              {commentsQuery.isFetchingNextPage ? 'Đang tải…' : 'Xem thêm bình luận'}
+              {commentsQuery.isFetchingNextPage ? tr('feed.dang_tai') : tr('feed.xem_them_binh_luan')}
             </button>
           )}
         </div>
@@ -275,15 +276,15 @@ export function FeedCommentDrawer({
               value={inputText}
               maxLength={500}
               onChange={(e) => setInputText(e.target.value)}
-              placeholder="Viết bình luận hoặc hỏi về sản phẩm…"
-              aria-label="Nội dung bình luận"
+              placeholder={tr('feed.viet_binh_luan_hoac_hoi_ve')}
+              aria-label={tr('feed.noi_dung_binh_luan')}
               className="flex-1 rounded-full border border-line bg-paper-emit/50 px-4 py-2 text-sm text-ink placeholder:text-ink-soft/70 focus:border-ink-soft focus:bg-white focus:outline-none"
             />
             <button
               type="submit"
               disabled={!inputText.trim() || addMutation.isPending}
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white transition-colors hover:bg-accent-strong disabled:opacity-40"
-              aria-label="Gửi bình luận"
+              aria-label={tr('feed.gui_binh_luan')}
             >
               <Send size={14} />
             </button>
@@ -291,9 +292,9 @@ export function FeedCommentDrawer({
         ) : (
           <div className="border-t border-line p-4 text-center text-sm text-ink-soft">
             <Link to="/login" state={{ from: '/feed' }} className="font-semibold text-accent hover:underline">
-              Đăng nhập
+              {tr('feed.dang_nhap')}
             </Link>{' '}
-            để bình luận.
+            {tr('feed.de_binh_luan')}
           </div>
         )}
       </div>

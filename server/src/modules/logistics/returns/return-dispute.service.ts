@@ -394,7 +394,7 @@ export class ReturnDisputeService {
       await this.support.notifyBuyer(
         r.buyerId,
         'Sàn đứng về phía bạn',
-        `Yêu cầu #${r.id}: ${verdict}. Shop sẽ xác nhận nhận hàng và hoàn ${r.refundAmount.toLocaleString('vi-VN')}đ cho bạn.`,
+        `Yêu cầu #${r.id}: ${verdict}. Khi shop xác nhận đã nhận hàng, sàn sẽ hoàn ${r.refundAmount.toLocaleString('vi-VN')}đ cho bạn.`,
         r.id,
       );
     } else if (decision === 'APPROVE_RETURN' && isNoGoodsReason(r.reason)) {

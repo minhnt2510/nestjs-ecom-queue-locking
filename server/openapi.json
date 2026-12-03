@@ -2815,7 +2815,14 @@
                             ]
                           },
                           "brandId": {
-                            "type": "number"
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "sellerId": {
                             "type": "number"
@@ -3069,24 +3076,31 @@
                             }
                           },
                           "brand": {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "number"
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "number"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "logo": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "logo"
+                                ],
+                                "additionalProperties": false
                               },
-                              "name": {
-                                "type": "string"
-                              },
-                              "logo": {
-                                "type": "string"
+                              {
+                                "type": "null"
                               }
-                            },
-                            "required": [
-                              "id",
-                              "name",
-                              "logo"
-                            ],
-                            "additionalProperties": false
+                            ]
                           },
                           "seller": {
                             "anyOf": [
@@ -3309,7 +3323,14 @@
                           ]
                         },
                         "brandId": {
-                          "type": "number"
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "sellerId": {
                           "type": "number"
@@ -3563,24 +3584,31 @@
                           }
                         },
                         "brand": {
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "number"
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "number"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "logo": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "logo"
+                              ],
+                              "additionalProperties": false
                             },
-                            "name": {
-                              "type": "string"
-                            },
-                            "logo": {
-                              "type": "string"
+                            {
+                              "type": "null"
                             }
-                          },
-                          "required": [
-                            "id",
-                            "name",
-                            "logo"
-                          ],
-                          "additionalProperties": false
+                          ]
                         },
                         "seller": {
                           "anyOf": [
@@ -5227,7 +5255,14 @@
                             ]
                           },
                           "brandId": {
-                            "type": "number"
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "sellerId": {
                             "type": "number"
@@ -5481,24 +5516,31 @@
                             }
                           },
                           "brand": {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "number"
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "number"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "logo": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "logo"
+                                ],
+                                "additionalProperties": false
                               },
-                              "name": {
-                                "type": "string"
-                              },
-                              "logo": {
-                                "type": "string"
+                              {
+                                "type": "null"
                               }
-                            },
-                            "required": [
-                              "id",
-                              "name",
-                              "logo"
-                            ],
-                            "additionalProperties": false
+                            ]
                           },
                           "seller": {
                             "anyOf": [
@@ -5718,7 +5760,14 @@
                       ]
                     },
                     "brandId": {
-                      "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "sellerId": {
                       "type": "number"
@@ -5972,24 +6021,31 @@
                       }
                     },
                     "brand": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "number"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "logo": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "logo"
+                          ],
+                          "additionalProperties": false
                         },
-                        "name": {
-                          "type": "string"
-                        },
-                        "logo": {
-                          "type": "string"
+                        {
+                          "type": "null"
                         }
-                      },
-                      "required": [
-                        "id",
-                        "name",
-                        "logo"
-                      ],
-                      "additionalProperties": false
+                      ]
                     },
                     "seller": {
                       "anyOf": [
@@ -6183,7 +6239,14 @@
                         ]
                       },
                       "brandId": {
-                        "type": "number"
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "sellerId": {
                         "type": "number"
@@ -6437,24 +6500,31 @@
                         }
                       },
                       "brand": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "number"
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "number"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "logo": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "logo"
+                            ],
+                            "additionalProperties": false
                           },
-                          "name": {
-                            "type": "string"
-                          },
-                          "logo": {
-                            "type": "string"
+                          {
+                            "type": "null"
                           }
-                        },
-                        "required": [
-                          "id",
-                          "name",
-                          "logo"
-                        ],
-                        "additionalProperties": false
+                        ]
                       },
                       "seller": {
                         "anyOf": [
@@ -6610,9 +6680,16 @@
                     "type": "string"
                   },
                   "brandId": {
-                    "type": "integer",
-                    "exclusiveMinimum": 0,
-                    "maximum": 9007199254740991
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "isPublic": {
                     "default": true,
@@ -6730,7 +6807,6 @@
                 "required": [
                   "name",
                   "description",
-                  "brandId",
                   "isPublic",
                   "categoryIds",
                   "variants",
@@ -6792,7 +6868,14 @@
                       ]
                     },
                     "brandId": {
-                      "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "sellerId": {
                       "type": "number"
@@ -7046,24 +7129,31 @@
                       }
                     },
                     "brand": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "number"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "logo": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "logo"
+                          ],
+                          "additionalProperties": false
                         },
-                        "name": {
-                          "type": "string"
-                        },
-                        "logo": {
-                          "type": "string"
+                        {
+                          "type": "null"
                         }
-                      },
-                      "required": [
-                        "id",
-                        "name",
-                        "logo"
-                      ],
-                      "additionalProperties": false
+                      ]
                     },
                     "seller": {
                       "anyOf": [
@@ -7264,7 +7354,14 @@
                       ]
                     },
                     "brandId": {
-                      "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "sellerId": {
                       "type": "number"
@@ -7518,24 +7615,31 @@
                       }
                     },
                     "brand": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "number"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "logo": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "logo"
+                          ],
+                          "additionalProperties": false
                         },
-                        "name": {
-                          "type": "string"
-                        },
-                        "logo": {
-                          "type": "string"
+                        {
+                          "type": "null"
                         }
-                      },
-                      "required": [
-                        "id",
-                        "name",
-                        "logo"
-                      ],
-                      "additionalProperties": false
+                      ]
                     },
                     "seller": {
                       "anyOf": [
@@ -7698,9 +7802,16 @@
                     "type": "string"
                   },
                   "brandId": {
-                    "type": "integer",
-                    "exclusiveMinimum": 0,
-                    "maximum": 9007199254740991
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "isPublic": {
                     "type": "boolean"
@@ -7878,7 +7989,14 @@
                       ]
                     },
                     "brandId": {
-                      "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "sellerId": {
                       "type": "number"
@@ -8132,24 +8250,31 @@
                       }
                     },
                     "brand": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "number"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "logo": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "logo"
+                          ],
+                          "additionalProperties": false
                         },
-                        "name": {
-                          "type": "string"
-                        },
-                        "logo": {
-                          "type": "string"
+                        {
+                          "type": "null"
                         }
-                      },
-                      "required": [
-                        "id",
-                        "name",
-                        "logo"
-                      ],
-                      "additionalProperties": false
+                      ]
                     },
                     "seller": {
                       "anyOf": [
@@ -8887,31 +9012,38 @@
                                       "additionalProperties": false
                                     },
                                     "brand": {
-                                      "type": "object",
-                                      "properties": {
-                                        "id": {
-                                          "type": "number"
-                                        },
-                                        "name": {
-                                          "type": "string"
-                                        },
-                                        "logo": {
-                                          "anyOf": [
-                                            {
+                                      "anyOf": [
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "id": {
+                                              "type": "number"
+                                            },
+                                            "name": {
                                               "type": "string"
                                             },
-                                            {
-                                              "type": "null"
+                                            "logo": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
                                             }
-                                          ]
+                                          },
+                                          "required": [
+                                            "id",
+                                            "name",
+                                            "logo"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "null"
                                         }
-                                      },
-                                      "required": [
-                                        "id",
-                                        "name",
-                                        "logo"
-                                      ],
-                                      "additionalProperties": false
+                                      ]
                                     }
                                   },
                                   "required": [

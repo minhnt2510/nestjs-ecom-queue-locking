@@ -7,6 +7,7 @@ import type {
   CategoryControllerFindAll200Item,
 } from '@/api/hooks';
 import { useShopsControllerSearchShops } from '@/api/hooks';
+import { tr } from '@/lib/i18n';
 
 const BRAND_SHOW = 6;
 const PARENT_SHOW = 6;
@@ -109,7 +110,7 @@ export function ProductFilter({
         aria-expanded={mobileFilterOpen}
       >
         <SlidersHorizontal size={15} aria-hidden />
-        {mobileFilterOpen ? 'Đóng bộ lọc' : 'Bộ lọc'}
+        {mobileFilterOpen ? tr('catalog.dong_bo_loc') : tr('catalog.bo_loc')}
         {hasFilters && (
           <span className="tnum ml-1 rounded-sm bg-accent px-1.5 py-0.5 text-[10px] font-bold text-white">
             {filterCount}
@@ -125,7 +126,7 @@ export function ProductFilter({
         )}
       >
         <FilterSection
-          title="Danh mục"
+          title={tr('catalog.danh_muc')}
           open={openSections.category}
           onToggle={() =>
             setOpenSections((s) => ({ ...s, category: !s.category }))
@@ -150,10 +151,10 @@ export function ProductFilter({
             >
               {!categoryId && <span className="h-2 w-2 rounded-full bg-accent" />}
             </span>
-            <span className="truncate">Tất cả danh mục</span>
+            <span className="truncate">{tr('catalog.tat_ca_danh_muc')}</span>
           </button>
           {visibleParents.map((parent) => {
-            const name = parent.name ?? `Danh mục ${parent.id}`;
+            const name = parent.name ?? tr('catalog.danh_muc_2', { id: parent.id });
             const children = childrenByParent.get(parent.id) ?? [];
             const open = isCategoryExpanded(parent.id);
             const active = String(parent.id) === categoryId;
@@ -222,7 +223,7 @@ export function ProductFilter({
                             )}
                           </span>
                           <span className="truncate">
-                            {child.name ?? `Danh mục ${child.id}`}
+                            {child.name ?? tr('catalog.danh_muc_2', { id: child.id })}
                           </span>
                         </button>
                       );
@@ -241,8 +242,8 @@ export function ProductFilter({
                         }}
                       >
                         {showAllChildren
-                          ? 'Thu gọn'
-                          : `Thêm ${children.length - CHILD_SHOW}`}
+                          ? tr('catalog.thu_gon')
+                          : tr('catalog.them', { v: children.length - CHILD_SHOW })}
                       </button>
                     )}
                   </div>
@@ -257,14 +258,14 @@ export function ProductFilter({
               onClick={() => setShowAllParents((v) => !v)}
             >
               {showAllParents
-                ? 'Thu gọn'
-                : `Thêm ${parentCategories.length - PARENT_SHOW}`}
+                ? tr('catalog.thu_gon')
+                : tr('catalog.them', { v: parentCategories.length - PARENT_SHOW })}
             </button>
           )}
         </FilterSection>
 
         <FilterSection
-          title="Thương hiệu"
+          title={tr('catalog.thuong_hieu')}
           open={openSections.brand}
           onToggle={() =>
             setOpenSections((s) => ({ ...s, brand: !s.brand }))
@@ -292,15 +293,15 @@ export function ProductFilter({
               onClick={() => setShowAllBrands((v) => !v)}
             >
               {showAllBrands
-                ? 'Thu gọn'
-                : `Thêm ${brands.length - BRAND_SHOW}`}
+                ? tr('catalog.thu_gon')
+                : tr('catalog.them', { v: brands.length - BRAND_SHOW })}
             </button>
           )}
         </FilterSection>
 
         {shops.length > 0 && (
           <FilterSection
-            title="Gian hàng"
+            title={tr('catalog.gian_hang')}
             open={openSections.shop}
             onToggle={() =>
               setOpenSections((s) => ({ ...s, shop: !s.shop }))
@@ -327,14 +328,14 @@ export function ProductFilter({
                 className="mt-1 self-start rounded-md px-2 py-1 text-xs font-semibold text-accent transition-opacity hover:opacity-80"
                 onClick={() => setShowAllShops((v) => !v)}
               >
-                {showAllShops ? 'Thu gọn' : `Thêm ${shops.length - 6}`}
+                {showAllShops ? tr('catalog.thu_gon') : tr('catalog.them', { v: shops.length - 6 })}
               </button>
             )}
           </FilterSection>
         )}
 
         <FilterSection
-          title="Khoảng giá"
+          title={tr('catalog.khoang_gia')}
           open={openSections.price}
           onToggle={() =>
             setOpenSections((s) => ({ ...s, price: !s.price }))
@@ -345,8 +346,8 @@ export function ProductFilter({
               className="input min-w-0 flex-1"
               type="number"
               min={0}
-              placeholder="Tối thiểu"
-              aria-label="Giá tối thiểu"
+              placeholder={tr('catalog.toi_thieu')}
+              aria-label={tr('catalog.gia_toi_thieu')}
               value={minPrice}
               onChange={(e) => setMinPrice(e.target.value)}
             />
@@ -355,8 +356,8 @@ export function ProductFilter({
               className="input min-w-0 flex-1"
               type="number"
               min={0}
-              placeholder="Tối đa"
-              aria-label="Giá tối đa"
+              placeholder={tr('catalog.toi_da')}
+              aria-label={tr('catalog.gia_toi_da')}
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
             />
@@ -365,12 +366,12 @@ export function ProductFilter({
             className="btn btn--ghost btn--sm mt-3 w-full"
             onClick={applyPrice}
           >
-            Áp dụng
+            {tr('catalog.ap_dung')}
           </button>
         </FilterSection>
 
         <FilterSection
-          title="Đánh giá"
+          title={tr('catalog.danh_gia')}
           open={openSections.rating}
           onToggle={() =>
             setOpenSections((s) => ({ ...s, rating: !s.rating }))
@@ -398,7 +399,7 @@ export function ProductFilter({
                     />
                   ))}
                 </span>
-                {star === 5 ? '5 sao' : `Từ ${star} sao`}
+                {star === 5 ? '5 sao' : tr('catalog.tu_sao', { star: star })}
               </button>
             );
           })}
@@ -409,7 +410,7 @@ export function ProductFilter({
             className="mt-4 w-full text-center text-xs font-semibold text-accent transition-opacity hover:opacity-80"
             onClick={onClearAll}
           >
-            Xóa tất cả bộ lọc
+            {tr('catalog.xoa_tat_ca_bo_loc')}
           </button>
         )}
       </aside>

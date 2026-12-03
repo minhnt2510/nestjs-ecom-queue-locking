@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/Button';
 import { useChatConnection, useChatRealtime, onChatMessage } from '@/lib/socket';
 import { Avatar, timeLabel, lastMessagePreview, MessageBubble } from "@/features/chat/components/MessageBubble";
 import { SettingsCard } from "@/features/chat/components/ChatSettingsCard";
+import { tr } from '@/lib/i18n';
 
 export function ChatPage() {
   const { user } = useAuth();
@@ -148,7 +149,7 @@ export function ChatPage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6">
-      <h1 className="page-title">Tin nhắn</h1>
+      <h1 className="page-title">{tr('chat.tin_nhan')}</h1>
       <div className="mt-4 grid h-[72svh] overflow-hidden rounded-lg bg-white shadow-[var(--shadow-card)] lg:grid-cols-[320px_1fr]">
         {/* danh sách hội thoại */}
         <aside
@@ -158,17 +159,17 @@ export function ChatPage() {
           )}
         >
           <div className="border-b border-line px-4 py-3">
-            <p className="label-caps">Hội thoại</p>
+            <p className="label-caps">{tr('chat.hoi_thoai')}</p>
           </div>
           <div className="flex-1 overflow-y-auto">
             {conversationsQuery.isPending ? (
-              <p className="p-6 text-sm text-ink-soft">Đang tải hội thoại…</p>
+              <p className="p-6 text-sm text-ink-soft">{tr('chat.dang_tai_hoi_thoai')}</p>
             ) : conversations.length === 0 ? (
               <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
                 <MessageCircle size={28} className="text-ink-soft/40" aria-hidden />
-                <p className="text-sm font-semibold text-ink">Chưa có hội thoại nào</p>
+                <p className="text-sm font-semibold text-ink">{tr('chat.chua_co_hoi_thoai_nao')}</p>
                 <p className="text-xs leading-relaxed text-ink-soft">
-                  Mở trang sản phẩm và bấm «Chat với người bán» để bắt đầu.
+                  {tr('chat.mo_trang_san_pham_va_bam')}
                 </p>
               </div>
             ) : (
@@ -222,7 +223,7 @@ export function ChatPage() {
             <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
               <MessageCircle size={32} className="text-ink-soft/30" aria-hidden />
               <p className="text-sm font-medium text-ink-soft">
-                Chọn một hội thoại để bắt đầu trò chuyện
+                {tr('chat.chon_mot_hoi_thoai_de_bat')}
               </p>
             </div>
           ) : (
@@ -233,7 +234,7 @@ export function ChatPage() {
                   type="button"
                   className="btn btn--ghost btn--icon lg:hidden"
                   onClick={() => setParams({}, { replace: true })}
-                  aria-label="Quay lại danh sách"
+                  aria-label={tr('chat.quay_lai_danh_sach')}
                 >
                   <ArrowLeft size={18} aria-hidden />
                 </button>
@@ -256,9 +257,9 @@ export function ChatPage() {
               {/* tin nhắn */}
               <div className="flex-1 space-y-4 overflow-y-auto bg-paper-emit/40 px-4 py-4">
                 {messagesQuery.isPending ? (
-                  <p className="text-center text-sm text-ink-soft">Đang tải tin nhắn…</p>
+                  <p className="text-center text-sm text-ink-soft">{tr('chat.dang_tai_tin_nhan')}</p>
                 ) : messages.length === 0 ? (
-                  <p className="text-center text-sm text-ink-soft">Chưa có tin nhắn nào</p>
+                  <p className="text-center text-sm text-ink-soft">{tr('chat.chua_co_tin_nhan_nao')}</p>
                 ) : (
                   messages.map((m) => (
                     <MessageBubble
@@ -290,7 +291,7 @@ export function ChatPage() {
                   rows={1}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
-                  placeholder="Nhập tin nhắn…"
+                  placeholder={tr('chat.nhap_tin_nhan')}
                   maxLength={2000}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
@@ -301,7 +302,7 @@ export function ChatPage() {
                 />
                 <Button type="submit" loading={sendMutation.isPending} disabled={!text.trim()}>
                   <Send size={15} aria-hidden />
-                  Gửi
+                  {tr('chat.gui')}
                 </Button>
               </form>
             </>

@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
+import { tr } from '@/lib/i18n';
 /* ── Lightbox Modal ── */
 export interface LightboxProps {
   items: { type: 'image' | 'video'; src: string; poster?: string }[];
@@ -49,7 +50,7 @@ export function Lightbox({ items, startIndex, onClose }: LightboxProps) {
         type="button"
         onClick={onClose}
         className="absolute top-4 right-4 z-10 text-white/80 hover:text-white bg-black/40 rounded-full p-1.5 cursor-pointer"
-        aria-label="Đóng"
+        aria-label={tr('feed.dong')}
       >
         <X size={22} />
       </button>

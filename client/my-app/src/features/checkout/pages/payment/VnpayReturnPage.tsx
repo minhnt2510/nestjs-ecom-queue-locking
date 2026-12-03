@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
+import { tr } from '@/lib/i18n';
 
 /**
  * VNPAY redirects the browser here after checkout. In local development the
@@ -12,7 +13,7 @@ export function VnpayReturnPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const client = useQueryClient();
-  const [message] = useState('Đang kiểm tra và xác nhận trạng thái thanh toán…');
+  const [message] = useState(tr('checkout.dang_kiem_tra_va_xac_nhan'));
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);

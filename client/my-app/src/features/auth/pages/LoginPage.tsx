@@ -12,15 +12,16 @@ import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { GoogleButton } from '@/features/auth/components/GoogleButton';
 import { PORTALS, type Portal } from '@/features/auth/constants/portals';
+import { tr } from '@/lib/i18n';
 
 const loginSchema = z.object({
-  email: z.string().min(1, 'Vui lòng nhập email').email('Email không hợp lệ'),
-  password: z.string().min(6, 'Mật khẩu tối thiểu 6 ký tự'),
+  email: z.string().min(1, tr('auth.vui_long_nhap_email')).email(tr('auth.email_khong_hop_le')),
+  password: z.string().min(6, tr('auth.mat_khau_toi_thieu_6_ky')),
 });
 
 const otpLoginSchema = z.object({
-  email: z.string().min(1, 'Vui lòng nhập email').email('Email không hợp lệ'),
-  code: z.string().length(6, 'Mã OTP gồm 6 chữ số'),
+  email: z.string().min(1, tr('auth.vui_long_nhap_email')).email(tr('auth.email_khong_hop_le')),
+  code: z.string().length(6, tr('auth.ma_otp_gom_6_chu_so')),
 });
 
 type LoginForm = z.infer<typeof loginSchema>;
@@ -78,7 +79,7 @@ export function LoginPage({ portal = 'buyer' }: { portal?: Portal }) {
         },
         portal,
       );
-      toast.success('Đăng nhập thành công!');
+      toast.success(tr('auth.dang_nhap_thanh_cong'));
     } catch {
       // Error is handled in context
     }
@@ -97,7 +98,7 @@ export function LoginPage({ portal = 'buyer' }: { portal?: Portal }) {
         type: 'LOGIN_OTP',
       });
       setOtpCooldown(60);
-      toast.success(`Mã OTP đã được gửi đến ${email}. Hãy kiểm tra hòm thư của bạn!`);
+      toast.success(tr('auth.ma_otp_da_duoc_gui_den_2', { email: email }));
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {
@@ -125,7 +126,7 @@ export function LoginPage({ portal = 'buyer' }: { portal?: Portal }) {
               : 'text-ink-soft hover:text-ink'
           }`}
         >
-          Mật khẩu
+          {tr('auth.mat_khau')}
         </button>
         <button
           type="button"
@@ -136,7 +137,7 @@ export function LoginPage({ portal = 'buyer' }: { portal?: Portal }) {
               : 'text-ink-soft hover:text-ink'
           }`}
         >
-          Mã OTP Email
+          {tr('auth.ma_otp_email')}
         </button>
       </div>
 
@@ -157,7 +158,7 @@ export function LoginPage({ portal = 'buyer' }: { portal?: Portal }) {
 
           <div>
             <Field
-              label="Mật khẩu"
+              label={tr('auth.mat_khau')}
               type="password"
               autoComplete="current-password"
               placeholder="••••••"
@@ -169,13 +170,13 @@ export function LoginPage({ portal = 'buyer' }: { portal?: Portal }) {
                 to="/forgot-password"
                 className="text-xs text-accent hover:underline font-medium"
               >
-                Quên mật khẩu?
+                {tr('auth.quen_mat_khau_2')}
               </Link>
             </div>
           </div>
 
           <Button type="submit" wide loading={isSubmitting} className="mt-1">
-            Đăng nhập
+            {tr('auth.dang_nhap')}
           </Button>
         </form>
       ) : (
@@ -186,7 +187,7 @@ export function LoginPage({ portal = 'buyer' }: { portal?: Portal }) {
         >
           <div className="field">
             <label className="field-label" htmlFor="otp-email-input">
-              Email tài khoản
+              {tr('auth.email_tai_khoan')}
             </label>
             <div className="flex gap-2 items-stretch">
               <input
@@ -205,10 +206,10 @@ export function LoginPage({ portal = 'buyer' }: { portal?: Portal }) {
                 className="btn btn--ghost shrink-0 text-xs px-4"
               >
                 {sendingOtp
-                  ? 'Đang gửi mã...'
+                  ? tr('auth.dang_gui_ma')
                   : otpCooldown > 0
-                  ? `Gửi lại (${otpCooldown}s)`
-                  : 'Nhận mã OTP'}
+                  ? tr('auth.gui_lai_s_2', { otpCooldown: otpCooldown })
+                  : tr('auth.nhan_ma_otp')}
               </button>
             </div>
             {otpErrors.email && (
@@ -220,7 +221,7 @@ export function LoginPage({ portal = 'buyer' }: { portal?: Portal }) {
           </div>
 
           <Field
-            label="Mã OTP (6 chữ số)"
+            label={tr('auth.ma_otp_6_chu_so')}
             type="text"
             autoComplete="one-time-code"
             placeholder="123456"
@@ -229,7 +230,7 @@ export function LoginPage({ portal = 'buyer' }: { portal?: Portal }) {
           />
 
           <Button type="submit" wide loading={otpSubmitting} className="mt-1">
-            Đăng nhập bằng mã OTP
+            {tr('auth.dang_nhap_bang_ma_otp')}
           </Button>
         </form>
       )}
@@ -239,7 +240,7 @@ export function LoginPage({ portal = 'buyer' }: { portal?: Portal }) {
         <>
           <div className="mt-6 flex items-center gap-3" aria-hidden>
             <span className="h-px flex-1 bg-line" />
-            <span className="text-xs text-ink-soft">hoặc</span>
+            <span className="text-xs text-ink-soft">{tr('auth.hoac')}</span>
             <span className="h-px flex-1 bg-line" />
           </div>
           <div className="mt-4">
@@ -250,12 +251,12 @@ export function LoginPage({ portal = 'buyer' }: { portal?: Portal }) {
 
       {portal !== 'admin' && (
         <p className="mt-5 text-right text-sm text-ink-soft">
-          {portal === 'seller' ? 'Chưa có shop?' : 'Chưa có tài khoản?'}{' '}
+          {portal === 'seller' ? tr('auth.chua_co_shop') : tr('auth.chua_co_tai_khoan')}{' '}
           <Link
             to={portal === 'seller' ? '/register-seller' : '/register'}
             className="font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
           >
-            {portal === 'seller' ? 'Đăng ký bán hàng' : 'Đăng ký'}
+            {portal === 'seller' ? tr('auth.dang_ky_ban_hang') : tr('auth.dang_ky')}
           </Link>
         </p>
       )}

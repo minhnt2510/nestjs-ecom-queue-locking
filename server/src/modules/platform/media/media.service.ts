@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { mkdir, writeFile, unlink } from 'fs/promises';
 import { dirname, extname, join } from 'path';
 import { randomUUID } from 'crypto';
+import { Readable } from 'stream';
 import { MessageService } from '../../../core/messages/messages.js';
 import { S3Service } from './services/s3.service.js';
 
@@ -107,6 +108,27 @@ export class MediaService {
       results.push({ url, key, kind: vid ? 'video' : 'image' });
     }
     return { files: results };
+  }
+
+  /**
+   * Đọc file người dùng đã tải lên S3. Chỉ nhận khóa do hệ thống sinh ra
+   * (năm/tháng/uuid.ext hoặc evidence/năm/tháng/uuid.ext), không cho đọc tùy ý trong bucket.
+   */
+  async readFile(key: string) {
+    if (!/^(evidence\/)?\d{4}\/\d{2}\/[0-9a-f-]{36}\.[a-z0-9]{2,5}$/.test(key))
+      return null;
+    if (!this.s3Service.isConfigured) return null;
+    try {
+      const obj = await this.s3Service.getObject(key);
+      if (!obj.Body) return null;
+      return {
+        body: obj.Body as Readable,
+        contentType: obj.ContentType ?? 'application/octet-stream',
+        contentLength: obj.ContentLength,
+      };
+    } catch {
+      return null;
+    }
   }
 
   async deleteFile(key: string) {

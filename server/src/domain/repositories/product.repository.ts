@@ -30,7 +30,7 @@ export class ProductRepository {
           attributes: data.attributes ?? {},
           isPublic: data.isPublic,
           seller: { connect: { id: data.ownerId } },
-          brand: { connect: { id: data.brandId } },
+          ...(data.brandId ? { brand: { connect: { id: data.brandId } } } : {}),
           categoryIds: data.categoryIds,
           variants: toStoredVariants(
             data.variants,
@@ -75,7 +75,12 @@ export class ProductRepository {
           attributes: data.attributes,
           isPublic: data.isPublic,
           moderationStatus: data.moderationStatus,
-          brand: data.brandId ? { connect: { id: data.brandId } } : undefined,
+          brand:
+            data.brandId === null
+              ? { disconnect: true }
+              : data.brandId
+                ? { connect: { id: data.brandId } }
+                : undefined,
           categoryIds: data.categoryIds,
         },
       });

@@ -1,5 +1,6 @@
 import { Sparkles, Store } from 'lucide-react';
 import { useFeaturedSocialSellers, type ExploreSellerItem } from '@/features/feed/api/feed';
+import { tr } from '@/lib/i18n';
 
 interface ArtisanStoryReelProps {
   selectedSellerId?: number | null;
@@ -35,7 +36,7 @@ export function ArtisanStoryReel({
         <div className="flex items-center gap-2">
           <Sparkles size={14} className="text-accent" />
           <h2 className="text-xs font-bold uppercase tracking-wider text-ink">
-            Nhật Ký Xưởng Chế Tác & Nhà Mốt
+            {tr('feed.nhat_ky_xuong_che_tac_nha')}
           </h2>
         </div>
         {selectedSellerId && (
@@ -44,7 +45,7 @@ export function ArtisanStoryReel({
             onClick={() => onSelectSeller(null)}
             className="text-[11px] font-semibold text-accent hover:underline cursor-pointer"
           >
-            Xem tất cả xưởng
+            {tr('feed.xem_tat_ca_xuong')}
           </button>
         )}
       </div>
@@ -70,10 +71,10 @@ export function ArtisanStoryReel({
               selectedSellerId === null ? 'text-accent' : 'text-ink'
             }`}
           >
-            Tất cả
+            {tr('feed.tat_ca')}
           </span>
           <span className="text-[9px] text-ink-soft -mt-1 uppercase tracking-wider">
-            Bảng tin
+            {tr('feed.bang_tin')}
           </span>
         </button>
 
@@ -83,7 +84,7 @@ export function ArtisanStoryReel({
           const avatarUrl = seller.shop?.logo || seller.avatar;
           const shopName = seller.shop?.name || seller.name;
           const craftDesc =
-            seller.shop?.description?.split('•')[0]?.trim() || 'Thủ công';
+            seller.shop?.description?.split('•')[0]?.trim() || tr('feed.thu_cong');
 
           return (
             <button
@@ -91,7 +92,7 @@ export function ArtisanStoryReel({
               type="button"
               onClick={() => onSelectSeller(isSelected ? null : seller.id)}
               className="flex flex-col items-center gap-1.5 shrink-0 group cursor-pointer"
-              title={`Xem bài đăng từ ${shopName}`}
+              title={tr('feed.xem_bai_dang_tu', { shopName: shopName })}
             >
               <div
                 className={`relative h-15 w-15 sm:h-16 sm:w-16 rounded-full p-0.5 transition-all ${

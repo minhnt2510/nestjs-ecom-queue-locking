@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
-import { PLATFORM_PAID_METHODS } from '../../ordering/payment/gateways/vietqr.js';
 import {
   PAYMENT_INCLUDE,
   refundSummary,
@@ -20,8 +19,6 @@ import {
 
 /** Đơn đã giao quá ngần này phút mà ví chưa có doanh thu mới tính là lệch (job ghi bù chạy 5 phút/lần). */
 const REVENUE_GRACE_MINUTES = 15;
-/** Khoản hoàn COD shop chưa chuyển quá ngần này ngày thì nhắc admin. */
-const COD_REFUND_OVERDUE_DAYS = 3;
 
 /**
  * Trang đối soát của admin: chạy các phép kiểm chỉ đọc trên ví, doanh thu, thanh toán VNPAY và hoàn tiền.
@@ -39,7 +36,6 @@ export class ReconciliationService {
       this.missingRevenue(),
       this.vnpayPayments(),
       this.pendingVnpayRefunds(),
-      this.overdueCodRefunds(),
       this.withdrawalLedger(),
       this.overduePayouts(),
     ]);
@@ -207,18 +203,16 @@ export class ReconciliationService {
     };
   }
 
-  /** Khoản hoàn còn chờ chuyển: trả hàng đã duyệt hoàn chưa có mã CK, và giao dịch cần hoàn do hủy đơn. */
-  private async pendingRefunds(platform: boolean, before?: Date) {
-    const methods = [...PLATFORM_PAID_METHODS];
+  /**
+   * Khoản hoàn sàn còn phải chuyển: trả hàng đã ghi hoàn chưa có mã CK (mọi phương thức, kể cả COD,
+   * vì sàn là bên hoàn tiền), và giao dịch VNPAY/VietQR cần hoàn do hủy đơn.
+   */
+  private async pendingRefunds() {
     const returns = await this.prisma.returnRequest.findMany({
       where: {
         status: 'REFUNDED',
         refundRef: null,
         refundAmount: { gt: 0 },
-        ...(before ? { updatedAt: { lt: before } } : {}),
-        order: {
-          paymentMethod: platform ? { in: methods } : { notIn: methods },
-        },
       },
       select: { id: true, orderId: true, refundAmount: true, updatedAt: true },
       orderBy: { updatedAt: 'asc' },
@@ -234,33 +228,31 @@ export class ReconciliationService {
       amount: r.refundAmount,
       createdAt: r.updatedAt,
     }));
-    if (platform) {
-      const intents = await this.prisma.paymentIntent.findMany({
-        where: { status: 'REFUND_REQUIRED' },
-        include: PAYMENT_INCLUDE,
-        orderBy: { updatedAt: 'asc' },
+    const intents = await this.prisma.paymentIntent.findMany({
+      where: { status: 'REFUND_REQUIRED' },
+      include: PAYMENT_INCLUDE,
+      orderBy: { updatedAt: 'asc' },
+    });
+    for (const p of intents) {
+      const sum = refundSummary(p);
+      rows.push({
+        orderId: sum.refundOrderIds[0] ?? null,
+        returnId: null,
+        amount: sum.refundAmount,
+        createdAt: p.updatedAt,
       });
-      for (const p of intents) {
-        const sum = refundSummary(p);
-        rows.push({
-          orderId: sum.refundOrderIds[0] ?? null,
-          returnId: null,
-          amount: sum.refundAmount,
-          createdAt: p.updatedAt,
-        });
-      }
-      rows.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
     }
+    rows.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
     return rows;
   }
 
   private async pendingVnpayRefunds(): Promise<ReconcileCheck> {
-    const rows = await this.pendingRefunds(true);
+    const rows = await this.pendingRefunds();
     return {
       key: 'vnpay-refund-pending',
-      title: 'Hoàn tiền VNPAY / VietQR chờ sàn chuyển',
+      title: 'Khoản hoàn chờ sàn chuyển',
       description:
-        'Đơn thanh toán trực tuyến bị hủy/trả: sàn hoàn qua cổng VNPAY hoặc chuyển khoản lại cho người mua (VietQR) rồi đánh dấu đã hoàn. Cũ nhất xếp trước.',
+        'Trả hàng (mọi phương thức, kể cả COD) và đơn VNPAY/VietQR bị hủy: sàn hoàn qua cổng VNPAY hoặc chuyển khoản cho người mua rồi đánh dấu đã hoàn. Cũ nhất xếp trước.',
       severity: 'TODO',
       count: rows.length,
       amount: rows.reduce((s, r) => s + r.amount, 0),
@@ -272,25 +264,6 @@ export class ReconciliationService {
             : 'Giao dịch không có đơn',
         detail: `${r.amount.toLocaleString('vi-VN')}đ, chờ từ ${r.createdAt.toLocaleString('vi-VN')}`,
         link: r.returnId ? `/admin/returns/${r.returnId}` : '/admin/payments',
-      })),
-    };
-  }
-
-  private async overdueCodRefunds(): Promise<ReconcileCheck> {
-    const before = new Date(Date.now() - COD_REFUND_OVERDUE_DAYS * 86_400_000);
-    const rows = await this.pendingRefunds(false, before);
-    return {
-      key: 'cod-refund-overdue',
-      title: `Hoàn tiền COD shop chưa chuyển quá ${COD_REFUND_OVERDUE_DAYS} ngày`,
-      description:
-        'Đơn COD trả hàng: shop tự chuyển khoản cho người mua. Quá hạn thì sàn nên nhắc shop.',
-      severity: 'TODO',
-      count: rows.length,
-      amount: rows.reduce((s, r) => s + r.amount, 0),
-      items: rows.slice(0, MAX_ITEMS).map((r) => ({
-        label: `Trả hàng #${r.returnId} · đơn #${r.orderId}`,
-        detail: `${r.amount.toLocaleString('vi-VN')}đ, chờ từ ${r.createdAt.toLocaleString('vi-VN')}`,
-        link: r.returnId ? `/admin/returns/${r.returnId}` : null,
       })),
     };
   }

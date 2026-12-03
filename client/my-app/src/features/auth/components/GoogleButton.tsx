@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { authControllerGetGoogleAuthUrl } from '@/api/hooks';
 import { errorMessage } from '@/features/auth/context/AuthContext';
+import { tr } from '@/lib/i18n';
 
 /** Nút đăng nhập Google — lấy authorize-url từ BE rồi redirect qua Google. */
 export function GoogleButton() {
@@ -32,7 +33,7 @@ export function GoogleButton() {
       className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-md border border-line-strong bg-white text-sm font-semibold text-ink transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-60"
     >
       <GoogleMark aria-hidden />
-      {loading ? 'Đang kết nối…' : 'Đăng nhập bằng Google'}
+      {loading ? tr('auth.dang_ket_noi') : tr('auth.dang_nhap_bang_google')}
     </button>
   );
 }

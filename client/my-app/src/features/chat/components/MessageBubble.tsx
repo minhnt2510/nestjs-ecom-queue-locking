@@ -17,6 +17,7 @@ import {
   type ChatControllerMessages200DataItem
 } from '@/api/hooks';
 import { imageUrl } from '@/utils/format';
+import { tr } from '@/lib/i18n';
 
 export function Avatar({ name, avatar, className }: { name: string; avatar: string | null; className?: string }) {
   return avatar ? (
@@ -43,11 +44,11 @@ export function timeLabel(iso: string | null): string {
 }
 
 export function lastMessagePreview(m: ChatControllerMessages200DataItem | null): string {
-  if (!m) return 'Chưa có tin nhắn';
+  if (!m) return tr('chat.chua_co_tin_nhan');
   if (m.content) return m.content;
-  if (m.imageUrl) return '[Ảnh]';
-  if (m.voucherCode) return '[Mã giảm giá]';
-  if (m.productId) return '[Sản phẩm]';
+  if (m.imageUrl) return tr('chat.anh');
+  if (m.voucherCode) return tr('chat.ma_giam_gia');
+  if (m.productId) return tr('chat.san_pham');
   return '';
 }
 
@@ -69,7 +70,7 @@ export function MessageBubble({
   const copyVoucher = async () => {
     if (!message.voucherCode) return;
     await navigator.clipboard.writeText(message.voucherCode);
-    toast.success(`Đã sao chép mã ${message.voucherCode}`);
+    toast.success(tr('chat.da_sao_chep_ma', { voucherCode: message.voucherCode }));
   };
 
   // Tự động thêm sản phẩm vào giỏ hàng và áp dụng voucher khi Buyer bấm Mua ngay
@@ -95,7 +96,7 @@ export function MessageBubble({
           await queryClient.invalidateQueries({
             queryKey: getCartControllerGetCartQueryKey(),
           });
-          toast.success('Đã thêm sản phẩm vào giỏ hàng và áp dụng mã voucher!');
+          toast.success(tr('chat.da_them_san_pham_vao_gio'));
         }
       }
     } catch (err) {
@@ -121,7 +122,7 @@ export function MessageBubble({
         {message.content && <p className="whitespace-pre-wrap break-words">{message.content}</p>}
 
         {message.imageUrl && (
-          <img src={message.imageUrl} alt="Ảnh" className="mt-1 max-h-64 rounded-sm object-cover" />
+          <img src={message.imageUrl} alt={tr('chat.anh_2')} className="mt-1 max-h-64 rounded-sm object-cover" />
         )}
 
         {/* Khối Thẻ Voucher Độc Quyền (kèm nút Mua ngay cho Buyer) */}
@@ -130,10 +131,10 @@ export function MessageBubble({
             <div className="flex items-center justify-between gap-2 border-b border-success/30 pb-2">
               <span className="flex items-center gap-1.5 text-xs font-bold text-success">
                 <Percent size={14} className="text-success" />
-                Mã Giảm Giá Độc Quyền Chốt Deal
+                {tr('chat.ma_giam_gia_doc_quyen_chot')}
               </span>
               <span className="rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-extrabold text-success">
-                {isSeller ? 'Đã cấp cho khách' : 'Dành riêng cho bạn'}
+                {isSeller ? tr('chat.da_cap_cho_khach') : tr('chat.danh_rieng_cho_ban')}
               </span>
             </div>
 
@@ -146,10 +147,10 @@ export function MessageBubble({
                   type="button"
                   onClick={copyVoucher}
                   className="flex items-center gap-1 rounded-md border border-line bg-white px-2.5 py-1 text-xs font-semibold text-ink-soft hover:bg-paper-emit transition-colors"
-                  title="Sao chép mã"
+                  title={tr('chat.sao_chep_ma')}
                 >
                   <Copy size={13} />
-                  Sao chép
+                  {tr('chat.sao_chep')}
                 </button>
                 {/* CHỈ BUYER MỚI ĐƯỢC MUA HÀNG - SELLER KHÔNG ĐƯỢC MUA */}
                 {!isSeller && (
@@ -162,12 +163,12 @@ export function MessageBubble({
                     {addingToCart ? (
                       <>
                         <Loader2 size={13} className="animate-spin" />
-                        Đang xử lý…
+                        {tr('chat.dang_xu_ly')}
                       </>
                     ) : (
                       <>
                         <ShoppingBag size={13} />
-                        Áp dụng & Mua ngay
+                        {tr('chat.ap_dung_mua_ngay')}
                       </>
                     )}
                   </button>
@@ -188,7 +189,7 @@ export function MessageBubble({
             )}
           >
             <ShoppingBag size={14} aria-hidden />
-            <span>{isSeller ? `Quản lý sản phẩm #${message.productId}` : `Xem sản phẩm #${message.productId}`}</span>
+            <span>{isSeller ? tr('chat.quan_ly_san_pham', { productId: message.productId }) : tr('chat.xem_san_pham', { productId: message.productId })}</span>
             <ExternalLink size={12} className="ml-auto opacity-70" aria-hidden />
           </Link>
         )}
@@ -196,7 +197,7 @@ export function MessageBubble({
       </div>
       <div className="mt-1 flex items-center gap-2 px-1 text-[11px] text-ink-soft">
         <span>{timeLabel(message.createdAt)}</span>
-        {mine && message.readAt && <span className="text-accent">Đã xem</span>}
+        {mine && message.readAt && <span className="text-accent">{tr('chat.da_xem')}</span>}
       </div>
     </div>
   );

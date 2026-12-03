@@ -23,9 +23,10 @@ import { VnpayReturnPage } from '@/features/checkout/pages/payment/VnpayReturnPa
 import { OrdersPage } from '@/features/orders/pages/OrdersPage';
 import { OrderDetailPage } from '@/features/orders/pages/OrderDetailPage';
 import { ReturnRedirectPage } from '@/features/orders/pages/ReturnRedirectPage';
-import { ProductsPage } from '@/features/catalog/pages/ProductsPage';
 import { ProductDetailPage } from '@/features/catalog/pages/ProductDetailPage';
 import { HomePage } from '@/features/home/pages/HomePage';
+import { StorePage } from '@/features/home/pages/StorePage';
+import { RedirectKeepQuery } from '@/app/router/RedirectKeepQuery';
 import { WishlistPage } from '@/features/catalog/pages/WishlistPage';
 import { MyReviewsPage } from '@/features/reviews/pages/MyReviewsPage';
 import { ChatPage } from '@/features/chat/pages/ChatPage';
@@ -54,14 +55,13 @@ import { AdminNotificationsPage } from '@/features/admin/pages/system/AdminNotif
 import { AdminLayout } from '@/features/admin/layouts/AdminLayout';
 import { SellerShopSettingsPage } from '@/features/seller/pages/settings/SellerShopSettingsPage';
 import { SellerAiPage } from '@/features/seller/pages/ai/SellerAiPage';
-import { ShopsPage } from '@/features/storefront/pages/ShopsPage';
 import { ShopFrontPage } from '@/features/storefront/pages/ShopFrontPage';
 import { FeedPage } from '@/features/feed/pages/FeedPage';
 import { OrderVerifyPage } from '@/features/orders/pages/OrderVerifyPage';
 import { PolicyPage } from '@/features/info/pages/PolicyPage';
 import { AdminReturnsPage } from '@/features/admin/pages/returns/AdminReturnsPage';
 import { AdminReturnDetailPage } from '@/features/admin/pages/returns/AdminReturnDetailPage';
-import { ExploreSellerPage } from '@/features/feed/pages/ExploreSellerPage';
+import { ShopsPage } from '@/features/storefront/pages/ShopsPage';
 import { SellerPostsPage } from '@/features/seller/pages/marketing/SellerPostsPage';
 import { VoucherPage } from '@/features/events/pages/VoucherPage';
 import { FlashSalePage } from '@/features/events/pages/FlashSalePage';
@@ -86,14 +86,16 @@ export const router = createBrowserRouter([
         children: [
           // public browsing — catalog endpoints are public on the BE
           { index: true, element: <WelcomeGate><HomePage /></WelcomeGate> },
-          { path: 'products', element: <ProductsPage /> },
+          { path: 'store', element: <StorePage /> },
+          // link cũ: trang danh sách sản phẩm đã gộp vào Sàn Mua Sắm
+          { path: 'products', element: <RedirectKeepQuery to="/store" /> },
           { path: 'products/:id', element: <ProductDetailPage /> },
           { path: 'shops', element: <ShopsPage /> },
           { path: 'shop/:id', element: <ShopFrontPage /> },
           { path: 'feed', element: <FeedPage /> },
           { path: 'verify/order/:id', element: <OrderVerifyPage /> },
           { path: 'chinh-sach/:slug', element: <PolicyPage /> },
-          { path: 'explore', element: <ExploreSellerPage /> },
+          { path: 'explore', element: <RedirectKeepQuery to="/shops" /> },
           { path: 'events/voucher', element: <VoucherPage /> },
           { path: 'events/flash-sale', element: <FlashSalePage /> },
           { path: 'events/zero-fee', element: <ZeroFeePage /> },

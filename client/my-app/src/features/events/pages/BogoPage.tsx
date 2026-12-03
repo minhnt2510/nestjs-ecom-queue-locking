@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Gift, Sparkles, ArrowRight } from "lucide-react";
 import { useProductControllerFindAll } from "@/api/hooks";
 import { formatVND, imageUrl } from "@/utils/format";
+import { tr } from '@/lib/i18n';
 
 const firstSkuImage = (skus: unknown) =>
   Array.isArray(skus)
@@ -22,16 +23,16 @@ export function BogoPage() {
           <div className="md:w-1/2 text-center md:text-left mb-8 md:mb-0">
             <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-1.5 rounded-full text-sm font-semibold uppercase tracking-wider mb-6">
               <Sparkles size={16} />
-              Ưu đãi đặc biệt
+              {tr('events.uu_dai_dac_biet')}
             </div>
             <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-4 drop-shadow-md">
-              MUA 1 TẶNG 1
+              {tr('events.mua_1_tang_1')}
             </h1>
             <p className="text-xl md:text-2xl font-medium opacity-90 max-w-md drop-shadow-sm mb-8">
-              Deal chồng deal, quà chồng quà. Săn ngay kẻo lỡ!
+              {tr('events.deal_chong_deal_qua_chong_qua')}
             </p>
             <button className="bg-white text-accent font-bold px-8 py-3 rounded-full shadow-lg hover:bg-paper-emit transition-colors transform hover:scale-105 duration-200">
-              Khám phá ngay
+              {tr('events.kham_pha_ngay')}
             </button>
           </div>
           <div className="md:w-1/2 flex justify-center relative">
@@ -47,8 +48,8 @@ export function BogoPage() {
       <div className="max-w-7xl mx-auto px-4 mt-16">
         <div className="flex flex-col md:flex-row justify-between items-end mb-8 gap-4">
           <div>
-            <h2 className="text-3xl font-bold text-ink mb-2">Deal Mua 1 Tặng 1</h2>
-            <p className="text-ink-soft text-lg">Chỉ áp dụng cho các sản phẩm trong danh sách này</p>
+            <h2 className="text-3xl font-bold text-ink mb-2">{tr('events.deal_mua_1_tang_1')}</h2>
+            <p className="text-ink-soft text-lg">{tr('events.chi_ap_dung_cho_cac_san')}</p>
           </div>
         </div>
 
@@ -68,7 +69,7 @@ export function BogoPage() {
               <div key={product.id} className="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all border border-line group flex flex-col overflow-hidden">
                 <div className="relative">
                   <div className="absolute top-3 left-3 bg-accent text-white text-xs font-black px-3 py-1.5 rounded-full z-10 shadow-md transform -rotate-6 group-hover:rotate-0 transition-transform">
-                    MUA 1 TẶNG 1
+                    {tr('events.mua_1_tang_1')}
                   </div>
                   <Link to={`/products/${product.id}`} className="block aspect-square overflow-hidden bg-paper-emit">
                     <img
@@ -96,13 +97,13 @@ export function BogoPage() {
                     <div className="bg-accent-soft rounded-xl p-3 mb-4 flex items-start gap-2 border border-accent/30">
                       <Gift className="w-5 h-5 text-accent shrink-0 mt-0.5" />
                       <div className="text-sm">
-                        <span className="text-accent font-semibold block mb-0.5">Quà tặng kèm:</span>
-                        <span className="text-accent/80">Cùng loại hoặc sản phẩm trị giá tương đương</span>
+                        <span className="text-accent font-semibold block mb-0.5">{tr('events.qua_tang_kem')}</span>
+                        <span className="text-accent/80">{tr('events.cung_loai_hoac_san_pham_tri')}</span>
                       </div>
                     </div>
                     
                     <Link to={`/products/${product.id}`} className="w-full btn bg-accent text-white hover:bg-accent border-transparent rounded-xl flex items-center justify-center gap-2">
-                      Chọn mua ngay
+                      {tr('events.chon_mua_ngay')}
                       <ArrowRight size={16} />
                     </Link>
                   </div>

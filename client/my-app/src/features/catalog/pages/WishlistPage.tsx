@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Heart } from 'lucide-react';
 import { useWishlist } from '@/features/catalog/hooks/useWishlist';
 import { ProductCard } from '@/features/catalog/components/product/ProductCard';
+import { tr } from '@/lib/i18n';
 
 export function WishlistPage() {
   const { items, isPending } = useWishlist();
@@ -9,9 +10,9 @@ export function WishlistPage() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-        <h1 className="page-title">Sản phẩm yêu thích</h1>
+        <h1 className="page-title">{tr('catalog.san_pham_yeu_thich')}</h1>
         <span className="text-sm text-ink-soft">
-          {items.length > 0 ? `${items.length} sản phẩm` : ''}
+          {items.length > 0 ? tr('catalog.san_pham_2', { length: items.length }) : ''}
         </span>
       </div>
 
@@ -39,18 +40,17 @@ export function WishlistPage() {
             </span>
           </div>
           <p className="text-lg font-bold text-ink">
-            Danh sách yêu thích đang trống
+            {tr('catalog.danh_sach_yeu_thich_dang_trong')}
           </p>
           <p className="max-w-sm text-sm leading-relaxed text-ink-soft">
-            Nhấn vào biểu tượng trái tim trên mỗi sản phẩm để lưu lại — sàn sẽ
-            giữ chúng cho bạn xem lại bất cứ lúc nào.
+            {tr('catalog.nhan_vao_bieu_tuong_trai_tim')}
           </p>
           <div className="mt-2 flex flex-wrap justify-center gap-3">
-            <Link to="/products" className="btn btn--primary">
-              Khám phá sản phẩm
+            <Link to="/store" className="btn btn--primary">
+              {tr('catalog.kham_pha_san_pham')}
             </Link>
             <Link to="/" className="btn btn--ghost">
-              Về trang chủ
+              {tr('catalog.ve_trang_chu')}
             </Link>
           </div>
         </div>

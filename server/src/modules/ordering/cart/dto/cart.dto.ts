@@ -42,11 +42,13 @@ const cartItemResponseSchema = z.object({
         name: z.string(),
         shop: z.object({ name: z.string() }).nullable(),
       }),
-      brand: z.object({
-        id: z.number(),
-        name: z.string(),
-        logo: z.string().nullable(),
-      }),
+      brand: z
+        .object({
+          id: z.number(),
+          name: z.string(),
+          logo: z.string().nullable(),
+        })
+        .nullable(),
     }),
   }),
 });

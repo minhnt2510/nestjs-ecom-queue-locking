@@ -5,6 +5,7 @@ import {
 import { type CartItemView } from '@/features/checkout/hooks/useCart';
 import { getProductFallbackImage } from '@/components/common/ProductImage';
 import { formatVND } from '@/utils/format';
+import { tr } from '@/lib/i18n';
 
 /** Trích xuất ảnh đầu tiên của SKU trong giỏ hàng, fallback thông minh theo tên sản phẩm. */
 export /** Trích xuất ảnh đầu tiên của SKU trong giỏ hàng, fallback thông minh theo tên sản phẩm. */
@@ -28,8 +29,8 @@ export type Quote = CartControllerQuote200;
 export type Offer = CartControllerQuote200OffersItem;
 
 export function offerText(o: Offer): string {
-  const min = o.minOrderValue > 0 ? ` · đơn từ ${formatVND(o.minOrderValue)}` : '';
-  if (o.kind === 'AMOUNT') return `Giảm ${formatVND(o.amount ?? 0)}${min}`;
-  if (o.kind === 'FREESHIP') return `Freeship${o.maxDiscount ? ` tối đa ${formatVND(o.maxDiscount)}` : ''}${min}`;
-  return `Giảm ${o.percent}%${o.maxDiscount ? ` tối đa ${formatVND(o.maxDiscount)}` : ''}${min}`;
+  const min = o.minOrderValue > 0 ? tr('checkout.don_tu', { v: formatVND(o.minOrderValue) }) : '';
+  if (o.kind === 'AMOUNT') return tr('checkout.giam', { v: formatVND(o.amount ?? 0), min: min });
+  if (o.kind === 'FREESHIP') return `Freeship${o.maxDiscount ? tr('checkout.toi_da', { v: formatVND(o.maxDiscount) }) : ''}${min}`;
+  return tr('checkout.giam_2', { percent: o.percent, v: o.maxDiscount ? tr('checkout.toi_da', { v: formatVND(o.maxDiscount) }) : '', min: min });
 }

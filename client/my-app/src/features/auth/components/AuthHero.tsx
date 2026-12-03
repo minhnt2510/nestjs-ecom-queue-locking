@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { tr } from '@/lib/i18n';
 
 interface AuthHeroProps {
   title: string;
@@ -22,7 +23,7 @@ export function AuthHero({
   lede,
   image,
   eyebrow,
-  statement = 'Sàn công nghệ — tuyển chọn kỹ.',
+  statement = tr('auth.san_cong_nghe_tuyen_chon_ky'),
   children,
 }: AuthHeroProps) {
   return (
@@ -64,14 +65,14 @@ export function AuthHero({
       <div className="relative z-10 mx-auto flex min-h-svh w-full max-w-7xl items-center px-4 py-16 lg:px-8">
         <div className="w-full max-w-md">
           <div className="flex items-center justify-between gap-4">
-            <Link to="/welcome" className="logo logo--light" aria-label="Vendaria — giới thiệu">
+            <Link to="/welcome" className="logo logo--light" aria-label={tr('auth.vendaria_gioi_thieu')}>
               Vendaria<span className="period period--light" aria-hidden />
             </Link>
             <Link
               to="/welcome#portals"
               className="text-xs font-medium text-white/60 transition-colors hover:text-white"
             >
-              ← Chọn cổng khác
+              {tr('auth.chon_cong_khac')}
             </Link>
           </div>
 
@@ -87,7 +88,7 @@ export function AuthHero({
           </div>
 
           <p className="mt-6 text-xs text-white/45">
-            Khóa luận tốt nghiệp — NestJS · Prisma · React
+            {tr('auth.khoa_luan_tot_nghiep_nestjs_prisma')}
           </p>
         </div>
       </div>

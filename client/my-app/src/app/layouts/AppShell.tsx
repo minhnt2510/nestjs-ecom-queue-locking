@@ -26,9 +26,9 @@ import { Dropdown, DropdownItem } from "@/components/ui/Dropdown";
 import { imageUrl } from "@/utils/format";
 import { NotificationDropdown } from "@/app/layouts/components/NotificationDropdown";
 import { useTranslation } from "react-i18next";
-import type { Language } from "@/lib/i18n";
 import { NavigationMenu } from "@/app/layouts/components/NavigationMenu";
 import { AiShoppingAssistant } from "@/features/assistant/components/AiShoppingAssistant";
+import { setLanguage, tr, type Language } from '@/lib/i18n';
 
 export function AppShell() {
   const { user, status, logout } = useAuth();
@@ -39,7 +39,6 @@ export function AppShell() {
   const [mobileNav, setMobileNav] = useState(false);
   const { t, i18n } = useTranslation();
   const language = i18n.language as Language;
-  const setLanguage = (lang: Language) => void i18n.changeLanguage(lang);
 
   const { count: cartCount } = useCart();
   const wishlistQuery = useWishlistControllerFindAll({
@@ -75,7 +74,7 @@ export function AppShell() {
     e.preventDefault();
     setShowShopDropdown(false);
     const q = keyword.trim();
-    navigate(q ? `/products?keyword=${encodeURIComponent(q)}` : "/products");
+    navigate(q ? `/store?keyword=${encodeURIComponent(q)}` : "/store");
     setMobileNav(false);
   };
 
@@ -84,15 +83,14 @@ export function AppShell() {
   };
 
   const navItems = [
-    { to: homePath, label: "Bảng Tin", end: true },
-    { to: "/?tab=store", label: "Sàn Mua Sắm", end: false },
-    { to: "/products", label: "Bộ Sưu Tập", end: false },
-    { to: "/shops", label: "Thương Hiệu", end: false },
-    { to: "/explore", label: "Khám Phá", end: false },
+    { to: homePath, label: tr('app.bang_tin'), end: true },
+    { to: "/store", label: tr('app.san_mua_sam'), end: false },
+    { to: "/shops", label: tr('app.gian_hang'), end: false },
+    { to: "/events/voucher", label: tr('app.uu_dai'), end: false },
     { to: "/orders", label: t("nav.orders"), end: false },
     ...(canAccessSeller
       ? [{ to: "/seller", label: t("nav.seller"), end: false }]
-      : [{ to: "/register-seller", label: "Bán hàng cùng sàn", end: false }]),
+      : [{ to: "/register-seller", label: tr('app.ban_hang_cung_san'), end: false }]),
     ...(isAdmin
       ? [{ to: "/admin", label: t("nav.admin"), end: false }]
       : []),
@@ -139,7 +137,7 @@ export function AppShell() {
             <div className="flex items-center gap-3">
               <span className="flex items-center gap-1.5 font-medium text-white">
                 <Truck size={13} className="text-white" aria-hidden />
-                <span>Miễn phí ship từ <strong className="font-bold">499k</strong></span>
+                <span>{tr('app.mien_phi_ship_tu')} <strong className="font-bold">499k</strong></span>
               </span>
               <span className="text-white/30">|</span>
               {isSeller ? (
@@ -148,7 +146,7 @@ export function AppShell() {
                     to="/seller"
                     className="font-semibold text-white transition-colors hover:text-white/80"
                   >
-                    Kênh bán
+                    {tr('app.kenh_ban')}
                   </Link>
                   {user?.shopName && (
                     <span className="text-white/60">({user.shopName})</span>
@@ -161,7 +159,7 @@ export function AppShell() {
                     to="/admin"
                     className="font-semibold text-white transition-colors hover:text-white/80"
                   >
-                    Quản trị hệ thống
+                    {tr('app.quan_tri_he_thong')}
                   </Link>
                   <span className="text-white/30">|</span>
                 </>
@@ -172,18 +170,18 @@ export function AppShell() {
                     className="flex items-center gap-1 font-semibold text-white transition-colors hover:text-white/80"
                   >
                     <Store size={12} className="text-white" />
-                    <span>Trở thành Người bán</span>
+                    <span>{tr('app.tro_thanh_nguoi_ban')}</span>
                   </Link>
                   <span className="text-white/30">|</span>
                 </>
               )}
               {isSeller ? (
                 <Link to="/seller/orders" className="hover:text-white transition-colors font-medium">
-                  Đơn hàng của Shop
+                  {tr('app.don_hang_cua_shop')}
                 </Link>
               ) : (
                 <Link to="/orders" className="hover:text-white transition-colors">
-                  Đơn hàng của tôi
+                  {tr('app.don_hang_cua_toi')}
                 </Link>
               )}
             </div>
@@ -191,7 +189,7 @@ export function AppShell() {
             {/* Right: Hotline, Notification, Help, Language */}
             <div className="flex items-center gap-3">
               <Link to="/welcome" className="hover:text-white transition-colors text-white/75">
-                Giới thiệu
+                {tr('app.gioi_thieu')}
               </Link>
               <span className="text-white/30">|</span>
               <a
@@ -204,18 +202,18 @@ export function AppShell() {
               <span className="text-white/30">|</span>
               <NotificationDropdown />
               <span className="text-white/30">|</span>
-              <span className="cursor-pointer hover:text-white transition-colors">Trợ Giúp</span>
+              <span className="cursor-pointer hover:text-white transition-colors">{tr('app.tro_giup')}</span>
               <span className="text-white/30">|</span>
               <div className="relative group">
                 <span className="cursor-pointer hover:text-white transition-colors">
-                  {language === 'vi' ? 'Tiếng Việt' : 'English'} ▾
+                  {language === 'vi' ? tr('app.tieng_viet') : 'English'} ▾
                 </span>
                 <div className="absolute right-0 top-full mt-0 hidden w-32 flex-col rounded-sm bg-white py-1 shadow-lg group-hover:flex z-50">
                   <button
                     className={clsx("px-4 py-2 text-left text-sm text-ink hover:bg-paper-emit", language === 'vi' && "font-bold text-accent")}
                     onClick={() => setLanguage('vi')}
                   >
-                    Tiếng Việt
+                    {tr('app.tieng_viet')}
                   </button>
                   <button
                     className={clsx("px-4 py-2 text-left text-sm text-ink hover:bg-paper-emit", language === 'en' && "font-bold text-accent")}
@@ -236,13 +234,13 @@ export function AppShell() {
             <Link
               to={homePath}
               className="group flex flex-col justify-center shrink-0 tracking-[0.2em]"
-              aria-label="Vendaria — trang chủ"
+              aria-label={tr('app.vendaria_trang_chu')}
             >
               <span className="font-display text-2xl font-bold text-ink leading-tight tracking-[0.22em] group-hover:text-accent transition-colors">
                 VENDARIA
               </span>
               <span className="text-[9px] tracking-[0.35em] text-ink-soft/75 font-semibold -mt-0.5">
-                SÀN MUA SẮM
+                {tr('app.san_mua_sam_2')}
               </span>
             </Link>
           </div>
@@ -289,7 +287,7 @@ export function AppShell() {
                     <Store size={16} />
                   </div>
                   <span className="text-sm font-medium text-ink">
-                    Tìm shop "<span className="text-accent">{keyword}</span>"
+                    {tr('app.tim_shop')}<span className="text-accent">{keyword}</span>"
                   </span>
                 </Link>
               </div>
@@ -302,7 +300,7 @@ export function AppShell() {
               <Link
                 to="/wishlist"
                 className="relative inline-flex items-center p-2 text-ink transition-colors hover:text-accent"
-                aria-label={`Sản phẩm yêu thích${wishlistCount ? `, ${wishlistCount} sản phẩm` : ""}`}
+                aria-label={tr('app.san_pham_yeu_thich', { v: wishlistCount ? tr('app.san_pham', { wishlistCount: wishlistCount }) : "" })}
               >
                 <Heart size={22} aria-hidden />
                 {wishlistCount > 0 && (
@@ -316,7 +314,7 @@ export function AppShell() {
               <Link
                 to={isSeller ? "/seller/chat" : "/chat"}
                 className="relative inline-flex items-center p-2 text-ink transition-colors hover:text-accent"
-                aria-label={`Tin nhắn${chatUnread ? `, ${chatUnread} tin chưa đọc` : ""}`}
+                aria-label={tr('app.tin_nhan', { v: chatUnread ? tr('app.tin_chua_doc', { chatUnread: chatUnread }) : "" })}
               >
                 <MessageCircle size={22} aria-hidden />
                 {chatUnread > 0 && (
@@ -330,7 +328,7 @@ export function AppShell() {
               <Link
                 to="/cart"
                 className="relative inline-flex items-center gap-1.5 p-2 text-ink transition-colors hover:text-accent"
-                aria-label={`Giỏ hàng${cartCount ? `, ${cartCount} sản phẩm` : ""}`}
+                aria-label={tr('app.gio_hang', { v: cartCount ? tr('app.san_pham_2', { cartCount: cartCount }) : "" })}
               >
                 <ShoppingCart size={22} aria-hidden />
                 <span className="hidden text-sm font-medium lg:inline"></span>
@@ -351,7 +349,7 @@ export function AppShell() {
                       open && "bg-paper-emit",
                     )}
                     onClick={toggle}
-                    aria-label="Menu tài khoản"
+                    aria-label={tr('app.menu_tai_khoan')}
                     aria-expanded={open}
                   >
                     {user?.avatar ? (
@@ -372,24 +370,24 @@ export function AppShell() {
                   <>
                     <div className="border-b border-line px-4 py-3">
                       <p className="truncate text-sm font-semibold text-ink">
-                        {user?.name || "Tài khoản"}
+                        {user?.name || tr('app.tai_khoan')}
                       </p>
                       <p className="truncate text-xs text-ink-soft">
                         {user?.email}
                       </p>
                       {isAdmin && (
                         <span className="mt-1.5 inline-block rounded-sm bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
-                          Quản trị viên
+                          {tr('app.quan_tri_vien')}
                         </span>
                       )}
                       {isSeller && (
                         <span className="mt-1.5 inline-block rounded-sm bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
-                          Người bán{user?.shopName ? ` · ${user.shopName}` : ""}
+                          {tr('app.nguoi_ban')}{user?.shopName ? ` · ${user.shopName}` : ""}
                         </span>
                       )}
                       {isBuyer && (
                         <span className="mt-1.5 inline-block rounded-sm bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
-                          Thành viên
+                          {tr('app.thanh_vien')}
                         </span>
                       )}
                     </div>
@@ -402,7 +400,7 @@ export function AppShell() {
                         navigate("/profile");
                       }}
                     >
-                      Tài khoản của tôi
+                      {tr('app.tai_khoan_cua_toi')}
                     </DropdownItem>
                     <DropdownItem
                       icon={
@@ -417,7 +415,7 @@ export function AppShell() {
                         navigate("/orders");
                       }}
                     >
-                      Đơn mua
+                      {tr('app.don_mua')}
                     </DropdownItem>
                     <DropdownItem
                       icon={
@@ -432,7 +430,7 @@ export function AppShell() {
                         navigate("/reviews/mine");
                       }}
                     >
-                      Đánh giá của tôi
+                      {tr('app.danh_gia_cua_toi')}
                     </DropdownItem>
                     <DropdownItem
                       icon={
@@ -447,7 +445,7 @@ export function AppShell() {
                         navigate("/wishlist");
                       }}
                     >
-                      Sản phẩm yêu thích
+                      {tr('app.san_pham_yeu_thich_2')}
                     </DropdownItem>
                     <div className="border-t border-line">
                       <DropdownItem
@@ -461,7 +459,7 @@ export function AppShell() {
                         className="text-error"
                         onClick={handleLogout}
                       >
-                        Đăng xuất
+                        {tr('app.dang_xuat')}
                       </DropdownItem>
                     </div>
                   </>
@@ -473,13 +471,13 @@ export function AppShell() {
                   to="/login"
                   className="rounded-sm px-3 py-2 text-sm font-medium text-ink transition-colors hover:text-accent"
                 >
-                  Đăng nhập
+                  {tr('app.dang_nhap')}
                 </Link>
                 <Link
                   to="/register"
                   className="rounded-sm bg-accent px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-strong"
                 >
-                  Đăng ký
+                  {tr('app.dang_ky')}
                 </Link>
               </div>
             )}
@@ -487,7 +485,7 @@ export function AppShell() {
             <button
               className="inline-flex items-center rounded-sm p-2 text-ink transition-colors hover:text-accent md:hidden"
               onClick={() => setMobileNav((v) => !v)}
-              aria-label="Mở menu điều hướng"
+              aria-label={tr('app.mo_menu_dieu_huong')}
               aria-expanded={mobileNav}
             >
               {mobileNav ? (
@@ -515,7 +513,7 @@ export function AppShell() {
           <button
             type="submit"
             className="grid h-9 w-10 place-items-center rounded-r-sm bg-accent text-white"
-            aria-label="Tìm kiếm"
+            aria-label={tr('app.tim_kiem')}
           >
             <Search size={16} aria-hidden />
           </button>
@@ -528,7 +526,7 @@ export function AppShell() {
         {mobileNav && (
           <nav
             className="border-t border-line px-2 py-2 md:hidden"
-            aria-label="Điều hướng"
+            aria-label={tr('app.dieu_huong')}
           >
             {navItems.map((item) => (
               <NavLink
@@ -553,14 +551,14 @@ export function AppShell() {
                   className="rounded-sm border border-line-strong px-3 py-2 text-center text-sm font-medium text-ink"
                   onClick={() => setMobileNav(false)}
                 >
-                  Đăng nhập
+                  {tr('app.dang_nhap')}
                 </Link>
                 <Link
                   to="/register"
                   className="rounded-sm bg-accent px-3 py-2 text-center text-sm font-semibold text-white"
                   onClick={() => setMobileNav(false)}
                 >
-                  Đăng ký
+                  {tr('app.dang_ky')}
                 </Link>
               </div>
             )}

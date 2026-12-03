@@ -9,6 +9,7 @@ import {
 import clsx from 'clsx';
 import { formatVND } from '@/utils/format';
 import { type Quote, offerText } from '@/features/checkout/utils/cartPricing';
+import { tr } from '@/lib/i18n';
 
 /** Voucher của một shop trong giỏ: chọn từ danh sách hoặc bỏ mã đang áp. */
 export /** Voucher của một shop trong giỏ: chọn từ danh sách hoặc bỏ mã đang áp. */
@@ -43,8 +44,8 @@ function ShopVouchers({
         <p key={v.promotionId} className="mt-1 flex items-center gap-1.5">
           <BadgePercent size={13} className="text-accent" aria-hidden />
           <span className="tnum font-bold text-accent">{v.code}</span>
-          <span className="text-ink-soft">{v.discount > 0 ? `-${formatVND(v.discount)}` : 'đã áp dụng'}</span>
-          <button type="button" className="ml-1 text-ink-soft hover:text-error" aria-label={`Bỏ mã ${v.code}`} onClick={() => onRemove(v.code ?? '')}>
+          <span className="text-ink-soft">{v.discount > 0 ? `-${formatVND(v.discount)}` : tr('checkout.da_ap_dung')}</span>
+          <button type="button" className="ml-1 text-ink-soft hover:text-error" aria-label={tr('checkout.bo_ma', { code: v.code })} onClick={() => onRemove(v.code ?? '')}>
             <X size={12} aria-hidden />
           </button>
         </p>
@@ -52,14 +53,14 @@ function ShopVouchers({
       {errors.map((e) => (
         <p key={e.code} className="mt-1 flex items-center gap-1.5 text-error">
           <span className="tnum font-bold">{e.code}</span> {e.reason}
-          <button type="button" className="ml-1 hover:opacity-70" aria-label={`Bỏ mã ${e.code}`} onClick={() => onRemove(e.code)}>
+          <button type="button" className="ml-1 hover:opacity-70" aria-label={tr('checkout.bo_ma', { code: e.code })} onClick={() => onRemove(e.code)}>
             <X size={12} aria-hidden />
           </button>
         </p>
       ))}
       {offers.length > 0 && (
         <button type="button" className="mt-1.5 inline-flex items-center gap-1 font-semibold text-accent hover:underline" onClick={() => setOpen((v) => !v)}>
-          <BadgePercent size={13} aria-hidden /> Voucher của shop ({offers.length}) {open ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+          <BadgePercent size={13} aria-hidden /> {tr('checkout.voucher_cua_shop')}{offers.length}) {open ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         </button>
       )}
       {open && (
@@ -79,7 +80,7 @@ function ShopVouchers({
                   disabled={!o.eligible && !using}
                   onClick={() => (using ? onRemove(o.code) : onAdd(o.code))}
                 >
-                  <span className="btn-label">{using ? 'Bỏ' : 'Dùng'}</span>
+                  <span className="btn-label">{using ? tr('checkout.bo') : tr('checkout.dung')}</span>
                 </button>
               </li>
             );

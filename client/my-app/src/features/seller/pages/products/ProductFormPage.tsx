@@ -117,7 +117,7 @@ export function ProductFormPage() {
     if (!product) return;
     setName(product.name ?? '');
     setDescription(product.description ?? '');
-    setBrandId(String(product.brandId));
+    setBrandId(product.brandId ? String(product.brandId) : '');
     setCategoryIds(product.categories.map((c) => c.categoryId));
     setDefaultPrice(String(product.price));
     setIsPublic(product.isPublic);
@@ -217,10 +217,10 @@ export function ProductFormPage() {
 
   const submit = () => {
     setTouched(true);
-    const brand = Number(brandId);
+    // Thương hiệu là tùy chọn: để trống với hàng thủ công, hàng tự làm.
+    const brand = brandId ? Number(brandId) : null;
 
     if (!name.trim()) return;
-    if (!brand) return;
     if (skus.length === 0) return;
     if (variantsChanged) return toast.error('Bấm cập nhật danh sách phiên bản trước khi lưu.');
     if (skus.some((s) => !Number.isInteger(Number(s.stock)) || Number(s.stock) < 0 || !Number.isFinite(Number(s.price)) || Number(s.price) <= 0)) {
@@ -313,14 +313,11 @@ export function ProductFormPage() {
                 </div>
               </div>
               <SelectField
-                label="Thương hiệu *"
+                label="Thương hiệu (không bắt buộc)"
                 value={brandId}
                 onChange={(e) => setBrandId(e.target.value)}
-                error={
-                  touched && !brandId ? 'Chọn thương hiệu' : undefined
-                }
               >
-                <option value="">— Chọn thương hiệu —</option>
+                <option value="">Không có thương hiệu</option>
                 {brandQuery.data?.map((brand) => (
                   <option key={brand.id} value={brand.id}>
                     {brand.name ?? `Brand ${brand.id}`}

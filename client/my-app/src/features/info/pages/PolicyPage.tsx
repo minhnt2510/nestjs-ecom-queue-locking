@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { tr } from '@/lib/i18n';
 
 /**
  * Trang thông tin tĩnh của sàn: Quy chế hoạt động, Điều khoản sử dụng, Chính sách bảo mật.
@@ -11,136 +12,136 @@ type Policy = { title: string; lead: string; sections: Section[] };
 
 const POLICIES: Record<string, Policy> = {
   'quy-che': {
-    title: 'Quy chế hoạt động',
-    lead: 'Vendaria là sàn thương mại điện tử nhiều người bán, xây dựng trong khuôn khổ khóa luận tốt nghiệp. Quy chế này mô tả cách sàn vận hành giữa người mua, người bán và quản trị viên.',
+    title: tr('info.quy_che_hoat_dong'),
+    lead: tr('info.vendaria_la_san_thuong_mai_dien'),
     sections: [
       {
-        heading: 'Các bên tham gia',
+        heading: tr('info.cac_ben_tham_gia'),
         items: [
-          'Người mua: tìm, đặt mua sản phẩm, thanh toán, đánh giá và yêu cầu trả hàng.',
-          'Người bán: tạo tài khoản bán hàng mới (hồ sơ được quản trị viên duyệt rồi mới bán) hoặc nâng cấp ngay từ tài khoản người mua đang hoạt động. Sản phẩm mới hoặc sửa nội dung phải được duyệt trước khi hiện cho người mua.',
-          'Quản trị viên: duyệt người bán và sản phẩm, phân xử khiếu nại, duyệt rút tiền, đối soát tài chính.',
+          tr('info.nguoi_mua_tim_dat_mua_san'),
+          tr('info.nguoi_ban_tao_tai_khoan_ban'),
+          tr('info.quan_tri_vien_duyet_nguoi_ban'),
         ],
       },
       {
-        heading: 'Đặt hàng và giao hàng',
+        heading: tr('info.dat_hang_va_giao_hang'),
         items: [
-          'Giỏ có hàng của nhiều shop được tách thành mỗi shop một đơn, phí vận chuyển tính riêng theo khoảng cách và khối lượng.',
-          'Shop phải xác nhận đơn trong 24 giờ; quá hạn, đơn tự hủy và tồn kho được cộng lại.',
-          'Việc vận chuyển hiện dùng hãng vận chuyển mô phỏng của hệ thống; trạng thái và mốc vận chuyển cập nhật trên trang đơn hàng.',
+          tr('info.gio_co_hang_cua_nhieu_shop'),
+          tr('info.shop_phai_xac_nhan_don_trong'),
+          tr('info.viec_van_chuyen_hien_dung_hang'),
         ],
       },
       {
-        heading: 'Thanh toán',
+        heading: tr('info.thanh_toan'),
         items: [
-          'Hỗ trợ thanh toán khi nhận hàng (COD), VNPAY và chuyển khoản VietQR.',
-          'Đơn thanh toán trực tuyến giữ hàng trong thời gian chờ thanh toán; hết hạn mà chưa trả, đơn tự hủy và trả lại tồn kho.',
+          tr('info.ho_tro_thanh_toan_khi_nhan'),
+          tr('info.don_thanh_toan_truc_tuyen_giu'),
         ],
       },
       {
-        heading: 'Phí và tiền của người bán',
+        heading: tr('info.phi_va_tien_cua_nguoi_ban'),
         items: [
-          'Sàn thu phí 5% trên tiền hàng của đơn giao thành công.',
-          'Doanh thu (đã trừ phí sàn) vào ví người bán khi đơn giao thành công, bị tạm giữ 7 ngày hoặc cho tới khi yêu cầu trả hàng của đơn đó kết thúc, sau đó mới rút được.',
-          'Lệnh rút tiền do quản trị viên duyệt và chi; mọi biến động số dư đều có thông báo.',
+          tr('info.san_thu_phi_5_tren_tien'),
+          tr('info.doanh_thu_da_tru_phi_san'),
+          tr('info.lenh_rut_tien_do_quan_tri'),
         ],
       },
       {
-        heading: 'Trả hàng và khiếu nại',
+        heading: tr('info.tra_hang_va_khieu_nai'),
         items: [
-          'Người mua gửi yêu cầu trả hàng trong 7 ngày kể từ khi nhận hàng, kèm lý do và ảnh hoặc video minh chứng.',
-          'Shop phản hồi trong 48 giờ. Bị từ chối, người mua được khiếu nại lên sàn; quản trị viên xem hồ sơ của hai bên rồi phân xử.',
+          tr('info.nguoi_mua_gui_yeu_cau_tra'),
+          tr('info.shop_phan_hoi_trong_48_gio'),
         ],
       },
       {
         id: 'cam-ket',
-        heading: 'Cam kết khi mua hàng thủ công',
+        heading: tr('info.cam_ket_khi_mua_hang_thu'),
         items: [
-          'Đồng kiểm: với đơn thanh toán khi nhận hàng (COD), người mua được mở hộp kiểm tra trước khi trả tiền. Hàng không đúng mô tả thì từ chối nhận, đơn được hoàn về shop và không mất phí.',
-          'Đổi size miễn phí trong 7 ngày cho sản phẩm có phân loại kích cỡ (giày, quần áo, nhẫn, vòng tay) chưa qua sử dụng: gửi yêu cầu trả hàng trên trang đơn hàng, shop chịu phí vận chuyển hai chiều và gửi lại cỡ mới.',
-          'Đồ da và giày thủ công được xưởng bảo hành da và đường khâu 2 năm, bảo dưỡng và làm sạch miễn phí trọn đời tại xưởng.',
-          'Đồng hồ bảo hành bộ máy 24 tháng; trang sức bạc được đánh bóng, làm sáng miễn phí trọn đời; đồ gốm, nước hoa vỡ hoặc rò rỉ khi giao được đổi mới.',
-          'Bảo hành và đổi trả cụ thể của từng sản phẩm ghi ở mục "Bảo hành & đổi trả" trong mô tả sản phẩm.',
+          tr('info.dong_kiem_voi_don_thanh_toan'),
+          tr('info.doi_size_mien_phi_trong_7'),
+          tr('info.do_da_va_giay_thu_cong'),
+          tr('info.dong_ho_bao_hanh_bo_may'),
+          tr('info.bao_hanh_va_doi_tra_cu'),
         ],
       },
       {
-        heading: 'Hành vi bị cấm',
+        heading: tr('info.hanh_vi_bi_cam'),
         items: [
-          'Đăng sản phẩm cấm kinh doanh, sai sự thật hoặc vi phạm bản quyền.',
-          'Người bán tự mua hàng của chính shop mình để đẩy lượt bán (hệ thống chặn).',
-          'Gian lận đánh giá, lạm dụng hủy đơn hoặc trả hàng. Tài khoản vi phạm có thể bị khóa.',
+          tr('info.dang_san_pham_cam_kinh_doanh'),
+          tr('info.nguoi_ban_tu_mua_hang_cua'),
+          tr('info.gian_lan_danh_gia_lam_dung'),
         ],
       },
     ],
   },
   'dieu-khoan': {
-    title: 'Điều khoản sử dụng',
-    lead: 'Khi tạo tài khoản hoặc đặt hàng trên Vendaria, bạn đồng ý với các điều khoản dưới đây.',
+    title: tr('info.dieu_khoan_su_dung'),
+    lead: tr('info.khi_tao_tai_khoan_hoac_dat'),
     sections: [
       {
-        heading: 'Tài khoản',
+        heading: tr('info.tai_khoan'),
         items: [
-          'Bạn chịu trách nhiệm giữ bí mật mật khẩu và mã OTP. Nên bật xác thực hai lớp (2FA) trong trang hồ sơ.',
-          'Đăng nhập sai nhiều lần liên tiếp sẽ bị tạm chặn trong vài phút để chống dò mật khẩu.',
+          tr('info.ban_chiu_trach_nhiem_giu_bi'),
+          tr('info.dang_nhap_sai_nhieu_lan_lien'),
         ],
       },
       {
-        heading: 'Nội dung bạn đăng',
+        heading: tr('info.noi_dung_ban_dang'),
         items: [
-          'Đánh giá, tin nhắn, ảnh minh chứng phải đúng sự thật và không xúc phạm người khác.',
-          'Sàn có quyền ẩn nội dung vi phạm quy chế.',
+          tr('info.danh_gia_tin_nhan_anh_minh'),
+          tr('info.san_co_quyen_an_noi_dung'),
         ],
       },
       {
-        heading: 'Trợ lý AI',
+        heading: tr('info.tro_ly_ai'),
         items: [
-          'Câu trả lời của Trợ lý Vendaria chỉ mang tính tham khảo. Giá, tồn kho và thông số chính xác là thông tin trên trang chi tiết sản phẩm.',
-          'Mỗi tài khoản dùng tối đa 20 lượt AI trong 10 phút.',
+          tr('info.cau_tra_loi_cua_tro_ly'),
+          tr('info.moi_tai_khoan_dung_toi_da'),
         ],
       },
       {
-        heading: 'Giới hạn trách nhiệm',
+        heading: tr('info.gioi_han_trach_nhiem'),
         items: [
-          'Vendaria là sản phẩm khóa luận tốt nghiệp dùng cho mục đích học tập và trình diễn. Dữ liệu sản phẩm, đơn hàng và giao dịch trên bản trình diễn là dữ liệu thử nghiệm.',
+          tr('info.vendaria_la_san_pham_khoa_luan'),
         ],
       },
     ],
   },
   'chinh-sach-bao-mat': {
-    title: 'Chính sách bảo mật',
-    lead: 'Chính sách này nói rõ Vendaria thu thập dữ liệu nào, dùng để làm gì và bảo vệ ra sao.',
+    title: tr('info.chinh_sach_bao_mat'),
+    lead: tr('info.chinh_sach_nay_noi_ro_vendaria'),
     sections: [
       {
-        heading: 'Dữ liệu thu thập',
+        heading: tr('info.du_lieu_thu_thap'),
         items: [
-          'Tài khoản: họ tên, email, số điện thoại, ảnh đại diện, giới tính và ngày sinh (nếu bạn điền).',
-          'Giao hàng: tên người nhận, số điện thoại, địa chỉ nhận hàng.',
-          'Người bán: tên shop, địa chỉ kho, số CCCD (chỉ hiện dạng che, ví dụ ••••4518) để duyệt hồ sơ.',
-          'Hoạt động: đơn hàng, đánh giá, tin nhắn với shop, lịch sử trả hàng.',
+          tr('info.tai_khoan_ho_ten_email_so'),
+          tr('info.giao_hang_ten_nguoi_nhan_so'),
+          tr('info.nguoi_ban_ten_shop_dia_chi'),
+          tr('info.hoat_dong_don_hang_danh_gia'),
         ],
       },
       {
-        heading: 'Mục đích sử dụng',
+        heading: tr('info.muc_dich_su_dung'),
         items: [
-          'Xử lý đơn hàng, giao hàng, thanh toán, hoàn tiền và giải quyết khiếu nại.',
-          'Gửi email OTP, xác nhận đơn và thông báo trạng thái đơn.',
-          'Thống kê cho người bán ở dạng tổng hợp; người bán chỉ thấy thông tin giao hàng của đơn thuộc shop mình.',
+          tr('info.xu_ly_don_hang_giao_hang'),
+          tr('info.gui_email_otp_xac_nhan_don'),
+          tr('info.thong_ke_cho_nguoi_ban_o'),
         ],
       },
       {
-        heading: 'Bảo vệ dữ liệu',
+        heading: tr('info.bao_ve_du_lieu'),
         items: [
-          'Mật khẩu được băm, không lưu dạng đọc được. Mã OTP không ghi ra nhật ký hệ thống.',
-          'Trước khi gửi nội dung cho dịch vụ AI, hệ thống che email và số điện thoại.',
-          'Trang xác minh nhãn vận đơn công khai che thông tin cá nhân của người nhận.',
-          'Thao tác quan trọng của người bán và quản trị viên được ghi vào nhật ký thao tác.',
+          tr('info.mat_khau_duoc_bam_khong_luu'),
+          tr('info.truoc_khi_gui_noi_dung_cho'),
+          tr('info.trang_xac_minh_nhan_van_don'),
+          tr('info.thao_tac_quan_trong_cua_nguoi'),
         ],
       },
       {
-        heading: 'Quyền của bạn',
+        heading: tr('info.quyen_cua_ban'),
         items: [
-          'Xem và sửa thông tin cá nhân, sổ địa chỉ trong trang hồ sơ.',
-          'Yêu cầu khóa hoặc xóa tài khoản bằng cách liên hệ quản trị viên của sàn.',
+          tr('info.xem_va_sua_thong_tin_ca'),
+          tr('info.yeu_cau_khoa_hoac_xoa_tai'),
         ],
       },
     ],
@@ -157,7 +158,7 @@ export function PolicyPage() {
   }, [pathname, hash]);
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <nav className="mb-6 flex flex-wrap gap-2 text-sm" aria-label="Chính sách của sàn">
+      <nav className="mb-6 flex flex-wrap gap-2 text-sm" aria-label={tr('info.chinh_sach_cua_san')}>
         {Object.entries(POLICIES).map(([key, p]) => (
           <Link
             key={key}

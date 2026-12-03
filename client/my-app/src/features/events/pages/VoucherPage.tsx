@@ -15,6 +15,7 @@ import {
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { formatVND } from '@/utils/format';
+import { tr } from '@/lib/i18n';
 
 interface RewardVoucher {
   id: string;
@@ -33,70 +34,70 @@ const REWARD_VOUCHERS: RewardVoucher[] = [
   {
     id: 'rv-1',
     code: 'VENDARIA50',
-    title: 'Voucher Chào Mừng Thành Viên',
-    description: 'Giảm 50.000đ trực tiếp cho đơn hàng từ 350.000đ toàn sàn.',
+    title: tr('events.voucher_chao_mung_thanh_vien'),
+    description: tr('events.giam_50_000d_truc_tiep_cho'),
     minSpend: 350000,
     discountValue: '₫50.000',
     type: 'PLATFORM',
-    expiry: 'Còn 3 ngày',
+    expiry: tr('events.con_3_ngay'),
     usedPercentage: 68,
   },
   {
     id: 'rv-2',
     code: 'FREESHIPMAX',
-    title: 'Miễn Phí Vận Chuyển Toàn Quốc',
-    description: 'Trợ giá phí ship 30.000đ cho đơn hàng đa gian hàng từ 250.000đ.',
+    title: tr('events.mien_phi_van_chuyen_toan_quoc'),
+    description: tr('events.tro_gia_phi_ship_30_000d'),
     minSpend: 250000,
     discountValue: 'FREESHIP',
     type: 'SHIPPING',
-    expiry: 'Áp dụng hôm nay',
+    expiry: tr('events.ap_dung_hom_nay'),
     usedPercentage: 84,
   },
   {
     id: 'rv-3',
     code: 'LUANHIEN15',
-    title: 'Ưu Đãi Xưởng Lụa An Nhiên',
-    description: 'Giảm 15% tối đa 150.000đ khi mua váy lụa satin silk và khăn lụa tơ tằm.',
+    title: tr('events.uu_dai_xuong_lua_an_nhien'),
+    description: tr('events.giam_15_toi_da_150_000d'),
     minSpend: 600000,
     discountValue: '15%',
     type: 'SHOP',
-    shopName: 'Tiệm May Lụa An Nhiên',
-    expiry: 'Còn 5 ngày',
+    shopName: tr('events.tiem_may_lua_an_nhien'),
+    expiry: tr('events.con_5_ngay'),
     usedPercentage: 42,
   },
   {
     id: 'rv-4',
     code: 'DABOHON100',
-    title: 'Đồ Da Thủ Công Hồn Xưa',
-    description: 'Giảm 100.000đ trực tiếp khi đặt giày Oxford bespoke hoặc túi da duffle.',
+    title: tr('events.do_da_thu_cong_hon_xua'),
+    description: tr('events.giam_100_000d_truc_tiep_khi'),
     minSpend: 1200000,
     discountValue: '₫100.000',
     type: 'SHOP',
-    shopName: 'Đồ Da Thủ Công Hồn Xưa',
-    expiry: 'Còn 2 ngày',
+    shopName: tr('events.do_da_thu_cong_hon_xua'),
+    expiry: tr('events.con_2_ngay'),
     usedPercentage: 55,
   },
   {
     id: 'rv-5',
     code: 'TRASHAN20',
-    title: 'Trà Hương Việt Cổ Truyền',
-    description: 'Giảm 20.000đ cho hộp trà Shan Tuyết cổ thụ Hà Giang 250g.',
+    title: tr('events.tra_huong_viet_co_truyen'),
+    description: tr('events.giam_20_000d_cho_hop_tra'),
     minSpend: 200000,
     discountValue: '₫20.000',
     type: 'SHOP',
-    shopName: 'Trà Hương Việt Cổ Truyền',
-    expiry: 'Áp dụng hôm nay',
+    shopName: tr('events.tra_huong_viet_co_truyen'),
+    expiry: tr('events.ap_dung_hom_nay'),
     usedPercentage: 90,
   },
   {
     id: 'rv-6',
     code: 'VIPCASHBACK',
-    title: 'Hoàn Xu Đặc Quyền Hội Viên',
-    description: 'Hoàn 10% tối đa 80.000 xu cho mọi đơn hàng thời trang & nước hoa niche.',
+    title: tr('events.hoan_xu_dac_quyen_hoi_vien'),
+    description: tr('events.hoan_10_toi_da_80_000'),
     minSpend: 500000,
     discountValue: '10% XU',
     type: 'CASHBACK',
-    expiry: 'Hết hạn lúc 23:59',
+    expiry: tr('events.het_han_luc_23_59'),
     usedPercentage: 73,
   },
 ];
@@ -109,7 +110,7 @@ export function VoucherPage() {
   const handleSaveVoucher = (code: string) => {
     navigator.clipboard.writeText(code);
     setSavedCodes((prev) => ({ ...prev, [code]: true }));
-    toast.success(`Đã lưu mã "${code}" vào ví! Bạn có thể dán tại trang thanh toán.`);
+    toast.success(tr('events.da_luu_ma_vao_vi_ban', { code: code }));
   };
 
   const filteredVouchers = REWARD_VOUCHERS.filter((v) => {
@@ -126,13 +127,13 @@ export function VoucherPage() {
           <div className="relative z-10 max-w-2xl space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur-xs border border-white/15">
               <Sparkles size={14} className="text-accent" />
-              <span>Trung Tâm Đặc Quyền & Thưởng Hội Viên</span>
+              <span>{tr('events.trung_tam_dac_quyen_thuong_hoi')}</span>
             </div>
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight font-display">
-              Đặc Quyền Hội Viên Vendaria
+              {tr('events.dac_quyen_hoi_vien_vendaria')}
             </h1>
             <p className="text-sm text-white/80 leading-relaxed">
-              Thu thập mã giảm giá độc quyền, miễn phí vận chuyển toàn sàn và tận hưởng ưu đãi trực tiếp từ các xưởng chế tác thủ công danh tiếng.
+              {tr('events.thu_thap_ma_giam_gia_doc')}
             </p>
           </div>
         </div>
@@ -147,14 +148,14 @@ export function VoucherPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-base font-bold text-ink">
-                    {user ? user.name : 'Khách Quý'}
+                    {user ? user.name : tr('events.khach_quy')}
                   </h3>
                   <span className="rounded-full bg-accent text-white px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider uppercase">
-                    Hội Viên Vàng
+                    {tr('events.hoi_vien_vang')}
                   </span>
                 </div>
                 <p className="text-xs text-ink-soft mt-0.5">
-                  Tích lũy <strong>2.450 / 5.000 điểm</strong> để thăng hạng <strong>Hội Viên Kim Cương</strong>
+                  {tr('events.tich_luy')} <strong>{tr('events.2_450_5_000_diem')}</strong> {tr('events.de_thang_hang')} <strong>{tr('events.hoi_vien_kim_cuong')}</strong>
                 </p>
               </div>
             </div>
@@ -164,13 +165,13 @@ export function VoucherPage() {
                 to="/orders"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink-soft hover:text-accent hover:border-accent transition-colors shadow-xs"
               >
-                Lịch sử tích điểm
+                {tr('events.lich_su_tich_diem')}
               </Link>
               <Link
                 to="/cart"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-accent-strong transition-colors"
               >
-                Vào Giỏ Hàng <ArrowRight size={14} />
+                {tr('events.vao_gio_hang')} <ArrowRight size={14} />
               </Link>
             </div>
           </div>
@@ -184,10 +185,10 @@ export function VoucherPage() {
               />
             </div>
             <div className="grid grid-cols-4 text-center text-xs font-medium text-ink-soft">
-              <div className="text-left font-bold text-ink">Đồng (0đ)</div>
-              <div>Bạc (1.000đ)</div>
-              <div className="font-bold text-accent">Vàng (2.500đ)</div>
-              <div className="text-right">Kim Cương (5.000đ)</div>
+              <div className="text-left font-bold text-ink">{tr('events.dong_0d')}</div>
+              <div>{tr('events.bac_1_000d')}</div>
+              <div className="font-bold text-accent">{tr('events.vang_2_500d')}</div>
+              <div className="text-right">{tr('events.kim_cuong_5_000d')}</div>
             </div>
           </div>
         </div>
@@ -198,18 +199,18 @@ export function VoucherPage() {
             <div className="flex items-center gap-2">
               <Ticket size={18} className="text-accent" />
               <h2 className="text-base font-bold text-ink uppercase tracking-wide">
-                Kho Voucher Có Thể Lưu Hôm Nay
+                {tr('events.kho_voucher_co_the_luu_hom')}
               </h2>
             </div>
 
             <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
               {(
                 [
-                  { key: 'ALL', label: 'Tất Cả' },
-                  { key: 'PLATFORM', label: 'Voucher Sàn' },
+                  { key: 'ALL', label: tr('events.tat_ca') },
+                  { key: 'PLATFORM', label: tr('events.voucher_san') },
                   { key: 'SHIPPING', label: 'Freeship' },
-                  { key: 'SHOP', label: 'Xưởng Thủ Công' },
-                  { key: 'CASHBACK', label: 'Hoàn Xu' },
+                  { key: 'SHOP', label: tr('events.xuong_thu_cong') },
+                  { key: 'CASHBACK', label: tr('events.hoan_xu') },
                 ] as const
               ).map((tab) => (
                 <button
@@ -258,11 +259,11 @@ export function VoucherPage() {
                           }`}
                         >
                           {v.type === 'PLATFORM'
-                            ? 'VOUCHER SÀN'
+                            ? tr('events.voucher_san_2')
                             : v.type === 'SHIPPING'
-                              ? 'MIỄN PHÍ SHIP'
+                              ? tr('events.mien_phi_ship')
                               : v.type === 'CASHBACK'
-                                ? 'HOÀN XU'
+                                ? tr('events.hoan_xu_2')
                                 : v.shopName || 'SHOP'}
                         </span>
                         <h4 className="mt-2 text-sm font-bold text-ink leading-snug">
@@ -275,7 +276,7 @@ export function VoucherPage() {
                           {v.discountValue}
                         </span>
                         <span className="text-[10px] text-ink-soft">
-                          Đơn từ {formatVND(v.minSpend)}
+                          {tr('events.don_tu')} {formatVND(v.minSpend)}
                         </span>
                       </div>
                     </div>
@@ -293,7 +294,7 @@ export function VoucherPage() {
                         <span>{v.expiry}</span>
                       </div>
                       <div className="text-[10px] text-ink-soft">
-                        Đã dùng <strong>{v.usedPercentage}%</strong>
+                        {tr('events.da_dung')} <strong>{v.usedPercentage}%</strong>
                       </div>
                     </div>
 
@@ -310,12 +311,12 @@ export function VoucherPage() {
                         {isSaved ? (
                           <>
                             <Check size={13} />
-                            Đã Lưu
+                            {tr('events.da_luu')}
                           </>
                         ) : (
                           <>
                             <Copy size={13} />
-                            Lưu Mã
+                            {tr('events.luu_ma')}
                           </>
                         )}
                       </button>
@@ -334,8 +335,8 @@ export function VoucherPage() {
               <Truck size={20} />
             </div>
             <div>
-              <h4 className="text-xs font-bold text-ink">Giao Hàng Trực Tiếp</h4>
-              <p className="text-[11px] text-ink-soft mt-0.5">Tối ưu vận chuyển từ chính xưởng chế tác.</p>
+              <h4 className="text-xs font-bold text-ink">{tr('events.giao_hang_truc_tiep')}</h4>
+              <p className="text-[11px] text-ink-soft mt-0.5">{tr('events.toi_uu_van_chuyen_tu_chinh')}</p>
             </div>
           </div>
 
@@ -344,8 +345,8 @@ export function VoucherPage() {
               <ShieldCheck size={20} />
             </div>
             <div>
-              <h4 className="text-xs font-bold text-ink">Cam Kết Chính Hãng</h4>
-              <p className="text-[11px] text-ink-soft mt-0.5">100% nghệ nhân và thương hiệu được kiểm định.</p>
+              <h4 className="text-xs font-bold text-ink">{tr('events.cam_ket_chinh_hang')}</h4>
+              <p className="text-[11px] text-ink-soft mt-0.5">{tr('events.100_nghe_nhan_va_thuong_hieu')}</p>
             </div>
           </div>
 
@@ -354,8 +355,8 @@ export function VoucherPage() {
               <Gift size={20} />
             </div>
             <div>
-              <h4 className="text-xs font-bold text-ink">Tích Điểm Thăng Hạng</h4>
-              <p className="text-[11px] text-ink-soft mt-0.5">Càng mua sắm nhiều, chiết khấu voucher càng cao.</p>
+              <h4 className="text-xs font-bold text-ink">{tr('events.tich_diem_thang_hang')}</h4>
+              <p className="text-[11px] text-ink-soft mt-0.5">{tr('events.cang_mua_sam_nhieu_chiet_khau')}</p>
             </div>
           </div>
         </div>

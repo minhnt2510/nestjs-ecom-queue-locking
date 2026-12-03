@@ -5,6 +5,7 @@ import { errorMessage } from '@/features/auth/context/AuthContext';
 import { formatDateTime, formatVND } from '@/utils/format';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
+import { tr } from '@/lib/i18n';
 
 export interface RefundRow {
   id: number;
@@ -15,11 +16,15 @@ export interface RefundRow {
   paidAt: string | null;
 }
 
-const METHOD_LABEL: Record<string, string> = { COD_TRANSFER: 'shop chuyển khoản', VNPAY: 'sàn hoàn qua VNPAY' };
+const METHOD_LABEL: Record<string, string> = {
+  COD_TRANSFER: tr('returns.shop_chuyen_khoan'),
+  VNPAY: tr('returns.san_hoan_qua_vnpay'),
+  VIETQR: tr('returns.shop_chuyen_khoan'),
+};
 
 /**
  * Trạng thái từng khoản hoàn của một yêu cầu trả hàng. `canMark` = người đang xem là bên phải chuyển tiền
- * (shop với COD, sàn với VNPAY) thì hiện nút "Đã chuyển tiền hoàn".
+ * (luôn là sàn, cho mọi phương thức thanh toán) thì hiện nút "Đã chuyển tiền hoàn".
  */
 export function RefundStatus({
   refunds,
@@ -40,17 +45,17 @@ export function RefundStatus({
         r.status === 'PENDING' ? (
           <div key={r.id} className="flex flex-wrap items-center gap-2 text-gold-strong">
             <span>
-              Khoản hoàn {formatVND(r.amount)} đang chờ chuyển ({METHOD_LABEL[r.method] ?? r.method}).
+              {tr('returns.khoan_hoan')} {formatVND(r.amount)} {tr('returns.dang_cho_chuyen')}{METHOD_LABEL[r.method] ?? r.method}).
             </span>
             {canMark?.(r) && onMark && (
               <Button className="btn--sm" onClick={() => setOpen(r)}>
-                Đã chuyển tiền hoàn
+                {tr('returns.da_chuyen_tien_hoan')}
               </Button>
             )}
           </div>
         ) : (
           <p key={r.id} className="text-success">
-            Đã chuyển {formatVND(r.amount)} ({METHOD_LABEL[r.method] ?? r.method}){r.reference ? ` · mã giao dịch ${r.reference}` : ''}
+            {tr('returns.da_chuyen')} {formatVND(r.amount)} ({METHOD_LABEL[r.method] ?? r.method}){r.reference ? tr('returns.ma_giao_dich', { reference: r.reference }) : ''}
             {r.paidAt ? ` · ${formatDateTime(r.paidAt)}` : ''}
           </p>
         ),
@@ -76,7 +81,7 @@ function MarkPaidDialog({
   const m = useMutation({
     mutationFn: () => submit({ reference: reference.trim(), ...(note.trim() ? { note: note.trim() } : {}) }),
     onSuccess: () => {
-      toast.success('Đã ghi nhận chuyển tiền hoàn');
+      toast.success(tr('returns.da_ghi_nhan_chuyen_tien_hoan'));
       onDone?.();
       onClose();
     },
@@ -88,22 +93,22 @@ function MarkPaidDialog({
     if (ok) m.mutate();
   };
   return (
-    <Dialog open onClose={() => !m.isPending && onClose()} title="Xác nhận đã chuyển tiền hoàn">
+    <Dialog open onClose={() => !m.isPending && onClose()} title={tr('returns.xac_nhan_da_chuyen_tien_hoan')}>
       <form onSubmit={onSubmit} className="space-y-3 text-sm">
         <p className="text-ink">
-          Khoản hoàn <b>{formatVND(refund.amount)}</b>. Chỉ xác nhận sau khi tiền đã thực sự chuyển; người mua sẽ nhận thông báo kèm mã giao dịch.
+          {tr('returns.khoan_hoan')} <b>{formatVND(refund.amount)}</b>{tr('returns.chi_xac_nhan_sau_khi_tien')}
         </p>
         <label className="block">
-          <span className="text-xs font-semibold text-ink-soft">Mã giao dịch chuyển khoản / mã hoàn của cổng</span>
+          <span className="text-xs font-semibold text-ink-soft">{tr('returns.ma_giao_dich_chuyen_khoan_ma')}</span>
           <input className="input mt-1 w-full" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} autoFocus />
         </label>
         <label className="block">
-          <span className="text-xs font-semibold text-ink-soft">Ghi chú (không bắt buộc)</span>
+          <span className="text-xs font-semibold text-ink-soft">{tr('returns.ghi_chu_khong_bat_buoc')}</span>
           <input className="input mt-1 w-full" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
         <div className="flex justify-end">
           <Button type="submit" className="btn--sm" disabled={!ok} loading={m.isPending}>
-            Xác nhận
+            {tr('returns.xac_nhan')}
           </Button>
         </div>
       </form>

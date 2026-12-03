@@ -32,7 +32,8 @@ const createProductSchema = z
   .object({
     name: z.string().min(1),
     description: z.string().default(''),
-    brandId: z.number().int().positive(),
+    /** Bỏ trống nếu sản phẩm không thuộc thương hiệu nào (hàng thủ công, hàng tự làm). */
+    brandId: z.number().int().positive().nullable().optional(),
     isPublic: z.boolean().optional().default(true),
     categoryIds: z.array(z.number().int().positive()).default([]),
     variants: z.array(variantInputSchema).default([]),
@@ -44,7 +45,8 @@ const updateProductSchema = z
   .object({
     name: z.string().min(1).optional(),
     description: z.string().optional(),
-    brandId: z.number().int().positive().optional(),
+    /** null để bỏ thương hiệu khỏi sản phẩm. */
+    brandId: z.number().int().positive().nullable().optional(),
     isPublic: z.boolean().optional(),
     categoryIds: z.array(z.number().int().positive()).optional(),
     variants: z.array(variantInputSchema).optional(),
@@ -118,7 +120,7 @@ const productResponseSchema = z.object({
   ),
   isPublic: z.boolean(),
   moderationStatus: z.enum(['PENDING', 'APPROVED', 'REJECTED']),
-  brandId: z.number(),
+  brandId: z.number().nullable(),
   sellerId: z.number(),
   deletedAt: z.coerce.string().nullable(),
   createdAt: z.coerce.string(),
@@ -136,11 +138,13 @@ const productResponseSchema = z.object({
       }),
     }),
   ),
-  brand: z.object({
-    id: z.number(),
-    name: z.string(),
-    logo: z.string(),
-  }),
+  brand: z
+    .object({
+      id: z.number(),
+      name: z.string(),
+      logo: z.string(),
+    })
+    .nullable(),
   seller: z
     .object({
       id: z.number(),

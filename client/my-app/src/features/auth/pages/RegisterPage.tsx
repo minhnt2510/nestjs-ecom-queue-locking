@@ -7,20 +7,21 @@ import { AuthHero } from '@/features/auth/components/AuthHero';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { GoogleButton } from '@/features/auth/components/GoogleButton';
+import { tr } from '@/lib/i18n';
 
 const registerSchema = z
   .object({
-    name: z.string().min(1, 'Vui lòng nhập tên'),
-    email: z.string().min(1, 'Vui lòng nhập email').email('Email không hợp lệ'),
+    name: z.string().min(1, tr('auth.vui_long_nhap_ten')),
+    email: z.string().min(1, tr('auth.vui_long_nhap_email')).email(tr('auth.email_khong_hop_le')),
     phoneNumber: z
       .string()
-      .min(10, 'Số điện thoại tối thiểu 10 số')
-      .max(15, 'Số điện thoại tối đa 15 số'),
-    password: z.string().min(6, 'Mật khẩu tối thiểu 6 ký tự'),
-    confirmPassword: z.string().min(6, 'Xác nhận mật khẩu tối thiểu 6 ký tự'),
+      .min(10, tr('auth.so_dien_thoai_toi_thieu_10'))
+      .max(15, tr('auth.so_dien_thoai_toi_da_15')),
+    password: z.string().min(6, tr('auth.mat_khau_toi_thieu_6_ky')),
+    confirmPassword: z.string().min(6, tr('auth.xac_nhan_mat_khau_toi_thieu')),
   })
   .refine((d) => d.password === d.confirmPassword, {
-    message: 'Mật khẩu xác nhận không khớp',
+    message: tr('auth.mat_khau_xac_nhan_khong_khop'),
     path: ['confirmPassword'],
   });
 
@@ -40,8 +41,8 @@ export function RegisterPage() {
 
   return (
     <AuthHero
-      title="Đăng ký"
-      lede="Đăng ký để mua sắm, theo dõi đơn hàng và nhận những ưu đãi độc quyền."
+      title={tr('auth.dang_ky')}
+      lede={tr('auth.dang_ky_de_mua_sam_theo')}
     >
       <form
         className="flex flex-col gap-4"
@@ -49,9 +50,9 @@ export function RegisterPage() {
         noValidate
       >
         <Field
-          label="Tên"
+          label={tr('auth.ten')}
           autoComplete="name"
-          placeholder="nguyễn văn a"
+          placeholder={tr('auth.nguyen_van_a')}
           error={errors.name?.message}
           {...register('name')}
         />
@@ -64,7 +65,7 @@ export function RegisterPage() {
           {...register('email')}
         />
         <Field
-          label="Số điện thoại"
+          label={tr('auth.so_dien_thoai')}
           type="tel"
           autoComplete="tel"
           placeholder="0912 345 678"
@@ -72,7 +73,7 @@ export function RegisterPage() {
           {...register('phoneNumber')}
         />
         <Field
-          label="Mật khẩu"
+          label={tr('auth.mat_khau')}
           type="password"
           autoComplete="new-password"
           placeholder="••••••"
@@ -80,7 +81,7 @@ export function RegisterPage() {
           {...register('password')}
         />
         <Field
-          label="Xác nhận mật khẩu"
+          label={tr('auth.xac_nhan_mat_khau')}
           type="password"
           autoComplete="new-password"
           placeholder="••••••"
@@ -88,24 +89,24 @@ export function RegisterPage() {
           {...register('confirmPassword')}
         />
         <Button type="submit" wide loading={isSubmitting} className="mt-1">
-          Đăng ký
+          {tr('auth.dang_ky')}
         </Button>
       </form>
 
       <p className="mt-3 text-center text-sm text-ink-soft">
-        Muốn mở cửa hàng trên sàn?{' '}
+        {tr('auth.muon_mo_cua_hang_tren_san')}{' '}
         <Link
           to="/register-seller"
           className="font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
         >
-          Đăng ký bán hàng
+          {tr('auth.dang_ky_ban_hang')}
         </Link>
       </p>
 
       {/* divider + Google */}
       <div className="mt-6 flex items-center gap-3" aria-hidden>
         <span className="h-px flex-1 bg-line" />
-        <span className="text-xs text-ink-soft">hoặc</span>
+        <span className="text-xs text-ink-soft">{tr('auth.hoac')}</span>
         <span className="h-px flex-1 bg-line" />
       </div>
       <div className="mt-4">
@@ -113,12 +114,12 @@ export function RegisterPage() {
       </div>
 
       <p className="mt-5 text-right text-sm text-ink-soft">
-        Đã có tài khoản?{' '}
+        {tr('auth.da_co_tai_khoan')}{' '}
         <Link
           to="/login"
           className="font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
         >
-          Đăng nhập
+          {tr('auth.dang_nhap')}
         </Link>
       </p>
     </AuthHero>

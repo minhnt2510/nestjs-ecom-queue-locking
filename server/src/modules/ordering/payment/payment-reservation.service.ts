@@ -202,11 +202,16 @@ export class PaymentReservationService implements OnModuleInit {
   async releaseIntent(id: number, reason: string) {
     await this.prisma.$transaction(async (tx) => {
       const intent = await tx.paymentIntent.findUnique({ where: { id } });
-      if (!intent || intent.status !== 'PENDING') return;
+      // FAILED: giao dịch cũ do IPN thất bại đánh dấu mà chưa từng được trả kho (dữ liệu trước bản sửa).
+      if (
+        !intent ||
+        (intent.status !== 'PENDING' && intent.status !== 'FAILED')
+      )
+        return;
       // Claim expiry first. The conditional update makes concurrent workers
       // harmless: exactly one transaction can return stock and voucher usage.
       const claimed = await tx.paymentIntent.updateMany({
-        where: { id, status: 'PENDING' },
+        where: { id, status: intent.status },
         data: { status: 'EXPIRED' },
       });
       if (claimed.count !== 1) return;
@@ -230,7 +235,13 @@ export class PaymentReservationService implements OnModuleInit {
 
   private async expirePending() {
     const expired = await this.prisma.paymentIntent.findMany({
-      where: { status: 'PENDING', expiresAt: { lte: new Date() } },
+      where: {
+        OR: [
+          { status: 'PENDING', expiresAt: { lte: new Date() } },
+          // Giao dịch FAILED cũ vẫn đang giữ hàng: thu hồi để trả kho và voucher.
+          { status: 'FAILED' },
+        ],
+      },
       select: { id: true },
     });
     for (const item of expired)

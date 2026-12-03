@@ -296,7 +296,8 @@ model Brand {
 model Product {
   id               Int              @id @default(autoincrement())
   sellerId         Int
-  brandId          Int
+  /** Thương hiệu là tùy chọn: hàng thủ công, hàng tự làm không cần chọn. */
+  brandId          Int?
   name             String
   description      String
   categoryIds      Int[]            @default([])
@@ -311,7 +312,7 @@ model Product {
   updatedAt        DateTime         @updatedAt
 
   seller  User     @relation(fields: [sellerId], references: [id])
-  brand   Brand    @relation(fields: [brandId], references: [id])
+  brand   Brand?   @relation(fields: [brandId], references: [id])
   skus    SKU[]
   reviews Review[]
 

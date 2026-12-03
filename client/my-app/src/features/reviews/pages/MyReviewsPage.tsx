@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { ProductImage } from '@/components/common/ProductImage';
 import { ReviewImageStrip } from '@/features/reviews/components/ReviewImages';
 import { formatDate } from '@/utils/format';
+import { tr } from '@/lib/i18n';
 
 export function MyReviewsPage() {
   const queryClient = useQueryClient();
@@ -26,7 +27,7 @@ export function MyReviewsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/reviews/mine'] });
       setDeleting(null);
-      toast.success('Đã xóa đánh giá');
+      toast.success(tr('reviews.da_xoa_danh_gia'));
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -36,31 +37,30 @@ export function MyReviewsPage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-        <h1 className="page-title">Đánh giá của tôi</h1>
+        <h1 className="page-title">{tr('reviews.danh_gia_cua_toi')}</h1>
         <span className="text-sm text-ink-soft">
-          {reviews.length > 0 ? `${reviews.length} đánh giá` : ''}
+          {reviews.length > 0 ? tr('reviews.danh_gia_2', { length: reviews.length }) : ''}
         </span>
       </div>
 
       {reviewsQuery.isPending ? (
-        <p className="mt-6 text-sm text-ink-soft">Đang tải…</p>
+        <p className="mt-6 text-sm text-ink-soft">{tr('reviews.dang_tai')}</p>
       ) : reviews.length === 0 ? (
         <div className="mt-4 flex flex-col items-center gap-4 rounded-lg bg-white px-6 py-24 text-center shadow-[var(--shadow-card)]">
           <span className="grid h-16 w-16 place-items-center rounded-full bg-accent-soft text-accent">
             <Star size={28} aria-hidden />
           </span>
           <p className="text-base font-bold text-ink">
-            Bạn chưa có đánh giá nào
+            {tr('reviews.ban_chua_co_danh_gia_nao')}
           </p>
           <p className="max-w-sm text-sm leading-relaxed text-ink-soft">
-            Sau khi nhận hàng, hãy đánh giá sản phẩm để chia sẻ trải nghiệm với
-            mọi người.
+            {tr('reviews.sau_khi_nhan_hang_hay_danh')}
           </p>
           <Link
             to="/orders"
             className="mt-1 rounded-md bg-accent px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-strong"
           >
-            Xem đơn hàng đã giao
+            {tr('reviews.xem_don_hang_da_giao')}
           </Link>
         </div>
       ) : (
@@ -111,7 +111,7 @@ export function MyReviewsPage() {
                         ))}
                       </span>
                       <span className="text-xs text-ink-soft">
-                        {review.rating} sao
+                        {review.rating} {tr('reviews.sao')}
                       </span>
                     </div>
                     <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink">
@@ -122,7 +122,7 @@ export function MyReviewsPage() {
                   <button
                     className="btn btn--ghost btn--sm flex-shrink-0 text-error"
                     onClick={() => setDeleting(review.id)}
-                    aria-label="Xóa đánh giá"
+                    aria-label={tr('reviews.xoa_danh_gia')}
                   >
                     <Trash2 size={14} aria-hidden />
                   </button>
@@ -136,22 +136,22 @@ export function MyReviewsPage() {
       {deleting !== null && (
         <Dialog
           open
-          title="Xóa đánh giá"
+          title={tr('reviews.xoa_danh_gia')}
           onClose={() => setDeleting(null)}
         >
           <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-            Bạn chắc chắn muốn xóa đánh giá này? Thao tác không thể hoàn tác.
+            {tr('reviews.ban_chac_chan_muon_xoa_danh')}
           </p>
           <div className="mt-8 flex gap-3">
             <Button variant="ghost" wide onClick={() => setDeleting(null)}>
-              Hủy
+              {tr('reviews.huy')}
             </Button>
             <Button
               wide
               loading={deleteMutation.isPending}
               onClick={() => deleteMutation.mutate(deleting)}
             >
-              Xóa
+              {tr('reviews.xoa')}
             </Button>
           </div>
         </Dialog>

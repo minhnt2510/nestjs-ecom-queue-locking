@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Ticket, Check, Copy, Clock } from 'lucide-react';
 import { toast } from 'sonner';
+import { tr } from '@/lib/i18n';
 
 interface VoucherItem {
   id: string;
@@ -18,44 +19,44 @@ const DAILY_VOUCHERS: VoucherItem[] = [
   {
     id: 'v1',
     code: 'CHAIN50',
-    title: 'Voucher Sàn Sales Chain',
-    description: 'Giảm 50.000đ cho đơn hàng đa gian hàng từ 300.000đ',
-    minSpend: 'Đơn từ 300.000đ',
-    discount: '50.000đ',
+    title: tr('feed.voucher_san_sales_chain'),
+    description: tr('feed.giam_50_000d_cho_don_hang'),
+    minSpend: tr('feed.don_tu_300_000d'),
+    discount: tr('feed.50_000d'),
     badge: 'SÀN',
-    expiry: 'Hết hạn lúc 23:59',
+    expiry: tr('feed.het_han_luc_23_59'),
   },
   {
     id: 'v2',
     code: 'FREESHIPX',
-    title: 'Miễn Phí Vận Chuyển',
-    description: 'Trợ giá ship tối đa 30.000đ toàn sàn hôm nay',
-    minSpend: 'Đơn từ 150.000đ',
+    title: tr('feed.mien_phi_van_chuyen'),
+    description: tr('feed.tro_gia_ship_toi_da_30'),
+    minSpend: tr('feed.don_tu_150_000d'),
     discount: 'Freeship',
     badge: 'SÀN',
-    expiry: 'Còn 4 giờ',
+    expiry: tr('feed.con_4_gio'),
   },
   {
     id: 'v3',
     code: 'LUAXINH15',
-    title: 'Tiệm May Lụa An Nhiên',
-    description: 'Giảm 15% tối đa 120.000đ cho bộ sưu tập đầm lụa mới',
-    minSpend: 'Đơn từ 500.000đ',
+    title: tr('feed.tiem_may_lua_an_nhien'),
+    description: tr('feed.giam_15_toi_da_120_000d'),
+    minSpend: tr('feed.don_tu_500_000d'),
     discount: '15%',
     badge: 'SHOP',
-    shopName: 'Tiệm May Lụa An Nhiên',
-    expiry: 'Hết hạn hôm nay',
+    shopName: tr('feed.tiem_may_lua_an_nhien'),
+    expiry: tr('feed.het_han_hom_nay'),
   },
   {
     id: 'v4',
     code: 'DABOHON10',
-    title: 'Đồ Da Thủ Công Hồn Xưa',
-    description: 'Giảm 100.000đ trực tiếp khi mua giày hoặc túi da sáp',
-    minSpend: 'Đơn từ 1.000.000đ',
-    discount: '100.000đ',
+    title: tr('feed.do_da_thu_cong_hon_xua'),
+    description: tr('feed.giam_100_000d_truc_tiep_khi'),
+    minSpend: tr('feed.don_tu_1_000_000d'),
+    discount: tr('feed.100_000d'),
     badge: 'SHOP',
-    shopName: 'Đồ Da Thủ Công Hồn Xưa',
-    expiry: 'Hết hạn lúc 23:59',
+    shopName: tr('feed.do_da_thu_cong_hon_xua'),
+    expiry: tr('feed.het_han_luc_23_59'),
   },
 ];
 
@@ -78,7 +79,7 @@ export function TodayVouchersDrop() {
       /* bỏ qua: trình duyệt chặn localStorage */
     }
     navigator.clipboard?.writeText(voucher.code);
-    toast.success(`Đã lưu mã [${voucher.code}] vào ví voucher`);
+    toast.success(tr('feed.da_luu_ma_vao_vi_voucher', { code: voucher.code }));
   };
 
   return (
@@ -87,16 +88,16 @@ export function TodayVouchersDrop() {
         <div className="flex items-center gap-2">
           <Ticket size={16} className="text-accent" />
           <h3 className="text-xs font-bold uppercase tracking-wider text-ink">
-            Voucher Hôm Nay · Lưu 1 Chạm
+            {tr('feed.voucher_hom_nay_luu_1_cham')}
           </h3>
           <span className="rounded-xs bg-paper-emit border border-line px-1.5 py-0.2 text-[10px] font-semibold text-ink-soft">
-            Áp dụng thanh toán
+            {tr('feed.ap_dung_thanh_toan')}
           </span>
         </div>
 
         <div className="flex items-center gap-1 text-[11px] text-ink-soft">
           <Clock size={12} />
-          <span>Làm mới mỗi ngày lúc 00:00 & 12:00</span>
+          <span>{tr('feed.lam_moi_moi_ngay_luc_00')}</span>
         </div>
       </div>
 
@@ -112,7 +113,7 @@ export function TodayVouchersDrop() {
               {/* Left ticket stub */}
               <div className="flex flex-col items-center justify-center border-r border-dashed border-line bg-paper-emit px-3 py-2 text-center select-none shrink-0">
                 <span className="text-[9px] font-bold uppercase tracking-wider text-ink-soft">
-                  {v.badge}
+                  {v.badge === 'SÀN' ? tr('feed.san') : v.badge}
                 </span>
                 <span className="font-display text-sm font-bold text-accent leading-tight mt-0.5">
                   {v.discount}
@@ -148,12 +149,12 @@ export function TodayVouchersDrop() {
                     {isSaved ? (
                       <>
                         <Check size={11} className="text-accent" />
-                        <span>Đã lưu</span>
+                        <span>{tr('feed.da_luu')}</span>
                       </>
                     ) : (
                       <>
                         <Copy size={11} />
-                        <span>Lưu mã</span>
+                        <span>{tr('feed.luu_ma')}</span>
                       </>
                     )}
                   </button>

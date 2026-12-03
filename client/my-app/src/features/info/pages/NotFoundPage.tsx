@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
+import { tr } from '@/lib/i18n';
 
 const QUICK_LINKS = [
-  { label: 'Sản phẩm nổi bật', to: '/products' },
-  { label: 'Flash Sale', to: '/products?sortBy=price&order=asc' },
-  { label: 'Giỏ hàng', to: '/cart' },
+  { label: tr('info.san_mua_sam'), to: '/store' },
+  { label: 'Flash Sale', to: '/events/flash-sale' },
+  { label: tr('info.gio_hang'), to: '/cart' },
 ];
 
 export function NotFoundPage() {
@@ -17,23 +18,22 @@ export function NotFoundPage() {
       </p>
 
       <h1 className="mt-4 text-xl font-bold text-ink">
-        Trang bạn tìm không tồn tại
+        {tr('info.trang_ban_tim_khong_ton_tai')}
       </h1>
       <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-soft">
-        Có thể trang đã bị xóa hoặc đường dẫn không chính xác. Quay về trang
-        chủ để tiếp tục mua sắm.
+        {tr('info.co_the_trang_da_bi_xoa')}
       </p>
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link to="/" className="btn btn--primary">
-          Về trang chủ
+          {tr('info.ve_trang_chu')}
         </Link>
-        <Link to="/products" className="btn btn--ghost">
-          Xem sản phẩm
+        <Link to="/store" className="btn btn--ghost">
+          {tr('info.xem_san_pham')}
         </Link>
       </div>
 
-      <p className="mt-8 text-xs text-ink-soft">Hoặc ghé thăm nhanh:</p>
+      <p className="mt-8 text-xs text-ink-soft">{tr('info.hoac_ghe_tham_nhanh')}</p>
       <div className="mt-2 flex flex-wrap justify-center gap-2">
         {QUICK_LINKS.map((link) => (
           <Link

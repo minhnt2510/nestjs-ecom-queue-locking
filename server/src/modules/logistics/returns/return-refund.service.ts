@@ -11,7 +11,6 @@ import type {
 import { WalletRepository } from '../../../domain/repositories/wallet.repository.js';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import { sellerNet } from '../../../common/utils/money.js';
-import { isPlatformPaid } from '../../ordering/payment/gateways/vietqr.js';
 import { canMove } from './returns.core.js';
 import { ReturnsSupportService } from './returns-support.service.js';
 import { Tx, WalletDeduction } from './returns.types.js';
@@ -127,7 +126,9 @@ export class ReturnRefundService {
 
   /**
    * Đánh dấu khoản hoàn của yêu cầu đã chuyển cho người mua, kèm mã giao dịch để đối soát.
-   * COD: shop tự chuyển khoản nên shop đánh dấu. VNPAY/VietQR: sàn hoàn qua cổng nên sàn (admin) đánh dấu.
+   * Sàn là bên hoàn tiền cho mọi phương thức (COD, VNPAY, VietQR): doanh thu của đơn nằm trong ví shop do sàn
+   * quản lý và đã bị trừ khi shop nhận hàng trả, nên sàn chuyển tiền cho người mua rồi admin đánh dấu.
+   * Trước đây đơn COD do shop tự chuyển khoản trong khi ví shop cũng đã bị trừ → shop mất tiền hai lần.
    * Chỉ đánh dấu một lần (cập nhật có điều kiện refundRef IS NULL), không đụng tới ví vì ví đã trừ khi nhận hàng.
    * `_refundId` giữ cho tương thích API cũ (mỗi yêu cầu chỉ còn một khoản hoàn).
    */
@@ -145,16 +146,9 @@ export class ReturnRefundService {
     );
     if (r.status !== 'REFUNDED')
       throw new NotFoundException('Yêu cầu này chưa có khoản hoàn.');
-    const order = await this.prisma.order.findUniqueOrThrow({
-      where: { id: r.orderId },
-      select: { paymentMethod: true },
-    });
-    const platform = isPlatformPaid(order.paymentMethod);
-    if ((by.kind === 'SHOP') === platform) {
+    if (by.kind === 'SHOP') {
       throw new BadRequestException(
-        platform
-          ? 'Đơn thanh toán trực tuyến (VNPAY/VietQR) do sàn hoàn tiền, shop không đánh dấu được.'
-          : 'Đơn COD do shop chuyển khoản hoàn, sàn không đánh dấu thay.',
+        'Sàn là bên hoàn tiền cho người mua (đã trừ phần doanh thu tương ứng trong ví shop), shop không cần chuyển khoản.',
       );
     }
     const ref = reference.trim();
@@ -166,20 +160,18 @@ export class ReturnRefundService {
       throw new ConflictException(
         'Khoản hoàn này đã được đánh dấu chuyển tiền.',
       );
-    const who = by.kind === 'SHOP' ? 'Shop' : 'Sàn';
     await this.support.notifyBuyer(
       r.buyerId,
       'Đã chuyển tiền hoàn',
-      `Yêu cầu #${r.id}: ${who} đã chuyển ${r.refundAmount.toLocaleString('vi-VN')}đ cho bạn, mã giao dịch ${ref}.`,
+      `Yêu cầu #${r.id}: Sàn đã chuyển ${r.refundAmount.toLocaleString('vi-VN')}đ cho bạn, mã giao dịch ${ref}.`,
       r.id,
     );
-    if (by.kind === 'ADMIN')
-      await this.support.notifyShop(
-        r.sellerId,
-        'Sàn đã hoàn tiền cho người mua',
-        `Yêu cầu #${r.id} (đơn #${r.orderId}): ${r.refundAmount.toLocaleString('vi-VN')}đ, mã ${ref}.`,
-        r.id,
-      );
+    await this.support.notifyShop(
+      r.sellerId,
+      'Sàn đã hoàn tiền cho người mua',
+      `Yêu cầu #${r.id} (đơn #${r.orderId}): ${r.refundAmount.toLocaleString('vi-VN')}đ, mã ${ref}.`,
+      r.id,
+    );
     return this.support.withDetail(id);
   }
 }

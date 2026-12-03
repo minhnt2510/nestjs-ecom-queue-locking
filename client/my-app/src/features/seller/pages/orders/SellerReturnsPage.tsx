@@ -10,7 +10,6 @@ import {
   sellerReturnsControllerApprove,
   sellerReturnsControllerDetail,
   sellerReturnsControllerList,
-  sellerReturnsControllerMarkRefundPaid,
   sellerReturnsControllerOpenChat,
   sellerReturnsControllerReceive,
   sellerReturnsControllerReject,
@@ -129,12 +128,8 @@ export function SellerReturnsPage() {
                 <b>Kết luận của sàn:</b> {r.resolution}
               </p>
             )}
-            <RefundStatus
-              refunds={r.refunds ?? []}
-              canMark={(refund) => refund.method === 'COD_TRANSFER'}
-              onMark={(refundId, body) => sellerReturnsControllerMarkRefundPaid(r.id, refundId, body)}
-              onDone={refresh}
-            />
+            {/* Sàn là bên hoàn tiền cho mọi đơn: shop chỉ xem trạng thái khoản hoàn. */}
+            <RefundStatus refunds={r.refunds ?? []} />
             <ul className="mt-2 text-sm text-ink-soft">
               {r.items.map((i) => (
                 <li key={i.id}>

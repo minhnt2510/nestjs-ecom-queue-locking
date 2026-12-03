@@ -25,6 +25,7 @@ import {
   orderStatusClass,
   orderStatusLabel,
 } from '@/utils/format';
+import { tr } from '@/lib/i18n';
 
 /** productId đi kèm dòng đơn (API trả trong snapshot.sku); thiếu thì không hiện link đánh giá. */
 function reviewProductId(item: object): number | undefined {
@@ -46,7 +47,7 @@ export function OrderDetailPage() {
     mutationFn: () => buyerOrderControllerConfirmReceived(orderId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/buyer/orders'] });
-      toast.success('Đã xác nhận nhận hàng thành công!');
+      toast.success(tr('orders.da_xac_nhan_nhan_hang_thanh'));
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
@@ -69,24 +70,24 @@ export function OrderDetailPage() {
         className="inline-flex items-center gap-2 text-sm font-medium text-ink-soft transition-colors hover:text-accent"
       >
         <ArrowLeft size={15} aria-hidden />
-        Quay lại đơn hàng
+        {tr('orders.quay_lai_don_hang')}
       </Link>
 
       {orderQuery.isPending ? (
-        <p className="mt-6 text-sm text-ink-soft">Đang tải đơn hàng…</p>
+        <p className="mt-6 text-sm text-ink-soft">{tr('orders.dang_tai_don_hang')}</p>
       ) : orderQuery.isError ? (
         <p className="mt-6 text-sm text-ink-soft">
-          Không tìm thấy đơn hàng này.
+          {tr('orders.khong_tim_thay_don_hang_nay')}
         </p>
       ) : order ? (
         <>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="page-title">
-                Đơn hàng <span className="text-accent">#{order.id}</span>
+                {tr('orders.don_hang')} <span className="text-accent">#{order.id}</span>
               </h1>
               <p className="mt-1 text-xs text-ink-soft">
-                Tạo lúc {formatDateTime(order.createdAt)} · Cập nhật{' '}
+                {tr('orders.tao_luc')} {formatDateTime(order.createdAt)} {tr('orders.cap_nhat')}{' '}
                 {formatDateTime(order.updatedAt)}
               </p>
             </div>
@@ -104,7 +105,7 @@ export function OrderDetailPage() {
           {order.status !== 'CANCELLED' && (
             <div className="mt-4 rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
               <h2 className="mb-3 border-b border-line pb-2 text-sm font-bold text-ink">
-                Theo dõi hành trình đơn hàng
+                {tr('orders.theo_doi_hanh_trinh_don_hang')}
               </h2>
               {shopSettled ? (
                 <ShipmentMap
@@ -114,18 +115,18 @@ export function OrderDetailPage() {
                   shipment={shipment}
                   shopProvider={shopSettings?.shippingProvider}
                   origin={{
-                    name: order.seller?.shop?.name || 'Xưởng của shop',
+                    name: order.seller?.shop?.name || tr('orders.xuong_cua_shop'),
                     address: shopSettings?.pickupAddress,
                     provinceCode: shopSettings?.pickupProvinceCode,
                   }}
                   destination={{
-                    name: order.shippingName || 'Người nhận',
+                    name: order.shippingName || tr('orders.nguoi_nhan'),
                     address: order.shippingAddress,
                     provinceCode: order.shippingProvinceCode,
                   }}
                 />
               ) : (
-                <div className="h-[420px] animate-pulse rounded-xl bg-paper-emit" aria-label="Đang tải bản đồ" />
+                <div className="h-[420px] animate-pulse rounded-xl bg-paper-emit" aria-label={tr('orders.dang_tai_ban_do')} />
               )}
               {shipment && shipment.status !== 'CANCELLED' && (
                 <div className="mt-4">
@@ -152,13 +153,13 @@ export function OrderDetailPage() {
                 <div>
                   <div className="flex items-center gap-1.5">
                     <h3 className="text-sm font-bold text-ink">
-                      {(order.seller?.shop?.name ?? order.seller?.name) || 'Gian Hàng'}
+                      {(order.seller?.shop?.name ?? order.seller?.name) || tr('orders.gian_hang')}
                     </h3>
                     <span className="rounded bg-accent/10 px-1.5 py-0.2 text-[10px] font-bold text-accent">
                       Shop
                     </span>
                   </div>
-                  <p className="text-xs text-ink-soft">Người bán chịu trách nhiệm đơn hàng này</p>
+                  <p className="text-xs text-ink-soft">{tr('orders.nguoi_ban_chiu_trach_nhiem_don')}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -176,7 +177,7 @@ export function OrderDetailPage() {
                       className="inline-flex items-center gap-1.5 rounded-lg bg-accent/10 px-3 py-1.5 text-xs font-bold text-accent hover:bg-accent hover:text-white transition-colors"
                     >
                       <Store size={14} />
-                      Vào Shop
+                      {tr('orders.vao_shop')}
                     </Link>
                   </>
                 )}
@@ -221,7 +222,7 @@ export function OrderDetailPage() {
                         to={`/products/${reviewProductId(item)}#danh-gia`}
                         className="text-xs font-semibold text-accent hover:text-accent-strong"
                       >
-                        Viết đánh giá
+                        {tr('orders.viet_danh_gia')}
                       </Link>
                     )}
                   </div>
@@ -237,23 +238,23 @@ export function OrderDetailPage() {
           {order.shippingAddress && (
             <div className="mt-4 rounded-lg bg-white p-5 shadow-[var(--shadow-card)]">
               <h2 className="border-b border-line pb-2 text-sm font-bold text-ink">
-                Thông tin giao hàng
+                {tr('orders.thong_tin_giao_hang')}
               </h2>
               <dl className="mt-3 flex flex-col gap-2 text-sm">
                 <div className="flex gap-3">
-                  <dt className="w-24 shrink-0 text-ink-soft">Người nhận</dt>
+                  <dt className="w-24 shrink-0 text-ink-soft">{tr('orders.nguoi_nhan')}</dt>
                   <dd className="font-semibold text-ink">
                     {order.shippingName || '—'}
                   </dd>
                 </div>
                 <div className="flex gap-3">
-                  <dt className="w-24 shrink-0 text-ink-soft">Điện thoại</dt>
+                  <dt className="w-24 shrink-0 text-ink-soft">{tr('orders.dien_thoai')}</dt>
                   <dd className="tnum text-ink">
                     {order.shippingPhone || '—'}
                   </dd>
                 </div>
                 <div className="flex gap-3">
-                  <dt className="w-24 shrink-0 text-ink-soft">Địa chỉ</dt>
+                  <dt className="w-24 shrink-0 text-ink-soft">{tr('orders.dia_chi')}</dt>
                   <dd className="leading-relaxed text-ink">
                     {order.shippingAddress}
                   </dd>
@@ -266,7 +267,7 @@ export function OrderDetailPage() {
             <div className="mt-6 flex justify-end">
               <Button variant="ghost" onClick={() => setConfirming(true)}>
                 <X size={16} aria-hidden />
-                Hủy đơn hàng
+                {tr('orders.huy_don_hang_2')}
               </Button>
             </div>
           )}
@@ -277,7 +278,7 @@ export function OrderDetailPage() {
                 onClick={() => confirmReceivedMutation.mutate()}
                 loading={confirmReceivedMutation.isPending}
               >
-                Đã nhận được hàng
+                {tr('orders.da_nhan_duoc_hang')}
               </Button>
             </div>
           )}
@@ -291,7 +292,7 @@ export function OrderDetailPage() {
       {orderQuery.isError && (
         <div className="mt-6 flex justify-end">
           <Button variant="ghost" onClick={() => navigate('/orders')}>
-            Xem danh sách đơn
+            {tr('orders.xem_danh_sach_don')}
           </Button>
         </div>
       )}

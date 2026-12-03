@@ -79,6 +79,11 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
+/* Ô nhập nằm trong khung tự đổi viền khi focus (focus-within) thì không vẽ thêm viền riêng. */
+.input-bare:focus-visible {
+  outline: none;
+}
+
 .tnum {
   font-variant-numeric: tabular-nums;
 }

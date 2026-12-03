@@ -10,19 +10,20 @@ import { errorMessage } from '@/features/auth/context/AuthContext';
 import { AuthHero } from '@/features/auth/components/AuthHero';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
+import { tr } from '@/lib/i18n';
 
 const forgotSchema = z.object({
-  email: z.string().min(1, 'Vui lòng nhập email').email('Email không hợp lệ'),
+  email: z.string().min(1, tr('auth.vui_long_nhap_email')).email(tr('auth.email_khong_hop_le')),
 });
 
 const resetSchema = z
   .object({
-    code: z.string().length(6, 'Mã OTP gồm 6 chữ số'),
-    password: z.string().min(6, 'Mật khẩu tối thiểu 6 ký tự'),
-    confirmPassword: z.string().min(6, 'Xác nhận mật khẩu tối thiểu 6 ký tự'),
+    code: z.string().length(6, tr('auth.ma_otp_gom_6_chu_so')),
+    password: z.string().min(6, tr('auth.mat_khau_toi_thieu_6_ky')),
+    confirmPassword: z.string().min(6, tr('auth.xac_nhan_mat_khau_toi_thieu')),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: 'Mật khẩu và xác nhận mật khẩu không khớp',
+    message: tr('auth.mat_khau_va_xac_nhan_mat'),
     path: ['confirmPassword'],
   });
 
@@ -63,7 +64,7 @@ export function ForgotPasswordPage() {
       setTargetEmail(values.email);
       setStep('reset');
       setCountdown(60);
-      toast.success(`Mã OTP đã được gửi đến ${values.email}. Vui lòng kiểm tra hộp thư.`);
+      toast.success(tr('auth.ma_otp_da_duoc_gui_den', { email: values.email }));
     } catch (err) {
       toast.error(errorMessage(err));
     }
@@ -74,7 +75,7 @@ export function ForgotPasswordPage() {
     try {
       await authControllerForgotPassword({ email: targetEmail });
       setCountdown(60);
-      toast.success('Đã gửi lại mã OTP. Vui lòng kiểm tra email của bạn.');
+      toast.success(tr('auth.da_gui_lai_ma_otp_vui'));
     } catch (err) {
       toast.error(errorMessage(err));
     }
@@ -88,7 +89,7 @@ export function ForgotPasswordPage() {
         password: values.password,
         confirmPassword: values.confirmPassword,
       });
-      toast.success('Đặt lại mật khẩu thành công! Vui lòng đăng nhập.');
+      toast.success(tr('auth.dat_lai_mat_khau_thanh_cong'));
       navigate('/login', { replace: true });
     } catch (err) {
       toast.error(errorMessage(err));
@@ -97,17 +98,17 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthHero
-      title="Quên mật khẩu"
+      title={tr('auth.quen_mat_khau')}
       lede={
         step === 'request'
-          ? 'Nhập địa chỉ email tài khoản của bạn để nhận mã xác thực đặt lại mật khẩu.'
-          : `Nhập mã OTP vừa được gửi tới ${targetEmail} và thiết lập mật khẩu mới.`
+          ? tr('auth.nhap_dia_chi_email_tai_khoan')
+          : tr('auth.nhap_ma_otp_vua_duoc_gui', { targetEmail: targetEmail })
       }
     >
       {step === 'request' ? (
         <form className="flex flex-col gap-4" onSubmit={handleForgotSubmit(onSendOtp)} noValidate>
           <Field
-            label="Email tài khoản"
+            label={tr('auth.email_tai_khoan')}
             type="email"
             autoComplete="email"
             placeholder="ban@mail.com"
@@ -115,28 +116,28 @@ export function ForgotPasswordPage() {
             {...registerForgot('email')}
           />
           <Button type="submit" wide loading={forgotSubmitting} className="mt-1">
-            Gửi mã OTP xác nhận
+            {tr('auth.gui_ma_otp_xac_nhan')}
           </Button>
 
           <p className="mt-4 text-center text-sm text-ink-soft">
-            Nhớ lại mật khẩu?{' '}
+            {tr('auth.nho_lai_mat_khau')}{' '}
             <Link
               to="/login"
               className="font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
             >
-              Đăng nhập ngay
+              {tr('auth.dang_nhap_ngay')}
             </Link>
           </p>
         </form>
       ) : (
         <form className="flex flex-col gap-4" onSubmit={handleResetSubmit(onReset)} noValidate>
           <div className="rounded-lg bg-surface/80 p-3 text-xs text-ink-soft">
-            Email xác thực: <span className="font-semibold text-ink">{targetEmail}</span>
+            {tr('auth.email_xac_thuc')} <span className="font-semibold text-ink">{targetEmail}</span>
           </div>
 
           <div className="field">
             <label className="field-label" htmlFor="reset-otp-input">
-              Mã OTP (6 chữ số)
+              {tr('auth.ma_otp_6_chu_so')}
             </label>
             <div className="flex gap-2 items-stretch">
               <input
@@ -154,7 +155,7 @@ export function ForgotPasswordPage() {
                 onClick={onResendOtp}
                 className="btn btn--ghost shrink-0 text-xs px-4"
               >
-                {countdown > 0 ? `Gửi lại (${countdown}s)` : 'Gửi lại mã'}
+                {countdown > 0 ? tr('auth.gui_lai_s', { countdown: countdown }) : tr('auth.gui_lai_ma')}
               </button>
             </div>
             {resetErrors.code && (
@@ -166,25 +167,25 @@ export function ForgotPasswordPage() {
           </div>
 
           <Field
-            label="Mật khẩu mới"
+            label={tr('auth.mat_khau_moi')}
             type="password"
             autoComplete="new-password"
-            placeholder="Tối thiểu 6 ký tự"
+            placeholder={tr('auth.toi_thieu_6_ky_tu')}
             error={resetErrors.password?.message}
             {...registerReset('password')}
           />
 
           <Field
-            label="Xác nhận mật khẩu mới"
+            label={tr('auth.xac_nhan_mat_khau_moi')}
             type="password"
             autoComplete="new-password"
-            placeholder="Nhập lại mật khẩu mới"
+            placeholder={tr('auth.nhap_lai_mat_khau_moi')}
             error={resetErrors.confirmPassword?.message}
             {...registerReset('confirmPassword')}
           />
 
           <Button type="submit" wide loading={resetSubmitting} className="mt-1">
-            Đổi mật khẩu & Đăng nhập
+            {tr('auth.doi_mat_khau_dang_nhap')}
           </Button>
 
           <p className="mt-4 text-center text-sm text-ink-soft">
@@ -192,7 +193,7 @@ export function ForgotPasswordPage() {
               to="/login"
               className="font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
             >
-              Quay lại đăng nhập
+              {tr('auth.quay_lai_dang_nhap')}
             </Link>
           </p>
         </form>

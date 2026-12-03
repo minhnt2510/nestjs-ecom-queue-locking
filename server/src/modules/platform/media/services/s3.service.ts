@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import {
   DeleteObjectCommand,
+  GetObjectCommand,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
@@ -16,8 +17,17 @@ export class S3Service {
     private readonly messageService: MessageService,
   ) {}
 
+  /** Bật khi có tên bucket và USE_S3 không đặt là false. */
   get isConfigured(): boolean {
-    return !!this.configService.get('AWS_BUCKET');
+    const flag = this.configService.get('USE_S3')?.trim().toLowerCase();
+    return flag !== 'false' && flag !== '0' && !!this.bucketOrNull;
+  }
+
+  private get bucketOrNull(): string | undefined {
+    return (
+      this.configService.get('AWS_BUCKET') ||
+      this.configService.get('S3_BUCKET_NAME')
+    );
   }
 
   private getClient(): S3Client {
@@ -39,7 +49,7 @@ export class S3Service {
   }
 
   private get bucket(): string {
-    return this.configService.get('AWS_BUCKET')!;
+    return this.bucketOrNull!;
   }
 
   get bucketName(): string {
@@ -48,7 +58,7 @@ export class S3Service {
 
   /**
    * Đường dẫn công khai của file. Đặt AWS_PUBLIC_URL khi dùng CloudFront hoặc tên miền riêng;
-   * bỏ trống thì dùng địa chỉ mặc định của bucket (bucket cần cho phép đọc công khai thư mục ảnh).
+   * để trống thì dùng địa chỉ mặc định của bucket (bucket cần cho phép đọc công khai thư mục ảnh).
    */
   publicUrl(key: string): string {
     const base = this.configService.get('AWS_PUBLIC_URL');
@@ -65,6 +75,13 @@ export class S3Service {
         Body: body,
         ContentType: contentType,
       }),
+    );
+  }
+
+  /** Đọc file từ bucket để server trả lại cho trình duyệt (bucket không cần mở công khai). */
+  async getObject(key: string) {
+    return this.getClient().send(
+      new GetObjectCommand({ Bucket: this.bucket, Key: key }),
     );
   }
 

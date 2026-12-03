@@ -11,6 +11,7 @@ import { type JourneyStage } from '@/features/orders/utils/shipmentJourney';
 import { ACCENT, INK, VIETNAM_CENTER, SDK_TIMEOUT_MS } from '@/features/orders/components/shipment/map/mapTheme';
 import { PlaceMarker, ParcelMarker } from '@/features/orders/components/shipment/map/MapControls';
 import type { LatLng } from '@/features/orders/components/shipment/map/types';
+import { tr } from '@/lib/i18n';
 
 export const dashIcon = (offset: number): google.maps.IconSequence => ({
   icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, strokeColor: INK, strokeWeight: 2, scale: 3 },
@@ -149,7 +150,7 @@ function GoogleJsMap({
         map,
         content: markerNodes.parcel,
         zIndex: 3,
-        title: 'Vị trí kiện hàng (ước tính theo mốc vận đơn)',
+        title: tr('orders.vi_tri_kien_hang_uoc_tinh'),
       }),
       travelled: new libs.maps.Polyline({ map, geodesic: true, strokeColor: ACCENT, strokeOpacity: 0.95, strokeWeight: 5, zIndex: 2 }),
       remaining: new libs.maps.Polyline({ map, geodesic: true, strokeOpacity: 0, icons: [dashIcon(0)], zIndex: 1 }),
@@ -173,9 +174,9 @@ function GoogleJsMap({
     const parcel = libs.geometry.spherical.interpolate(a, b, progress).toJSON();
     parcelRef.current = parcel;
     overlays.origin.position = a;
-    overlays.origin.title = `Xưởng gửi hàng: ${originName}`;
+    overlays.origin.title = tr('orders.xuong_gui_hang', { originName: originName });
     overlays.destination.position = b;
-    overlays.destination.title = `Nơi nhận: ${destinationName}`;
+    overlays.destination.title = tr('orders.noi_nhan', { destinationName: destinationName });
     overlays.parcel.position = parcel;
     overlays.travelled.setPath([a, parcel]);
     overlays.remaining.setPath([parcel, b]);
@@ -233,7 +234,7 @@ function GoogleJsMap({
       {visible && !geocodeDone && (
         <span className="absolute bottom-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-medium text-ink-soft shadow">
           <span className="h-3 w-3 animate-spin rounded-full border-2 border-accent border-t-transparent" />
-          Đang định vị địa chỉ…
+          {tr('orders.dang_dinh_vi_dia_chi')}
         </span>
       )}
     </>

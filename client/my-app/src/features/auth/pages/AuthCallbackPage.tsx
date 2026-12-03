@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { tokenStore } from '@/api/token';
+import { tr } from '@/lib/i18n';
 
 /**
  * Nhận tokens từ BE sau khi đăng nhập Google:
@@ -29,7 +30,7 @@ export function AuthCallbackPage() {
     <div className="grid min-h-svh place-items-center bg-body-bg">
       <span
         className="h-8 w-8 animate-spin rounded-full border-2 border-line-strong border-t-accent"
-        aria-label="Đang đăng nhập…"
+        aria-label={tr('auth.dang_dang_nhap')}
       />
     </div>
   );

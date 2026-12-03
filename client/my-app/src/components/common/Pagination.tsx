@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { tr } from '@/lib/i18n';
 
 export function Pagination({
   page,
@@ -18,13 +19,13 @@ export function Pagination({
   return (
     <nav
       className="mt-10 flex items-center justify-center gap-2"
-      aria-label="Phân trang"
+      aria-label={tr('common.phan_trang')}
     >
       <button
         className="btn btn--ghost btn--sm"
         disabled={page <= 1}
         onClick={() => onPage(page - 1)}
-        aria-label="Trang trước"
+        aria-label={tr('common.trang_truoc')}
       >
         <ChevronLeft size={14} aria-hidden />
       </button>
@@ -56,7 +57,7 @@ export function Pagination({
         className="btn btn--ghost btn--sm"
         disabled={page >= totalPages}
         onClick={() => onPage(page + 1)}
-        aria-label="Trang sau"
+        aria-label={tr('common.trang_sau')}
       >
         <ChevronRight size={14} aria-hidden />
       </button>
