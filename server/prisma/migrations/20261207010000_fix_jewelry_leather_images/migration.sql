@@ -1,0 +1,29 @@
+-- Trang sức (Tinh Khôi Atelier) đang dùng ảnh đồng hồ/kính, đồ da đang dùng ảnh giày -> gán ảnh đúng sản phẩm.
+-- Kính Tráng Gương (sunglasses/glass_10.jpg) chỉ thiếu file ảnh, đã bổ sung file, không cần sửa DB.
+UPDATE "SKU" SET "image" = '/uploads/products/jewelry/nhan_bac_thai_may_nuoc.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/jewelry_watches/jewel_01.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/jewelry/vong_tay_bac_ban_rong.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/jewelry_watches/jewel_02.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/jewelry/day_chuyen_ngoc_trai.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/jewelry_watches/jewel_03.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/jewelry/khuyen_tai_sapphire.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/jewelry_watches/jewel_04.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/jewelry/lac_tay_cubans.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/jewelry_watches/jewel_05.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/jewelry/mat_day_ma_nao.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/jewelry_watches/jewel_06.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/jewelry/nhan_cap_doi.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/jewelry_watches/jewel_07.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/jewelry/tram_cai_toc_ngoc_bich.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/jewelry_watches/jewel_08.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/jewelry/kieng_bac_hoa_sen.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/jewelry_watches/jewel_09.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/jewelry/choker_tourmaline.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/jewelry_watches/jewel_10.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/jewelry/nhan_lapis_lazuli.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/jewelry_watches/jewel_11.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/jewelry/khuyen_nu_moissanite.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/jewelry_watches/jewel_12.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/jewelry/lac_chan_chuong.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/jewelry_watches/jewel_13.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/jewelry/ghim_cai_ao_bao_ngu.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/jewelry_watches/jewel_14.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/jewelry/nhan_onyx_den.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/jewelry_watches/jewel_15.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/jewelry/vong_bat_nha_dau_rong.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/jewelry_watches/jewel_16.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/leather_goods/tui_duffle.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/leather_bespoke/leather_05.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/leather_goods/vi_dai.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/leather_bespoke/leather_09.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/leather_goods/cap_briefcase.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/leather_bespoke/leather_06.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/leather_goods/tui_messenger.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/leather_bespoke/leather_07.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/leather_goods/vi_dung.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/leather_bespoke/leather_08.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/leather_goods/that_lung.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/leather_bespoke/leather_10.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/leather_goods/bao_ho_chieu.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/leather_bespoke/leather_11.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/leather_goods/balo_laptop.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/leather_bespoke/leather_12.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/leather_goods/bao_chia_khoa.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/leather_bespoke/leather_13.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/leather_goods/vi_money_clip.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/leather_bespoke/leather_14.jpg';
+UPDATE "SKU" SET "image" = '/uploads/products/leather_goods/day_dong_ho_ca_sau.jpg', "updatedAt" = CURRENT_TIMESTAMP WHERE "image" LIKE '%/products/leather_bespoke/leather_15.jpg';

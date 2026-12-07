@@ -6,6 +6,7 @@ import { redactPii } from '../../../common/utils/ai-safety.js';
 @Injectable()
 export class LlmClient {
   private readonly logger = new Logger(LlmClient.name);
+  private warnedMissingKey = false;
 
   constructor(private readonly configService: ConfigService) {}
 
@@ -30,10 +31,16 @@ export class LlmClient {
       vision ? 'CKEY_VISION_TIMEOUT_MS' : 'CKEY_TEXT_TIMEOUT_MS',
     );
     const unavailable = { text: '', model: 'heuristic-engine-v1' };
-    if (
-      !key?.trim() ||
-      (vision && !this.configService.get('CKEY_VISION_VERIFIED'))
-    )
+    if (!key?.trim()) {
+      if (!this.warnedMissingKey) {
+        this.warnedMissingKey = true;
+        this.logger.warn(
+          `Thiếu ${vision ? 'CKEY_VISION_API_KEY' : 'CKEY_TEXT_API_KEY'} trong .env: các tính năng AI đang dùng luật dự phòng`,
+        );
+      }
+      return unavailable;
+    }
+    if (vision && !this.configService.get('CKEY_VISION_VERIFIED'))
       return unavailable;
     try {
       const endpoint = new URL(base);

@@ -15,7 +15,11 @@ function AiIntentChips({ result }: { result: SearchIntentResult }) {
     <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-ink-soft">
       <Sparkles size={14} className="text-gold" aria-hidden />
       <span>{result.usedAi ? tr('home.ai_hieu_la') : tr('home.da_loc_theo')}</span>
-      {result.keyword && <span className={chip}>{tr('home.tu_khoa')} {result.keyword}</span>}
+      {(result.matchAny ?? result.usedAi) && result.keywords.length > 0 ? (
+        <span className={chip}>{tr('home.tu_khoa')} {result.keywords.join(', ')}</span>
+      ) : (
+        result.keyword && <span className={chip}>{tr('home.tu_khoa')} {result.keyword}</span>
+      )}
       {result.categoryName && <span className={chip}>{tr('home.danh_muc_2')} {result.categoryName}</span>}
       {result.brandName && <span className={chip}>{tr('home.thuong_hieu')} {result.brandName}</span>}
       {(result.minPrice || result.maxPrice) && (
@@ -40,7 +44,8 @@ export function StorePage() {
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const filtering = hasProductFilters(searchParams);
-  const aiResult = (location.state as { aiResult?: SearchIntentResult } | null)?.aiResult;
+  const navState = location.state as { aiResult?: SearchIntentResult; aiQuery?: string } | null;
+  const aiResult = navState?.aiResult;
 
   const categoryQuery = useCategoryControllerFindAll({ query: { select: (res) => res.data } });
   const brandQuery = useBrandControllerFindAll({
@@ -48,7 +53,10 @@ export function StorePage() {
   });
   const categories = categoryQuery.data ?? [];
 
-  const keyword = searchParams.get('keyword');
+  // Tìm bằng AI: tiêu đề là câu người dùng gõ ("đồ đi biển"), tải lại trang thì là danh sách cụm từ khóa.
+  const keyword =
+    searchParams.get('keyword') ??
+    (searchParams.get('anyKeyword') ? navState?.aiQuery ?? searchParams.get('anyKeyword')!.split(',').join(', ') : null);
   const category = categories.find((c) => String(c.id) === searchParams.get('categoryId'));
   const brand = (brandQuery.data ?? []).find((b) => String(b.id) === searchParams.get('brandId'));
   const title = keyword ? tr('home.ket_qua_cho', { keyword: keyword }) : category?.name ?? brand?.name ?? tr('home.ket_qua_loc');

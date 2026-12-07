@@ -176,6 +176,8 @@ export interface SearchIntentResult {
   sortBy: "price" | "createdAt" | null;
   order: "asc" | "desc" | null;
   usedAi: boolean;
+  /** `keywords` là các loại thay thế nhau (khớp bất kỳ loại nào). Máy chủ cũ không trả thì là undefined. */
+  matchAny?: boolean;
 }
 
 export function parseSearchIntent(query: string) {

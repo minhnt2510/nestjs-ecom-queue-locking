@@ -24,7 +24,9 @@ const PROMISES = [
 /** Bộ lọc AI hiểu được → tham số URL của Sàn Mua Sắm. */
 export function intentToParams(r: SearchIntentResult, keyword: string | null) {
   const next = new URLSearchParams();
-  if (keyword) next.set('keyword', keyword);
+  // AI gợi ý nhiều loại sản phẩm ("đồ đi biển" → kính râm, dép, đồ bơi): khớp bất kỳ loại nào.
+  if ((r.matchAny ?? r.usedAi) && r.keywords.length) next.set('anyKeyword', r.keywords.join(','));
+  else if (keyword) next.set('keyword', keyword);
   if (r.categoryId) next.set('categoryId', String(r.categoryId));
   if (r.brandId) next.set('brandId', String(r.brandId));
   if (r.minPrice) next.set('minPrice', String(r.minPrice));

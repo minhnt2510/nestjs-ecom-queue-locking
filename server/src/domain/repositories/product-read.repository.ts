@@ -63,18 +63,36 @@ export class ProductReadRepository {
       ? sets.reduce((a, b) => a.filter((id) => b.includes(id)))
       : undefined;
 
-    // Từ khóa khớp tên danh mục: tìm trước id danh mục cho từng từ.
-    const terms = keywordTerms(keyword);
-    const categoryHits = await Promise.all(
-      terms.map(async (term) =>
-        (
-          await this.prisma.category.findMany({
-            where: { name: { contains: term, mode: 'insensitive' } },
-            select: { id: true },
-          })
-        ).map((c) => c.id),
-      ),
-    );
+    // Một từ khóa khớp tên sản phẩm, tên danh mục (tìm trước id danh mục) hoặc tên thương hiệu.
+    const termConditions = (text: string | undefined) =>
+      Promise.all(
+        keywordTerms(text).map(async (term): Promise<Prisma.ProductWhereInput> => {
+          // Khớp nguyên từ, không khớp giữa chữ ("quần" không khớp "Quầng", "áo" không khớp "bao").
+          const pattern = wholeWordPattern(term);
+          const [nameHits, categoryHits] = await Promise.all([
+            this.prisma.$queryRaw<Array<{ id: number }>>`
+              SELECT "id" FROM "Product" WHERE "deletedAt" IS NULL AND "name" ~* ${pattern}`,
+            this.prisma.$queryRaw<Array<{ id: number }>>`
+              SELECT "id" FROM "Category" WHERE "name" ~* ${pattern}`,
+          ]);
+          return {
+            OR: [
+              { id: { in: nameHits.map((r) => r.id) } },
+              { categoryIds: { hasSome: categoryHits.map((r) => r.id) } },
+              { brand: { name: { contains: term, mode: 'insensitive' } } },
+            ],
+          };
+        }),
+      );
+    const keywordConds = await termConditions(keyword);
+    // Tìm bằng AI: nhiều cụm ("kính râm", "dép", "đồ bơi"), sản phẩm khớp ít nhất một cụm.
+    const phraseConds = (
+      await Promise.all(
+        (filters.anyKeywords ?? []).map(async (phrase) => ({
+          AND: await termConditions(phrase),
+        })),
+      )
+    ).filter((c) => c.AND.length);
 
     const where: Prisma.ProductWhereInput = {
       id: idFilter ? { in: idFilter } : undefined,
@@ -86,16 +104,11 @@ export class ProductReadRepository {
       categoryIds: categoryIds?.length ? { hasSome: categoryIds } : undefined,
       // Từ khóa: mỗi từ phải có trong tên sản phẩm, tên danh mục hoặc tên thương hiệu
       // ("tai nghe sony" khớp Sony WH-1000XM6 thuộc danh mục Tai nghe). Thuộc tính lọc thêm như cũ.
-      ...(keyword || filters.attributes?.length
+      ...(keywordConds.length || phraseConds.length || filters.attributes?.length
         ? {
             AND: [
-              ...terms.map((term, i): Prisma.ProductWhereInput => ({
-                OR: [
-                  { name: { contains: term, mode: 'insensitive' } },
-                  { categoryIds: { hasSome: categoryHits[i] } },
-                  { brand: { name: { contains: term, mode: 'insensitive' } } },
-                ],
-              })),
+              ...keywordConds,
+              ...(phraseConds.length ? [{ OR: phraseConds }] : []),
               ...(filters.attributes ?? []),
             ],
           }
@@ -240,4 +253,10 @@ async function minSkuPrices(
     },
   });
   return new Map(rows.map((r) => [r.productId, r._min.price ?? 0]));
+}
+
+/** Biểu thức chính quy PostgreSQL khớp `term` như một từ trọn vẹn (không dính chữ/số trước hoặc sau). */
+function wholeWordPattern(term: string): string {
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return `(^|[^[:alnum:]_])${escaped}([^[:alnum:]_]|$)`;
 }

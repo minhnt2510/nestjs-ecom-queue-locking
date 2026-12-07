@@ -126,7 +126,8 @@ export class AuthService {
   }
 
   async refreshToken(dto: RefreshTokenDto): Promise<AuthResponse> {
-    const payload = await this.tokenService.verifyRefreshToken(
+    // Thu hồi token cũ ngay khi dùng (nguyên tử), sau đó mới kiểm tra tài khoản và cấp cặp token mới.
+    const payload = await this.tokenService.consumeRefreshToken(
       dto.refreshToken,
     );
     const user = await this.authRepository.findById(payload.sub);
@@ -134,8 +135,6 @@ export class AuthService {
       throw new UnauthorizedException(this.messageService.t('userNotFound'));
     }
     this.assertActiveAccount(user);
-    // Không cấp refresh token mới cho tài khoản không còn hợp lệ.
-    await this.refreshTokenRepository.deleteManyByToken(dto.refreshToken);
     return this.issueTokens(user);
   }
 

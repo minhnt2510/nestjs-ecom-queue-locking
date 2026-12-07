@@ -18,6 +18,14 @@ export class RefreshTokenRepository {
     return this.prisma.refreshToken.delete({ where: { token } });
   }
 
+  /** Dùng refresh token đúng một lần: xóa nếu còn hạn, trả số dòng đã xóa (0 = không hợp lệ hoặc đã bị dùng). */
+  async consume(token: string) {
+    const { count } = await this.prisma.refreshToken.deleteMany({
+      where: { token, expiresAt: { gt: new Date() } },
+    });
+    return count;
+  }
+
   async deleteManyByToken(token: string) {
     return this.prisma.refreshToken.deleteMany({ where: { token } });
   }

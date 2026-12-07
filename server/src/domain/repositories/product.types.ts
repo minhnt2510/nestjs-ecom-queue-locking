@@ -50,6 +50,8 @@ export interface PublicProductFilters {
   minPrice?: number;
   maxPrice?: number;
   keyword?: string;
+  /** Tìm bằng AI: sản phẩm khớp ít nhất một cụm (mỗi cụm khớp như `keyword`). */
+  anyKeywords?: string[];
   /** UC06: điểm đánh giá trung bình tối thiểu (1–5) */
   minRating?: number;
   sortBy?: 'price' | 'createdAt';

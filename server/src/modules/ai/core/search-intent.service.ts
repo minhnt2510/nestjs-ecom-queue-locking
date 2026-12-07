@@ -8,6 +8,7 @@ import {
   stripFilterTerms,
 } from './shopping-intent.js';
 import { LlmClient } from './llm.client.js';
+import { needKeywords } from './shopping-needs.js';
 
 /** Hiểu câu tìm kiếm của người mua: tách từ khóa, khoảng giá, thương hiệu (luật + LLM). */
 @Injectable()
@@ -26,6 +27,8 @@ export class SearchIntentService {
     maxPrice?: number;
     /** Câu hỏi có tên mặt hàng quen thuộc (điện thoại, áo thun…) hay không. */
     matchedKnown: boolean;
+    /** Từ khóa suy ra từ nhu cầu/dịp ("đồ đi dự tiệc" → sơ mi, giày…): các loại thay thế nhau. */
+    fromNeeds: boolean;
   } {
     const text = message.toLowerCase();
 
@@ -142,17 +145,22 @@ export class SearchIntentService {
       'thoi trang',
     ];
 
+    // So khớp nguyên từ ("ví" không khớp "việt", "áo" không khớp "bao da")
     for (const term of knownTerms) {
-      if (text.includes(term)) {
+      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'u').test(text)) {
         keywords.push(term);
       }
     }
 
     const matchedKnown = keywords.length > 0;
+    // Không nêu tên mặt hàng nhưng nêu nhu cầu/dịp quen thuộc → các loại sản phẩm phù hợp đang bán
+    const needs = matchedKnown ? [] : needKeywords(message);
+    if (needs.length) keywords.push(...needs);
     // Nếu không khớp từ khóa chuyên biệt, lấy các từ có nghĩa (so khớp nguyên từ, không cắt giữa chữ)
     if (keywords.length === 0) {
       const FILLER = new Set(
-        'tôi toi muốn muon tìm tim có co không khong ạ à giúp giup với voi bạn ban nào nao mình minh shop xem mua cần can dưới duoi trên tren khoảng khoang dạng dang như nhu này nay gợi goi ý y đi di cho của cua là la và va thì thi nhé nhe hả ha ơi oi giá gia tầm tam triệu trieu nghìn nghin ngàn ngan đồng dong k tr vnd'.split(
+        'đồ do dự du mặc mac gì gi đẹp dep tôi toi muốn muon tìm tim có co không khong ạ à giúp giup với voi bạn ban nào nao mình minh shop xem mua cần can dưới duoi trên tren khoảng khoang dạng dang như nhu này nay gợi goi ý y đi di cho của cua là la và va thì thi nhé nhe hả ha ơi oi giá gia tầm tam triệu trieu nghìn nghin ngàn ngan đồng dong k tr vnd'.split(
           ' ',
         ),
       );
@@ -166,7 +174,13 @@ export class SearchIntentService {
       keywords.push(...new Set(words));
     }
 
-    return { keywords, minPrice, maxPrice, matchedKnown };
+    return {
+      keywords,
+      minPrice,
+      maxPrice,
+      matchedKnown,
+      fromNeeds: needs.length > 0,
+    };
   }
 
   /**
@@ -183,11 +197,26 @@ export class SearchIntentService {
       take: 150,
     });
     const categories = rows.map((r) => r.name);
-    const systemPrompt = `Bạn phân tích câu hỏi mua sắm của khách trên một sàn thương mại điện tử Việt Nam để tìm sản phẩm trong kho.
+    const samples = await this.productNameSamples();
+    const systemPrompt = `Bạn phân tích câu hỏi mua sắm của khách trên sàn thương mại điện tử Vendaria (Việt Nam) để tìm sản phẩm CÓ TRONG KHO.
 Danh mục có thật của sàn: ${JSON.stringify(categories)}.
+Tên một số sản phẩm đang bán (để biết sàn bán gì và người bán đặt tên ra sao): ${JSON.stringify(samples)}.
+
+Quy tắc:
+- keywords là LOẠI SẢN PHẨM sàn đang bán, 3-8 từ khóa, mỗi từ khóa 1-3 chữ, viết đúng như các chữ xuất hiện trong tên sản phẩm/danh mục ở trên (vd. "áo sơ mi", "giày", "ví", "đồng hồ", "nến").
+- Khách nêu dịp/nhu cầu (dự tiệc, đi làm, đi biển, quà tặng, trang trí nhà...) thì suy ra các loại sản phẩm hợp dịp đó MÀ SÀN CÓ BÁN. Không gợi ý loại sàn không bán.
+- Không dùng từ chung chung ("đồ", "sản phẩm", "hàng", "đẹp") làm từ khóa.
+- Câu không phải tìm mua (chào hỏi, hỏi đơn hàng...) thì keywords [].
+- Giá tính bằng đồng: "300k" = 300000, "2 triệu"/"2tr" = 2000000.
+
 Trả về DUY NHẤT một JSON:
-{ "keywords": ["tên loại sản phẩm cụ thể bằng tiếng Việt như người bán hay đặt tên, 3-8 từ khóa, mỗi từ khóa 1-3 chữ"], "categories": ["chỉ chọn trong danh sách danh mục ở trên, có thể rỗng"], "minPrice": số đồng hoặc null, "maxPrice": số đồng hoặc null }
-Ví dụ: "đồ đi biển dưới 300k" → keywords ["kính râm","dép","đồ bơi","mũ"], maxPrice 300000.
+{ "keywords": [...], "categories": ["chỉ chọn trong danh sách danh mục ở trên, có thể rỗng"], "minPrice": số hoặc null, "maxPrice": số hoặc null }
+
+Ví dụ (giả sử sàn bán đồ da, thời trang, đồng hồ, trang sức, nước hoa, nến, gốm):
+"đồ đi dự tiệc" → {"keywords":["áo sơ mi","giày","đồng hồ","nhẫn","nước hoa","ví"],"categories":[],"minPrice":null,"maxPrice":null}
+"quà sinh nhật cho bố dưới 1 triệu" → {"keywords":["ví","bút","đồng hồ","thắt lưng"],"categories":[],"minPrice":null,"maxPrice":1000000}
+"trang trí phòng khách" → {"keywords":["nến","gốm","thảm","bình"],"categories":[],"minPrice":null,"maxPrice":null}
+"áo thun nam" → {"keywords":["áo thun"],"categories":[],"minPrice":null,"maxPrice":null}
 Không thêm giải thích.`;
     const context = history?.length
       ? `Lịch sử gần đây:\n${history
@@ -203,6 +232,67 @@ Không thêm giải thích.`;
       `${context}Khách hỏi: "${message.slice(0, 500)}"`,
     );
     return sanitizeAiIntent(this.llm.extractJson(text), categories);
+  }
+
+  /** Tên sản phẩm đang bán (rút gọn, không trùng) làm ngữ cảnh cho AI; lưu tạm 10 phút. */
+  private sampleCache: { at: number; names: string[] } | null = null;
+  private async productNameSamples(): Promise<string[]> {
+    if (this.sampleCache && Date.now() - this.sampleCache.at < 10 * 60_000)
+      return this.sampleCache.names;
+    const rows = await this.prisma.product.findMany({
+      where: { deletedAt: null, isPublic: true, moderationStatus: 'APPROVED' },
+      select: { name: true },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+    });
+    const names = [
+      ...new Set(rows.map((r) => r.name.split(/\s+/).slice(0, 6).join(' '))),
+    ].slice(0, 80);
+    this.sampleCache = { at: Date.now(), names };
+    return names;
+  }
+
+  /**
+   * Chỉ giữ từ khóa khớp ít nhất một sản phẩm đang bán (mọi chữ của từ khóa có trong tên sản phẩm,
+   * tên danh mục hoặc tên thương hiệu — cùng cách trang sản phẩm tìm), để AI gợi ý loại sàn không bán thì bỏ.
+   */
+  private async keepAvailable(keywords: string[]): Promise<string[]> {
+    const checks = await Promise.all(
+      keywords.map(async (kw) => {
+        const terms = kw.split(/\s+/).filter(Boolean);
+        if (!terms.length) return false;
+        const conds = await Promise.all(
+          terms.map(async (term) => {
+            const cats = await this.prisma.category.findMany({
+              where: { name: { contains: term, mode: 'insensitive' } },
+              select: { id: true },
+            });
+            return {
+              OR: [
+                { name: { contains: term, mode: 'insensitive' as const } },
+                { categoryIds: { hasSome: cats.map((c) => c.id) } },
+                {
+                  brand: {
+                    name: { contains: term, mode: 'insensitive' as const },
+                  },
+                },
+              ],
+            };
+          }),
+        );
+        const found = await this.prisma.product.findFirst({
+          where: {
+            deletedAt: null,
+            isPublic: true,
+            moderationStatus: 'APPROVED',
+            AND: conds,
+          },
+          select: { id: true },
+        });
+        return !!found;
+      }),
+    );
+    return keywords.filter((_, i) => checks[i]);
   }
 
   /**
@@ -231,16 +321,35 @@ Không thêm giải thích.`;
       select: { id: true, name: true },
     });
     const brand = findBrandInQuery(q, brandRows);
+    // Có AI: dùng từ khóa AI gợi ý; từ tách theo luật chỉ giữ khi là tên mặt hàng quen thuộc
+    // (tránh từ rời như "đồ" khớp nhầm danh mục "Đồ Da"). Không có AI: dùng từ tách theo luật.
+    const aiKeywords = await this.keepAvailable(understood?.keywords ?? []);
+    const source = aiKeywords.length
+      ? [...new Set([...aiKeywords, ...(rule.matchedKnown ? rule.keywords : [])])]
+      : rule.fromNeeds
+        ? await this.keepAvailable(rule.keywords).then((k) =>
+            k.length ? k : rule.keywords,
+          )
+        : rule.keywords;
+    // Nhiều loại sản phẩm thay thế nhau (vd. sơ mi, giày, đồng hồ) thì không khóa vào một danh mục,
+    // nếu không chỉ còn đúng một loại.
+    if ((aiKeywords.length > 0 || rule.fromNeeds) && source.length > 1) {
+      categoryId = null;
+      categoryName = null;
+    }
     // Bỏ khỏi từ khóa phần đã thành bộ lọc (danh mục, thương hiệu), tránh lọc hai lần làm mất kết quả
-    const keywords = stripFilterTerms(merged.keywords, [
-      categoryName,
-      brand?.name,
-    ]).slice(0, 6);
+    const keywords = stripFilterTerms(source, [categoryName, brand?.name]).slice(
+      0,
+      6,
+    );
+    // Từ khóa do AI hoặc từ điển nhu cầu gợi ý là các loại thay thế nhau → trang sản phẩm khớp bất kỳ loại nào
+    // (tham số anyKeyword). Còn lại: ghép thành một câu tìm như tìm thường (mọi từ đều phải khớp).
+    const anyOf = aiKeywords.length > 0 || rule.fromNeeds;
     const lower = q.toLowerCase();
     const cheap = /rẻ nhất|giá thấp|giá rẻ|tiết kiệm/.test(lower);
     const pricey = /đắt nhất|cao cấp nhất|giá cao/.test(lower);
     return {
-      keyword: keywords[0] ?? null,
+      keyword: anyOf ? null : keywords.join(' ') || null,
       keywords,
       categoryId,
       categoryName,
@@ -250,7 +359,8 @@ Không thêm giải thích.`;
       maxPrice: merged.maxPrice ?? null,
       sortBy: cheap || pricey ? 'price' : null,
       order: cheap ? 'asc' : pricey ? 'desc' : null,
-      usedAi: !!understood,
+      usedAi: aiKeywords.length > 0 || !!understood?.categories.length,
+      matchAny: anyOf,
     };
   }
 }

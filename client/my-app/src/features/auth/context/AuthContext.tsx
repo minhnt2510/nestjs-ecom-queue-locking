@@ -47,6 +47,12 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 /** Đăng nhập đúng mật khẩu nhưng vai không được vào cổng đã chọn. */
 class PortalDeniedError extends Error {}
 
+/** Server từ chối phiên đăng nhập (không phải lỗi mạng / lỗi tạm thời). */
+function isAuthError(err: unknown): boolean {
+  const status = (err as { response?: { status?: number } } | null)?.response?.status;
+  return status === 401 || status === 403;
+}
+
 export function errorMessage(err: unknown): string {
   const data = (err as { response?: { data?: unknown } }).response?.data as
     | { message?: string | string[]; errors?: Array<{ message: string }> }
@@ -75,19 +81,22 @@ export function AuthProvider() {
     queryFn: ({ signal }) => profileControllerGetProfile({ signal }),
     enabled: hasToken,
     select: (res) => res.data,
-    retry: false,
+    // Lỗi mạng hoặc server đang khởi động lại: thử lại, không coi là đã đăng xuất.
+    retry: (count, err) => count < 3 && !isAuthError(err),
     // Refresh role/navigation for sessions already open when Admin changes access.
     refetchInterval: 30_000,
     refetchOnWindowFocus: 'always',
   });
 
+  // Chỉ là khách khi không có token hoặc server từ chối phiên (401/403).
+  // Lỗi tạm thời (mất mạng, backend đang nạp lại) giữ trạng thái chờ để không đá người dùng ra trang đăng nhập.
   const status: AuthStatus = !hasToken
     ? 'guest'
-    : profileQuery.isPending
-      ? 'loading'
-      : profileQuery.isError && !profileQuery.data
+    : profileQuery.data
+      ? 'authenticated'
+      : profileQuery.isError && isAuthError(profileQuery.error)
         ? 'guest'
-        : 'authenticated';
+        : 'loading';
 
   const viewMode: ViewMode = location.pathname.startsWith('/admin')
     ? 'ADMIN'

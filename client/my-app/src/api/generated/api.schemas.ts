@@ -1657,6 +1657,11 @@ minPrice?: number;
 maxPrice?: number;
 keyword?: string;
 /**
+ * Tìm bằng AI: nhiều cụm từ khóa cách nhau dấu phẩy, sản phẩm khớp ít nhất một cụm (vd. `kính râm,dép,đồ bơi`).
+ * @maxLength 300
+ */
+anyKeyword?: string;
+/**
  * @minimum 1
  * @maximum 5
  */

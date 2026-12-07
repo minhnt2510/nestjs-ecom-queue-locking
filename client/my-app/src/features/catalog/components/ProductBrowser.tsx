@@ -27,7 +27,7 @@ const SORTS = [
 
 type SortKey = (typeof SORTS)[number]['key'];
 
-const FILTER_KEYS = ['keyword', 'brandId', 'categoryId', 'sellerId', 'minPrice', 'maxPrice', 'minRating'];
+const FILTER_KEYS = ['keyword', 'anyKeyword', 'brandId', 'categoryId', 'sellerId', 'minPrice', 'maxPrice', 'minRating'];
 
 /** Có đang lọc/tìm kiếm không (khi đó Sàn Mua Sắm ẩn phần giới thiệu, chỉ hiện kết quả). */
 export function hasProductFilters(searchParams: URLSearchParams): boolean {
@@ -54,6 +54,8 @@ function toQueryParams(searchParams: URLSearchParams): ProductControllerFindAllP
   p.minRating = num('minRating');
   const kw = searchParams.get('keyword');
   if (kw) p.keyword = kw;
+  const anyKw = searchParams.get('anyKeyword');
+  if (anyKw) p.anyKeyword = anyKw;
   const attrs = searchParams.get('attrs');
   if (attrs && p.categoryId) p.attrs = attrs;
   const sortBy = searchParams.get('sortBy');

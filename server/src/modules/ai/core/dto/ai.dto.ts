@@ -175,6 +175,8 @@ export const SearchIntentResponseSchema = z.object({
   sortBy: z.enum(['price', 'createdAt']).nullable(),
   order: z.enum(['asc', 'desc']).nullable(),
   usedAi: z.boolean(),
+  /** `keywords` là các loại sản phẩm thay thế nhau: khớp bất kỳ loại nào (tham số anyKeyword). */
+  matchAny: z.boolean(),
 });
 export class SearchIntentResponseDto extends createZodDto(
   SearchIntentResponseSchema,

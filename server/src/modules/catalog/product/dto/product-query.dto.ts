@@ -8,6 +8,8 @@ const productListQuerySchema = z.object({
   minPrice: z.coerce.number().nonnegative().optional(),
   maxPrice: z.coerce.number().nonnegative().optional(),
   keyword: z.string().optional(),
+  /** Tìm bằng AI: nhiều cụm từ khóa cách nhau dấu phẩy, sản phẩm khớp ít nhất một cụm (vd. `kính râm,dép,đồ bơi`). */
+  anyKeyword: z.string().max(300).optional(),
   /** UC06: chỉ lấy sản phẩm có điểm đánh giá trung bình từ mức này trở lên (1–5 sao). */
   minRating: z.coerce.number().min(1).max(5).optional(),
   sortBy: z.enum(['price', 'createdAt']).optional().default('createdAt'),
