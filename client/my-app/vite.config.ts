@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => {
     // File người dùng tải lên server khi chưa bật S3 (uploads/<năm>/..., uploads/evidence/...) nằm ở backend;
     // ảnh demo trong public/uploads vẫn do Vite phục vụ.
     proxy: {
-      '^/uploads/(\\d{4}|evidence)/': { target: apiUrl, changeOrigin: true },
+      '^/uploads/(\\d{4}|evidence|reviews)/': { target: apiUrl, changeOrigin: true },
     },
   },
   }
