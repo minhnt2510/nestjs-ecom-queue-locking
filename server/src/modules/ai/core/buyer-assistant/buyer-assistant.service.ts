@@ -8,6 +8,7 @@ import type { BuyerAssistantChatDto } from './dto/buyer-assistant.dto.js';
 import {
   BUYER_TOOL_CATALOG,
   BUYER_TOOLS,
+  detectActionIntent,
   extractOrderId,
   fallbackAnswer,
   ORDER_STATUS_LABEL,
@@ -15,9 +16,11 @@ import {
   policyFacts,
   RETURN_STATUS_LABEL,
   routeByKeywords,
+  type BuyerAction,
   type BuyerTool,
   type BuyerToolResult,
 } from './buyer-assistant.core.js';
+import { foldVietnamese } from '../shopping-needs.js';
 import { LlmClient } from '../llm.client.js';
 import { ShoppingAssistantService } from '../shopping-assistant.service.js';
 
@@ -71,7 +74,7 @@ export class BuyerAssistantService {
         history,
         style: dto.style,
       });
-      return { ...res, tool, links: [] };
+      return { ...res, tool, links: [], actions: await this.proposeActions(question, res) };
     }
 
     const result = await this.runTool(userId, tool, orderId);
@@ -87,7 +90,41 @@ export class BuyerAssistantService {
       modelUsed: usedAi ? answered.model : 'rule-based',
       tool,
       links: result.links,
+      actions: [],
     };
+  }
+
+  /**
+   * Đề xuất hành động theo ý định trong câu hỏi. Trợ lý KHÔNG tự thêm giỏ hay áp mã:
+   * giao diện hiện thẻ hành động và người mua bấm xác nhận mới gọi API giỏ hàng.
+   */
+  private async proposeActions(
+    question: string,
+    res: { suggestedProducts: Array<{ id: number }>; suggestedVouchers: Array<{ code: string; discount: string; description: string }> },
+  ): Promise<BuyerAction[]> {
+    const intent = detectActionIntent(foldVietnamese(question));
+    const actions: BuyerAction[] = [];
+    if (intent.cart && res.suggestedProducts.length) {
+      const ids = res.suggestedProducts.slice(0, 2).map((p) => p.id);
+      const products = await this.prisma.product.findMany({
+        where: { id: { in: ids }, deletedAt: null, isPublic: true, moderationStatus: 'APPROVED' },
+        select: {
+          id: true,
+          name: true,
+          skus: { where: { deletedAt: null, stock: { gt: 0 } }, orderBy: { price: 'asc' }, take: 1, select: { id: true, value: true, price: true, image: true } },
+        },
+      });
+      for (const id of ids) {
+        const p = products.find((x) => x.id === id);
+        const sku = p?.skus[0];
+        if (p && sku)
+          actions.push({ type: 'add_to_cart', productId: p.id, skuId: sku.id, name: p.name, skuLabel: sku.value, price: sku.price, image: sku.image });
+      }
+    }
+    if (intent.voucher && res.suggestedVouchers[0]) actions.push({ type: 'save_voucher', ...res.suggestedVouchers[0] });
+    if (intent.compare && res.suggestedProducts.length >= 2)
+      actions.push({ type: 'compare', productIds: res.suggestedProducts.slice(0, 3).map((p) => p.id) });
+    return actions;
   }
 
   private runTool(

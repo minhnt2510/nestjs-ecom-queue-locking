@@ -28,6 +28,7 @@ import { NotificationDropdown } from "@/app/layouts/components/NotificationDropd
 import { useTranslation } from "react-i18next";
 import { NavigationMenu } from "@/app/layouts/components/NavigationMenu";
 import { AiShoppingAssistant } from "@/features/assistant/components/AiShoppingAssistant";
+import { CompareBar } from "@/features/ai-shopping/components/Compare";
 import { setLanguage, tr, type Language } from '@/lib/i18n';
 
 export function AppShell() {
@@ -572,6 +573,7 @@ export function AppShell() {
 
       <AppFooter />
       <AiShoppingAssistant />
+      <CompareBar />
     </div>
   );
 }

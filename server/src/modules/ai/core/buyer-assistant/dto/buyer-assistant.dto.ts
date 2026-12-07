@@ -25,6 +25,29 @@ const buyerAssistantChatResponseSchema = ShoppingAssistantResponseSchema.extend(
   {
     tool: z.string(),
     links: z.array(z.object({ label: z.string(), to: z.string() })),
+    /** Hành động đề xuất (thêm giỏ, lưu voucher, so sánh); chỉ thực hiện khi người mua bấm xác nhận. */
+    actions: z
+      .array(
+        z.discriminatedUnion('type', [
+          z.object({
+            type: z.literal('add_to_cart'),
+            productId: z.number(),
+            skuId: z.number(),
+            name: z.string(),
+            skuLabel: z.string(),
+            price: z.number(),
+            image: z.string().nullable(),
+          }),
+          z.object({
+            type: z.literal('save_voucher'),
+            code: z.string(),
+            discount: z.string(),
+            description: z.string(),
+          }),
+          z.object({ type: z.literal('compare'), productIds: z.array(z.number()) }),
+        ]),
+      )
+      .default([]),
   },
 );
 

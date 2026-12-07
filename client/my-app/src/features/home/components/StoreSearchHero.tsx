@@ -1,3 +1,4 @@
+import { VisualSearchButton } from '@/features/ai-shopping/components/VisualSearch';
 import { useState, type FormEvent } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import clsx from 'clsx';
@@ -119,6 +120,7 @@ export function StoreSearchHero({ compact = false }: { compact?: boolean }) {
         aria-label={current.label}
         className="min-w-0 flex-1 border-0 bg-transparent px-1 py-2.5 text-sm text-ink input-bare outline-none placeholder:text-ink-soft/70 sm:text-base"
       />
+      <VisualSearchButton />
       <button
         type="submit"
         disabled={loading || (mode === 'ai' && query.trim().length < 2)}

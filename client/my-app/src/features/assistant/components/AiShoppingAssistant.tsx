@@ -25,6 +25,7 @@ import {
   type AiEngine,
 } from "@/features/assistant/api/assistant";
 import { formatVND } from "@/utils/format";
+import { AssistantActions, type AssistantAction } from "@/features/ai-shopping/components/AssistantActions";
 import { tr } from '@/lib/i18n';
 
 interface Message {
@@ -36,6 +37,8 @@ interface Message {
   products?: ShoppingAssistantProduct[];
   vouchers?: ShoppingAssistantVoucher[];
   links?: Array<{ label: string; to: string }>;
+  /** Hành động trợ lý đề xuất (thêm giỏ, lưu mã, so sánh), cần người mua bấm xác nhận */
+  actions?: AssistantAction[];
   modelUsed?: string;
   time: string;
 }
@@ -53,6 +56,9 @@ const BUYER_PROMPTS = [
   tr('assistant.yeu_cau_tra_hang_cua_toi'),
   tr('assistant.chinh_sach_doi_tra_bao_nhieu'),
   ...QUICK_PROMPTS.slice(0, 2),
+  // Trợ lý đề xuất hành động (thêm giỏ / so sánh), người mua bấm xác nhận
+  'Thêm ví da nam bán chạy vào giỏ giúp mình',
+  'So sánh giúp mình vài mẫu nhẫn bạc',
 ];
 
 export function AiShoppingAssistant() {
@@ -174,6 +180,7 @@ export function AiShoppingAssistant() {
         products: res.data.suggestedProducts,
         vouchers: res.data.suggestedVouchers,
         links,
+        actions: "actions" in res.data ? ((res.data as { actions?: AssistantAction[] }).actions ?? []) : [],
         modelUsed: res.data.modelUsed,
         time: new Date().toLocaleTimeString("vi-VN", {
           hour: "2-digit",
@@ -440,6 +447,10 @@ export function AiShoppingAssistant() {
                         </Link>
                       ))}
                     </div>
+                  )}
+
+                  {msg.actions && msg.actions.length > 0 && (
+                    <AssistantActions actions={msg.actions} onNavigate={() => setIsOpen(false)} />
                   )}
 
                   {/* Message footer metadata */}

@@ -30,6 +30,12 @@ import { ProductDescription } from '@/features/catalog/components/product-detail
 import { SizeGuideButton } from '@/features/catalog/components/product-detail/SizeGuide';
 import { sizeGuideKind } from '@/features/catalog/constants/sizeGuides';
 import { TrustBadges } from '@/features/catalog/components/product-detail/TrustBadges';
+import { ReviewInsightsCard } from '@/features/ai-shopping/components/ReviewInsightsCard';
+import { AskProduct } from '@/features/ai-shopping/components/AskProduct';
+import { CompareButton } from '@/features/ai-shopping/components/Compare';
+import { SizeAdvisor } from '@/features/ai-shopping/components/SizeAdvisor';
+import { RecommendedForYou } from '@/features/ai-shopping/components/RecommendedForYou';
+import { recordView } from '@/features/ai-shopping/store';
 import {
   
   formatDateTime,
@@ -126,6 +132,11 @@ export function ProductDetailPage() {
 
     return Math.min(Math.max(requestedQuantity, 1), currentSku.stock);
   }, [currentSku, requestedQuantity]);
+
+  // Ghi nhận "vừa xem" cho gợi ý cá nhân hóa
+  useEffect(() => {
+    if (product?.id) recordView(product.id);
+  }, [product?.id]);
 
   // đổi SKU/phân loại → quay về ảnh đầu tiên
   useEffect(() => {
@@ -354,7 +365,19 @@ export function ProductDetailPage() {
                         </span>
                       </p>
                       {guide ? (
-                        <SizeGuideButton kind={guide} shopId={product.sellerId} productId={product.id} />
+                        <span className="flex flex-wrap items-center gap-2">
+                          {guide !== 'bracelet' && guide !== 'ring' && (
+                            <SizeAdvisor
+                              productId={product.id}
+                              variantId={variant.id}
+                              isShoe={guide === 'shoes'}
+                              onPick={(variantId, optionId) =>
+                                setSelectionOverrides((prev) => ({ ...prev, [variantId]: optionId }))
+                              }
+                            />
+                          )}
+                          <SizeGuideButton kind={guide} shopId={product.sellerId} productId={product.id} />
+                        </span>
                       ) : (
                         <span className="text-[11px] font-medium text-ink-soft">
                           {variant.options.length} {tr('catalog.lua_chon')}
@@ -472,6 +495,10 @@ export function ProductDetailPage() {
             </>
           )}
 
+          <div className="mt-3 flex justify-end">
+            <CompareButton item={{ id: product.id, name, image: images[0] ?? null }} />
+          </div>
+
           {/* cam kết dịch vụ của xưởng theo ngành hàng */}
           <TrustBadges categoryId={categoryId} productName={name} hasSizes={hasSizes} />
           </div>
@@ -556,6 +583,10 @@ export function ProductDetailPage() {
         </dl>
       </div>
 
+      {/* AI: tóm tắt đánh giá + hỏi đáp về sản phẩm */}
+      <ReviewInsightsCard productId={product.id} />
+      <AskProduct productId={product.id} sellerId={product.sellerId} />
+
       <ReviewSection
         productId={product.id}
         productSkuIds={product.skus?.map((s) => s.id)}
@@ -582,6 +613,8 @@ export function ProductDetailPage() {
           </div>
         </section>
       )}
+
+      <RecommendedForYou title="Có thể bạn cũng thích" excludeId={product.id} />
 
       {/* Modal phóng to ảnh toàn cảnh */}
       {isZoomOpen && (

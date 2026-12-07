@@ -56,7 +56,12 @@ export class ProductReadRepository {
       minPrice != null || maxPrice != null || sortBy === 'price'
         ? await minSkuPrices(this.prisma, minPrice, maxPrice)
         : undefined;
-    const sets = [ratedIds, flashIds, byPrice && [...byPrice.keys()]].filter(
+    const sets = [
+      ratedIds,
+      flashIds,
+      byPrice && [...byPrice.keys()],
+      filters.ids?.length ? filters.ids : undefined,
+    ].filter(
       (x): x is number[] => !!x,
     );
     const idFilter = sets.length

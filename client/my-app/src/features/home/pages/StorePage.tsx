@@ -5,6 +5,7 @@ import type { SearchIntentResult } from '@/features/assistant/api/assistant';
 import { ProductBrowser, hasProductFilters } from '@/features/catalog/components/ProductBrowser';
 import { StoreCategoryShowcase } from '@/features/home/components/StoreCategoryShowcase';
 import { StoreSearchHero } from '@/features/home/components/StoreSearchHero';
+import { RecommendedForYou } from '@/features/ai-shopping/components/RecommendedForYou';
 import { formatVND } from '@/utils/format';
 import { tr } from '@/lib/i18n';
 
@@ -67,6 +68,9 @@ export function StorePage() {
         <>
           <StoreSearchHero />
           <StoreCategoryShowcase categories={categories} />
+          <div className="mx-auto max-w-7xl px-4">
+            <RecommendedForYou className="mt-8" />
+          </div>
         </>
       )}
 

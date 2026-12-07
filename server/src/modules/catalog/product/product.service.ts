@@ -40,6 +40,11 @@ export class ProductService {
         .filter(Boolean)
         .slice(0, 8),
       minRating: query.minRating,
+      ids: query.ids
+        ?.split(',')
+        .map(Number)
+        .filter((n) => Number.isInteger(n) && n > 0)
+        .slice(0, 48),
       sortBy: query.sortBy,
       order: query.order,
       page: query.page,

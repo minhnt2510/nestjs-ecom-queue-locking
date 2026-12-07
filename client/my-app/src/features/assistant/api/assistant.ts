@@ -156,6 +156,8 @@ export function askShoppingAssistant(body: ShoppingAssistantBody) {
 export interface BuyerAssistantResult extends ShoppingAssistantResult {
   tool: string;
   links: Array<{ label: string; to: string }>;
+  /** Hành động đề xuất (thêm giỏ, lưu mã, so sánh) — máy chủ cũ không trả thì undefined */
+  actions?: Array<Record<string, unknown> & { type: string }>;
 }
 
 export function askBuyerAssistant(body: Omit<ShoppingAssistantBody, "engine" | "currentProductId">) {

@@ -1,3 +1,4 @@
+import { SemanticSuggestions } from '@/features/ai-shopping/components/SemanticSuggestions';
 import { useMemo, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import clsx from 'clsx';
@@ -103,6 +104,9 @@ export function ProductBrowser({
   const categoryId = searchParams.get('categoryId');
   const brandId = searchParams.get('brandId');
   const hasFilters = hasProductFilters(searchParams);
+  // Từ khóa người dùng gõ (tìm thường hoặc tìm bằng AI) -> gợi ý gần nghĩa khi ra ít kết quả
+  const searchText = (searchParams.get('keyword') ?? searchParams.get('anyKeyword')?.replace(/,/g, ' ') ?? '').trim();
+  const showSemantic = !!searchText && !!result && result.page === 1 && result.total < 4;
 
   const byName = (a: CategoryControllerFindAll200Item, b: CategoryControllerFindAll200Item) =>
     (a.name ?? '').localeCompare(b.name ?? '', 'vi');
@@ -230,6 +234,7 @@ export function ProductBrowser({
             />
           </>
         )}
+        {showSemantic && <SemanticSuggestions query={searchText} excludeIds={result?.data.map((p) => p.id)} />}
       </section>
     </div>
     </>

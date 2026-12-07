@@ -12,6 +12,8 @@ const productListQuerySchema = z.object({
   anyKeyword: z.string().max(300).optional(),
   /** UC06: chỉ lấy sản phẩm có điểm đánh giá trung bình từ mức này trở lên (1–5 sao). */
   minRating: z.coerce.number().min(1).max(5).optional(),
+  /** Chỉ lấy các sản phẩm có id trong danh sách, cách nhau dấu phẩy (tối đa 48), vd. `12,15,40`. */
+  ids: z.string().regex(/^\d+(,\d+)*$/).max(400).optional(),
   sortBy: z.enum(['price', 'createdAt']).optional().default('createdAt'),
   order: z.enum(['asc', 'desc']).optional().default('desc'),
   page: z.coerce.number().int().positive().optional().default(1),

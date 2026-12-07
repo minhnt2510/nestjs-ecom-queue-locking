@@ -192,3 +192,19 @@ export function fallbackAnswer(r: BuyerToolResult): string {
       return '';
   }
 }
+
+/** Hành động trợ lý đề xuất; người mua phải bấm xác nhận trên giao diện mới thực hiện. */
+export type BuyerAction =
+  | { type: 'add_to_cart'; productId: number; skuId: number; name: string; skuLabel: string; price: number; image: string | null }
+  | { type: 'save_voucher'; code: string; discount: string; description: string }
+  | { type: 'compare'; productIds: number[] };
+
+/** Câu hỏi có ý muốn thêm vào giỏ / lấy mã giảm giá / so sánh không (đã bỏ dấu). */
+export function detectActionIntent(foldedQuestion: string) {
+  const q = ` ${foldedQuestion} `;
+  return {
+    cart: /(them|bo|cho) (vao |vo )?gio| mua (luon|ngay|cai|giup)| dat (mua|luon|hang)|lay (luon|cho)/.test(q),
+    voucher: /voucher|ma giam|ma khuyen mai|giam gia|coupon|ma uu dai/.test(q),
+    compare: /so sanh|khac nhau|nen chon|cai nao tot|loai nao tot/.test(q),
+  };
+}

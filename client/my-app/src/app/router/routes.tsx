@@ -26,6 +26,7 @@ import { ReturnRedirectPage } from '@/features/orders/pages/ReturnRedirectPage';
 import { ProductDetailPage } from '@/features/catalog/pages/ProductDetailPage';
 import { HomePage } from '@/features/home/pages/HomePage';
 import { StorePage } from '@/features/home/pages/StorePage';
+import { ComparePage } from '@/features/ai-shopping/pages/ComparePage';
 import { RedirectKeepQuery } from '@/app/router/RedirectKeepQuery';
 import { WishlistPage } from '@/features/catalog/pages/WishlistPage';
 import { MyReviewsPage } from '@/features/reviews/pages/MyReviewsPage';
@@ -90,6 +91,7 @@ export const router = createBrowserRouter([
           // link cũ: trang danh sách sản phẩm đã gộp vào Sàn Mua Sắm
           { path: 'products', element: <RedirectKeepQuery to="/store" /> },
           { path: 'products/:id', element: <ProductDetailPage /> },
+          { path: 'compare', element: <ComparePage /> },
           { path: 'shops', element: <ShopsPage /> },
           { path: 'shop/:id', element: <ShopFrontPage /> },
           { path: 'feed', element: <FeedPage /> },

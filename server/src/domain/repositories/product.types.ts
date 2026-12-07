@@ -54,6 +54,8 @@ export interface PublicProductFilters {
   anyKeywords?: string[];
   /** UC06: điểm đánh giá trung bình tối thiểu (1–5) */
   minRating?: number;
+  /** Chỉ lấy các sản phẩm này (gợi ý AI, so sánh, tìm bằng ảnh trả về danh sách id). */
+  ids?: number[];
   sortBy?: 'price' | 'createdAt';
   order?: 'asc' | 'desc';
   page?: number;

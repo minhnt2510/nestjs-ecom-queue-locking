@@ -4,6 +4,7 @@ import type { ProductControllerFindAll200DataItem } from '@/api/hooks';
 import { formatVND } from '@/utils/format';
 import { ProductImage } from '@/components/common/ProductImage';
 import { WishlistButton } from './WishlistButton';
+import { CompareButton } from '@/features/ai-shopping/components/Compare';
 import { FollowButton } from '@/features/feed/components/FollowButton';
 import { tr } from '@/lib/i18n';
 
@@ -46,6 +47,12 @@ export function ProductCard({
           <WishlistButton
             productId={product.id}
             className="absolute right-1.5 top-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
+          />
+          {/* So sánh (AI): luôn hiện khi đã chọn, còn lại hiện khi rê chuột */}
+          <CompareButton
+            compact
+            item={{ id: product.id, name, image: productImage ?? null }}
+            className="absolute left-1.5 top-1.5 opacity-0 group-hover:opacity-100 aria-pressed:opacity-100 focus-visible:opacity-100"
           />
         </div>
 
