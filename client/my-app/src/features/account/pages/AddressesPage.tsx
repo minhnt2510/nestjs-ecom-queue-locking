@@ -34,8 +34,10 @@ export function AddressesPage() {
   const [isAdding, setIsAdding] = useState(false);
 
   const addressesQuery = useQuery({
+    // Dùng chung khóa cache với useAddressControllerFindAll (giỏ hàng) -> lưu nguyên AxiosResponse, bóc bằng select.
     queryKey: ['/addresses'],
-    queryFn: async () => (await addressControllerFindAll()).data,
+    queryFn: ({ signal }) => addressControllerFindAll({ signal }),
+    select: (res) => res.data,
   });
   const rawAddresses = addressesQuery.data;
   const addresses: any[] = Array.isArray(rawAddresses)

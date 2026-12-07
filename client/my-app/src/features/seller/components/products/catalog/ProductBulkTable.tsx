@@ -35,8 +35,10 @@ function ProductBulkTable() {
     placeholderData: keepPreviousData,
   });
   const { data: categories = [] } = useQuery({
+    // Chung khóa với useCategoryControllerFindAll (menu, form sản phẩm) -> lưu nguyên AxiosResponse, bóc bằng select.
     queryKey: ['/categories'],
-    queryFn: () => categoryControllerFindAll().then((r) => r.data),
+    queryFn: ({ signal }) => categoryControllerFindAll({ signal }),
+    select: (r) => r.data,
     staleTime: 600_000,
   });
   const { data: promotions = [] } = useQuery({

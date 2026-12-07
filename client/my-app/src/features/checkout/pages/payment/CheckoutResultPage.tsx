@@ -36,8 +36,12 @@ export function CheckoutResultPage() {
 
   const results = useQueries({
     queries: ids.map((id) => ({
+      // Cùng khóa cache với trang chi tiết đơn (useBuyerOrderControllerFindOne) nên phải lưu
+      // nguyên AxiosResponse như hook sinh ra, rồi bóc `.data` bằng select. Lưu sẵn object đơn
+      // khiến trang chi tiết đọc `.data` ra undefined -> trống cho tới khi F5.
       queryKey: getBuyerOrderControllerFindOneQueryKey(id),
-      queryFn: async () => (await buyerOrderControllerFindOne(id)).data,
+      queryFn: ({ signal }: { signal: AbortSignal }) => buyerOrderControllerFindOne(id, { signal }),
+      select: (res: Awaited<ReturnType<typeof buyerOrderControllerFindOne>>) => res.data,
     })),
   });
 
