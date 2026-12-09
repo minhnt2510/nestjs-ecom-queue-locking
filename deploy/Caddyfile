@@ -1,8 +1,8 @@
 # Caddy tự xin và gia hạn chứng chỉ HTTPS (Let's Encrypt) cho hai tên miền dưới đây.
 {$WEB_DOMAIN} {
 	encode zstd gzip
-	# Ảnh người dùng tải lên server khi chưa bật S3 (uploads/<năm>/..., uploads/evidence/...) nằm trong volume của backend
-	@serverUploads path_regexp ^/uploads/([0-9]{4}|evidence)/
+	# Ảnh người dùng tải lên server khi chưa bật S3 (uploads/<năm>/..., uploads/evidence/..., ảnh đánh giá uploads/reviews/...) nằm trong volume của backend
+	@serverUploads path_regexp ^/uploads/([0-9]{4}|evidence|reviews)/
 	handle @serverUploads {
 		reverse_proxy server:3000
 	}
