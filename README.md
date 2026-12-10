@@ -5,7 +5,6 @@
 | `server/` | Backend NestJS 11 + Prisma 7 + PostgreSQL 16 |
 | `client/my-app/` | Frontend React 19 + Vite + Tailwind 4 + TanStack Query |
 | `deploy/` | Chạy cả hệ thống bằng Docker Compose (database, backend, frontend, HTTPS qua Caddy) |
-| `docs/` | Hướng dẫn cài đặt (`SETUP.md`) |
 
 ## Chạy trên máy cá nhân
 
