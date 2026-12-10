@@ -1,6 +1,8 @@
 # AI agent tooling — local only
 .agents/
 .hallmark/
+.claude/
+.windsurf/
 skills-lock.json
 
 # Sao lưu cục bộ
