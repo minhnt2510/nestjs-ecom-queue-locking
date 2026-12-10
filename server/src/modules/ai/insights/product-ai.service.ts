@@ -44,7 +44,7 @@ export class ProductAiService {
   private indexAt = 0;
   private indexing: Promise<void> | null = null;
   private readonly insightCache = new Map<number, { key: string; at: number; value: ReviewInsights & { usedAi: boolean; suggestedQuestions: string[] } }>();
-  private readonly imageFeatures = new Map<number, { src: string; feature: ImageFeature }>();
+  private readonly imageFeatures = new Map<number, { src: string; feature: ImageFeature; categoryIds: number[] }>();
   private imageIndexing: Promise<void> | null = null;
 
   constructor(
@@ -438,7 +438,7 @@ export class ProductAiService {
     return { items: hits.map((h) => ({ id: h.id, score: Number(h.score.toFixed(3)) })) };
   }
 
-  // ─── Tìm bằng ảnh ───────────────────────────────────────────────────
+  // ─── Tìm bằng ảnh (AI vision khi CKEY_VISION_VERIFIED=true, ngược lại so khớp hình dáng + màu) ───────────────────────────────────────────────────
 
   async visualSearch(imageBase64: string, hint?: string, limit = 12) {
     const raw = imageBase64.replace(/^data:image\/[a-z+]+;base64,/, '');
@@ -451,39 +451,85 @@ export class ProductAiService {
       throw new BadRequestException('Không đọc được ảnh, hãy thử ảnh JPG/PNG khác');
     }
     await this.ensureImageIndex();
+    const categories = await this.prisma.category.findMany({ select: { id: true, name: true, parentId: true } });
+    const subtree = (rootId: number) => {
+      const ids = new Set([rootId]);
+      for (let grew = true; grew; ) {
+        grew = false;
+        for (const c of categories)
+          if (c.parentId != null && ids.has(c.parentId) && !ids.has(c.id)) {
+            ids.add(c.id);
+            grew = true;
+          }
+      }
+      return ids;
+    };
 
-    // Có mô hình vision: AI nhận diện món đồ -> tìm theo nghĩa, kết hợp với độ giống hình ảnh
+    // 1) Có AI vision: nhận diện loại hàng + chọn đúng danh mục có thật trên sàn
     const vision = await this.llm.queryLlm(
-      'Bạn nhận diện sản phẩm trong ảnh để tìm kiếm trên sàn thương mại điện tử Việt Nam.',
-      'Mô tả món đồ chính trong ảnh bằng tối đa 8 từ tiếng Việt: loại sản phẩm, màu, chất liệu. Chỉ trả về cụm từ.',
+      'Bạn nhận diện sản phẩm trong ảnh để tìm hàng tương tự trên sàn thương mại điện tử Việt Nam. Chỉ trả về JSON.',
+      [
+        'Nhìn món đồ chính trong ảnh và trả về JSON:',
+        '{"loai": "tên loại hàng ngắn, vd: áo thun dài tay", "danhMuc": "MỘT tên trong danh sách bên dưới, hoặc rỗng nếu không hợp", "mau": "màu chính", "tuKhoa": ["2-5 từ khóa tìm kiếm tiếng Việt"]}',
+        `Danh sách danh mục của sàn: ${categories.map((c) => c.name).join(' | ')}`,
+      ].join('\n'),
       undefined,
       `data:image/jpeg;base64,${raw}`,
     );
-    const detected = vision.text.trim().replace(/[."“”]/g, '').slice(0, 80) || null;
-    const query = [detected, hint].filter(Boolean).join(' ');
+    const ai = parseJson<{ loai?: unknown; danhMuc?: unknown; mau?: unknown; tuKhoa?: unknown }>(vision.text);
+    const str = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, 60) : '');
+    const aiCategory = categories.find((c) => c.name.toLowerCase() === str(ai?.danhMuc).toLowerCase()) ?? null;
+    const aiWords = Array.isArray(ai?.tuKhoa) ? ai.tuKhoa.map(str).filter(Boolean).slice(0, 5) : [];
+    const detected = [str(ai?.loai), str(ai?.mau)].filter(Boolean).join(', ') || null;
+
+    // 2) Độ giống hình ảnh (hình dáng + màu món đồ + tỷ lệ + bố cục) với mọi sản phẩm
+    const visual = [...this.imageFeatures.entries()]
+      .map(([id, f]) => ({ id, img: similarity(feature, f.feature), cats: f.categoryIds }))
+      .sort((a, b) => b.img - a.img);
+
+    // 3) Không có AI: 12 ảnh giống nhất "bỏ phiếu" loại hàng (có trọng số), loại thắng rõ thì ưu tiên
+    let guessed: { id: number; name: string } | null = null;
+    if (!aiCategory) {
+      const votes = new Map<number, number>();
+      let sum = 0;
+      for (const v of visual.slice(0, 12)) {
+        const w = Math.pow(v.img, 4);
+        sum += w;
+        for (const c of new Set(v.cats)) votes.set(c, (votes.get(c) ?? 0) + w);
+      }
+      const [bestId, bestW] = [...votes.entries()].sort((a, b) => b[1] - a[1])[0] ?? [0, 0];
+      const cat = categories.find((c) => c.id === bestId);
+      if (cat && sum && bestW / sum >= 0.4) guessed = { id: cat.id, name: cat.name };
+    }
+    const target = aiCategory ? subtree(aiCategory.id) : guessed ? subtree(guessed.id) : null;
+
+    // 4) Theo nghĩa: từ khóa AI + gợi ý người dùng gõ
+    const query = [...aiWords, str(ai?.loai), hint ?? ''].filter(Boolean).join(' ');
     const semantic = new Map<number, number>();
     if (query) {
       await this.ensureIndex();
-      const hits = this.index.search(query, { boost: needKeywords(query), limit: 60 });
+      const hits = this.index.search(query, { boost: needKeywords(query), limit: 80 });
       const top = hits[0]?.score || 1;
       hits.forEach((h) => semantic.set(h.id, h.score / top));
     }
 
-    const ranked = [...this.imageFeatures.entries()]
-      .map(([id, f]) => {
-        const img = similarity(feature, f.feature);
-        const sem = semantic.get(id) ?? 0;
-        // Có gợi ý chữ: chỉ giữ hàng cùng loại, sắp theo cả hai
-        const total = query ? 0.55 * sem + 0.45 * img : img;
-        return { id, score: total, img, sem };
-      })
-      .filter((x) => !query || x.sem > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, limit);
+    const inTarget = (cats: number[]) => !!target && cats.some((c) => target.has(c));
+    let ranked = visual.map((v) => {
+      const sem = semantic.get(v.id) ?? 0;
+      let score = query ? 0.5 * sem + 0.5 * v.img : v.img;
+      if (inTarget(v.cats)) score += aiCategory ? 0.35 : 0.12;
+      return { id: v.id, score, sem, inCat: inTarget(v.cats) };
+    });
+    // AI đã nhận ra danh mục / người dùng gõ gợi ý: chỉ giữ hàng đúng loại (nếu đủ kết quả)
+    const strict = ranked.filter((r) => (aiCategory ? r.inCat : true) && (hint ? r.sem > 0 : true));
+    if (strict.length >= 3) ranked = strict;
+    ranked = ranked.sort((a, b) => b.score - a.score).slice(0, limit);
+
     return {
       items: ranked.map((r) => ({ id: r.id, score: Number(r.score.toFixed(3)) })),
       detected,
-      usedAi: !!detected,
+      category: aiCategory?.name ?? guessed?.name ?? null,
+      usedAi: !!detected || !!aiCategory,
     };
   }
 
@@ -542,8 +588,9 @@ export class ProductAiService {
       where: { deletedAt: null, image: { not: null }, product: PUBLIC },
       orderBy: { id: 'asc' },
       distinct: ['productId'],
-      select: { productId: true, image: true },
+      select: { productId: true, image: true, product: { select: { categoryIds: true } } },
     });
+    // Ảnh đổi thì tính lại đặc trưng
     const todo = rows.filter((r) => this.imageFeatures.get(r.productId)?.src !== r.image);
     const started = Date.now();
     for (let i = 0; i < todo.length; i += 8)
@@ -552,7 +599,7 @@ export class ProductAiService {
           const input = await this.loadImage(r.image!);
           if (!input) return;
           try {
-            this.imageFeatures.set(r.productId, { src: r.image!, feature: await extractFeature(input) });
+            this.imageFeatures.set(r.productId, { src: r.image!, feature: await extractFeature(input), categoryIds: r.product.categoryIds });
           } catch {
             /* ảnh hỏng: bỏ qua */
           }

@@ -87,9 +87,9 @@ export class LlmClient {
         },
       );
       if (!response.ok) {
-        await response.body?.cancel();
+        const detail = (await response.text().catch(() => '')).slice(0, 200);
         this.logger.warn(
-          'CKey request failed: HTTP ' + response.status + '; no retry',
+          'CKey request failed (' + model + '): HTTP ' + response.status + '; no retry ' + detail,
         );
         return unavailable;
       }

@@ -153,6 +153,11 @@ function VisualSearchDialog({ onClose }: { onClose: () => void }) {
                 {mutation.data.detected ? (
                   <span className="text-ink">
                     AI nhận ra: <b>{mutation.data.detected}</b>
+                    {mutation.data.category ? <> · danh mục <b>{mutation.data.category}</b></> : null}
+                  </span>
+                ) : mutation.data.category ? (
+                  <span className="text-ink">
+                    Đoán loại hàng: <b>{mutation.data.category}</b>
                   </span>
                 ) : (
                   <span className="text-ink-soft">Sắp xếp theo độ giống màu sắc và bố cục</span>

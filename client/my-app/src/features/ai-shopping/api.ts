@@ -119,7 +119,7 @@ export const semanticSearch = (q: string, limit = 12) =>
 
 export const visualSearch = (imageBase64: string, hint?: string) =>
   axios
-    .post<{ items: Array<{ id: number; score: number }>; detected: string | null; usedAi: boolean }>(
+    .post<{ items: Array<{ id: number; score: number }>; detected: string | null; category?: string | null; usedAi: boolean }>(
       '/ai/visual-search',
       { imageBase64, hint: hint || undefined },
     )
