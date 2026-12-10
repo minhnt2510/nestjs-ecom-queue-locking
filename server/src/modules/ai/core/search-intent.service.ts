@@ -9,6 +9,7 @@ import {
 } from './shopping-intent.js';
 import { LlmClient } from './llm.client.js';
 import { needKeywords } from './shopping-needs.js';
+import { keywordTerms, wholeWordPattern } from '../../../common/utils/search-terms.js';
 
 /** Hiểu câu tìm kiếm của người mua: tách từ khóa, khoảng giá, thương hiệu (luật + LLM). */
 @Injectable()
@@ -206,6 +207,8 @@ Quy tắc:
 - keywords là LOẠI SẢN PHẨM sàn đang bán, 3-8 từ khóa, mỗi từ khóa 1-3 chữ, viết đúng như các chữ xuất hiện trong tên sản phẩm/danh mục ở trên (vd. "áo sơ mi", "giày", "ví", "đồng hồ", "nến").
 - Khách nêu dịp/nhu cầu (dự tiệc, đi làm, đi biển, quà tặng, trang trí nhà...) thì suy ra các loại sản phẩm hợp dịp đó MÀ SÀN CÓ BÁN. Không gợi ý loại sàn không bán.
 - Không dùng từ chung chung ("đồ", "sản phẩm", "hàng", "đẹp") làm từ khóa.
+- Mỗi từ khóa phải tự nó là MỘT MÓN ĐỒ đáp ứng đúng nhu cầu của khách. Không dùng chất liệu, kiểu dáng hay nhóm chung ("bao da", "da", "phụ kiện", "doanh nhân", "cao cấp") làm từ khóa.
+- Ít mà đúng hơn nhiều mà lạc đề: món nào không thật sự hợp nhu cầu thì bỏ.
 - Câu không phải tìm mua (chào hỏi, hỏi đơn hàng...) thì keywords [].
 - Giá tính bằng đồng: "300k" = 300000, "2 triệu"/"2tr" = 2000000.
 
@@ -295,12 +298,48 @@ Không thêm giải thích.`;
     return keywords.filter((_, i) => checks[i]);
   }
 
+  /** Câu ngắn (≤ 4 chữ, không có số/giá) mà mọi chữ đều có trong tên ít nhất một sản phẩm đang bán. */
+  private async matchesProductNames(q: string): Promise<boolean> {
+    const terms = keywordTerms(q);
+    if (!terms.length || terms.length > 4 || /\d/.test(q)) return false;
+    const sets = await Promise.all(
+      terms.map(
+        (term) => this.prisma.$queryRaw<Array<{ id: number }>>`
+          SELECT "id" FROM "Product"
+          WHERE "deletedAt" IS NULL AND "isPublic" = true AND "moderationStatus" = 'APPROVED'
+            AND "name" ~* ${wholeWordPattern(term)}`,
+      ),
+    );
+    const common = sets
+      .map((rows) => new Set(rows.map((r) => r.id)))
+      .reduce((a, b) => new Set([...a].filter((id) => b.has(id))));
+    return common.size > 0;
+  }
+
   /**
    * Tìm kiếm nâng cao bằng AI: câu tự nhiên ("áo khoác nam dưới 500k, rẻ nhất trước") → bộ lọc của trang sản phẩm.
    * Luật đọc giá trước (chính xác), AI bổ sung từ khóa và danh mục có thật; AI lỗi vẫn trả bộ lọc theo luật.
    */
   async parseSearchQuery(query: string): Promise<SearchIntentResponseDto> {
     const q = query.trim().slice(0, 300);
+    // Khách gõ đúng tên mặt hàng sàn đang bán ("bút", "kính râm") → tìm thẳng theo tên sản phẩm,
+    // không để AI mở rộng sang loại khác ("bút" → ví, khăn, phụ kiện…).
+    if (await this.matchesProductNames(q)) {
+      return {
+        keyword: q,
+        keywords: keywordTerms(q),
+        categoryId: null,
+        categoryName: null,
+        brandId: null,
+        brandName: null,
+        minPrice: null,
+        maxPrice: null,
+        sortBy: null,
+        order: null,
+        usedAi: false,
+        matchAny: false,
+      };
+    }
     const rule = this.extractSearchIntent(q);
     const understood = await this.understandShoppingQuery(q).catch(() => null);
     const merged = mergeIntent(rule, understood);

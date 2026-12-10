@@ -14,3 +14,9 @@ export function keywordTerms(keyword: string | null | undefined): string[] {
   }
   return out;
 }
+
+/** Mẫu regex Postgres (~*) khớp nguyên từ: "áo" không khớp "bao", "quần" không khớp "quầng". */
+export function wholeWordPattern(term: string): string {
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return `(^|[^[:alnum:]_])${escaped}([^[:alnum:]_]|$)`;
+}

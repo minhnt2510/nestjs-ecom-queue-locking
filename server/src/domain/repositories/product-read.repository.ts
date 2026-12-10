@@ -3,7 +3,7 @@ import { Prisma } from '../../../generated/prisma/client.js';
 import { getProductIncludes, hydrateProducts } from './product.includes.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { soldByProduct } from '../../common/utils/sold-count.js';
-import { keywordTerms } from '../../common/utils/search-terms.js';
+import { keywordTerms, wholeWordPattern } from '../../common/utils/search-terms.js';
 import { PublicProductFilters } from './product.types.js';
 
 /** Đọc sản phẩm: danh sách công khai có lọc/sắp xếp, chi tiết, danh sách quản lý, kèm điểm đánh giá. */
@@ -68,10 +68,37 @@ export class ProductReadRepository {
       ? sets.reduce((a, b) => a.filter((id) => b.includes(id)))
       : undefined;
 
+    // Cả cụm có trong tên sản phẩm → chỉ lấy các sản phẩm đó ("bút" ra bút, không kéo cả danh mục
+    // "Bút Ký & Phụ Kiện" có kính râm). Không sản phẩm nào có cụm trong tên mới khớp theo danh mục/thương hiệu.
+    const termConditions = async (text: string | undefined): Promise<Prisma.ProductWhereInput[]> => {
+      const terms = keywordTerms(text);
+      if (!terms.length) return [];
+      // Đúng cả cụm liền nhau trong tên ("thắt lưng" không khớp "Thắt Nơ Lưng")
+      if (terms.length > 1) {
+        const exact = await this.prisma.$queryRaw<Array<{ id: number }>>`
+          SELECT "id" FROM "Product"
+          WHERE "deletedAt" IS NULL AND "isPublic" = true AND "moderationStatus" = 'APPROVED'
+            AND "name" ~* ${wholeWordPattern(terms.join(' '))}`;
+        if (exact.length) return [{ id: { in: exact.map((r) => r.id) } }];
+      }
+      const nameSets = await Promise.all(
+        terms.map(
+          (term) => this.prisma.$queryRaw<Array<{ id: number }>>`
+            SELECT "id" FROM "Product"
+            WHERE "deletedAt" IS NULL AND "isPublic" = true AND "moderationStatus" = 'APPROVED'
+              AND "name" ~* ${wholeWordPattern(term)}`,
+        ),
+      );
+      const inName = nameSets
+        .map((rows) => new Set(rows.map((r) => r.id)))
+        .reduce((a, b) => new Set([...a].filter((id) => b.has(id))));
+      if (inName.size) return [{ id: { in: [...inName] } }];
+      return termConditionsLoose(terms);
+    };
     // Một từ khóa khớp tên sản phẩm, tên danh mục (tìm trước id danh mục) hoặc tên thương hiệu.
-    const termConditions = (text: string | undefined) =>
+    const termConditionsLoose = (terms: string[]) =>
       Promise.all(
-        keywordTerms(text).map(async (term): Promise<Prisma.ProductWhereInput> => {
+        terms.map(async (term): Promise<Prisma.ProductWhereInput> => {
           // Khớp nguyên từ, không khớp giữa chữ ("quần" không khớp "Quầng", "áo" không khớp "bao").
           const pattern = wholeWordPattern(term);
           const [nameHits, categoryHits] = await Promise.all([
@@ -261,7 +288,3 @@ async function minSkuPrices(
 }
 
 /** Biểu thức chính quy PostgreSQL khớp `term` như một từ trọn vẹn (không dính chữ/số trước hoặc sau). */
-function wholeWordPattern(term: string): string {
-  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return `(^|[^[:alnum:]_])${escaped}([^[:alnum:]_]|$)`;
-}
